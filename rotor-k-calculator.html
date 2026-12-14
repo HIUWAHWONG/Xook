@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Rotor k-factor &amp; spin time – free online tool | Xook</title>
-  <meta name="description" content="Convert a spin between rotors by k-factor, with the correction for running below top speed. Free, no sign-up, runs in your browser.">
+  <title>Centrifuge Rotor k-Factor &amp; Equivalent Spin Time Calculator | Xook</title>
+  <meta name="description" content="Convert a spin between rotors using the k-factor, and work out the equivalent time at a different speed. For pelleting that has to transfer between instruments.">
   <link rel="canonical" href="https://xook.uk/rotor-k-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Rotor k-factor &amp; spin time – free online tool | Xook">
-  <meta property="og:description" content="Convert a spin between rotors by k-factor, with the correction for running below top speed. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="Centrifuge Rotor k-Factor &amp; Equivalent Spin Time Calculator | Xook">
+  <meta property="og:description" content="Convert a spin between rotors using the k-factor, and work out the equivalent time at a different speed. For pelleting that has to transfer between instruments.">
   <meta property="og:url" content="https://xook.uk/rotor-k-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -47,6 +47,24 @@
     <p>It converts the time, not the resolution. For pelleting that is the whole job. For a rate-zonal gradient the path length and the tube shape change where the bands land, so a converted time gets you close and the gradient still needs checking.</p>
     <h3>Where do r max and r min come from?</h3>
     <p>The rotor manual, in centimetres: r<sub>max</sub> is the bottom of the tube at speed and r<sub>min</sub> the meniscus. The presets cover the rotors that turn up most; for anything else, both numbers are in the manufacturer's table.</p>
+    <h2>Moving a spin between rotors</h2>
+    <h3>Matching &times; g is not enough</h3>
+    <p>The same force in a longer tube gives a particle further to travel, so the same spin takes longer. The
+    <b>k-factor</b> is what captures that: <b>t<sub>2</sub> = t<sub>1</sub> &times; k<sub>2</sub> &divide;
+    k<sub>1</sub></b>. A protocol written for one rotor and run in another at the same &times; g for the same time is a
+    different spin, and the usual symptom is a pellet that will not form or one that is too hard to resuspend.</p>
+    <ul>
+    <li><b>k is quoted at the rotor's maximum speed.</b> At a lower speed it scales as (rpm<sub>max</sub> &divide;
+    rpm)<sup>2</sup>, which this tool handles.</li>
+    <li><b>Lower k is faster.</b> A fixed-angle rotor has a much lower k than a swinging bucket, which is why the same
+    pelleting step takes far longer in a plate rotor.</li>
+    <li><b>It assumes the same medium.</b> A gradient or a viscous lysate changes the sedimentation time independently of
+    k.</li>
+    <li><b>Check the rotor's own rating</b> before scaling a time up at high speed, and derate an old aluminium rotor
+    according to its log.</li>
+    </ul>
+    <p>For converting between rpm and &times; g in the first place, see <a href="centrifuge-calculator">centrifuge
+    speed</a>; for the service record, <a href="maintenance-calculator">equipment maintenance</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cell culture &amp; bench tools</h2>
     <p><a href="cells-calculator">Cell count &amp; seeding</a> · <a href="centrifuge-calculator">Centrifuge speed</a> · <a href="cfu-calculator">CFU/mL</a> · <a href="doubling-calculator">Doubling time &amp; passage</a> · <a href="flow-cytometry-mfi-calculator">Flow cytometry MFI</a> · <a href="tally-counter-calculator">Tally counter</a> · <a href="transfection-mix-calculator">Transfection mix</a></p>

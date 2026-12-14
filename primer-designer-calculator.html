@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>PCR &amp; qPCR primer designer – free online tool | Xook</title>
-  <meta name="description" content="Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land. Free, no sign-up, runs in your browser.">
+  <title>PCR &amp; qPCR Primer Designer (Tm, GC, Dimer Check) | Xook</title>
+  <meta name="description" content="Design primer pairs against your template: matched Tm, GC and 3' stability, with hairpin and cross-dimer screening and the product size shown on the sequence.">
   <link rel="canonical" href="https://xook.uk/primer-designer-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="PCR &amp; qPCR primer designer – free online tool | Xook">
-  <meta property="og:description" content="Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="PCR &amp; qPCR Primer Designer (Tm, GC, Dimer Check) | Xook">
+  <meta property="og:description" content="Design primer pairs against your template: matched Tm, GC and 3' stability, with hairpin and cross-dimer screening and the product size shown on the sequence.">
   <meta property="og:url" content="https://xook.uk/primer-designer-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -49,6 +49,24 @@
     <p>It is the free energy of the last five bases taken as a stack of nearest neighbours. A very stable 3' end grips hard even where the rest of the primer matches poorly, which is exactly how a primer extends somewhere it should not. A 3' end that is too stable is rejected here for the same reason Primer3 rejects it.</p>
     <h3>Can I use these for cloning with overhangs?</h3>
     <p>Design the annealing part here, then add your restriction site or Gibson overlap to the 5' end. The 5' end does not take part in the first round of annealing, so the Tm reported here is the one that matters for the first few cycles. The Gibson cloning primers tool does the overlap arithmetic for you.</p>
+    <h2>Designing a pair, not two primers</h2>
+    <h3>The pair has to work together</h3>
+    <p>Two individually perfect primers with T<sub>m</sub> values 8&nbsp;&deg;C apart make a bad pair: at one annealing
+    temperature the cooler one binds loosely while the warmer is still fully bound, and that gap is where non-specific
+    product comes from. Keep them <b>within 5&nbsp;&deg;C</b>, both in the 58&ndash;62&nbsp;&deg;C range, and 18&ndash;24
+    nt long.</p>
+    <ul>
+    <li><b>3&prime; end matters most.</b> A G or C there helps, but not more than three in the last five bases &mdash; a
+    GC-rich 3&prime; end primes partial matches well enough to amplify them.</li>
+    <li><b>Check cross-dimers, not just self-dimers.</b> A 3&prime;-complementary pair makes primer-dimer in preference to
+    product from the first cycle.</li>
+    <li><b>For qPCR, keep the product 70&ndash;200 bp</b> and span an exon junction where you can, so genomic DNA does not
+    amplify.</li>
+    <li><b>Tails anneal from the binding region only</b> in the first two cycles, so set the early annealing temperature
+    by that part alone.</li>
+    </ul>
+    <p>Screen the final pair in <a href="dimer-calculator">primer dimer &amp; hairpin</a>, and check the amplicon against
+    <a href="restriction-calculator">restriction digest</a> if you plan to clone it.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cloning &amp; pcr tools</h2>
     <p><a href="ligation-calculator">DNA ligation</a> · <a href="gibson-calculator">Gibson cloning primers</a> · <a href="pcr-mix-calculator">PCR master mix</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>

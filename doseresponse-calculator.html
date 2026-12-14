@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Dose-response &amp; IC50 – free online tool | Xook</title>
-  <meta name="description" content="Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval. Free, no sign-up, runs in your browser.">
+  <title>IC50 / EC50 Calculator with 4PL Dose-Response Curve Fit | Xook</title>
+  <meta name="description" content="Fit a four-parameter dose-response curve to your data: IC50 or EC50, Hill slope, top and bottom plateaus, with the curve plotted and exportable.">
   <link rel="canonical" href="https://xook.uk/doseresponse-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Dose-response &amp; IC50 – free online tool | Xook">
-  <meta property="og:description" content="Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="IC50 / EC50 Calculator with 4PL Dose-Response Curve Fit | Xook">
+  <meta property="og:description" content="Fit a four-parameter dose-response curve to your data: IC50 or EC50, Hill slope, top and bottom plateaus, with the curve plotted and exportable.">
   <meta property="og:url" content="https://xook.uk/doseresponse-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -47,6 +47,23 @@
     <p>The curve has no real plateau at one end, so the midpoint is poorly determined. Add doses above or below the range rather than reporting the number.</p>
     <h3>Hill slope far from 1?</h3>
     <p>A slope much steeper than 1 can mean cooperativity, or just too few doses through the transition. A shallow slope often means a mixed population or a solubility limit. Either way it is a signal to look at the curve, not only the IC50.</p>
+    <h2>Fitting an IC50 you can defend</h2>
+    <h3>The curve needs both plateaus</h3>
+    <p>A four-parameter fit has a top, a bottom, a midpoint and a slope. If your highest dose has not flattened out, the
+    top plateau is being guessed and the IC50 moves with it &mdash; often by several fold. Span at least three orders of
+    magnitude, with points clustered around the midpoint rather than spread evenly.</p>
+    <ul>
+    <li><b>Fit on a log dose axis.</b> Fitting against linear concentration puts nearly all the leverage on the top two
+    points.</li>
+    <li><b>IC50 is not K<sub>i</sub>.</b> IC50 depends on substrate concentration; converting needs the Cheng&ndash;Prusoff
+    relation and a known K<sub>m</sub>. Quoting one as the other is a common slip in a methods section.</li>
+    <li><b>A Hill slope far from 1</b> means cooperativity, a mixed population, or a compound coming out of solution at the
+    top dose. Check the wells before you report the number.</li>
+    <li><b>Constrain the bottom to zero only if you have a true zero control</b>, and say that you did.</li>
+    </ul>
+    <p>Normalise to vehicle and a positive control on the same plate, not to another plate. For what the Hill slope does to
+    a curve, see <a href="biochem-sim-calculator">the equation visualizer</a>; for enzyme assays specifically,
+    <a href="enzyme-kinetics-calculator">enzyme kinetics</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More data &amp; plots tools</h2>
     <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="stdcurve-calculator">Standard curve</a> · <a href="upset-plot-calculator">UpSet plot</a></p>

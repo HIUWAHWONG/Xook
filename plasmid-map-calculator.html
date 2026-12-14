@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Plasmid map maker – free online tool | Xook</title>
-  <meta name="description" content="Draw publication-ready circular plasmid maps with directional gene features, promoters, and scale ticks. Free, no sign-up, runs in your browser.">
+  <title>Free Plasmid Map Maker (Circular Vector Diagram, PNG) | Xook</title>
+  <meta name="description" content="Draw a labelled circular plasmid map from feature coordinates: promoters, resistance markers, origins and inserts, downloadable as PNG. Runs in your browser.">
   <link rel="canonical" href="https://xook.uk/plasmid-map-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Plasmid map maker – free online tool | Xook">
-  <meta property="og:description" content="Draw publication-ready circular plasmid maps with directional gene features, promoters, and scale ticks. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="Free Plasmid Map Maker (Circular Vector Diagram, PNG) | Xook">
+  <meta property="og:description" content="Draw a labelled circular plasmid map from feature coordinates: promoters, resistance markers, origins and inserts, downloadable as PNG. Runs in your browser.">
   <meta property="og:url" content="https://xook.uk/plasmid-map-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,7 +34,7 @@
   <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
 
   <article id="page-info" class="page-info" data-tool="plasmid-map">
-    <h1 class="seo-h1">Plasmid map maker</h1>
+    <h1 class="seo-h1">Plasmid Map Maker</h1>
     <h2>About the Plasmid map maker tool</h2>
     <p>Draw publication-ready circular plasmid maps with directional gene features, promoters, and scale ticks.</p>
     <h3>How it's calculated</h3>
@@ -43,6 +43,25 @@
     <p>Not yet. Paste the feature positions as lines of text. Tell us on GitHub if GenBank import would help you.</p>
     <h3>Does a feature that crosses the origin work?</h3>
     <p>Give it as two features (for example 4800&ndash;5000 and 1&ndash;200) so both arcs are drawn correctly.</p>
+    <h2>Drawing a map people can read</h2>
+    <h3>Get the coordinates from the sequence, not the memory</h3>
+    <p>Feature positions drift as a construct is passed around, and a map drawn from an out-of-date list is worse than no
+    map. Take the coordinates from the actual plasmid sequence, and keep position 1 where the vector's own numbering
+    starts so your map matches the supplier's.</p>
+    <ul>
+    <li><b>Mark strand.</b> A resistance marker or an origin drawn on the wrong strand misleads anyone designing primers
+    from the map.</li>
+    <li><b>Show the unique cutters only.</b> A map with every site is unreadable; the useful ones are those cutting once
+    in the whole plasmid, which is what makes them a cloning site. Check with
+    <a href="restriction-calculator">restriction digest</a>.</li>
+    <li><b>Include the total length in the title.</b> It is the first thing anyone checks against a gel.</li>
+    <li><b>Keep feature names short</b> &mdash; AmpR, ori, CMV, EGFP. Long labels overlap on a circle and the map stops
+    being glanceable.</li>
+    </ul>
+    <h3>Before you trust it</h3>
+    <p>Verify the construct by sequencing across each junction, not just by a diagnostic digest: a digest confirms
+    fragment sizes and says nothing about a frameshift at a join. For the insert mass to use in the ligation, see
+    <a href="ligation-calculator">DNA ligation</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cloning &amp; pcr tools</h2>
     <p><a href="ligation-calculator">DNA ligation</a> · <a href="gibson-calculator">Gibson cloning primers</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="pcr-mix-calculator">PCR master mix</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>

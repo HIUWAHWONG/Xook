@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Plate reader parser – free online tool | Xook</title>
-  <meta name="description" content="Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs. Free, no sign-up, runs in your browser.">
+  <title>96-Well Plate Reader Parser (Blank Subtraction &amp; Replicate CV) | Xook</title>
+  <meta name="description" content="Paste an 8x12 absorbance or fluorescence grid from BioTek, Tecan or SpectraMax: blanks subtracted, replicates grouped, CV flagged, standards piped to a curve.">
   <link rel="canonical" href="https://xook.uk/plate-reader-parser-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Plate reader parser – free online tool | Xook">
-  <meta property="og:description" content="Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="96-Well Plate Reader Parser (Blank Subtraction &amp; Replicate CV) | Xook">
+  <meta property="og:description" content="Paste an 8x12 absorbance or fluorescence grid from BioTek, Tecan or SpectraMax: blanks subtracted, replicates grouped, CV flagged, standards piped to a curve.">
   <meta property="og:url" content="https://xook.uk/plate-reader-parser-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,9 +34,29 @@
   <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
 
   <article id="page-info" class="page-info" data-tool="plate-reader-parser">
-    <h1 class="seo-h1">Plate reader parser</h1>
+    <h1 class="seo-h1">96-Well Plate Reader Matrix Parser</h1>
     <h2>About the Plate reader parser tool</h2>
     <p>Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.</p>
+    <h2>Turning a raw plate export into numbers</h2>
+    <h3>Blank with the right wells</h3>
+    <p>The blank is medium or buffer treated exactly like the samples, in the same plate, not a well of water and not a
+    value from last week. Subtract the <b>mean</b> of several blank wells; a single blank carries its own noise into every
+    sample.</p>
+    <ul>
+    <li><b>A high CV near the blank is usually the blank's own noise</b>, not pipetting. A coefficient of variation is a
+    poor measure of scatter when the mean is close to zero, which is why the absolute SD is worth looking at beside
+    it.</li>
+    <li><b>Over 10% CV on replicates</b> is worth investigating before anything downstream: a bubble, a missed well, or a
+    tip touching the meniscus of the previous one.</li>
+    <li><b>Do not drop an outlier because it is inconvenient.</b> Which well to discard is a judgement about that plate,
+    and it belongs in the record.</li>
+    <li><b>Read the plate the same way every time.</b> Shake duration, settle time and read height all shift absolute
+    values; only comparisons within a plate are safe.</li>
+    </ul>
+    <h3>Layout matters more than the parsing</h3>
+    <p>Edge wells evaporate faster; keep the perimeter out of the analysis. See <a href="plate-calculator">plate
+    layout</a> for the arrangement, and <a href="stdcurve-calculator">standard curve</a> once the blanked standards are
+    ready.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More data &amp; plots tools</h2>
     <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="pca-calculator">PCA analysis</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="stdcurve-calculator">Standard curve</a> · <a href="upset-plot-calculator">UpSet plot</a></p>

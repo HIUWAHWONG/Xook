@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Sample size &amp; power – free online tool | Xook</title>
-  <meta name="description" content="How many samples per group you need, or the power of the n you have — for two means or two proportions. Free, no sign-up, runs in your browser.">
+  <title>Sample Size Calculator for a t-Test (Power, Effect Size) | Xook</title>
+  <meta name="description" content="How many replicates you need for a given effect size, power and alpha, and the power you have with the n you can afford. For two-group comparisons.">
   <link rel="canonical" href="https://xook.uk/power-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Sample size &amp; power – free online tool | Xook">
-  <meta property="og:description" content="How many samples per group you need, or the power of the n you have — for two means or two proportions. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="Sample Size Calculator for a t-Test (Power, Effect Size) | Xook">
+  <meta property="og:description" content="How many replicates you need for a given effect size, power and alpha, and the power you have with the n you can afford. For two-group comparisons.">
   <meta property="og:url" content="https://xook.uk/power-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,7 +34,7 @@
   <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
 
   <article id="page-info" class="page-info" data-tool="power">
-    <h1 class="seo-h1">Sample size &amp; power</h1>
+    <h1 class="seo-h1">Sample Size &amp; Statistical Power Calculator</h1>
     <h2>About the Sample size &amp; power tool</h2>
     <p>How many samples per group you need, or the power of the n you have — for two means or two proportions.</p>
     <h3>How it's calculated</h3>
@@ -47,6 +47,24 @@
     <p>It is the convention, and it means a one-in-five chance of missing a real effect of the size you specified. For an experiment that is expensive to repeat, or where a negative result will be published, 90% is a better target.</p>
     <h3>Does this cover ANOVA or regression?</h3>
     <p>No. This tool covers two groups. For factorial designs, repeated measures, survival endpoints or regression, use G*Power or a statistician — and do it before the experiment, not after.</p>
+    <h2>Working out how many replicates you need</h2>
+    <h3>Decide the effect size before you look at the data</h3>
+    <p>Power analysis needs an effect worth detecting and an estimate of the variability, and both have to come from
+    before the experiment &mdash; a pilot, published data, or the smallest difference that would change what you do. Using
+    the observed effect from the experiment you just ran gives post-hoc power, which is a restatement of the p-value and
+    tells you nothing.</p>
+    <ul>
+    <li><b>The usual targets are 80% power at &alpha; = 0.05</b>, two-sided. 90% is better if the experiment is expensive
+    to repeat.</li>
+    <li><b>n is biological replicates.</b> Three wells from one culture are one measurement; counting them as n = 3
+    inflates the power you think you have and is the commonest reason a result does not reproduce.</li>
+    <li><b>Halving the detectable effect costs four times the n.</b> Sample size scales with the inverse square of the
+    effect size, so reducing variability is usually cheaper than adding replicates.</li>
+    <li><b>Correct for multiple comparisons</b> in the plan, not afterwards: testing twenty endpoints at 0.05 is not a 5%
+    error rate.</li>
+    </ul>
+    <p>For the variability itself, plot what you have with <a href="barplot-calculator">bar plots</a>; for genome-scale
+    testing, the FDR discussion in <a href="de-analysis-calculator">differential expression</a> applies instead.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More data &amp; plots tools</h2>
     <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="stdcurve-calculator">Standard curve</a> · <a href="upset-plot-calculator">UpSet plot</a></p>

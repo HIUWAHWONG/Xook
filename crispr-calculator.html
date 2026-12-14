@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>CRISPR sgRNA finder – free online tool | Xook</title>
-  <meta name="description" content="Scan DNA sequences for SpCas9 (5'-NGG) sgRNA targets on both strands with GC% and efficiency heuristics. Free, no sign-up, runs in your browser.">
+  <title>CRISPR sgRNA Finder (SpCas9 NGG PAM, On-Target Score) | Xook</title>
+  <meta name="description" content="Find SpCas9 guides in your sequence: every NGG PAM on both strands, with GC content, a poly-T check and an on-target score. Nothing is uploaded.">
   <link rel="canonical" href="https://xook.uk/crispr-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="CRISPR sgRNA finder – free online tool | Xook">
-  <meta property="og:description" content="Scan DNA sequences for SpCas9 (5'-NGG) sgRNA targets on both strands with GC% and efficiency heuristics. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="CRISPR sgRNA Finder (SpCas9 NGG PAM, On-Target Score) | Xook">
+  <meta property="og:description" content="Find SpCas9 guides in your sequence: every NGG PAM on both strands, with GC content, a poly-T check and an on-target score. Nothing is uploaded.">
   <meta property="og:url" content="https://xook.uk/crispr-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -43,6 +43,26 @@
     <p>SpCas9 with an NGG PAM and a 20 nt spacer. Other enzymes (Cas12a/Cpf1, SaCas9, base editors) use different PAMs and spacer lengths.</p>
     <h3>Why does my guide score low?</h3>
     <p>Usually extreme GC content, a poly-T stretch, or a T immediately before the PAM. Pick another window nearby.</p>
+    <h2>Choosing an sgRNA</h2>
+    <h3>What to look at after the score</h3>
+    <p>Every NGG on both strands is a candidate; most of them are poor. The guide you want is the one that satisfies all
+    of these, not the one with the highest single number.</p>
+    <ul>
+    <li><b>GC between 40 and 80%.</b> Below 40 the guide binds weakly; above 80 it tolerates mismatches and cuts
+    off-target.</li>
+    <li><b>No run of four or more T.</b> TTTT terminates transcription from a U6 promoter, so the guide is never made at
+    all &mdash; the single most common reason a cloned guide does nothing.</li>
+    <li><b>Cut site within about 10 bp of your edit</b> for HDR. Efficiency falls off sharply with distance, and past
+    about 30 bp it is usually not worth attempting.</li>
+    <li><b>Check off-targets properly.</b> This tool finds sites in the sequence you give it; it does not search a genome.
+    Run the final two or three guides through a genome-wide off-target tool, paying particular attention to mismatches in
+    the 12 bp seed next to the PAM.</li>
+    </ul>
+    <h3>Before you order</h3>
+    <p>Confirm the target region by sequencing your own cells &mdash; a SNP under the PAM or the seed kills the guide, and
+    cell lines drift from the reference. For the primers to amplify and sequence that region, see
+    <a href="primer-designer-calculator">primer designer</a> and <a href="ab1-viewer-calculator">the chromatogram
+    viewer</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More sequences tools</h2>
     <p><a href="ab1-viewer-calculator">Chromatogram viewer</a> · <a href="codon-opt-calculator">Codon optimizer</a> · <a href="seq-tools-calculator">DNA reverse complement &amp; ORF</a> · <a href="msa-viewer-calculator">Sequence alignment plot</a></p>

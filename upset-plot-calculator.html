@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>UpSet plot – free online tool | Xook</title>
-  <meta name="description" content="Compare 3 to 8 gene or sample lists as an UpSet plot, and read off the genes in any intersection. Free, no sign-up, runs in your browser.">
+  <title>UpSet Plot Generator for Set Intersections (Beyond Venn) | Xook</title>
+  <meta name="description" content="Visualise intersections between many sets where a Venn diagram fails: sorted intersection sizes, set totals and a matrix, exportable as SVG.">
   <link rel="canonical" href="https://xook.uk/upset-plot-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="UpSet plot – free online tool | Xook">
-  <meta property="og:description" content="Compare 3 to 8 gene or sample lists as an UpSet plot, and read off the genes in any intersection. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="UpSet Plot Generator for Set Intersections (Beyond Venn) | Xook">
+  <meta property="og:description" content="Visualise intersections between many sets where a Venn diagram fails: sorted intersection sizes, set totals and a matrix, exportable as SVG.">
   <meta property="og:url" content="https://xook.uk/upset-plot-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -47,6 +47,23 @@
     <p>Yes &mdash; that is what the copy button is for. Clicking a bar lists exactly the elements behind it, one per line, ready to paste into DAVID, Enrichr, g:Profiler or clusterProfiler. Nothing is uploaded to produce it; the whole calculation runs in the page.</p>
     <h3>How are the lists matched?</h3>
     <p>Each list is split on newlines, commas, tabs and semicolons, stray quotes and spaces are stripped, and repeats within one list are dropped. Case-insensitive matching is on by default, so TP53 and tp53 are one gene; turn it off and they are two. Whichever spelling appeared first is the one shown back.</p>
+    <h2>Showing intersections past three sets</h2>
+    <h3>Where a Venn diagram stops working</h3>
+    <p>Three sets are fine, four are hard to draw truthfully and five are unreadable. An UpSet plot shows the same
+    information as a sorted bar chart of intersection sizes with a matrix underneath saying which sets each bar belongs to,
+    so twenty sets are as legible as three.</p>
+    <ul>
+    <li><b>Intersections here are disjoint.</b> The bar for "A and B" is the number in A and B and <i>not</i> in C, which
+    is what a Venn region shows too &mdash; and not what "the A&ndash;B overlap" usually means in a sentence. Say which you
+    mean when quoting a number.</li>
+    <li><b>Normalise identifiers first.</b> Mixed symbols and Ensembl IDs, trailing version numbers and species
+    differences shrink every intersection for reasons unrelated to biology.</li>
+    <li><b>Sort by size, not by set order</b>, and show the set totals alongside: a large intersection between two large
+    sets may be less surprising than a small one between two small sets.</li>
+    <li><b>Cut every list the same way.</b> Lists at different thresholds overlap poorly even when the data agree.</li>
+    </ul>
+    <p>For two or three sets a <a href="venn-calculator">Venn diagram</a> is still clearer; the lists usually come from
+    <a href="de-analysis-calculator">differential expression</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More data &amp; plots tools</h2>
     <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="stdcurve-calculator">Standard curve</a></p>

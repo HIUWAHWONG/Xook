@@ -21,7 +21,12 @@
   "related": [
    "buffer-ph",
    "antibiotics"
-  ]
+  ],
+  "h1": "Common Lab Buffer Recipes",
+  "title": "Lab Buffer Recipes (TAE, TBE, PBS, TBS, SDS-PAGE) | Xook",
+  "description": "Recipes for the buffers a molecular biology lab actually uses, scaled to the volume you need: TAE, TBE, PBS, TBS, running and transfer buffer.",
+  "guideTitle": "Making up the buffers a lab actually uses",
+  "guide": "<h3>The ones worth keeping as a concentrate</h3>\n<ul>\n<li><b>TAE 50&times;</b> and <b>TBE 10&times;</b> for gels. TBE buffers better on long runs; TAE is kinder to DNA you\nintend to extract and ligate. TBE concentrate crystallises in the cold &mdash; warm and redissolve before use.</li>\n<li><b>PBS 10&times;</b> precipitates at 4&nbsp;&deg;C and redissolves on warming; make the working dilution fresh.</li>\n<li><b>SDS-PAGE running buffer</b> (25 mM Tris, 192 mM glycine, 0.1% SDS) is <b>never pH-adjusted</b>. It comes out at\nabout 8.3 on its own, and titrating it with HCl adds chloride that changes how the gel runs.</li>\n<li><b>Transfer buffer</b>: methanol helps small proteins bind and hinders large ones. Drop it to 10% for anything over\nabout 100 kDa, and keep the buffer cold &mdash; transfer generates real heat.</li>\n</ul>\n<h3>Two habits worth having</h3>\n<p>Label with the date and the maker's initials, and treat an unlabelled bottle as unknown. Anything with glutamine,\nDTT or antibiotics is not a shelf-stable buffer: those go in at use, not into the concentrate.</p>\n<p>For a pH you have to titrate to, see <a href=\"buffer-ph-calculator\">buffer pH &amp; recipe</a>; to weigh out a\ncomponent, <a href=\"molarity-calculator\">molarity</a>.</p>"
  },
  "cells": {
   "method": "<p><b>Hemocytometer</b>: cells/mL = (cells counted ÷ large squares) × dilution factor &times; 10<sup>4</sup> (one large square holds 0.1 µL). Viability = live ÷ (live + dead).</p><p><b>Seeding</b>: total cells = cells per well × wells × (1 + extra %); suspension = total cells ÷ cells per mL; medium = total volume − suspension.</p>",
@@ -206,7 +211,11 @@
   "h1": "CRISPR sgRNA Finder &amp; Off-target Check",
   "related": [
    "oligo"
-  ]
+  ],
+  "title": "CRISPR sgRNA Finder (SpCas9 NGG PAM, On-Target Score) | Xook",
+  "description": "Find SpCas9 guides in your sequence: every NGG PAM on both strands, with GC content, a poly-T check and an on-target score. Nothing is uploaded.",
+  "guideTitle": "Choosing an sgRNA",
+  "guide": "<h3>What to look at after the score</h3>\n<p>Every NGG on both strands is a candidate; most of them are poor. The guide you want is the one that satisfies all\nof these, not the one with the highest single number.</p>\n<ul>\n<li><b>GC between 40 and 80%.</b> Below 40 the guide binds weakly; above 80 it tolerates mismatches and cuts\noff-target.</li>\n<li><b>No run of four or more T.</b> TTTT terminates transcription from a U6 promoter, so the guide is never made at\nall &mdash; the single most common reason a cloned guide does nothing.</li>\n<li><b>Cut site within about 10 bp of your edit</b> for HDR. Efficiency falls off sharply with distance, and past\nabout 30 bp it is usually not worth attempting.</li>\n<li><b>Check off-targets properly.</b> This tool finds sites in the sequence you give it; it does not search a genome.\nRun the final two or three guides through a genome-wide off-target tool, paying particular attention to mismatches in\nthe 12 bp seed next to the PAM.</li>\n</ul>\n<h3>Before you order</h3>\n<p>Confirm the target region by sequencing your own cells &mdash; a SNP under the PAM or the seed kills the guide, and\ncell lines drift from the reference. For the primers to amplify and sequence that region, see\n<a href=\"primer-designer-calculator\">primer designer</a> and <a href=\"ab1-viewer-calculator\">the chromatogram\nviewer</a>.</p>"
  },
  "de-analysis": {
   "method": "<p><b>This is a quick look at your data, not a replacement for DESeq2 or edgeR.</b> Use it to explore a matrix in seconds; for the analysis that goes into a paper use DESeq2 or edgeR, which model counts with a negative binomial distribution and share information across genes to estimate dispersion.</p><p>Values are log2(x + 1) transformed unless you mark them as already log2. For each gene: log2 fold change = mean(treated) &minus; mean(control) on the log scale; the p-value comes from Welch's t-test (unequal variances, Welch&ndash;Satterthwaite degrees of freedom); and FDR is the Benjamini&ndash;Hochberg adjustment across all genes. The volcano plot shows log2FC against &minus;log10(FDR).</p><p>There is no library-size normalisation, dispersion shrinkage, batch modelling or fold-change shrinkage. Normalise your matrix (TPM, FPKM or DESeq2-normalised counts) before pasting it in.</p>",
@@ -303,7 +312,12 @@
     "Does a feature that crosses the origin work?",
     "Give it as two features (for example 4800&ndash;5000 and 1&ndash;200) so both arcs are drawn correctly."
    ]
-  ]
+  ],
+  "h1": "Plasmid Map Maker",
+  "title": "Free Plasmid Map Maker (Circular Vector Diagram, PNG) | Xook",
+  "description": "Draw a labelled circular plasmid map from feature coordinates: promoters, resistance markers, origins and inserts, downloadable as PNG. Runs in your browser.",
+  "guideTitle": "Drawing a map people can read",
+  "guide": "<h3>Get the coordinates from the sequence, not the memory</h3>\n<p>Feature positions drift as a construct is passed around, and a map drawn from an out-of-date list is worse than no\nmap. Take the coordinates from the actual plasmid sequence, and keep position 1 where the vector's own numbering\nstarts so your map matches the supplier's.</p>\n<ul>\n<li><b>Mark strand.</b> A resistance marker or an origin drawn on the wrong strand misleads anyone designing primers\nfrom the map.</li>\n<li><b>Show the unique cutters only.</b> A map with every site is unreadable; the useful ones are those cutting once\nin the whole plasmid, which is what makes them a cloning site. Check with\n<a href=\"restriction-calculator\">restriction digest</a>.</li>\n<li><b>Include the total length in the title.</b> It is the first thing anyone checks against a gel.</li>\n<li><b>Keep feature names short</b> &mdash; AmpR, ori, CMV, EGFP. Long labels overlap on a circle and the map stops\nbeing glanceable.</li>\n</ul>\n<h3>Before you trust it</h3>\n<p>Verify the construct by sequencing across each junction, not just by a diagnostic digest: a digest confirms\nfragment sizes and says nothing about a frameshift at a join. For the insert mass to use in the ligation, see\n<a href=\"ligation-calculator\">DNA ligation</a>.</p>"
  },
  "protein-mw": {
   "method": "<p>Molecular weight is the sum of the average residue masses plus one water for the finished chain, using the IUPAC amino-acid weights that ExPASy ProtParam uses. The average water is 18.0153 — the monoisotopic 18.0106 would be wrong here, and over a few hundred peptide bonds the two differ by most of a dalton.</p><p>The isoelectric point is the pH at which the net charge is zero, found by bisection over the <b>Bjellqvist pKa values</b> — the same set ProtParam uses, including the shift each terminus takes depending on which residue it is. That last part is what most calculators leave out, and it is why their pI can differ from ProtParam's by a few tenths.</p><p>The extinction coefficient at 280 nm follows Pace et al. (1995): 5500 M<sup>-1</sup>cm<sup>-1</sup> per tryptophan, 1490 per tyrosine, and 125 per cystine for the oxidised figure.</p><p>Checked against Biopython in the test suite: molecular weight to within 0.05 Da, pI and both extinction coefficients exactly.</p>",
@@ -324,7 +338,11 @@
   "h1": "Protein Molecular Weight &amp; pI Calculator",
   "related": [
    "codon-opt"
-  ]
+  ],
+  "title": "Protein MW, pI & Extinction Coefficient Calculator | Xook",
+  "description": "Molecular weight, theoretical pI and the A280 extinction coefficient from an amino acid sequence, with and without disulfides. Runs in your browser.",
+  "guideTitle": "Quantifying a protein by A280",
+  "guide": "<h3>The extinction coefficient comes from three residues</h3>\n<p><b>&epsilon;<sub>280</sub> = n<sub>W</sub> &times; 5500 + n<sub>Y</sub> &times; 1490</b>, plus 125 per disulfide.\nA protein with no tryptophan and no tyrosine cannot be quantified by A280 at all; one with no tryptophan carries a\nmuch larger error, so treat it as an estimate and use a colorimetric assay instead.</p>\n<ul>\n<li><b>A280 counts anything aromatic.</b> Nucleic acid contamination inflates it badly &mdash; check A260/A280, which\nshould be around 0.57 for pure protein.</li>\n<li><b>Use the reduced value unless you know the disulfides form.</b> The difference is small but systematic.</li>\n<li><b>Theoretical pI assumes a fully unfolded chain</b> with standard pKa values. Real proteins routinely run\n1&ndash;2 units away on an IEF gel because buried residues titrate differently. Use it to choose a starting buffer,\nnot as a measurement.</li>\n<li><b>Buffer at least one unit from the pI</b> for anything you need to keep soluble &mdash; solubility is at its\nminimum there.</li>\n</ul>\n<p>For the assay-based route and loading a gel, see <a href=\"protein-wb-calculator\">BCA / Bradford &amp; WB\nloading</a>; for a molar extinction used in kinetics, <a href=\"enzyme-kinetics-calculator\">enzyme kinetics</a>.</p>"
  },
  "protein-wb": {
   "method": "<p><b>Standard curve</b>: least-squares straight line of absorbance against the BSA standards, giving slope, intercept and R&sup2;. A sample's concentration is (OD &minus; intercept) / slope, times its dilution factor. The &plusmn; figure beside it is the 95% confidence interval on that back-calculation, which widens towards the ends of the curve and with a poorer fit &mdash; it is what tells you whether two lanes really differ.</p><p><b>Loading</b>: dye = well volume &divide; the buffer's strength (20 &micro;L in 5&times; buffer takes 4 &micro;L of dye); sample = micrograms per lane &divide; concentration; lysis buffer makes every lane up to the same final volume, so equal protein is loaded in equal volumes.</p><p><b>What gets flagged</b>: a reading above the top standard or below the bottom one, because that concentration is extrapolated rather than measured; a reading below the blank, which gives a negative concentration and means the plate rather than the sample; an R&sup2; under 0.98, where the line is no longer describing the standards; and a sample too dilute to reach the target micrograms in the well, with the most that will fit.</p>",
@@ -491,7 +509,11 @@
   "h1": "IC50 Dose-response Curve Fitter (4PL)",
   "related": [
    "biochem-sim"
-  ]
+  ],
+  "title": "IC50 / EC50 Calculator with 4PL Dose-Response Curve Fit | Xook",
+  "description": "Fit a four-parameter dose-response curve to your data: IC50 or EC50, Hill slope, top and bottom plateaus, with the curve plotted and exportable.",
+  "guideTitle": "Fitting an IC50 you can defend",
+  "guide": "<h3>The curve needs both plateaus</h3>\n<p>A four-parameter fit has a top, a bottom, a midpoint and a slope. If your highest dose has not flattened out, the\ntop plateau is being guessed and the IC50 moves with it &mdash; often by several fold. Span at least three orders of\nmagnitude, with points clustered around the midpoint rather than spread evenly.</p>\n<ul>\n<li><b>Fit on a log dose axis.</b> Fitting against linear concentration puts nearly all the leverage on the top two\npoints.</li>\n<li><b>IC50 is not K<sub>i</sub>.</b> IC50 depends on substrate concentration; converting needs the Cheng&ndash;Prusoff\nrelation and a known K<sub>m</sub>. Quoting one as the other is a common slip in a methods section.</li>\n<li><b>A Hill slope far from 1</b> means cooperativity, a mixed population, or a compound coming out of solution at the\ntop dose. Check the wells before you report the number.</li>\n<li><b>Constrain the bottom to zero only if you have a true zero control</b>, and say that you did.</li>\n</ul>\n<p>Normalise to vehicle and a positive control on the same plate, not to another plate. For what the Hill slope does to\na curve, see <a href=\"biochem-sim-calculator\">the equation visualizer</a>; for enzyme assays specifically,\n<a href=\"enzyme-kinetics-calculator\">enzyme kinetics</a>.</p>"
  },
  "power": {
   "method": "<p>For two means, power is computed from the <b>noncentral t distribution</b>: with n per group, noncentrality δ = d·√(n/2) where d is Cohen's d, and power = P(|T<sub>df,δ</sub>| &gt; t<sub>crit</sub>). This is what G*Power does; the normal approximation found in textbooks understates power by several percentage points when n is small. Sample size is found by stepping n up until the target power is reached.</p><p>For two proportions, power uses the normal approximation to the binomial, with the variance pooled under the null hypothesis.</p>",
@@ -512,7 +534,12 @@
     "Does this cover ANOVA or regression?",
     "No. This tool covers two groups. For factorial designs, repeated measures, survival endpoints or regression, use G*Power or a statistician — and do it before the experiment, not after."
    ]
-  ]
+  ],
+  "h1": "Sample Size &amp; Statistical Power Calculator",
+  "title": "Sample Size Calculator for a t-Test (Power, Effect Size) | Xook",
+  "description": "How many replicates you need for a given effect size, power and alpha, and the power you have with the n you can afford. For two-group comparisons.",
+  "guideTitle": "Working out how many replicates you need",
+  "guide": "<h3>Decide the effect size before you look at the data</h3>\n<p>Power analysis needs an effect worth detecting and an estimate of the variability, and both have to come from\nbefore the experiment &mdash; a pilot, published data, or the smallest difference that would change what you do. Using\nthe observed effect from the experiment you just ran gives post-hoc power, which is a restatement of the p-value and\ntells you nothing.</p>\n<ul>\n<li><b>The usual targets are 80% power at &alpha; = 0.05</b>, two-sided. 90% is better if the experiment is expensive\nto repeat.</li>\n<li><b>n is biological replicates.</b> Three wells from one culture are one measurement; counting them as n = 3\ninflates the power you think you have and is the commonest reason a result does not reproduce.</li>\n<li><b>Halving the detectable effect costs four times the n.</b> Sample size scales with the inverse square of the\neffect size, so reducing variability is usually cheaper than adding replicates.</li>\n<li><b>Correct for multiple comparisons</b> in the plan, not afterwards: testing twenty endpoints at 0.05 is not a 5%\nerror rate.</li>\n</ul>\n<p>For the variability itself, plot what you have with <a href=\"barplot-calculator\">bar plots</a>; for genome-scale\ntesting, the FDR discussion in <a href=\"de-analysis-calculator\">differential expression</a> applies instead.</p>"
  },
  "doubling": {
   "method": "<p><b>Doubling time = t × ln2 / ln(N<sub>t</sub>/N<sub>0</sub>)</b>, the time for an exponentially growing culture to double. Population doublings over the interval are log<sub>2</sub>(N<sub>t</sub>/N<sub>0</sub>); added over passages these give the population doubling level (PDL) of the line.</p><p>To plan a passage, the same relation is run backwards: seed N<sub>target</sub> / 2<sup>(days/doubling time)</sup>.</p>",
@@ -652,7 +679,12 @@
     "Why did my timer ring late?",
     "Browsers throttle hidden background tabs, so a timer in a buried tab can fire a little behind. For a step where seconds matter keep the tab visible, or use a hardware timer."
    ]
-  ]
+  ],
+  "h1": "Bench Timers",
+  "title": "Multiple Lab Bench Timers in One Tab (Named, Parallel) | Xook",
+  "description": "Several named countdown timers running at once, for incubations, washes and blocking steps, so one tab replaces a drawer of kitchen timers.",
+  "guideTitle": "Running several incubations at once",
+  "guide": "<h3>Name every timer</h3>\n<p>Three unnamed countdowns are worse than none: when two go off together, nobody knows which is the blocking step and\nwhich is the wash. Name them for the step and the sample, and the tab becomes a record of what is running.</p>\n<ul>\n<li><b>Start the timer when the step starts</b>, not when you remember. The commonest error in a long protocol is a\nblock that ran 90 minutes instead of 60 because the timer went on after the bench was tidied.</li>\n<li><b>Browser tabs can be throttled.</b> A background tab may fire late in some browsers, so for anything where a\nminute matters &mdash; a short enzymatic step, a stop reaction &mdash; keep the tab visible or use a hardware\ntimer.</li>\n<li><b>Build in the handling time.</b> A five-minute wash across twelve blots is not five minutes; stagger the starts\nrather than hoping.</li>\n<li><b>Write the actual times in the record afterwards</b>, not the intended ones.</li>\n</ul>\n<p>For the steps themselves, <a href=\"maintenance-calculator\">equipment maintenance</a> keeps the recurring ones on a\nschedule, and <a href=\"plate-calculator\">plate layout</a> covers what is incubating.</p>"
  },
  "enzyme-kinetics": {
   "h1": "Enzyme Kinetics &amp; Inhibitor Visualizer (Michaelis-Menten)",
@@ -679,7 +711,11 @@
   "related": [
    "serial-dilution",
    "dilution"
-  ]
+  ],
+  "title": "Michaelis-Menten Km & Vmax Calculator (with Inhibitors) | Xook",
+  "description": "Fit Km and Vmax from initial rates, compare competitive, uncompetitive and non-competitive inhibition, and see the Lineweaver-Burk plot alongside the direct fit.",
+  "guideTitle": "Measuring Km and Vmax",
+  "guide": "<h3>Initial rates, or nothing else matters</h3>\n<p>Michaelis&ndash;Menten assumes you are measuring the <b>initial</b> rate, before more than about 10% of substrate is\nconsumed and before any product inhibition. A rate taken from a curve that has already bent is not v<sub>0</sub>, and\nno amount of fitting fixes it.</p>\n<ul>\n<li><b>Span 0.2 to 5 &times; K<sub>m</sub>.</b> All substrate concentrations far below K<sub>m</sub> give a straight\nline through the origin and no K<sub>m</sub>; all far above give V<sub>max</sub> and no K<sub>m</sub> either.</li>\n<li><b>Fit the hyperbola directly, not Lineweaver&ndash;Burk.</b> The double-reciprocal plot inflates the error on the\nsmallest rates enormously; use it to look at an inhibition pattern, never to get the numbers.</li>\n<li><b>Keep enzyme constant and well below substrate.</b> If rate is not proportional to enzyme concentration, you are\noutside the assumptions.</li>\n<li><b>Inhibition patterns:</b> competitive raises apparent K<sub>m</sub> at constant V<sub>max</sub>; uncompetitive\nlowers both; non-competitive lowers V<sub>max</sub> at constant K<sub>m</sub>.</li>\n</ul>\n<p>k<sub>cat</sub> needs an accurate active enzyme concentration &mdash; see\n<a href=\"protein-mw-calculator\">protein MW &amp; pI</a> for the extinction coefficient. For IC50 work,\n<a href=\"doseresponse-calculator\">dose-response</a>.</p>"
  },
  "primer-designer": {
   "h1": "PCR &amp; qPCR Primer Designer (Tm, GC clamp, dimers)",
@@ -709,7 +745,11 @@
   ],
   "related": [
    "qpcr"
-  ]
+  ],
+  "title": "PCR & qPCR Primer Designer (Tm, GC, Dimer Check) | Xook",
+  "description": "Design primer pairs against your template: matched Tm, GC and 3' stability, with hairpin and cross-dimer screening and the product size shown on the sequence.",
+  "guideTitle": "Designing a pair, not two primers",
+  "guide": "<h3>The pair has to work together</h3>\n<p>Two individually perfect primers with T<sub>m</sub> values 8&nbsp;&deg;C apart make a bad pair: at one annealing\ntemperature the cooler one binds loosely while the warmer is still fully bound, and that gap is where non-specific\nproduct comes from. Keep them <b>within 5&nbsp;&deg;C</b>, both in the 58&ndash;62&nbsp;&deg;C range, and 18&ndash;24\nnt long.</p>\n<ul>\n<li><b>3&prime; end matters most.</b> A G or C there helps, but not more than three in the last five bases &mdash; a\nGC-rich 3&prime; end primes partial matches well enough to amplify them.</li>\n<li><b>Check cross-dimers, not just self-dimers.</b> A 3&prime;-complementary pair makes primer-dimer in preference to\nproduct from the first cycle.</li>\n<li><b>For qPCR, keep the product 70&ndash;200 bp</b> and span an exon junction where you can, so genomic DNA does not\namplify.</li>\n<li><b>Tails anneal from the binding region only</b> in the first two cycles, so set the early annealing temperature\nby that part alone.</li>\n</ul>\n<p>Screen the final pair in <a href=\"dimer-calculator\">primer dimer &amp; hairpin</a>, and check the amplicon against\n<a href=\"restriction-calculator\">restriction digest</a> if you plan to clone it.</p>"
  },
  "percent-molarity": {
   "h1": "Percent to Molar Converter (% w/v, % w/w, % v/v)",
@@ -737,7 +777,11 @@
    "molarity",
    "dilution",
    "molecular-weight"
-  ]
+  ],
+  "title": "Percent to Molarity Converter (w/v, w/w, mg/mL) | Xook",
+  "description": "Convert between percentage solutions and molarity: w/v, w/w and mg/mL to mol/L and back, for the reagents a lab keeps as a percentage.",
+  "guideTitle": "Converting a percentage to a concentration",
+  "guide": "<h3>Three different percentages</h3>\n<ul>\n<li><b>% w/v</b> &mdash; grams per 100 mL. 10% SDS is 100 g/L. This is what nearly every lab reagent means.</li>\n<li><b>% w/w</b> &mdash; grams per 100 g of solution, used for concentrated acids and anything sold by assay. It needs\nthe density to become a concentration.</li>\n<li><b>% v/v</b> &mdash; millilitres per 100 mL, for ethanol, glycerol, Triton and methanol.</li>\n</ul>\n<p>Mixing them up is a factor of the density: 37% w/w HCl at 1.19 g/mL is 44% w/v, not 37%.</p>\n<h3>At the bench</h3>\n<ul>\n<li><b>Glycerol and Triton are measured by weight</b> in practice. They are viscous enough that a pipetted volume is\nshort; weigh them, using the density to convert.</li>\n<li><b>SDS above about 10% precipitates in the cold</b> and redissolves at 37&nbsp;&deg;C. Do not make a 20% stock you\nwill store at 4&nbsp;&deg;C.</li>\n<li><b>v/v is not additive.</b> 50 mL ethanol plus 50 mL water is less than 100 mL; make up to volume rather than\nadding volumes.</li>\n</ul>\n<p>For molarity from a formula weight see <a href=\"molarity-calculator\">molarity</a>; for concentrated acids and\nbases, <a href=\"acid-base-molarity-calculator\">acid &amp; base molarity</a>.</p>"
  },
  "transformation-efficiency": {
   "h1": "Transformation Efficiency Calculator (CFU per µg)",
@@ -765,7 +809,11 @@
    "ligation",
    "gibson",
    "antibiotics"
-  ]
+  ],
+  "title": "Transformation Efficiency Calculator (CFU per ug DNA) | Xook",
+  "description": "Transformation efficiency in CFU per microgram, including the plated fraction and the dilution, with the competent cell grade it corresponds to.",
+  "guideTitle": "Measuring competent cells",
+  "guide": "<h3>Include both factors people forget</h3>\n<p><b>CFU/&micro;g = colonies &times; dilution &times; (recovery volume &divide; volume plated) &divide; &micro;g of\nDNA.</b> Leaving out the plated fraction, or the dilution, understates the result by exactly that factor &mdash; a\n100 &micro;L plating from 1 mL of recovery is a tenfold correction on its own.</p>\n<ul>\n<li><b>Use 100 pg to 1 ng of supercoiled control plasmid</b>, not your ligation. More DNA saturates the cells and the\nefficiency comes out low; a ligation mixture is not a defined mass of intact plasmid.</li>\n<li><b>Typical grades:</b> 10<sup>6</sup>&ndash;10<sup>7</sup> CFU/&micro;g for home-made chemically competent cells,\n10<sup>8</sup>&ndash;10<sup>9</sup> for a commercial high-efficiency prep, above 10<sup>9</sup> for\nelectrocompetent.</li>\n<li><b>Count a plate in the 30&ndash;300 range.</b> Outside it the count is unreliable, so plate two volumes.</li>\n<li><b>Salt kills electroporation.</b> A hundredfold drop against the cells' rating usually means carry-over from the\nligation &mdash; heat-inactivate or clean up first.</li>\n</ul>\n<p>For the ligation that goes in, see <a href=\"ligation-calculator\">DNA ligation</a>; for the plate count itself,\n<a href=\"cfu-calculator\">CFU/mL</a>.</p>"
  },
  "transfection-mix": {
   "h1": "Transfection Mix Calculator (Lipofectamine &amp; PEI)",
@@ -792,7 +840,11 @@
   "related": [
    "cells",
    "doubling"
-  ]
+  ],
+  "title": "Transfection Mix Calculator (DNA, Reagent Ratio, Plate Format) | Xook",
+  "description": "Tube A and tube B volumes for lipid or PEI transfection, scaled to plate format and well count, with DNA density and reagent ratio checked for toxicity.",
+  "guideTitle": "Setting up a transfection",
+  "guide": "<h3>The two numbers that kill a plate</h3>\n<ul>\n<li><b>DNA above about 0.5 &micro;g/cm<sup>2</sup></b> is toxic in itself. For a 6-well that is roughly 5 &micro;g per\nwell as a ceiling, and most protocols sit well under it. More DNA past that point buys cell death, not\nexpression.</li>\n<li><b>Reagent to DNA past about 4:1</b> means the cationic lipid or PEI is doing more damage to the membrane than it\nis delivering. Titrate the ratio down before raising the DNA.</li>\n</ul>\n<h3>The rest of the protocol</h3>\n<ul>\n<li><b>Serum-free medium for both tubes</b> &mdash; serum interferes with complex formation. Opti-MEM or plain DMEM,\nnot the culture medium.</li>\n<li><b>Combine B into A, then stand 15&ndash;20 minutes.</b> Longer than about 30 and the complexes aggregate and\nsettle out.</li>\n<li><b>50&ndash;80% confluent at transfection.</b> Sparse cells take it badly and a confluent monolayer takes up very\nlittle.</li>\n<li><b>Add dropwise and rock gently</b>, not in one stream into one corner.</li>\n</ul>\n<p>Antibiotics during transfection raise toxicity sharply &mdash; leave them out for the first few hours. For the cell\ndensity to seed the day before, see <a href=\"cells-calculator\">cell count &amp; seeding</a>.</p>"
  },
  "upset-plot": {
   "h1": "UpSet Plot Generator for Multi-Set Intersections",
@@ -819,7 +871,11 @@
   "related": [
    "venn",
    "de-analysis"
-  ]
+  ],
+  "title": "UpSet Plot Generator for Set Intersections (Beyond Venn) | Xook",
+  "description": "Visualise intersections between many sets where a Venn diagram fails: sorted intersection sizes, set totals and a matrix, exportable as SVG.",
+  "guideTitle": "Showing intersections past three sets",
+  "guide": "<h3>Where a Venn diagram stops working</h3>\n<p>Three sets are fine, four are hard to draw truthfully and five are unreadable. An UpSet plot shows the same\ninformation as a sorted bar chart of intersection sizes with a matrix underneath saying which sets each bar belongs to,\nso twenty sets are as legible as three.</p>\n<ul>\n<li><b>Intersections here are disjoint.</b> The bar for \"A and B\" is the number in A and B and <i>not</i> in C, which\nis what a Venn region shows too &mdash; and not what \"the A&ndash;B overlap\" usually means in a sentence. Say which you\nmean when quoting a number.</li>\n<li><b>Normalise identifiers first.</b> Mixed symbols and Ensembl IDs, trailing version numbers and species\ndifferences shrink every intersection for reasons unrelated to biology.</li>\n<li><b>Sort by size, not by set order</b>, and show the set totals alongside: a large intersection between two large\nsets may be less surprising than a small one between two small sets.</li>\n<li><b>Cut every list the same way.</b> Lists at different thresholds overlap poorly even when the data agree.</li>\n</ul>\n<p>For two or three sets a <a href=\"venn-calculator\">Venn diagram</a> is still clearer; the lists usually come from\n<a href=\"de-analysis-calculator\">differential expression</a>.</p>"
  },
  "buffer-ph": {
   "h1": "Buffer pH Calculator (Henderson-Hasselbalch, with temperature)",
@@ -847,7 +903,11 @@
    "buffers",
    "molarity",
    "biochem-sim"
-  ]
+  ],
+  "title": "Buffer pH Calculator (Henderson-Hasselbalch, Temperature) | Xook",
+  "description": "Buffer pH from the acid and base forms, with pKa corrected for temperature, plus the recipe to make a given pH and molarity.",
+  "guideTitle": "Titrating a buffer that holds",
+  "guide": "<h3>Buffer where the pKa is</h3>\n<p>A buffer works within about <b>one pH unit of its pKa</b> and essentially not at all outside that. Phosphate at\npH 8.5 and Tris at pH 6.5 are both just salt solutions. Choose the buffer for the pH you need, not for what is on the\nshelf.</p>\n<ul>\n<li><b>Tris moves 0.028 pH per &deg;C.</b> A Tris buffer titrated to 8.0 on a warm bench is about 8.6 in a cold room\n&mdash; titrate at the temperature you will use it, and say which temperature on the label.</li>\n<li><b>Titrate before you make up to volume.</b> Adding acid or base adds volume; doing it after puts the molarity\nout.</li>\n<li><b>Calibrate the meter with two standards bracketing your target</b>, and let the reading settle &mdash; a drifting\nelectrode reads high and keeps moving.</li>\n<li><b>Phosphate precipitates with divalent cations</b> and inhibits many enzymes; HEPES is the usual substitute for\ncell work, and its pKa is far less temperature-sensitive.</li>\n</ul>\n<h3>Buffer capacity</h3>\n<p>Capacity scales with concentration: a 10 mM buffer holds pH against very little. 25&ndash;100 mM is the usual\nworking range. See <a href=\"biochem-sim-calculator\">the equation visualizer</a> for how capacity peaks at each pKa, and\n<a href=\"buffers-calculator\">buffer recipes</a> for ready-made formulations.</p>"
  },
  "molecular-weight": {
   "h1": "Molecular Weight Calculator (hydrates included)",
@@ -874,7 +934,11 @@
   "related": [
    "molarity",
    "percent-molarity"
-  ]
+  ],
+  "title": "Molecular Weight Calculator from Chemical Formula (Hydrates) | Xook",
+  "description": "Molecular weight from a chemical formula, with nested brackets and hydrates handled, using IUPAC 2021 atomic weights. Gives the mass for a target molarity.",
+  "guideTitle": "Weighing out the right salt",
+  "guide": "<h3>The hydrate is the mistake</h3>\n<p>Use the molecular weight on the bottle in front of you, not the one in the protocol.\nMgCl<sub>2</sub>&middot;6H<sub>2</sub>O is 203.3 g/mol against 95.2 for the anhydrous salt &mdash; weighing by the\nwrong one puts the solution 2.1&times; out. CaCl<sub>2</sub>, sodium acetate, sodium citrate and copper sulfate all\ncome in more than one hydration state, and vendors stock both.</p>\n<ul>\n<li><b>Hygroscopic solids weigh heavy.</b> NaOH, CaCl<sub>2</sub> and anhydrous MgCl<sub>2</sub> pick up water on the\nbalance; weigh fast, cap the bottle, and keep desiccant in it.</li>\n<li><b>Check the purity on the certificate</b> for anything below about 98%: a 95% reagent is 5% short before you\nstart.</li>\n<li><b>Acid and base forms are different salts.</b> Tris base and Tris-HCl have different masses and different starting\npH; a recipe calling for one and made with the other needs far more titrant than expected.</li>\n<li><b>Dissolve in 80% of the final volume</b>, then make up &mdash; the solute occupies volume of its own.</li>\n</ul>\n<p>Turn the mass into a solution with <a href=\"molarity-calculator\">molarity</a>, and handle percentage-stated\nreagents with <a href=\"percent-molarity-calculator\">percent &harr; molarity</a>.</p>"
  },
  "antibiotics": {
   "h1": "Antibiotic Stock &amp; Working Concentration Calculator",
@@ -901,7 +965,11 @@
   "related": [
    "buffers",
    "transformation-efficiency"
-  ]
+  ],
+  "title": "Antibiotic Stock Solution Calculator (Amp, Kan, Carb, Cm) | Xook",
+  "description": "Stock and working concentrations for ampicillin, kanamycin, carbenicillin, chloramphenicol and more, with the volume to add per litre of medium or plates.",
+  "guideTitle": "Making antibiotic stocks that keep",
+  "guide": "<h3>Solvent and storage decide the shelf life</h3>\n<p>The usual 1000&times; stocks: ampicillin 100 mg/mL in water, kanamycin 50 mg/mL in water, carbenicillin 100 mg/mL\nin water, chloramphenicol 34 mg/mL in <b>ethanol</b>, tetracycline 10 mg/mL in ethanol and <b>light-sensitive</b>,\nspectinomycin 50 mg/mL in water. Filter-sterilise the aqueous ones &mdash; never autoclave, which destroys all of\nthem.</p>\n<ul>\n<li><b>Ampicillin is the unstable one.</b> Beta-lactamase secreted by the growing culture degrades it, which is why\nsatellite colonies appear around a large colony after a long incubation. Carbenicillin is the drop-in fix.</li>\n<li><b>Add to agar below 55&nbsp;&deg;C.</b> Pouring into hot agar degrades most antibiotics, and the plates then look\nfine and select nothing.</li>\n<li><b>Plates keep 4&ndash;6 weeks at 4&nbsp;&deg;C</b> wrapped and in the dark; ampicillin plates noticeably less.\nAqueous stocks keep about 6 months at &minus;20&nbsp;&deg;C in single-use aliquots.</li>\n<li><b>Tetracycline and chloramphenicol plates go in foil.</b> Both are photolabile.</li>\n</ul>\n<p>For the stock dilution itself see the <a href=\"dilution-calculator\">C<sub>1</sub>V<sub>1</sub> calculator</a>, and\nfor weighing out a stock from powder, <a href=\"molarity-calculator\">molarity</a>.</p>"
  },
  "rotor-k": {
   "h1": "Rotor k-Factor &amp; Equivalent Spin Time Calculator",
@@ -927,7 +995,11 @@
   ],
   "related": [
    "centrifuge"
-  ]
+  ],
+  "title": "Centrifuge Rotor k-Factor & Equivalent Spin Time Calculator | Xook",
+  "description": "Convert a spin between rotors using the k-factor, and work out the equivalent time at a different speed. For pelleting that has to transfer between instruments.",
+  "guideTitle": "Moving a spin between rotors",
+  "guide": "<h3>Matching &times; g is not enough</h3>\n<p>The same force in a longer tube gives a particle further to travel, so the same spin takes longer. The\n<b>k-factor</b> is what captures that: <b>t<sub>2</sub> = t<sub>1</sub> &times; k<sub>2</sub> &divide;\nk<sub>1</sub></b>. A protocol written for one rotor and run in another at the same &times; g for the same time is a\ndifferent spin, and the usual symptom is a pellet that will not form or one that is too hard to resuspend.</p>\n<ul>\n<li><b>k is quoted at the rotor's maximum speed.</b> At a lower speed it scales as (rpm<sub>max</sub> &divide;\nrpm)<sup>2</sup>, which this tool handles.</li>\n<li><b>Lower k is faster.</b> A fixed-angle rotor has a much lower k than a swinging bucket, which is why the same\npelleting step takes far longer in a plate rotor.</li>\n<li><b>It assumes the same medium.</b> A gradient or a viscous lysate changes the sedimentation time independently of\nk.</li>\n<li><b>Check the rotor's own rating</b> before scaling a time up at high speed, and derate an old aluminium rotor\naccording to its log.</li>\n</ul>\n<p>For converting between rpm and &times; g in the first place, see <a href=\"centrifuge-calculator\">centrifuge\nspeed</a>; for the service record, <a href=\"maintenance-calculator\">equipment maintenance</a>.</p>"
  },
  "lab-flow": {
   "h1": "Wet-Lab Protocol Flow Simulator",
@@ -996,30 +1068,51 @@
  },
  "batch-nucleic-acid-qc": {
   "h1": "Batch DNA &amp; RNA QC and Normalisation Worksheet",
-  "title": "Batch NanoDrop / Qubit QC &amp; Normalisation Calculator | Xook",
+  "title": "Batch NanoDrop / Qubit QC & Normalisation Calculator | Xook",
   "description": "Paste a run of DNA or RNA readings: purity flags on 260/280 and 260/230, and the µL of sample and diluent to bring every tube to one concentration. Exports CSV.",
   "guideTitle": "Normalising a plate of samples",
   "guide": "<h3>Decide the target from the worst sample, not the best</h3>\n<p>Pick a target concentration the most dilute tube can actually reach. A sample already below the target cannot be\nbrought up to it by dilution, and the worksheet will say so rather than quietly handing you an impossible volume. If\none or two tubes hold the whole plate back, concentrate those rather than dropping the target for everything.</p>\n<ul>\n<li><b>Keep every transfer above 1 &micro;L.</b> A 0.4 &micro;L addition carries more error than the concentration\ndifference you are correcting for; make an intermediate dilution of that stock instead.</li>\n<li><b>Normalise in a plate, not tube by tube.</b> Adding diluent to all wells first, then sample, is faster and more\nreproducible than making each tube up individually.</li>\n<li><b>Re-read a few after normalising.</b> Pipetting error, adsorption to plastic and incomplete mixing all show up\nhere, and a 20% spread after normalisation is common on a first attempt.</li>\n</ul>\n<h3>Purity flags are about what comes next</h3>\n<p>A 260/230 below 1.8 means guanidine, phenol or carbohydrate, all of which inhibit ligation, digestion and reverse\ntranscription at levels invisible any other way. Fix the extraction rather than the number. For a single reading and\nwhat the linear range allows, see <a href=\"nucleic-acid-calculator\">DNA &amp; RNA quantity</a>; for the dilutions\nthemselves, <a href=\"serial-dilution-calculator\">serial dilution</a>.</p>"
  },
  "gel-densitometry": {
   "h1": "Western Blot Densitometry Normalisation Calculator",
-  "title": "Western Blot Densitometry &amp; Loading Control Normaliser | Xook",
+  "title": "Western Blot Densitometry & Loading Control Normaliser | Xook",
   "description": "Paste ImageJ or Image Lab columns: background subtracted, target divided by loading control, expressed against the control group, with group mean, SD and a figure.",
   "guideTitle": "Quantifying a blot without fooling yourself",
   "guide": "<h3>Saturation is the failure you cannot see in the numbers</h3>\n<p>A band at the top of the detector's range reads <b>lower</b> than it is, so the ratio moves the wrong way and\nnothing in the arithmetic looks odd. Check the raw intensities against the bit depth: anything within a couple of\npercent of 255 (8-bit) or 65,535 (16-bit) is saturated. Re-image with a shorter exposure; no correction recovers it.</p>\n<ul>\n<li><b>Both signals must be in the linear range.</b> A loading control exposed to saturation flattens the very\ndifferences you are normalising to, which usually makes a real effect disappear.</li>\n<li><b>Subtract a local background</b>, from an equal-area box beside the band on the same lane, not a global value.</li>\n<li><b>Normalise to total protein where you can.</b> Stain-free or Ponceau beats GAPDH or actin, both of which change\nwith confluence, hypoxia and most treatments.</li>\n<li><b>Express against the control group, not against lane 1.</b> With n = 3 the control mean is the sensible\ndenominator; a single lane carries its own error into every other value.</li>\n</ul>\n<p>For the loading that produced the blot see <a href=\"protein-wb-calculator\">BCA / Bradford &amp; WB loading</a>, and\nfor plotting groups with their points, <a href=\"barplot-calculator\">bar plots</a>.</p>"
  },
  "cfu": {
   "h1": "CFU/mL Viable Count Calculator",
-  "title": "CFU/mL Calculator (Plate Count, Dilution &amp; Volume Plated) | Xook",
+  "title": "CFU/mL Calculator (Plate Count, Dilution & Volume Plated) | Xook",
   "description": "Viable count from colony counts, the dilution plated and the volume spread, with the 30-300 countable range flagged. Accepts a pasted column of replicates.",
   "guideTitle": "Counting a plate properly",
   "guide": "<h3>The 30 to 300 window</h3>\n<p>Below about 30 colonies the Poisson error on the count itself is large &mdash; at 10 colonies it is roughly\n&plusmn;30% before any pipetting error. Above about 300 they merge and compete for nutrients, so the plate reads low.\nNeither can be corrected for: the right answer is the plate from the next dilution in the series, which is why you\nplate two or three dilutions in the first place.</p>\n<ul>\n<li><b>Write the dilution the way it is on the tube</b> &mdash; 10<sup>&minus;5</sup>, 1e-5 and 1:100000 are the same\nplate. Forgetting the volume plated is the other common slip: 100 &micro;L is a tenfold correction on its own.</li>\n<li><b>Count at least two plates per dilution</b> and report the mean. A single plate gives no idea of the spread.</li>\n<li><b>Dry the plates before spreading.</b> Liquid left on the surface runs colonies together along the edge, which\nreads as a lower count.</li>\n<li><b>Mind the incubation.</b> Slow growers counted at 18 hours and again at 36 give different answers; fix the time.</li>\n</ul>\n<p>For the dilution series itself, see <a href=\"serial-dilution-calculator\">serial dilution</a>; for the transformation\nversion of the same arithmetic, <a href=\"transformation-efficiency-calculator\">transformation efficiency</a>.</p>"
  },
  "flow-cytometry-mfi": {
   "h1": "Flow Cytometry Staining Index &amp; Absolute Count Calculator",
-  "title": "Staining Index, MFI Fold Change &amp; Counting Bead Calculator | Xook",
+  "title": "Staining Index, MFI Fold Change & Counting Bead Calculator | Xook",
   "description": "Staining index from MFI and the negative control's SD, fold change, and absolute cells/µL from counting beads. Runs entirely in your browser.",
   "guideTitle": "Comparing stains across experiments",
   "guide": "<h3>Why staining index and not fold change</h3>\n<p>A bare MFI ratio depends on the PMT voltage, the laser and the day. The staining index divides the separation by the\nnegative population's own spread, <b>(MFI<sub>pos</sub> &minus; MFI<sub>neg</sub>) &divide; (2 &times;\nSD<sub>neg</sub>)</b>, which is why it travels between instruments and settings in a way a fold change does not.</p>\n<ul>\n<li><b>Index under 1</b> means the populations overlap and the marker is not resolvable as set up; <b>1 to 3</b> is\nweak but usable for a bright population and marginal for a rare one; <b>above 3</b> separates cleanly.</li>\n<li><b>Use the same negative control throughout.</b> Unstained, isotype and FMO give three different numbers, and only\nFMO accounts for spillover from the other channels.</li>\n<li><b>Use a robust SD</b> if your software offers one. A long tail from debris inflates the ordinary SD and makes a\ngood stain look mediocre.</li>\n</ul>\n<h3>Counting beads</h3>\n<p>Absolute counts rest on the bead events, so their Poisson error goes straight into the concentration: at 100 beads\nthat is 10% before anything else. Collect at least 1,000, and vortex the bead stock thoroughly &mdash; they settle, and\na lot-specific concentration from the datasheet is not optional.</p>\n<p>For the tube's own cell density see <a href=\"cells-calculator\">cell count &amp; seeding</a>.</p>"
+ },
+ "acid-base-molarity": {
+  "h1": "Concentrated Acid &amp; Base Molarity Calculator",
+  "title": "Concentrated Acid & Base Molarity Calculator (HCl, H2SO4, NaOH) | Xook",
+  "description": "Molarity of concentrated HCl, sulfuric, nitric, phosphoric and acetic acid, ammonia and 50% NaOH from assay and density, with the volume to take for a target.",
+  "guideTitle": "Diluting from a concentrated bottle",
+  "guide": "<h3>Read the three numbers off the bottle, not the protocol</h3>\n<p>Assay and density differ between suppliers and grades, so the molarity of \"concentrated HCl\" is not a constant.\n<b>M = (10 &times; % w/w &times; density) &divide; molecular weight</b>, and the 10 converts g/mL and a percentage into\ngrams per litre. A bottle that has been open a while is weaker than its label for HCl and ammonia, both of which gas\noff.</p>\n<ul>\n<li><b>Ammonia is assayed as NH<sub>3</sub>, 17.03 g/mol</b>, not as NH<sub>4</sub>OH. Using 35.04 is the standard way\nto end up with half the real molarity.</li>\n<li><b>Add acid to water, never the reverse.</b> Diluting concentrated sulfuric acid releases enough heat to boil the\nwater it lands in; the volume given here is for a flask already part-filled.</li>\n<li><b>Glacial acetic acid freezes at 16&nbsp;&deg;C.</b> A cold room bottle is solid, and warming it changes the\nvolume you draw.</li>\n<li><b>Work in a fume hood</b> for HCl, nitric and ammonia, and add slowly: the first few millilitres into water fume\nhardest.</li>\n</ul>\n<p>Once you have the stock molarity, the <a href=\"dilution-calculator\">C<sub>1</sub>V<sub>1</sub> calculator</a>\nhandles the dilution, and <a href=\"buffer-ph-calculator\">buffer pH</a> the titration that follows.</p>"
+ },
+ "plate-reader-parser": {
+  "h1": "96-Well Plate Reader Matrix Parser",
+  "title": "96-Well Plate Reader Parser (Blank Subtraction & Replicate CV) | Xook",
+  "description": "Paste an 8x12 absorbance or fluorescence grid from BioTek, Tecan or SpectraMax: blanks subtracted, replicates grouped, CV flagged, standards piped to a curve.",
+  "guideTitle": "Turning a raw plate export into numbers",
+  "guide": "<h3>Blank with the right wells</h3>\n<p>The blank is medium or buffer treated exactly like the samples, in the same plate, not a well of water and not a\nvalue from last week. Subtract the <b>mean</b> of several blank wells; a single blank carries its own noise into every\nsample.</p>\n<ul>\n<li><b>A high CV near the blank is usually the blank's own noise</b>, not pipetting. A coefficient of variation is a\npoor measure of scatter when the mean is close to zero, which is why the absolute SD is worth looking at beside\nit.</li>\n<li><b>Over 10% CV on replicates</b> is worth investigating before anything downstream: a bubble, a missed well, or a\ntip touching the meniscus of the previous one.</li>\n<li><b>Do not drop an outlier because it is inconvenient.</b> Which well to discard is a judgement about that plate,\nand it belongs in the record.</li>\n<li><b>Read the plate the same way every time.</b> Shake duration, settle time and read height all shift absolute\nvalues; only comparisons within a plate are safe.</li>\n</ul>\n<h3>Layout matters more than the parsing</h3>\n<p>Edge wells evaporate faster; keep the perimeter out of the analysis. See <a href=\"plate-calculator\">plate\nlayout</a> for the arrangement, and <a href=\"stdcurve-calculator\">standard curve</a> once the blanked standards are\nready.</p>"
+ },
+ "tally-counter": {
+  "h1": "Cell &amp; Colony Tally Counter",
+  "title": "Online Cell & Colony Tally Counter (Keyboard, Two Channels) | Xook",
+  "description": "A two-channel click counter for cells or colonies, driven from the keyboard with undo, giving live viability or percentage. Counts stay in your browser.",
+  "guideTitle": "Counting by hand without losing the count",
+  "guide": "<h3>Keyboard, not mouse</h3>\n<p>Counting down a microscope means eyes on the eyepiece, not on a screen. Space or 1 for the first channel, 2 for the\nsecond, U to undo a slip and R to reset &mdash; so you can count a chamber without looking up. Turn the click sound on\nif you need confirmation that a press registered; it is off by default because a shared lab does not want it.</p>\n<ul>\n<li><b>Two channels, one decision.</b> Live and dead, or two colony morphologies: counting both at once gives the\nproportion directly, and the undo removes the last click whichever channel it went to.</li>\n<li><b>20&ndash;200 per field is the useful window</b>, the same as a haemocytometer square. Below about 20 the\nproportion is dominated by its own scatter.</li>\n<li><b>Count the same squares every time</b> &mdash; the four corners, including cells touching the top and left lines\nand excluding bottom and right &mdash; or the counts are not comparable between operators.</li>\n<li><b>Mix before loading.</b> Cells settle in a tube within a minute.</li>\n</ul>\n<p>Counts pipe straight into <a href=\"cells-calculator\">cell count &amp; seeding</a> and\n<a href=\"cfu-calculator\">CFU/mL</a>.</p>"
  }
 }

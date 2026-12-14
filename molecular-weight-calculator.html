@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Molecular weight – free online tool | Xook</title>
-  <meta name="description" content="Molecular weight from a chemical formula, hydrates included, and the grams to weigh out. Free, no sign-up, runs in your browser.">
+  <title>Molecular Weight Calculator from Chemical Formula (Hydrates) | Xook</title>
+  <meta name="description" content="Molecular weight from a chemical formula, with nested brackets and hydrates handled, using IUPAC 2021 atomic weights. Gives the mass for a target molarity.">
   <link rel="canonical" href="https://xook.uk/molecular-weight-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Molecular weight – free online tool | Xook">
-  <meta property="og:description" content="Molecular weight from a chemical formula, hydrates included, and the grams to weigh out. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="Molecular Weight Calculator from Chemical Formula (Hydrates) | Xook">
+  <meta property="og:description" content="Molecular weight from a chemical formula, with nested brackets and hydrates handled, using IUPAC 2021 atomic weights. Gives the mass for a target molarity.">
   <meta property="og:url" content="https://xook.uk/molecular-weight-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -47,6 +47,23 @@
     <p>Element symbols are case-sensitive: NaCl is sodium chloride, nacl is nothing and NACL is nitrogen-actinium-chlorine. The message names the character it stopped at. Names are not formulas either &mdash; "Tris" has to be written C&#8324;H&#8321;&#8321;NO&#8323;.</p>
     <h3>Does it do average or monoisotopic mass?</h3>
     <p>Average, from the standard atomic weights &mdash; which is what a balance weighs and what a molarity calculation wants. Monoisotopic mass, which is what a mass spectrometer measures, is a different number and is not what this gives.</p>
+    <h2>Weighing out the right salt</h2>
+    <h3>The hydrate is the mistake</h3>
+    <p>Use the molecular weight on the bottle in front of you, not the one in the protocol.
+    MgCl<sub>2</sub>&middot;6H<sub>2</sub>O is 203.3 g/mol against 95.2 for the anhydrous salt &mdash; weighing by the
+    wrong one puts the solution 2.1&times; out. CaCl<sub>2</sub>, sodium acetate, sodium citrate and copper sulfate all
+    come in more than one hydration state, and vendors stock both.</p>
+    <ul>
+    <li><b>Hygroscopic solids weigh heavy.</b> NaOH, CaCl<sub>2</sub> and anhydrous MgCl<sub>2</sub> pick up water on the
+    balance; weigh fast, cap the bottle, and keep desiccant in it.</li>
+    <li><b>Check the purity on the certificate</b> for anything below about 98%: a 95% reagent is 5% short before you
+    start.</li>
+    <li><b>Acid and base forms are different salts.</b> Tris base and Tris-HCl have different masses and different starting
+    pH; a recipe calling for one and made with the other needs far more titrant than expected.</li>
+    <li><b>Dissolve in 80% of the final volume</b>, then make up &mdash; the solute occupies volume of its own.</li>
+    </ul>
+    <p>Turn the mass into a solution with <a href="molarity-calculator">molarity</a>, and handle percentage-stated
+    reagents with <a href="percent-molarity-calculator">percent &harr; molarity</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More solutions &amp; buffers tools</h2>
     <p><a href="acid-base-molarity-calculator">Acid &amp; base molarity</a> · <a href="antibiotics-calculator">Antibiotic stocks</a> · <a href="antibody-calculator">Antibody dilution</a> · <a href="buffer-ph-calculator">Buffer pH &amp; recipe</a> · <a href="buffers-calculator">Buffer recipes</a> · <a href="dilution-calculator">Dilution</a> · <a href="molarity-calculator">Molarity</a> · <a href="percent-molarity-calculator">Percent ↔ molarity</a> · <a href="serial-dilution-calculator">Serial dilution</a></p>

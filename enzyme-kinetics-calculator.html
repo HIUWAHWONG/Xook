@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Enzyme kinetics &amp; inhibitors – free online tool | Xook</title>
-  <meta name="description" content="See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings. Free, no sign-up, runs in your browser.">
+  <title>Michaelis-Menten Km &amp; Vmax Calculator (with Inhibitors) | Xook</title>
+  <meta name="description" content="Fit Km and Vmax from initial rates, compare competitive, uncompetitive and non-competitive inhibition, and see the Lineweaver-Burk plot alongside the direct fit.">
   <link rel="canonical" href="https://xook.uk/enzyme-kinetics-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Enzyme kinetics &amp; inhibitors – free online tool | Xook">
-  <meta property="og:description" content="See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="Michaelis-Menten Km &amp; Vmax Calculator (with Inhibitors) | Xook">
+  <meta property="og:description" content="Fit Km and Vmax from initial rates, compare competitive, uncompetitive and non-competitive inhibition, and see the Lineweaver-Burk plot alongside the direct fit.">
   <meta property="og:url" content="https://xook.uk/enzyme-kinetics-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -47,6 +47,24 @@
     <p>On the double reciprocal, by where the lines cross. Competitive lines meet on the y axis, because 1/V<sub>max</sub> is unchanged. Non-competitive lines meet on the x axis, because &minus;1/K<sub>m</sub> is unchanged. Uncompetitive lines are parallel, because the slope K<sub>m</sub>/V<sub>max</sub> is the one thing that does not change. The simulator draws the uninhibited curve in grey alongside, so the shift is visible on the hyperbola too.</p>
     <h3>My data does not fit a hyperbola at all. What now?</h3>
     <p>Check for substrate inhibition (the rate falls again at high [S]) or cooperativity (an S-shaped rise, which wants a Hill equation rather than this one). Both are common and neither is a bad fit to be forced. A rate measured after the reaction has started to deplete substrate will also bend the wrong way &mdash; initial rates only.</p>
+    <h2>Measuring Km and Vmax</h2>
+    <h3>Initial rates, or nothing else matters</h3>
+    <p>Michaelis&ndash;Menten assumes you are measuring the <b>initial</b> rate, before more than about 10% of substrate is
+    consumed and before any product inhibition. A rate taken from a curve that has already bent is not v<sub>0</sub>, and
+    no amount of fitting fixes it.</p>
+    <ul>
+    <li><b>Span 0.2 to 5 &times; K<sub>m</sub>.</b> All substrate concentrations far below K<sub>m</sub> give a straight
+    line through the origin and no K<sub>m</sub>; all far above give V<sub>max</sub> and no K<sub>m</sub> either.</li>
+    <li><b>Fit the hyperbola directly, not Lineweaver&ndash;Burk.</b> The double-reciprocal plot inflates the error on the
+    smallest rates enormously; use it to look at an inhibition pattern, never to get the numbers.</li>
+    <li><b>Keep enzyme constant and well below substrate.</b> If rate is not proportional to enzyme concentration, you are
+    outside the assumptions.</li>
+    <li><b>Inhibition patterns:</b> competitive raises apparent K<sub>m</sub> at constant V<sub>max</sub>; uncompetitive
+    lowers both; non-competitive lowers V<sub>max</sub> at constant K<sub>m</sub>.</li>
+    </ul>
+    <p>k<sub>cat</sub> needs an accurate active enzyme concentration &mdash; see
+    <a href="protein-mw-calculator">protein MW &amp; pI</a> for the extinction coefficient. For IC50 work,
+    <a href="doseresponse-calculator">dose-response</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More data &amp; plots tools</h2>
     <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="stdcurve-calculator">Standard curve</a> · <a href="upset-plot-calculator">UpSet plot</a></p>

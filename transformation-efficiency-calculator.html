@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Transformation efficiency – free online tool | Xook</title>
-  <meta name="description" content="Work out CFU per µg of DNA from a plate count, correcting for how much of the recovery you plated. Free, no sign-up, runs in your browser.">
+  <title>Transformation Efficiency Calculator (CFU per ug DNA) | Xook</title>
+  <meta name="description" content="Transformation efficiency in CFU per microgram, including the plated fraction and the dilution, with the competent cell grade it corresponds to.">
   <link rel="canonical" href="https://xook.uk/transformation-efficiency-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Transformation efficiency – free online tool | Xook">
-  <meta property="og:description" content="Work out CFU per µg of DNA from a plate count, correcting for how much of the recovery you plated. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="Transformation Efficiency Calculator (CFU per ug DNA) | Xook">
+  <meta property="og:description" content="Transformation efficiency in CFU per microgram, including the plated fraction and the dilution, with the competent cell grade it corresponds to.">
   <meta property="og:url" content="https://xook.uk/transformation-efficiency-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -47,6 +47,23 @@
     <p>Count it, but treat the number as a floor. Past about 300 colonies on a standard plate they start to merge, and merged colonies are counted once, so the efficiency comes out low. Plate a tenth of the volume alongside and count that instead.</p>
     <h3>Does this work for electroporation?</h3>
     <p>Yes &mdash; the arithmetic is the same, only the numbers are larger. Remember that the recovery volume for an electroporation is usually 1 mL of SOC added to a 50 &micro;L cuvette, so the total is 1.05 mL, not 1 mL.</p>
+    <h2>Measuring competent cells</h2>
+    <h3>Include both factors people forget</h3>
+    <p><b>CFU/&micro;g = colonies &times; dilution &times; (recovery volume &divide; volume plated) &divide; &micro;g of
+    DNA.</b> Leaving out the plated fraction, or the dilution, understates the result by exactly that factor &mdash; a
+    100 &micro;L plating from 1 mL of recovery is a tenfold correction on its own.</p>
+    <ul>
+    <li><b>Use 100 pg to 1 ng of supercoiled control plasmid</b>, not your ligation. More DNA saturates the cells and the
+    efficiency comes out low; a ligation mixture is not a defined mass of intact plasmid.</li>
+    <li><b>Typical grades:</b> 10<sup>6</sup>&ndash;10<sup>7</sup> CFU/&micro;g for home-made chemically competent cells,
+    10<sup>8</sup>&ndash;10<sup>9</sup> for a commercial high-efficiency prep, above 10<sup>9</sup> for
+    electrocompetent.</li>
+    <li><b>Count a plate in the 30&ndash;300 range.</b> Outside it the count is unreliable, so plate two volumes.</li>
+    <li><b>Salt kills electroporation.</b> A hundredfold drop against the cells' rating usually means carry-over from the
+    ligation &mdash; heat-inactivate or clean up first.</li>
+    </ul>
+    <p>For the ligation that goes in, see <a href="ligation-calculator">DNA ligation</a>; for the plate count itself,
+    <a href="cfu-calculator">CFU/mL</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cloning &amp; pcr tools</h2>
     <p><a href="ligation-calculator">DNA ligation</a> · <a href="gibson-calculator">Gibson cloning primers</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="pcr-mix-calculator">PCR master mix</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="restriction-calculator">Restriction digest</a></p>
