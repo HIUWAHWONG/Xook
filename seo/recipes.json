@@ -697,5 +697,1185 @@
    "transformation-efficiency"
   ],
   "keywords": "lb broth recipe lb agar plates tryptone yeast extract miller lennox autoclave antibiotic"
+ },
+ "1x-pbs-calcium-magnesium-free": {
+  "h1": "1X DPBS (Calcium and Magnesium Free) Recipe",
+  "title": "1X DPBS Recipe, Calcium & Magnesium Free (for Trypsin) | Xook",
+  "description": "How to make 1X Dulbecco's PBS without calcium or magnesium: grams for 100 mL, 500 mL and 1 L, and why the divalent cations are left out before trypsinising.",
+  "intro": "<p>The wash used before trypsin. Calcium and magnesium are deliberately absent: they support the adhesion molecules trypsin has to get past.</p>",
+  "rows": [
+   [
+    "NaCl",
+    "0.80 g",
+    "4.0 g",
+    "8.0 g"
+   ],
+   [
+    "KCl",
+    "0.02 g",
+    "0.10 g",
+    "0.20 g"
+   ],
+   [
+    "Na<sub>2</sub>HPO<sub>4</sub> (anhydrous)",
+    "0.115 g",
+    "0.575 g",
+    "1.15 g"
+   ],
+   [
+    "KH<sub>2</sub>PO<sub>4</sub>",
+    "0.02 g",
+    "0.10 g",
+    "0.20 g"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "Final: 137 mM NaCl, 2.7 mM KCl, 8 mM Na<sub>2</sub>HPO<sub>4</sub>, 1.5 mM KH<sub>2</sub>PO<sub>4</sub>, pH 7.4.",
+  "steps": [
+   "Dissolve the salts in about 80% of the final volume.",
+   "Adjust to <b>pH 7.4</b>.",
+   "Make up to volume and autoclave, or filter through 0.22 &micro;m.",
+   "Store at room temperature."
+  ],
+  "pitfalls": [
+   "<b>Do not substitute PBS with Ca<sup>2+</sup>/Mg<sup>2+</sup>.</b> The divalent cations keep cadherins and integrins engaged, so the trypsinisation that follows takes longer and is harsher on the cells.",
+   "<b>Wash twice.</b> Residual serum carries protease inhibitors, which is the usual reason a confluent flask refuses to lift.",
+   "<b>Warm it first.</b> Cold PBS on a monolayer causes a brief cold shock and poorer recovery."
+  ],
+  "related": [
+   "cells",
+   "buffers",
+   "molarity"
+  ],
+  "keywords": "dpbs recipe calcium magnesium free 1x pbs cell culture wash trypsin without cacl2"
+ },
+ "0-25-percent-trypsin-edta": {
+  "h1": "0.25% Trypsin-EDTA Recipe",
+  "title": "0.25% Trypsin-EDTA Recipe (Working Solution from Powder) | Xook",
+  "description": "How to make 0.25% trypsin with 0.02% EDTA for passaging: quantities for 100 mL, 500 mL and 1 L, with storage, warming and neutralisation notes.",
+  "intro": "<p>The standard dissociation solution for adherent mammalian lines.</p>",
+  "rows": [
+   [
+    "Trypsin (1:250 powder)",
+    "0.25 g",
+    "1.25 g",
+    "2.5 g"
+   ],
+   [
+    "EDTA disodium dihydrate",
+    "0.02 g",
+    "0.10 g",
+    "0.20 g"
+   ],
+   [
+    "1X DPBS, Ca/Mg-free, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "0.25% w/v trypsin with 0.02% (about 0.53 mM) EDTA.",
+  "steps": [
+   "Dissolve the EDTA in the DPBS first, then add the trypsin and stir gently in the cold.",
+   "<b>Filter through 0.22 &micro;m. Never autoclave</b> &mdash; heat destroys the enzyme.",
+   "Aliquot into single-use volumes and store at &minus;20&nbsp;&deg;C.",
+   "Thaw at 37&nbsp;&deg;C and use within a few weeks at 4&nbsp;&deg;C."
+  ],
+  "pitfalls": [
+   "<b>Neutralise with serum, and do it promptly.</b> Trypsin left on cells past a few minutes strips surface proteins and lowers viability; a serum-free line needs a defined inhibitor instead.",
+   "<b>Repeated freeze-thaw kills the activity.</b> Single-use aliquots are the difference between a 3 minute lift and a 15 minute one.",
+   "<b>EDTA alone will lift some lines.</b> For anything where surface epitopes matter, try EDTA on its own before reaching for trypsin."
+  ],
+  "related": [
+   "cells",
+   "doubling",
+   "buffers"
+  ],
+  "keywords": "0.25 trypsin edta recipe passaging adherent cells dissociation solution make trypsin"
+ },
+ "freezing-medium-10-dmso": {
+  "h1": "Cell Freezing Medium (10% DMSO) Recipe",
+  "title": "Cell Freezing Medium Recipe (10% DMSO, Cryopreservation) | Xook",
+  "description": "How to make cryopreservation medium with 10% DMSO: volumes for 100 mL, 500 mL and 1 L, the cooling rate that matters, and why DMSO goes in cold.",
+  "intro": "<p>The general-purpose freezing mix: 10% DMSO as the cryoprotectant, serum to buffer the osmotic shock.</p>",
+  "rows": [
+   [
+    "DMSO (cell-culture grade)",
+    "10 mL",
+    "50 mL",
+    "100 mL"
+   ],
+   [
+    "FBS",
+    "20 mL",
+    "100 mL",
+    "200 mL"
+   ],
+   [
+    "Complete medium, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "10% DMSO, 20% FBS. For sensitive lines, 90% FBS with 10% DMSO is the gentler alternative.",
+  "steps": [
+   "Prepare the medium and serum first and chill to 4&nbsp;&deg;C.",
+   "<b>Add the DMSO slowly to the cold mixture</b>, swirling &mdash; it releases heat as it dilutes.",
+   "Filter through 0.22 &micro;m and keep on ice; use within a day.",
+   "Resuspend the pellet in cold medium, add to cryovials, and freeze at about &minus;1&nbsp;&deg;C per minute before moving to liquid nitrogen."
+  ],
+  "pitfalls": [
+   "<b>DMSO is toxic at room temperature.</b> Keep everything cold and get the vials into the freezer within about 10 minutes of resuspending; the same applies on thawing, where the DMSO must be diluted out immediately.",
+   "<b>&minus;1&nbsp;&deg;C per minute.</b> An isopropanol-jacketed container in a &minus;80 freezer does this; putting vials straight into liquid nitrogen does not, and ice crystals form.",
+   "<b>DMSO dissolves some plastics</b> and leaches plasticiser from others. Use glass or polypropylene, never polystyrene."
+  ],
+  "related": [
+   "cells",
+   "percent-molarity",
+   "dilution"
+  ],
+  "keywords": "cell freezing medium recipe 10 percent dmso cryopreservation fbs cryovial freezing rate"
+ },
+ "hepes-1m-buffer": {
+  "h1": "1M HEPES Buffer pH 7.4 Recipe",
+  "title": "1M HEPES Buffer pH 7.4 Recipe (Stock for Cell Culture) | Xook",
+  "description": "How to make 1M HEPES at pH 7.4: grams for 100 mL, 500 mL and 1 L, how much NaOH it takes, and why HEPES beats phosphate for cell work.",
+  "intro": "<p>A 1M stock, usually used at 10&ndash;25 mM to hold pH in medium outside a CO<sub>2</sub> incubator.</p>",
+  "rows": [
+   [
+    "HEPES free acid",
+    "23.8 g",
+    "119.2 g",
+    "238.3 g"
+   ],
+   [
+    "5M NaOH, approx.",
+    "6 mL",
+    "30 mL",
+    "60 mL"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "HEPES free acid is 238.30 g/mol; pKa 7.55 at 25&nbsp;&deg;C.",
+  "steps": [
+   "Dissolve the HEPES in about 80% of the final volume &mdash; it goes in slowly.",
+   "Titrate to <b>pH 7.4</b> with 5M NaOH.",
+   "Make up to volume and filter through 0.22 &micro;m.",
+   "Store at 4&nbsp;&deg;C in the dark."
+  ],
+  "pitfalls": [
+   "<b>Its pKa barely moves with temperature</b> (about &minus;0.014 per &deg;C against Tris at &minus;0.028), which is why it is the buffer of choice for anything going between a 37&nbsp;&deg;C incubator and a bench.",
+   "<b>HEPES generates peroxide under light.</b> Keep it dark, and do not use an old yellowing bottle on primary cells.",
+   "<b>It does not replace bicarbonate.</b> Cells still need the carbonate system; HEPES holds pH while the plate is out of the incubator, not instead of it."
+  ],
+  "related": [
+   "buffer-ph",
+   "molarity",
+   "cells"
+  ],
+  "keywords": "1m hepes buffer recipe ph 7.4 cell culture stock solution naoh free acid"
+ },
+ "poly-d-lysine-coating": {
+  "h1": "Poly-D-Lysine Coating Solution Recipe",
+  "title": "Poly-D-Lysine Coating Recipe (50 ug/mL Working Solution) | Xook",
+  "description": "How to make poly-D-lysine coating solution: stock and working concentrations for 100 mL, 500 mL and 1 L, coating times, and the rinse people forget.",
+  "intro": "<p>A positively charged coating that makes glass and plastic hold neurons and other poorly adherent cells.</p>",
+  "rows": [
+   [
+    "Poly-D-lysine hydrobromide",
+    "5 mg",
+    "25 mg",
+    "50 mg"
+   ],
+   [
+    "Sterile water or borate buffer, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "50 &micro;g/mL working solution. A 1 mg/mL stock diluted 1:20 gives the same thing.",
+  "steps": [
+   "Dissolve the PDL in sterile water, or 0.1M borate buffer pH 8.5 for stronger binding.",
+   "Filter through 0.22 &micro;m and store the stock at &minus;20&nbsp;&deg;C.",
+   "Cover the surface and incubate 1 hour at room temperature, or overnight at 4&nbsp;&deg;C.",
+   "<b>Rinse three times with sterile water</b>, then air-dry in the hood before plating."
+  ],
+  "pitfalls": [
+   "<b>Rinse it off properly.</b> Residual free poly-D-lysine is toxic to neurons; three water rinses is the step most often skipped and the usual reason a coated plate kills cells.",
+   "<b>D not L for long cultures.</b> Cells secrete proteases that degrade poly-L-lysine over days; the D isomer is not a substrate.",
+   "<b>Coated plates keep about two weeks</b> at 4&nbsp;&deg;C, wrapped. Dried-on coating that has gone cloudy should be discarded."
+  ],
+  "related": [
+   "cells",
+   "dilution",
+   "percent-molarity"
+  ],
+  "keywords": "poly-d-lysine coating recipe pdl 50 ug/ml neurons coverslip coating solution rinse"
+ },
+ "coomassie-brilliant-blue-stain": {
+  "h1": "Coomassie R-250 Gel Stain Recipe",
+  "title": "Coomassie Brilliant Blue R-250 Stain & Destain Recipe | Xook",
+  "description": "How to make Coomassie R-250 staining and destaining solutions: quantities for 100 mL, 500 mL and 1 L, staining times and the sensitivity you can expect.",
+  "intro": "<p>The classic protein gel stain: 0.1% R-250 in methanol and acetic acid, with a matching destain.</p>",
+  "rows": [
+   [
+    "Coomassie R-250",
+    "0.1 g",
+    "0.5 g",
+    "1.0 g"
+   ],
+   [
+    "Methanol",
+    "45 mL",
+    "225 mL",
+    "450 mL"
+   ],
+   [
+    "Glacial acetic acid",
+    "10 mL",
+    "50 mL",
+    "100 mL"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "Destain is the same without the dye: 45% methanol, 10% acetic acid.",
+  "steps": [
+   "Dissolve the dye in the methanol first, then add the acid and water.",
+   "Filter through paper &mdash; undissolved dye speckles the gel permanently.",
+   "Stain 30&ndash;60 minutes with gentle rocking, then destain until the background clears.",
+   "A piece of foam or tissue in the destain soaks up released dye and speeds it up."
+  ],
+  "pitfalls": [
+   "<b>Sensitivity is about 50&ndash;100 ng per band.</b> A faint band at the limit is not quantifiable; use a fluorescent stain or silver if you need less.",
+   "<b>Methanol and acetic acid fix the gel.</b> Once stained, a band cannot be transferred, so run a separate gel for blotting.",
+   "<b>Do not microwave the gel in stain.</b> It is fast and it is also a hood full of hot methanol vapour."
+  ],
+  "related": [
+   "protein-wb",
+   "percent-molarity",
+   "gel-densitometry"
+  ],
+  "keywords": "coomassie r-250 stain recipe destain sds-page gel protein staining brilliant blue"
+ },
+ "sds-page-running-buffer-10x": {
+  "h1": "10X Tris-Glycine-SDS Running Buffer Recipe",
+  "title": "10X SDS-PAGE Running Buffer Recipe (Tris-Glycine-SDS) | Xook",
+  "description": "How to make 10X Tris-glycine-SDS running buffer: grams for 100 mL, 500 mL and 1 L, and why it must never be pH-adjusted.",
+  "intro": "<p>The standard denaturing running buffer. Dilute 1:10 for use.</p>",
+  "rows": [
+   [
+    "Tris base",
+    "3.03 g",
+    "15.1 g",
+    "30.3 g"
+   ],
+   [
+    "Glycine",
+    "14.4 g",
+    "72 g",
+    "144 g"
+   ],
+   [
+    "SDS",
+    "1.0 g",
+    "5.0 g",
+    "10 g"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "1&times; is 25 mM Tris, 192 mM glycine, 0.1% SDS, around pH 8.3.",
+  "steps": [
+   "Dissolve the Tris and glycine in about 80% of the final volume.",
+   "Add the SDS last and stir gently &mdash; it foams.",
+   "Make up to volume. <b>Do not adjust the pH.</b>",
+   "Store at room temperature."
+  ],
+  "pitfalls": [
+   "<b>Never titrate it.</b> The pH comes out at about 8.3 on its own; adding HCl introduces chloride, which carries current preferentially and distorts the stacking.",
+   "<b>The 10&times; concentrate precipitates in the cold.</b> Warm and redissolve before diluting, or the running buffer is short of SDS.",
+   "<b>Reusing running buffer costs resolution.</b> It is depleted and its pH has shifted; it is cheap enough to make fresh."
+  ],
+  "related": [
+   "protein-wb",
+   "buffers",
+   "dilution"
+  ],
+  "keywords": "10x sds page running buffer recipe tris glycine sds electrophoresis laemmli do not ph"
+ },
+ "western-transfer-buffer-10x": {
+  "h1": "10X Towbin Transfer Buffer Recipe",
+  "title": "10X Western Transfer Buffer Recipe (Towbin, Methanol) | Xook",
+  "description": "How to make 10X Towbin transfer buffer and the 1X working solution with methanol: quantities for 100 mL, 500 mL and 1 L, and how much methanol for which protein size.",
+  "intro": "<p>A 10&times; Tris-glycine concentrate; the methanol and the SDS go into the working solution, not the stock.</p>",
+  "rows": [
+   [
+    "Tris base",
+    "3.03 g",
+    "15.1 g",
+    "30.3 g"
+   ],
+   [
+    "Glycine",
+    "14.4 g",
+    "72 g",
+    "144 g"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ],
+   [
+    "Methanol (added at 1&times;)",
+    "20 mL",
+    "100 mL",
+    "200 mL"
+   ]
+  ],
+  "noteCols": "1&times; working: 25 mM Tris, 192 mM glycine, 20% methanol, no pH adjustment.",
+  "steps": [
+   "Dissolve the Tris and glycine and make the 10&times; stock up to volume.",
+   "For 1 L of working buffer: 100 mL of 10&times;, 200 mL methanol, water to 1 L.",
+   "<b>Chill it.</b> Transfer generates real heat, and a warm buffer means a poor transfer and a melted gel.",
+   "Add 0.05% SDS for proteins over about 100 kDa."
+  ],
+  "pitfalls": [
+   "<b>Methanol is a trade-off.</b> It helps small proteins bind the membrane and actively hinders large ones: drop to 10% above about 100 kDa, and add a little SDS to keep them in solution.",
+   "<b>Do not pH-adjust this either.</b> Same reason as the running buffer.",
+   "<b>PVDF must be methanol-wetted first</b> and must not be allowed to dry; nitrocellulose needs no activation."
+  ],
+  "related": [
+   "protein-wb",
+   "antibody",
+   "buffers"
+  ],
+  "keywords": "10x western transfer buffer recipe towbin tris glycine methanol pvdf nitrocellulose wet transfer"
+ },
+ "ponceau-s-stain": {
+  "h1": "0.1% Ponceau S Stain Recipe",
+  "title": "0.1% Ponceau S Recipe (Reversible Total Protein Stain) | Xook",
+  "description": "How to make 0.1% Ponceau S in 5% acetic acid: quantities for 100 mL, 500 mL and 1 L, and how to use it as a loading control before blocking.",
+  "intro": "<p>A reversible stain for checking a transfer before you commit to an antibody.</p>",
+  "rows": [
+   [
+    "Ponceau S",
+    "0.1 g",
+    "0.5 g",
+    "1.0 g"
+   ],
+   [
+    "Glacial acetic acid",
+    "5 mL",
+    "25 mL",
+    "50 mL"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "0.1% w/v in 5% acetic acid.",
+  "steps": [
+   "Dissolve the dye in the water, then add the acid.",
+   "Cover the membrane for 1&ndash;5 minutes with rocking.",
+   "Rinse with water until the bands show against a clear background, and photograph immediately.",
+   "Destain completely in TBS-T or dilute NaOH before blocking."
+  ],
+  "pitfalls": [
+   "<b>Photograph it before you destain.</b> Ponceau is the cheapest total-protein loading control there is, and it is gone the moment you block.",
+   "<b>It is reversible and does not interfere</b> with antibody binding afterwards &mdash; but only if it is rinsed out properly.",
+   "<b>A patchy stain means a patchy transfer.</b> Air bubbles in the sandwich show here as white spots, which is the whole point of doing it."
+  ],
+  "related": [
+   "protein-wb",
+   "gel-densitometry",
+   "percent-molarity"
+  ],
+  "keywords": "ponceau s stain recipe 0.1 percent reversible total protein stain membrane transfer check"
+ },
+ "5-percent-milk-blocking": {
+  "h1": "5% Non-Fat Milk Blocking Buffer Recipe",
+  "title": "5% Milk in TBST Blocking Buffer Recipe (Western Blot) | Xook",
+  "description": "How to make 5% non-fat milk blocking buffer in TBST: quantities for 100 mL, 500 mL and 1 L, and when milk is the wrong blocker.",
+  "intro": "<p>The default western blot blocker. Cheap, effective, and wrong for two specific cases.</p>",
+  "rows": [
+   [
+    "Non-fat dried milk",
+    "5 g",
+    "25 g",
+    "50 g"
+   ],
+   [
+    "1X TBS-T, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "5% w/v. Use TBS-T rather than PBS-T for phospho work.",
+  "steps": [
+   "Add the milk powder to TBS-T and stir until dissolved &mdash; it takes a few minutes and foams if shaken.",
+   "Block for 1 hour at room temperature, or overnight at 4&nbsp;&deg;C.",
+   "Make it fresh on the day; dilute antibodies in the same buffer unless the datasheet says otherwise."
+  ],
+  "pitfalls": [
+   "<b>Milk contains phosphoproteins (casein).</b> It competes with phospho-specific antibodies and raises background badly &mdash; use 5% BSA in TBS-T instead.",
+   "<b>Milk contains biotin.</b> Any streptavidin-based detection needs BSA, not milk.",
+   "<b>It spoils.</b> A milk solution left at room temperature overnight grows bacteria and the blot goes blotchy; keep it cold and use it the same day."
+  ],
+  "related": [
+   "protein-wb",
+   "antibody",
+   "percent-molarity"
+  ],
+  "keywords": "5 percent milk blocking buffer recipe tbst western blot blocking non-fat dried milk"
+ },
+ "5-percent-bsa-blocking": {
+  "h1": "5% BSA Blocking Buffer Recipe",
+  "title": "5% BSA in TBST Blocking Buffer Recipe (Phospho Blots) | Xook",
+  "description": "How to make 5% BSA blocking buffer in TBST: quantities for 100 mL, 500 mL and 1 L, which BSA grade to use, and why phospho antibodies need it.",
+  "intro": "<p>The blocker for phospho-specific and biotin-based detection, where milk fails.</p>",
+  "rows": [
+   [
+    "BSA (fraction V, protease-free)",
+    "5 g",
+    "25 g",
+    "50 g"
+   ],
+   [
+    "1X TBS-T, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ],
+   [
+    "Sodium azide, optional",
+    "0.02 g",
+    "0.1 g",
+    "0.2 g"
+   ]
+  ],
+  "noteCols": "5% w/v. Azide at 0.02% preserves it &mdash; but see the warning below.",
+  "steps": [
+   "Sprinkle the BSA onto the surface of TBS-T and let it wet before stirring; dumping it in makes clumps that take an hour.",
+   "Stir gently at 4&nbsp;&deg;C until clear. Do not vortex &mdash; it denatures and foams.",
+   "Filter if it stays cloudy, and store at 4&nbsp;&deg;C."
+  ],
+  "pitfalls": [
+   "<b>Never put azide in anything used with HRP.</b> Sodium azide inhibits horseradish peroxidase completely, so an azide-preserved antibody dilution gives a blank blot. It is fine for alkaline phosphatase and for storage of the blocker alone.",
+   "<b>Use protease-free, IgG-free BSA.</b> Cheap fraction V carries proteases and bovine immunoglobulin, which an anti-mouse secondary will happily detect.",
+   "<b>BSA blocks less completely than milk</b> for some antibodies; if background is high on a non-phospho target, milk is usually better."
+  ],
+  "related": [
+   "protein-wb",
+   "antibody",
+   "percent-molarity"
+  ],
+  "keywords": "5 percent bsa blocking buffer recipe tbst phospho antibody western blot azide hrp"
+ },
+ "1m-dtt-stock": {
+  "h1": "1M DTT Stock Solution Recipe",
+  "title": "1M DTT Stock Recipe (Dithiothreitol, Storage & Stability) | Xook",
+  "description": "How to make a 1M DTT stock: grams for 100 mL, 500 mL and 1 L, why it goes in sodium acetate, and how quickly it oxidises.",
+  "intro": "<p>The usual reducing agent stock, made in dilute acid because DTT oxidises fast above pH 7.</p>",
+  "rows": [
+   [
+    "DTT",
+    "15.4 g",
+    "77.1 g",
+    "154.3 g"
+   ],
+   [
+    "0.01M sodium acetate pH 5.2, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "DTT is 154.25 g/mol. Water alone works but the stock keeps less well.",
+  "steps": [
+   "Dissolve the DTT in cold 0.01M sodium acetate pH 5.2.",
+   "Filter through 0.22 &micro;m &mdash; do not autoclave.",
+   "Aliquot into single-use volumes and store at &minus;20&nbsp;&deg;C.",
+   "Add to buffers immediately before use, at 1&ndash;10 mM."
+  ],
+  "pitfalls": [
+   "<b>DTT oxidises in hours at neutral pH</b> and in minutes when warm and aerated. A buffer with DTT added last week has none; add it to the aliquot you are about to use.",
+   "<b>Single-use aliquots, always.</b> Each thaw costs activity, and a partly oxidised stock is the usual reason a reduction step stops working.",
+   "<b>It smells, and it is an irritant.</b> Weigh it in a hood."
+  ],
+  "related": [
+   "molarity",
+   "protein-wb",
+   "buffers"
+  ],
+  "keywords": "1m dtt stock recipe dithiothreitol reducing agent sodium acetate storage oxidation"
+ },
+ "10-percent-aps": {
+  "h1": "10% Ammonium Persulfate (APS) Recipe",
+  "title": "10% APS Recipe (Ammonium Persulfate for SDS-PAGE Gels) | Xook",
+  "description": "How to make 10% ammonium persulfate for polyacrylamide gels: quantities for 100 mL, 500 mL and 1 L, and why it must be made fresh.",
+  "intro": "<p>The radical initiator for acrylamide polymerisation. Almost always made a millilitre at a time.</p>",
+  "rows": [
+   [
+    "Ammonium persulfate",
+    "10 g",
+    "50 g",
+    "100 g"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "10% w/v. In practice: 0.1 g in 1 mL, which is what a gel needs.",
+  "steps": [
+   "Weigh the APS into a tube and add water; it dissolves immediately.",
+   "Use within the day, or freeze single-use aliquots at &minus;20&nbsp;&deg;C.",
+   "Add APS and TEMED to the gel mix last, and pour straight away."
+  ],
+  "pitfalls": [
+   "<b>It decays in water within about a week at 4&nbsp;&deg;C</b>, faster at room temperature. A gel that will not set, or sets slowly and unevenly, is nearly always old APS rather than bad acrylamide.",
+   "<b>Make 1 mL, not 100.</b> There is no reason to keep a large volume of something with this shelf life.",
+   "<b>Unpolymerised acrylamide is a neurotoxin.</b> Gloves from the moment the bottle is opened, and let the leftover mix polymerise in the tube before discarding it."
+  ],
+  "related": [
+   "percent-molarity",
+   "protein-wb",
+   "buffers"
+  ],
+  "keywords": "10 percent aps recipe ammonium persulfate sds page gel polymerisation temed fresh"
+ },
+ "ctab-extraction-buffer": {
+  "h1": "CTAB DNA Extraction Buffer Recipe",
+  "title": "CTAB Extraction Buffer Recipe (Plant DNA, 2% CTAB) | Xook",
+  "description": "How to make 2% CTAB extraction buffer for plant and fungal DNA: quantities for 100 mL, 500 mL and 1 L, with the beta-mercaptoethanol and PVP notes.",
+  "intro": "<p>The standard buffer for plant, fungal and other polysaccharide-rich tissue, where column kits struggle.</p>",
+  "rows": [
+   [
+    "CTAB",
+    "2.0 g",
+    "10 g",
+    "20 g"
+   ],
+   [
+    "1M Tris-HCl pH 8.0",
+    "10 mL",
+    "50 mL",
+    "100 mL"
+   ],
+   [
+    "0.5M EDTA pH 8.0",
+    "4 mL",
+    "20 mL",
+    "40 mL"
+   ],
+   [
+    "5M NaCl",
+    "28 mL",
+    "140 mL",
+    "280 mL"
+   ],
+   [
+    "PVP-40, optional",
+    "1.0 g",
+    "5.0 g",
+    "10 g"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "Final: 2% CTAB, 100 mM Tris pH 8.0, 20 mM EDTA, 1.4 M NaCl. Add 2-mercaptoethanol to 0.2% at use.",
+  "steps": [
+   "Dissolve the CTAB in warm water (about 60&nbsp;&deg;C) &mdash; it will not go in cold.",
+   "Add the Tris, EDTA and NaCl stocks, then make up to volume.",
+   "Store at room temperature; it precipitates in the cold.",
+   "<b>Add 2-mercaptoethanol to 0.2% immediately before use</b>, in a fume hood."
+  ],
+  "pitfalls": [
+   "<b>The high salt is doing the work.</b> 1.4 M NaCl keeps polysaccharides in solution while the CTAB-DNA complex comes out; dropping the salt is the usual reason a prep ends up as a gel of carbohydrate.",
+   "<b>2-mercaptoethanol does not keep.</b> It oxidises within hours in buffer, so add it to the volume you will use.",
+   "<b>Warm the buffer to 65&nbsp;&deg;C before adding tissue</b>, and keep it there: CTAB precipitates below about 15&nbsp;&deg;C and takes the DNA with it."
+  ],
+  "related": [
+   "nucleic-acid",
+   "buffers",
+   "molarity"
+  ],
+  "keywords": "ctab extraction buffer recipe plant dna isolation 2 percent ctab pvp mercaptoethanol"
+ },
+ "te-buffer-1x": {
+  "h1": "1X TE Buffer pH 8.0 Recipe",
+  "title": "1X TE Buffer Recipe pH 8.0 (10 mM Tris, 1 mM EDTA) | Xook",
+  "description": "How to make 1X TE buffer: volumes of Tris and EDTA stock for 100 mL, 500 mL and 1 L, and when the EDTA will cause you trouble.",
+  "intro": "<p>The default storage buffer for DNA: Tris to hold the pH, EDTA to chelate the magnesium nucleases need.</p>",
+  "rows": [
+   [
+    "1M Tris-HCl pH 8.0",
+    "1 mL",
+    "5 mL",
+    "10 mL"
+   ],
+   [
+    "0.5M EDTA pH 8.0",
+    "0.2 mL",
+    "1 mL",
+    "2 mL"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "10 mM Tris-HCl, 1 mM EDTA, pH 8.0.",
+  "steps": [
+   "Combine the stocks in most of the final volume.",
+   "Make up to volume and autoclave.",
+   "Store at room temperature.",
+   "For long-term storage of dilute DNA, TE is better than water: water is usually slightly acidic and depurinates DNA over months."
+  ],
+  "pitfalls": [
+   "<b>EDTA inhibits downstream enzymes.</b> 1 mM carried into a PCR or a ligation chelates the magnesium those reactions need. Use TE for storage and elute in low-TE (0.1 mM EDTA) or water for anything enzymatic.",
+   "<b>EDTA also quenches fluorometric assays</b> that depend on magnesium; check before quantifying in TE.",
+   "<b>Autoclave it.</b> TE is an excellent bacterial growth medium if it is not sterile."
+  ],
+  "related": [
+   "buffers",
+   "nucleic-acid",
+   "dilution"
+  ],
+  "keywords": "1x te buffer recipe ph 8 tris edta dna storage low te elution"
+ },
+ "ssc-buffer-20x": {
+  "h1": "20X SSC Buffer Recipe",
+  "title": "20X SSC Buffer Recipe (Saline Sodium Citrate, pH 7.0) | Xook",
+  "description": "How to make 20X SSC: grams of NaCl and sodium citrate for 100 mL, 500 mL and 1 L, and how the dilution sets hybridisation stringency.",
+  "intro": "<p>The salt behind hybridisation and the washes after it. Dilute to taste: the lower the SSC, the higher the stringency.</p>",
+  "rows": [
+   [
+    "NaCl",
+    "17.5 g",
+    "87.7 g",
+    "175.3 g"
+   ],
+   [
+    "Sodium citrate dihydrate",
+    "8.8 g",
+    "44.1 g",
+    "88.2 g"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "20&times; is 3 M NaCl, 0.3 M sodium citrate, pH 7.0.",
+  "steps": [
+   "Dissolve both salts in about 80% of the final volume.",
+   "Adjust to <b>pH 7.0</b> with HCl.",
+   "Make up to volume and autoclave.",
+   "Dilute as needed: 2&times; for low stringency washes, 0.1&times; for high."
+  ],
+  "pitfalls": [
+   "<b>Stringency is salt and temperature together.</b> Dropping from 2&times; to 0.1&times; SSC is roughly equivalent to a large rise in wash temperature; change one at a time or you will not know which did it.",
+   "<b>It precipitates in the cold.</b> Store the 20&times; at room temperature and warm it if crystals appear.",
+   "<b>Sodium citrate comes as the dihydrate</b> (294.1 g/mol). The anhydrous salt is 258.07 and needs a different mass."
+  ],
+  "related": [
+   "buffers",
+   "molarity",
+   "molecular-weight"
+  ],
+  "keywords": "20x ssc buffer recipe saline sodium citrate hybridisation wash stringency southern northern"
+ },
+ "3m-sodium-acetate-ph-5-2": {
+  "h1": "3M Sodium Acetate pH 5.2 Recipe",
+  "title": "3M Sodium Acetate pH 5.2 Recipe (Ethanol Precipitation) | Xook",
+  "description": "How to make 3M sodium acetate pH 5.2: grams of the trihydrate for 100 mL, 500 mL and 1 L, and how much to add to an ethanol precipitation.",
+  "intro": "<p>The salt in every ethanol precipitation: one tenth volume, then two and a half volumes of ethanol.</p>",
+  "rows": [
+   [
+    "Sodium acetate trihydrate",
+    "40.8 g",
+    "204.1 g",
+    "408.1 g"
+   ],
+   [
+    "<i>or</i> anhydrous",
+    "24.6 g",
+    "123.0 g",
+    "246.1 g"
+   ],
+   [
+    "Glacial acetic acid, approx.",
+    "trace",
+    "trace",
+    "trace"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "Trihydrate 136.08 g/mol, anhydrous 82.03. Titrate to pH 5.2 with glacial acetic acid.",
+  "steps": [
+   "Dissolve the salt in about 80% of the final volume.",
+   "Titrate to <b>pH 5.2</b> with glacial acetic acid &mdash; it takes very little.",
+   "Make up to volume and autoclave.",
+   "Use at 1/10 volume, then 2.5 volumes of cold ethanol, or 0.7 volumes of isopropanol."
+  ],
+  "pitfalls": [
+   "<b>pH 5.2, not 7.</b> The acidic pH keeps the DNA protonated and improves recovery; a neutral acetate stock precipitates less efficiently and carries more salt into the pellet.",
+   "<b>Use ammonium acetate instead before a ligation.</b> Sodium carried into the pellet inhibits T4 ligase and causes arcing in electroporation; ammonium washes out more completely.",
+   "<b>The trihydrate is the usual bottle.</b> Weighing it by the anhydrous figure gives a 1.66&times; concentrated stock."
+  ],
+  "related": [
+   "molarity",
+   "molecular-weight",
+   "buffers"
+  ],
+  "keywords": "3m sodium acetate ph 5.2 recipe ethanol precipitation dna trihydrate anhydrous"
+ },
+ "10mg-ml-rnase-a": {
+  "h1": "10 mg/mL RNase A Stock Recipe",
+  "title": "10 mg/mL RNase A Stock Recipe (DNase-Free by Boiling) | Xook",
+  "description": "How to make a DNase-free 10 mg/mL RNase A stock: quantities for 100 mL, 500 mL and 1 L, and the boiling step that makes it safe for DNA work.",
+  "intro": "<p>The stock used to strip RNA out of a plasmid prep. It must be made DNase-free or it will chew the thing you are purifying.</p>",
+  "rows": [
+   [
+    "RNase A",
+    "1.0 g",
+    "5.0 g",
+    "10 g"
+   ],
+   [
+    "1M Tris-HCl pH 7.5",
+    "0.1 mL",
+    "0.5 mL",
+    "1 mL"
+   ],
+   [
+    "5M NaCl",
+    "0.3 mL",
+    "1.5 mL",
+    "3 mL"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "10 mg/mL in 10 mM Tris pH 7.5, 15 mM NaCl. Most labs make 1&ndash;10 mL.",
+  "steps": [
+   "Dissolve the RNase A in the Tris-NaCl solution.",
+   "<b>Boil for 15 minutes</b> to destroy any contaminating DNase. RNase A survives it; DNase does not.",
+   "Cool slowly to room temperature so the RNase refolds.",
+   "Aliquot and store at &minus;20&nbsp;&deg;C; use at 10&ndash;100 &micro;g/mL."
+  ],
+  "pitfalls": [
+   "<b>Skip the boil and you nick your plasmid.</b> Commercial RNase A preparations routinely carry DNase; 15 minutes at 100&nbsp;&deg;C is what makes the stock safe.",
+   "<b>Cool slowly.</b> Snap-cooling on ice leaves some of it misfolded and inactive.",
+   "<b>RNase contamination is permanent.</b> It survives autoclaving and spreads on gloves and pipettes; keep it away from any bench where RNA is handled."
+  ],
+  "related": [
+   "nucleic-acid",
+   "dilution",
+   "buffers"
+  ],
+  "keywords": "10 mg/ml rnase a stock recipe dnase free boiling plasmid prep rna removal"
+ },
+ "20mg-ml-proteinase-k": {
+  "h1": "20 mg/mL Proteinase K Stock Recipe",
+  "title": "20 mg/mL Proteinase K Stock Recipe (Storage in Glycerol) | Xook",
+  "description": "How to make a 20 mg/mL proteinase K stock: quantities for 100 mL, 500 mL and 1 L, the calcium and glycerol in the buffer, and working concentrations.",
+  "intro": "<p>The protease that digests nucleases and histones out of a lysate, stabilised for freezer storage.</p>",
+  "rows": [
+   [
+    "Proteinase K",
+    "2.0 g",
+    "10 g",
+    "20 g"
+   ],
+   [
+    "1M Tris-HCl pH 7.5",
+    "1 mL",
+    "5 mL",
+    "10 mL"
+   ],
+   [
+    "1M CaCl<sub>2</sub>",
+    "0.2 mL",
+    "1 mL",
+    "2 mL"
+   ],
+   [
+    "Glycerol",
+    "50 mL",
+    "250 mL",
+    "500 mL"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "20 mg/mL in 10 mM Tris pH 7.5, 20 mM CaCl<sub>2</sub>, 50% glycerol. Most labs make 1&ndash;5 mL.",
+  "steps": [
+   "Dissolve the powder gently in the Tris-calcium solution &mdash; do not vortex.",
+   "Add the glycerol and mix by inversion.",
+   "Aliquot and store at &minus;20&nbsp;&deg;C; at 50% glycerol it does not freeze solid.",
+   "Use at 50&ndash;200 &micro;g/mL, at 50&ndash;56&nbsp;&deg;C, usually with 0.5% SDS."
+  ],
+  "pitfalls": [
+   "<b>Calcium stabilises it</b> against self-digestion. A stock made in plain water loses activity over weeks in the freezer.",
+   "<b>It digests itself at 37&nbsp;&deg;C</b> in dilute solution. Add it to the reaction, not to a buffer you will store.",
+   "<b>Inactivate before any enzymatic step.</b> 95&nbsp;&deg;C for 10 minutes, or a column clean-up; proteinase K carried into a PCR destroys the polymerase."
+  ],
+  "related": [
+   "nucleic-acid",
+   "percent-molarity",
+   "buffers"
+  ],
+  "keywords": "20 mg/ml proteinase k stock recipe glycerol calcium storage dna extraction working concentration"
+ },
+ "soc-medium": {
+  "h1": "SOC Outgrowth Medium Recipe",
+  "title": "SOC Medium Recipe (Outgrowth After Transformation) | Xook",
+  "description": "How to make SOC outgrowth medium: tryptone, yeast extract, salts, magnesium and glucose for 100 mL, 500 mL and 1 L, with the add-after-autoclaving steps.",
+  "intro": "<p>The recovery medium after a transformation. The magnesium and glucose are what make it better than LB here.</p>",
+  "rows": [
+   [
+    "Tryptone",
+    "2.0 g",
+    "10 g",
+    "20 g"
+   ],
+   [
+    "Yeast extract",
+    "0.5 g",
+    "2.5 g",
+    "5.0 g"
+   ],
+   [
+    "NaCl",
+    "0.05 g",
+    "0.25 g",
+    "0.5 g"
+   ],
+   [
+    "KCl",
+    "0.019 g",
+    "0.093 g",
+    "0.186 g"
+   ],
+   [
+    "1M MgCl<sub>2</sub> (after autoclaving)",
+    "1 mL",
+    "5 mL",
+    "10 mL"
+   ],
+   [
+    "1M MgSO<sub>4</sub> (after autoclaving)",
+    "1 mL",
+    "5 mL",
+    "10 mL"
+   ],
+   [
+    "20% glucose (after autoclaving)",
+    "2 mL",
+    "10 mL",
+    "20 mL"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "Final: 2% tryptone, 0.5% yeast extract, 10 mM NaCl, 2.5 mM KCl, 10 mM each Mg salt, 20 mM glucose.",
+  "steps": [
+   "Dissolve the tryptone, yeast extract, NaCl and KCl, make up to volume and autoclave.",
+   "<b>Cool to room temperature</b>, then add the magnesium stocks and the filter-sterilised glucose.",
+   "Aliquot and store at 4&nbsp;&deg;C, or freeze.",
+   "Recover transformants for 1 hour at 37&nbsp;&deg;C with shaking before plating."
+  ],
+  "pitfalls": [
+   "<b>Autoclaving glucose with the medium caramelises it</b> and produces compounds that inhibit growth. Add it after, filter-sterilised, every time.",
+   "<b>Magnesium is the reason SOC beats LB here.</b> Skipping it costs a noticeable fraction of your transformants.",
+   "<b>Recovery is not optional for antibiotic resistance that needs expressing.</b> Kanamycin and chloramphenicol resistance need the full hour; ampicillin tolerates a shorter one."
+  ],
+  "related": [
+   "transformation-efficiency",
+   "antibiotics",
+   "cfu"
+  ],
+  "keywords": "soc medium recipe outgrowth transformation recovery glucose magnesium competent cells"
+ },
+ "terrific-broth": {
+  "h1": "Terrific Broth (TB) Recipe",
+  "title": "Terrific Broth Recipe (TB Medium with Phosphate Buffer) | Xook",
+  "description": "How to make Terrific Broth: tryptone, yeast extract, glycerol and the separate phosphate buffer for 100 mL, 500 mL and 1 L, and why the buffer is autoclaved apart.",
+  "intro": "<p>A rich, buffered medium for high-density culture and better plasmid or protein yield than LB.</p>",
+  "rows": [
+   [
+    "Tryptone",
+    "1.2 g",
+    "6.0 g",
+    "12 g"
+   ],
+   [
+    "Yeast extract",
+    "2.4 g",
+    "12 g",
+    "24 g"
+   ],
+   [
+    "Glycerol",
+    "0.4 mL",
+    "2.0 mL",
+    "4.0 mL"
+   ],
+   [
+    "10X phosphate buffer (after autoclaving)",
+    "10 mL",
+    "50 mL",
+    "100 mL"
+   ],
+   [
+    "Water, to",
+    "90 mL",
+    "450 mL",
+    "900 mL"
+   ]
+  ],
+  "noteCols": "10&times; phosphate: 23.1 g KH<sub>2</sub>PO<sub>4</sub> and 125.4 g K<sub>2</sub>HPO<sub>4</sub> per litre, autoclaved separately.",
+  "steps": [
+   "Dissolve the tryptone, yeast extract and glycerol in 90% of the final volume and autoclave.",
+   "Autoclave the 10&times; phosphate buffer separately.",
+   "<b>Combine once both are cool</b>, to the final volume.",
+   "Add antibiotics below 55&nbsp;&deg;C and inoculate."
+  ],
+  "pitfalls": [
+   "<b>Autoclaving the phosphate with the medium precipitates it.</b> That is why the buffer is a separate sterilisation, and the single most common way TB gets made wrong.",
+   "<b>Culture density is far higher than LB</b>, so OD<sub>600</sub> readings need diluting into the linear range, and a shaker flask needs more headspace for aeration.",
+   "<b>The glycerol is a carbon source, not a cryoprotectant</b> &mdash; do not leave it out to save a step."
+  ],
+  "related": [
+   "cfu",
+   "doubling",
+   "antibiotics"
+  ],
+  "keywords": "terrific broth recipe tb medium phosphate buffer glycerol high density e coli culture"
+ },
+ "m9-minimal-medium": {
+  "h1": "M9 Minimal Salts Medium Recipe",
+  "title": "M9 Minimal Medium Recipe (Salts, Glucose, Magnesium) | Xook",
+  "description": "How to make M9 minimal medium: 5X salts, glucose, magnesium and calcium for 100 mL, 500 mL and 1 L, with the order of addition that stops it precipitating.",
+  "intro": "<p>A defined medium with a single carbon source, for labelling, auxotrophy screens and anything where the components must be known.</p>",
+  "rows": [
+   [
+    "5X M9 salts",
+    "20 mL",
+    "100 mL",
+    "200 mL"
+   ],
+   [
+    "20% glucose (sterile)",
+    "2 mL",
+    "10 mL",
+    "20 mL"
+   ],
+   [
+    "1M MgSO<sub>4</sub> (sterile)",
+    "0.2 mL",
+    "1 mL",
+    "2 mL"
+   ],
+   [
+    "1M CaCl<sub>2</sub> (sterile)",
+    "0.01 mL",
+    "0.05 mL",
+    "0.1 mL"
+   ],
+   [
+    "Sterile water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "5X M9 salts per litre: 33.9 g Na<sub>2</sub>HPO<sub>4</sub>, 15 g KH<sub>2</sub>PO<sub>4</sub>, 2.5 g NaCl, 5 g NH<sub>4</sub>Cl.",
+  "steps": [
+   "Autoclave the 5X salts, and sterilise the glucose, magnesium and calcium separately.",
+   "Combine into sterile water in that order, <b>adding the calcium last and slowly</b>, swirling.",
+   "Add any required amino acids, vitamins or thiamine after.",
+   "Use the same day; it does not keep well once assembled."
+  ],
+  "pitfalls": [
+   "<b>Calcium and phosphate precipitate.</b> Adding concentrated CaCl<sub>2</sub> into concentrated phosphate gives a cloudy medium that is short of both; dilute the salts first and add the calcium last, slowly.",
+   "<b>Growth is slow.</b> <i>E. coli</i> doubles in roughly 50&ndash;60 minutes on M9 glucose against 20 in LB; plan the time course accordingly.",
+   "<b>Check your strain's auxotrophies.</b> Many common lab strains will not grow on M9 without added thiamine, leucine or proline."
+  ],
+  "related": [
+   "doubling",
+   "cfu",
+   "molarity"
+  ],
+  "keywords": "m9 minimal medium recipe salts glucose auxotroph defined medium e coli precipitate"
+ },
+ "34mg-ml-chloramphenicol": {
+  "h1": "34 mg/mL Chloramphenicol Stock Recipe",
+  "title": "34 mg/mL Chloramphenicol Stock Recipe (1000X in Ethanol) | Xook",
+  "description": "How to make a 1000X chloramphenicol stock in ethanol: quantities for 100 mL, 500 mL and 1 L, working concentrations, and why it is not made in water.",
+  "intro": "<p>A 1000&times; stock for a 34 &micro;g/mL working concentration. Ethanol, not water.</p>",
+  "rows": [
+   [
+    "Chloramphenicol",
+    "3.4 g",
+    "17 g",
+    "34 g"
+   ],
+   [
+    "Ethanol (100%), to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "Most labs make 10&ndash;50 mL. Working concentration 25&ndash;34 &micro;g/mL.",
+  "steps": [
+   "Dissolve the chloramphenicol in absolute ethanol &mdash; it is essentially insoluble in water.",
+   "<b>No filtration needed:</b> ethanol is self-sterilising at this concentration.",
+   "Store at &minus;20&nbsp;&deg;C, protected from light.",
+   "Add at 1:1000 to medium cooled below 55&nbsp;&deg;C."
+  ],
+  "pitfalls": [
+   "<b>Do not try to make it in water.</b> It will not dissolve, and a cloudy stock added to a plate selects unevenly.",
+   "<b>Keep it dark.</b> Chloramphenicol is photolabile; wrap plates in foil if they will sit under lights.",
+   "<b>Ethanol in the plate is fine at 1:1000</b>, but a tenfold higher dose of stock to “make sure” puts 1% ethanol into the agar, which some strains dislike."
+  ],
+  "related": [
+   "antibiotics",
+   "dilution",
+   "percent-molarity"
+  ],
+  "keywords": "34 mg/ml chloramphenicol stock recipe 1000x ethanol working concentration plates light sensitive"
+ },
+ "10mg-ml-tetracycline": {
+  "h1": "10 mg/mL Tetracycline Stock Recipe",
+  "title": "10 mg/mL Tetracycline Stock Recipe (1000X, Light Sensitive) | Xook",
+  "description": "How to make a 1000X tetracycline stock: quantities for 100 mL, 500 mL and 1 L, which solvent, and why the plates go in foil.",
+  "intro": "<p>A 1000&times; stock for a 10 &micro;g/mL working concentration, in 70% ethanol.</p>",
+  "rows": [
+   [
+    "Tetracycline hydrochloride",
+    "1.0 g",
+    "5.0 g",
+    "10 g"
+   ],
+   [
+    "70% ethanol, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "Most labs make 5&ndash;20 mL. Working concentration 10&ndash;15 &micro;g/mL.",
+  "steps": [
+   "Dissolve the tetracycline in 70% ethanol &mdash; it dissolves better than in absolute.",
+   "Wrap the tube in foil and store at &minus;20&nbsp;&deg;C.",
+   "Add at 1:1000 to medium below 55&nbsp;&deg;C, and keep the plates in the dark."
+  ],
+  "pitfalls": [
+   "<b>It is the most light-sensitive of the common antibiotics.</b> A stock left on the bench in daylight loses activity within hours; foil is not optional.",
+   "<b>Magnesium chelates it.</b> Tetracycline is inactivated by divalent cations, so it works poorly in magnesium-rich media such as SOC or TB.",
+   "<b>A yellow-brown stock has degraded.</b> Fresh tetracycline solution is pale yellow; a dark one should be discarded."
+  ],
+  "related": [
+   "antibiotics",
+   "dilution",
+   "molarity"
+  ],
+  "keywords": "10 mg/ml tetracycline stock recipe 1000x 70 percent ethanol light sensitive magnesium"
+ },
+ "iptg-1m-stock": {
+  "h1": "1M IPTG Stock Solution Recipe",
+  "title": "1M IPTG Stock Recipe (Induction, Storage & Concentrations) | Xook",
+  "description": "How to make a 1M IPTG stock: grams for 100 mL, 500 mL and 1 L, the induction concentrations that matter, and why more is not better.",
+  "intro": "<p>The inducer for lac-based expression systems. A 1M stock covers every working concentration in use.</p>",
+  "rows": [
+   [
+    "IPTG",
+    "23.8 g",
+    "119.2 g",
+    "238.3 g"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "IPTG is 238.30 g/mol. Most labs make 10 mL of 1M.",
+  "steps": [
+   "Dissolve the IPTG in purified water &mdash; it goes in readily.",
+   "<b>Filter through 0.22 &micro;m. Never autoclave.</b>",
+   "Aliquot and store at &minus;20&nbsp;&deg;C.",
+   "Induce at 0.1&ndash;1 mM; for blue-white screening, 40 &micro;L of 100 mM spread per plate."
+  ],
+  "pitfalls": [
+   "<b>More IPTG is not more protein.</b> 1 mM at 37&nbsp;&deg;C drives expression so fast that much of the product goes into inclusion bodies. 0.1&ndash;0.4 mM at 16&ndash;18&nbsp;&deg;C overnight gives far more soluble protein from the same culture.",
+   "<b>Induce in mid-log, around OD<sub>600</sub> 0.4&ndash;0.8.</b> Inducing a stationary culture gives very little.",
+   "<b>It is not consumed.</b> Unlike lactose, IPTG is not metabolised, so the induction does not fade &mdash; which is also why an overdose cannot be grown out of."
+  ],
+  "related": [
+   "molarity",
+   "molecular-weight",
+   "doubling"
+  ],
+  "keywords": "1m iptg stock recipe induction concentration blue white screening lac operon inclusion bodies"
  }
 }

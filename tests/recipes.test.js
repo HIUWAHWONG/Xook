@@ -12,7 +12,7 @@ const slugs = Object.keys(RECIPES);
 const toolIds = new Set([...read("js", "tools-manifest.js").matchAll(/"id": "([^"]+)"/g)].map(([, id]) => id));
 
 test("every recipe has a page, a title, a description and three volumes", () => {
-  assert.strictEqual(slugs.length, 15);
+  assert.strictEqual(slugs.length, 40);
   for (const slug of slugs) {
     const r = RECIPES[slug];
     const html = read(slug + "-recipe.html");
