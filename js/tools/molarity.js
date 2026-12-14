@@ -26,7 +26,7 @@
       const result = layout(root, {
         inputs: [mode.el, mw.el, conc.el, vol.el, mass.el],
         method: "<p><b>mass (g) = concentration (mol/L) × volume (L) × molecular weight (g/mol)</b></p>" +
-          "<p>Use the formula weight on the label, including any water of hydration (e.g. CaCl₂·2H₂O = 147.01 g/mol, not 110.98).</p>",
+          "<p>Use the formula weight on the label, including any water of hydration (e.g. CaCl<sub>2</sub>&middot;2H<sub>2</sub>O = 147.01 g/mol, not 110.98).</p>",
       });
       /** The answer here is usually the stock a dilution starts from, so offer to carry it over. */
       function chainNote(molar, unit, text) {

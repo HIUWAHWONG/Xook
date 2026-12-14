@@ -59,12 +59,11 @@
           } catch (e) { return { error: e.message }; }
 
           const { notes, grade } = B.transformationNotes(r);
-          const SUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
           const sci = (v) => {
             if (!(v > 0)) return "0";
             const e = Math.floor(Math.log10(v));
             const mantissa = v / Math.pow(10, e);
-            return `${mantissa.toFixed(2)} × 10${String(e).split("").map((c) => SUP[c] || c).join("")}`;
+            return `${mantissa.toFixed(2)} × 10^${e}`;
           };
           const plain = (v) => (v >= 1e6 ? Math.round(v / 1e3).toLocaleString() + ",000" : Math.round(v).toLocaleString());
 
@@ -81,7 +80,7 @@
               head: ["Preparation", "Usual range (CFU/µg)", ""],
               rows: B.COMPETENCE_GRADES.filter((g) => g.min > 0).map((g) => [
                 g.label,
-                g.min >= 1e9 ? "> 10⁹" : g.min >= 1e7 ? "10⁷ – 10⁹" : "10⁵ – 10⁷",
+                g.min >= 1e9 ? "> 1e9" : g.min >= 1e7 ? "1e7 – 1e9" : "1e5 – 1e7",
                 grade.label === g.label ? "← yours" : ""]),
             },
             note: notes.map((n) => n.text).concat(grade.note).join(" "),

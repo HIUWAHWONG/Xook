@@ -18,7 +18,7 @@
     { name: "−80 °C freezer", task: "Clean filter / check alarm", everyDays: 182 },
     { name: "Liquid nitrogen tank", task: "Top up and check level", everyDays: 30 },
     { name: "Centrifuge", task: "Service and rotor check", everyDays: 365 },
-    { name: "CO₂ incubator", task: "Clean and calibrate CO₂", everyDays: 91 },
+    { name: "CO2 incubator", task: "Clean and calibrate CO2", everyDays: 91 },
     { name: "Autoclave", task: "Spore test", everyDays: 30 },
     { name: "Water bath", task: "Clean and refill", everyDays: 30 },
   ];

@@ -14,11 +14,11 @@
    */
   const PRESETS = [
     { id: "hcl", label: "Hydrochloric acid 37%", pct: 37, rho: 1.19, mw: 36.46, formula: "HCl" },
-    { id: "h2so4", label: "Sulfuric acid 98%", pct: 98, rho: 1.84, mw: 98.08, formula: "H₂SO₄" },
-    { id: "hno3", label: "Nitric acid 70%", pct: 70, rho: 1.41, mw: 63.01, formula: "HNO₃" },
-    { id: "h3po4", label: "Phosphoric acid 85%", pct: 85, rho: 1.685, mw: 97.99, formula: "H₃PO₄" },
-    { id: "acoh", label: "Acetic acid, glacial 99.7%", pct: 99.7, rho: 1.049, mw: 60.05, formula: "CH₃COOH" },
-    { id: "nh3", label: "Ammonia 28% (as NH₃)", pct: 28, rho: 0.90, mw: 17.03, formula: "NH₃" },
+    { id: "h2so4", label: "Sulfuric acid 98%", pct: 98, rho: 1.84, mw: 98.08, formula: "H2SO4" },
+    { id: "hno3", label: "Nitric acid 70%", pct: 70, rho: 1.41, mw: 63.01, formula: "HNO3" },
+    { id: "h3po4", label: "Phosphoric acid 85%", pct: 85, rho: 1.685, mw: 97.99, formula: "H3PO4" },
+    { id: "acoh", label: "Acetic acid, glacial 99.7%", pct: 99.7, rho: 1.049, mw: 60.05, formula: "CH3COOH" },
+    { id: "nh3", label: "Ammonia 28% (as NH3)", pct: 28, rho: 0.90, mw: 17.03, formula: "NH3" },
     { id: "naoh", label: "Sodium hydroxide 50% w/w", pct: 50, rho: 1.52, mw: 40.00, formula: "NaOH" },
     { id: "custom", label: "Custom — read it off the bottle", pct: null, rho: null, mw: null, formula: "" },
   ];

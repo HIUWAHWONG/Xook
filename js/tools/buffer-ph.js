@@ -43,14 +43,14 @@
           h("div", { class: "row-2" }, molar.el, molarUnit.el),
           h("div", { class: "row-2" }, prepT.el, useT.el)],
         method:
-          "<p>Henderson-Hasselbalch: pH = pKa + log₁₀([base] / [acid]). Rearranged, the fraction in the base form is " +
+          "<p>Henderson-Hasselbalch: pH = pKa + log<sub>10</sub>([base] / [acid]). Rearranged, the fraction in the base form is " +
           "10^(pH−pKa) / (1 + 10^(pH−pKa)), and the two masses follow from the total concentration and the volume.</p>" +
           "<p><b>Temperature is the part the equation leaves out.</b> A buffer's pKa moves with temperature, and once the two " +
           "solids are weighed the ratio between them is fixed — so when the buffer is used somewhere colder or warmer, only " +
           "the pKa moves and the pH follows it exactly. Tris moves −0.028 per degree: titrated to 8.0 at 22 °C it is 8.5 in " +
           "a 4 °C cold room and 7.7 at 37 °C. HEPES moves half as much, and phosphate barely moves at all, which is much of " +
           "why they are used where temperature changes.</p>" +
-          "<p>The capacity shown is the Van Slyke value, β = 2.303 × C × Ka·[H⁺] / (Ka + [H⁺])², in moles of strong base per " +
+          "<p>The capacity shown is the Van Slyke value, β = 2.303 × C × Ka&middot;[H<sup>+</sup>] / (Ka + [H<sup>+</sup>])<sup>2</sup>, in moles of strong base per " +
           "litre per pH unit. It is highest at the pKa and falls away fast: more than a pH unit from the pKa, a buffer is " +
           "mostly just a salt.</p>",
       });

@@ -13,12 +13,12 @@
       const seq = textArea({ label: "Sequence (5' → 3')", value: "AGCGGATAACAATTTCACACAGG", rows: 3,
         placeholder: "Paste a sequence; spaces, numbers and FASTA headers are ignored", onChange: upd });
       const oligo = numberField({ label: "Oligo concentration", value: "250", units: { nM: 1 }, onChange: upd });
-      const na = numberField({ label: "Na⁺ (monovalent salt)", value: "50", units: { mM: 1 }, onChange: upd });
+      const na = numberField({ label: "Na+ (monovalent salt)", value: "50", units: { mM: 1 }, onChange: upd });
       const result = layout(root, {
         inputs: [seq.el, h("div", { class: "row-2" }, oligo.el, na.el)],
         method: "<p><b>Tm</b>: nearest-neighbor model with the SantaLucia (1998) unified parameters and the SantaLucia salt " +
-          "correction ΔS + 0.368·(N−1)·ln[Na⁺]; Tm = ΔH / (ΔS + R·ln(C/4)) − 273.15 for two non-complementary strands at C each. " +
-          "Values are checked against Biopython's <code>Tm_NN</code>. Mg²⁺ and dNTPs in a PCR buffer raise the real Tm; compare primers " +
+          "correction ΔS + 0.368·(N−1)·ln[Na<sup>+</sup>]; Tm = ΔH / (ΔS + R·ln(C/4)) − 273.15 for two non-complementary strands at C each. " +
+          "Values are checked against Biopython's <code>Tm_NN</code>. Mg<sup>2+</sup> and dNTPs in a PCR buffer raise the real Tm; compare primers " +
           "with each other under the same settings.</p><p><b>Basic Tm</b> (Wallace rule): 2·(A+T) + 4·(G+C), for short oligos only.</p>" +
           "<p><b>Molecular weight</b>: unmodified single-stranded DNA with a 5'-OH: " +
           "A×313.21 + T×304.2 + C×289.18 + G×329.21 − 61.96 g/mol.</p>",

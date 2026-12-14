@@ -7,7 +7,7 @@
     if (v === undefined || v === null || isNaN(v) || !(v > 0)) throw new Error(what + " must be greater than 0.");
   }
 
-  // ---- Centrifuge: RCF (× g) = 1.118 × 10⁻⁵ × r (cm) × rpm² ----
+  // ---- Centrifuge: RCF (x g) = 1.118 x 10^-5 x r (cm) x rpm^2 ----
   const RCF_K = 1.118e-5;
   function rpmToRcf(rpm, radiusCm) {
     if (!(rpm > 0) || !(radiusCm > 0)) throw new Error("Speed and rotor radius must be greater than 0.");
@@ -19,7 +19,7 @@
   }
 
   // ---- Hemocytometer ----
-  /** Cells/mL from a hemocytometer: mean count per large (1 mm²) square × dilution factor × 10⁴.
+  /** Cells/mL from a hemocytometer: mean count per large (1 mm^2) square x dilution factor x 10^4.
    * live, dead: total counted in `squares` large squares (dead optional, e.g. trypan blue). */
   function hemocytometer({ live, dead, squares, dilution }) {
     if (!(live >= 0)) throw new Error("Enter the number of live cells counted.");

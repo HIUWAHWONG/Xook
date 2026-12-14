@@ -51,13 +51,24 @@
     }
     return s;
   }
-  function superscript(n) {
-    const map = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
-    return String(n).split("").map((c) => map[c]).join("");
-  }
+  /**
+   * An exponent, written so it survives being copied.
+   *
+   * Unicode superscript digits look right in the browser and then break the moment the figure is
+   * pasted into a notebook, a spreadsheet or a font that lacks them - and a few of the characters
+   * people reach for are not superscripts at all. Plain caret notation reads the same everywhere
+   * and parses as a number in most software.
+   */
+  function superscript(n) { return "^" + String(n); }
 
   /** Express a base-unit value in the unit of `table` that reads best (1 <= value < 1000 where possible). */
   function best(value, table, sig) {
+    // A missing table used to throw on the line below, which is how a typo in a table name - U.MOLES
+    // for U.AMOUNT - surfaced as a blank tool rather than as a wrong number. Say which call is at
+    // fault instead, and let the rest of the page carry on.
+    if (!table || typeof table !== "object" || !Object.keys(table).length) {
+      return { value: value, unit: "", text: "\u2014", error: "no unit table" };
+    }
     const units = Object.keys(table).sort((a, b) => table[b] - table[a]); // largest first
     if (!isFinite(value) || value === 0) return { value: value, unit: units[0], text: fmt(value, sig) + " " + units[0] };
     for (const u of units) {

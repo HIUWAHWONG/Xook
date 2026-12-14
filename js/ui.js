@@ -126,6 +126,101 @@
     return h("div", { class: "formula-bar" },
       h("code", { class: "formula-text" }, formula), btn);
   }
+
+  /**
+   * Ready-made checks for the alerts above.
+   *
+   * Each returns something benchAlerts already understands - a string, or {level, text} when the
+   * step should not be run at all - so a tool adds one with a line. They are not validation: every
+   * one describes arithmetic that is correct and a step that will go wrong anyway, which is why
+   * each carries the way out rather than only colouring a number.
+   */
+  benchAlerts.MIN_UL = 1;
+
+  /** A volume too small to pipette, with the dilution that makes it pipettable. */
+  benchAlerts.pipette = function (ul, what, opts) {
+    opts = opts || {};
+    const min = opts.min === undefined ? benchAlerts.MIN_UL : opts.min;
+    if (!(ul > 0) || ul >= min) return null;
+    const fold = Math.ceil((min / ul) * 10) / 10;
+    const show = (x) => (x >= 0.1 ? x.toFixed(2) : x.toPrecision(2));
+    return what + " comes to " + show(ul) + " \u00b5L, below the " + min + " \u00b5L most pipettes hold to. "
+      + "Dilute that stock " + fold + "-fold and take " + show(ul * fold) + " \u00b5L instead.";
+  };
+
+  /** Primer melting temperatures: out of range on their own, or too far apart from each other. */
+  benchAlerts.tm = function (pairs, opts) {
+    opts = opts || {};
+    const lo = opts.lo === undefined ? 45 : opts.lo, hi = opts.hi === undefined ? 75 : opts.hi;
+    const maxDelta = opts.maxDelta === undefined ? 5 : opts.maxDelta;
+    const known = (pairs || []).filter((p) => isFinite(p[1]));
+    const out = [];
+    for (const [name, tm] of known) {
+      if (tm < lo) out.push(name + " melts at " + tm.toFixed(1) + " \u00b0C, under " + lo + " \u00b0C: lengthen it or "
+        + "move it into a GC-richer stretch, since a short AT-rich primer also binds almost anywhere.");
+      else if (tm > hi) out.push(name + " melts at " + tm.toFixed(1) + " \u00b0C, over " + hi + " \u00b0C: shorten it, or "
+        + "the annealing step stops discriminating and the primer may not release at all.");
+    }
+    if (known.length >= 2) {
+      const tms = known.map((p) => p[1]);
+      const delta = Math.max(...tms) - Math.min(...tms);
+      if (delta > maxDelta) out.push("The primers differ by " + delta.toFixed(1) + " \u00b0C, more than " + maxDelta
+        + " \u00b0C: trim the warmer one or extend the cooler one. At one annealing temperature the cooler primer "
+        + "binds loosely while the warmer one is still fully bound, which is where non-specific product comes from.");
+    }
+    return out;
+  };
+
+  /** Absorbance ratios outside their band, and what the contaminant usually is. */
+  benchAlerts.purity = function (r280, r230, kind) {
+    const band = kind === "dna" ? [1.7, 1.9] : [1.9, 2.1];
+    const name = kind === "dna" ? "DNA" : "RNA";
+    const out = [];
+    if (isFinite(r280)) {
+      if (r280 < band[0]) out.push("A260/280 of " + r280.toFixed(2) + " is below " + band[0] + " for " + name
+        + ": that is protein or phenol carried over. Re-extract or clean up on a column before anything enzymatic.");
+      else if (r280 > band[1]) out.push("A260/280 of " + r280.toFixed(2) + " is above " + band[1]
+        + ", usually free nucleotides or a degraded sample. Check the trace rather than the ratio.");
+    }
+    if (isFinite(r230) && r230 < 1.8) out.push("A260/230 of " + r230.toFixed(2)
+      + " is below 1.8: guanidine, phenol or carbohydrate. An ethanol wash or a column clean-up usually brings it back.");
+    return out;
+  };
+
+  /**
+   * A sequence as typed, turned into one a calculation can use.
+   *
+   * Pasted sequence arrives with FASTA headers, line numbers from a viewer, spaces every ten bases
+   * and the occasional stray character, and each of those silently becomes NaN somewhere
+   * downstream. They are removed here and reported: a tool that quietly drops a third of its input
+   * is worse than one that refuses it. IUPAC ambiguity codes are kept - a degenerate primer is a
+   * legitimate input - and counted, so a tool can say how it treated them.
+   */
+  function seqClean(text, opts) {
+    opts = opts || {};
+    const alphabet = (opts.alphabet || "ACGTURYSWKMBDHVN").toUpperCase();
+    const raw = String(text == null ? "" : text);
+    const headers = (raw.match(/^[>;].*$/gm) || []).length;
+    const body = raw.replace(/^[>;].*$/gm, "").replace(/\d+/g, "");
+    const upper = body.toUpperCase().replace(/[\s-]+/g, "");
+    const seq = [], bad = {};
+    for (const ch of upper) {
+      if (alphabet.includes(ch)) seq.push(ch);
+      else bad[ch] = (bad[ch] || 0) + 1;
+    }
+    const invalid = Object.keys(bad).sort();
+    const odd = [...new Set(seq.filter((c) => !"ACGTU".includes(c)))];
+    const alerts = [];
+    if (invalid.length) alerts.push({ level: "err",
+      text: "Removed characters that are not nucleotide codes: " + invalid.map((c) => c + " \u00d7" + bad[c]).join(", ")
+        + ". Check the paste \u2014 a protein sequence or a stray column reads as nonsense here." });
+    if (headers) alerts.push(headers === 1 ? "A FASTA header was ignored."
+      : headers + " FASTA headers were ignored, and the records have been run together: this handles one sequence at a time.");
+    if (odd.length) alerts.push(odd.length + " ambiguous base" + (odd.length === 1 ? "" : "s")
+      + " kept (" + odd.join(", ") + "); counts and weights treat these as the average of what they stand for.");
+    return { seq: seq.join(""), length: seq.length, invalid, headers, ambiguous: seq.length - seq.filter((c) => "ACGTU".includes(c)).length, alerts };
+  }
+
   function showResult(el, r) {
     el.innerHTML = "";
     if (!r || r.empty) {
@@ -200,7 +295,12 @@
     };
   }
 
-  LK.ui = { theme, h, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton };
+  LK.ui = { theme, h, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton,
+    formulaBar, benchAlerts, seqClean };
+  // Also on LK itself: tools reach for these by name, and they are not only part of a result.
+  LK.formulaBar = formulaBar;
+  LK.benchAlerts = benchAlerts;
+  LK.seqClean = seqClean;
   LK.tools = LK.tools || [];
   // app.js replaces this once the shell is running (it also resolves anything waiting on the file).
   LK.registerTool = (def) => LK.tools.push(def);

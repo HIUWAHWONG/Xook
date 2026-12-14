@@ -60,7 +60,7 @@
         inputs: [kind2.el, len.el, mass.el, moles.el],
         method: "<p><b>A260</b>: concentration (ng/µL) = A260 × factor × dilution, with factor 50 (dsDNA), 33 (ssDNA) or 40 (RNA).</p>" +
           "<p><b>Molecular weight</b> (average, as in common biochemistry calculators): dsDNA = bp × 617.96 + 36.04; " +
-          "ssDNA = nt × 308.97 + 18.02; ssRNA = nt × 320.5 + 159.0 g/mol. Moles = mass ÷ MW; copies = moles × 6.022 × 10²³.</p>",
+          "ssDNA = nt × 308.97 + 18.02; ssRNA = nt × 320.5 + 159.0 g/mol. Moles = mass ÷ MW; copies = moles × 6.022 &times; 10<sup>23</sup>.</p>",
       });
       function runM() {
         compute(resM, () => {

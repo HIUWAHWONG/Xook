@@ -52,11 +52,11 @@
       const result = layout(root, {
         inputs: [formula.el, chips, h("div", { class: "row-2" }, molar.el, molarUnit.el), volume.el],
         method:
-          "<p>Standard atomic weights, IUPAC 2021, summed over the formula. Brackets nest to any depth — Ca(NO₃)₂, " +
-          "K₃[Fe(CN)₆] — and the dot that separates a salt from its water is understood, written as ·, •, * or a full stop. " +
-          "A fractional count works too, for the bottles that need it: CaSO₄·0.5H₂O.</p>" +
+          "<p>Standard atomic weights, IUPAC 2021, summed over the formula. Brackets nest to any depth — Ca(NO<sub>3</sub>)<sub>2</sub>, " +
+          "K<sub>3</sub>[Fe(CN)<sub>6</sub>] — and the dot that separates a salt from its water is understood, written as ·, •, * or a full stop. " +
+          "A fractional count works too, for the bottles that need it: CaSO<sub>4</sub>&middot;0.5H<sub>2</sub>O.</p>" +
           "<p><b>Hydrates are what this is for.</b> The bottle on the shelf is usually the hydrate and the protocol usually " +
-          "quotes the anhydrous weight. MgCl₂·6H₂O is 203.3 against 95.2 for MgCl₂ — weigh by the wrong one and the solution " +
+          "quotes the anhydrous weight. MgCl<sub>2</sub>&middot;6H<sub>2</sub>O is 203.3 against 95.2 for MgCl<sub>2</sub> — weigh by the wrong one and the solution " +
           "is 2.1× out, with nothing to show for it until the experiment fails. Both figures are given whenever a formula " +
           "carries water.</p>" +
           "<p>Grams to weigh = molecular weight × concentration × volume.</p>",
@@ -72,7 +72,7 @@
           const rows = [["Molecular weight", r.mw.toFixed(4) + " g/mol"]];
           if (r.hydrate) {
             rows.push(["Anhydrous", r.anhydrousMW.toFixed(4) + " g/mol"]);
-            if (r.waterCount) rows.push(["Water", `${r.waterCount} × H₂O = ${(r.mw - r.anhydrousMW).toFixed(2)} g/mol, ${(((r.mw - r.anhydrousMW) / r.mw) * 100).toFixed(1)}% of the weight`]);
+            if (r.waterCount) rows.push(["Water", `${r.waterCount} × H2O = ${(r.mw - r.anhydrousMW).toFixed(2)} g/mol, ${(((r.mw - r.anhydrousMW) / r.mw) * 100).toFixed(1)}% of the weight`]);
           }
           rows.push(["Atoms", String(r.atoms)]);
 

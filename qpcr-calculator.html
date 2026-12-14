@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>qPCR ΔΔCt &amp; efficiency – free online tool | Xook</title>
+  <title>qPCR fold change &amp; efficiency – free online tool | Xook</title>
   <meta name="description" content="Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope. Free, no sign-up, runs in your browser.">
   <link rel="canonical" href="https://xook.uk/qpcr-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="qPCR ΔΔCt &amp; efficiency – free online tool | Xook">
+  <meta property="og:title" content="qPCR fold change &amp; efficiency – free online tool | Xook">
   <meta property="og:description" content="Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope. Free, no sign-up, runs in your browser.">
   <meta property="og:url" content="https://xook.uk/qpcr-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
@@ -22,9 +22,9 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=6d6ac6a31b">
+  <link rel="stylesheet" href="css/app.css?v=26a19050f7">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"qPCR ΔΔCt & efficiency (Xook)","url":"https://xook.uk/qpcr-calculator","description":"Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What if my efficiencies are not close to 100%?","acceptedAnswer":{"@type":"Answer","text":"Use the Pfaffl method instead, which corrects for each assay's efficiency, or redesign the primers."}},{"@type":"Question","name":"How many reference genes should I use?","acceptedAnswer":{"@type":"Answer","text":"One is common, but two or three stable genes averaged together is more reliable, especially across treatments or tissues."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"qPCR fold change & efficiency (Xook)","url":"https://xook.uk/qpcr-calculator","description":"Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What if my efficiencies are not close to 100%?","acceptedAnswer":{"@type":"Answer","text":"Use the Pfaffl method instead, which corrects for each assay's efficiency, or redesign the primers."}},{"@type":"Question","name":"How many reference genes should I use?","acceptedAnswer":{"@type":"Answer","text":"One is common, but two or three stable genes averaged together is more reliable, especially across treatments or tissues."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/qpcr");</script>
 </head>
@@ -34,8 +34,8 @@
   <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
 
   <article id="page-info" class="page-info" data-tool="qpcr">
-    <h1 class="seo-h1">qPCR &Delta;&Delta;Ct Relative Expression Calculator</h1>
-    <h2>About the qPCR ΔΔCt &amp; efficiency tool</h2>
+    <h1 class="seo-h1">qPCR Fold Change &amp; Primer Efficiency Calculator</h1>
+    <h2>About the qPCR fold change &amp; efficiency tool</h2>
     <p>Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.</p>
     <h3>How it's calculated</h3>
     <p><b>Relative expression (Livak):</b> &Delta;Ct = Ct(target) &minus; Ct(reference gene) for each sample; &Delta;&Delta;Ct = &Delta;Ct(sample) &minus; &Delta;Ct(control sample); fold change = 2<sup>&minus;&Delta;&Delta;Ct</sup>. The error bars follow Livak &amp; Schmittgen (2001): the spread is that of the treated sample's own &Delta;Ct, &radic;(SD&sup2;<sub>target</sub> + SD&sup2;<sub>reference</sub>) across its replicates, carried through to the fold-change range. The control sample is the calibrator and is taken as the fixed point the others are measured against, so its replicate spread is not added in &mdash; which is why the control's own fold change is exactly 1 with no error bar. A paper that propagates the calibrator's variance as well will report wider bars than this; neither is wrong, but say which you used.</p><p>This assumes both assays amplify at close to 100% efficiency. <b>Primer efficiency:</b> from the slope of Ct against log10(template dilution), E = 10<sup>&minus;1/slope</sup> &minus; 1. A slope near &minus;3.32 means about 100% efficiency; 90&ndash;110% is generally acceptable.</p>
@@ -51,23 +51,23 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=6d6ac6a31b"></script>
-  <script src="js/lib/units.js?v=6d6ac6a31b"></script>
-  <script src="js/lib/bench.js?v=6d6ac6a31b"></script>
-  <script src="js/lib/labdata.js?v=6d6ac6a31b"></script>
-  <script src="js/lib/nucleic.js?v=6d6ac6a31b"></script>
-  <script src="js/lib/plate.js?v=6d6ac6a31b"></script>
-  <script src="js/lib/qr.js?v=6d6ac6a31b"></script>
-  <script src="js/lib/solutions.js?v=6d6ac6a31b"></script>
-  <script src="js/ui.js?v=6d6ac6a31b"></script>
-  <script src="js/icons.js?v=6d6ac6a31b"></script>
-  <script src="js/ads.js?v=6d6ac6a31b"></script>
-  <script src="js/store.js?v=6d6ac6a31b"></script>
-  <script src="js/tools-manifest.js?v=6d6ac6a31b"></script>
+  <script src="js/version.js?v=26a19050f7"></script>
+  <script src="js/lib/units.js?v=26a19050f7"></script>
+  <script src="js/lib/bench.js?v=26a19050f7"></script>
+  <script src="js/lib/labdata.js?v=26a19050f7"></script>
+  <script src="js/lib/nucleic.js?v=26a19050f7"></script>
+  <script src="js/lib/plate.js?v=26a19050f7"></script>
+  <script src="js/lib/qr.js?v=26a19050f7"></script>
+  <script src="js/lib/solutions.js?v=26a19050f7"></script>
+  <script src="js/ui.js?v=26a19050f7"></script>
+  <script src="js/icons.js?v=26a19050f7"></script>
+  <script src="js/ads.js?v=26a19050f7"></script>
+  <script src="js/store.js?v=26a19050f7"></script>
+  <script src="js/tools-manifest.js?v=26a19050f7"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/qpcr.js?v=6d6ac6a31b"></script>
+  <script src="js/tools/qpcr.js?v=26a19050f7"></script>
 
-  <script src="js/app.js?v=6d6ac6a31b"></script>
+  <script src="js/app.js?v=26a19050f7"></script>
 </body>
 </html>

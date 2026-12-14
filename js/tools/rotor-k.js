@@ -66,11 +66,11 @@
             h("div", { class: "row-2" }, bRpmMax.el, bRpm.el)),
         ],
         method:
-          "<p>k = 2.53 × 10¹¹ × ln(r<sub>max</sub> / r<sub>min</sub>) ÷ rpm². It is the time in hours to pellet a 1 S particle " +
+          "<p>k = 2.53 &times; 10<sup>11</sup> × ln(r<sub>max</sub> / r<sub>min</sub>) &divide; rpm<sup>2</sup>. It is the time in hours to pellet a 1 S particle " +
           "at the rotor's top speed, so a smaller k is a faster rotor. Time to pellet is k ÷ s, with s the sedimentation " +
-          "coefficient in svedbergs, and the same separation in another rotor takes t₂ = t₁ × k₂ ÷ k₁.</p>" +
+          "coefficient in svedbergs, and the same separation in another rotor takes t<sub>2</sub> = t<sub>1</sub> &times; k<sub>2</sub> &divide; k<sub>1</sub>.</p>" +
           "<p><b>The correction people miss.</b> A published k is quoted at the rotor's maximum speed. Running that rotor " +
-          "slower changes it by the square of the ratio: k′ = k × (rpm<sub>max</sub> / rpm)². Half speed is four times the " +
+          "slower changes it by the square of the ratio: k&prime; = k &times; (rpm<sub>max</sub> / rpm)<sup>2</sup>. Half speed is four times the " +
           "time, not twice. Comparing two catalogue k values while running one of the rotors below its maximum gives an " +
           "answer out by exactly that square, and the numbers look reasonable the whole way.</p>" +
           "<p>Matching × g is not the same as matching k: a swinging-bucket rotor with a long tube has further to travel " +
@@ -93,7 +93,7 @@
           const aSlow = n(st.aRpm) < n(st.aRpmMax), bSlow = n(st.bRpm) < n(st.bRpmMax);
           if (aSlow || bSlow) {
             notes.push("At least one rotor is running below its top speed, so its catalogue k does not apply: it has been " +
-              "corrected by (top speed ÷ running speed)², which is " +
+              "corrected by (top speed / running speed)^2, which is " +
               [aSlow ? `${((n(st.aRpmMax) / n(st.aRpm)) ** 2).toFixed(2)}× for the first` : null,
                 bSlow ? `${((n(st.bRpmMax) / n(st.bRpm)) ** 2).toFixed(2)}× for the second` : null]
                 .filter(Boolean).join(" and ") + ". Using the published k here instead would be out by that factor.");

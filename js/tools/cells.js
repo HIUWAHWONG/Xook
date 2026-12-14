@@ -41,7 +41,7 @@
       root.appendChild(h("h3", { class: "section-title" }, "Seeding"));
       const resS = layout(root, {
         inputs: [conc.el, h("div", { class: "row-2" }, perWell.el, wells.el), h("div", { class: "row-2" }, vol.el, extra.el)],
-        method: "<p><b>Hemocytometer</b>: cells/mL = (cells counted ÷ large squares) × dilution factor × 10⁴ " +
+        method: "<p><b>Hemocytometer</b>: cells/mL = (cells counted ÷ large squares) × dilution factor &times; 10<sup>4</sup> " +
           "(one large square holds 0.1 µL). Viability = live ÷ (live + dead).</p>" +
           "<p><b>Seeding</b>: total cells = cells per well × wells × (1 + extra %); suspension = total cells ÷ cells per mL; " +
           "medium = total volume − suspension.</p>",

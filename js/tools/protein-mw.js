@@ -83,8 +83,8 @@
           ["Length", `${seq.length} aa`],
           ["Molecular Weight", `${(mw / 1000).toFixed(2)} kDa (${mw.toFixed(1)} Da)`],
           ["Theoretical pI", pi.toFixed(2)],
-          ["Extinction Coeff. (Reduced)", `${extRed.toLocaleString()} M⁻¹cm⁻¹`],
-          ["Extinction Coeff. (Cystines)", `${extOx.toLocaleString()} M⁻¹cm⁻¹`]
+          ["Extinction Coeff. (Reduced)", `${extRed.toLocaleString()} M^-1 cm^-1`],
+          ["Extinction Coeff. (Cystines)", `${extOx.toLocaleString()} M^-1 cm^-1`]
         ];
         grid.innerHTML = cards.map(([k, v]) => `<div class="tk-box"><div style="font-size:1.08rem;font-weight:700">${v}</div><div style="font-size:.76rem;opacity:.75;margin-top:2px">${k}</div></div>`).join("");
       }

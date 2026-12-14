@@ -4,15 +4,14 @@
   const { numberField, layout, compute } = LK.ui;
   const U = LK.units;
 
-  const CELLS = { cells: 1, "×10³": 1e3, "×10⁴": 1e4, "×10⁵": 1e5, "×10⁶": 1e6, "×10⁷": 1e7, "×10⁸": 1e8 };
-  const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
-  /** A cell count as "9.4 × 10⁵", which is how it is written on a flask. */
+  const CELLS = { cells: 1, "x10^3": 1e3, "x10^4": 1e4, "x10^5": 1e5, "x10^6": 1e6, "x10^7": 1e7, "x10^8": 1e8 };
+  /** A cell count as "9.4 x 10^5", which is how it is written on a flask. */
   function cellCount(n) {
     if (!isFinite(n) || n <= 0) return "—";
     const e = Math.floor(Math.log10(n));
     if (e < 3) return U.fmt(n, 3);
     const m = n / Math.pow(10, e);
-    return U.fmt(m, 3) + " × 10" + String(e).split("").map((c) => SUP[c]).join("");
+    return U.fmt(m, 3) + " × 10^" + e;
   }
 
   LK.registerTool({
@@ -23,10 +22,10 @@
     summary: "Doubling time from two counts, then how many cells to seed to have what you need on the day you need it.",
     keywords: "doubling time population doubling level pdl growth rate split ratio passage planning seeding density confluence cell culture expansion generation time",
     render(root) {
-      const seeded = numberField({ label: "Cells seeded", value: "2", units: CELLS, unit: "×10⁵", onChange: () => run() });
-      const counted = numberField({ label: "Cells counted", value: "9.4", units: CELLS, unit: "×10⁵", onChange: () => run() });
+      const seeded = numberField({ label: "Cells seeded", value: "2", units: CELLS, unit: "x10^5", onChange: () => run() });
+      const counted = numberField({ label: "Cells counted", value: "9.4", units: CELLS, unit: "x10^5", onChange: () => run() });
       const elapsed = numberField({ label: "Time between them", value: "72", units: { h: 1, days: 24 }, unit: "h", onChange: () => run() });
-      const target = numberField({ label: "Cells needed", value: "1", units: CELLS, unit: "×10⁷",
+      const target = numberField({ label: "Cells needed", value: "1", units: CELLS, unit: "x10^7",
         hint: "For the next experiment — leave empty to just get the doubling time", onChange: () => run() });
       const when = numberField({ label: "Days until you need them", value: "4", units: { days: 1 }, onChange: () => run() });
 

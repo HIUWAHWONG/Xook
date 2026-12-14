@@ -16,7 +16,7 @@
       const rcf = numberField({ label: "Force", value: "", units: { "× g": 1 }, placeholder: "or enter × g to get rpm", onChange: () => { last = "rcf"; run(); } });
       const result = layout(root, {
         inputs: [radius.el, rpm.el, rcf.el],
-        method: "<p><b>RCF (× g) = 1.118 × 10⁻⁵ × r (cm) × rpm²</b>, and rpm = √(RCF ÷ (1.118 × 10⁻⁵ × r)).</p>" +
+        method: "<p><b>RCF (× g) = 1.118 &times; 10<sup>&minus;5</sup> &times; r (cm) &times; rpm<sup>2</sup></b>, and rpm = &radic;(RCF &divide; (1.118 &times; 10<sup>&minus;5</sup> &times; r)).</p>" +
           "<p>Protocols that give × g transfer between centrifuges; rpm only means the same thing on the same rotor.</p>",
       });
       function run() {

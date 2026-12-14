@@ -92,7 +92,7 @@
           "<p>Every concentrated acid on a shelf is labelled w/w. 37% hydrochloric acid is 37 g of HCl in 100 g of a solution " +
           "that weighs 1.18 g per mL &mdash; not in 100 mL. Taken as w/v it comes out at 10.1 M instead of 12.0 M, and nothing " +
           "about the arithmetic looks wrong while it happens.</p>" +
-          "<p>The dilution underneath is C₁V₁ = C₂V₂: stock volume = target × final volume ÷ stock. The solvent is whatever is left.</p>",
+          "<p>The dilution underneath is C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub>: stock volume = target × final volume ÷ stock. The solvent is whatever is left.</p>",
       });
 
       function run() {

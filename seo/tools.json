@@ -22,7 +22,7 @@
   ]
  },
  "cells": {
-  "method": "<p><b>Hemocytometer</b>: cells/mL = (cells counted ÷ large squares) × dilution factor × 10⁴ (one large square holds 0.1 µL). Viability = live ÷ (live + dead).</p><p><b>Seeding</b>: total cells = cells per well × wells × (1 + extra %); suspension = total cells ÷ cells per mL; medium = total volume − suspension.</p>",
+  "method": "<p><b>Hemocytometer</b>: cells/mL = (cells counted ÷ large squares) × dilution factor &times; 10<sup>4</sup> (one large square holds 0.1 µL). Viability = live ÷ (live + dead).</p><p><b>Seeding</b>: total cells = cells per well × wells × (1 + extra %); suspension = total cells ÷ cells per mL; medium = total volume − suspension.</p>",
   "faq": [
    [
     "How many cells should I count?",
@@ -39,7 +39,7 @@
   "guide": "<p>Counting the four corner 1&nbsp;mm &times; 1&nbsp;mm squares, each holding 0.1&nbsp;mm&sup3; = 10<sup>&minus;4</sup>&nbsp;mL:</p><p><b>Cells/mL = (live cells counted &divide; squares counted) &times; dilution factor &times; 10<sup>4</sup>.</b></p><p>Aim for 20&ndash;200 cells per square. Below that the count is mostly scatter; above it they overlap and are undercounted. The tool says so when your count falls outside.</p><h3>Seeding densities</h3><table><thead><tr><th>Vessel</th><th>Growth area</th><th>Medium</th><th>Seed for 24&ndash;48 h</th></tr></thead><tbody><tr><td>96-well</td><td>0.32 cm&sup2;</td><td>100&ndash;200 &micro;L</td><td>0.5&ndash;2.0 &times; 10<sup>4</sup></td></tr><tr><td>24-well</td><td>1.9 cm&sup2;</td><td>0.5&ndash;1.0 mL</td><td>0.5&ndash;1.0 &times; 10<sup>5</sup></td></tr><tr><td>6-well</td><td>9.6 cm&sup2;</td><td>2.0&ndash;3.0 mL</td><td>2.5&ndash;5.0 &times; 10<sup>5</sup></td></tr><tr><td>T-75 flask</td><td>75 cm&sup2;</td><td>10&ndash;15 mL</td><td>1.5&ndash;3.0 &times; 10<sup>6</sup></td></tr></tbody></table><p><b>Make one master suspension.</b> Dilute the stock into a single tube holding the whole volume you need, invert to mix, then dispense. Diluting well by well gives you well-to-well variation that looks like biology.</p><p>Plates also dry fastest at the edges: for anything quantitative, fill the outer wells with medium or PBS and leave them out of the analysis.</p>"
  },
  "centrifuge": {
-  "method": "<p><b>RCF (× g) = 1.118 × 10⁻⁵ × r (cm) × rpm²</b>, and rpm = √(RCF ÷ (1.118 × 10⁻⁵ × r)).</p><p>Protocols that give × g transfer between centrifuges; rpm only means the same thing on the same rotor.</p>",
+  "method": "<p><b>RCF (× g) = 1.118 &times; 10<sup>&minus;5</sup> &times; r (cm) &times; rpm<sup>2</sup></b>, and rpm = &radic;(RCF &divide; (1.118 &times; 10<sup>&minus;5</sup> &times; r)).</p><p>Protocols that give × g transfer between centrifuges; rpm only means the same thing on the same rotor.</p>",
   "faq": [
    [
     "Where do I find my rotor radius?",
@@ -95,7 +95,7 @@
   "guide": "<p>Ligation depends on the number of DNA ends, not on mass, so the insert is scaled by its length:</p><p><b>Insert (ng) = vector (ng) &times; [insert length (bp) &divide; vector length (bp)] &times; molar ratio.</b></p><h3>Choosing the ratio</h3><ul><li><b>Sticky ends:</b> 50 ng of linearised vector at <b>3:1</b> insert to vector. Enough collisions without driving concatemers.</li><li><b>Blunt ends, or an insert over 5 kb:</b> 5:1 or 7:1, and 5% PEG-4000 (or a quick-ligation buffer) for the crowding. Blunt ligation is perhaps a hundredfold less efficient; expect to need the extra.</li><li><b>Always run a vector-only control.</b> Linearised vector plus ligase and no insert tells you how many of your colonies are background from uncut or self-ligated plasmid. Without it, a plate of colonies means nothing.</li></ul><h3>Before transforming</h3><p>Chemical transformation takes the ligation neat. For <b>electroporation</b>, heat-inactivate T4 ligase at 65&nbsp;&deg;C for 10 min or clean up on a column: the salt and the bound enzyme cause arcing, and arcing loses the sample. Carry-over salt is also the usual reason a transformation comes out a hundredfold below the cells' rating &mdash; the <a href=\"transformation-efficiency-calculator\">transformation efficiency calculator</a> tells you whether that is what happened.</p>"
  },
  "molarity": {
-  "method": "<p><b>mass (g) = concentration (mol/L) × volume (L) × molecular weight (g/mol)</b></p><p>Use the formula weight on the label, including any water of hydration (e.g. CaCl₂·2H₂O = 147.01 g/mol, not 110.98).</p>",
+  "method": "<p><b>mass (g) = concentration (mol/L) × volume (L) × molecular weight (g/mol)</b></p><p>Use the formula weight on the label, including any water of hydration (e.g. CaCl<sub>2</sub>&middot;2H<sub>2</sub>O = 147.01 g/mol, not 110.98).</p>",
   "faq": [
    [
     "Should I use the hydrated or anhydrous formula weight?",
@@ -124,7 +124,7 @@
   "h1": "DNA &amp; RNA Concentration and Quantity Calculator"
  },
  "oligo": {
-  "method": "<p><b>Tm</b>: nearest-neighbor model with the SantaLucia (1998) unified parameters and the SantaLucia salt correction ΔS + 0.368·(N−1)·ln[Na⁺]; Tm = ΔH / (ΔS + R·ln(C/4)) − 273.15 for two non-complementary strands at C each. Values are checked against Biopython's <code>Tm_NN</code>. Mg²⁺ and dNTPs in a PCR buffer raise the real Tm; compare primers with each other under the same settings.</p><p><b>Basic Tm</b> (Wallace rule): 2·(A+T) + 4·(G+C), for short oligos only.</p><p><b>Molecular weight</b>: unmodified single-stranded DNA with a 5'-OH: A×313.21 + T×304.2 + C×289.18 + G×329.21 − 61.96 g/mol.</p>",
+  "method": "<p><b>Tm</b>: nearest-neighbor model with the SantaLucia (1998) unified parameters and the SantaLucia salt correction ΔS + 0.368·(N−1)·ln[Na<sup>+</sup>]; Tm = ΔH / (ΔS + R·ln(C/4)) − 273.15 for two non-complementary strands at C each. Values are checked against Biopython's <code>Tm_NN</code>. Mg<sup>2+</sup> and dNTPs in a PCR buffer raise the real Tm; compare primers with each other under the same settings.</p><p><b>Basic Tm</b> (Wallace rule): 2·(A+T) + 4·(G+C), for short oligos only.</p><p><b>Molecular weight</b>: unmodified single-stranded DNA with a 5'-OH: A×313.21 + T×304.2 + C×289.18 + G×329.21 − 61.96 g/mol.</p>",
   "faq": [
    [
     "Why is my Tm different from my supplier's?",

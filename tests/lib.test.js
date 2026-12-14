@@ -26,7 +26,7 @@ test("formatting keeps significant figures and picks readable units", () => {
   assert.equal(U.fmt(1500, 3), "1500");
   assert.equal(U.fmt(16060.4, 5), "16,060");
   assert.equal(U.fmt(1234567.891, 9), "1,234,567.89");
-  assert.equal(U.fmt(2.5e-6, 3), "2.5 × 10⁻⁶");
+  assert.equal(U.fmt(2.5e-6, 3), "2.5 × 10^-6");
   assert.equal(U.best(0.0025, U.MASS).text, "2.5 mg");
   assert.equal(U.best(2.5e-5, U.VOLUME).text, "25 µL");
 });
