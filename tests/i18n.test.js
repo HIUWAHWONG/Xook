@@ -83,9 +83,11 @@ const PARTIAL = {
 
 test("a second language gets a complete set of pages, and the first keeps its own paths", () => {
   const dir = buildWith([PARTIAL]);
-  // Recipe pages are deliberately English-only: seo/recipes.json holds no translations, so they are
-  // generated once and the sitemap lists each of them once, at its English URL.
-  const pages = (d) => fs.readdirSync(d).filter((f) => f.endsWith(".html") && !f.endsWith("-recipe.html")).sort();
+  // Recipe pages and their index are deliberately English-only: seo/recipes.json holds no
+  // translations, so they are generated once and the sitemap lists each of them once, at its
+  // English URL.
+  const pages = (d) => fs.readdirSync(d)
+    .filter((f) => f.endsWith(".html") && !f.endsWith("-recipe.html") && f !== "recipes.html").sort();
   const atRoot = pages(dir);
   const atXx = pages(path.join(dir, "xx"));
   assert.deepStrictEqual(atXx, atRoot, "the second language is missing pages the first one has");

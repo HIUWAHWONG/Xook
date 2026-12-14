@@ -101,6 +101,14 @@
               ["Total reagent needed", uL(m.tubeB.reagentUL)],
             ],
             table,
+            // The worksheet, as separate actions: the two stands are waits, so each gets a timer.
+            bench: [
+              "Tube A \u2014 " + uL(m.tubeA.diluentUL) + " serum-free medium + " + m.tubeA.dnaUg.toFixed(2) + " \u00b5g plasmid DNA",
+              "Tube B \u2014 " + uL(m.tubeB.diluentUL) + " serum-free medium + " + uL(m.tubeB.reagentUL) + " transfection reagent",
+              "Stand both tubes 5 min",
+              "Combine B into A \u2014 " + uL(m.combinedUL) + " in all \u2014 and stand 15-20 min",
+              "Add " + uL(m.perWellCombinedUL) + " dropwise to each of the " + m.wells + " wells",
+            ],
             // The existing notes, plus the two things that make a plate die rather than express.
             alerts: [
               ...notes.map((n) => n.text),

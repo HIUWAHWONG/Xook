@@ -30,6 +30,13 @@
             primary: { label: "In every tube", value: U.best(rows[0].diluent, U.VOLUME).text + " diluent + " + U.best(rows[0].transfer, U.VOLUME).text + " from the previous tube" },
             table: { head: ["Tube", "Concentration", "Total dilution"],
               rows: rows.map((r) => [String(r.tube), U.fmt(r.conc) + " " + unit, "1 : " + U.fmt(r.totalFactor)]) },
+            // At the bench the series is an order of operations, not a table: the diluent goes into
+            // every tube first, and each transfer is one action with one volume to read.
+            bench: ["Put " + U.best(rows[0].diluent, U.VOLUME).text + " of diluent into each of the "
+              + rows.length + " tube" + (rows.length === 1 ? "" : "s")].concat(rows.map((r) =>
+              "Tube " + r.tube + " \u2014 " + U.best(r.transfer, U.VOLUME).text + " from "
+                + (r.tube === 1 ? "the stock" : "tube " + (r.tube - 1)) + ", then mix \u2014 gives "
+                + U.fmt(r.conc) + " " + unit)),
           };
         });
       }

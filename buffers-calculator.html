@@ -19,10 +19,11 @@
   <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=35627c2812">
+  <link rel="stylesheet" href="css/app.css?v=c7dab916ff">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Buffer recipes (Xook)","url":"https://xook.uk/buffers-calculator","description":"Scale standard lab buffer recipes (1X/10X PBS, 1X/50X TAE, Tris-HCl, RIPA) to any target volume.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I make any buffer at any strength?","acceptedAnswer":{"@type":"Answer","text":"No &mdash; the tool blocks strengths where components would not dissolve or would precipitate (for example TBE above 10X)."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -60,6 +61,7 @@
     <h2>Common lab recipes</h2>
     <div class="tool-index">
     <p><a href="10x-pbs-recipe">10X PBS Buffer</a> &middot; <a href="1x-tbst-recipe">1X TBS-T Wash Buffer</a> &middot; <a href="1m-tris-hcl-ph-8-recipe">1M Tris-HCl pH 8.0</a> &middot; <a href="0-5m-edta-ph-8-recipe">0.5M EDTA pH 8.0</a> &middot; <a href="10-percent-sds-recipe">10% SDS Solution</a> &middot; <a href="50x-tae-recipe">50X TAE Buffer</a> &middot; <a href="10x-tbe-recipe">10X TBE Buffer</a> &middot; <a href="ripa-lysis-buffer-recipe">RIPA Lysis Buffer</a> &middot; <a href="70-percent-ethanol-recipe">70% Ethanol</a> &middot; <a href="50mg-ml-kanamycin-recipe">50 mg/mL Kanamycin Stock</a> &middot; <a href="100mg-ml-ampicillin-recipe">100 mg/mL Ampicillin Stock</a> &middot; <a href="1m-mgcl2-recipe">1M MgCl2 Stock</a> &middot; <a href="5m-nacl-recipe">5M NaCl Stock</a> &middot; <a href="4-percent-pfa-recipe">4% Paraformaldehyde Fixative</a> &middot; <a href="lb-broth-agar-recipe">LB Broth and LB Agar</a> &middot; <a href="1x-pbs-calcium-magnesium-free-recipe">1X DPBS (Calcium and Magnesium Free)</a> &middot; <a href="0-25-percent-trypsin-edta-recipe">0.25% Trypsin-EDTA</a> &middot; <a href="freezing-medium-10-dmso-recipe">Cell Freezing Medium (10% DMSO)</a> &middot; <a href="hepes-1m-buffer-recipe">1M HEPES Buffer pH 7.4</a> &middot; <a href="poly-d-lysine-coating-recipe">Poly-D-Lysine Coating Solution</a> &middot; <a href="coomassie-brilliant-blue-stain-recipe">Coomassie R-250 Gel Stain</a> &middot; <a href="sds-page-running-buffer-10x-recipe">10X Tris-Glycine-SDS Running Buffer</a> &middot; <a href="western-transfer-buffer-10x-recipe">10X Towbin Transfer Buffer</a> &middot; <a href="ponceau-s-stain-recipe">0.1% Ponceau S Stain</a> &middot; <a href="5-percent-milk-blocking-recipe">5% Non-Fat Milk Blocking Buffer</a> &middot; <a href="5-percent-bsa-blocking-recipe">5% BSA Blocking Buffer</a> &middot; <a href="1m-dtt-stock-recipe">1M DTT Stock Solution</a> &middot; <a href="10-percent-aps-recipe">10% Ammonium Persulfate (APS)</a> &middot; <a href="ctab-extraction-buffer-recipe">CTAB DNA Extraction Buffer</a> &middot; <a href="te-buffer-1x-recipe">1X TE Buffer pH 8.0</a> &middot; <a href="ssc-buffer-20x-recipe">20X SSC Buffer</a> &middot; <a href="3m-sodium-acetate-ph-5-2-recipe">3M Sodium Acetate pH 5.2</a> &middot; <a href="10mg-ml-rnase-a-recipe">10 mg/mL RNase A Stock</a> &middot; <a href="20mg-ml-proteinase-k-recipe">20 mg/mL Proteinase K Stock</a> &middot; <a href="soc-medium-recipe">SOC Outgrowth Medium</a> &middot; <a href="terrific-broth-recipe">Terrific Broth (TB)</a> &middot; <a href="m9-minimal-medium-recipe">M9 Minimal Salts Medium</a> &middot; <a href="34mg-ml-chloramphenicol-recipe">34 mg/mL Chloramphenicol Stock</a> &middot; <a href="10mg-ml-tetracycline-recipe">10 mg/mL Tetracycline Stock</a> &middot; <a href="iptg-1m-stock-recipe">1M IPTG Stock Solution</a></p>
+    <p><a href="recipes"><b>All 40 lab recipes &rarr;</b></a></p>
     </div>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More solutions &amp; buffers tools</h2>
@@ -69,24 +71,25 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=35627c2812"></script>
-  <script src="js/lib/units.js?v=35627c2812"></script>
-  <script src="js/lib/bench.js?v=35627c2812"></script>
-  <script src="js/lib/labdata.js?v=35627c2812"></script>
-  <script src="js/lib/nucleic.js?v=35627c2812"></script>
-  <script src="js/lib/plate.js?v=35627c2812"></script>
-  <script src="js/lib/qr.js?v=35627c2812"></script>
-  <script src="js/lib/solutions.js?v=35627c2812"></script>
-  <script src="js/lib/tubes.js?v=35627c2812"></script>
-  <script src="js/ui.js?v=35627c2812"></script>
-  <script src="js/icons.js?v=35627c2812"></script>
-  <script src="js/ads.js?v=35627c2812"></script>
-  <script src="js/store.js?v=35627c2812"></script>
-  <script src="js/tools-manifest.js?v=35627c2812"></script>
+  <script src="js/version.js?v=c7dab916ff"></script>
+  <script src="js/lib/units.js?v=c7dab916ff"></script>
+  <script src="js/lib/bench-mode.js?v=c7dab916ff"></script>
+  <script src="js/lib/bench.js?v=c7dab916ff"></script>
+  <script src="js/lib/labdata.js?v=c7dab916ff"></script>
+  <script src="js/lib/nucleic.js?v=c7dab916ff"></script>
+  <script src="js/lib/plate.js?v=c7dab916ff"></script>
+  <script src="js/lib/qr.js?v=c7dab916ff"></script>
+  <script src="js/lib/solutions.js?v=c7dab916ff"></script>
+  <script src="js/lib/tubes.js?v=c7dab916ff"></script>
+  <script src="js/ui.js?v=c7dab916ff"></script>
+  <script src="js/icons.js?v=c7dab916ff"></script>
+  <script src="js/ads.js?v=c7dab916ff"></script>
+  <script src="js/store.js?v=c7dab916ff"></script>
+  <script src="js/tools-manifest.js?v=c7dab916ff"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/buffers.js?v=35627c2812"></script>
+  <script src="js/tools/buffers.js?v=c7dab916ff"></script>
 
-  <script src="js/app.js?v=35627c2812"></script>
+  <script src="js/app.js?v=c7dab916ff"></script>
 </body>
 </html>

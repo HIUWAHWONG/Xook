@@ -59,8 +59,16 @@ test("every link out of a recipe points at something that exists", () => {
     for (const [, other] of html.matchAll(/href="([a-z0-9-]+)-recipe"/g)) {
       assert.ok(RECIPES[other], `${slug} links to ${other}, which is not a recipe`);
     }
-    // Each page carries the index of the others, so none of them is an orphan.
-    assert.ok(html.includes("Common lab recipes"), `${slug} has no index of the others`);
+    // Each page carries the recipes in its own group and a way to the whole list, so none of them
+    // is an orphan and the link graph has a hub rather than forty flat pages.
+    const group = RECIPES[slug].group;
+    assert.ok(group, `${slug} is in no group`);
+    assert.ok(html.includes(">" + group.replace(/&/g, "&amp;")), `${slug} does not name its group`);
+    assert.ok(/href="recipes"/.test(html), `${slug} does not link to the full index`);
+    const near = slugs.filter((s) => s !== slug && RECIPES[s].group === group);
+    for (const other of near) {
+      assert.ok(html.includes(`href="${other}-recipe"`), `${slug} does not link to ${other} in its own group`);
+    }
     for (const id of RECIPES[slug].related) assert.ok(toolIds.has(id), `${slug}: ${id} is not a tool`);
   }
 });
@@ -76,4 +84,30 @@ test("the recipes are in the sitemap and the offline cache, and reachable from t
     assert.ok(read(id + "-calculator.html").includes("Common lab recipes"), `${id} does not link the recipes`);
   }
   assert.ok(!read("qpcr-calculator.html").includes("Common lab recipes"), "and the others do not");
+});
+
+test("the index page carries every recipe, grouped, and the home page points at it", () => {
+  const html = read("recipes.html");
+  // Every one of them, by link and by name: the page is the hub the forty landing pages fold into.
+  for (const slug of slugs) {
+    assert.ok(html.includes(`href="${slug}-recipe"`), `recipes.html does not link to ${slug}`);
+    assert.ok(html.includes(RECIPES[slug].h1.replace(/ Recipe$/, "").replace(/&/g, "&amp;")),
+      `recipes.html does not name ${slug}`);
+  }
+  const links = [...html.matchAll(/href="([a-z0-9-]+)-recipe"/g)].map(([, s]) => s);
+  assert.strictEqual(new Set(links).size, slugs.length, "every recipe appears exactly once");
+  // Four groups, and each recipe in exactly one of them.
+  const groups = [...new Set(slugs.map((s) => RECIPES[s].group))];
+  assert.strictEqual(groups.length, 4);
+  for (const g of groups) assert.ok(html.includes(g.replace(/&/g, "&amp;")), `recipes.html has no ${g} section`);
+  // The structured data says it is a list of that many things, which is what a crawler reads.
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(\{"@context".*?CollectionPage.*?\})<\/script>/s)[1]);
+  assert.strictEqual(ld.mainEntity.numberOfItems, slugs.length);
+  assert.strictEqual(ld.mainEntity.itemListElement.length, slugs.length);
+  // In the sitemap, in the offline cache, and one click from the home page.
+  assert.ok(read("sitemap.xml").includes("/recipes</loc>"), "the index is not in the sitemap");
+  assert.ok(read("sw.js").includes("recipes.html"), "the index is not precached");
+  assert.ok(read("js/tools-manifest.js").includes("recipeCount = " + slugs.length),
+    "the shell is not told how many recipes there are, so the home page link cannot say");
+  assert.ok(read("js/app.js").includes('href: (LK.root || "") + "recipes.html"'), "the home page has no link to it");
 });

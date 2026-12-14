@@ -405,6 +405,62 @@ for (const id of ["lab-flow", "biochem-sim", "ab1-viewer", "upset-plot", "molecu
 }
 await p.close();
 
+// ---- Bench Mode: the result as one card at a time ----
+p = await open("pcr-mix");
+await p.locator(".pill-btn", { hasText: "Bench Mode" }).click();
+await p.waitForTimeout(400);
+const nCards = await p.locator(".bench-card").count();
+if (nCards < 4) { console.log(`  !! bench / only ${nCards} cards for a master mix`); bad++; }
+else console.log(`  ok bench / the master mix became ${nCards} cards`);
+check("bench", "it starts on step one", await p.locator(".bench-count").textContent(), new RegExp("^Step 1 / " + nCards + "$"));
+check("bench", "the first card is the current one", String(await p.locator(".bench-card").first().getAttribute("class")), /is-current/);
+// The whole card is the target: the tap lands in the middle of it, not on a control.
+await p.locator(".bench-card").first().click();
+await p.waitForTimeout(500);
+check("bench", "tapping a card ticks it off", String(await p.locator(".bench-card").first().getAttribute("class")), /is-done/);
+check("bench", "and moves on", await p.locator(".bench-count").textContent(), new RegExp("^Step 2 / " + nCards + "$"));
+const width = await p.locator(".bench-bar-fill").evaluate((e) => e.style.width);
+if (width === "0%" || !width) { console.log("  !! bench / the progress bar did not move"); bad++; }
+else console.log(`  ok bench / the progress bar reads ${width}`);
+await p.locator(".bench-undo").click();
+await p.waitForTimeout(300);
+check("bench", "undo puts the step back", String(await p.locator(".bench-card").first().getAttribute("class")), /is-current/);
+check("bench", "and the counter with it", await p.locator(".bench-count").textContent(), new RegExp("^Step 1 / " + nCards + "$"));
+await p.keyboard.press("Escape");
+await p.waitForTimeout(300);
+if (await p.locator(".bench-overlay").count()) { console.log("  !! bench / Escape did not leave Bench Mode"); bad++; }
+else console.log("  ok bench / Escape leaves Bench Mode");
+await p.close();
+
+// A protocol with a wait in it offers a countdown, and only on the steps that wait.
+p = await open("transfection-mix");
+await p.locator(".pill-btn", { hasText: "Bench Mode" }).click();
+await p.waitForTimeout(400);
+const timers = await p.locator(".bench-timer").allTextContents();
+if (timers.length !== 2) { console.log(`  !! bench / expected two timers, got ${timers.length}: ${timers.join(" / ")}`); bad++; }
+else console.log("  ok bench / only the waiting steps offer a timer");
+check("bench", "the timer reads mm:ss", timers.join(" "), /Start 5:00 timer[\s\S]*Start 15:00 timer/);
+// Starting it counts down without ticking the step off: the wait and the action are separate.
+await p.locator(".bench-timer").first().click();
+await p.waitForTimeout(1400);
+check("bench", "a started timer counts down", await p.locator(".bench-timer").first().textContent(), /^4:5[0-9]$/);
+const owner = p.locator(".bench-card").filter({ has: p.locator(".bench-timer") }).first();
+check("bench", "and does not tick the card off", String(await owner.getAttribute("class")), /^(?!.*is-done).*bench-card/);
+await p.locator(".bench-icon").first().click();
+await p.waitForTimeout(200);
+check("bench", "sound can be silenced", String(await p.locator(".bench-icon").first().getAttribute("aria-pressed")), /true/);
+await p.locator(".bench-icon").nth(1).click();
+await p.waitForTimeout(300);
+if (await p.locator(".bench-overlay").count()) { console.log("  !! bench / the close button did not work"); bad++; }
+else console.log("  ok bench / the close button leaves Bench Mode");
+await p.close();
+
+// A single-answer tool must not offer it at all.
+p = await open("molarity");
+if (await p.locator(".pill-btn", { hasText: "Bench Mode" }).count()) { console.log("  !! bench / offered on a single-answer tool"); bad++; }
+else console.log("  ok bench / not offered where there is no protocol");
+await p.close();
+
 // ---- Active Tubes: save a value here, fill it in there ----
 p = await open("dilution");
 // A deliberately odd answer: 100 -> 10 in 37 µL is 3.7 µL, a number no other tool defaults to, so

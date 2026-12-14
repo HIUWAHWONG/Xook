@@ -53,7 +53,8 @@
    "molarity",
    "dilution"
   ],
-  "keywords": "10x pbs recipe phosphate buffered saline 1x pbs ph 7.4 nacl kcl na2hpo4 kh2po4 make pbs"
+  "keywords": "10x pbs recipe phosphate buffered saline 1x pbs ph 7.4 nacl kcl na2hpo4 kh2po4 make pbs",
+  "group": "Buffers & stocks"
  },
  "1x-tbst": {
   "h1": "1X TBS-T Wash Buffer Recipe",
@@ -103,7 +104,8 @@
    "antibody",
    "protein-wb"
   ],
-  "keywords": "tbst recipe tbs tween 20 wash buffer western blot 10x tbs tris buffered saline ph 7.6"
+  "keywords": "tbst recipe tbs tween 20 wash buffer western blot 10x tbs tris buffered saline ph 7.6",
+  "group": "Buffers & stocks"
  },
  "1m-tris-hcl-ph-8": {
   "h1": "1M Tris-HCl pH 8.0 Recipe",
@@ -147,7 +149,8 @@
    "molarity",
    "buffers"
   ],
-  "keywords": "1m tris hcl ph 8 recipe tris base stock solution te buffer tris temperature coefficient"
+  "keywords": "1m tris hcl ph 8 recipe tris base stock solution te buffer tris temperature coefficient",
+  "group": "Buffers & stocks"
  },
  "0-5m-edta-ph-8": {
   "h1": "0.5M EDTA pH 8.0 Recipe",
@@ -191,7 +194,8 @@
    "buffers",
    "molecular-weight"
   ],
-  "keywords": "0.5m edta ph 8 recipe disodium edta will not dissolve cloudy te buffer chelator"
+  "keywords": "0.5m edta ph 8 recipe disodium edta will not dissolve cloudy te buffer chelator",
+  "group": "Buffers & stocks"
  },
  "10-percent-sds": {
   "h1": "10% SDS Solution Recipe",
@@ -229,7 +233,8 @@
    "buffers",
    "protein-wb"
   ],
-  "keywords": "10 percent sds recipe sodium dodecyl sulfate stock solution w/v precipitate autoclave"
+  "keywords": "10 percent sds recipe sodium dodecyl sulfate stock solution w/v precipitate autoclave",
+  "group": "Buffers & stocks"
  },
  "50x-tae": {
   "h1": "50X TAE Buffer Recipe",
@@ -279,7 +284,8 @@
    "dilution",
    "molarity"
   ],
-  "keywords": "50x tae buffer recipe tris acetate edta agarose gel electrophoresis 1x tae"
+  "keywords": "50x tae buffer recipe tris acetate edta agarose gel electrophoresis 1x tae",
+  "group": "Electrophoresis & staining"
  },
  "10x-tbe": {
   "h1": "10X TBE Buffer Recipe",
@@ -329,7 +335,8 @@
    "dilution",
    "molarity"
   ],
-  "keywords": "10x tbe buffer recipe tris borate edta polyacrylamide gel crystallises"
+  "keywords": "10x tbe buffer recipe tris borate edta polyacrylamide gel crystallises",
+  "group": "Electrophoresis & staining"
  },
  "ripa-lysis-buffer": {
   "h1": "RIPA Lysis Buffer Recipe",
@@ -391,7 +398,8 @@
    "protein-wb",
    "molarity"
   ],
-  "keywords": "ripa lysis buffer recipe np-40 deoxycholate sds protease inhibitor western blot lysate"
+  "keywords": "ripa lysis buffer recipe np-40 deoxycholate sds protease inhibitor western blot lysate",
+  "group": "Buffers & stocks"
  },
  "70-percent-ethanol": {
   "h1": "70% Ethanol Recipe",
@@ -434,7 +442,8 @@
    "dilution",
    "buffers"
   ],
-  "keywords": "70 percent ethanol recipe from 95 absolute dilution disinfectant dna precipitation wash"
+  "keywords": "70 percent ethanol recipe from 95 absolute dilution disinfectant dna precipitation wash",
+  "group": "Buffers & stocks"
  },
  "50mg-ml-kanamycin": {
   "h1": "50 mg/mL Kanamycin Stock Recipe",
@@ -472,7 +481,8 @@
    "dilution",
    "molarity"
   ],
-  "keywords": "50 mg/ml kanamycin stock recipe 1000x kan working concentration lb plates filter sterilise"
+  "keywords": "50 mg/ml kanamycin stock recipe 1000x kan working concentration lb plates filter sterilise",
+  "group": "Antibiotics & enzymes"
  },
  "100mg-ml-ampicillin": {
   "h1": "100 mg/mL Ampicillin Stock Recipe",
@@ -510,7 +520,8 @@
    "transformation-efficiency",
    "dilution"
   ],
-  "keywords": "100 mg/ml ampicillin stock recipe 1000x amp satellite colonies carbenicillin lb plates"
+  "keywords": "100 mg/ml ampicillin stock recipe 1000x amp satellite colonies carbenicillin lb plates",
+  "group": "Antibiotics & enzymes"
  },
  "1m-mgcl2": {
   "h1": "1M MgCl2 Stock Recipe",
@@ -553,7 +564,8 @@
    "molarity",
    "pcr-mix"
   ],
-  "keywords": "1m mgcl2 stock recipe magnesium chloride hexahydrate anhydrous pcr buffer competent cells"
+  "keywords": "1m mgcl2 stock recipe magnesium chloride hexahydrate anhydrous pcr buffer competent cells",
+  "group": "Buffers & stocks"
  },
  "5m-nacl": {
   "h1": "5M NaCl Stock Recipe",
@@ -590,7 +602,8 @@
    "buffers",
    "molecular-weight"
   ],
-  "keywords": "5m nacl stock recipe sodium chloride saturated solution ssc hybridisation buffer"
+  "keywords": "5m nacl stock recipe sodium chloride saturated solution ssc hybridisation buffer",
+  "group": "Buffers & stocks"
  },
  "4-percent-pfa": {
   "h1": "4% Paraformaldehyde Fixative Recipe",
@@ -640,7 +653,8 @@
    "buffers",
    "cells"
   ],
-  "keywords": "4 percent pfa recipe paraformaldehyde fixative pbs immunofluorescence fixation ph 7.4"
+  "keywords": "4 percent pfa recipe paraformaldehyde fixative pbs immunofluorescence fixation ph 7.4",
+  "group": "Buffers & stocks"
  },
  "lb-broth-agar": {
   "h1": "LB Broth and LB Agar Recipe",
@@ -696,7 +710,8 @@
    "cfu",
    "transformation-efficiency"
   ],
-  "keywords": "lb broth recipe lb agar plates tryptone yeast extract miller lennox autoclave antibiotic"
+  "keywords": "lb broth recipe lb agar plates tryptone yeast extract miller lennox autoclave antibiotic",
+  "group": "Cell culture & media"
  },
  "1x-pbs-calcium-magnesium-free": {
   "h1": "1X DPBS (Calcium and Magnesium Free) Recipe",
@@ -752,7 +767,8 @@
    "buffers",
    "molarity"
   ],
-  "keywords": "dpbs recipe calcium magnesium free 1x pbs cell culture wash trypsin without cacl2"
+  "keywords": "dpbs recipe calcium magnesium free 1x pbs cell culture wash trypsin without cacl2",
+  "group": "Cell culture & media"
  },
  "0-25-percent-trypsin-edta": {
   "h1": "0.25% Trypsin-EDTA Recipe",
@@ -796,7 +812,8 @@
    "doubling",
    "buffers"
   ],
-  "keywords": "0.25 trypsin edta recipe passaging adherent cells dissociation solution make trypsin"
+  "keywords": "0.25 trypsin edta recipe passaging adherent cells dissociation solution make trypsin",
+  "group": "Cell culture & media"
  },
  "freezing-medium-10-dmso": {
   "h1": "Cell Freezing Medium (10% DMSO) Recipe",
@@ -840,7 +857,8 @@
    "percent-molarity",
    "dilution"
   ],
-  "keywords": "cell freezing medium recipe 10 percent dmso cryopreservation fbs cryovial freezing rate"
+  "keywords": "cell freezing medium recipe 10 percent dmso cryopreservation fbs cryovial freezing rate",
+  "group": "Cell culture & media"
  },
  "hepes-1m-buffer": {
   "h1": "1M HEPES Buffer pH 7.4 Recipe",
@@ -884,7 +902,8 @@
    "molarity",
    "cells"
   ],
-  "keywords": "1m hepes buffer recipe ph 7.4 cell culture stock solution naoh free acid"
+  "keywords": "1m hepes buffer recipe ph 7.4 cell culture stock solution naoh free acid",
+  "group": "Buffers & stocks"
  },
  "poly-d-lysine-coating": {
   "h1": "Poly-D-Lysine Coating Solution Recipe",
@@ -922,7 +941,8 @@
    "dilution",
    "percent-molarity"
   ],
-  "keywords": "poly-d-lysine coating recipe pdl 50 ug/ml neurons coverslip coating solution rinse"
+  "keywords": "poly-d-lysine coating recipe pdl 50 ug/ml neurons coverslip coating solution rinse",
+  "group": "Cell culture & media"
  },
  "coomassie-brilliant-blue-stain": {
   "h1": "Coomassie R-250 Gel Stain Recipe",
@@ -972,7 +992,8 @@
    "percent-molarity",
    "gel-densitometry"
   ],
-  "keywords": "coomassie r-250 stain recipe destain sds-page gel protein staining brilliant blue"
+  "keywords": "coomassie r-250 stain recipe destain sds-page gel protein staining brilliant blue",
+  "group": "Electrophoresis & staining"
  },
  "sds-page-running-buffer-10x": {
   "h1": "10X Tris-Glycine-SDS Running Buffer Recipe",
@@ -1022,7 +1043,8 @@
    "buffers",
    "dilution"
   ],
-  "keywords": "10x sds page running buffer recipe tris glycine sds electrophoresis laemmli do not ph"
+  "keywords": "10x sds page running buffer recipe tris glycine sds electrophoresis laemmli do not ph",
+  "group": "Electrophoresis & staining"
  },
  "western-transfer-buffer-10x": {
   "h1": "10X Towbin Transfer Buffer Recipe",
@@ -1072,7 +1094,8 @@
    "antibody",
    "buffers"
   ],
-  "keywords": "10x western transfer buffer recipe towbin tris glycine methanol pvdf nitrocellulose wet transfer"
+  "keywords": "10x western transfer buffer recipe towbin tris glycine methanol pvdf nitrocellulose wet transfer",
+  "group": "Electrophoresis & staining"
  },
  "ponceau-s-stain": {
   "h1": "0.1% Ponceau S Stain Recipe",
@@ -1116,7 +1139,8 @@
    "gel-densitometry",
    "percent-molarity"
   ],
-  "keywords": "ponceau s stain recipe 0.1 percent reversible total protein stain membrane transfer check"
+  "keywords": "ponceau s stain recipe 0.1 percent reversible total protein stain membrane transfer check",
+  "group": "Electrophoresis & staining"
  },
  "5-percent-milk-blocking": {
   "h1": "5% Non-Fat Milk Blocking Buffer Recipe",
@@ -1153,7 +1177,8 @@
    "antibody",
    "percent-molarity"
   ],
-  "keywords": "5 percent milk blocking buffer recipe tbst western blot blocking non-fat dried milk"
+  "keywords": "5 percent milk blocking buffer recipe tbst western blot blocking non-fat dried milk",
+  "group": "Electrophoresis & staining"
  },
  "5-percent-bsa-blocking": {
   "h1": "5% BSA Blocking Buffer Recipe",
@@ -1196,7 +1221,8 @@
    "antibody",
    "percent-molarity"
   ],
-  "keywords": "5 percent bsa blocking buffer recipe tbst phospho antibody western blot azide hrp"
+  "keywords": "5 percent bsa blocking buffer recipe tbst phospho antibody western blot azide hrp",
+  "group": "Electrophoresis & staining"
  },
  "1m-dtt-stock": {
   "h1": "1M DTT Stock Solution Recipe",
@@ -1234,7 +1260,8 @@
    "protein-wb",
    "buffers"
   ],
-  "keywords": "1m dtt stock recipe dithiothreitol reducing agent sodium acetate storage oxidation"
+  "keywords": "1m dtt stock recipe dithiothreitol reducing agent sodium acetate storage oxidation",
+  "group": "Buffers & stocks"
  },
  "10-percent-aps": {
   "h1": "10% Ammonium Persulfate (APS) Recipe",
@@ -1271,7 +1298,8 @@
    "protein-wb",
    "buffers"
   ],
-  "keywords": "10 percent aps recipe ammonium persulfate sds page gel polymerisation temed fresh"
+  "keywords": "10 percent aps recipe ammonium persulfate sds page gel polymerisation temed fresh",
+  "group": "Electrophoresis & staining"
  },
  "ctab-extraction-buffer": {
   "h1": "CTAB DNA Extraction Buffer Recipe",
@@ -1333,7 +1361,8 @@
    "buffers",
    "molarity"
   ],
-  "keywords": "ctab extraction buffer recipe plant dna isolation 2 percent ctab pvp mercaptoethanol"
+  "keywords": "ctab extraction buffer recipe plant dna isolation 2 percent ctab pvp mercaptoethanol",
+  "group": "Buffers & stocks"
  },
  "te-buffer-1x": {
   "h1": "1X TE Buffer pH 8.0 Recipe",
@@ -1377,7 +1406,8 @@
    "nucleic-acid",
    "dilution"
   ],
-  "keywords": "1x te buffer recipe ph 8 tris edta dna storage low te elution"
+  "keywords": "1x te buffer recipe ph 8 tris edta dna storage low te elution",
+  "group": "Buffers & stocks"
  },
  "ssc-buffer-20x": {
   "h1": "20X SSC Buffer Recipe",
@@ -1421,7 +1451,8 @@
    "molarity",
    "molecular-weight"
   ],
-  "keywords": "20x ssc buffer recipe saline sodium citrate hybridisation wash stringency southern northern"
+  "keywords": "20x ssc buffer recipe saline sodium citrate hybridisation wash stringency southern northern",
+  "group": "Buffers & stocks"
  },
  "3m-sodium-acetate-ph-5-2": {
   "h1": "3M Sodium Acetate pH 5.2 Recipe",
@@ -1471,7 +1502,8 @@
    "molecular-weight",
    "buffers"
   ],
-  "keywords": "3m sodium acetate ph 5.2 recipe ethanol precipitation dna trihydrate anhydrous"
+  "keywords": "3m sodium acetate ph 5.2 recipe ethanol precipitation dna trihydrate anhydrous",
+  "group": "Buffers & stocks"
  },
  "10mg-ml-rnase-a": {
   "h1": "10 mg/mL RNase A Stock Recipe",
@@ -1521,7 +1553,8 @@
    "dilution",
    "buffers"
   ],
-  "keywords": "10 mg/ml rnase a stock recipe dnase free boiling plasmid prep rna removal"
+  "keywords": "10 mg/ml rnase a stock recipe dnase free boiling plasmid prep rna removal",
+  "group": "Antibiotics & enzymes"
  },
  "20mg-ml-proteinase-k": {
   "h1": "20 mg/mL Proteinase K Stock Recipe",
@@ -1577,7 +1610,8 @@
    "percent-molarity",
    "buffers"
   ],
-  "keywords": "20 mg/ml proteinase k stock recipe glycerol calcium storage dna extraction working concentration"
+  "keywords": "20 mg/ml proteinase k stock recipe glycerol calcium storage dna extraction working concentration",
+  "group": "Antibiotics & enzymes"
  },
  "soc-medium": {
   "h1": "SOC Outgrowth Medium Recipe",
@@ -1651,7 +1685,8 @@
    "antibiotics",
    "cfu"
   ],
-  "keywords": "soc medium recipe outgrowth transformation recovery glucose magnesium competent cells"
+  "keywords": "soc medium recipe outgrowth transformation recovery glucose magnesium competent cells",
+  "group": "Cell culture & media"
  },
  "terrific-broth": {
   "h1": "Terrific Broth (TB) Recipe",
@@ -1707,7 +1742,8 @@
    "doubling",
    "antibiotics"
   ],
-  "keywords": "terrific broth recipe tb medium phosphate buffer glycerol high density e coli culture"
+  "keywords": "terrific broth recipe tb medium phosphate buffer glycerol high density e coli culture",
+  "group": "Cell culture & media"
  },
  "m9-minimal-medium": {
   "h1": "M9 Minimal Salts Medium Recipe",
@@ -1763,7 +1799,8 @@
    "cfu",
    "molarity"
   ],
-  "keywords": "m9 minimal medium recipe salts glucose auxotroph defined medium e coli precipitate"
+  "keywords": "m9 minimal medium recipe salts glucose auxotroph defined medium e coli precipitate",
+  "group": "Cell culture & media"
  },
  "34mg-ml-chloramphenicol": {
   "h1": "34 mg/mL Chloramphenicol Stock Recipe",
@@ -1801,7 +1838,8 @@
    "dilution",
    "percent-molarity"
   ],
-  "keywords": "34 mg/ml chloramphenicol stock recipe 1000x ethanol working concentration plates light sensitive"
+  "keywords": "34 mg/ml chloramphenicol stock recipe 1000x ethanol working concentration plates light sensitive",
+  "group": "Antibiotics & enzymes"
  },
  "10mg-ml-tetracycline": {
   "h1": "10 mg/mL Tetracycline Stock Recipe",
@@ -1838,7 +1876,8 @@
    "dilution",
    "molarity"
   ],
-  "keywords": "10 mg/ml tetracycline stock recipe 1000x 70 percent ethanol light sensitive magnesium"
+  "keywords": "10 mg/ml tetracycline stock recipe 1000x 70 percent ethanol light sensitive magnesium",
+  "group": "Antibiotics & enzymes"
  },
  "iptg-1m-stock": {
   "h1": "1M IPTG Stock Solution Recipe",
@@ -1876,6 +1915,7 @@
    "molecular-weight",
    "doubling"
   ],
-  "keywords": "1m iptg stock recipe induction concentration blue white screening lac operon inclusion bodies"
+  "keywords": "1m iptg stock recipe induction concentration blue white screening lac operon inclusion bodies",
+  "group": "Antibiotics & enzymes"
  }
 }

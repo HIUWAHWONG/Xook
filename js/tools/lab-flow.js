@@ -153,6 +153,36 @@
       });
       tubeSel.addEventListener("pointerdown", refreshTubes);
 
+      /**
+       * The graph as a list of actions, in the order the evaluator runs them. A flow on screen is a
+       * picture to reason about; at the bench the same thing is a protocol to work through.
+       */
+      const benchSteps = () => {
+        if (!result || result.cyclic) return [];
+        const node = (id) => state.nodes.find((n) => n.id === id);
+        const feeding = (id) => state.edges.filter((e) => e.to === id).map((e) => node(e.from))
+          .filter(Boolean).map((n) => n.params.name || n.id);
+        return result.order.map((id) => {
+          const n = node(id);
+          if (!n) return null;
+          const p = n.params, name = p.name || n.type;
+          if (n.type === "stock") return "Set out " + name + " \u2014 " + p.volume + " \u00b5L"
+            + (p.conc > 0 ? " at " + p.conc + "/\u00b5L" : "");
+          if (n.type === "mix") return "Combine into " + name + ": " + (feeding(id).join(" + ") || "its inputs")
+            + (p.finalVolume > 0 ? ", made up to " + p.finalVolume + " \u00b5L" : "");
+          if (n.type === "incubate") return name + " \u2014 " + p.temp + " \u00b0C for " + p.minutes + " min";
+          if (n.type === "spin") return name + " \u2014 " + p.rcf + " \u00d7 g for " + p.minutes + " min, keep "
+            + (p.pelletVolume > 0 ? "both the supernatant and the " + p.pelletVolume + " \u00b5L pellet" : "the supernatant");
+          if (n.type === "readout") return name + " \u2014 load the gel and read the lanes";
+          return name;
+        }).filter(Boolean);
+      };
+      const openBench = () => {
+        const list = LK.benchMode.steps({ bench: benchSteps() });
+        if (!list.length) { if (LK.toast) LK.toast("Run the flow first"); return; }
+        LK.benchMode.start(list, { title: "Lab flow" });
+      };
+
       const removeSelected = () => {
         if (state.selectedEdge !== null) {
           state.edges.splice(state.selectedEdge, 1);
@@ -182,6 +212,7 @@
           h("p", { class: "tally-actions" }, tubeSel),
           h("p", { class: "tally-actions" }, btn("Run flow", run, "btn btn-primary"), btn("Reset", () => load(presetSel.value)),
             btn("Delete selected", removeSelected)),
+          h("p", { class: "tally-actions" }, btn("Start Bench Mode", openBench, "btn bench-start")),
           h("p", { class: "hint" }, "Drag a block to move it. Click an output port, then an input port, to connect them. "
             + "Click a wire or a block and press Delete to remove it."),
           panel],

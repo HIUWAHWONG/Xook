@@ -400,6 +400,13 @@
         b.addEventListener("click", () => { filter = k; route(); });
         return b;
       }));
+    // The recipes are static pages rather than tools, so they get a link at the end of the row
+    // instead of a filter: one click from the home page to all forty of them.
+    if (LK.recipeCount) {
+      chips.appendChild(h("a", { class: "chip chip-link", href: (LK.root || "") + "recipes.html",
+        title: "Standard bench recipes with quantities for 100 mL, 500 mL and 1 L" },
+        "Lab recipes (" + LK.recipeCount + ")"));
+    }
     const sections = [];
     const section = (title, list, note, kind) => list.length && sections.push(h("section", { class: "home-group" + (kind ? " home-" + kind : "") },
       h("div", { class: "group-head" }, h("h2", { class: "group-title" }, title), note ? h("span", { class: "group-note" }, note) : null),
@@ -740,7 +747,9 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") openTubes(false); });
   TUBES.onChange(() => { if (!tubesPanel.hasAttribute("hidden")) renderTubes(); });
 
-  // The two buttons that act on a finished result (js/ui.js calls these).
+  // The buttons that act on a finished result (js/ui.js calls these, in this order).
+  // Bench Mode comes first: at the bench it is the one being aimed at with a gloved hand.
+  LK.resultHooks.push((r) => (activeTool ? LK.benchMode.button(r, { toolId: activeTool.id, title: activeTool.title }) : null));
   LK.resultHooks.push((r) => {
     if (!activeTool || !r || !r.primary) return null;
     const raw = r.primary.value instanceof Node ? r.primary.value.textContent : r.primary.value;
