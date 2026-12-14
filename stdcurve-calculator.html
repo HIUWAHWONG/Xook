@@ -47,6 +47,23 @@
     <p>Then its concentration is extrapolated, and extrapolation past a standard curve is guesswork. Dilute the sample and read it again.</p>
     <h3>Does it handle dilution?</h3>
     <p>Yes — set the dilution factor and the reported concentration is multiplied back up to the neat sample.</p>
+    <h2>Fitting a standard curve</h2>
+    <h3>Linear or four-parameter?</h3>
+    <p>ELISA and most immunoassays are sigmoidal across their full range, so <b>4PL</b> is the correct model and a straight
+    line is valid only in the middle. Fitting a line through everything underestimates high samples and overestimates low
+    ones &mdash; the two ends where it matters most.</p>
+    <ul>
+    <li><b>Only read samples inside the standards.</b> Above the top standard is extrapolation, not measurement: dilute
+    and re-run. The same below the bottom one.</li>
+    <li><b>Weight the fit</b> (1/y or 1/y<sup>2</sup>) when standards span orders of magnitude, or the top points dominate
+    and the low end is read off a line never fitted to it.</li>
+    <li><b>R<sup>2</sup> is nearly useless here.</b> A clearly curved dataset still gives R<sup>2</sup> above 0.99 on a
+    linear fit. Look at the residuals: a systematic arc means the wrong model, not noise.</li>
+    <li><b>Standards in duplicate on every plate.</b> A curve carried over from last week assumes nothing changed about
+    the reagents or the reader.</li>
+    </ul>
+    <p>For the dilutions behind the standards see <a href="serial-dilution-calculator">serial dilution</a>; for the
+    protein-assay version of the same problem, <a href="protein-wb-calculator">BCA / Bradford &amp; WB loading</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More data &amp; plots tools</h2>
     <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="upset-plot-calculator">UpSet plot</a></p>

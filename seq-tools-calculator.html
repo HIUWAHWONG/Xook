@@ -43,6 +43,24 @@
     <p>The standard code. Mitochondrial and other alternative codes differ for a few codons.</p>
     <h3>How do I find the real ORF?</h3>
     <p>Look for the longest stretch without a stop codon that starts with ATG. For annotation use NCBI ORFfinder.</p>
+    <h2>Reverse complements and open reading frames</h2>
+    <h3>The direction mistakes</h3>
+    <p><b>Reverse complement</b> is not <b>complement</b>: a reverse primer written as the plain complement reads
+    3&prime; to 5&prime; and primes nothing. Sequence is written 5&prime; to 3&prime; everywhere by convention, so when a
+    database gives a feature on the minus strand the coordinates are still on the plus strand &mdash; take the region
+    first, then reverse complement it.</p>
+    <h3>Reading frames</h3>
+    <ul>
+    <li>Six frames: three forward, three on the reverse complement. A gene annotated 450&ndash;1200 on the minus strand
+    starts at 1200.</li>
+    <li><b>The longest ORF is not always the gene.</b> In a GC-rich genome a spurious 300 bp ORF is common; a real one has
+    a plausible start context and a stop before the next feature.</li>
+    <li><b>Mind the genetic code.</b> Mitochondrial and several bacterial codes read TGA as tryptophan rather than a stop,
+    so a standard-code tool reports a truncated ORF.</li>
+    </ul>
+    <p>U is read as T, so an mRNA can be pasted directly. For the GC and T<sub>m</sub> of a subsequence you are turning into
+    a primer, use <a href="oligo-calculator">primer &amp; oligo</a>; for mass and copies,
+    <a href="copy-number-calculator">DNA copy number</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More sequences tools</h2>
     <p><a href="ab1-viewer-calculator">Chromatogram viewer</a> · <a href="codon-opt-calculator">Codon optimizer</a> · <a href="crispr-calculator">CRISPR sgRNA finder</a> · <a href="msa-viewer-calculator">Sequence alignment plot</a></p>

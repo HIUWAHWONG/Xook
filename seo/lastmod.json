@@ -12,12 +12,12 @@
   "date": "2026-12-09"
  },
  "antibody-calculator.html": {
-  "hash": "ee2d6a022959faef",
-  "date": "2026-12-09"
+  "hash": "2cec5bf07f0c9673",
+  "date": "2026-12-14"
  },
  "barplot-calculator.html": {
-  "hash": "d81ad4ed76b3bb8b",
-  "date": "2026-12-09"
+  "hash": "f6e696c9205c1cf0",
+  "date": "2026-12-14"
  },
  "batch-nucleic-acid-qc-calculator.html": {
   "hash": "e96c7d6718944a25",
@@ -56,20 +56,20 @@
   "date": "2026-12-09"
  },
  "ab1-viewer-calculator.html": {
-  "hash": "0a67d197e6695625",
-  "date": "2026-12-09"
+  "hash": "0969e34c224f613b",
+  "date": "2026-12-14"
  },
  "codon-opt-calculator.html": {
-  "hash": "bceb111c7dd33e2a",
-  "date": "2026-12-09"
+  "hash": "4d5224b3671541c6",
+  "date": "2026-12-14"
  },
  "crispr-calculator.html": {
   "hash": "d2b8c7aed3b7bb83",
   "date": "2026-12-09"
  },
  "de-analysis-calculator.html": {
-  "hash": "e8d56513d298f571",
-  "date": "2026-12-09"
+  "hash": "1d086c4629830424",
+  "date": "2026-12-14"
  },
  "dilution-calculator.html": {
   "hash": "22c3885b735e7216",
@@ -88,8 +88,8 @@
   "date": "2026-12-14"
  },
  "seq-tools-calculator.html": {
-  "hash": "a131954184eefdb7",
-  "date": "2026-12-09"
+  "hash": "92bd6b5b81a2af4a",
+  "date": "2026-12-14"
  },
  "doseresponse-calculator.html": {
   "hash": "4882b3544e097e80",
@@ -108,8 +108,8 @@
   "date": "2026-12-09"
  },
  "heatmap-calculator.html": {
-  "hash": "bf613cb4cc375055",
-  "date": "2026-12-09"
+  "hash": "aa3f47cb3349508f",
+  "date": "2026-12-14"
  },
  "flow-cytometry-mfi-calculator.html": {
   "hash": "d89e0b06deba43c2",
@@ -124,8 +124,8 @@
   "date": "2026-12-14"
  },
  "venn-calculator.html": {
-  "hash": "2064ddb301b18bf9",
-  "date": "2026-12-09"
+  "hash": "f74abfee8297a138",
+  "date": "2026-12-14"
  },
  "gibson-calculator.html": {
   "hash": "e5470e4a85be60e2",
@@ -140,8 +140,8 @@
   "date": "2026-12-09"
  },
  "pca-calculator.html": {
-  "hash": "7345c5a36dfec70d",
-  "date": "2026-12-09"
+  "hash": "936e7ba058e17dbc",
+  "date": "2026-12-14"
  },
  "primer-designer-calculator.html": {
   "hash": "c2f623edaf9f44bd",
@@ -172,8 +172,8 @@
   "date": "2026-12-14"
  },
  "dimer-calculator.html": {
-  "hash": "c17109cbf210d8c3",
-  "date": "2026-12-09"
+  "hash": "7432ac2bf5282077",
+  "date": "2026-12-14"
  },
  "protein-mw-calculator.html": {
   "hash": "5161e44bd5755ad9",
@@ -200,16 +200,16 @@
   "date": "2026-12-09"
  },
  "msa-viewer-calculator.html": {
-  "hash": "82e571e7e62d7cc3",
-  "date": "2026-12-09"
+  "hash": "a3b4b00bc79bf157",
+  "date": "2026-12-14"
  },
  "serial-dilution-calculator.html": {
   "hash": "158282ea75312857",
   "date": "2026-12-14"
  },
  "stdcurve-calculator.html": {
-  "hash": "6b9fb57dac2e7a01",
-  "date": "2026-12-09"
+  "hash": "3f4e9de44442169f",
+  "date": "2026-12-14"
  },
  "tally-counter-calculator.html": {
   "hash": "e8212d44e94f59f3",

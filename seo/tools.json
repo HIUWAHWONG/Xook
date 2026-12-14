@@ -6,7 +6,9 @@
     "What dilution should I start with?",
     "Use the range on the datasheet, then titrate. Western blots are often 1:1000, immunofluorescence 1:200&ndash;1:500."
    ]
-  ]
+  ],
+  "guideTitle": "Diluting an antibody",
+  "guide": "<h3>Start from the datasheet, then titrate</h3>\n<p>A recommended dilution is a range, not a value, and it is application-specific: the same antibody is commonly\n1:1000 for western blot, 1:200 for immunofluorescence and 1:50 for IHC on fixed tissue. What works on one lysate at one\nexposure does not transfer unchanged to another.</p>\n<ul>\n<li><b>Titrate in threefold steps</b> around the recommendation &mdash; 1:300, 1:1000, 1:3000 &mdash; rather than\ntwofold, which rarely separates them.</li>\n<li><b>Too much antibody looks like failure.</b> High background, non-specific bands and a weak apparent signal are\nsymptoms of excess primary, not of too little.</li>\n<li><b>Work in &micro;g/mL where you can.</b> At a 1 mg/mL stock, 1:1000 is 1 &micro;g/mL; a new lot at 0.4 mg/mL at\nthe same dilution gives 2.5 times less antibody and a blot that suddenly stops working.</li>\n<li><b>Keep every volume above 1 &micro;L</b> &mdash; make an intermediate dilution rather than trusting the pipette\n&mdash; and do not freeze-thaw a working dilution.</li>\n</ul>\n<p>For the loading side of a blot see <a href=\"protein-wb-calculator\">BCA / Bradford &amp; WB loading</a>; for a plain\nstock dilution, the <a href=\"dilution-calculator\">C<sub>1</sub>V<sub>1</sub> calculator</a>.</p>"
  },
  "buffers": {
   "method": "<p>All reagent quantities scale linearly from standard 1-liter reference formulations. Always verify final pH at working temperature after all solutes have completely dissolved.</p>",
@@ -185,7 +187,9 @@
   ],
   "related": [
    "protein-mw"
-  ]
+  ],
+  "guideTitle": "Optimising a gene for expression",
+  "guide": "<h3>Codon choice is not the only thing that matters</h3>\n<p>Swapping every codon for the host's most frequent one is the blunt approach, and it often works &mdash; but where\nexpression actually fails is usually elsewhere.</p>\n<ul>\n<li><b>The first 10&ndash;15 codons.</b> Strong mRNA secondary structure around the start codon blocks initiation far\nmore effectively than a rare codon downstream. Keep that region AT-rich and unstructured.</li>\n<li><b>GC between 30 and 70%.</b> Outside it, most synthesis vendors surcharge or refuse the order, and the fragment is\nhard to amplify afterwards.</li>\n<li><b>Sites you will need later.</b> Optimisation freely creates and destroys restriction sites; check the final\nsequence with <a href=\"restriction-calculator\">restriction digest</a> before ordering.</li>\n<li><b>Runs and repeats.</b> Homopolymers over about 8 bases and direct repeats over about 20 cause synthesis failures\nand slipped products.</li>\n</ul>\n<h3>When not to optimise at all</h3>\n<p>Rare codons sometimes pause the ribosome deliberately, giving a domain time to fold. A protein that expressed\nsolubly before optimisation and comes out as inclusion bodies after was relying on those pauses. Dropping induction to\n16&ndash;18&nbsp;&deg;C is usually a better next move than a second round of optimisation.</p>"
  },
  "crispr": {
   "method": "<p>Both strands of your sequence are scanned for 23 bp windows that end in an SpCas9 PAM (5'-NGG-3'). The first 20 bases of each window become the candidate spacer (sgRNA) and the position, strand, PAM and GC content are listed.</p><p>The score is a simple quality heuristic, not a published efficiency model: it starts at 50, rewards GC between 40% and 70%, rewards a G at position 20 (next to the PAM), penalises a T there, and heavily penalises a TTTT stretch, which can terminate U6 transcription.</p><p>It does <b>not</b> check off-targets. Before ordering, run your guides through a genome-wide off-target tool such as CRISPOR, CHOPCHOP or Benchling.</p>",
@@ -219,7 +223,9 @@
   "h1": "RNA-seq Differential Expression &amp; Volcano Plot (in your browser)",
   "related": [
    "upset-plot"
-  ]
+  ],
+  "guideTitle": "Reading a differential expression table",
+  "guide": "<h3>Three columns, read together</h3>\n<p>A gene is interesting when the <b>adjusted</b> p-value is small, <i>and</i> the fold change is big enough to matter,\n<i>and</i> expression is high enough to measure. Any one alone will mislead you.</p>\n<ul>\n<li><b>Use the adjusted p-value.</b> Twenty thousand genes at p &lt; 0.05 gives a thousand false positives before any\nbiology. Benjamini&ndash;Hochberg at FDR 0.05 is the usual cut; the raw column is for diagnostics.</li>\n<li><b>Set a fold-change floor.</b> |log<sub>2</sub>FC| &ge; 1 is conventional. With enough replicates a 1.05-fold\nchange is significant and still invisible in any downstream assay.</li>\n<li><b>Filter low counts first.</b> Genes with a handful of reads give huge apparent fold changes and fill the wings of\na volcano plot. Rank on a shrunken log fold change where your pipeline offers one.</li>\n</ul>\n<h3>Before you believe the list</h3>\n<p>Three biological replicates is the practical minimum; technical replicates do not count. Check the\n<a href=\"pca-calculator\">PCA plot</a> first &mdash; if replicates do not group, or the first component separates\nbatches rather than conditions, the gene list is describing the batch. A <a href=\"heatmap-calculator\">heatmap</a> of\nthe top genes should block by condition, not by sample order.</p>"
  },
  "gibson": {
   "method": "<p>For a seamless insertion, each primer is built from two parts: a 3' annealing region that binds your insert, and a 5' tail copied from the vector sequence on that side of the insertion point. After PCR the product carries homology arms that overlap the linearised vector, which the Gibson exonuclease, polymerase and ligase mix joins without scars.</p><p>The forward primer tail is the end of the upstream vector sequence; the reverse primer tail is the reverse complement of the start of the downstream vector sequence. Tm is estimated for the annealing region only, with the GC-based formula Tm = 64.9 + 41 &times; (GC &minus; 16.4) / length, which is what matters for the PCR.</p>",
@@ -251,7 +257,9 @@
     "Can I use raw values instead of Z-scores?",
     "Z-scoring per row is the usual choice for expression heatmaps. If you want absolute values, scale your data before pasting it in."
    ]
-  ]
+  ],
+  "guideTitle": "Making a heatmap that is not misleading",
+  "guide": "<h3>Scale before you colour</h3>\n<p>Raw values put every highly expressed gene in one colour and the rest in another, which shows abundance, not\npattern. <b>Z-score by row</b> is the usual choice: each gene is shown relative to its own mean, which is what \"this\ngene goes up in treatment\" means.</p>\n<ul>\n<li><b>Diverging palette with white at zero</b> for z-scores, sequential for anything only ever positive. A rainbow\npalette invents boundaries that are not in the data and dies in greyscale.</li>\n<li><b>Cap the range.</b> One outlier at z = 12 flattens every other cell to the midpoint; clipping at &plusmn;2 or\n&plusmn;3 keeps the rest readable, as long as the caption says so.</li>\n<li><b>log<sub>2</sub>(x + 1) counts first</b>, before scaling, or the scaling tracks the mean&ndash;variance\nrelationship rather than the biology.</li>\n</ul>\n<h3>Clustering is a test, not decoration</h3>\n<p>Row clustering groups genes that behave alike and is nearly always worth it. Column clustering tells you something:\ncluster by condition and the effect is real; cluster by run date and you are looking at a batch. Ordering columns by\nhand hides that test, so look at the clustered version even if you publish the ordered one. Start from a\n<a href=\"de-analysis-calculator\">differential expression</a> list rather than all 20,000 genes.</p>"
  },
  "msa-viewer": {
   "method": "<p>Sequences are read from aligned FASTA (they must already be aligned, with gaps as dashes, and the same length). The first sequence is used as the reference: at every column, bases that differ from it are highlighted so mismatches and variants stand out.</p><p>The consensus row shows the most common base in each column. The view wraps into blocks and can be exported as a PNG.</p>",
@@ -264,7 +272,9 @@
     "Can I use it for Sanger traces?",
     "Yes, for the base calls: align your Sanger reads against the reference, then paste them here to spot mutations."
    ]
-  ]
+  ],
+  "guideTitle": "Looking at an alignment",
+  "guide": "<h3>An alignment has equal-length rows</h3>\n<p>That is what makes it one: column 40 is the same position in every sequence. Rows of different lengths mean\nunaligned FASTA, and nothing read off the columns means anything. Align first (MAFFT, MUSCLE, Clustal Omega), then\npaste the output with its gaps.</p>\n<h3>Reading it without being misled</h3>\n<ul>\n<li><b>Identity depends on what you count.</b> Counting gap-only columns inflates it; counting ragged ends deflates it.\nA percentage quoted without saying which is not comparable with another.</li>\n<li><b>Two sequences at 95% identity can differ at every functional residue</b>, and two at 30% can share an identical\nactive site. Look at where the differences fall, not only how many.</li>\n<li><b>Long gaps are usually alignment artefacts</b>, especially one sequence carrying a gap nothing else has.</li>\n<li><b>Order matters for the eye.</b> Reference first, the rest sorted by similarity, makes a conserved block obvious;\na random order hides it.</li>\n</ul>\n<p>For the properties behind a conservative substitution see <a href=\"protein-mw-calculator\">protein MW &amp; pI</a>;\nto check a primer site against a conserved block, <a href=\"oligo-calculator\">primer &amp; oligo</a>.</p>"
  },
  "pca": {
   "method": "<p>Genes with no variation are dropped, each gene is centred on its mean, and the first two principal components are found by power iteration on the sample covariance matrix. Each sample is then plotted as PC1 against PC2, with the percentage of variance each component explains.</p><p>PCA is mainly a quality check: replicates of the same condition should sit together. Samples that separate along PC1 for an unexpected reason often reveal a batch effect.</p>",
@@ -278,7 +288,9 @@
     "Common causes are a batch or processing-date effect, a swapped sample, or very low library complexity in one sample."
    ]
   ],
-  "h1": "PCA Plot Calculator for Expression Data"
+  "h1": "PCA Plot Calculator for Expression Data",
+  "guideTitle": "Reading a PCA plot",
+  "guide": "<h3>What the axes mean</h3>\n<p>PC1 is the direction of greatest variance, not the direction you care about. The percentages on the axes are what\nmatter: at 80% on PC1 the plot is close to the whole story; at 15%, two samples sitting apart on it means very\nlittle.</p>\n<ul>\n<li><b>Scale first.</b> Unscaled, a variable measured in thousands dominates one measured in units purely because of\nthe unit. For RNA-seq use variance-stabilised or regularised-log counts and the top 500&ndash;2,000 variable genes, not\nall of them.</li>\n<li><b>Expect replicates to group.</b> If they do not, no downstream list is trustworthy.</li>\n<li><b>Colour by batch as well as by condition.</b> A PC1 that separates run dates rather than treatments is the single\nmost useful thing this plot catches &mdash; and it is invisible if you only colour by condition.</li>\n<li><b>Component signs are arbitrary.</b> A mirrored plot from a rerun is the same result, so do not read direction\ninto the axes.</li>\n</ul>\n<p>Once replicates group, go on to <a href=\"de-analysis-calculator\">differential expression</a> and show the top genes\nas a <a href=\"heatmap-calculator\">heatmap</a>.</p>"
  },
  "plasmid-map": {
   "method": "<p>Your plasmid is drawn as a circle of the length you give. Each feature is placed by its start and end position in base pairs, drawn as an arc with an arrowhead showing the strand, and labelled. Scale ticks mark positions around the backbone.</p><p>Enter one feature per line: name, start, end, strand (+ or &minus;) and an optional hex colour. The map is drawn in your browser and downloads as a PNG for notebooks, posters and plasmid records.</p>",
@@ -385,7 +397,9 @@
     "How do I find the real ORF?",
     "Look for the longest stretch without a stop codon that starts with ATG. For annotation use NCBI ORFfinder."
    ]
-  ]
+  ],
+  "guideTitle": "Reverse complements and open reading frames",
+  "guide": "<h3>The direction mistakes</h3>\n<p><b>Reverse complement</b> is not <b>complement</b>: a reverse primer written as the plain complement reads\n3&prime; to 5&prime; and primes nothing. Sequence is written 5&prime; to 3&prime; everywhere by convention, so when a\ndatabase gives a feature on the minus strand the coordinates are still on the plus strand &mdash; take the region\nfirst, then reverse complement it.</p>\n<h3>Reading frames</h3>\n<ul>\n<li>Six frames: three forward, three on the reverse complement. A gene annotated 450&ndash;1200 on the minus strand\nstarts at 1200.</li>\n<li><b>The longest ORF is not always the gene.</b> In a GC-rich genome a spurious 300 bp ORF is common; a real one has\na plausible start context and a stop before the next feature.</li>\n<li><b>Mind the genetic code.</b> Mitochondrial and several bacterial codes read TGA as tryptophan rather than a stop,\nso a standard-code tool reports a truncated ORF.</li>\n</ul>\n<p>U is read as T, so an mRNA can be pasted directly. For the GC and T<sub>m</sub> of a subsequence you are turning into\na primer, use <a href=\"oligo-calculator\">primer &amp; oligo</a>; for mass and copies,\n<a href=\"copy-number-calculator\">DNA copy number</a>.</p>"
  },
  "venn": {
   "method": "<p>Each list is read as one identifier per line, trimmed and de-duplicated, then compared as sets. The diagram shows every region &mdash; items unique to each list and the items shared by two or three lists &mdash; and each region's members can be copied or exported.</p><p>Matching is exact and case-sensitive, so make sure both lists use the same identifier type (all gene symbols, or all Ensembl IDs).</p>",
@@ -401,7 +415,9 @@
   ],
   "related": [
    "upset-plot"
-  ]
+  ],
+  "guideTitle": "Comparing lists honestly",
+  "guide": "<h3>Make the lists comparable first</h3>\n<p>Most surprising overlaps are an identifier problem: mixed gene symbols and Ensembl IDs, trailing version numbers\n(ENSG00000141510.14 against ENSG00000141510), different species, and Excel turning SEPT9 into a date. All of them\nshrink an overlap for reasons that have nothing to do with biology. Deduplicate and normalise before counting.</p>\n<ul>\n<li><b>Thresholds decide the picture.</b> Lists cut at FDR 0.05 and at 0.01 overlap poorly even when the underlying\ndata agree completely. Cut both the same way, or compare ranks instead.</li>\n<li><b>The universe matters for any p-value.</b> An overlap of 200 is unremarkable between two lists of 5,000 drawn\nfrom 20,000, and striking between two lists of 300. A hypergeometric test needs the background you actually measured,\nnot every gene in the genome.</li>\n<li><b>Four sets is the practical limit.</b> The five-set version is unreadable; past four, an\n<a href=\"upset-plot-calculator\">UpSet plot</a> shows the same intersections legibly.</li>\n</ul>\n<p>Lists usually come from <a href=\"de-analysis-calculator\">differential expression</a> &mdash; cut them identically\nbefore comparing.</p>"
  },
  "stdcurve": {
   "method": "<p>Standards are fitted either as a <b>straight line</b> by ordinary least squares, or as a <b>four-parameter logistic</b> (4PL) curve, y = bottom + (top − bottom) / (1 + (mid/x)<sup>hill</sup>), fitted by Nelder–Mead on the sum of squares. Unknowns are read back off the fitted curve.</p><p>Replicates on a line are fitted as separate points, not as their mean, so a noisy standard is weighted the way it should be. Blank subtraction uses the mean of the zero standard.</p><p>A colorimetric protein assay (BCA, Bradford) is close to linear over a limited range and bends at the top; an ELISA is sigmoid over its whole range and wants the 4PL.</p>",
@@ -425,7 +441,9 @@
   ],
   "related": [
    "protein-wb"
-  ]
+  ],
+  "guideTitle": "Fitting a standard curve",
+  "guide": "<h3>Linear or four-parameter?</h3>\n<p>ELISA and most immunoassays are sigmoidal across their full range, so <b>4PL</b> is the correct model and a straight\nline is valid only in the middle. Fitting a line through everything underestimates high samples and overestimates low\nones &mdash; the two ends where it matters most.</p>\n<ul>\n<li><b>Only read samples inside the standards.</b> Above the top standard is extrapolation, not measurement: dilute\nand re-run. The same below the bottom one.</li>\n<li><b>Weight the fit</b> (1/y or 1/y<sup>2</sup>) when standards span orders of magnitude, or the top points dominate\nand the low end is read off a line never fitted to it.</li>\n<li><b>R<sup>2</sup> is nearly useless here.</b> A clearly curved dataset still gives R<sup>2</sup> above 0.99 on a\nlinear fit. Look at the residuals: a systematic arc means the wrong model, not noise.</li>\n<li><b>Standards in duplicate on every plate.</b> A curve carried over from last week assumes nothing changed about\nthe reagents or the reader.</li>\n</ul>\n<p>For the dilutions behind the standards see <a href=\"serial-dilution-calculator\">serial dilution</a>; for the\nprotein-assay version of the same problem, <a href=\"protein-wb-calculator\">BCA / Bradford &amp; WB loading</a>.</p>"
  },
  "barplot": {
   "method": "<p>For each column: n, mean, sample standard deviation (n − 1), SEM = SD/√n, and a 95% confidence interval from the t distribution. Error bars show whichever of those you choose.</p><p>Two groups are compared with <b>Welch's t test</b>, which does not assume equal variances, or with the <b>Mann-Whitney U test</b> if you prefer a rank-based test. Three or more groups get a <b>one-way ANOVA</b> plus every pairwise test, with p values corrected by the <b>Holm</b> method. Asterisks follow the usual thresholds: * p &lt; 0.05, ** p &lt; 0.01, *** p &lt; 0.001, **** p &lt; 0.0001.</p>",
@@ -446,7 +464,9 @@
     "Can I use this for repeated measures?",
     "Tick the paired option if the same subject or dish appears in each group in the same row order. If the design is more complicated than that — several factors, or repeated measures over time — use a statistics package."
    ]
-  ]
+  ],
+  "guideTitle": "Plotting a small number of measurements",
+  "guide": "<h3>Show the points</h3>\n<p>A bar with an error bar hides what a reader most needs: how many measurements there are and how they fall. Two\ngroups with identical means and error bars can be three tight replicates or one outlier pulling two others along. With\nn &le; 10, plot every point over the bar &mdash; it costs nothing and answers the question before it is asked.</p>\n<ul>\n<li><b>Say which error bar it is.</b> SD describes the spread of the data; SEM is SD &divide; &radic;n and describes\nthe precision of the mean, so it is always smaller and is not a measure of variability. A 95% confidence interval is\nmore honest than either for a comparison.</li>\n<li><b>Bars start at zero.</b> A truncated axis makes a 3% difference look like a doubling. If the interesting\nvariation really is small, use points without bars and mark the axis break clearly.</li>\n<li><b>n is biological replicates.</b> Three wells from one culture are one measurement with three technical repeats;\nquoting n = 3 for them overstates the evidence.</li>\n</ul>\n<p>For grouped designs normalised to a control, <a href=\"gel-densitometry-calculator\">gel densitometry</a> produces the\nsame style of figure from band intensities.</p>"
  },
  "doseresponse": {
   "method": "<p>Each curve is fitted with the <b>four-parameter logistic</b> used by GraphPad and R's drc: y = bottom + (top − bottom) / (1 + (IC50/x)<sup>hill</sup>), by Nelder–Mead least squares on a log dose axis. The confidence interval on the IC50 comes from the asymptotic standard error of log<sub>10</sub>(IC50), from a numerical Jacobian of the fit.</p><p>IC50 and EC50 here are the <i>relative</i> ones: the dose half way between the fitted plateaus, which is the parameter the model estimates. A dose of zero is kept out of the fit, since a log axis has no place for it.</p>",
@@ -534,7 +554,9 @@
     "Is this the same as IDT OligoAnalyzer?",
     "It uses the same nearest-neighbour parameters, so it will flag the same structures, but it scores mismatched duplexes more loosely. Use it to compare designs; use a full thermodynamic tool if you need the exact number."
    ]
-  ]
+  ],
+  "guideTitle": "Checking primers before you order",
+  "guide": "<h3>The &Delta;G figures worth knowing</h3>\n<p>More negative is more stable, and so more trouble. The thresholds most design tools use:</p>\n<ul>\n<li><b>Self- or cross-dimer &Delta;G more negative than about &minus;9 kcal/mol</b> &mdash; redesign.</li>\n<li><b>A 3&prime;-end dimer more negative than about &minus;5 kcal/mol</b> &mdash; redesign even if the overall\n&Delta;G looks fine. A structure pairing the 3&prime; ends is extendable, so the polymerase makes primer-dimer in\npreference to product, from the first cycle.</li>\n<li><b>Hairpin &Delta;G more negative than about &minus;3 kcal/mol</b>, or one melting near the annealing temperature,\ntakes primer out of circulation at exactly the wrong moment.</li>\n</ul>\n<h3>The symptom on a gel</h3>\n<p>A bright band under about 100 bp with little or no product, present in the no-template control, is primer-dimer\nrather than a small amplicon. Dropping primer to 0.1&ndash;0.2 &micro;M, raising the annealing temperature or using a\nhot-start polymerase all help &mdash; but none of them fixes a 3&prime;-complementary pair, which has to be\nredesigned.</p>\n<p>Check T<sub>m</sub> and GC in <a href=\"oligo-calculator\">primer &amp; oligo</a>, or design a fresh pair with the\n<a href=\"primer-designer-calculator\">primer designer</a>.</p>"
  },
  "boxes": {
   "methodTitle": "How the box map works",
@@ -952,5 +974,12 @@
   ],
   "guideTitle": "Reading the five curves",
   "guide": "<h3>Hill</h3>\n<p>Raising the Hill coefficient does not move the midpoint &mdash; it narrows the range of ligand over which the\nresponse happens. EC<sub>90</sub>/EC<sub>10</sub> = 81<sup>1/n</sup>, so a non-cooperative receptor needs an 81-fold\nchange in ligand to go from 10% to 90% occupancy, and one with n = 4 needs about threefold. An apparent n above about 4\nusually means the model is wrong rather than the cooperativity is extreme.</p>\n<h3>PCR</h3>\n<p>The ideal exponential and the real reaction agree only while nothing is limiting, which is why C<sub>t</sub> is read\nin the exponential phase and never from the plateau. At perfect efficiency a tenfold difference in template is 3.32\ncycles; at 80% efficiency the same difference costs about 3.9. See\n<a href=\"qpcr-calculator\">qPCR fold change</a> for the experiment itself.</p>\n<h3>Titration and buffer capacity</h3>\n<p>The curve comes from the charge balance, so it holds across every dissociation rather than only near one\npK<sub>a</sub>. Buffer capacity is its slope: highest at each pK<sub>a</sub>, negligible more than one unit away. Tris\nmoves about 0.028 pH per &deg;C, so a buffer titrated at 25&nbsp;&deg;C is roughly 0.6 units higher at 4&nbsp;&deg;C\n&mdash; the <a href=\"buffer-ph-calculator\">buffer pH calculator</a> works that out for a recipe.</p>\n<h3>FRET and peak resolution</h3>\n<p>The sixth-power distance dependence makes FRET a ruler between about half and twice R<sub>0</sub>, and useless\noutside it. For chromatography, R<sub>s</sub> = 1.5 is baseline separation, but at a 1:100 height ratio a pair at\nR<sub>s</sub> = 1.0 still hides the minor component inside the tail of the major one.</p>"
+ },
+ "ab1-viewer": {
+  "h1": "Sanger Chromatogram (.ab1) Viewer",
+  "title": "Sanger .ab1 Chromatogram Viewer (Local, No Upload) | Xook",
+  "description": "Open a Sanger .ab1 trace in your browser: four-colour peaks, base calls, Phred quality bars and mixed-base detection. The file is read locally and never uploaded.",
+  "guideTitle": "Reading a Sanger trace",
+  "guide": "<h3>Where a read is actually good</h3>\n<p>The first 20&ndash;40 bases are unreliable &mdash; primer and unincorporated dye dominate &mdash; and quality falls\naway after roughly 700&ndash;900 bases. <b>Q20 is 1 error in 100, Q30 is 1 in 1,000</b>; trim to the stretch where the\nbars stay above Q20 and treat anything outside it as unconfirmed, however clean the peaks look.</p>\n<h3>Double peaks: four causes, one shape</h3>\n<ul>\n<li><b>A real heterozygous site</b> &mdash; two peaks of similar height at one position, clean single peaks either\nside.</li>\n<li><b>A mixed template</b> &mdash; two colonies picked together, or a contaminated prep. Double peaks appear at many\npositions at once, not one.</li>\n<li><b>A slipped homopolymer or indel</b> &mdash; the trace reads cleanly to a point, then every base after it is\ndoubled. That is two sequences out of register, not a hundred heterozygous sites.</li>\n<li><b>Dye blobs</b> &mdash; broad, usually around 60&ndash;80 bases, one colour, with the calls recovering after.</li>\n</ul>\n<p>A second peak at 25% of the first is the usual threshold for calling a position mixed: lower it and you flag noise,\nraise it and you miss real heterozygotes. Confirm anything that matters on the reverse strand. To check the primer that\nproduced the read, see <a href=\"oligo-calculator\">primer &amp; oligo</a>; to plan the reaction,\n<a href=\"pcr-mix-calculator\">PCR master mix</a>.</p>"
  }
 }

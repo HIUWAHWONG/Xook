@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Chromatogram viewer – free online tool | Xook</title>
-  <meta name="description" content="Open an .ab1 trace in the browser: peaks, base calls, quality, and mixed positions. Free, no sign-up, runs in your browser.">
+  <title>Sanger .ab1 Chromatogram Viewer (Local, No Upload) | Xook</title>
+  <meta name="description" content="Open a Sanger .ab1 trace in your browser: four-colour peaks, base calls, Phred quality bars and mixed-base detection. The file is read locally and never uploaded.">
   <link rel="canonical" href="https://xook.uk/ab1-viewer-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Chromatogram viewer – free online tool | Xook">
-  <meta property="og:description" content="Open an .ab1 trace in the browser: peaks, base calls, quality, and mixed positions. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="Sanger .ab1 Chromatogram Viewer (Local, No Upload) | Xook">
+  <meta property="og:description" content="Open a Sanger .ab1 trace in your browser: four-colour peaks, base calls, Phred quality bars and mixed-base detection. The file is read locally and never uploaded.">
   <meta property="og:url" content="https://xook.uk/ab1-viewer-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,9 +34,28 @@
   <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
 
   <article id="page-info" class="page-info" data-tool="ab1-viewer">
-    <h1 class="seo-h1">Chromatogram viewer</h1>
+    <h1 class="seo-h1">Sanger Chromatogram (.ab1) Viewer</h1>
     <h2>About the Chromatogram viewer tool</h2>
     <p>Open an .ab1 trace in the browser: peaks, base calls, quality, and mixed positions.</p>
+    <h2>Reading a Sanger trace</h2>
+    <h3>Where a read is actually good</h3>
+    <p>The first 20&ndash;40 bases are unreliable &mdash; primer and unincorporated dye dominate &mdash; and quality falls
+    away after roughly 700&ndash;900 bases. <b>Q20 is 1 error in 100, Q30 is 1 in 1,000</b>; trim to the stretch where the
+    bars stay above Q20 and treat anything outside it as unconfirmed, however clean the peaks look.</p>
+    <h3>Double peaks: four causes, one shape</h3>
+    <ul>
+    <li><b>A real heterozygous site</b> &mdash; two peaks of similar height at one position, clean single peaks either
+    side.</li>
+    <li><b>A mixed template</b> &mdash; two colonies picked together, or a contaminated prep. Double peaks appear at many
+    positions at once, not one.</li>
+    <li><b>A slipped homopolymer or indel</b> &mdash; the trace reads cleanly to a point, then every base after it is
+    doubled. That is two sequences out of register, not a hundred heterozygous sites.</li>
+    <li><b>Dye blobs</b> &mdash; broad, usually around 60&ndash;80 bases, one colour, with the calls recovering after.</li>
+    </ul>
+    <p>A second peak at 25% of the first is the usual threshold for calling a position mixed: lower it and you flag noise,
+    raise it and you miss real heterozygotes. Confirm anything that matters on the reverse strand. To check the primer that
+    produced the read, see <a href="oligo-calculator">primer &amp; oligo</a>; to plan the reaction,
+    <a href="pcr-mix-calculator">PCR master mix</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More sequences tools</h2>
     <p><a href="codon-opt-calculator">Codon optimizer</a> · <a href="crispr-calculator">CRISPR sgRNA finder</a> · <a href="seq-tools-calculator">DNA reverse complement &amp; ORF</a> · <a href="msa-viewer-calculator">Sequence alignment plot</a></p>

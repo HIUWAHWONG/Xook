@@ -47,6 +47,22 @@
     <p>With three groups you run three tests, so some chance of a false positive. The Holm correction raises each p value to keep the overall error rate at 5%. Report the corrected ones.</p>
     <h3>Can I use this for repeated measures?</h3>
     <p>Tick the paired option if the same subject or dish appears in each group in the same row order. If the design is more complicated than that — several factors, or repeated measures over time — use a statistics package.</p>
+    <h2>Plotting a small number of measurements</h2>
+    <h3>Show the points</h3>
+    <p>A bar with an error bar hides what a reader most needs: how many measurements there are and how they fall. Two
+    groups with identical means and error bars can be three tight replicates or one outlier pulling two others along. With
+    n &le; 10, plot every point over the bar &mdash; it costs nothing and answers the question before it is asked.</p>
+    <ul>
+    <li><b>Say which error bar it is.</b> SD describes the spread of the data; SEM is SD &divide; &radic;n and describes
+    the precision of the mean, so it is always smaller and is not a measure of variability. A 95% confidence interval is
+    more honest than either for a comparison.</li>
+    <li><b>Bars start at zero.</b> A truncated axis makes a 3% difference look like a doubling. If the interesting
+    variation really is small, use points without bars and mark the axis break clearly.</li>
+    <li><b>n is biological replicates.</b> Three wells from one culture are one measurement with three technical repeats;
+    quoting n = 3 for them overstates the evidence.</li>
+    </ul>
+    <p>For grouped designs normalised to a control, <a href="gel-densitometry-calculator">gel densitometry</a> produces the
+    same style of figure from band intensities.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More data &amp; plots tools</h2>
     <p><a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="stdcurve-calculator">Standard curve</a> · <a href="upset-plot-calculator">UpSet plot</a></p>

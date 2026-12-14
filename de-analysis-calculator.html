@@ -43,6 +43,23 @@
     <p>No. Use DESeq2 or edgeR for published results. With three replicates a t-test has low power and no sharing of information between genes.</p>
     <h3>What format does the matrix need?</h3>
     <p>CSV or TSV: first column gene names, remaining columns samples, first row a header. Then list which column numbers are control and which are treated.</p>
+    <h2>Reading a differential expression table</h2>
+    <h3>Three columns, read together</h3>
+    <p>A gene is interesting when the <b>adjusted</b> p-value is small, <i>and</i> the fold change is big enough to matter,
+    <i>and</i> expression is high enough to measure. Any one alone will mislead you.</p>
+    <ul>
+    <li><b>Use the adjusted p-value.</b> Twenty thousand genes at p &lt; 0.05 gives a thousand false positives before any
+    biology. Benjamini&ndash;Hochberg at FDR 0.05 is the usual cut; the raw column is for diagnostics.</li>
+    <li><b>Set a fold-change floor.</b> |log<sub>2</sub>FC| &ge; 1 is conventional. With enough replicates a 1.05-fold
+    change is significant and still invisible in any downstream assay.</li>
+    <li><b>Filter low counts first.</b> Genes with a handful of reads give huge apparent fold changes and fill the wings of
+    a volcano plot. Rank on a shrunken log fold change where your pipeline offers one.</li>
+    </ul>
+    <h3>Before you believe the list</h3>
+    <p>Three biological replicates is the practical minimum; technical replicates do not count. Check the
+    <a href="pca-calculator">PCA plot</a> first &mdash; if replicates do not group, or the first component separates
+    batches rather than conditions, the gene list is describing the batch. A <a href="heatmap-calculator">heatmap</a> of
+    the top genes should block by condition, not by sample order.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More data &amp; plots tools</h2>
     <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="stdcurve-calculator">Standard curve</a> · <a href="upset-plot-calculator">UpSet plot</a></p>

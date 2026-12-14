@@ -43,6 +43,22 @@
     <p>Usually mixed identifier types or case, or Excel having converted gene symbols such as SEPT9 or MARCH1 into dates. Check the lists before comparing.</p>
     <h3>Can I compare more than three lists?</h3>
     <p>Not here &mdash; four-set Venn diagrams are hard to read. Use an UpSet plot for more sets.</p>
+    <h2>Comparing lists honestly</h2>
+    <h3>Make the lists comparable first</h3>
+    <p>Most surprising overlaps are an identifier problem: mixed gene symbols and Ensembl IDs, trailing version numbers
+    (ENSG00000141510.14 against ENSG00000141510), different species, and Excel turning SEPT9 into a date. All of them
+    shrink an overlap for reasons that have nothing to do with biology. Deduplicate and normalise before counting.</p>
+    <ul>
+    <li><b>Thresholds decide the picture.</b> Lists cut at FDR 0.05 and at 0.01 overlap poorly even when the underlying
+    data agree completely. Cut both the same way, or compare ranks instead.</li>
+    <li><b>The universe matters for any p-value.</b> An overlap of 200 is unremarkable between two lists of 5,000 drawn
+    from 20,000, and striking between two lists of 300. A hypergeometric test needs the background you actually measured,
+    not every gene in the genome.</li>
+    <li><b>Four sets is the practical limit.</b> The five-set version is unreadable; past four, an
+    <a href="upset-plot-calculator">UpSet plot</a> shows the same intersections legibly.</li>
+    </ul>
+    <p>Lists usually come from <a href="de-analysis-calculator">differential expression</a> &mdash; cut them identically
+    before comparing.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More data &amp; plots tools</h2>
     <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="stdcurve-calculator">Standard curve</a> · <a href="upset-plot-calculator">UpSet plot</a></p>

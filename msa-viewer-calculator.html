@@ -43,6 +43,23 @@
     <p>No. Align them first (MAFFT, MUSCLE, Clustal Omega or Benchling) and paste the aligned FASTA here to view and share it.</p>
     <h3>Can I use it for Sanger traces?</h3>
     <p>Yes, for the base calls: align your Sanger reads against the reference, then paste them here to spot mutations.</p>
+    <h2>Looking at an alignment</h2>
+    <h3>An alignment has equal-length rows</h3>
+    <p>That is what makes it one: column 40 is the same position in every sequence. Rows of different lengths mean
+    unaligned FASTA, and nothing read off the columns means anything. Align first (MAFFT, MUSCLE, Clustal Omega), then
+    paste the output with its gaps.</p>
+    <h3>Reading it without being misled</h3>
+    <ul>
+    <li><b>Identity depends on what you count.</b> Counting gap-only columns inflates it; counting ragged ends deflates it.
+    A percentage quoted without saying which is not comparable with another.</li>
+    <li><b>Two sequences at 95% identity can differ at every functional residue</b>, and two at 30% can share an identical
+    active site. Look at where the differences fall, not only how many.</li>
+    <li><b>Long gaps are usually alignment artefacts</b>, especially one sequence carrying a gap nothing else has.</li>
+    <li><b>Order matters for the eye.</b> Reference first, the rest sorted by similarity, makes a conserved block obvious;
+    a random order hides it.</li>
+    </ul>
+    <p>For the properties behind a conservative substitution see <a href="protein-mw-calculator">protein MW &amp; pI</a>;
+    to check a primer site against a conserved block, <a href="oligo-calculator">primer &amp; oligo</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More sequences tools</h2>
     <p><a href="ab1-viewer-calculator">Chromatogram viewer</a> · <a href="codon-opt-calculator">Codon optimizer</a> · <a href="crispr-calculator">CRISPR sgRNA finder</a> · <a href="seq-tools-calculator">DNA reverse complement &amp; ORF</a></p>

@@ -43,6 +43,24 @@
     <p>The most frequent codon per amino acid in <i>E. coli</i> K-12 and in <i>Homo sapiens</i> (also suitable for HEK293 and CHO expression).</p>
     <h3>Does it add a stop codon or cloning sites?</h3>
     <p>No. Add your own stop codon, Kozak sequence, tags and restriction or Gibson overhangs around the output.</p>
+    <h2>Optimising a gene for expression</h2>
+    <h3>Codon choice is not the only thing that matters</h3>
+    <p>Swapping every codon for the host's most frequent one is the blunt approach, and it often works &mdash; but where
+    expression actually fails is usually elsewhere.</p>
+    <ul>
+    <li><b>The first 10&ndash;15 codons.</b> Strong mRNA secondary structure around the start codon blocks initiation far
+    more effectively than a rare codon downstream. Keep that region AT-rich and unstructured.</li>
+    <li><b>GC between 30 and 70%.</b> Outside it, most synthesis vendors surcharge or refuse the order, and the fragment is
+    hard to amplify afterwards.</li>
+    <li><b>Sites you will need later.</b> Optimisation freely creates and destroys restriction sites; check the final
+    sequence with <a href="restriction-calculator">restriction digest</a> before ordering.</li>
+    <li><b>Runs and repeats.</b> Homopolymers over about 8 bases and direct repeats over about 20 cause synthesis failures
+    and slipped products.</li>
+    </ul>
+    <h3>When not to optimise at all</h3>
+    <p>Rare codons sometimes pause the ribosome deliberately, giving a domain time to fold. A protein that expressed
+    solubly before optimisation and comes out as inclusion bodies after was relying on those pauses. Dropping induction to
+    16&ndash;18&nbsp;&deg;C is usually a better next move than a second round of optimisation.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More sequences tools</h2>
     <p><a href="ab1-viewer-calculator">Chromatogram viewer</a> · <a href="crispr-calculator">CRISPR sgRNA finder</a> · <a href="seq-tools-calculator">DNA reverse complement &amp; ORF</a> · <a href="msa-viewer-calculator">Sequence alignment plot</a></p>

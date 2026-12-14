@@ -47,6 +47,24 @@
     <p>Only if it is stable at the annealing temperature and sits at the 3' end, where it stops the primer priming. A hairpin with ΔG near zero melts long before the reaction gets going.</p>
     <h3>Is this the same as IDT OligoAnalyzer?</h3>
     <p>It uses the same nearest-neighbour parameters, so it will flag the same structures, but it scores mismatched duplexes more loosely. Use it to compare designs; use a full thermodynamic tool if you need the exact number.</p>
+    <h2>Checking primers before you order</h2>
+    <h3>The &Delta;G figures worth knowing</h3>
+    <p>More negative is more stable, and so more trouble. The thresholds most design tools use:</p>
+    <ul>
+    <li><b>Self- or cross-dimer &Delta;G more negative than about &minus;9 kcal/mol</b> &mdash; redesign.</li>
+    <li><b>A 3&prime;-end dimer more negative than about &minus;5 kcal/mol</b> &mdash; redesign even if the overall
+    &Delta;G looks fine. A structure pairing the 3&prime; ends is extendable, so the polymerase makes primer-dimer in
+    preference to product, from the first cycle.</li>
+    <li><b>Hairpin &Delta;G more negative than about &minus;3 kcal/mol</b>, or one melting near the annealing temperature,
+    takes primer out of circulation at exactly the wrong moment.</li>
+    </ul>
+    <h3>The symptom on a gel</h3>
+    <p>A bright band under about 100 bp with little or no product, present in the no-template control, is primer-dimer
+    rather than a small amplicon. Dropping primer to 0.1&ndash;0.2 &micro;M, raising the annealing temperature or using a
+    hot-start polymerase all help &mdash; but none of them fixes a 3&prime;-complementary pair, which has to be
+    redesigned.</p>
+    <p>Check T<sub>m</sub> and GC in <a href="oligo-calculator">primer &amp; oligo</a>, or design a fresh pair with the
+    <a href="primer-designer-calculator">primer designer</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cloning &amp; pcr tools</h2>
     <p><a href="ligation-calculator">DNA ligation</a> · <a href="gibson-calculator">Gibson cloning primers</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="pcr-mix-calculator">PCR master mix</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>

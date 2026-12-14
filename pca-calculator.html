@@ -43,6 +43,23 @@
     <p>Yes for counts, TPM or FPKM &mdash; the tool offers a log2(x + 1) transform. Without it a handful of very highly expressed genes dominate the components.</p>
     <h3>Why do my replicates not cluster?</h3>
     <p>Common causes are a batch or processing-date effect, a swapped sample, or very low library complexity in one sample.</p>
+    <h2>Reading a PCA plot</h2>
+    <h3>What the axes mean</h3>
+    <p>PC1 is the direction of greatest variance, not the direction you care about. The percentages on the axes are what
+    matter: at 80% on PC1 the plot is close to the whole story; at 15%, two samples sitting apart on it means very
+    little.</p>
+    <ul>
+    <li><b>Scale first.</b> Unscaled, a variable measured in thousands dominates one measured in units purely because of
+    the unit. For RNA-seq use variance-stabilised or regularised-log counts and the top 500&ndash;2,000 variable genes, not
+    all of them.</li>
+    <li><b>Expect replicates to group.</b> If they do not, no downstream list is trustworthy.</li>
+    <li><b>Colour by batch as well as by condition.</b> A PC1 that separates run dates rather than treatments is the single
+    most useful thing this plot catches &mdash; and it is invisible if you only colour by condition.</li>
+    <li><b>Component signs are arbitrary.</b> A mirrored plot from a rerun is the same result, so do not read direction
+    into the axes.</li>
+    </ul>
+    <p>Once replicates group, go on to <a href="de-analysis-calculator">differential expression</a> and show the top genes
+    as a <a href="heatmap-calculator">heatmap</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More data &amp; plots tools</h2>
     <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="stdcurve-calculator">Standard curve</a> · <a href="upset-plot-calculator">UpSet plot</a></p>
