@@ -1,6 +1,6 @@
 {
  "index.html": {
-  "hash": "6b5833e6ca1cd7b5",
+  "hash": "8acfce6547bad143",
   "date": "2026-12-14"
  },
  "acid-base-molarity-calculator.html": {
@@ -31,9 +31,13 @@
   "hash": "aff5c47fc42f9b73",
   "date": "2026-12-09"
  },
+ "biochem-sim-calculator.html": {
+  "hash": "c5691a2c0b348801",
+  "date": "2026-12-14"
+ },
  "buffer-ph-calculator.html": {
-  "hash": "32f7b6bffc00d7a8",
-  "date": "2026-12-09"
+  "hash": "82d2e8cac265d53f",
+  "date": "2026-12-14"
  },
  "buffers-calculator.html": {
   "hash": "6419496bfda5c41a",
@@ -88,8 +92,8 @@
   "date": "2026-12-09"
  },
  "doseresponse-calculator.html": {
-  "hash": "9b823af528c979c9",
-  "date": "2026-12-09"
+  "hash": "4882b3544e097e80",
+  "date": "2026-12-14"
  },
  "doubling-calculator.html": {
   "hash": "e149d29e52f4196b",
@@ -176,7 +180,7 @@
   "date": "2026-12-14"
  },
  "qpcr-calculator.html": {
-  "hash": "e718b7ba96accab2",
+  "hash": "8255e51841444299",
   "date": "2026-12-14"
  },
  "inventory-calculator.html": {
@@ -228,7 +232,7 @@
   "date": "2026-12-09"
  },
  "lab-flow-calculator.html": {
-  "hash": "2d95fb6d356cb3cb",
+  "hash": "9921b00246d2ab3b",
   "date": "2026-12-14"
  },
  "about.html": {

@@ -233,10 +233,60 @@ else console.log("  ok lab-flow / a block can be dragged");
 if ((await p.locator("path.flow-wire").count()) !== 7) { console.log("  !! lab-flow / dragging changed the wiring"); bad++; }
 else console.log("  ok lab-flow / dragging leaves the wiring alone");
 
-// A loop has no order to run in and must be refused rather than hung on.
+// A plain click on a block must leave the editing panel open. It used to appear and vanish in the
+// same gesture, because the click bubbled to the canvas, which cleared the selection.
+const target = await p.locator("g.flow-node").nth(1).boundingBox();
+await p.mouse.click(target.x + 60, target.y + 30);
+await p.waitForTimeout(350);
+const panelFields = await p.locator(".flow-panel input, .flow-panel select").count();
+if (panelFields < 2) { console.log(`  !! lab-flow / clicking a block left ${panelFields} fields in the panel`); bad++; }
+else console.log("  ok lab-flow / a plain click keeps the editing panel open");
+// And typing into a field must survive the redraw that follows.
+const field = p.locator(".flow-panel input").first();
+await field.fill("Renamed");
+await p.waitForTimeout(350);
+if ((await field.inputValue()) !== "Renamed") { console.log("  !! lab-flow / the edited field was rebuilt from under the pointer"); bad++; }
+else console.log("  ok lab-flow / an edited field keeps its value");
+
+// The gel sits beside the readout's numbers, not below everything.
+if (!(await p.locator(".flow-readout .flow-gel").count())) { console.log("  !! lab-flow / the gel is not beside the readout"); bad++; }
+else console.log("  ok lab-flow / the gel sits beside the readout");
+
 await p.selectOption("select >> nth=0", "harvest");
 await p.waitForTimeout(500);
 check("lab-flow", "another preset loads", await body(p), /Cleared lysate|Final volume/);
+await p.close();
+
+
+p = await open("biochem-sim");
+await p.waitForTimeout(900);
+// Each tab must draw and report numbers that match the model, not just render something.
+const tabValue = async (i) => { await p.locator(".sim-tab").nth(i).click(); await p.waitForTimeout(400);
+  return (await p.locator(".sim-metric b").allTextContents()); };
+const hillM = await tabValue(0);
+// n = 2 gives an EC90/EC10 window of sqrt(81) = 9.
+if (!/^9\.0/.test(hillM[1])) { console.log(`  !! biochem-sim / Hill window: got ${hillM[1]}`); bad++; }
+else console.log("  ok biochem-sim / Hill window is 81^(1/n)");
+const pcrM = await tabValue(1);
+// At 95% efficiency a tenfold difference is ln(10)/ln(1.95) = 3.45 cycles.
+if (!/^3\.4[45]/.test(pcrM[1])) { console.log(`  !! biochem-sim / dCt: got ${pcrM[1]}`); bad++; }
+else console.log("  ok biochem-sim / dCt matches the efficiency");
+const titM = await tabValue(2);
+if (titM[0] !== "7.20") { console.log(`  !! biochem-sim / pH at 1.5 equivalents: got ${titM[0]}`); bad++; }
+else console.log("  ok biochem-sim / phosphate sits at its second pKa");
+const fretM = await tabValue(3);
+if (!/^47\.0/.test(fretM[0])) { console.log(`  !! biochem-sim / FRET efficiency: got ${fretM[0]}`); bad++; }
+else console.log("  ok biochem-sim / FRET efficiency matches r and R0");
+const chromM = await tabValue(4);
+if (chromM[0] !== "1.00") { console.log(`  !! biochem-sim / Rs: got ${chromM[0]}`); bad++; }
+else console.log("  ok biochem-sim / resolution matches the spacing and width");
+check("biochem-sim", "formula bar present", await body(p), /Rs = dt \/ \(2\(s1 \+ s2\)\)/);
+// Moving a slider must update the figure without rebuilding the control under the pointer.
+const before = await p.locator(".sim-metric b").first().textContent();
+await p.locator('.sim-slider input[type="range"]').first().fill("8");
+await p.waitForTimeout(300);
+if ((await p.locator(".sim-metric b").first().textContent()) === before) { console.log("  !! biochem-sim / the slider did not change anything"); bad++; }
+else console.log("  ok biochem-sim / a slider updates the figure live");
 await p.close();
 
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");

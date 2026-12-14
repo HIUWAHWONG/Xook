@@ -334,7 +334,8 @@
   ],
   "h1": "qPCR Fold Change (&Delta;&Delta;Ct) &amp; Efficiency Calculator",
   "related": [
-   "primer-designer"
+   "primer-designer",
+   "biochem-sim"
   ]
  },
  "restriction": {
@@ -447,7 +448,10 @@
     "A slope much steeper than 1 can mean cooperativity, or just too few doses through the transition. A shallow slope often means a mixed population or a solubility limit. Either way it is a signal to look at the curve, not only the IC50."
    ]
   ],
-  "h1": "IC50 Dose-response Curve Fitter (4PL)"
+  "h1": "IC50 Dose-response Curve Fitter (4PL)",
+  "related": [
+   "biochem-sim"
+  ]
  },
  "power": {
   "method": "<p>For two means, power is computed from the <b>noncentral t distribution</b>: with n per group, noncentrality δ = d·√(n/2) where d is Cohen's d, and power = P(|T<sub>df,δ</sub>| &gt; t<sub>crit</sub>). This is what G*Power does; the normal approximation found in textbooks understates power by several percentage points when n is small. Sample size is found by stepping n up until the target power is reached.</p><p>For two proportions, power uses the normal approximation to the binomial, with the variance pooled under the null hypothesis.</p>",
@@ -787,7 +791,8 @@
   ],
   "related": [
    "buffers",
-   "molarity"
+   "molarity",
+   "biochem-sim"
   ]
  },
  "molecular-weight": {
@@ -893,7 +898,35 @@
   "related": [
    "dilution",
    "ligation",
-   "restriction"
+   "restriction",
+   "biochem-sim"
+  ]
+ },
+ "biochem-sim": {
+  "h1": "Biochemistry Equation Visualizer",
+  "title": "Hill, PCR, Titration, FRET & Peak Resolution Calculator | Xook",
+  "description": "Five biochemistry models as live curves: Hill cooperativity, PCR efficiency and plateau, polyprotic titration with buffer capacity, FRET against distance, and chromatographic resolution.",
+  "methodTitle": "What each model shows",
+  "method": "<p><b>Hill:</b> &theta; = [L]<sup>n</sup> / (K<sub>d</sub><sup>n</sup> + [L]<sup>n</sup>). Raising n does not move the midpoint; it narrows the ligand range over which the response happens, from about 81-fold at n = 1 to about 3-fold at n = 4, since EC<sub>90</sub>/EC<sub>10</sub> = 81<sup>1/n</sup>.</p><p><b>PCR:</b> the ideal N = N<sub>0</sub>(1 + E)<sup>n</sup> against a logistic curve that saturates. They agree only while the reaction is still exponential, which is why C<sub>t</sub> is read there. At perfect efficiency a tenfold difference in template is 3.32 cycles.</p><p><b>Titration:</b> the curve comes from the charge balance, so it holds across every dissociation rather than only near one pK<sub>a</sub>. Buffer capacity &beta; is its slope, highest at each pK<sub>a</sub>. Tris shifts by about 0.028 pH per degree, so a buffer titrated warm is a different pH in the cold.</p><p><b>FRET:</b> E = 1 / (1 + (r/R<sub>0</sub>)<sup>6</sup>). The sixth power makes it a ruler and also limits it: double the distance and a sixty-fourth of the transfer is left.</p><p><b>Resolution:</b> R<sub>s</sub> = &Delta;t / (2(&sigma;<sub>1</sub> + &sigma;<sub>2</sub>)). 1.5 is baseline separation, but at a 1:100 height ratio a pair at 1.0 still hides the minor component.</p>",
+  "faq": [
+   [
+    "Are these fitted to my data?",
+    "No. They are the equations themselves, drawn from parameters you set, so you can see what a parameter does. To fit a curve to measurements, use the dose-response or standard-curve tools."
+   ],
+   [
+    "Which buffer systems are included?",
+    "Phosphate, histidine, Tris and acetate, with Tris carrying its temperature coefficient. The titration is computed from the charge balance, so a polyprotic system is handled across all of its dissociations rather than one at a time."
+   ],
+   [
+    "Can I export the figure?",
+    "Yes, as SVG or PNG. The SVG is plain vector output, so it can be edited in Illustrator or Inkscape."
+   ]
+  ],
+  "related": [
+   "qpcr",
+   "buffer-ph",
+   "doseresponse",
+   "lab-flow"
   ]
  }
 }

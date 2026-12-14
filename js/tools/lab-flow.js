@@ -87,6 +87,7 @@
         state.edges = p.edges.map((e) => ({ from: e.from, to: e.to, fromPort: e.fromPort || "out", toPort: "in" }));
         state.selected = null; state.selectedEdge = null; state.pending = null;
         run();
+        renderPanel(true);
       };
 
       const presetSel = F.select("digest", Object.entries(PRESETS).map(([k, v]) => ({ value: k, label: v.label })),
@@ -117,6 +118,7 @@
           state.selected = null;
         }
         run();
+        renderPanel(true);
       };
 
       // Delete removes whatever is selected, but never while a field is being typed into.
@@ -165,7 +167,8 @@
         const height = Math.max(380, ...state.nodes.map((n) => n.y + NODE_H + pad));
         svg = el("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", height,
           xmlns: NS, class: "flow-svg", "font-family": "system-ui, sans-serif" });
-        svg.appendChild(el("rect", { x: 0, y: 0, width, height, fill: "#fff" }));
+        const bg = el("rect", { x: 0, y: 0, width, height, fill: "#fff" });
+        svg.appendChild(bg);
 
         const byId = new Map(state.nodes.map((n) => [n.id, n]));
         const errored = new Set((result ? result.issues : []).filter((i) => i.level === "err").map((i) => i.nodeId));
@@ -218,10 +221,16 @@
 
           g.style.cursor = "grab";
           g.addEventListener("pointerdown", (ev) => startDrag(ev, n));
+          g.addEventListener("click", (ev) => ev.stopPropagation());
           svg.appendChild(g);
         }
 
-        svg.addEventListener("click", () => { state.pending = null; state.selectedEdge = null; state.selected = null; draw(); renderPanel(); });
+        svg.addEventListener("click", (ev) => {
+          // Only a click that landed on the canvas itself, not one that bubbled up from a block.
+          if (ev.target !== svg && ev.target !== bg) return;
+          state.pending = null; state.selectedEdge = null; state.selected = null;
+          draw(); renderPanel();
+        });
         stage.appendChild(svg);
       }
 
@@ -235,22 +244,33 @@
       }
 
       /** Dragging a block, in SVG user units so it tracks the pointer at any zoom. */
+      const DRAG_SLOP = 4;   // a press that moves less than this is a click, not a drag
+
       function startDrag(ev, node) {
         if (ev.target.classList && ev.target.classList.contains("flow-port")) return;
         ev.preventDefault();
+        ev.stopPropagation();
+        const changed = state.selected !== node.id;
         state.selected = node.id; state.selectedEdge = null;
         const box = svg.viewBox.baseVal, rect = svg.getBoundingClientRect();
         const scale = box.width / rect.width;
         const sx = ev.clientX, sy = ev.clientY, ox = node.x, oy = node.y;
+        let moved = false;
         const move = (m) => {
+          if (!moved && Math.abs(m.clientX - sx) < DRAG_SLOP && Math.abs(m.clientY - sy) < DRAG_SLOP) return;
+          moved = true;
           node.x = Math.max(0, ox + (m.clientX - sx) * scale);
           node.y = Math.max(0, oy + (m.clientY - sy) * scale);
           draw();
         };
-        const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); renderPanel(); };
+        const up = () => {
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", up);
+          if (!moved) draw();          // show the selection, without rebuilding the panel's fields
+        };
         window.addEventListener("pointermove", move);
         window.addEventListener("pointerup", up);
-        renderPanel();
+        if (changed) renderPanel();
       }
 
       function finishLink(toId) {
@@ -265,15 +285,19 @@
 
       /* ---------------- parameters ---------------- */
 
-      function renderPanel() {
-        panel.textContent = "";
+      let panelFor = null;
+      function renderPanel(force) {
         const n = state.nodes.find((x) => x.id === state.selected);
+        const want = n ? n.id : null;
+        if (!force && want === panelFor) return;      // same block: leave the fields, and the focus, alone
+        panelFor = want;
+        panel.textContent = "";
         if (!n) { panel.appendChild(h("p", { class: "hint" }, "Select a block to edit its settings.")); return; }
         panel.appendChild(h("h3", null, TYPES[n.type].label));
         for (const [key, label, kind] of TYPES[n.type].fields) {
           if (kind === "select") {
             const sel = F.select(n.params.kind || "dna", KIND_OPTIONS.map(([v, l]) => ({ value: v, label: l })),
-              (e) => { n.params[key] = e.target.value; run(); });
+              (e) => { n.params[key] = e.target.value; run(); renderPanel(true); });
             panel.appendChild(F.field(label, sel));
             continue;
           }
@@ -322,7 +346,9 @@
           if (!tube) continue;
           const conc = FL.concentrations(tube);
           report.appendChild(h("h4", null, n.params.name || "Readout"));
-          report.appendChild(h("table", { class: "tk-table" }, h("tbody", null,
+          const pair = h("div", { class: "flow-readout" });
+          report.appendChild(pair);
+          pair.appendChild(h("table", { class: "tk-table" }, h("tbody", null,
             h("tr", null, h("th", null, "Final volume"), h("td", null, tube.volume.toFixed(2) + " µL")),
             ...conc.map((s) => h("tr", null,
               h("th", null, s.name + (s.bp ? " (" + s.bp + " bp)" : "") + (s.active ? "" : " — inactivated")),
@@ -331,7 +357,7 @@
             + (conc.length ? conc.map((s) => s.name + " " + s.conc.toFixed(4) + "/uL" + (s.active ? "" : " (inactivated)")).join(", ") : "nothing in it"));
 
           const bands = conc.filter((s) => s.bp > 0);
-          if (bands.length) report.appendChild(gel(bands, String(n.params.ladder || "")));
+          if (bands.length) pair.appendChild(gel(bands, String(n.params.ladder || "")));
         }
 
         const fEl = LK.formulaBar("Flow (" + result.order.length + " steps, run in order "

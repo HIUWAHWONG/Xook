@@ -918,3 +918,26 @@ button, a, .chip, .tool-card, summary, label { touch-action: manipulation; }
 .flow-panel { margin-top: 10px; }
 .flow-panel h3 { margin: 0 0 8px; font-size: 13px; }
 .flow-gel { display: block; margin: 10px 0; border-radius: 8px; max-width: 100%; }
+
+/* The readout's numbers and its gel, side by side so a digest can be read at a glance; one column
+   once there is no room for two. */
+.flow-readout { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.flow-readout .tk-table { flex: 1 1 280px; min-width: 0; }
+.flow-readout .flow-gel { flex: 0 0 auto; margin: 0; }
+
+/* The equation sandbox: tabs, sliders and a row of live numbers above the figure. */
+.sim-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+.sim-tab { font: inherit; font-size: 12px; font-weight: 500; border: 0; border-bottom: 2px solid transparent;
+  background: none; color: var(--muted); padding: 7px 10px; margin-bottom: -1px; cursor: pointer; }
+.sim-tab:hover { color: var(--text); }
+.sim-tab.is-active { color: var(--text); font-weight: 600; border-bottom-color: var(--sim); }
+.sim-controls { display: grid; gap: 10px; }
+.sim-slider { display: block; font-size: 12px; }
+.sim-label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+.sim-value { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sim-slider input[type="range"] { width: 100%; accent-color: var(--sim); }
+.sim-metrics { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.sim-metric { flex: 1 1 140px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--hover); }
+.sim-metric b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+.sim-metric span { display: block; font-size: 11px; color: var(--muted); }
+.sim-metric em { display: block; font-size: 10px; color: var(--muted); font-style: normal; opacity: .8; }
