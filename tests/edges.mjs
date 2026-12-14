@@ -23,7 +23,7 @@ let bad = 0;
 const open = async (slug) => {
   const p = await b.newPage();
   p.on("pageerror", (e) => { console.log(`  !! ${slug} pageerror: ${e.message}`); bad++; });
-  await p.goto(`${base}/${slug}-calculator.html`, { waitUntil: "networkidle" });
+  await p.goto(slug === "index" ? `${base}/index.html` : `${base}/${slug}-calculator.html`, { waitUntil: "networkidle" });
   await p.waitForTimeout(500);
   return p;
 };
@@ -287,6 +287,46 @@ await p.locator('.sim-slider input[type="range"]').first().fill("8");
 await p.waitForTimeout(300);
 if ((await p.locator(".sim-metric b").first().textContent()) === before) { console.log("  !! biochem-sim / the slider did not change anything"); bad++; }
 else console.log("  ok biochem-sim / a slider updates the figure live");
+await p.close();
+
+// ---- the home page's featured pair ----
+p = await open("index");
+await p.waitForTimeout(600);
+if (!(await p.locator(".spotlight-card").count())) { console.log("  !! home / the featured pair is missing"); bad++; }
+else console.log("  ok home / the featured pair is shown");
+// It belongs above the filter chips, not among the cards.
+const order = await p.evaluate(() => {
+  const s = document.querySelector(".spotlight"), c = document.querySelector(".chips");
+  return s && c ? (s.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) > 0 : false;
+});
+if (!order) { console.log("  !! home / the featured pair is not above the filters"); bad++; }
+else console.log("  ok home / it sits above the filters");
+// Dismissing it must remove it, and it must stay away on the next visit.
+await p.click(".spotlight-x");
+await p.waitForTimeout(250);
+if (await p.locator(".spotlight").count()) { console.log("  !! home / dismissing it left it on the page"); bad++; }
+else console.log("  ok home / dismissing removes it");
+await p.goto(`${base}/index.html`, { waitUntil: "domcontentloaded" });
+await p.waitForSelector(".chips", { timeout: 15000 });
+if (await p.locator(".spotlight").count()) { console.log("  !! home / it came back after a reload"); bad++; }
+else console.log("  ok home / it stays dismissed");
+// And it must not appear once a filter or a search is on. Bring it back first, waiting on the
+// shell rather than on the network, which never goes quiet while the ad slot is being refused.
+await p.evaluate(() => localStorage.removeItem("lk.dismissedSpotlight"));
+await p.goto(`${base}/index.html`, { waitUntil: "domcontentloaded" });
+await p.waitForSelector(".chips", { timeout: 15000 });
+if (!(await p.locator(".spotlight").count())) { console.log("  !! home / clearing the preference did not bring it back"); bad++; }
+else console.log("  ok home / clearing the preference brings it back");
+await p.fill("#search", "molarity");
+await p.waitForTimeout(400);
+if (await p.locator(".spotlight").count()) { console.log("  !! home / it is still there while searching"); bad++; }
+else console.log("  ok home / searching hides it");
+await p.fill("#search", "");
+await p.waitForTimeout(300);
+await p.click(".chip >> nth=1");
+await p.waitForTimeout(400);
+if (await p.locator(".spotlight").count()) { console.log("  !! home / it is still there with a category filter on"); bad++; }
+else console.log("  ok home / a category filter hides it");
 await p.close();
 
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");

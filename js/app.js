@@ -256,6 +256,42 @@
   }
   LK.noteBadge = noteBadge;
 
+  /**
+   * The two simulators, shown once and then dismissable.
+   *
+   * It sits above the filter chips rather than among the cards, because it is an announcement and
+   * not a category. Dismissal is stored against the version that made it, so the same banner never
+   * comes back, and a later release can introduce its own without reusing a stale dismissal.
+   */
+  function spotlight() {
+    if (prefs.get("dismissedSpotlight", null) === LK.version) return null;
+    const items = [
+      { id: "lab-flow", tag: "NEW \u00b7 WORKFLOW", title: "Wet-lab flow simulator",
+        sub: "Wire protocols, track volumes & simulate virtual gels" },
+      { id: "biochem-sim", tag: "INTERACTIVE \u00b7 5-IN-1", title: "Biochem equation visualizer",
+        sub: "Explore Hill, PCR, titration, FRET & peak curves" },
+    ].filter((x) => byId(x.id));
+    if (!items.length) return null;
+
+    const box = h("section", { class: "spotlight", "aria-label": "Featured tools" });
+    const close = h("button", { type: "button", class: "spotlight-x", "aria-label": "Dismiss featured tools" }, "\u00d7");
+    close.addEventListener("click", () => {
+      prefs.set("dismissedSpotlight", LK.version);
+      box.remove();
+    });
+    box.appendChild(close);
+    const grid = h("div", { class: "spotlight-grid" },
+      items.map((x) => h("a", { class: "spotlight-card", href: "#/" + x.id },
+        tile(byId(x.id)),
+        h("span", { class: "spotlight-text" },
+          h("span", { class: "spotlight-tag" }, x.tag),
+          h("b", null, x.title),
+          h("span", { class: "spotlight-sub" }, x.sub)),
+        h("span", { class: "spotlight-go", "aria-hidden": "true" }, "\u2192"))));
+    box.appendChild(grid);
+    return box;
+  }
+
   function tile(t, cls) {
     const art = (LK.icons || {})[t.id];
     const el = h("span", { class: "tile " + catInfo(t.category).cls + (cls ? " " + cls : ""), "aria-hidden": "true" });
@@ -385,6 +421,8 @@
               badgeRow(() => divider.removeAttribute("hidden")),
               divider, visitCount({ bare: true }));
           })())),
+      // Only on the unfiltered, unsearched home page: anywhere else it is in the way.
+      !q && filter === "all" ? spotlight() : null,
       chips,
       sections.length ? sections : h("p", { class: "muted" }, "No tool matches “" + q + "”."),
       LK.ads && LK.ads.slot("home"),
