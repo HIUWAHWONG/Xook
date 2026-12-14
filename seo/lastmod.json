@@ -160,11 +160,11 @@
   "date": "2026-12-14"
  },
  "recipes.html": {
-  "hash": "cf7a8e6c50074a08",
+  "hash": "5326b16ad8825bed",
   "date": "2026-12-14"
  },
  "index.html": {
-  "hash": "b4fdfcaf429e6d16",
+  "hash": "7338c173d714d4e8",
   "date": "2026-12-14"
  },
  "acid-base-molarity-calculator.html": {
@@ -188,7 +188,7 @@
   "date": "2026-12-14"
  },
  "protein-wb-calculator.html": {
-  "hash": "0c55792c236ec8a0",
+  "hash": "5eff9ece1fb3249a",
   "date": "2026-12-14"
  },
  "timers-calculator.html": {
@@ -196,7 +196,7 @@
   "date": "2026-12-14"
  },
  "biochem-sim-calculator.html": {
-  "hash": "d0ae08222011f38a",
+  "hash": "c6f583f79284dcfa",
   "date": "2026-12-14"
  },
  "buffer-ph-calculator.html": {
@@ -284,7 +284,11 @@
   "date": "2026-12-14"
  },
  "gel-densitometry-calculator.html": {
-  "hash": "9c5d69735f962d99",
+  "hash": "e8bc4e62bb5a9937",
+  "date": "2026-12-14"
+ },
+ "gel-sim-calculator.html": {
+  "hash": "b9f9d28b2726b7e8",
   "date": "2026-12-14"
  },
  "venn-calculator.html": {
@@ -352,7 +356,7 @@
   "date": "2026-12-14"
  },
  "restriction-calculator.html": {
-  "hash": "ec57e6971cbd6226",
+  "hash": "c096efc81719d7e0",
   "date": "2026-12-14"
  },
  "rotor-k-calculator.html": {
@@ -396,7 +400,7 @@
   "date": "2026-12-14"
  },
  "lab-flow-calculator.html": {
-  "hash": "0d777a4d61d9b1e0",
+  "hash": "35b1824c1946811a",
   "date": "2026-12-14"
  },
  "about.html": {

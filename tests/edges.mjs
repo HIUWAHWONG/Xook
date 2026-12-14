@@ -405,6 +405,128 @@ for (const id of ["lab-flow", "biochem-sim", "ab1-viewer", "upset-plot", "molecu
 }
 await p.close();
 
+// ---- the gel simulator ----
+p = await open("gel-sim");
+await p.waitForTimeout(400);
+const bandCount = async () => p.locator(".gel-svg rect[fill-opacity]").count();
+const drawn = await bandCount();
+if (drawn < 20) { console.log(`  !! gel-sim / only ${drawn} bands drawn`); bad++; }
+else console.log(`  ok gel-sim / ${drawn} bands on the gel`);
+check("gel-sim", "the gel says what it resolves", await body(p), /resolves 500.10000 bp/);
+check("gel-sim", "the dye front is drawn and measured", await body(p), /bromophenol blue \u00b7 \d\.\d cm/);
+// A long run at high voltage has to carry the small fragment off the bottom and say so.
+await p.getByLabel("Lane 2 sizes in bp").fill("8000, 300");
+await p.getByLabel("Run time").fill("180");
+await p.getByLabel("Run time").dispatchEvent("input");
+await p.waitForTimeout(400);
+check("gel-sim", "a fragment run off the gel is reported", await body(p), /run off the bottom of the gel/);
+// The same fragments on a short run are fine again: the warning tracks the run, not the lane.
+await p.getByLabel("Run time").fill("30");
+await p.getByLabel("Run time").dispatchEvent("input");
+await p.waitForTimeout(400);
+if (/run off the bottom/.test(await body(p))) { console.log("  !! gel-sim / the warning did not clear"); bad++; }
+else console.log("  ok gel-sim / the warning clears when the run is short enough");
+// Two fragments 50 bp apart at 2 kb are one band on a 1% gel, and the simulator says which.
+await p.getByLabel("Lane 2 sizes in bp").fill("2000, 2050");
+await p.waitForTimeout(400);
+// The pair is named in the order they sit on the gel, which is the larger one first.
+check("gel-sim", "unresolvable bands are named", await body(p), /2050 and 2000 bp are [\d.]+ mm apart and will read as one band/);
+// Switching to protein swaps the ladders, the units and the percentages together.
+await p.getByLabel("Gel type").selectOption("protein");
+await p.waitForTimeout(500);
+check("gel-sim", "the protein gel comes with its own ladder", await body(p), /PageRuler Plus/);
+check("gel-sim", "and its own range", await body(p), /resolves 10.100 kDa/);
+const coloured = await p.locator('.gel-svg rect[fill="#e8821a"]').count();
+if (coloured !== 2) { console.log(`  !! gel-sim / expected two orange reference bands, got ${coloured}`); bad++; }
+else console.log("  ok gel-sim / the prestained reference bands keep their colours");
+await p.getByLabel("Gel percentage").selectOption("gradient");
+await p.waitForTimeout(400);
+check("gel-sim", "a gradient gel covers the whole range", await body(p), /resolves 5.250 kDa/);
+await p.close();
+
+// ---- a workflow travels as a link ----
+const wctx = await b.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
+const wp = await wctx.newPage();
+wp.on("pageerror", (e) => { console.log(`  !! lab-flow share pageerror: ${e.message}`); bad++; });
+await wp.goto(`${base}/lab-flow-calculator.html`, { waitUntil: "networkidle" });
+await wp.waitForTimeout(1200);
+// Change the graph first, so what comes back is this canvas and not the default template.
+await wp.evaluate(() => { window.LK.tubes.add({ value: "25", unit: "µL", name: "Shared tube" }); });
+await wp.locator(".tool-body select").filter({ hasText: "Active Tubes" }).selectOption({ index: 1 });
+await wp.waitForTimeout(600);
+const beforeShare = (await wp.locator(".flow-node").allTextContents()).join(" | ");
+await wp.locator("button", { hasText: "Share workflow" }).click();
+await wp.waitForTimeout(400);
+const flowLink = await wp.evaluate(() => navigator.clipboard.readText());
+check("flow-share", "the link carries the graph", flowLink, /#\/lab-flow\?w=[A-Za-z0-9_-]{40,}$/);
+await wctx.close();
+// Open it as someone who has never been here: nothing but the link can rebuild the canvas.
+const rctx = await b.newContext();
+const rpf = await rctx.newPage();
+rpf.on("pageerror", (e) => { console.log(`  !! shared workflow pageerror: ${e.message}`); bad++; });
+await rpf.goto(`${base}/index.html` + flowLink.slice(flowLink.indexOf("#")), { waitUntil: "domcontentloaded" });
+await rpf.waitForTimeout(1800);
+const afterShare = (await rpf.locator(".flow-node").allTextContents()).join(" | ");
+if (afterShare !== beforeShare) { console.log(`  !! flow-share / the canvas came back as ${afterShare.slice(0, 90)}`); bad++; }
+else console.log("  ok flow-share / a first-time visitor gets the same canvas");
+if (!/Shared tube/.test(afterShare)) { console.log("  !! flow-share / the imported block did not travel"); bad++; }
+else console.log("  ok flow-share / blocks added before sharing travel with it");
+// And it has already run: the gel is on screen with no clicks.
+if (await rpf.locator(".flow-gel").count() === 0) { console.log("  !! flow-share / the shared flow did not run itself"); bad++; }
+else console.log("  ok flow-share / the shared flow runs itself");
+await rctx.close();
+
+// ---- the timer alarm can be heard before it matters ----
+// The bug this guards: an AudioContext made outside a click is created suspended, and resume() from
+// a setInterval is ignored, so the alarm an hour later is silent. Every context the page makes is
+// recorded here, so the test can see which state it ended up in.
+// A second browser with the autoplay policy actually enforced: the default headless Chromium lets
+// any page open audio, so a context made outside a gesture would look fine here and be silent on a
+// real machine.
+const ab = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined,
+  args: ["--autoplay-policy=user-gesture-required"] });
+const actx = await ab.newContext();
+await actx.addInitScript(() => {
+  window.__ctxs = [];
+  const Real = window.AudioContext || window.webkitAudioContext;
+  if (!Real) return;
+  const Wrapped = function (...args) {
+    const c = new Real(...args);
+    window.__ctxs.push(c);
+    return c;
+  };
+  Wrapped.prototype = Real.prototype;
+  window.AudioContext = Wrapped;
+  window.webkitAudioContext = Wrapped;
+});
+const tp = await actx.newPage();
+tp.on("pageerror", (e) => { console.log(`  !! timers pageerror: ${e.message}`); bad++; });
+await tp.goto(`${base}/timers-calculator.html`, { waitUntil: "networkidle" });
+await tp.waitForTimeout(600);
+if (await tp.evaluate(() => window.__ctxs.length)) { console.log("  !! timers / audio was opened before any click"); bad++; }
+else console.log("  ok timers / nothing is opened until the user acts");
+await tp.getByLabel("Minutes").fill("1");
+await tp.locator("button", { hasText: "Start" }).first().click();
+await tp.waitForTimeout(500);
+const state = await tp.evaluate(() => (window.__ctxs[0] ? window.__ctxs[0].state : "none"));
+// What this can show: that starting a timer opens an audio output at all, and that it is running
+// rather than left suspended. Whether it was opened inside the click is not observable here -
+// headless Chromium does not enforce the autoplay policy either way - so that part is pinned
+// against the source in tests/timers.test.js instead.
+if (state !== "running") { console.log(`  !! timers / the audio context is "${state}" after Start, so the alarm will be silent`); bad++; }
+else console.log("  ok timers / starting a timer opens an audio output, and it is running");
+// The listen-before-you-need-it button, and the switch beside it.
+await tp.locator("button", { hasText: "Test sound" }).click();
+await tp.waitForTimeout(300);
+check("timers", "the test tone plays without an error", await body(tp), /Test sound/);
+await tp.locator("button", { hasText: "Sound on" }).click();
+await tp.waitForTimeout(200);
+check("timers", "sound can be turned off", await body(tp), /Sound off/);
+if (!(await tp.locator("button", { hasText: "Test sound" }).isDisabled())) {
+  console.log("  !! timers / Test sound still offers to play while muted"); bad++;
+} else console.log("  ok timers / muting disables the test tone too");
+await actx.close(); await ab.close();
+
 // ---- Bench Mode: the result as one card at a time ----
 p = await open("pcr-mix");
 await p.locator(".pill-btn", { hasText: "Bench Mode" }).click();

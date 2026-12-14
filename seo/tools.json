@@ -361,7 +361,8 @@
    ]
   ],
   "related": [
-   "stdcurve"
+   "stdcurve",
+   "gel-sim"
   ],
   "guideTitle": "Loading a western blot evenly",
   "guide": "<h3>The standard curve decides everything downstream</h3>\n<p>BCA and Bradford are both non-linear outside their range. Keep every sample <b>inside</b> the standards &mdash; a\nreading above the top standard is extrapolation, not measurement, and a reading below the blank is a plate problem\n(a bubble, the wrong blank well, read too early), not a very dilute sample. An R<sup>2</sup> below about 0.99 means the\nline is not describing the standards at all.</p>\n<h3>Which assay for which sample</h3>\n<ul>\n<li><b>BCA</b> tolerates detergent (up to about 5% SDS) but is thrown by reducing agents: DTT and\n&beta;-mercaptoethanol above about 1 mM inflate every reading.</li>\n<li><b>Bradford</b> tolerates reducing agents but not detergent, and it responds very differently to different\nproteins &mdash; a BSA standard can overstate a protein poor in arginine by twofold.</li>\n<li><b>Dilute the lysis buffer out</b> rather than correcting for it, and include the same buffer in the blank.</li>\n</ul>\n<h3>Loading</h3>\n<p>20&ndash;30 &micro;g per lane is typical for a mini-gel; a 10-well 1.0 mm comb holds about 30 &micro;L, so a sample\nneeding more than that cannot be loaded at the asked-for mass whatever the arithmetic says. Equalise the total volume\nacross lanes with lysis buffer, not just the protein mass, or the lanes run at different speeds. A loading control\noutside the linear range of the detection is the commonest reason a blot \"normalises\" the wrong way &mdash; see\n<a href=\"gel-densitometry-calculator\">gel densitometry</a> for what saturation does to a ratio.</p>"
@@ -399,7 +400,8 @@
    ]
   ],
   "related": [
-   "lab-flow"
+   "lab-flow",
+   "gel-sim"
   ],
   "guideTitle": "Getting a digest to go to completion",
   "guide": "<h3>Units, time and the 5&times; rule</h3>\n<p>One unit cuts 1 &micro;g of lambda DNA in 1 hour. Plasmids are not lambda: supercoiled DNA, methylated sites and\nsites near the end of a fragment all cut more slowly. <b>5&ndash;10 units per &micro;g for 1&ndash;2 hours</b> is the\nusual working figure, and a partial digest almost always means too little enzyme or too little time, not a bad site.</p>\n<h3>Double digests</h3>\n<ul>\n<li><b>Check both enzymes in the same buffer.</b> If no buffer gives both over about 50% activity, digest sequentially\nwith a clean-up in between, lower-salt enzyme first.</li>\n<li><b>Keep glycerol under 5%.</b> Enzyme is supplied in 50% glycerol, so the enzyme volume should stay under a tenth\nof the reaction. Above that, star activity &mdash; cutting at near-matching sites &mdash; starts to show.</li>\n<li><b>Mind the methylation.</b> Dam and Dcm methylation blocks a number of common enzymes on plasmid grown in standard\n<i>E. coli</i>; if a site refuses to cut, that is the first thing to check.</li>\n</ul>\n<h3>Cutting near an end</h3>\n<p>Most enzymes need several bases either side of their site to bind. A site six bases from the end of a PCR product may\nnot cut at all &mdash; add 6&ndash;10 bases of overhang to the primer, which the\n<a href=\"oligo-calculator\">primer &amp; oligo tool</a> will fold into the T<sub>m</sub>. For the ligation that follows,\n<a href=\"ligation-calculator\">DNA ligation</a> gives the insert mass.</p>"
@@ -1025,7 +1027,8 @@
    "dilution",
    "ligation",
    "restriction",
-   "biochem-sim"
+   "biochem-sim",
+   "gel-sim"
   ],
   "guideTitle": "Building a protocol that runs",
   "guide": "<h3>What the graph tracks</h3>\n<p>Every wire carries a volume and a list of species held as an <b>amount</b>, never a concentration. Amounts add when\ntubes are combined and concentrations do not, which is why\n<b>C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub></b> falls out of the arithmetic rather than being applied as\na separate rule. Steps run in topological order, so each sees the finished state of everything upstream.</p>\n<h3>Three things worth knowing</h3>\n<ul>\n<li><b>One output wired to two steps is an aliquot</b>, so the volume divides between them. That is what taking 10\n&micro;L into each of two reactions actually does.</li>\n<li><b>A heat step kills what has a threshold.</b> Put the digest before the heat kill and the plasmid is cut; put it\nafter and the gel shows an uncut band, which is exactly the mistake the template is there to show.</li>\n<li><b>A spin does not concentrate what is dissolved.</b> Cells and precipitates go to the pellet; anything in solution\nstays at the same concentration in both fractions, with a share carried over in the volume left behind.</li>\n</ul>\n<h3>Reading the warnings</h3>\n<p>A red block is a step that cannot happen as described &mdash; parts coming to more than the final volume, a spin past\nwhat a rotor is rated for, a readout with nothing arriving at it. An amber one is a step that will happen and may not be\nwhat you meant. For the numbers behind individual steps, see <a href=\"dilution-calculator\">dilution</a> and\n<a href=\"ligation-calculator\">DNA ligation</a>.</p>"
@@ -1078,7 +1081,10 @@
   "title": "Western Blot Densitometry & Loading Control Normaliser | Xook",
   "description": "Paste ImageJ or Image Lab columns: background subtracted, target divided by loading control, expressed against the control group, with group mean, SD and a figure.",
   "guideTitle": "Quantifying a blot without fooling yourself",
-  "guide": "<h3>Saturation is the failure you cannot see in the numbers</h3>\n<p>A band at the top of the detector's range reads <b>lower</b> than it is, so the ratio moves the wrong way and\nnothing in the arithmetic looks odd. Check the raw intensities against the bit depth: anything within a couple of\npercent of 255 (8-bit) or 65,535 (16-bit) is saturated. Re-image with a shorter exposure; no correction recovers it.</p>\n<ul>\n<li><b>Both signals must be in the linear range.</b> A loading control exposed to saturation flattens the very\ndifferences you are normalising to, which usually makes a real effect disappear.</li>\n<li><b>Subtract a local background</b>, from an equal-area box beside the band on the same lane, not a global value.</li>\n<li><b>Normalise to total protein where you can.</b> Stain-free or Ponceau beats GAPDH or actin, both of which change\nwith confluence, hypoxia and most treatments.</li>\n<li><b>Express against the control group, not against lane 1.</b> With n = 3 the control mean is the sensible\ndenominator; a single lane carries its own error into every other value.</li>\n</ul>\n<p>For the loading that produced the blot see <a href=\"protein-wb-calculator\">BCA / Bradford &amp; WB loading</a>, and\nfor plotting groups with their points, <a href=\"barplot-calculator\">bar plots</a>.</p>"
+  "guide": "<h3>Saturation is the failure you cannot see in the numbers</h3>\n<p>A band at the top of the detector's range reads <b>lower</b> than it is, so the ratio moves the wrong way and\nnothing in the arithmetic looks odd. Check the raw intensities against the bit depth: anything within a couple of\npercent of 255 (8-bit) or 65,535 (16-bit) is saturated. Re-image with a shorter exposure; no correction recovers it.</p>\n<ul>\n<li><b>Both signals must be in the linear range.</b> A loading control exposed to saturation flattens the very\ndifferences you are normalising to, which usually makes a real effect disappear.</li>\n<li><b>Subtract a local background</b>, from an equal-area box beside the band on the same lane, not a global value.</li>\n<li><b>Normalise to total protein where you can.</b> Stain-free or Ponceau beats GAPDH or actin, both of which change\nwith confluence, hypoxia and most treatments.</li>\n<li><b>Express against the control group, not against lane 1.</b> With n = 3 the control mean is the sensible\ndenominator; a single lane carries its own error into every other value.</li>\n</ul>\n<p>For the loading that produced the blot see <a href=\"protein-wb-calculator\">BCA / Bradford &amp; WB loading</a>, and\nfor plotting groups with their points, <a href=\"barplot-calculator\">bar plots</a>.</p>",
+  "related": [
+   "gel-sim"
+  ]
  },
  "cfu": {
   "h1": "CFU/mL Viable Count Calculator",
@@ -1114,5 +1120,46 @@
   "description": "A two-channel click counter for cells or colonies, driven from the keyboard with undo, giving live viability or percentage. Counts stay in your browser.",
   "guideTitle": "Counting by hand without losing the count",
   "guide": "<h3>Keyboard, not mouse</h3>\n<p>Counting down a microscope means eyes on the eyepiece, not on a screen. Space or 1 for the first channel, 2 for the\nsecond, U to undo a slip and R to reset &mdash; so you can count a chamber without looking up. Turn the click sound on\nif you need confirmation that a press registered; it is off by default because a shared lab does not want it.</p>\n<ul>\n<li><b>Two channels, one decision.</b> Live and dead, or two colony morphologies: counting both at once gives the\nproportion directly, and the undo removes the last click whichever channel it went to.</li>\n<li><b>20&ndash;200 per field is the useful window</b>, the same as a haemocytometer square. Below about 20 the\nproportion is dominated by its own scatter.</li>\n<li><b>Count the same squares every time</b> &mdash; the four corners, including cells touching the top and left lines\nand excluding bottom and right &mdash; or the counts are not comparable between operators.</li>\n<li><b>Mix before loading.</b> Cells settle in a tube within a minute.</li>\n</ul>\n<p>Counts pipe straight into <a href=\"cells-calculator\">cell count &amp; seeding</a> and\n<a href=\"cfu-calculator\">CFU/mL</a>.</p>"
+ },
+ "gel-sim": {
+  "h1": "Agarose &amp; SDS-PAGE Gel Electrophoresis Simulator",
+  "title": "Gel Electrophoresis Simulator - Agarose & SDS-PAGE Ladder Sizes | Xook",
+  "description": "Run an agarose or SDS-PAGE gel on screen: 1 kb Plus, 1 kb and 100 bp DNA ladders, PageRuler Plus and Precision Plus Dual Color protein markers, with voltage, run time and the dye front.",
+  "methodTitle": "How the migration is modelled",
+  "method": "<p>Both gels separate on the logarithm of size, and each percentage has a published window it resolves &mdash; 1% agarose resolves roughly 500&ndash;10,000 bp, 2% roughly 50&ndash;2,000 bp. That window is the input here. Relative mobility is fitted as <b>R<sub>f</sub> = 1 / (1 + (size / half)<sup>k</sup>)</b>, with the two constants chosen so a fragment at the top of the window sits just out of the well and one at the bottom runs close to the dye.</p><p>The curve carries on smoothly outside the window, which is why very large fragments pile up together near the well and very small ones run off the end instead of simply disappearing.</p><p>Voltage and run time move the bromophenol blue front, and every band is placed as a fraction of it, so a short run shows an unseparated gel rather than a wrong one. It is calibrated so that 100 V for 30 minutes on a 1% agarose gel puts the front about 4.5 cm down a standard mini gel.</p><p>This is a teaching model. It is right about order, spacing and what will go wrong; it is not a prediction of millimetres on your own rig.</p>",
+  "faq": [
+   [
+    "Which agarose percentage should I use?",
+    "The percentage sets the window the gel resolves. As a rough guide: <b>0.5%</b> for 1&ndash;30 kb, <b>0.75%</b> for 0.7&ndash;15 kb, <b>1%</b> for 0.5&ndash;10 kb, <b>1.25%</b> for 0.3&ndash;7 kb, <b>1.5%</b> for 0.2&ndash;4 kb, <b>2%</b> for 50&ndash;2,000 bp and <b>3%</b> for anything under 1 kb where 10&ndash;20 bp has to be told apart. Pick the gel whose window brackets the fragments you care about, not the one your neighbour poured."
+   ],
+   [
+    "What sizes are in the 1 kb Plus DNA Ladder?",
+    "The simulator uses 100, 200, 300, 400, 500, 600, 700, 800, 900, 1,000, 1,200, 1,500, 2,000, 3,000, 4,000, 5,000, 6,000, 8,000 and 10,000 bp, with brighter reference bands at 1,000 and 3,000 bp. The <b>1 kb ladder</b> runs 500 bp to 10 kb and the <b>100 bp ladder</b> runs 100 to 1,517 bp. Check the sizes against your own lot: suppliers do revise them."
+   ],
+   [
+    "What are the bands in PageRuler Plus and Precision Plus Dual Color?",
+    "<b>PageRuler Plus</b> is nine bands from 10 to 250 kDa (10, 15, 25, 35, 55, 70, 100, 130, 250), with orange reference bands at 25 and 70 kDa and a green one at 10 kDa. <b>Precision Plus Dual Color</b> is ten bands from 10 to 250 kDa (10, 15, 20, 25, 37, 50, 75, 100, 150, 250) with pink reference bands at 25 and 75 kDa. Both are prestained, so the apparent size shifts slightly against an unstained standard."
+   ],
+   [
+    "Which acrylamide percentage separates my protein?",
+    "Roughly: <b>6%</b> for 50&ndash;250 kDa, <b>8%</b> for 30&ndash;200, <b>10%</b> for 20&ndash;150, <b>12%</b> for 10&ndash;100, <b>15%</b> for 5&ndash;60 and <b>18%</b> for 3&ndash;40 kDa. A <b>4&ndash;20% gradient</b> covers 5&ndash;250 kDa in one gel and is the safe choice when the target size is uncertain or two targets are far apart."
+   ],
+   [
+    "How long should I run the gel?",
+    "Until the bands you need are separated and the ones you need are still on the gel &mdash; which is what the two sliders here are for. The bromophenol blue front is the thing to watch: on agarose it runs with roughly 300&ndash;500 bp on a 1% gel, so once it reaches the end, anything smaller has already gone."
+   ],
+   [
+    "Why do my small fragments look like one smear?",
+    "Either the gel is too dilute to resolve them, or they have run into the dye front. Raise the agarose percentage and shorten the run. Overloading does it too: more than about 100 ng in one band trails and bows rather than running as a line."
+   ]
+  ],
+  "related": [
+   "gel-densitometry",
+   "restriction",
+   "protein-wb",
+   "lab-flow"
+  ],
+  "guideTitle": "Gel electrophoresis: protocol and bench guide",
+  "guide": "<p>A gel answers one question &mdash; is what I think is in the tube actually in the tube &mdash; and most failed gels fail for reasons that are visible before the gel is poured. Running it here first costs a minute and settles the two choices that matter: the percentage and the run.</p><p><b>Pick the percentage from the fragments, not from habit.</b> A 1% agarose gel is the default in most labs, and it resolves about 500&ndash;10,000 bp. If the diagnostic difference in your digest is 250 bp against 300 bp, a 1% gel will show you one band and you will conclude the wrong thing. Put both sizes into a lane here and raise the percentage until they separate.</p><p><b>Watch the dye, not the clock.</b> Bromophenol blue migrates with roughly 300&ndash;500 bp on a 1% gel. Once the front is off the end, every fragment smaller than it has gone with it, and a lane that looks empty may simply have run out. The simulator draws the front as a dashed line, so a run that would lose your product shows it before you set the timer.</p><p><b>Voltage is not free speed.</b> Running an agarose gel much above 5&ndash;8 V per cm heats the buffer, and a hot gel smiles: the middle lanes run ahead of the outer ones and sizing goes out. If a gel is in a hurry, a shorter gel at the same field is better than the same gel at double the volts.</p><p><b>Load less than you think.</b> Over about 100 ng in a single band, DNA trails behind itself and the band bows &mdash; the sizing error that follows is larger than anything else here. For <a href=\"protein-wb-calculator\">western blots</a> the same applies in micrograms: a single protein band over about 3 &micro;g distorts its neighbours.</p><p>Once the gel is run and photographed, <a href=\"gel-densitometry-calculator\">gel densitometry</a> turns the lanes into numbers, <a href=\"restriction-calculator\">restriction digest</a> predicts the fragments a digest should give, and <a href=\"lab-flow-calculator\">the flow simulator</a> runs the whole digest-and-gel as one protocol.</p>"
  }
 }

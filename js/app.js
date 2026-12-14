@@ -55,8 +55,11 @@
   // missing, so a tool needing one of them was asked to load a script called "flow", got a 404 and
   // reported that it could not be downloaded - but only when opened from another page, since a
   // tool's own page loads its libraries up front.
+  // The build writes the real map into js/tools-manifest.js; this is only the floor under a page
+  // served from an old cache. A library missing from it is a tool that cannot open (see sw.js).
   const LIBS = LK.libs || { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
-    grid: "js/lib/grid.js", badges: "js/lib/badges.js" };
+    grid: "js/lib/grid.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js",
+    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js" };
   const scripts = {};
   function loadScript(src) {
     if (scripts[src]) return scripts[src];
@@ -852,6 +855,10 @@
     const t = byId(id);
     current = t ? t.id : null;
     activeTool = null; activeBody = null;
+    // A tool that carries more state than its fields - a graph, a layout - reads its own parameter
+    // here. The address bar is tidied up at the end of this function and a tool loaded on demand
+    // renders after that, so the values have to be put somewhere that outlives the hash.
+    LK.linkParams = values;
     main.innerHTML = "";
     main.appendChild(t ? toolPage(t, { state: shared, values }) : homePage());
     main.appendChild(footer());

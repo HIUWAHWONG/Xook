@@ -891,6 +891,22 @@ button, a, .chip, .tool-card, summary, label { touch-action: manipulation; }
 .pill-btn:hover { color: var(--accent); border-color: var(--accent); }
 .pill-btn.ok { color: var(--ok); border-color: var(--ok); }
 
+/* ---------- timer sound controls ---------- */
+.timer-sound { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
+.timer-sound .pill-btn.is-off { color: var(--err); border-color: var(--err); }
+.timer-sound .pill-btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* ---------- gel simulator ---------- */
+.gel-stage { display: flex; justify-content: center; }
+.gel-svg { width: 100%; max-width: 560px; height: auto; border-radius: 12px; }
+.gel-alerts:not(:empty) { margin-top: 12px; }
+.gel-lanes { display: flex; flex-direction: column; gap: 6px; }
+.gel-lane-row { display: grid; grid-template-columns: 16px 1fr 92px auto; align-items: center; gap: 6px; }
+.gel-lane-n { font-size: 11px; color: var(--muted); text-align: center; }
+.gel-sizes { min-width: 0; }
+.gel-load-group { min-width: 0; }
+.gel-load-group input { min-width: 0; width: 100%; }
+
 /* ---------- Bench Mode ---------- */
 .bench-start { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 .bench-start:hover { background: var(--accent); color: #fff; border-color: var(--accent); }

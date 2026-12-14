@@ -25,24 +25,79 @@
       const st = store.data;
       if (!Array.isArray(st.list)) st.list = [];
       let audioCtx = null;
+      const prefs = LK.prefs || { get: (k, d) => d, set() {} };
+      const muted = () => prefs.get("timerMuted", false) === true;
+
+      /**
+       * Open the audio output while a click is still being handled.
+       *
+       * Chrome and Safari create an AudioContext in the "suspended" state unless it is made during a
+       * user gesture, and resume() from a setInterval is ignored. A timer started by a click is
+       * therefore the moment to open it: the context stays open for the countdown, and the alarm an
+       * hour later is allowed to sound. This has to run synchronously inside the click handler - an
+       * await before it and the gesture is spent.
+       */
+      function unlockAudio() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = audioCtx || new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+        } catch (e) { /* no audio on this device: the toast and the notification still arrive */ }
+      }
 
       const list = h("div", { class: "timer-list" });
       const nameIn = h("input", { type: "text", placeholder: "What are you timing?", "aria-label": "Timer name" });
       const minIn = h("input", { type: "text", inputmode: "decimal", value: "5", "aria-label": "Minutes", class: "num-sm" });
 
-      function beep() {
+      /**
+       * Three soft two-note chimes, built on the spot.
+       *
+       * A rising pair (A5 to D6) reads as "finished" rather than as an alert, and three of them is
+       * enough to hear across a bay without being the fire alarm. Nothing is downloaded.
+       */
+      function beep(force) {
+        if (muted() && !force) return;
+        unlockAudio();
+        if (!audioCtx) return;
         try {
-          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const start = audioCtx.currentTime + 0.02;
           for (let i = 0; i < 3; i++) {
-            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-            o.frequency.value = 880; o.type = "sine";
-            const t0 = audioCtx.currentTime + i * 0.45;
-            g.gain.setValueAtTime(0.0001, t0);
-            g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
-            o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0 + 0.4);
+            [880, 1175].forEach((freq, n) => {
+              const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+              o.type = "sine";
+              o.frequency.setValueAtTime(freq, 0);
+              const t0 = start + i * 0.72 + n * 0.22;
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+              o.connect(g); g.connect(audioCtx.destination);
+              o.start(t0); o.stop(t0 + 0.3);
+            });
           }
-        } catch (e) { /* no audio available */ }
+        } catch (e) { /* the toast and the notification still arrive */ }
+      }
+
+      /**
+       * Flash the tab title while something is waiting to be acknowledged.
+       *
+       * The tab is usually in the background when a timer ends - that is the point of a timer - and
+       * a flashing title is what is visible from across the room.
+       */
+      let flashTimer = null, pageTitle = document.title;
+      function syncFlash() {
+        const ringing = st.list.some((t) => t.done);
+        if (ringing && !flashTimer) {
+          pageTitle = document.title.indexOf("Timer done") === -1 ? document.title : pageTitle;
+          let on = false;
+          flashTimer = setInterval(() => {
+            on = !on;
+            document.title = on ? "\u23f0 Timer done!" : pageTitle;
+          }, 900);
+        } else if (!ringing && flashTimer) {
+          clearInterval(flashTimer); flashTimer = null;
+          document.title = pageTitle;
+        }
       }
       function notify(t) {
         LK.toast(t.name + " is done");
@@ -76,9 +131,11 @@
                   else { t.left = remaining(t); t.paused = true; }
                   store.touch(); render();
                 } }, t.paused ? "Resume" : "Pause") : h("button", { type: "button", class: "btn", onclick: () => {
-                  t.endsAt = Date.now() + t.total * 1000; t.paused = false; t.done = false; store.touch(); render();
+                  unlockAudio();
+                  t.endsAt = Date.now() + t.total * 1000; t.paused = false; t.done = false;
+                  store.touch(); render(); syncFlash();
                 } }, "Again"),
-                h("button", { type: "button", class: "btn btn-danger", onclick: () => { st.list.splice(st.list.indexOf(t), 1); store.touch(); render(); } }, "Remove"))));
+                h("button", { type: "button", class: "btn btn-danger", onclick: () => { st.list.splice(st.list.indexOf(t), 1); store.touch(); render(); syncFlash(); } }, "Remove"))));
           list.appendChild(card);
         }
       }
@@ -87,10 +144,10 @@
         let changed = false;
         for (const t of st.list) {
           if (t.paused || t.done) continue;
-          const left = remaining(t);
-          const el = list.querySelector(".timer-left");
-          if (left <= 0) { t.done = true; changed = true; beep(); notify(t); }
+          if (remaining(t) <= 0) { t.done = true; changed = true; notify(t); }
         }
+        // One alarm for the round, even when two timers end in the same quarter second.
+        if (changed) { beep(); syncFlash(); }
         if (changed) store.touch();
         // Update the numbers without rebuilding the DOM.
         const cards = list.querySelectorAll(".timer");
@@ -101,12 +158,16 @@
           card.querySelector(".timer-left").textContent = left <= 0 ? "Done" : fmt(left);
           card.querySelector(".timer-bar").style.width = Math.max(0, Math.min(100, (left / t.total) * 100)) + "%";
         });
-        if (changed) render();
+        if (changed) { render(); syncFlash(); }
       }
       const interval = setInterval(tick, 250);
       // Stop the clock when the tool page is replaced.
       new MutationObserver((muts, obs) => {
-        if (!document.body.contains(list)) { clearInterval(interval); obs.disconnect(); }
+        if (!document.body.contains(list)) {
+          clearInterval(interval);
+          if (flashTimer) { clearInterval(flashTimer); flashTimer = null; document.title = pageTitle; }
+          obs.disconnect();
+        }
       }).observe(document.body, { childList: true, subtree: true });
 
       // ---- pick a step, pick a time ----
@@ -139,6 +200,7 @@
         startBtn.disabled = !(mins > 0);
       }
       function startFromFields() {
+        unlockAudio();                           // while the click is still being handled
         addTimer(nameIn.value.trim(), (parseFloat(minIn.value) || 0) * 60);
         sync();                                  // the step and time stay put, so a repeat is one tap
       }
@@ -148,7 +210,21 @@
         el.addEventListener("keydown", (e) => { if (e.key === "Enter") startFromFields(); });
       }
 
+      // Check the volume before the experiment, not after a thirty minute incubation has gone silent.
+      const testBtn = h("button", { type: "button", class: "pill-btn" }, "Test sound");
+      testBtn.addEventListener("click", () => { unlockAudio(); beep(true); });
+      const muteBtn = h("button", { type: "button", class: "pill-btn" });
+      const syncMute = () => {
+        muteBtn.textContent = muted() ? "Sound off" : "Sound on";
+        muteBtn.setAttribute("aria-pressed", muted() ? "true" : "false");
+        muteBtn.classList.toggle("is-off", muted());
+        testBtn.disabled = muted();
+      };
+      muteBtn.addEventListener("click", () => { prefs.set("timerMuted", !muted()); unlockAudio(); syncMute(); });
+      syncMute();
+
       root.appendChild(h("div", { class: "card" },
+        h("div", { class: "timer-sound" }, testBtn, muteBtn),
         h("div", { class: "timer-new" }, nameIn,
           h("div", { class: "input-group has-unit" }, minIn, h("span", { class: "unit-tag" }, "min")), startBtn),
         h("div", { class: "chip-row", role: "group", "aria-label": "Step" }, stepChips),

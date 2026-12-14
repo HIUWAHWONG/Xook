@@ -177,6 +177,14 @@
           return name;
         }).filter(Boolean);
       };
+      /** Copy a link that rebuilds this exact canvas for whoever opens it. */
+      const shareWorkflow = async () => {
+        const url = location.href.split("#")[0] + "#/lab-flow?w=" + FL.pack(state);
+        if (url.length > 8000) { if (LK.toast) LK.toast("This flow is too large to put in a link"); return; }
+        try { await navigator.clipboard.writeText(url); if (LK.toast) LK.toast("Workflow link copied"); }
+        catch (e) { window.prompt("Copy this link:", url); }
+      };
+
       const openBench = () => {
         const list = LK.benchMode.steps({ bench: benchSteps() });
         if (!list.length) { if (LK.toast) LK.toast("Run the flow first"); return; }
@@ -212,7 +220,8 @@
           h("p", { class: "tally-actions" }, tubeSel),
           h("p", { class: "tally-actions" }, btn("Run flow", run, "btn btn-primary"), btn("Reset", () => load(presetSel.value)),
             btn("Delete selected", removeSelected)),
-          h("p", { class: "tally-actions" }, btn("Start Bench Mode", openBench, "btn bench-start")),
+          h("p", { class: "tally-actions" }, btn("Start Bench Mode", openBench, "btn bench-start"),
+            btn("Share workflow", shareWorkflow)),
           h("p", { class: "hint" }, "Drag a block to move it. Click an output port, then an input port, to connect them. "
             + "Click a wire or a block and press Delete to remove it."),
           panel],
@@ -475,7 +484,20 @@
         return g;
       }
 
-      load("digest");
+      // A shared link wins over the default template: the recipient opened it to see that flow, and
+      // it runs itself, so the gel is on screen before they touch anything.
+      const shared = LK.linkParams && LK.linkParams.get && LK.linkParams.get("w");
+      const graph = shared ? FL.unpack(shared) : null;
+      if (graph) {
+        state.nodes = graph.nodes;
+        state.edges = graph.edges;
+        state.selected = null; state.selectedEdge = null; state.pending = null;
+        run();
+        renderPanel(true);
+        if (LK.toast) LK.toast("Opened a shared workflow");
+      } else {
+        load("digest");
+      }
     },
   });
 })(window.LK);

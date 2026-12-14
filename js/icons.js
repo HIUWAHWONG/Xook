@@ -66,6 +66,12 @@
   I["lab-flow"] = '<rect x="3" y="4" width="6" height="5" rx="1.5"/><rect x="15" y="4" width="6" height="5" rx="1.5"/>'
     + '<rect x="15" y="15" width="6" height="5" rx="1.5"/><path d="M9 6.5h6M12 6.5v9c0 1.1.9 2 2 2h1"/>';
   I["biochem-sim"] = '<path d="M3 4v16h18"/><path d="M5 17c4 0 5-12 9-12s4 7 6 7"/>';
+  // Three lanes with their wells, and bands at different heights: a gel, read at a glance.
+  I["gel-sim"] = '<rect x="3.5" y="3" width="17" height="18" rx="2"/>'
+    + '<path d="M6 6h3M11 6h2.5M16 6h2.5" stroke-width="2"/>'
+    + '<path d="M6 10.5h3M6 14h3M6 17.5h3" stroke-width="2.4"/>'
+    + '<path d="M11 12h2.5M11 16h2.5" stroke-width="2.4"/>'
+    + '<path d="M16 9.5h2.5M16 15h2.5" stroke-width="2.4"/>';
 
   root.LK.icons = I;
   if (typeof module !== "undefined" && module.exports) module.exports = I;

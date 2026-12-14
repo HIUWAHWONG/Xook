@@ -231,11 +231,46 @@
     return { order, ports, issues, cyclic: false };
   }
 
+  /* ---------- sharing a graph ----------
+   *
+   * A workflow travels as the graph itself, not as a reference to one stored somewhere: the link
+   * works offline, from a message, with nothing of the sender's kept on a server. Positions ride
+   * along because the layout is part of what was drawn.
+   *
+   * The fields are short because the whole thing has to survive being pasted into a chat window.
+   */
+  function pack(state) {
+    const nodes = (state.nodes || []).map((n) => [n.id, n.type, Math.round(n.x), Math.round(n.y), n.params || {}]);
+    const edges = (state.edges || []).map((e) => [e.from, e.fromPort || "out", e.to, e.toPort || "in"]);
+    const json = JSON.stringify({ v: 1, n: nodes, e: edges });
+    // base64url: a hash carrying "+" or "/" is mangled by half the places a link is pasted into.
+    const b64 = btoa(unescape(encodeURIComponent(json)));
+    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function unpack(text) {
+    try {
+      const b64 = String(text || "").replace(/-/g, "+").replace(/_/g, "/");
+      const data = JSON.parse(decodeURIComponent(escape(atob(b64))));
+      if (!data || !Array.isArray(data.n)) return null;
+      const nodes = data.n.map(([id, type, x, y, params]) => ({ id: String(id), type: String(type),
+        x: Number(x) || 0, y: Number(y) || 0, params: params && typeof params === "object" ? params : {} }));
+      const ids = new Set(nodes.map((n) => n.id));
+      // A wire to a block that is not in the link would evaluate as a missing input rather than
+      // fail, so it is dropped here instead of quietly changing the result.
+      const edges = (Array.isArray(data.e) ? data.e : [])
+        .map(([from, fromPort, to, toPort]) => ({ from: String(from), fromPort: String(fromPort || "out"),
+          to: String(to), toPort: String(toPort || "in") }))
+        .filter((e) => ids.has(e.from) && ids.has(e.to));
+      return nodes.length ? { nodes, edges } : null;
+    } catch (e) { return null; }
+  }
+
   /** Concentration of each species in a tube, in the same units the stock was given in. */
   function concentrations(tube) {
     if (!tube || !(tube.volume > 0)) return [];
     return tube.species.map((s) => Object.assign({}, s, { conc: s.amount / tube.volume }));
   }
 
-  LK.flow = { evaluate, concentrations, combine, aliquot, species, KINDS, MAX_RCF };
+  LK.flow = { evaluate, concentrations, combine, aliquot, species, pack, unpack, KINDS, MAX_RCF };
 })(typeof globalThis !== "undefined" ? globalThis : this);
