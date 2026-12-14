@@ -126,7 +126,32 @@
             g.stat.sd === null ? "—" : U.fmt(g.stat.sd, 3),
             g.stat.sd === null ? "—" : U.fmt((g.stat.sd / g.stat.mean) * 100, 3)]);
           const single = groups.filter((g) => g.stat.n < 2).length;
+
+          // Saturation is the failure this tool cannot see: a band at the top of the detector's
+          // range reads lower than it is, so the ratio moves the wrong way and nothing looks odd.
+          const alerts = [];
+          const EIGHT_BIT = 255, SIXTEEN_BIT = 65535;
+          const peak = Math.max(...rows.map((r) => Math.max(r.target, r.loading)));
+          const near = (limit) => rows.filter((r) => r.target >= limit * 0.98 || r.loading >= limit * 0.98);
+          const sat = peak <= EIGHT_BIT ? near(EIGHT_BIT) : peak <= SIXTEEN_BIT ? near(SIXTEEN_BIT) : [];
+          if (sat.length) alerts.push({ level: "err",
+            text: sat.length + " of " + rows.length + " rows sit within 2% of the "
+              + (peak <= EIGHT_BIT ? "8-bit (255)" : "16-bit (65535)") + " ceiling, so those bands are saturated. "
+              + "A saturated band reads lower than it is, which moves the ratio the wrong way: re-image with a "
+              + "shorter exposure rather than correcting these numbers." });
+          if (rows.some((r) => r.target - r.back <= 0)) alerts.push({ level: "err",
+            text: "A target band came to zero or less after background subtraction, so its ratio is not a measurement. "
+              + "Check that the background column is a background and not another band." });
+          const lowLoad = rows.filter((r) => (r.loading - r.back) < (r.target - r.back) * 0.05);
+          if (lowLoad.length) alerts.push("A loading control under 5% of its target leaves the ratio dominated by "
+            + "the control's own noise. Expose the control longer, or use one in a similar intensity range.");
+
           return {
+            alerts,
+            formula: "Ratio = (target - background) / (loading - background), normalised to "
+              + ref + " mean " + U.fmt(refStat.mean, 6) + "; "
+              + groups.map((g) => g.name + " " + U.fmt(g.stat.mean, 3)
+                + (g.stat.sd === null ? "" : " +/- " + U.fmt(g.stat.sd, 3)) + " (n = " + g.stat.n + ")").join("; "),
             primary: { label: groups.length > 1 ? groups[1].name + " vs " + ref : ref,
               value: U.fmt(groups.length > 1 ? groups[1].stat.mean : 1, 3) + "×" },
             table: { head, rows: body },

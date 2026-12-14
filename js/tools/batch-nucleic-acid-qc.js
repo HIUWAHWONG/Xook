@@ -101,6 +101,21 @@
           return {
             primary: { label: "Normalised to", value: U.fmt(tgt, 4) + " ng/µL in " + U.fmt(vol, 4) + " µL" },
             table: { head, rows: body },
+            // The per-sample detail stays in the table; these are the things that make the run as a
+            // whole untrustworthy.
+            alerts: [
+              impure ? impure + " of " + rows.length + " samples fall outside the purity band for "
+                + (band === BANDS.dna ? "DNA" : "RNA") + ". A low 260/280 is protein or phenol, a low 260/230 is "
+                + "guanidine, phenol or carbohydrate; either will inhibit whatever comes next." : null,
+              tooDilute ? { level: "err", text: tooDilute + " sample(s) cannot reach " + U.fmt(tgt)
+                + " ng/uL in " + U.fmt(vol) + " uL at all. Those rows give the volume that would be needed "
+                + "undiluted: concentrate them, or lower the target." } : null,
+              tooSmall ? tooSmall + " sample(s) need less than " + U.fmt(floor) + " uL, where most of the error is "
+                + "what stays on the tip. Dilute those stocks first and take a larger volume of the dilution." : null,
+            ].filter(Boolean),
+            formula: "uL of sample = (target " + U.fmt(tgt) + " ng/uL x final " + U.fmt(vol)
+              + " uL) / measured ng/uL; diluent = " + U.fmt(vol) + " uL - sample uL. "
+              + rows.length + " samples, " + (band === BANDS.dna ? "DNA" : "RNA") + " purity bands.",
             note: summary.join(" · ") + (flags.length ? "" : " · nothing flagged"),
           };
         });

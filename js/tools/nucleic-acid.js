@@ -31,9 +31,24 @@
           if (isFinite(r1) && a280.value() > 0) rows.push(["260/280", U.fmt(r1, 3) + " · " + N.purityNote(k, r1, "260/280")]);
           if (isFinite(r2) && a230.value() > 0) rows.push(["260/230", U.fmt(r2, 3) + " · " + N.purityNote(k, r2, "260/230")]);
           rows.push(["Same as", U.fmt(conc, 4) + " µg/mL"]);
+          const a = a260.value(), dilution = isNaN(dil.value()) ? 1 : dil.value();
+          const alerts = [];
+          // Beer's law holds over a limited absorbance range on these instruments. Outside it the
+          // reading is still a number and no longer a concentration.
+          if (a > 0 && a < 0.05) alerts.push({ level: "err",
+            text: "A260 of " + U.fmt(a, 3) + " is below 0.05, where the reading is mostly instrument noise. "
+              + "The figure below is not a measurement - use a fluorometric assay (Qubit or PicoGreen), which reads "
+              + "two orders of magnitude lower." });
+          else if (a > 1.5) alerts.push({ level: "err",
+            text: "A260 of " + U.fmt(a, 3) + " is above 1.5, beyond the linear range of most spectrophotometers, so the "
+              + "true concentration is higher than this. Dilute and read again rather than scaling this figure up." });
+          alerts.push(...LK.benchAlerts.purity(r1, r2, k === "RNA" ? "rna" : "dna"));
+
           return { primary: { label: "Concentration", value: U.fmt(conc, 4) + " ng/µL" }, rows,
-            note: chainNote(conc, a260.value() < 0.1
-              ? "A260 below 0.1 is close to the noise of most spectrophotometers; consider a fluorometric assay." : null) };
+            formula: "Concentration = A260 " + U.fmt(a, 4) + " x " + N.A260_FACTOR[k] + " ng/uL per A260 ("
+              + k + ") x dilution " + U.fmt(dilution) + " = " + U.fmt(conc, 4) + " ng/uL",
+            alerts,
+            note: chainNote(conc, null) };
         });
       }
       /** A measured ng/µL is what a ligation asks for next, so offer to carry it across. */

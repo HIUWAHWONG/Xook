@@ -145,6 +145,61 @@ await p.waitForTimeout(900);
 check("ab1-viewer", "read summary in the formula bar", await body(p), /Sanger read .*calls, mean quality/);
 await p.close();
 
+
+// ---- DNA, RNA & protein ----
+p = await open("nucleic-acid");
+await fill(p, ".field input >> nth=0", "0.02");
+check("nucleic-acid", "A260 below the linear range", await body(p), /below 0\.05, where the reading is mostly instrument noise/i);
+await fill(p, ".field input >> nth=0", "2.4");
+check("nucleic-acid", "A260 above the linear range", await body(p), /beyond the linear range/i);
+await fill(p, ".field input >> nth=0", "0.8");
+check("nucleic-acid", "formula bar present", await body(p), /Concentration = A260 0\.8 x \d+ ng\/uL per A260/);
+await p.close();
+
+p = await open("copy-number");
+await fill(p, ".field input >> nth=0", "0");
+check("copy-number", "zero template length", await body(p), /positive values/i);
+await fill(p, ".field input >> nth=0", "5000");
+// U.AMOUNT, not U.MOLES: the wrong table used to blank the whole tool.
+check("copy-number", "moles row renders", await body(p), /Moles of template/);
+check("copy-number", "formula bar present", await body(p), /Copies = mass .* x 6\.022e23/);
+await p.close();
+
+p = await open("protein-mw");
+await p.fill("textarea", ">p\nMKVLBBB");
+await p.waitForTimeout(400);
+check("protein-mw", "residue with no mass", await body(p), /not nucleotide codes|no mass in this table/i);
+await p.fill("textarea", "MKVLAAGG");
+await p.waitForTimeout(400);
+check("protein-mw", "no Trp or Tyr for A280", await body(p), /cannot be quantified by A280/i);
+await p.close();
+
+p = await open("gel-densitometry");
+await p.fill("textarea", ["Control\t255\t200", "Control\t250\t198", "Treated\t255\t201", "Treated\t254\t199"].join("\n"));
+await p.waitForTimeout(500);
+check("gel-densitometry", "saturated bands", await body(p), /saturated/i);
+await p.close();
+
+p = await open("qpcr");
+await p.fill('input[name="ct-control-target"]', "38.1, 38.4, 38.0");
+// The Ct fields have no input handler, so nothing recalculates until the button is pressed.
+await p.click("button:has-text('Calculate Fold Change')");
+await p.waitForTimeout(500);
+check("qpcr", "Ct beyond the limit of detection", await body(p), /above 35/i);
+check("qpcr", "formula bar present", await body(p), /ddCt = .*fold = 2\^\(-/);
+await p.close();
+
+p = await open("protein-wb");
+await p.waitForTimeout(600);
+check("protein-wb", "formula bar present", await body(p), /Standard curve: OD = /);
+await p.close();
+
+p = await open("batch-nucleic-acid-qc");
+await p.waitForTimeout(500);
+check("batch-nucleic-acid-qc", "purity summary alert", await body(p), /fall outside the purity band/i);
+check("batch-nucleic-acid-qc", "formula bar present", await body(p), /uL of sample = \(target/);
+await p.close();
+
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");
 await b.close(); srv.close();
 process.exit(bad ? 1 : 0);

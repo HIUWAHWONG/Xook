@@ -63,9 +63,22 @@
             rows.push(["Resuspend / dilute to", U.best(totalVolUl * 1e-6, U.VOLUME).text + " for " + tc.toExponential(2) + " copies/µL"]);
           }
 
+          const alerts = [];
+          if (!isNaN(tc) && tc > 0) {
+            // A standard curve wants microlitre volumes; the extremes of this calculation do not
+            // give them, and the number alone does not show that.
+            const totalVolUl = copies / tc;
+            alerts.push(LK.benchAlerts.pipette(totalVolUl, "The volume to resuspend in"));
+            if (totalVolUl > 1e6) alerts.push("Reaching " + tc.toExponential(2) + " copies/uL from this much template "
+              + "would take " + U.best(totalVolUl * 1e-6, U.VOLUME).text + ". Work from a smaller mass, or a serial dilution.");
+          }
           return {
             primary: { label: "Template copy number", value: copies.toExponential(3) + " copies" },
-            rows
+            rows,
+            formula: "Copies = mass " + mass.value() + " " + mass.unit() + " / (" + bp + " bp x "
+              + TYPES[typeSel.value].mwPerBase + " g/mol per base = " + U.fmt(mw) + " g/mol) x 6.022e23 = "
+              + copies.toExponential(3) + " copies",
+            alerts: alerts.filter(Boolean),
           };
         });
       }

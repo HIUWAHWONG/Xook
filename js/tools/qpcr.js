@@ -32,6 +32,7 @@
       [cTarg, cRef, tTarg, tRef].forEach((el) => LK.pasteNumbers(el));
 
       const ddOut = h("div", { class: "tk-grid" });
+      const ddExtra = h("div", { class: "tk-alerts" });
       const ddErr = h("div", { class: "fig-error" }, "");
 
       function runDDCT() {
@@ -61,6 +62,31 @@
           ["ΔΔCt", ddCt.toFixed(2)],
           ["Relative Fold Change", `${fold.toFixed(2)}× (${foldLow.toFixed(2)}–${foldHigh.toFixed(2)})`]
         ].map(([k, v]) => `<div class="tk-box"><div style="font-size:1.1rem;font-weight:700">${v}</div><div style="font-size:.76rem;opacity:.75">${k}</div></div>`).join("");
+
+        // Appended to a container of its own: ddOut is rebuilt with innerHTML on every run, which
+        // would take the formula bar's copy listener with it.
+        ddExtra.textContent = "";
+        const alerts = [];
+        const spread = [["control target", sCT], ["control reference", sCR],
+          ["treated target", sTT], ["treated reference", sTR]]
+          .filter(([, st]) => st.n > 1 && st.sd > 0.5);
+        if (spread.length) alerts.push("Replicates spread by more than 0.5 Ct in the " + spread.map((x) => x[0]).join(", ")
+          + " set. At 0.5 Ct the fold change moves by about 1.4x on that set alone, so tighten the pipetting before "
+          + "reading anything into this result.");
+        const anyHigh = [a, b, c, d].flat().filter((x) => x > 35);
+        if (anyHigh.length) alerts.push({ level: "err",
+          text: anyHigh.length + " Ct value(s) above 35. That is at or past the limit of detection for most assays, "
+            + "where a single template molecule decides the well, so a fold change computed from it is not a "
+            + "measurement. Re-run with more template." });
+        const aEl = LK.benchAlerts(alerts);
+        if (aEl) ddExtra.appendChild(aEl);
+        const fEl = LK.formulaBar(
+          "dCt control = " + sCT.mean.toFixed(2) + " - " + sCR.mean.toFixed(2) + " = " + dCtCtrl.toFixed(2)
+          + "; dCt treated = " + sTT.mean.toFixed(2) + " - " + sTR.mean.toFixed(2) + " = " + dCtTreat.toFixed(2)
+          + "; ddCt = " + dCtTreat.toFixed(2) + " - " + dCtCtrl.toFixed(2) + " = " + ddCt.toFixed(2)
+          + "; fold = 2^(-" + ddCt.toFixed(2) + ") = " + fold.toFixed(2)
+          + "x (range " + foldLow.toFixed(2) + "-" + foldHigh.toFixed(2) + " from the treated SD)");
+        if (fEl) ddExtra.appendChild(fEl);
       }
 
       const slopeIn = h("input", { type: "number", step: "0.01", value: "-3.32", oninput: () => runEff() });
@@ -95,7 +121,8 @@
             h("button", { class: "btn btn btn-primary", type: "button", onclick: () => runDDCT() }, "Calculate Fold Change")
           ]),
           ddErr,
-          ddOut
+          ddOut,
+          ddExtra
         ]),
         h("div", { class: "card" }, [
           h("strong", { style: "display:block;margin-bottom:.6rem" }, "2. Primer Amplification Efficiency (from Standard Curve Slope)"),

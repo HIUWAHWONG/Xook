@@ -165,8 +165,28 @@
             warn.push(`${tight.map((r) => r.name).join(", ")} cannot reach ${ug} µg in ${well} µL. The most that fits is about ${best.toFixed(1)} µg — load that across every lane, or concentrate the sample.`);
           }
 
+          // The same findings, as structured alerts: the serious ones mark the whole plate as not
+          // trustworthy, rather than being one sentence among several in a note.
+          const alerts = warn.map((text, i) => (i === 0 && fit.r2 < R2_FLOOR ? { level: "err", text } : text));
+          for (const r of rows) {
+            if (r.conc > 0 && isFinite(r.vSample)) {
+              const a = LK.benchAlerts.pipette(r.vSample, r.name + "'s sample volume");
+              if (a) alerts.push(a);
+            }
+          }
+          const over = rows.filter((r) => isFinite(r.vSample) && r.vSample + vDye > well + 1e-9);
+          if (over.length) alerts.push({ level: "err",
+            text: over.map((r) => r.name).join(", ") + " would need more than the " + well
+              + " µL the well holds once the dye is in. Load less protein per lane, or use a larger well." });
+
           return {
             primary: { label: "Standard curve", value: `OD = ${fit.slope.toFixed(4)} × conc + ${fit.intercept.toFixed(4)}` },
+            formula: "Standard curve: OD = " + fit.slope.toFixed(6) + " x conc + " + fit.intercept.toFixed(6)
+              + " (R2 = " + fit.r2.toFixed(4) + ", n = " + fit.n + "); conc = (OD - "
+              + fit.intercept.toFixed(6) + ") / " + fit.slope.toFixed(6) + " x dilution; "
+              + "sample uL = " + ug + " ug / conc, made up to " + fmt(room, 2) + " uL with lysis buffer plus "
+              + fmt(vDye, 2) + " uL of " + strength + "x dye",
+            alerts,
             rows: [["R²", fit.r2.toFixed(4)], ["Standards", `${fit.n} readings, ${fmt(Math.min(...pts.map((p) => p.x)), 3)}–${fmt(Math.max(...pts.map((p) => p.x)), 3)} µg/µL`],
               ["Dye per lane", fmt(vDye, 2) + " µL"], ["Room for sample + lysis buffer", fmt(room, 2) + " µL"]],
             table,

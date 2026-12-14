@@ -55,6 +55,7 @@
     summary: "Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.",
     keywords: "protein molecular weight kda isoelectric point pi extinction coefficient a280 amino acid",
     render(root) {
+      const alertBox = h("div", { class: "tk-alerts" });
       const seqBox = h("textarea", {
         class: "tk-ta",
         placeholder: "Paste single-letter amino acid sequence (FASTA supported)...",
@@ -64,8 +65,13 @@
       const grid = h("div", { class: "tk-grid" });
 
       function run() {
-        const seq = seqBox.value.replace(/^>.*$/gm, "").replace(/[^A-Za-z]/g, "").toUpperCase().replace(/\*+$/, "");
+        // A protein sequence, so the nucleotide ambiguity note is off.
+        const cleaned = LK.seqClean(seqBox.value, { alphabet: "ACDEFGHIKLMNPQRSTVWY*", reportAmbiguous: false });
+        const seq = cleaned.seq.replace(/\*+$/, "");
         grid.innerHTML = "";
+        alertBox.textContent = "";
+        const cEl = LK.benchAlerts(cleaned.alerts);
+        if (cEl) alertBox.appendChild(cEl);
         if (!seq) return;
         let mw = WATER;
         let nW = 0, nY = 0, nC = 0;
@@ -87,10 +93,30 @@
           ["Extinction Coeff. (Cystines)", `${extOx.toLocaleString()} M^-1 cm^-1`]
         ];
         grid.innerHTML = cards.map(([k, v]) => `<div class="tk-box"><div style="font-size:1.08rem;font-weight:700">${v}</div><div style="font-size:.76rem;opacity:.75;margin-top:2px">${k}</div></div>`).join("");
+
+        const alerts = [];
+        // An unknown residue used to be given the average 110 Da without a word, which quietly
+        // shifts the mass and leaves pI and the extinction coefficient wrong as well.
+        const unknown = [...new Set([...seq].filter((aa) => !AA_MW[aa]))];
+        if (unknown.length) alerts.push({ level: "err",
+          text: unknown.join(", ") + " has no mass in this table, so " + unknown.length
+            + " position(s) were counted as the 110 Da average. The mass, pI and extinction coefficient are all "
+            + "approximate until those residues are resolved." });
+        if (extRed === 0) alerts.push("No tryptophan or tyrosine, so the extinction coefficient is zero and this "
+          + "protein cannot be quantified by A280 at all. Use a colorimetric assay instead.");
+        else if (nW === 0) alerts.push("No tryptophan: an extinction coefficient from tyrosine alone carries a "
+          + "larger error, so A280 here is an estimate rather than a measurement.");
+        const aEl = LK.benchAlerts(alerts);
+        if (aEl) alertBox.appendChild(aEl);
+        const fEl = LK.formulaBar("Protein " + seq.length + " aa: MW " + mw.toFixed(1) + " Da ("
+          + (mw / 1000).toFixed(2) + " kDa), pI " + pi.toFixed(2) + "; e280 reduced = "
+          + nW + " W x 5500 + " + nY + " Y x 1490 = " + extRed + " M^-1 cm^-1; with "
+          + Math.floor(nC / 2) + " cystines = " + extOx + " M^-1 cm^-1");
+        if (fEl) alertBox.appendChild(fEl);
       }
 
       root.append(h("div", { class: "tk-w" }, [
-        h("div", { class: "card" }, [seqBox, grid])
+        h("div", { class: "card" }, [seqBox, grid, alertBox])
       ]));
       run();
     }
