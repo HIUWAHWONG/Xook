@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=f5b9325d24">
+  <link rel="stylesheet" href="css/app.css?v=26761e5258">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Primer & oligo (Xook)","url":"https://xook.uk/oligo-calculator","description":"Tm, GC content, molecular weight and reverse complement of a DNA oligo.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is my Tm different from my supplier's?","acceptedAnswer":{"@type":"Answer","text":"Suppliers use different salt and oligo concentrations and sometimes different parameter sets. Compare primers under one set of settings rather than across tools."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -41,6 +41,27 @@
     <p><b>Tm</b>: nearest-neighbor model with the SantaLucia (1998) unified parameters and the SantaLucia salt correction ΔS + 0.368·(N−1)·ln[Na<sup>+</sup>]; Tm = ΔH / (ΔS + R·ln(C/4)) − 273.15 for two non-complementary strands at C each. Values are checked against Biopython's <code>Tm_NN</code>. Mg<sup>2+</sup> and dNTPs in a PCR buffer raise the real Tm; compare primers with each other under the same settings.</p><p><b>Basic Tm</b> (Wallace rule): 2·(A+T) + 4·(G+C), for short oligos only.</p><p><b>Molecular weight</b>: unmodified single-stranded DNA with a 5'-OH: A×313.21 + T×304.2 + C×289.18 + G×329.21 − 61.96 g/mol.</p>
     <h3>Why is my Tm different from my supplier's?</h3>
     <p>Suppliers use different salt and oligo concentrations and sometimes different parameter sets. Compare primers under one set of settings rather than across tools.</p>
+    <h2>Ordering a primer that works</h2>
+    <h3>The numbers worth keeping to</h3>
+    <ul>
+    <li><b>Length 18&ndash;24 nt</b>, <b>GC 40&ndash;60%</b>, <b>T<sub>m</sub> 58&ndash;62&nbsp;&deg;C</b>, and the two
+    primers of a pair within 5&nbsp;&deg;C of each other.</li>
+    <li><b>A G or C at the 3&prime; end</b>, but not more than three in the last five bases: a GC-rich 3&prime; end binds
+    partial matches well enough to prime them.</li>
+    <li><b>No run of four or more identical bases</b>, and no self-complementary stretch over about 4 bp.</li>
+    </ul>
+    <h3>Why two calculators disagree about T<sub>m</sub></h3>
+    <p>A nearest-neighbour T<sub>m</sub> depends on the salt and oligo concentrations you give it. The default here is
+    50&nbsp;mM Na<sup>+</sup> and 250&nbsp;nM oligo; a tool defaulting to 1&nbsp;M Na<sup>+</sup> reports the same primer
+    several degrees higher. When a protocol quotes a T<sub>m</sub>, it is quoting those conditions too. The Wallace rule
+    (2&nbsp;&deg;C per A/T, 4 per G/C) is fine for a 20-mer and badly wrong above about 25 nt.</p>
+    <h3>Annealing temperature</h3>
+    <p>Start about 5&nbsp;&deg;C below the lower of the two T<sub>m</sub> values, and run a gradient if you can: the
+    right annealing temperature is the highest one that still gives full yield, because that is the one that discriminates.
+    Primers with tails &mdash; restriction sites, Gibson overhangs &mdash; anneal by their binding region only in the first
+    two cycles, so set the first cycles by that part alone.</p>
+    <p>Check the pair in the <a href="dimer-calculator">primer dimer &amp; hairpin tool</a> before ordering, and design a
+    whole pair against a template with the <a href="primer-designer-calculator">primer designer</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cloning &amp; pcr tools</h2>
     <p><a href="ligation-calculator">DNA ligation</a> · <a href="gibson-calculator">Gibson cloning primers</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="pcr-mix-calculator">PCR master mix</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>
@@ -49,23 +70,23 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=f5b9325d24"></script>
-  <script src="js/lib/units.js?v=f5b9325d24"></script>
-  <script src="js/lib/bench.js?v=f5b9325d24"></script>
-  <script src="js/lib/labdata.js?v=f5b9325d24"></script>
-  <script src="js/lib/nucleic.js?v=f5b9325d24"></script>
-  <script src="js/lib/plate.js?v=f5b9325d24"></script>
-  <script src="js/lib/qr.js?v=f5b9325d24"></script>
-  <script src="js/lib/solutions.js?v=f5b9325d24"></script>
-  <script src="js/ui.js?v=f5b9325d24"></script>
-  <script src="js/icons.js?v=f5b9325d24"></script>
-  <script src="js/ads.js?v=f5b9325d24"></script>
-  <script src="js/store.js?v=f5b9325d24"></script>
-  <script src="js/tools-manifest.js?v=f5b9325d24"></script>
+  <script src="js/version.js?v=26761e5258"></script>
+  <script src="js/lib/units.js?v=26761e5258"></script>
+  <script src="js/lib/bench.js?v=26761e5258"></script>
+  <script src="js/lib/labdata.js?v=26761e5258"></script>
+  <script src="js/lib/nucleic.js?v=26761e5258"></script>
+  <script src="js/lib/plate.js?v=26761e5258"></script>
+  <script src="js/lib/qr.js?v=26761e5258"></script>
+  <script src="js/lib/solutions.js?v=26761e5258"></script>
+  <script src="js/ui.js?v=26761e5258"></script>
+  <script src="js/icons.js?v=26761e5258"></script>
+  <script src="js/ads.js?v=26761e5258"></script>
+  <script src="js/store.js?v=26761e5258"></script>
+  <script src="js/tools-manifest.js?v=26761e5258"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/oligo.js?v=f5b9325d24"></script>
+  <script src="js/tools/oligo.js?v=26761e5258"></script>
 
-  <script src="js/app.js?v=f5b9325d24"></script>
+  <script src="js/app.js?v=26761e5258"></script>
 </body>
 </html>

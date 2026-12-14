@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=f5b9325d24">
+  <link rel="stylesheet" href="css/app.css?v=26761e5258">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Wet-lab flow simulator (Xook)","url":"https://xook.uk/lab-flow-calculator","description":"Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does it simulate reaction kinetics?","acceptedAnswer":{"@type":"Answer","text":"No. It tracks what is in the tube - volume, amount, concentration, and whether an enzyme is still alive - not how fast a reaction proceeds. A digest that is set up correctly is shown as a digest that is set up correctly, not as a yield."}},{"@type":"Question","name":"How is the gel drawn?","acceptedAnswer":{"@type":"Answer","text":"Migration is taken as proportional to the logarithm of fragment length, laid out between the largest and smallest band on the gel. It shows which fragments would resolve from one another, not how a particular agarose percentage would run on your rig."}},{"@type":"Question","name":"Is anything uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The graph, the run and the exported SVG are all built in your browser."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -45,6 +45,26 @@
     <p>Migration is taken as proportional to the logarithm of fragment length, laid out between the largest and smallest band on the gel. It shows which fragments would resolve from one another, not how a particular agarose percentage would run on your rig.</p>
     <h3>Is anything uploaded?</h3>
     <p>No. The graph, the run and the exported SVG are all built in your browser.</p>
+    <h2>Building a protocol that runs</h2>
+    <h3>What the graph tracks</h3>
+    <p>Every wire carries a volume and a list of species held as an <b>amount</b>, never a concentration. Amounts add when
+    tubes are combined and concentrations do not, which is why
+    <b>C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub></b> falls out of the arithmetic rather than being applied as
+    a separate rule. Steps run in topological order, so each sees the finished state of everything upstream.</p>
+    <h3>Three things worth knowing</h3>
+    <ul>
+    <li><b>One output wired to two steps is an aliquot</b>, so the volume divides between them. That is what taking 10
+    &micro;L into each of two reactions actually does.</li>
+    <li><b>A heat step kills what has a threshold.</b> Put the digest before the heat kill and the plasmid is cut; put it
+    after and the gel shows an uncut band, which is exactly the mistake the template is there to show.</li>
+    <li><b>A spin does not concentrate what is dissolved.</b> Cells and precipitates go to the pellet; anything in solution
+    stays at the same concentration in both fractions, with a share carried over in the volume left behind.</li>
+    </ul>
+    <h3>Reading the warnings</h3>
+    <p>A red block is a step that cannot happen as described &mdash; parts coming to more than the final volume, a spin past
+    what a rotor is rated for, a readout with nothing arriving at it. An amber one is a step that will happen and may not be
+    what you meant. For the numbers behind individual steps, see <a href="dilution-calculator">dilution</a> and
+    <a href="ligation-calculator">DNA ligation</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More simulations &amp; workflows tools</h2>
     <p><a href="biochem-sim-calculator">Biochem equation visualizer</a></p>
@@ -53,25 +73,25 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=f5b9325d24"></script>
-  <script src="js/lib/units.js?v=f5b9325d24"></script>
-  <script src="js/lib/bench.js?v=f5b9325d24"></script>
-  <script src="js/lib/labdata.js?v=f5b9325d24"></script>
-  <script src="js/lib/nucleic.js?v=f5b9325d24"></script>
-  <script src="js/lib/plate.js?v=f5b9325d24"></script>
-  <script src="js/lib/qr.js?v=f5b9325d24"></script>
-  <script src="js/lib/solutions.js?v=f5b9325d24"></script>
-  <script src="js/ui.js?v=f5b9325d24"></script>
-  <script src="js/icons.js?v=f5b9325d24"></script>
-  <script src="js/ads.js?v=f5b9325d24"></script>
-  <script src="js/store.js?v=f5b9325d24"></script>
-  <script src="js/tools-manifest.js?v=f5b9325d24"></script>
+  <script src="js/version.js?v=26761e5258"></script>
+  <script src="js/lib/units.js?v=26761e5258"></script>
+  <script src="js/lib/bench.js?v=26761e5258"></script>
+  <script src="js/lib/labdata.js?v=26761e5258"></script>
+  <script src="js/lib/nucleic.js?v=26761e5258"></script>
+  <script src="js/lib/plate.js?v=26761e5258"></script>
+  <script src="js/lib/qr.js?v=26761e5258"></script>
+  <script src="js/lib/solutions.js?v=26761e5258"></script>
+  <script src="js/ui.js?v=26761e5258"></script>
+  <script src="js/icons.js?v=26761e5258"></script>
+  <script src="js/ads.js?v=26761e5258"></script>
+  <script src="js/store.js?v=26761e5258"></script>
+  <script src="js/tools-manifest.js?v=26761e5258"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/flow.js?v=f5b9325d24"></script>
-  <script src="js/lib/figui.js?v=f5b9325d24"></script>
-  <script src="js/tools/lab-flow.js?v=f5b9325d24"></script>
+  <script src="js/lib/flow.js?v=26761e5258"></script>
+  <script src="js/lib/figui.js?v=26761e5258"></script>
+  <script src="js/tools/lab-flow.js?v=26761e5258"></script>
 
-  <script src="js/app.js?v=f5b9325d24"></script>
+  <script src="js/app.js?v=26761e5258"></script>
 </body>
 </html>

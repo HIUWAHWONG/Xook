@@ -50,8 +50,13 @@
 
   // Tools and the libraries they need are fetched when they are first opened. A tool's own page
   // loads them up front instead, so it is ready without a second round trip.
-  const LIBS = { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js", grid: "js/lib/grid.js",
-    badges: "js/lib/badges.js" };
+  // The build writes this map into the manifest, so there is one list of lazy libraries rather than
+  // a second one here that drifts from it. It had: flow, biochem, abif, sets and chem were all
+  // missing, so a tool needing one of them was asked to load a script called "flow", got a 404 and
+  // reported that it could not be downloaded - but only when opened from another page, since a
+  // tool's own page loads its libraries up front.
+  const LIBS = LK.libs || { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
+    grid: "js/lib/grid.js", badges: "js/lib/badges.js" };
   const scripts = {};
   function loadScript(src) {
     if (scripts[src]) return scripts[src];

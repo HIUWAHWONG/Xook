@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=f5b9325d24">
+  <link rel="stylesheet" href="css/app.css?v=26761e5258">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"qPCR fold change & efficiency (Xook)","url":"https://xook.uk/qpcr-calculator","description":"Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What if my efficiencies are not close to 100%?","acceptedAnswer":{"@type":"Answer","text":"Use the Pfaffl method instead, which corrects for each assay's efficiency, or redesign the primers."}},{"@type":"Question","name":"How many reference genes should I use?","acceptedAnswer":{"@type":"Answer","text":"One is common, but two or three stable genes averaged together is more reliable, especially across treatments or tissues."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -43,6 +43,28 @@
     <p>Use the Pfaffl method instead, which corrects for each assay's efficiency, or redesign the primers.</p>
     <h3>How many reference genes should I use?</h3>
     <p>One is common, but two or three stable genes averaged together is more reliable, especially across treatments or tissues.</p>
+    <h2>Reading a ΔΔCt experiment</h2>
+    <p>The arithmetic is three subtractions; nearly every wrong fold change comes from something before them.</p>
+    <h3>Before you trust a fold change</h3>
+    <ul>
+    <li><b>Check the efficiency of both assays first.</b> 2<sup>&minus;&Delta;&Delta;Ct</sup> assumes the target and the
+    reference both double every cycle. A standard curve slope between &minus;3.1 and &minus;3.6 (90&ndash;110% efficiency) is
+    the usual acceptance window; outside it, use the Pfaffl equation instead, or the fold change is wrong by a factor that
+    grows with every cycle of &Delta;Ct.</li>
+    <li><b>No-template and no-RT controls.</b> A no-RT control within 5 Ct of the sample means you are measuring genomic
+    DNA, not transcript.</li>
+    <li><b>Replicates within 0.5 Ct.</b> At 0.5 Ct the fold change moves by about 1.4&times; on that set alone.</li>
+    <li><b>Ct above 35 is not a measurement.</b> At that point a single template molecule decides the well; re-run with
+    more input rather than averaging noise.</li>
+    </ul>
+    <h3>The reference gene is the usual culprit</h3>
+    <p>GAPDH and &beta;-actin change with confluence, hypoxia, serum starvation and most drug treatments. If your reference
+    gene's raw Ct shifts by more than about 1 cycle between conditions, it is responding to the treatment and the
+    normalisation is carrying that into every result. Two references that disagree are worth more than one that looks
+    stable.</p>
+    <p>For the dilution series behind the standard curve, the
+    <a href="serial-dilution-calculator">serial dilution calculator</a> gives the volumes; the
+    <a href="copy-number-calculator">copy number calculator</a> converts a plasmid standard into copies per reaction.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More dna, rna &amp; protein tools</h2>
     <p><a href="batch-nucleic-acid-qc-calculator">Batch DNA/RNA QC</a> · <a href="protein-wb-calculator">BCA / Bradford &amp; WB loading</a> · <a href="nucleic-acid-calculator">DNA &amp; RNA quantity</a> · <a href="copy-number-calculator">DNA copy number</a> · <a href="gel-densitometry-calculator">Gel densitometry</a> · <a href="protein-mw-calculator">Protein MW &amp; pI</a></p>
@@ -51,23 +73,23 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=f5b9325d24"></script>
-  <script src="js/lib/units.js?v=f5b9325d24"></script>
-  <script src="js/lib/bench.js?v=f5b9325d24"></script>
-  <script src="js/lib/labdata.js?v=f5b9325d24"></script>
-  <script src="js/lib/nucleic.js?v=f5b9325d24"></script>
-  <script src="js/lib/plate.js?v=f5b9325d24"></script>
-  <script src="js/lib/qr.js?v=f5b9325d24"></script>
-  <script src="js/lib/solutions.js?v=f5b9325d24"></script>
-  <script src="js/ui.js?v=f5b9325d24"></script>
-  <script src="js/icons.js?v=f5b9325d24"></script>
-  <script src="js/ads.js?v=f5b9325d24"></script>
-  <script src="js/store.js?v=f5b9325d24"></script>
-  <script src="js/tools-manifest.js?v=f5b9325d24"></script>
+  <script src="js/version.js?v=26761e5258"></script>
+  <script src="js/lib/units.js?v=26761e5258"></script>
+  <script src="js/lib/bench.js?v=26761e5258"></script>
+  <script src="js/lib/labdata.js?v=26761e5258"></script>
+  <script src="js/lib/nucleic.js?v=26761e5258"></script>
+  <script src="js/lib/plate.js?v=26761e5258"></script>
+  <script src="js/lib/qr.js?v=26761e5258"></script>
+  <script src="js/lib/solutions.js?v=26761e5258"></script>
+  <script src="js/ui.js?v=26761e5258"></script>
+  <script src="js/icons.js?v=26761e5258"></script>
+  <script src="js/ads.js?v=26761e5258"></script>
+  <script src="js/store.js?v=26761e5258"></script>
+  <script src="js/tools-manifest.js?v=26761e5258"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/qpcr.js?v=f5b9325d24"></script>
+  <script src="js/tools/qpcr.js?v=26761e5258"></script>
 
-  <script src="js/app.js?v=f5b9325d24"></script>
+  <script src="js/app.js?v=26761e5258"></script>
 </body>
 </html>

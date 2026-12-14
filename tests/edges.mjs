@@ -390,6 +390,20 @@ await fill(p, ".field input >> nth=4", "80");
 check("flow-cytometry-mfi", "too few bead events", await body(p), /Poisson error is/i);
 await p.close();
 
+
+// ---- a tool opened from another page, which is when its libraries are fetched ----
+p = await open("index");
+await p.waitForSelector(".chips", { timeout: 15000 });
+for (const id of ["lab-flow", "biochem-sim", "ab1-viewer", "upset-plot", "molecular-weight"]) {
+  await p.goto(`${base}/index.html#/${id}`, { waitUntil: "domcontentloaded" });
+  await p.waitForTimeout(1200);
+  // Any error panel, not just the download message: a library that half-loads leaves the tool
+  // throwing on its first call instead, which looks different and is the same fault.
+  const errs = await p.locator("p.error").allTextContents();
+  if (errs.length) { console.log(`  !! ${id} / opened from another page: ${errs[0].slice(0, 80)}`); bad++; }
+  else console.log(`  ok ${id} / loads when opened from another page`);
+}
+await p.close();
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");
 await b.close(); srv.close();
 process.exit(bad ? 1 : 0);

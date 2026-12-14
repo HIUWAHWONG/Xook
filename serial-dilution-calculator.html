@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=f5b9325d24">
+  <link rel="stylesheet" href="css/app.css?v=26761e5258">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Serial dilution (Xook)","url":"https://xook.uk/serial-dilution-calculator","description":"A dilution series: concentration, transfer and diluent volume for every tube.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much should I put in each tube?","acceptedAnswer":{"@type":"Answer","text":"Enough that the transfer volume is comfortable to pipette: with a 1:10 series and 1 mL per tube you move 100 &micro;L each step."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -41,6 +41,26 @@
     <p>Transfer = volume ÷ factor; diluent = volume − transfer. Tube <i>n</i> = start ÷ factor<sup>n</sup>.</p><p>Put the diluent in every tube first, then transfer from the stock to tube 1, mix, tube 1 to tube 2, and so on. Each tube holds the stated volume before its transfer to the next tube; the last tube keeps it all.</p>
     <h3>How much should I put in each tube?</h3>
     <p>Enough that the transfer volume is comfortable to pipette: with a 1:10 series and 1 mL per tube you move 100 &micro;L each step.</p>
+    <h2>Making a dilution series that holds</h2>
+    <p>Each step multiplies the error of the one before it, so a series is only as good as its worst transfer.</p>
+    <h3>Keep every transfer above 10 &micro;L</h3>
+    <p>A tenfold step as 10 &micro;L into 90 &micro;L is the usual compromise: large enough to pipette accurately, small
+    enough not to waste sample. Below about 5 &micro;L the tip's own retention becomes a few percent per step, and over
+    six steps a 2% error compounds to 13%.</p>
+    <h3>The three habits that fix most series</h3>
+    <ol>
+    <li><b>Change tips between every step.</b> Carry-over on the outside of a tip is the single largest source of error in
+    a series, and it biases every point in the same direction.</li>
+    <li><b>Vortex, then wait.</b> Mixing by pipetting up and down leaves a concentration gradient in a viscous sample;
+    glycerol stocks and lysates need a proper vortex and a few seconds to settle.</li>
+    <li><b>Pre-wet the tip</b> for anything viscous or detergent-containing, or the first draw is short by a measurable
+    amount.</li>
+    </ol>
+    <h3>Large dilutions</h3>
+    <p>Anything past about 1:1000 should be two steps rather than one: 1 &micro;L into 999 &micro;L is both inaccurate and
+    unmixable. For a single-step dilution of a stock, the <a href="dilution-calculator">C<sub>1</sub>V<sub>1</sub>
+    calculator</a> is simpler; for the plate counts at the end of the series, see
+    <a href="cfu-calculator">CFU/mL</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More solutions &amp; buffers tools</h2>
     <p><a href="acid-base-molarity-calculator">Acid &amp; base molarity</a> · <a href="antibiotics-calculator">Antibiotic stocks</a> · <a href="antibody-calculator">Antibody dilution</a> · <a href="buffer-ph-calculator">Buffer pH &amp; recipe</a> · <a href="buffers-calculator">Buffer recipes</a> · <a href="dilution-calculator">Dilution</a> · <a href="molarity-calculator">Molarity</a> · <a href="molecular-weight-calculator">Molecular weight</a> · <a href="percent-molarity-calculator">Percent ↔ molarity</a></p>
@@ -49,23 +69,23 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=f5b9325d24"></script>
-  <script src="js/lib/units.js?v=f5b9325d24"></script>
-  <script src="js/lib/bench.js?v=f5b9325d24"></script>
-  <script src="js/lib/labdata.js?v=f5b9325d24"></script>
-  <script src="js/lib/nucleic.js?v=f5b9325d24"></script>
-  <script src="js/lib/plate.js?v=f5b9325d24"></script>
-  <script src="js/lib/qr.js?v=f5b9325d24"></script>
-  <script src="js/lib/solutions.js?v=f5b9325d24"></script>
-  <script src="js/ui.js?v=f5b9325d24"></script>
-  <script src="js/icons.js?v=f5b9325d24"></script>
-  <script src="js/ads.js?v=f5b9325d24"></script>
-  <script src="js/store.js?v=f5b9325d24"></script>
-  <script src="js/tools-manifest.js?v=f5b9325d24"></script>
+  <script src="js/version.js?v=26761e5258"></script>
+  <script src="js/lib/units.js?v=26761e5258"></script>
+  <script src="js/lib/bench.js?v=26761e5258"></script>
+  <script src="js/lib/labdata.js?v=26761e5258"></script>
+  <script src="js/lib/nucleic.js?v=26761e5258"></script>
+  <script src="js/lib/plate.js?v=26761e5258"></script>
+  <script src="js/lib/qr.js?v=26761e5258"></script>
+  <script src="js/lib/solutions.js?v=26761e5258"></script>
+  <script src="js/ui.js?v=26761e5258"></script>
+  <script src="js/icons.js?v=26761e5258"></script>
+  <script src="js/ads.js?v=26761e5258"></script>
+  <script src="js/store.js?v=26761e5258"></script>
+  <script src="js/tools-manifest.js?v=26761e5258"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/serial-dilution.js?v=f5b9325d24"></script>
+  <script src="js/tools/serial-dilution.js?v=26761e5258"></script>
 
-  <script src="js/app.js?v=f5b9325d24"></script>
+  <script src="js/app.js?v=26761e5258"></script>
 </body>
 </html>

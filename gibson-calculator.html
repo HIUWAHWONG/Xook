@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=f5b9325d24">
+  <link rel="stylesheet" href="css/app.css?v=26761e5258">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Gibson cloning primers (Xook)","url":"https://xook.uk/gibson-calculator","description":"Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long should the overlap be?","acceptedAnswer":{"@type":"Answer","text":"15&ndash;25 bp works for most Gibson and In-Fusion reactions. Longer overlaps help with difficult or GC-rich junctions."}},{"@type":"Question","name":"Does this work for In-Fusion and NEBuilder?","acceptedAnswer":{"@type":"Answer","text":"Yes. All of these seamless cloning kits join fragments through terminal homology, so the primer design is the same."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -43,6 +43,24 @@
     <p>15&ndash;25 bp works for most Gibson and In-Fusion reactions. Longer overlaps help with difficult or GC-rich junctions.</p>
     <h3>Does this work for In-Fusion and NEBuilder?</h3>
     <p>Yes. All of these seamless cloning kits join fragments through terminal homology, so the primer design is the same.</p>
+    <h2>Designing Gibson overlaps</h2>
+    <h3>The overlap, not the primer, is what matters</h3>
+    <p><b>20&ndash;40 bp of homology</b>, with the overlap itself at <b>T<sub>m</sub> &ge; 48&nbsp;&deg;C</b>, is the usual
+    target. Shorter overlaps anneal too weakly during the 50&nbsp;&deg;C incubation; much longer ones make expensive
+    primers without improving the join. GC-rich overlaps can be shorter; AT-rich regions need the full 40.</p>
+    <h3>What makes an assembly fail</h3>
+    <ul>
+    <li><b>Repeats and homology elsewhere.</b> Two fragments sharing a terminator or a promoter sequence will assemble in
+    the wrong order. Check every junction against the whole construct, not just its neighbour.</li>
+    <li><b>Uncut or singly cut vector.</b> Run a vector-only control through the assembly and transformation. If that plate
+    has colonies, your background is the vector, not the assembly.</li>
+    <li><b>Too much DNA.</b> 0.02&ndash;0.5 pmol of fragments in total, with equimolar inserts and a 2&ndash;3 fold molar
+    excess of insert over vector for a two-piece assembly. More DNA gives more concatemer, not more clones.</li>
+    <li><b>Hairpins at the junction.</b> The exonuclease chews back 5&prime; ends; a hairpin at the new end stalls the
+    anneal.</li>
+    </ul>
+    <p>Check the annealing regions of each primer in the <a href="oligo-calculator">primer &amp; oligo tool</a>, and linearise
+    the vector cleanly with help from <a href="restriction-calculator">restriction digest</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cloning &amp; pcr tools</h2>
     <p><a href="ligation-calculator">DNA ligation</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="pcr-mix-calculator">PCR master mix</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>
@@ -51,23 +69,23 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=f5b9325d24"></script>
-  <script src="js/lib/units.js?v=f5b9325d24"></script>
-  <script src="js/lib/bench.js?v=f5b9325d24"></script>
-  <script src="js/lib/labdata.js?v=f5b9325d24"></script>
-  <script src="js/lib/nucleic.js?v=f5b9325d24"></script>
-  <script src="js/lib/plate.js?v=f5b9325d24"></script>
-  <script src="js/lib/qr.js?v=f5b9325d24"></script>
-  <script src="js/lib/solutions.js?v=f5b9325d24"></script>
-  <script src="js/ui.js?v=f5b9325d24"></script>
-  <script src="js/icons.js?v=f5b9325d24"></script>
-  <script src="js/ads.js?v=f5b9325d24"></script>
-  <script src="js/store.js?v=f5b9325d24"></script>
-  <script src="js/tools-manifest.js?v=f5b9325d24"></script>
+  <script src="js/version.js?v=26761e5258"></script>
+  <script src="js/lib/units.js?v=26761e5258"></script>
+  <script src="js/lib/bench.js?v=26761e5258"></script>
+  <script src="js/lib/labdata.js?v=26761e5258"></script>
+  <script src="js/lib/nucleic.js?v=26761e5258"></script>
+  <script src="js/lib/plate.js?v=26761e5258"></script>
+  <script src="js/lib/qr.js?v=26761e5258"></script>
+  <script src="js/lib/solutions.js?v=26761e5258"></script>
+  <script src="js/ui.js?v=26761e5258"></script>
+  <script src="js/icons.js?v=26761e5258"></script>
+  <script src="js/ads.js?v=26761e5258"></script>
+  <script src="js/store.js?v=26761e5258"></script>
+  <script src="js/tools-manifest.js?v=26761e5258"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/gibson.js?v=f5b9325d24"></script>
+  <script src="js/tools/gibson.js?v=26761e5258"></script>
 
-  <script src="js/app.js?v=f5b9325d24"></script>
+  <script src="js/app.js?v=26761e5258"></script>
 </body>
 </html>

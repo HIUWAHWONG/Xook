@@ -62,7 +62,9 @@
     "Why does copy number matter?",
     "Standard curves for qPCR and ddPCR, and molar ratios in assembly reactions, are set by the number of molecules rather than the mass."
    ]
-  ]
+  ],
+  "guideTitle": "Turning nanograms into copies",
+  "guide": "<p><b>Copies = (mass in g / (length in bp &times; 660 g/mol per bp)) &times; 6.022 &times; 10<sup>23</sup></b>. The\n660 is the average molecular weight of a base pair of double-stranded DNA; single-stranded DNA is about 330 per base\nand RNA about 340.</p>\n<h3>Where standards go wrong</h3>\n<ul>\n<li><b>Use the whole plasmid length, not the insert.</b> A 200 bp amplicon in a 4,500 bp vector weighs 4,700 bp per\ncopy. Using the amplicon length overstates the copy number by more than twentyfold.</li>\n<li><b>Linearise before diluting.</b> Supercoiled plasmid amplifies with a different efficiency from a linear\ntemplate, so a supercoiled standard curve sits parallel to but offset from the samples.</li>\n<li><b>Carrier the dilutions.</b> Below about 10<sup>4</sup> copies/&micro;L, DNA sticks to plastic. Dilute in\nTE with carrier RNA or 0.05% Tween, in low-bind tubes, and make the series fresh.</li>\n<li><b>A260 is the wrong instrument here.</b> It counts nucleotides, not molecules, and reads free nucleotides and\ndegraded template as if they were intact. Quantify a standard fluorometrically.</li>\n</ul>\n<p>The <a href=\"nucleic-acid-calculator\">DNA &amp; RNA quantity tool</a> handles the A260 side, and\n<a href=\"serial-dilution-calculator\">serial dilution</a> gives the volumes for the curve itself.</p>"
  },
  "dilution": {
   "method": "<p><b>C1 × V1 = C2 × V2</b></p><p>Concentration units are converted for you within the same kind (molar, mass per volume, X, %, U per volume). The diluent volume is V2 − V1.</p>",
@@ -77,7 +79,9 @@
    "enzyme-kinetics",
    "percent-molarity",
    "lab-flow"
-  ]
+  ],
+  "guideTitle": "Using C<sub>1</sub>V<sub>1</sub> at the bench",
+  "guide": "<p><b>C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub></b>. V<sub>1</sub> is what you take; the diluent is\nV<sub>2</sub> &minus; V<sub>1</sub>, not V<sub>2</sub>.</p>\n<h3>Four things that break it</h3>\n<ul>\n<li><b>A transfer under 1 &micro;L.</b> Make an intermediate dilution rather than trusting the pipette at the bottom of\nits range &mdash; and never set a P200 below about 20 &micro;L.</li>\n<li><b>Mixing units.</b> A stock in mg/mL and a target in &micro;M need the molecular weight to connect them; the\n<a href=\"percent-molarity-calculator\">percent &harr; molarity converter</a> handles the stated-as-a-percentage case.</li>\n<li><b>Adding to a full tube.</b> Add the concentrate to the diluent already in the tube, except for acids, which go\ninto water and never the reverse.</li>\n<li><b>Viscous stocks.</b> Glycerol, DMSO and detergent stocks need a pre-wetted tip and a slow draw, or you transfer\nless than the setting says.</li>\n</ul>\n<h3>Serial versus direct</h3>\n<p>Past about 1:1000, do it in two steps. 1 &micro;L into 999 &micro;L is inaccurate at the draw and badly mixed\nafterwards; two 1:32 steps are more reproducible than one 1:1000. The\n<a href=\"serial-dilution-calculator\">serial dilution calculator</a> lays out the steps.</p>"
  },
  "ligation": {
   "method": "<p><b>Insert mass (ng) = Vector mass (ng) × (Insert bp ÷ Vector bp) × Molar Ratio</b></p><p>Standard cohesive-end (sticky) ligations typically use a <b>3:1</b> insert-to-vector molar ratio, while blunt-end ligations often require <b>5:1 to 7:1</b>.</p>",
@@ -123,7 +127,9 @@
     "Not very &mdash; that is close to the noise floor of most spectrophotometers. Use a fluorometric assay such as Qubit for low-concentration samples."
    ]
   ],
-  "h1": "DNA &amp; RNA Concentration and Quantity Calculator"
+  "h1": "DNA &amp; RNA Concentration and Quantity Calculator",
+  "guideTitle": "Reading a NanoDrop properly",
+  "guide": "<h3>The linear range is narrower than the instrument suggests</h3>\n<p>Beer's law holds between roughly <b>A260 0.05 and 1.5</b>. Below 0.05 the reading is mostly instrument noise; above\n1.5 the detector saturates and the true concentration is <i>higher</i> than reported, so scaling the figure up is\nexactly the wrong move &mdash; dilute and read again. A fluorometric assay (Qubit, PicoGreen) reads two orders of\nmagnitude lower and only counts intact double-stranded DNA.</p>\n<h3>What the ratios actually tell you</h3>\n<ul>\n<li><b>A260/280</b> &mdash; about 1.8 for clean DNA, 2.0 for clean RNA. Low means protein or phenol.</li>\n<li><b>A260/230</b> &mdash; 2.0&ndash;2.2 is clean. Below 1.8 means guanidine salts, phenol or carbohydrate, and those\ninhibit ligation, restriction digestion and reverse transcription at concentrations too low to see any other way.</li>\n<li><b>Neither says anything about integrity.</b> Completely degraded RNA gives perfect ratios. For that you need a gel\nor a bioanalyser trace.</li>\n</ul>\n<h3>Before you blame the sample</h3>\n<p>Blank with the same buffer the sample is in, not water: TE and elution buffers absorb at 230. Wipe and re-read &mdash;\na 2 &micro;L drop that does not form a proper column reads low and erratically. Warm and vortex frozen samples\nproperly; a concentration gradient in a thawed tube is a common reason two reads of the same sample disagree by 20%.</p>\n<p>For a whole run of readings and the pipetting worksheet to normalise them, use\n<a href=\"batch-nucleic-acid-qc-calculator\">batch DNA/RNA QC</a>.</p>"
  },
  "oligo": {
   "method": "<p><b>Tm</b>: nearest-neighbor model with the SantaLucia (1998) unified parameters and the SantaLucia salt correction ΔS + 0.368·(N−1)·ln[Na<sup>+</sup>]; Tm = ΔH / (ΔS + R·ln(C/4)) − 273.15 for two non-complementary strands at C each. Values are checked against Biopython's <code>Tm_NN</code>. Mg<sup>2+</sup> and dNTPs in a PCR buffer raise the real Tm; compare primers with each other under the same settings.</p><p><b>Basic Tm</b> (Wallace rule): 2·(A+T) + 4·(G+C), for short oligos only.</p><p><b>Molecular weight</b>: unmodified single-stranded DNA with a 5'-OH: A×313.21 + T×304.2 + C×289.18 + G×329.21 − 61.96 g/mol.</p>",
@@ -136,7 +142,9 @@
   "h1": "Primer &amp; Oligo Tm Calculator (SantaLucia 1998)",
   "related": [
    "crispr"
-  ]
+  ],
+  "guideTitle": "Ordering a primer that works",
+  "guide": "<h3>The numbers worth keeping to</h3>\n<ul>\n<li><b>Length 18&ndash;24 nt</b>, <b>GC 40&ndash;60%</b>, <b>T<sub>m</sub> 58&ndash;62&nbsp;&deg;C</b>, and the two\nprimers of a pair within 5&nbsp;&deg;C of each other.</li>\n<li><b>A G or C at the 3&prime; end</b>, but not more than three in the last five bases: a GC-rich 3&prime; end binds\npartial matches well enough to prime them.</li>\n<li><b>No run of four or more identical bases</b>, and no self-complementary stretch over about 4 bp.</li>\n</ul>\n<h3>Why two calculators disagree about T<sub>m</sub></h3>\n<p>A nearest-neighbour T<sub>m</sub> depends on the salt and oligo concentrations you give it. The default here is\n50&nbsp;mM Na<sup>+</sup> and 250&nbsp;nM oligo; a tool defaulting to 1&nbsp;M Na<sup>+</sup> reports the same primer\nseveral degrees higher. When a protocol quotes a T<sub>m</sub>, it is quoting those conditions too. The Wallace rule\n(2&nbsp;&deg;C per A/T, 4 per G/C) is fine for a 20-mer and badly wrong above about 25 nt.</p>\n<h3>Annealing temperature</h3>\n<p>Start about 5&nbsp;&deg;C below the lower of the two T<sub>m</sub> values, and run a gradient if you can: the\nright annealing temperature is the highest one that still gives full yield, because that is the one that discriminates.\nPrimers with tails &mdash; restriction sites, Gibson overhangs &mdash; anneal by their binding region only in the first\ntwo cycles, so set the first cycles by that part alone.</p>\n<p>Check the pair in the <a href=\"dimer-calculator\">primer dimer &amp; hairpin tool</a> before ordering, and design a\nwhole pair against a template with the <a href=\"primer-designer-calculator\">primer designer</a>.</p>"
  },
  "pcr-mix": {
   "method": "<p>Each total = volume per reaction × reactions × (1 + extra %). Water brings every reaction up to the reaction volume minus the template. Pipette the mix into each tube (reaction volume − template), then add template.</p>",
@@ -145,7 +153,9 @@
     "How much extra should I add?",
     "About 10% for ten reactions or fewer; 5% is enough for large plates. The extra covers what stays in the tip and tube."
    ]
-  ]
+  ],
+  "guideTitle": "Setting up a master mix",
+  "guide": "<h3>Overage is pipetting, not biology</h3>\n<p>Six reactions drawn from exactly six reactions' worth leaves the last tube short, because some mix stays on the\nwalls and in the tip. 10% covers a handful of tubes; 15&ndash;20% is more honest across a plate, and a strip of eight\nneeds more than a single tube of the same volume.</p>\n<h3>What belongs in the mix and what does not</h3>\n<ul>\n<li><b>Everything except the template</b> goes in the master mix. Template added separately is what makes the\nno-template control meaningful.</li>\n<li><b>Keep any single component above 1 &micro;L per reaction.</b> Below that, make an intermediate dilution: a\n0.2 &micro;L addition of primer carries more error than the primer concentration itself.</li>\n<li><b>Polymerase last, and keep it cold.</b> It is in glycerol, so it sinks; add it to the assembled mix and invert\nrather than vortex.</li>\n</ul>\n<h3>Typical 25 &micro;L reaction</h3>\n<p>2.5 &micro;L 10&times; buffer, 0.5 &micro;L dNTPs (10 mM each), 0.5 &micro;L of each primer at 10 &micro;M\n(0.2 &micro;M final), 0.125 &micro;L Taq, 1&ndash;2 &micro;L template, water to volume. Mg<sup>2+</sup> between 1.5 and\n2.5 mM is the first thing to titrate when a reaction is dirty or empty.</p>\n<p>Design the primers with the <a href=\"oligo-calculator\">primer &amp; oligo tool</a>, and work out template copies per\nreaction with <a href=\"copy-number-calculator\">copy number</a>.</p>"
  },
  "serial-dilution": {
   "method": "<p>Transfer = volume ÷ factor; diluent = volume − transfer. Tube <i>n</i> = start ÷ factor<sup>n</sup>.</p><p>Put the diluent in every tube first, then transfer from the stock to tube 1, mix, tube 1 to tube 2, and so on. Each tube holds the stated volume before its transfer to the next tube; the last tube keeps it all.</p>",
@@ -157,7 +167,9 @@
   ],
   "related": [
    "enzyme-kinetics"
-  ]
+  ],
+  "guideTitle": "Making a dilution series that holds",
+  "guide": "<p>Each step multiplies the error of the one before it, so a series is only as good as its worst transfer.</p>\n<h3>Keep every transfer above 10 &micro;L</h3>\n<p>A tenfold step as 10 &micro;L into 90 &micro;L is the usual compromise: large enough to pipette accurately, small\nenough not to waste sample. Below about 5 &micro;L the tip's own retention becomes a few percent per step, and over\nsix steps a 2% error compounds to 13%.</p>\n<h3>The three habits that fix most series</h3>\n<ol>\n<li><b>Change tips between every step.</b> Carry-over on the outside of a tip is the single largest source of error in\na series, and it biases every point in the same direction.</li>\n<li><b>Vortex, then wait.</b> Mixing by pipetting up and down leaves a concentration gradient in a viscous sample;\nglycerol stocks and lysates need a proper vortex and a few seconds to settle.</li>\n<li><b>Pre-wet the tip</b> for anything viscous or detergent-containing, or the first draw is short by a measurable\namount.</li>\n</ol>\n<h3>Large dilutions</h3>\n<p>Anything past about 1:1000 should be two steps rather than one: 1 &micro;L into 999 &micro;L is both inaccurate and\nunmixable. For a single-step dilution of a stock, the <a href=\"dilution-calculator\">C<sub>1</sub>V<sub>1</sub>\ncalculator</a> is simpler; for the plate counts at the end of the series, see\n<a href=\"cfu-calculator\">CFU/mL</a>.</p>"
  },
  "codon-opt": {
   "method": "<p>Each amino acid is written back as the single codon used most often by the chosen host (<i>E. coli</i> K-12 or human), so the output is a one-codon-per-residue reverse translation rather than a full optimisation.</p><p>Real gene-synthesis pipelines also balance GC content, avoid repeats, hairpins, cryptic splice sites and unwanted restriction sites, and spread codon usage rather than always picking the top codon. Treat this as a fast first draft and check the sequence before ordering.</p>",
@@ -224,7 +236,9 @@
   "h1": "Gibson Assembly Primer Designer",
   "related": [
    "transformation-efficiency"
-  ]
+  ],
+  "guideTitle": "Designing Gibson overlaps",
+  "guide": "<h3>The overlap, not the primer, is what matters</h3>\n<p><b>20&ndash;40 bp of homology</b>, with the overlap itself at <b>T<sub>m</sub> &ge; 48&nbsp;&deg;C</b>, is the usual\ntarget. Shorter overlaps anneal too weakly during the 50&nbsp;&deg;C incubation; much longer ones make expensive\nprimers without improving the join. GC-rich overlaps can be shorter; AT-rich regions need the full 40.</p>\n<h3>What makes an assembly fail</h3>\n<ul>\n<li><b>Repeats and homology elsewhere.</b> Two fragments sharing a terminator or a promoter sequence will assemble in\nthe wrong order. Check every junction against the whole construct, not just its neighbour.</li>\n<li><b>Uncut or singly cut vector.</b> Run a vector-only control through the assembly and transformation. If that plate\nhas colonies, your background is the vector, not the assembly.</li>\n<li><b>Too much DNA.</b> 0.02&ndash;0.5 pmol of fragments in total, with equimolar inserts and a 2&ndash;3 fold molar\nexcess of insert over vector for a two-piece assembly. More DNA gives more concatemer, not more clones.</li>\n<li><b>Hairpins at the junction.</b> The exonuclease chews back 5&prime; ends; a hairpin at the new end stalls the\nanneal.</li>\n</ul>\n<p>Check the annealing regions of each primer in the <a href=\"oligo-calculator\">primer &amp; oligo tool</a>, and linearise\nthe vector cleanly with help from <a href=\"restriction-calculator\">restriction digest</a>.</p>"
  },
  "heatmap": {
   "method": "<p>Each row (gene) is standardised to a Z-score: Z = (value &minus; row mean) / row standard deviation. That puts every gene on the same scale, so the colours show which samples are high or low <i>for that gene</i> rather than which genes are expressed most.</p><p>A row with no variation is left at zero. The image is drawn in your browser and can be downloaded as a PNG for figures or slides.</p>",
@@ -318,7 +332,9 @@
   ],
   "related": [
    "stdcurve"
-  ]
+  ],
+  "guideTitle": "Loading a western blot evenly",
+  "guide": "<h3>The standard curve decides everything downstream</h3>\n<p>BCA and Bradford are both non-linear outside their range. Keep every sample <b>inside</b> the standards &mdash; a\nreading above the top standard is extrapolation, not measurement, and a reading below the blank is a plate problem\n(a bubble, the wrong blank well, read too early), not a very dilute sample. An R<sup>2</sup> below about 0.99 means the\nline is not describing the standards at all.</p>\n<h3>Which assay for which sample</h3>\n<ul>\n<li><b>BCA</b> tolerates detergent (up to about 5% SDS) but is thrown by reducing agents: DTT and\n&beta;-mercaptoethanol above about 1 mM inflate every reading.</li>\n<li><b>Bradford</b> tolerates reducing agents but not detergent, and it responds very differently to different\nproteins &mdash; a BSA standard can overstate a protein poor in arginine by twofold.</li>\n<li><b>Dilute the lysis buffer out</b> rather than correcting for it, and include the same buffer in the blank.</li>\n</ul>\n<h3>Loading</h3>\n<p>20&ndash;30 &micro;g per lane is typical for a mini-gel; a 10-well 1.0 mm comb holds about 30 &micro;L, so a sample\nneeding more than that cannot be loaded at the asked-for mass whatever the arithmetic says. Equalise the total volume\nacross lanes with lysis buffer, not just the protein mass, or the lanes run at different speeds. A loading control\noutside the linear range of the detection is the commonest reason a blot \"normalises\" the wrong way &mdash; see\n<a href=\"gel-densitometry-calculator\">gel densitometry</a> for what saturation does to a ratio.</p>"
  },
  "qpcr": {
   "method": "<p><b>Relative expression (Livak):</b> &Delta;Ct = Ct(target) &minus; Ct(reference gene) for each sample; &Delta;&Delta;Ct = &Delta;Ct(sample) &minus; &Delta;Ct(control sample); fold change = 2<sup>&minus;&Delta;&Delta;Ct</sup>. The error bars follow Livak &amp; Schmittgen (2001): the spread is that of the treated sample's own &Delta;Ct, &radic;(SD&sup2;<sub>target</sub> + SD&sup2;<sub>reference</sub>) across its replicates, carried through to the fold-change range. The control sample is the calibrator and is taken as the fixed point the others are measured against, so its replicate spread is not added in &mdash; which is why the control's own fold change is exactly 1 with no error bar. A paper that propagates the calibrator's variance as well will report wider bars than this; neither is wrong, but say which you used.</p><p>This assumes both assays amplify at close to 100% efficiency. <b>Primer efficiency:</b> from the slope of Ct against log10(template dilution), E = 10<sup>&minus;1/slope</sup> &minus; 1. A slope near &minus;3.32 means about 100% efficiency; 90&ndash;110% is generally acceptable.</p>",
@@ -336,7 +352,9 @@
   "related": [
    "primer-designer",
    "biochem-sim"
-  ]
+  ],
+  "guideTitle": "Reading a ΔΔCt experiment",
+  "guide": "<p>The arithmetic is three subtractions; nearly every wrong fold change comes from something before them.</p>\n<h3>Before you trust a fold change</h3>\n<ul>\n<li><b>Check the efficiency of both assays first.</b> 2<sup>&minus;&Delta;&Delta;Ct</sup> assumes the target and the\nreference both double every cycle. A standard curve slope between &minus;3.1 and &minus;3.6 (90&ndash;110% efficiency) is\nthe usual acceptance window; outside it, use the Pfaffl equation instead, or the fold change is wrong by a factor that\ngrows with every cycle of &Delta;Ct.</li>\n<li><b>No-template and no-RT controls.</b> A no-RT control within 5 Ct of the sample means you are measuring genomic\nDNA, not transcript.</li>\n<li><b>Replicates within 0.5 Ct.</b> At 0.5 Ct the fold change moves by about 1.4&times; on that set alone.</li>\n<li><b>Ct above 35 is not a measurement.</b> At that point a single template molecule decides the well; re-run with\nmore input rather than averaging noise.</li>\n</ul>\n<h3>The reference gene is the usual culprit</h3>\n<p>GAPDH and &beta;-actin change with confluence, hypoxia, serum starvation and most drug treatments. If your reference\ngene's raw Ct shifts by more than about 1 cycle between conditions, it is responding to the treatment and the\nnormalisation is carrying that into every result. Two references that disagree are worth more than one that looks\nstable.</p>\n<p>For the dilution series behind the standard curve, the\n<a href=\"serial-dilution-calculator\">serial dilution calculator</a> gives the volumes; the\n<a href=\"copy-number-calculator\">copy number calculator</a> converts a plasmid standard into copies per reaction.</p>"
  },
  "restriction": {
   "method": "<p>Your sequence is searched for the recognition sites of common restriction enzymes, counting both strands for non-palindromic sites. For a circular plasmid the sequence wraps around the origin; for linear DNA it does not.</p><p>Fragment sizes are the distances between consecutive cut positions &mdash; for circular DNA including the fragment that spans the origin &mdash; so you can predict the band pattern of a diagnostic digest on a gel. Enzymes are also listed as single cutters (useful for linearising) and non-cutters (safe to use elsewhere in your construct).</p>",
@@ -352,7 +370,9 @@
   ],
   "related": [
    "lab-flow"
-  ]
+  ],
+  "guideTitle": "Getting a digest to go to completion",
+  "guide": "<h3>Units, time and the 5&times; rule</h3>\n<p>One unit cuts 1 &micro;g of lambda DNA in 1 hour. Plasmids are not lambda: supercoiled DNA, methylated sites and\nsites near the end of a fragment all cut more slowly. <b>5&ndash;10 units per &micro;g for 1&ndash;2 hours</b> is the\nusual working figure, and a partial digest almost always means too little enzyme or too little time, not a bad site.</p>\n<h3>Double digests</h3>\n<ul>\n<li><b>Check both enzymes in the same buffer.</b> If no buffer gives both over about 50% activity, digest sequentially\nwith a clean-up in between, lower-salt enzyme first.</li>\n<li><b>Keep glycerol under 5%.</b> Enzyme is supplied in 50% glycerol, so the enzyme volume should stay under a tenth\nof the reaction. Above that, star activity &mdash; cutting at near-matching sites &mdash; starts to show.</li>\n<li><b>Mind the methylation.</b> Dam and Dcm methylation blocks a number of common enzymes on plasmid grown in standard\n<i>E. coli</i>; if a site refuses to cut, that is the first thing to check.</li>\n</ul>\n<h3>Cutting near an end</h3>\n<p>Most enzymes need several bases either side of their site to bind. A site six bases from the end of a PCR product may\nnot cut at all &mdash; add 6&ndash;10 bases of overhang to the primer, which the\n<a href=\"oligo-calculator\">primer &amp; oligo tool</a> will fold into the T<sub>m</sub>. For the ligation that follows,\n<a href=\"ligation-calculator\">DNA ligation</a> gives the insert mass.</p>"
  },
  "seq-tools": {
   "method": "<p><b>Reverse complement</b> is the complement of your sequence read 3' to 5'. <b>GC content</b> is (G + C) / length as a percentage. <b>Six-frame translation</b> reads the sequence in three reading frames on each strand with the standard genetic code, showing stop codons as asterisks, so you can spot open reading frames.</p><p>Spaces, numbers and FASTA headers in the pasted sequence are ignored.</p>",
@@ -900,7 +920,9 @@
    "ligation",
    "restriction",
    "biochem-sim"
-  ]
+  ],
+  "guideTitle": "Building a protocol that runs",
+  "guide": "<h3>What the graph tracks</h3>\n<p>Every wire carries a volume and a list of species held as an <b>amount</b>, never a concentration. Amounts add when\ntubes are combined and concentrations do not, which is why\n<b>C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub></b> falls out of the arithmetic rather than being applied as\na separate rule. Steps run in topological order, so each sees the finished state of everything upstream.</p>\n<h3>Three things worth knowing</h3>\n<ul>\n<li><b>One output wired to two steps is an aliquot</b>, so the volume divides between them. That is what taking 10\n&micro;L into each of two reactions actually does.</li>\n<li><b>A heat step kills what has a threshold.</b> Put the digest before the heat kill and the plasmid is cut; put it\nafter and the gel shows an uncut band, which is exactly the mistake the template is there to show.</li>\n<li><b>A spin does not concentrate what is dissolved.</b> Cells and precipitates go to the pellet; anything in solution\nstays at the same concentration in both fractions, with a share carried over in the volume left behind.</li>\n</ul>\n<h3>Reading the warnings</h3>\n<p>A red block is a step that cannot happen as described &mdash; parts coming to more than the final volume, a spin past\nwhat a rotor is rated for, a readout with nothing arriving at it. An amber one is a step that will happen and may not be\nwhat you meant. For the numbers behind individual steps, see <a href=\"dilution-calculator\">dilution</a> and\n<a href=\"ligation-calculator\">DNA ligation</a>.</p>"
  },
  "biochem-sim": {
   "h1": "Biochemistry Equation Visualizer",
@@ -927,6 +949,8 @@
    "buffer-ph",
    "doseresponse",
    "lab-flow"
-  ]
+  ],
+  "guideTitle": "Reading the five curves",
+  "guide": "<h3>Hill</h3>\n<p>Raising the Hill coefficient does not move the midpoint &mdash; it narrows the range of ligand over which the\nresponse happens. EC<sub>90</sub>/EC<sub>10</sub> = 81<sup>1/n</sup>, so a non-cooperative receptor needs an 81-fold\nchange in ligand to go from 10% to 90% occupancy, and one with n = 4 needs about threefold. An apparent n above about 4\nusually means the model is wrong rather than the cooperativity is extreme.</p>\n<h3>PCR</h3>\n<p>The ideal exponential and the real reaction agree only while nothing is limiting, which is why C<sub>t</sub> is read\nin the exponential phase and never from the plateau. At perfect efficiency a tenfold difference in template is 3.32\ncycles; at 80% efficiency the same difference costs about 3.9. See\n<a href=\"qpcr-calculator\">qPCR fold change</a> for the experiment itself.</p>\n<h3>Titration and buffer capacity</h3>\n<p>The curve comes from the charge balance, so it holds across every dissociation rather than only near one\npK<sub>a</sub>. Buffer capacity is its slope: highest at each pK<sub>a</sub>, negligible more than one unit away. Tris\nmoves about 0.028 pH per &deg;C, so a buffer titrated at 25&nbsp;&deg;C is roughly 0.6 units higher at 4&nbsp;&deg;C\n&mdash; the <a href=\"buffer-ph-calculator\">buffer pH calculator</a> works that out for a recipe.</p>\n<h3>FRET and peak resolution</h3>\n<p>The sixth-power distance dependence makes FRET a ruler between about half and twice R<sub>0</sub>, and useless\noutside it. For chromatography, R<sub>s</sub> = 1.5 is baseline separation, but at a 1:100 height ratio a pair at\nR<sub>s</sub> = 1.0 still hides the minor component inside the tail of the major one.</p>"
  }
 }

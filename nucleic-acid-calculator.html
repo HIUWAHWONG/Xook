@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=f5b9325d24">
+  <link rel="stylesheet" href="css/app.css?v=26761e5258">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"DNA & RNA quantity (Xook)","url":"https://xook.uk/nucleic-acid-calculator","description":"Concentration from A260 with purity checks, and mass ↔ moles ↔ copy number.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"My A260 is below 0.1. Is it reliable?","acceptedAnswer":{"@type":"Answer","text":"Not very &mdash; that is close to the noise floor of most spectrophotometers. Use a fluorometric assay such as Qubit for low-concentration samples."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -41,29 +41,49 @@
     <p><b>A260</b>: concentration (ng/µL) = A260 × factor × dilution, with factor 50 (dsDNA), 33 (ssDNA) or 40 (RNA).</p><p><b>Molecular weight</b> (average, as in common biochemistry calculators): dsDNA = bp × 617.96 + 36.04; ssDNA = nt × 308.97 + 18.02; ssRNA = nt × 320.5 + 159.0 g/mol. Moles = mass ÷ MW; copies = moles × 6.022 × 10²³.</p>
     <h3>My A260 is below 0.1. Is it reliable?</h3>
     <p>Not very &mdash; that is close to the noise floor of most spectrophotometers. Use a fluorometric assay such as Qubit for low-concentration samples.</p>
+    <h2>Reading a NanoDrop properly</h2>
+    <h3>The linear range is narrower than the instrument suggests</h3>
+    <p>Beer's law holds between roughly <b>A260 0.05 and 1.5</b>. Below 0.05 the reading is mostly instrument noise; above
+    1.5 the detector saturates and the true concentration is <i>higher</i> than reported, so scaling the figure up is
+    exactly the wrong move &mdash; dilute and read again. A fluorometric assay (Qubit, PicoGreen) reads two orders of
+    magnitude lower and only counts intact double-stranded DNA.</p>
+    <h3>What the ratios actually tell you</h3>
+    <ul>
+    <li><b>A260/280</b> &mdash; about 1.8 for clean DNA, 2.0 for clean RNA. Low means protein or phenol.</li>
+    <li><b>A260/230</b> &mdash; 2.0&ndash;2.2 is clean. Below 1.8 means guanidine salts, phenol or carbohydrate, and those
+    inhibit ligation, restriction digestion and reverse transcription at concentrations too low to see any other way.</li>
+    <li><b>Neither says anything about integrity.</b> Completely degraded RNA gives perfect ratios. For that you need a gel
+    or a bioanalyser trace.</li>
+    </ul>
+    <h3>Before you blame the sample</h3>
+    <p>Blank with the same buffer the sample is in, not water: TE and elution buffers absorb at 230. Wipe and re-read &mdash;
+    a 2 &micro;L drop that does not form a proper column reads low and erratically. Warm and vortex frozen samples
+    properly; a concentration gradient in a thawed tube is a common reason two reads of the same sample disagree by 20%.</p>
+    <p>For a whole run of readings and the pipetting worksheet to normalise them, use
+    <a href="batch-nucleic-acid-qc-calculator">batch DNA/RNA QC</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More dna, rna &amp; protein tools</h2>
     <p><a href="batch-nucleic-acid-qc-calculator">Batch DNA/RNA QC</a> · <a href="protein-wb-calculator">BCA / Bradford &amp; WB loading</a> · <a href="copy-number-calculator">DNA copy number</a> · <a href="gel-densitometry-calculator">Gel densitometry</a> · <a href="protein-mw-calculator">Protein MW &amp; pI</a> · <a href="qpcr-calculator">qPCR fold change &amp; efficiency</a></p>
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=f5b9325d24"></script>
-  <script src="js/lib/units.js?v=f5b9325d24"></script>
-  <script src="js/lib/bench.js?v=f5b9325d24"></script>
-  <script src="js/lib/labdata.js?v=f5b9325d24"></script>
-  <script src="js/lib/nucleic.js?v=f5b9325d24"></script>
-  <script src="js/lib/plate.js?v=f5b9325d24"></script>
-  <script src="js/lib/qr.js?v=f5b9325d24"></script>
-  <script src="js/lib/solutions.js?v=f5b9325d24"></script>
-  <script src="js/ui.js?v=f5b9325d24"></script>
-  <script src="js/icons.js?v=f5b9325d24"></script>
-  <script src="js/ads.js?v=f5b9325d24"></script>
-  <script src="js/store.js?v=f5b9325d24"></script>
-  <script src="js/tools-manifest.js?v=f5b9325d24"></script>
+  <script src="js/version.js?v=26761e5258"></script>
+  <script src="js/lib/units.js?v=26761e5258"></script>
+  <script src="js/lib/bench.js?v=26761e5258"></script>
+  <script src="js/lib/labdata.js?v=26761e5258"></script>
+  <script src="js/lib/nucleic.js?v=26761e5258"></script>
+  <script src="js/lib/plate.js?v=26761e5258"></script>
+  <script src="js/lib/qr.js?v=26761e5258"></script>
+  <script src="js/lib/solutions.js?v=26761e5258"></script>
+  <script src="js/ui.js?v=26761e5258"></script>
+  <script src="js/icons.js?v=26761e5258"></script>
+  <script src="js/ads.js?v=26761e5258"></script>
+  <script src="js/store.js?v=26761e5258"></script>
+  <script src="js/tools-manifest.js?v=26761e5258"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/nucleic-acid.js?v=f5b9325d24"></script>
+  <script src="js/tools/nucleic-acid.js?v=26761e5258"></script>
 
-  <script src="js/app.js?v=f5b9325d24"></script>
+  <script src="js/app.js?v=26761e5258"></script>
 </body>
 </html>

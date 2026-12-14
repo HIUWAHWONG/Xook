@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=f5b9325d24">
+  <link rel="stylesheet" href="css/app.css?v=26761e5258">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"BCA / Bradford & WB loading (Xook)","url":"https://xook.uk/protein-wb-calculator","description":"Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"My sample reads higher than the top standard. Can I still use the number?","acceptedAnswer":{"@type":"Answer","text":"No. Outside the standards the concentration is extrapolated from the line, not measured against anything, and BCA flattens at the top of its range so the real value is usually higher than the line says. Dilute the sample and read it again."}},{"@type":"Question","name":"My sample is too concentrated to load. What now?","acceptedAnswer":{"@type":"Answer","text":"Dilute it in lysis buffer and enter the dilution factor, or lower the micrograms per lane. When the volume needed does not fit the well the tool says so, and says the most that will fit."}},{"@type":"Question","name":"BCA or Bradford?","acceptedAnswer":{"@type":"Answer","text":"BCA tolerates detergents such as those in RIPA; Bradford does not, but tolerates reducing agents. Use the matching standard curve either way."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -45,6 +45,26 @@
     <p>Dilute it in lysis buffer and enter the dilution factor, or lower the micrograms per lane. When the volume needed does not fit the well the tool says so, and says the most that will fit.</p>
     <h3>BCA or Bradford?</h3>
     <p>BCA tolerates detergents such as those in RIPA; Bradford does not, but tolerates reducing agents. Use the matching standard curve either way.</p>
+    <h2>Loading a western blot evenly</h2>
+    <h3>The standard curve decides everything downstream</h3>
+    <p>BCA and Bradford are both non-linear outside their range. Keep every sample <b>inside</b> the standards &mdash; a
+    reading above the top standard is extrapolation, not measurement, and a reading below the blank is a plate problem
+    (a bubble, the wrong blank well, read too early), not a very dilute sample. An R<sup>2</sup> below about 0.99 means the
+    line is not describing the standards at all.</p>
+    <h3>Which assay for which sample</h3>
+    <ul>
+    <li><b>BCA</b> tolerates detergent (up to about 5% SDS) but is thrown by reducing agents: DTT and
+    &beta;-mercaptoethanol above about 1 mM inflate every reading.</li>
+    <li><b>Bradford</b> tolerates reducing agents but not detergent, and it responds very differently to different
+    proteins &mdash; a BSA standard can overstate a protein poor in arginine by twofold.</li>
+    <li><b>Dilute the lysis buffer out</b> rather than correcting for it, and include the same buffer in the blank.</li>
+    </ul>
+    <h3>Loading</h3>
+    <p>20&ndash;30 &micro;g per lane is typical for a mini-gel; a 10-well 1.0 mm comb holds about 30 &micro;L, so a sample
+    needing more than that cannot be loaded at the asked-for mass whatever the arithmetic says. Equalise the total volume
+    across lanes with lysis buffer, not just the protein mass, or the lanes run at different speeds. A loading control
+    outside the linear range of the detection is the commonest reason a blot "normalises" the wrong way &mdash; see
+    <a href="gel-densitometry-calculator">gel densitometry</a> for what saturation does to a ratio.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More dna, rna &amp; protein tools</h2>
     <p><a href="batch-nucleic-acid-qc-calculator">Batch DNA/RNA QC</a> · <a href="nucleic-acid-calculator">DNA &amp; RNA quantity</a> · <a href="copy-number-calculator">DNA copy number</a> · <a href="gel-densitometry-calculator">Gel densitometry</a> · <a href="protein-mw-calculator">Protein MW &amp; pI</a> · <a href="qpcr-calculator">qPCR fold change &amp; efficiency</a></p>
@@ -53,25 +73,25 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=f5b9325d24"></script>
-  <script src="js/lib/units.js?v=f5b9325d24"></script>
-  <script src="js/lib/bench.js?v=f5b9325d24"></script>
-  <script src="js/lib/labdata.js?v=f5b9325d24"></script>
-  <script src="js/lib/nucleic.js?v=f5b9325d24"></script>
-  <script src="js/lib/plate.js?v=f5b9325d24"></script>
-  <script src="js/lib/qr.js?v=f5b9325d24"></script>
-  <script src="js/lib/solutions.js?v=f5b9325d24"></script>
-  <script src="js/ui.js?v=f5b9325d24"></script>
-  <script src="js/icons.js?v=f5b9325d24"></script>
-  <script src="js/ads.js?v=f5b9325d24"></script>
-  <script src="js/store.js?v=f5b9325d24"></script>
-  <script src="js/tools-manifest.js?v=f5b9325d24"></script>
+  <script src="js/version.js?v=26761e5258"></script>
+  <script src="js/lib/units.js?v=26761e5258"></script>
+  <script src="js/lib/bench.js?v=26761e5258"></script>
+  <script src="js/lib/labdata.js?v=26761e5258"></script>
+  <script src="js/lib/nucleic.js?v=26761e5258"></script>
+  <script src="js/lib/plate.js?v=26761e5258"></script>
+  <script src="js/lib/qr.js?v=26761e5258"></script>
+  <script src="js/lib/solutions.js?v=26761e5258"></script>
+  <script src="js/ui.js?v=26761e5258"></script>
+  <script src="js/icons.js?v=26761e5258"></script>
+  <script src="js/ads.js?v=26761e5258"></script>
+  <script src="js/store.js?v=26761e5258"></script>
+  <script src="js/tools-manifest.js?v=26761e5258"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/stats.js?v=f5b9325d24"></script>
-  <script src="js/lib/grid.js?v=f5b9325d24"></script>
-  <script src="js/tools/protein-wb.js?v=f5b9325d24"></script>
+  <script src="js/lib/stats.js?v=26761e5258"></script>
+  <script src="js/lib/grid.js?v=26761e5258"></script>
+  <script src="js/tools/protein-wb.js?v=26761e5258"></script>
 
-  <script src="js/app.js?v=f5b9325d24"></script>
+  <script src="js/app.js?v=26761e5258"></script>
 </body>
 </html>

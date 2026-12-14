@@ -24,7 +24,7 @@
   "date": "2026-12-14"
  },
  "protein-wb-calculator.html": {
-  "hash": "40629bddf859aab0",
+  "hash": "c9ab34b94891b1b8",
   "date": "2026-12-14"
  },
  "timers-calculator.html": {
@@ -32,7 +32,7 @@
   "date": "2026-12-09"
  },
  "biochem-sim-calculator.html": {
-  "hash": "c5691a2c0b348801",
+  "hash": "4549d5ee8eb70046",
   "date": "2026-12-14"
  },
  "buffer-ph-calculator.html": {
@@ -72,15 +72,15 @@
   "date": "2026-12-09"
  },
  "dilution-calculator.html": {
-  "hash": "86f3fbe1e9cd9e39",
+  "hash": "22c3885b735e7216",
   "date": "2026-12-14"
  },
  "nucleic-acid-calculator.html": {
-  "hash": "fdf24fd8ab1bf140",
+  "hash": "b09012871909cc84",
   "date": "2026-12-14"
  },
  "copy-number-calculator.html": {
-  "hash": "f545ae28fc1cd7ac",
+  "hash": "656e430f6298e286",
   "date": "2026-12-14"
  },
  "ligation-calculator.html": {
@@ -128,8 +128,8 @@
   "date": "2026-12-09"
  },
  "gibson-calculator.html": {
-  "hash": "d016d291735d570b",
-  "date": "2026-12-09"
+  "hash": "e5470e4a85be60e2",
+  "date": "2026-12-14"
  },
  "molarity-calculator.html": {
   "hash": "04b9cbeacdc60e5f",
@@ -148,8 +148,8 @@
   "date": "2026-12-14"
  },
  "pcr-mix-calculator.html": {
-  "hash": "a1f3cd612496673b",
-  "date": "2026-12-09"
+  "hash": "a1200a5012a3dd52",
+  "date": "2026-12-14"
  },
  "percent-molarity-calculator.html": {
   "hash": "a3d0368e552cedc5",
@@ -168,7 +168,7 @@
   "date": "2026-12-09"
  },
  "oligo-calculator.html": {
-  "hash": "0e138537cabc325a",
+  "hash": "4146f3ab24d5bae4",
   "date": "2026-12-14"
  },
  "dimer-calculator.html": {
@@ -180,7 +180,7 @@
   "date": "2026-12-14"
  },
  "qpcr-calculator.html": {
-  "hash": "8255e51841444299",
+  "hash": "429bf20414753320",
   "date": "2026-12-14"
  },
  "inventory-calculator.html": {
@@ -188,7 +188,7 @@
   "date": "2026-12-09"
  },
  "restriction-calculator.html": {
-  "hash": "854bd9996c2416bb",
+  "hash": "9c168744db79055f",
   "date": "2026-12-14"
  },
  "rotor-k-calculator.html": {
@@ -204,8 +204,8 @@
   "date": "2026-12-09"
  },
  "serial-dilution-calculator.html": {
-  "hash": "d210dc83b49ff277",
-  "date": "2026-12-09"
+  "hash": "158282ea75312857",
+  "date": "2026-12-14"
  },
  "stdcurve-calculator.html": {
   "hash": "6b9fb57dac2e7a01",
@@ -232,7 +232,7 @@
   "date": "2026-12-09"
  },
  "lab-flow-calculator.html": {
-  "hash": "9921b00246d2ab3b",
+  "hash": "8a5b12ad1c063a13",
   "date": "2026-12-14"
  },
  "about.html": {

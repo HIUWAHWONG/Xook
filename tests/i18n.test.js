@@ -282,3 +282,24 @@ test("the version is stated in one place and agrees with the package", () => {
   assert.strictEqual(shown, JSON.parse(read("package.json")).version);
   assert.strictEqual(shown, "1.0.1", "the GitHub and Zenodo release");
 });
+
+test("every library a tool needs can actually be resolved to a file", () => {
+  // The shell used to carry its own list of lazy libraries, which drifted from the build's: a tool
+  // needing one of the missing names asked for a script called "flow", got a 404, and reported that
+  // it could not be downloaded - but only when opened from another page, since a tool's own page
+  // loads its libraries up front. The list is written by the build now; this keeps it honest.
+  const manifest = read("js", "tools-manifest.js");
+  const libs = JSON.parse(manifest.match(/root\.LK\.libs = (\{[\s\S]*?\});/)[1]);
+  const needs = [...manifest.matchAll(/"needs":\s*(\[[^\]]*\])/g)].map(([, j]) => JSON.parse(j));
+  const wanted = new Set([].concat(...needs));
+  assert.ok(wanted.size > 0, "some tool declares a dependency");
+  for (const name of wanted) {
+    assert.ok(libs[name], `no path for the library "${name}" that a tool asks for`);
+    assert.ok(fs.existsSync(path.join(ROOT, libs[name])), `${libs[name]} does not exist`);
+  }
+  // And every path in the map must be a real file, so a rename cannot leave a dangling entry.
+  for (const [name, file] of Object.entries(libs)) {
+    assert.ok(fs.existsSync(path.join(ROOT, file)), `${name} points at ${file}, which is not there`);
+    assert.ok(read("sw.js").includes(file), `${file} is not in the service worker's precache list`);
+  }
+});

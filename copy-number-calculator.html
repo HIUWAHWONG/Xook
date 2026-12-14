@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=f5b9325d24">
+  <link rel="stylesheet" href="css/app.css?v=26761e5258">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"DNA copy number (Xook)","url":"https://xook.uk/copy-number-calculator","description":"Convert DNA/RNA mass (ng, µg, pg) and fragment length (bp/nt) into exact molecule copy numbers.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does copy number matter?","acceptedAnswer":{"@type":"Answer","text":"Standard curves for qPCR and ddPCR, and molar ratios in assembly reactions, are set by the number of molecules rather than the mass."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -41,29 +41,46 @@
     <p><b>Copies = [Mass (g) × 6.022 × 10<sup>23</sup>] ÷ [Length (bp) × Avg. MW per base]</b></p><p>Standard average molecular weights: dsDNA = 660 g/mol/bp, ssDNA = 330 g/mol/nt, ssRNA = 340 g/mol/nt.</p>
     <h3>Why does copy number matter?</h3>
     <p>Standard curves for qPCR and ddPCR, and molar ratios in assembly reactions, are set by the number of molecules rather than the mass.</p>
+    <h2>Turning nanograms into copies</h2>
+    <p><b>Copies = (mass in g / (length in bp &times; 660 g/mol per bp)) &times; 6.022 &times; 10<sup>23</sup></b>. The
+    660 is the average molecular weight of a base pair of double-stranded DNA; single-stranded DNA is about 330 per base
+    and RNA about 340.</p>
+    <h3>Where standards go wrong</h3>
+    <ul>
+    <li><b>Use the whole plasmid length, not the insert.</b> A 200 bp amplicon in a 4,500 bp vector weighs 4,700 bp per
+    copy. Using the amplicon length overstates the copy number by more than twentyfold.</li>
+    <li><b>Linearise before diluting.</b> Supercoiled plasmid amplifies with a different efficiency from a linear
+    template, so a supercoiled standard curve sits parallel to but offset from the samples.</li>
+    <li><b>Carrier the dilutions.</b> Below about 10<sup>4</sup> copies/&micro;L, DNA sticks to plastic. Dilute in
+    TE with carrier RNA or 0.05% Tween, in low-bind tubes, and make the series fresh.</li>
+    <li><b>A260 is the wrong instrument here.</b> It counts nucleotides, not molecules, and reads free nucleotides and
+    degraded template as if they were intact. Quantify a standard fluorometrically.</li>
+    </ul>
+    <p>The <a href="nucleic-acid-calculator">DNA &amp; RNA quantity tool</a> handles the A260 side, and
+    <a href="serial-dilution-calculator">serial dilution</a> gives the volumes for the curve itself.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More dna, rna &amp; protein tools</h2>
     <p><a href="batch-nucleic-acid-qc-calculator">Batch DNA/RNA QC</a> · <a href="protein-wb-calculator">BCA / Bradford &amp; WB loading</a> · <a href="nucleic-acid-calculator">DNA &amp; RNA quantity</a> · <a href="gel-densitometry-calculator">Gel densitometry</a> · <a href="protein-mw-calculator">Protein MW &amp; pI</a> · <a href="qpcr-calculator">qPCR fold change &amp; efficiency</a></p>
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=f5b9325d24"></script>
-  <script src="js/lib/units.js?v=f5b9325d24"></script>
-  <script src="js/lib/bench.js?v=f5b9325d24"></script>
-  <script src="js/lib/labdata.js?v=f5b9325d24"></script>
-  <script src="js/lib/nucleic.js?v=f5b9325d24"></script>
-  <script src="js/lib/plate.js?v=f5b9325d24"></script>
-  <script src="js/lib/qr.js?v=f5b9325d24"></script>
-  <script src="js/lib/solutions.js?v=f5b9325d24"></script>
-  <script src="js/ui.js?v=f5b9325d24"></script>
-  <script src="js/icons.js?v=f5b9325d24"></script>
-  <script src="js/ads.js?v=f5b9325d24"></script>
-  <script src="js/store.js?v=f5b9325d24"></script>
-  <script src="js/tools-manifest.js?v=f5b9325d24"></script>
+  <script src="js/version.js?v=26761e5258"></script>
+  <script src="js/lib/units.js?v=26761e5258"></script>
+  <script src="js/lib/bench.js?v=26761e5258"></script>
+  <script src="js/lib/labdata.js?v=26761e5258"></script>
+  <script src="js/lib/nucleic.js?v=26761e5258"></script>
+  <script src="js/lib/plate.js?v=26761e5258"></script>
+  <script src="js/lib/qr.js?v=26761e5258"></script>
+  <script src="js/lib/solutions.js?v=26761e5258"></script>
+  <script src="js/ui.js?v=26761e5258"></script>
+  <script src="js/icons.js?v=26761e5258"></script>
+  <script src="js/ads.js?v=26761e5258"></script>
+  <script src="js/store.js?v=26761e5258"></script>
+  <script src="js/tools-manifest.js?v=26761e5258"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/copy-number.js?v=f5b9325d24"></script>
+  <script src="js/tools/copy-number.js?v=26761e5258"></script>
 
-  <script src="js/app.js?v=f5b9325d24"></script>
+  <script src="js/app.js?v=26761e5258"></script>
 </body>
 </html>
