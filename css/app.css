@@ -338,7 +338,8 @@ tbody tr:last-child td { border-bottom: 0; }
 @media print {
   :root { --bg: #fff; --panel: #fff; --shadow: none; color-scheme: light; }
   #app { display: block; }
-  .sidebar, .topbar, .scrim, .tool-actions, .back, .related, .report, .page-info, .btn-copy, .toast, .no-print { display: none !important; }
+  .sidebar, .topbar, .scrim, .tool-actions, .back, .related, .report, .page-info, .btn-copy, .toast, .no-print,
+  .tubes-dock, .result-actions { display: none !important; }
   .main { padding: 0; }
   .tool-grid { grid-template-columns: 1fr 1fr; }
   .card, .tool-card { box-shadow: none; break-inside: avoid; }
@@ -864,6 +865,65 @@ button, a, .chip, .tool-card, summary, label { touch-action: manipulation; }
   border: 1px solid var(--field-line); border-radius: 6px; background: var(--panel); color: var(--text); cursor: pointer; }
 .formula-copy:hover { border-color: var(--accent); color: var(--accent); }
 .formula-copy.ok { border-color: var(--ok); color: var(--ok); }
+
+/* ---------- result actions (copy / save tube / share link) ---------- */
+.result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.result-actions .btn-copy { margin-top: 0; }
+.pill-btn { font: inherit; font-size: 12.5px; font-weight: 500; padding: 0 12px; min-height: 32px;
+  border: 1px solid var(--field-line); border-radius: 999px; background: var(--panel); color: var(--muted); cursor: pointer;
+  transition: color .15s, border-color .15s; }
+.pill-btn:hover { color: var(--accent); border-color: var(--accent); }
+.pill-btn.ok { color: var(--ok); border-color: var(--ok); }
+
+/* ---------- Active Tubes dock ---------- */
+.tubes-dock { position: fixed; top: 12px; right: 16px; z-index: 30; }
+.tubes-btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; font-weight: 550;
+  padding: 0 12px; min-height: 32px; border-radius: 999px; cursor: pointer; color: var(--muted);
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 82%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+  box-shadow: var(--shadow); transition: color .15s, border-color .15s; }
+.tubes-btn:hover, .tubes-dock.is-open .tubes-btn { color: var(--text); border-color: var(--field-line); }
+.tubes-btn.has-tubes { color: var(--accent); }
+.tubes-mark { display: inline-flex; }
+.tubes-btn.is-pulse { animation: tube-pulse .65s ease-out; }
+@keyframes tube-pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  45% { transform: scale(1.06); }
+  100% { transform: scale(1); box-shadow: 0 0 0 12px rgba(10, 102, 255, 0); }
+}
+.tubes-panel { position: absolute; top: 40px; right: 0; width: min(320px, calc(100vw - 32px));
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lift);
+  overflow: hidden; }
+.tubes-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.tubes-cap { font-size: 11.5px; color: var(--muted); }
+.tubes-list { max-height: min(56vh, 420px); overflow-y: auto; }
+.tubes-empty { margin: 0; padding: 14px 12px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.tube-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center;
+  padding: 8px 12px; border-bottom: 1px solid var(--faint, var(--line)); }
+.tube-row:last-child { border-bottom: 0; }
+.tube-row.is-match { background: var(--accent-soft); }
+.tube-head { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.tube-name { font: inherit; font-size: 13px; font-weight: 550; color: var(--text); background: none; border: 0;
+  padding: 0; cursor: text; text-align: left; }
+.tube-name:hover { color: var(--accent); }
+.tube-rename { font-size: 13px; min-height: 26px !important; padding: 0 6px; width: 130px; }
+.tube-from { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tube-value { grid-column: 1; font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; color: var(--muted); }
+.tube-unit { margin-left: 4px; }
+.tube-acts { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 4px; }
+.tube-fill { font: inherit; font-size: 11.5px; font-weight: 550; padding: 0 9px; min-height: 26px;
+  border: 1px solid var(--accent); border-radius: 999px; background: var(--panel); color: var(--accent); cursor: pointer; }
+.tube-fill[disabled] { border-color: var(--line); color: var(--muted); opacity: .55; cursor: not-allowed; }
+.tube-icon { font: inherit; font-size: 14px; line-height: 1; width: 24px; height: 24px; display: grid; place-items: center;
+  border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.tube-icon:hover { background: var(--hover); color: var(--text); }
+.tubes-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px; border-top: 1px solid var(--line); }
+.tubes-foot .hint { margin: 0; font-size: 11.5px; }
+.tube-clear { font: inherit; font-size: 11.5px; padding: 0 8px; min-height: 24px; border: 1px solid var(--field-line);
+  border-radius: 6px; background: var(--panel); color: var(--muted); cursor: pointer; flex: none; }
+.tube-clear:hover { border-color: var(--err); color: var(--err); }
 
 /* ---------- UpSet Plot single-active accordion ---------- */
 .upset-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-bottom: 10px; }

@@ -315,6 +315,8 @@
     // geometry it also reads as a scale, which suits a page of measurements, and it belongs to no
     // one discipline the way a flask did.
     mark: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="7" cy="8.4" r="1.75"/><circle cx="12" cy="8.4" r="1.75"/><circle cx="17" cy="8.4" r="1.75"/><rect x="4.2" y="14" width="15.6" height="3.4" rx="1.7"/></svg>',
+    // A microcentrifuge tube: a capped cone, which is what the rack holds.
+    tube: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 3.2h8M9 3.2v4.3l2.1 12a1 1 0 0 0 1.8 0L15 7.5V3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     chevron: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 10l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
 
@@ -434,7 +436,7 @@
       pageInfo(null));
   }
 
-  function toolPage(t, shared) {
+  function toolPage(t, link) {
     const body = h("div", { class: "tool-body" });
     const actions = h("div", { class: "tool-actions" },
       favButton(t.id, true),
@@ -451,11 +453,11 @@
       pageInfo(t.id),
       h("p", { class: "report" }, "Something wrong or missing? ",
         h("a", { href: REPO + "/issues/new?template=wrong_result.md&title=" + encodeURIComponent("[" + t.title + "] "), target: "_blank", rel: "noopener" }, "Tell us on GitHub"), "."));
-    if (typeof t.render === "function") renderTool(t, body, shared);
+    if (typeof t.render === "function") renderTool(t, body, link);
     else {
       body.appendChild(h("p", { class: "muted loading" }, "Loading\u2026"));
       loadTool(t)
-        .then((full) => { body.innerHTML = ""; renderTool(full, body, shared); })
+        .then((full) => { body.innerHTML = ""; renderTool(full, body, link); })
         .catch((e) => { body.innerHTML = ""; body.appendChild(h("p", { class: "error" }, "This tool " + e.message + ". Check your connection and reload the page.")); });
     }
     return page;
@@ -482,13 +484,18 @@
     });
     return true;
   }
-  function renderTool(t, body, shared) {
+  function renderTool(t, body, link) {
     body.innerHTML = "";
+    activeTool = t; activeBody = body;
     try { t.render(body); } catch (e) { body.appendChild(h("p", { class: "error" }, "This tool failed to load: " + e.message)); return; }
+    renderTubes();
     if (t.remember === false) return;
     const fields = fieldsOf(body);
+    const shared = link && link.state;
     const restored = (shared && applyState(fields, shared)) || applyState(fields, prefs.get("inputs." + t.id, null));
     if (shared && restored) toast("Opened with shared inputs");
+    // Named values are applied last and win: they are what the sender actually typed.
+    if (link && link.values && applyParams(fields, link.values)) toast("Opened with shared values");
     let timer = null;
     const save = () => { clearTimeout(timer); timer = setTimeout(() => prefs.set("inputs." + t.id, readState(fieldsOf(body))), 250); };
     body.addEventListener("input", save);
@@ -511,6 +518,252 @@
     try { await navigator.clipboard.writeText(url); toast("Link copied"); }
     catch (e) { window.prompt("Copy this link:", url); }
   }
+
+  // ---------- share a link that carries the values ----------
+  /**
+   * A shared link reads like the calculation it opens: #/dilution?c1=10&c2=1&v2=50.
+   *
+   * The key for a field is its own label, so the link keeps working when a tool gains or loses a
+   * field - unlike the packed "?s=" form, which is positional and breaks on the next release. Where a
+   * label carries a short symbol in brackets, that symbol is the key, which is both shorter and what
+   * the person would have written themselves.
+   */
+  function slugKey(text) {
+    const s = String(text || "").trim();
+    const sym = s.match(/\(([A-Za-z][A-Za-z0-9]{0,3})\)/);
+    const base = sym ? sym[1] : s.replace(/\([^)]*\)/g, " ");
+    return base.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 28);
+  }
+  function fieldLabel(el) {
+    let node = el.parentElement, depth = 0;
+    while (node && depth++ < 4) {
+      const l = node.querySelector("label, .field-label");
+      if (l && l.textContent.trim()) return l.textContent.trim();
+      node = node.parentElement;
+    }
+    return "";
+  }
+  function keyFor(el, i) {
+    const aria = el.getAttribute("aria-label") || "";
+    // numberField labels its unit menu "<field> unit"; it must not collide with the number itself.
+    if (/\sunit$/i.test(aria)) return (slugKey(aria.replace(/\sunit$/i, "")) || "f" + (i + 1)) + "-u";
+    if (el.type === "radio") {
+      const group = el.closest("[role=radiogroup]");
+      return slugKey((group && group.getAttribute("aria-label")) || el.name) || "opt";
+    }
+    return slugKey(aria || fieldLabel(el)) || "f" + (i + 1);
+  }
+  /** One key per field, deduplicated; every radio of a group shares the group's key. */
+  function keysOf(fields) {
+    const used = Object.create(null), groups = Object.create(null);
+    return fields.map((f, i) => {
+      if (f.type === "radio" && f.name && groups[f.name]) return groups[f.name];
+      let k = keyFor(f, i);
+      if (used[k]) { let n = 2; while (used[k + "-" + n]) n++; k += "-" + n; }
+      used[k] = true;
+      if (f.type === "radio" && f.name) groups[f.name] = k;
+      return k;
+    });
+  }
+  function paramsOf(fields) {
+    const keys = keysOf(fields), out = [];
+    fields.forEach((f, i) => {
+      if (f.type === "radio") { if (f.checked) out.push([keys[i], f.value]); return; }
+      // Both states are written: a receiver whose default differs would otherwise keep their own.
+      if (f.type === "checkbox") { out.push([keys[i], f.checked ? "1" : "0"]); return; }
+      const v = String(f.value == null ? "" : f.value).trim();
+      // A pasted table is data, not a parameter; it would also blow the length a URL can carry.
+      if (!v || v.length > 120) return;
+      out.push([keys[i], v]);
+    });
+    return out;
+  }
+  function applyParams(fields, params) {
+    const keys = keysOf(fields);
+    let hit = false;
+    fields.forEach((f, i) => {
+      if (!params.has(keys[i])) return;
+      const v = params.get(keys[i]);
+      if (f.type === "radio") {
+        if (f.value !== v) return;
+        hit = true;
+        if (!f.checked) { f.checked = true; f.dispatchEvent(new Event("change", { bubbles: true })); }
+        return;
+      }
+      if (f.type === "checkbox") {
+        const on = v === "1" || v === "true";
+        hit = true;
+        if (on !== f.checked) { f.checked = on; f.dispatchEvent(new Event("change", { bubbles: true })); }
+        return;
+      }
+      // A unit the menu no longer offers is left alone rather than silently read as something else.
+      if (f.tagName === "SELECT" && !Array.from(f.options).some((o) => o.value === v)) return;
+      hit = true;
+      if (f.value !== String(v)) {
+        f.value = v;
+        f.dispatchEvent(new Event("input", { bubbles: true }));
+        f.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+    return hit;
+  }
+  function valueLink(t, body) {
+    const qs = paramsOf(fieldsOf(body)).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
+    return location.href.split("#")[0] + "#/" + t.id + (qs ? "?" + qs : "");
+  }
+  async function copyValueLink(t, body) {
+    const url = valueLink(t, body);
+    if (url.length > 2000) return copyLink(t, body);
+    try { await navigator.clipboard.writeText(url); toast("Link with values copied"); }
+    catch (e) { window.prompt("Copy this link:", url); }
+  }
+
+  // ---------- Active Tubes ----------
+  let activeTool = null, activeBody = null;
+  const TUBES = LK.tubes;
+
+  const tubesLabel = h("span", { class: "tubes-count" }, "Tubes");
+  const tubesBtn = h("button", { type: "button", class: "tubes-btn", "aria-expanded": "false", "aria-controls": "tubes-panel",
+    title: "Values you saved from other tools" },
+    h("span", { class: "tubes-mark", "aria-hidden": "true", html: ICON.tube }), tubesLabel);
+  const tubesList = h("div", { class: "tubes-list" });
+  const tubesPanel = h("div", { class: "tubes-panel", id: "tubes-panel", hidden: true });
+  const tubesDock = h("div", { class: "tubes-dock" }, tubesBtn, tubesPanel);
+
+  /** Every unit the tool on screen offers, read off its own fields - no per-tool list to maintain. */
+  function unitsOffered() {
+    if (!activeBody) return [];
+    const out = [];
+    activeBody.querySelectorAll(".input-group select option").forEach((o) => out.push(o.value));
+    activeBody.querySelectorAll(".unit-tag").forEach((e) => out.push(e.textContent));
+    return out;
+  }
+
+  /** Put a tube into the first field whose unit menu offers that very unit. Returns the field's label. */
+  function fillTube(tube) {
+    if (!activeBody) return null;
+    const want = TUBES.normUnit(tube.unit);
+    for (const field of Array.from(activeBody.querySelectorAll(".field"))) {
+      const input = field.querySelector(".input-group input");
+      if (!input) continue;
+      const select = field.querySelector(".input-group select");
+      const tag = field.querySelector(".unit-tag");
+      if (select) {
+        const opt = Array.from(select.options).find((o) => TUBES.normUnit(o.value) === want);
+        if (!opt) continue;
+        select.value = opt.value;
+      } else if (!tag || TUBES.normUnit(tag.textContent) !== want) continue;
+      input.value = tube.value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      if (select) select.dispatchEvent(new Event("change", { bubbles: true }));
+      const label = field.querySelector("label");
+      return (label && label.textContent.trim()) || "this tool";
+    }
+    return null;
+  }
+
+  let pulseTimer = null;
+  function pulseDock() {
+    tubesBtn.classList.remove("is-pulse");
+    void tubesBtn.offsetWidth; // restart the animation when two tubes are saved in a row
+    tubesBtn.classList.add("is-pulse");
+    clearTimeout(pulseTimer);
+    pulseTimer = setTimeout(() => tubesBtn.classList.remove("is-pulse"), 700);
+  }
+
+  function tubeRow(tube, units) {
+    const canFill = !!activeBody && TUBES.matches(tube, units);
+    const name = h("button", { type: "button", class: "tube-name", title: "Rename" }, tube.name);
+    name.addEventListener("click", () => {
+      const input = h("input", { type: "text", class: "tube-rename", value: tube.name, "aria-label": "Tube name", "data-no-remember": "" });
+      const commit = () => { TUBES.rename(tube.id, input.value); renderTubes(); };
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") commit(); if (e.key === "Escape") renderTubes(); });
+      input.addEventListener("blur", commit);
+      name.replaceWith(input);
+      input.focus(); input.select();
+    });
+    const from = byId(tube.toolId);
+    const fill = h("button", { type: "button", class: "tube-fill", disabled: !canFill,
+      title: canFill ? "Put this value into the field that takes it" : "No field here takes " + (tube.unit || "this unit") }, "Fill");
+    fill.addEventListener("click", () => {
+      const where = fillTube(tube);
+      toast(where ? "Filled " + tube.name + " into " + where : "No field here takes " + (tube.unit || "this unit"));
+      if (where) openTubes(false);
+    });
+    // U+2398 is tofu on many Windows and Android fonts, so the icon is drawn rather than typed.
+    const copy = h("button", { type: "button", class: "tube-icon", title: "Copy the value", "aria-label": "Copy value",
+      html: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 5.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 1.5 2.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' });
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(tube.value); toast("Value copied"); } catch (e) { window.prompt("Copy:", tube.value); }
+    });
+    const del = h("button", { type: "button", class: "tube-icon", title: "Delete this tube", "aria-label": "Delete tube" }, "×");
+    del.addEventListener("click", () => { TUBES.remove(tube.id); renderTubes(); });
+    return h("div", { class: "tube-row" + (canFill ? " is-match" : "") },
+      h("div", { class: "tube-head" }, name, h("span", { class: "tube-from" }, from ? from.title : tube.toolId || "")),
+      h("div", { class: "tube-value" }, tube.value, tube.unit ? h("span", { class: "tube-unit" }, tube.unit) : null),
+      h("div", { class: "tube-acts" }, fill, copy, del));
+  }
+
+  function renderTubes() {
+    const list = TUBES.all();
+    tubesLabel.textContent = list.length ? "Tubes (" + list.length + ")" : "Tubes";
+    tubesBtn.classList.toggle("has-tubes", list.length > 0);
+    const units = unitsOffered();
+    tubesList.innerHTML = "";
+    if (!list.length) {
+      tubesList.appendChild(h("p", { class: "tubes-empty" },
+        "Nothing saved yet. Any result with a number has a ", h("b", null, "+ Save Tube"), " button — what you keep here can be filled straight into another tool."));
+    } else {
+      list.slice().reverse().forEach((t) => tubesList.appendChild(tubeRow(t, units)));
+    }
+    tubesPanel.innerHTML = "";
+    const clearAll = h("button", { type: "button", class: "tube-clear" }, "Clear all");
+    clearAll.addEventListener("click", () => { TUBES.clear(); renderTubes(); });
+    tubesPanel.append(
+      h("div", { class: "tubes-head" }, h("b", null, "Active Tubes"),
+        h("span", { class: "tubes-cap" }, list.length + " / " + TUBES.MAX)),
+      tubesList,
+      h("div", { class: "tubes-foot" },
+        h("span", { class: "hint" }, activeBody ? "Highlighted tubes fit a field on this page." : "Open a tool to fill a tube into it."),
+        list.length ? clearAll : null));
+  }
+
+  function openTubes(on) {
+    const show = on === undefined ? tubesPanel.hasAttribute("hidden") : on;
+    if (show) renderTubes();
+    if (show) tubesPanel.removeAttribute("hidden"); else tubesPanel.setAttribute("hidden", "");
+    tubesBtn.setAttribute("aria-expanded", show ? "true" : "false");
+    tubesDock.classList.toggle("is-open", show);
+  }
+  tubesBtn.addEventListener("click", (e) => { e.stopPropagation(); openTubes(); });
+  document.addEventListener("click", (e) => { if (!tubesDock.contains(e.target)) openTubes(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") openTubes(false); });
+  TUBES.onChange(() => { if (!tubesPanel.hasAttribute("hidden")) renderTubes(); });
+
+  // The two buttons that act on a finished result (js/ui.js calls these).
+  LK.resultHooks.push((r) => {
+    if (!activeTool || !r || !r.primary) return null;
+    const raw = r.primary.value instanceof Node ? r.primary.value.textContent : r.primary.value;
+    const got = r.save || TUBES.parseValue(raw);
+    if (!got || !got.value) return null;
+    const b = h("button", { type: "button", class: "pill-btn", title: "Keep this value in Active Tubes" }, "+ Save Tube");
+    b.addEventListener("click", () => {
+      const res = TUBES.add({ value: got.value, unit: got.unit, toolId: activeTool.id });
+      if (!res.ok) { toast(res.error); return; }
+      b.textContent = "Saved"; b.classList.add("ok");
+      setTimeout(() => { b.textContent = "+ Save Tube"; b.classList.remove("ok"); }, 1600);
+      renderTubes(); pulseDock();
+      toast("Saved as " + res.tube.name + " · rename it in Tubes");
+    });
+    return b;
+  });
+  LK.resultHooks.push(() => {
+    if (!activeTool || activeTool.remember === false) return null;
+    const t = activeTool, body = activeBody;
+    const b = h("button", { type: "button", class: "pill-btn", title: "Copy a link that opens this tool with these values" }, "Share link");
+    b.addEventListener("click", () => copyValueLink(t, body));
+    return b;
+  });
 
   // ---------- static page content (SEO article from the HTML) ----------
   // The article is in the HTML so search engines see it without running scripts.
@@ -548,7 +801,10 @@
     const raw = (location.hash || "").replace(/^#\/?/, "");
     const [path, query] = raw.split("?");
     const params = new URLSearchParams(query || "");
-    return { id: decodeURIComponent(path), shared: params.get("s") ? decodeState(params.get("s")) : null };
+    // "s" is the packed form an older Copy link produced; everything else is a named input value, so
+    // a shared link stays readable and survives a tool gaining or losing a field.
+    const values = [...params.keys()].filter((k) => k !== "s").length ? params : null;
+    return { id: decodeURIComponent(path), shared: params.get("s") ? decodeState(params.get("s")) : null, values };
   }
   function badgePage() {
     const page = h("div", { class: "page" }, h("p", { class: "muted loading" }, "Loading\u2026"));
@@ -572,7 +828,7 @@
   }
 
   function route() {
-    const { id, shared } = parseHash();
+    const { id, shared, values } = parseHash();
     if (id === "badges") {
       current = null;
       main.innerHTML = "";
@@ -586,8 +842,9 @@
     }
     const t = byId(id);
     current = t ? t.id : null;
+    activeTool = null; activeBody = null;
     main.innerHTML = "";
-    main.appendChild(t ? toolPage(t, shared) : homePage());
+    main.appendChild(t ? toolPage(t, { state: shared, values }) : homePage());
     main.appendChild(footer());
     document.title = t ? t.title + " · Xook" : "Xook · Free lab calculators and tools";
     virtualPath(t ? t.id + "-calculator" : "");
@@ -599,8 +856,9 @@
       prefs.set("recent", recent);
       window.scrollTo(0, 0);
       main.focus({ preventScroll: true });
-      if (shared) history.replaceState(null, "", "#/" + t.id);
+      if (shared || values) history.replaceState(null, "", "#/" + t.id);
     }
+    renderTubes();
   }
 
   // ---------- events ----------
@@ -642,6 +900,7 @@
   scrim.addEventListener("click", () => document.body.classList.remove("nav-open"));
   const topbar = h("header", { class: "topbar" }, menuBtn, h("a", { class: "brand-name", href: "#/" }, "Xook"));
 
-  document.getElementById("app").append(topbar, sidebar, scrim, main, toastEl);
+  document.getElementById("app").append(topbar, sidebar, scrim, main, tubesDock, toastEl);
+  renderTubes();
   route();
 })(window.LK);

@@ -108,6 +108,51 @@
         run();
       };
 
+      /**
+       * Bring a saved value in as a stock block, so a flow can start from a real measurement instead
+       * of a typed-in one. A volume tube becomes the block's volume (converted to the microlitres the
+       * simulator works in); anything else becomes its concentration.
+       */
+      const tubeSel = F.select("", [{ value: "", label: "Import from Active Tubes\u2026" }], () => {});
+      const refreshTubes = () => {
+        const T = LK.tubes;
+        const list = T ? T.all() : [];
+        tubeSel.innerHTML = "";
+        tubeSel.appendChild(h("option", { value: "" }, list.length ? "Import from Active Tubes\u2026" : "Active Tubes is empty"));
+        list.forEach((t) => tubeSel.appendChild(h("option", { value: t.id }, t.name + " \u00b7 " + t.value + (t.unit ? " " + t.unit : ""))));
+        tubeSel.disabled = !list.length;
+      };
+      const microlitres = (value, unit) => {
+        const T = LK.tubes, V = LK.units.VOLUME;
+        const key = Object.keys(V).find((k) => T.normUnit(k) === T.normUnit(unit));
+        return key ? (value * V[key]) / V["\u00b5L"] : value;
+      };
+      tubeSel.addEventListener("change", () => {
+        const T = LK.tubes;
+        const tube = (T ? T.all() : []).find((x) => x.id === tubeSel.value);
+        tubeSel.value = "";
+        if (!tube) return;
+        const value = LK.units.num(tube.value);
+        if (isNaN(value)) return;
+        const isVolume = T.unitKind(tube.unit) === "volume";
+        const params = { name: tube.name, kind: "dna", bp: 0,
+          volume: isVolume ? Math.round(microlitres(value, tube.unit) * 1000) / 1000 : 10,
+          conc: isVolume ? 0 : value };
+        const id = "stock-" + Date.now().toString(36);
+        state.nodes.push({ id, type: "stock", x: 30, y: 30 + (state.nodes.length % 8) * 24, params });
+        state.selected = id;
+        run();
+        if (LK.toast) LK.toast("Added " + tube.name + " as a stock block");
+      });
+      refreshTubes();
+      // The rack can change while this page is open (another tab, or a tube deleted from the drawer),
+      // and the menu is built once: keep it in step, and stop listening when the tool goes away.
+      const unsubscribe = LK.tubes.onChange(() => {
+        if (!root.isConnected) { unsubscribe(); return; }
+        refreshTubes();
+      });
+      tubeSel.addEventListener("pointerdown", refreshTubes);
+
       const removeSelected = () => {
         if (state.selectedEdge !== null) {
           state.edges.splice(state.selectedEdge, 1);
@@ -134,6 +179,7 @@
       F.frame(root, {
         controls: [F.field("Template", presetSel),
           h("p", { class: "tally-actions" }, addSel, btn("Add step", addNode)),
+          h("p", { class: "tally-actions" }, tubeSel),
           h("p", { class: "tally-actions" }, btn("Run flow", run, "btn btn-primary"), btn("Reset", () => load(presetSel.value)),
             btn("Delete selected", removeSelected)),
           h("p", { class: "hint" }, "Drag a block to move it. Click an output port, then an input port, to connect them. "

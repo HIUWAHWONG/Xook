@@ -254,7 +254,16 @@
     const aEl = benchAlerts(r.alerts); if (aEl) el.appendChild(aEl);
     const fEl = formulaBar(r.formula); if (fEl) { el.appendChild(fEl); lines.push("Formula: " + r.formula); }
     if (r.note) el.appendChild(h("p", { class: "note" }, r.note));    
-    el.appendChild(copyButton(() => lines.concat(r.steps || []).join("\n")));
+    const actions = h("div", { class: "result-actions" }, copyButton(() => lines.concat(r.steps || []).join("\n")));
+    // Anything else that acts on a finished result - saving it to the rack, sharing the inputs that
+    // produced it - registers a builder here. They belong to the shell, so a tool rendered on its own
+    // (or in a test with no shell) simply gets the copy button.
+    for (const make of LK.resultHooks) {
+      let btn = null;
+      try { btn = make(r); } catch (e) { btn = null; }
+      if (btn) actions.appendChild(btn);
+    }
+    el.appendChild(actions);
   }
 
   function copyButton(getText) {
@@ -303,6 +312,8 @@
   LK.formulaBar = formulaBar;
   LK.benchAlerts = benchAlerts;
   LK.seqClean = seqClean;
+  // Builders for the buttons under a result; the shell fills this in (see showResult).
+  LK.resultHooks = LK.resultHooks || [];
   LK.tools = LK.tools || [];
   // app.js replaces this once the shell is running (it also resolves anything waiting on the file).
   LK.registerTool = (def) => LK.tools.push(def);

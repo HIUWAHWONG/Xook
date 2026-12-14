@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=aa8dfe7247">
+  <link rel="stylesheet" href="css/app.css?v=35627c2812">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Standard curve (Xook)","url":"https://xook.uk/stdcurve-calculator","description":"Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Linear or 4PL?","acceptedAnswer":{"@type":"Answer","text":"Use a straight line when the standards really are straight over the range your samples fall in — BCA and Bradford usually are, up to about 1000 and 1500 µg/mL. Use 4PL for ELISA and for any assay with a plateau at both ends. A 4PL needs at least four standards, and is far better with six or more."}},{"@type":"Question","name":"What does r² tell me?","acceptedAnswer":{"@type":"Answer","text":"Only how well the chosen model describes these standards. An r² of 0.999 on a curved assay fitted with a straight line still gives wrong concentrations at the ends. Look at where the points sit around the line, not just the number."}},{"@type":"Question","name":"My sample reads above the top standard.","acceptedAnswer":{"@type":"Answer","text":"Then its concentration is extrapolated, and extrapolation past a standard curve is guesswork. Dilute the sample and read it again."}},{"@type":"Question","name":"Does it handle dilution?","acceptedAnswer":{"@type":"Answer","text":"Yes — set the dilution factor and the reported concentration is multiplied back up to the neat sample."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -72,27 +72,28 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=aa8dfe7247"></script>
-  <script src="js/lib/units.js?v=aa8dfe7247"></script>
-  <script src="js/lib/bench.js?v=aa8dfe7247"></script>
-  <script src="js/lib/labdata.js?v=aa8dfe7247"></script>
-  <script src="js/lib/nucleic.js?v=aa8dfe7247"></script>
-  <script src="js/lib/plate.js?v=aa8dfe7247"></script>
-  <script src="js/lib/qr.js?v=aa8dfe7247"></script>
-  <script src="js/lib/solutions.js?v=aa8dfe7247"></script>
-  <script src="js/ui.js?v=aa8dfe7247"></script>
-  <script src="js/icons.js?v=aa8dfe7247"></script>
-  <script src="js/ads.js?v=aa8dfe7247"></script>
-  <script src="js/store.js?v=aa8dfe7247"></script>
-  <script src="js/tools-manifest.js?v=aa8dfe7247"></script>
+  <script src="js/version.js?v=35627c2812"></script>
+  <script src="js/lib/units.js?v=35627c2812"></script>
+  <script src="js/lib/bench.js?v=35627c2812"></script>
+  <script src="js/lib/labdata.js?v=35627c2812"></script>
+  <script src="js/lib/nucleic.js?v=35627c2812"></script>
+  <script src="js/lib/plate.js?v=35627c2812"></script>
+  <script src="js/lib/qr.js?v=35627c2812"></script>
+  <script src="js/lib/solutions.js?v=35627c2812"></script>
+  <script src="js/lib/tubes.js?v=35627c2812"></script>
+  <script src="js/ui.js?v=35627c2812"></script>
+  <script src="js/icons.js?v=35627c2812"></script>
+  <script src="js/ads.js?v=35627c2812"></script>
+  <script src="js/store.js?v=35627c2812"></script>
+  <script src="js/tools-manifest.js?v=35627c2812"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=aa8dfe7247"></script>
-  <script src="js/lib/stats.js?v=aa8dfe7247"></script>
-  <script src="js/lib/figui.js?v=aa8dfe7247"></script>
-  <script src="js/lib/grid.js?v=aa8dfe7247"></script>
-  <script src="js/tools/stdcurve.js?v=aa8dfe7247"></script>
+  <script src="js/lib/plot.js?v=35627c2812"></script>
+  <script src="js/lib/stats.js?v=35627c2812"></script>
+  <script src="js/lib/figui.js?v=35627c2812"></script>
+  <script src="js/lib/grid.js?v=35627c2812"></script>
+  <script src="js/tools/stdcurve.js?v=35627c2812"></script>
 
-  <script src="js/app.js?v=aa8dfe7247"></script>
+  <script src="js/app.js?v=35627c2812"></script>
 </body>
 </html>

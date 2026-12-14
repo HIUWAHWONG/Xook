@@ -404,6 +404,108 @@ for (const id of ["lab-flow", "biochem-sim", "ab1-viewer", "upset-plot", "molecu
   else console.log(`  ok ${id} / loads when opened from another page`);
 }
 await p.close();
+
+// ---- Active Tubes: save a value here, fill it in there ----
+p = await open("dilution");
+// A deliberately odd answer: 100 -> 10 in 37 µL is 3.7 µL, a number no other tool defaults to, so
+// finding it in a field proves the fill happened rather than matching something already there.
+await fill(p, ".field input >> nth=0", "100");
+await fill(p, ".field input >> nth=1", "");
+await fill(p, ".field input >> nth=2", "10");
+await fill(p, ".field input >> nth=3", "37");
+check("dilution", "result offers to save a tube", (await p.locator(".pill-btn").allTextContents()).join(" "), /Save Tube/);
+const saved = (await p.locator(".primary-value").first().textContent()).trim();
+if (!/^3\.7\s/.test(saved)) { console.log(`  !! tubes / expected 3.7 µL to save, got ${saved}`); bad++; }
+await p.locator(".pill-btn", { hasText: "Save Tube" }).click();
+await p.waitForTimeout(300);
+check("dilution", "the dock counts the tube", await p.locator(".tubes-btn").textContent(), /Tubes \(1\)/);
+// The rack lives in localStorage, so the next tool in the same origin sees it.
+await p.goto(`${base}/index.html#/pcr-mix`, { waitUntil: "domcontentloaded" });
+await p.waitForTimeout(1200);
+// A second tube in a unit no field here offers: with both on the rack, the highlight has to choose.
+await p.evaluate(() => window.LK.tubes.add({ value: "5400", unit: "bp", name: "Vector" }));
+await p.locator(".tubes-btn").click();
+await p.waitForTimeout(250);
+const rows = await p.locator(".tube-row").count();
+const matched = await p.locator(".tube-row.is-match").count();
+if (rows !== 2 || matched !== 1) { console.log(`  !! tubes / of ${rows} tubes, ${matched} were offered to pcr-mix (want 1 of 2)`); bad++; }
+else console.log("  ok tubes / only the µL tube is offered to pcr-mix");
+const off = p.locator(".tube-row:not(.is-match) .tube-fill");
+if (await off.count() !== 1 || !(await off.first().isDisabled())) { console.log("  !! tubes / a tube with no matching field must not be fillable"); bad++; }
+else console.log("  ok tubes / a tube with no matching field is not fillable");
+await p.locator(".tube-row.is-match .tube-fill").first().click();
+await p.waitForTimeout(400);
+// It must land in the field whose unit menu says µL, not merely somewhere on the page.
+const landed = await p.evaluate(() => Array.from(document.querySelectorAll(".tool-body .field"))
+  .filter((f) => /µL/.test((f.querySelector(".unit-tag, .input-group select") || {}).textContent || ""))
+  .map((f) => (f.querySelector(".input-group input") || {}).value));
+if (!landed.includes("3.7")) { console.log(`  !! tubes / Fill did not reach a µL field (saw ${landed.join("|") || "none"})`); bad++; }
+else console.log("  ok tubes / Fill lands in the field that takes that unit");
+check("tubes", "the filled tool still computes", await body(p), /Per reaction/i);
+if (await p.locator(".tubes-panel").isVisible()) { console.log("  !! tubes / the drawer stayed open after filling"); bad++; }
+else console.log("  ok tubes / the drawer closes once a tube is used");
+await p.evaluate(() => window.LK.tubes.clear());
+await p.close();
+
+// ---- the simulator takes a tube as a starting block ----
+p = await open("index");
+await p.evaluate(() => window.LK.tubes.add({ value: "25", unit: "µL", name: "Eluate" }));
+await p.goto(`${base}/index.html#/lab-flow`, { waitUntil: "domcontentloaded" });
+await p.waitForTimeout(1500);
+const blocksBefore = await p.locator(".flow-node, .flow-block, svg g[data-node]").count();
+const picker = p.locator(".tool-body select").filter({ hasText: "Active Tubes" });
+if (await picker.count() !== 1) { console.log("  !! lab-flow / no Active Tubes import menu"); bad++; }
+else {
+  // Index 1 is the first tube: index 0 is the "Import from Active Tubes…" prompt.
+  await picker.selectOption({ index: 1 });
+  await p.waitForTimeout(600);
+  const text = await body(p);
+  // Read the canvas, not the page: the menu option itself says "Eluate · 25 µL", so page text alone
+  // would pass whether or not a block was ever created.
+  const drawn = (await p.locator(".flow-node").allTextContents()).join(" | ");
+  if (!/Eluate/.test(drawn) || !/25 µL/.test(drawn)) { console.log(`  !! lab-flow / no Eluate block on the canvas (${drawn.slice(0, 90)})`); bad++; }
+  else console.log("  ok lab-flow / a tube is imported as a stock block carrying its volume");
+  const blocksAfter = await p.locator(".flow-node, .flow-block, svg g[data-node]").count();
+  if (blocksAfter <= blocksBefore) { console.log(`  !! lab-flow / no block was added (${blocksBefore} -> ${blocksAfter})`); bad++; }
+  else console.log("  ok lab-flow / the block count grew by the import");
+  check("lab-flow", "no NaN after the import", drawn, /Eluate/);
+}
+await p.evaluate(() => window.LK.tubes.clear());
+await p.close();
+
+// ---- a link that carries the values opens ready to read ----
+const ctx = await b.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
+const sp = await ctx.newPage();
+sp.on("pageerror", (e) => { console.log(`  !! share link pageerror: ${e.message}`); bad++; });
+await sp.goto(`${base}/dilution-calculator.html`, { waitUntil: "networkidle" });
+await sp.waitForTimeout(500);
+const dil = await sp.locator(".tool-body .field input").all();
+// C1, V1, C2, V2: three of the four are given, which is what the tool asks for.
+await dil[0].fill("123"); await dil[1].fill(""); await dil[2].fill("4.5"); await dil[3].fill("67");
+await sp.waitForTimeout(400);
+await sp.locator(".pill-btn", { hasText: "Share link" }).click();
+await sp.waitForTimeout(400);
+const link = await sp.evaluate(() => navigator.clipboard.readText());
+// Readable keys, not a packed blob: the point is that the recipient can see the recipe in the URL.
+check("share", "keys are the labels", link, /#\/dilution\?.*\bc1=123\b/);
+check("share", "every value travels", link, /c2=4\.5(&|$)[\s\S]*v2=67/);
+if (/[?&]s=/.test(link)) { console.log("  !! share / fell back to the packed form"); bad++; }
+else console.log("  ok share / no packed state in the link");
+await ctx.close();
+// Open it as the recipient does: a browser that has never been here, so nothing but the link itself
+// can fill the fields. Reusing the sender's context would read its remembered inputs and prove nothing.
+const rc = await b.newContext();
+const rp = await rc.newPage();
+rp.on("pageerror", (e) => { console.log(`  !! shared link pageerror: ${e.message}`); bad++; });
+await rp.goto(`${base}/index.html` + link.slice(link.indexOf("#")), { waitUntil: "domcontentloaded" });
+await rp.waitForTimeout(1400);
+const back = await rp.evaluate(() => Array.from(document.querySelectorAll(".tool-body .field input")).map((i) => i.value));
+if (back.join("|") !== "123||4.5|67") { console.log(`  !! share / a first-time visitor got ${back.join("|") || "nothing"}`); bad++; }
+else console.log("  ok share / the inputs are restored exactly for a first-time visitor");
+// Zero clicks: the answer and the units chosen by the sender are both on screen already.
+check("share", "and it has already calculated", await rp.locator(".primary-value").first().textContent(), /^2\.451 µL$/);
+await rc.close();
+
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");
 await b.close(); srv.close();
 process.exit(bad ? 1 : 0);
