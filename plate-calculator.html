@@ -43,6 +43,23 @@
     <p>The columns are the common Well / Row / Column / Type / Name set, which most readers and qPCR instruments take directly or after matching columns in their import dialog. Software that insists on its own template is easiest to fill from this export.</p>
     <h3>Does it handle 6-, 24- or 48-well plates?</h3>
     <p>Not at the moment &mdash; 96 and 384 are the formats it draws. The smaller formats are easy enough to lay out by hand that they have not been worth adding yet.</p>
+    <h2>Laying out a plate</h2>
+    <h3>Edge wells are not the same as the middle</h3>
+    <p>Outer wells evaporate faster and sit at a different temperature, and in a 96-well plate that is worth several
+    percent on a reading &mdash; more over a long incubation. Fill the perimeter with medium or PBS and leave it out of
+    the analysis, or accept that row A and row H are not comparable with the middle.</p>
+    <ul>
+    <li><b>Randomise or block, do not run conditions in column order.</b> A plate read left to right means the last column
+    has been at room temperature longest, which is indistinguishable from a treatment effect.</li>
+    <li><b>Replicates apart, not adjacent.</b> Three wells side by side share whatever is wrong with that part of the
+    plate.</li>
+    <li><b>Keep standards and blanks on every plate.</b> A curve carried over from another plate assumes nothing changed
+    about the reagents or the reader.</li>
+    <li><b>Working volumes:</b> about 100&ndash;200 &micro;L for a 96-well, 0.5&ndash;1 mL for a 24-well,
+    2&ndash;3 mL for a 6-well. Filling to the brim spills on the first move.</li>
+    </ul>
+    <p>For seeding densities per vessel see <a href="cells-calculator">cell count &amp; seeding</a>, and to turn a raw
+    8 &times; 12 export into blanked group means, <a href="plate-reader-parser-calculator">plate reader parser</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More lab management tools</h2>
     <p><a href="timers-calculator">Bench timers</a> · <a href="maintenance-calculator">Equipment schedule</a> · <a href="boxes-calculator">Freezer box map</a> · <a href="inventory-calculator">Reagent inventory</a> · <a href="labels-calculator">Tube labels &amp; QR</a></p>

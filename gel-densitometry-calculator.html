@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Gel densitometry – free online tool | Xook</title>
-  <meta name="description" content="Normalise band intensities to a loading control and to the control group, with SD and a figure. Free, no sign-up, runs in your browser.">
+  <title>Western Blot Densitometry &amp;amp; Loading Control Normaliser | Xook</title>
+  <meta name="description" content="Paste ImageJ or Image Lab columns: background subtracted, target divided by loading control, expressed against the control group, with group mean, SD and a figure.">
   <link rel="canonical" href="https://xook.uk/gel-densitometry-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Gel densitometry – free online tool | Xook">
-  <meta property="og:description" content="Normalise band intensities to a loading control and to the control group, with SD and a figure. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="Western Blot Densitometry &amp;amp; Loading Control Normaliser | Xook">
+  <meta property="og:description" content="Paste ImageJ or Image Lab columns: background subtracted, target divided by loading control, expressed against the control group, with group mean, SD and a figure.">
   <meta property="og:url" content="https://xook.uk/gel-densitometry-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,9 +34,25 @@
   <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
 
   <article id="page-info" class="page-info" data-tool="gel-densitometry">
-    <h1 class="seo-h1">Gel densitometry</h1>
+    <h1 class="seo-h1">Western Blot Densitometry Normalisation Calculator</h1>
     <h2>About the Gel densitometry tool</h2>
     <p>Normalise band intensities to a loading control and to the control group, with SD and a figure.</p>
+    <h2>Quantifying a blot without fooling yourself</h2>
+    <h3>Saturation is the failure you cannot see in the numbers</h3>
+    <p>A band at the top of the detector's range reads <b>lower</b> than it is, so the ratio moves the wrong way and
+    nothing in the arithmetic looks odd. Check the raw intensities against the bit depth: anything within a couple of
+    percent of 255 (8-bit) or 65,535 (16-bit) is saturated. Re-image with a shorter exposure; no correction recovers it.</p>
+    <ul>
+    <li><b>Both signals must be in the linear range.</b> A loading control exposed to saturation flattens the very
+    differences you are normalising to, which usually makes a real effect disappear.</li>
+    <li><b>Subtract a local background</b>, from an equal-area box beside the band on the same lane, not a global value.</li>
+    <li><b>Normalise to total protein where you can.</b> Stain-free or Ponceau beats GAPDH or actin, both of which change
+    with confluence, hypoxia and most treatments.</li>
+    <li><b>Express against the control group, not against lane 1.</b> With n = 3 the control mean is the sensible
+    denominator; a single lane carries its own error into every other value.</li>
+    </ul>
+    <p>For the loading that produced the blot see <a href="protein-wb-calculator">BCA / Bradford &amp; WB loading</a>, and
+    for plotting groups with their points, <a href="barplot-calculator">bar plots</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More dna, rna &amp; protein tools</h2>
     <p><a href="batch-nucleic-acid-qc-calculator">Batch DNA/RNA QC</a> · <a href="protein-wb-calculator">BCA / Bradford &amp; WB loading</a> · <a href="nucleic-acid-calculator">DNA &amp; RNA quantity</a> · <a href="copy-number-calculator">DNA copy number</a> · <a href="protein-mw-calculator">Protein MW &amp; pI</a> · <a href="qpcr-calculator">qPCR fold change &amp; efficiency</a></p>

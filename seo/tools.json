@@ -533,7 +533,9 @@
   "related": [
    "cells",
    "transfection-mix"
-  ]
+  ],
+  "guideTitle": "Measuring a doubling time",
+  "guide": "<h3>Measure it in the exponential phase or not at all</h3>\n<p>A doubling time taken across a lag phase, or across confluence, is an average of two different growth rates and\ndescribes neither. Count when the culture is between roughly 20% and 80% confluent, and over an interval giving\n<b>two to four doublings</b> &mdash; fewer than one and the answer is mostly the error on two counts; more than about\neight and the culture has been through the stationary phase on the way.</p>\n<ul>\n<li><b>Count the same way both times.</b> Trypsinisation efficiency, the counting chamber and whether dead cells are\nexcluded all shift the number; only the ratio matters, so consistency beats accuracy here.</li>\n<li><b>Typical figures:</b> HEK293 and HeLa 20&ndash;24 h, CHO 14&ndash;18 h, primary fibroblasts 30&ndash;48 h,\n<i>E. coli</i> in LB about 20 min. A mammalian line reading under 12 h is usually a counting error, not a fast\nclone.</li>\n<li><b>Watch it drift.</b> A line that slows by several hours over a few passages is approaching senescence or has\npicked up mycoplasma, and the doubling time is often the first sign.</li>\n</ul>\n<p>For the counts themselves see <a href=\"cells-calculator\">cell count &amp; seeding</a>, and for seeding at a density\nthat lands where you want it, the same tool works backwards from the target.</p>"
  },
  "dimer": {
   "method": "<p>Each pair of primers is slid against each other in every register. Runs of contiguous matched base pairs are scored with the <b>SantaLucia (1998) nearest-neighbour</b> free energies at 37 °C plus helix initiation terms, and the register with the lowest total ΔG is reported. A hairpin needs a stem of at least 3 bp and a loop of at least 3 nt, scored as the stem energy plus a loop penalty.</p><p>Mismatches and bulges inside a duplex are not parameterised: a mismatch simply breaks a run. The numbers are therefore for comparing candidates, not for quoting as thermodynamic values.</p>",
@@ -570,7 +572,9 @@
     "Where is the box map stored?",
     "In your browser, on the device you are using. Nothing is uploaded. Export the file to move the map to another computer or to hand it to the lab."
    ]
-  ]
+  ],
+  "guideTitle": "Keeping a freezer box findable",
+  "guide": "<h3>The position is the identifier</h3>\n<p>A tube labelled only with a sample name is lost the moment it leaves its box. Record <b>freezer, shelf, rack, box,\nposition</b> for everything, and keep the box map with the box rather than in someone's notebook. A 9 &times; 9 box is\n81 positions; at &minus;80&nbsp;&deg;C you have perhaps a minute of searching before the whole rack starts to\nthaw.</p>\n<ul>\n<li><b>Number positions one way and stick to it.</b> A1 top-left, rows lettered, columns numbered &mdash; the same\nconvention as a plate &mdash; so anyone can find A7 without the map.</li>\n<li><b>Leave the last row empty</b> for incoming samples. A full box forces people to start an unlabelled one.</li>\n<li><b>Write on the cap and the side.</b> Cap labels are unreadable once the box is in a rack; side labels frost\nover.</li>\n<li><b>Record the date and the freeze count.</b> Most of what is wrong with an old sample is the number of times it has\nbeen thawed, and nobody remembers that without a note.</li>\n</ul>\n<p>Print the tube labels from <a href=\"labels-calculator\">label maker</a>, and keep the reagent side of the same\nproblem in <a href=\"inventory-calculator\">inventory</a>.</p>"
  },
  "inventory": {
   "methodTitle": "How the inventory works",
@@ -584,7 +588,9 @@
     "Does this replace a shared lab inventory system?",
     "No. It is a fast list for one bench or one person, with no account and no setup. A shared, audited, multi-user system is a different kind of tool."
    ]
-  ]
+  ],
+  "guideTitle": "Keeping a reagent list that stays true",
+  "guide": "<h3>A list nobody updates is worse than no list</h3>\n<p>The useful minimum per item is <b>name, catalogue number, lot, location, opened date and expiry</b>. Catalogue\nnumber matters more than name: half the reagents in a lab are known by three different names and exactly one part\nnumber. Lot matters for anything that varies between batches &mdash; serum, antibodies, enzymes, matrigel.</p>\n<ul>\n<li><b>Record where it is, not where it should be.</b> Shelf and sub-location, updated when something moves, is the\nonly field that saves anyone time.</li>\n<li><b>Track opened, not just received.</b> Most working reagents expire on a clock that starts at first use: media\nwith glutamine is four to six weeks at 4&nbsp;&deg;C once opened, whatever the bottle says.</li>\n<li><b>Set a reorder point, not a reorder date.</b> One spare unit of anything with a long lead time, flagged when\nstock drops to it.</li>\n<li><b>Audit once a quarter.</b> An inventory drifts within weeks; a short scheduled check is the only thing that\nkeeps it honest.</li>\n</ul>\n<p>For frozen stocks indexed by position see <a href=\"boxes-calculator\">freezer boxes</a>; for the printed labels,\n<a href=\"labels-calculator\">label maker</a>.</p>"
  },
  "labels": {
   "methodTitle": "How the labels are laid out",
@@ -598,7 +604,9 @@
     "Why don't my labels line up with the sheet?",
     "Print at 100% or <i>Actual size</i>. <i>Fit to page</i> shrinks the whole sheet by a few percent, which is enough to walk the labels off the die cuts by the bottom row."
    ]
-  ]
+  ],
+  "guideTitle": "Labels that survive the freezer",
+  "guide": "<h3>Write it so it is still there in a year</h3>\n<p>Ordinary paper labels and most marker inks come off in liquid nitrogen, in ethanol and under gloved fingers. Use\ncryogenic labels for anything below &minus;20&nbsp;&deg;C, apply them to a <b>dry, room-temperature</b> tube and press\nfor a few seconds &mdash; adhesive will not bond to a frosted surface, which is why labels fall off in the box rather\nthan at the bench.</p>\n<ul>\n<li><b>What to put on it:</b> an identifier that is unique in your lab, the date, and the initials of whoever made it.\nEverything else belongs in the record, not on 25 mm of tape.</li>\n<li><b>Date as YYYY-MM-DD.</b> 03/04/25 is three different dates depending on who reads it.</li>\n<li><b>Keep the barcode or ID short.</b> A 1D barcode on a 1.5 mL tube cap scans badly; a short alphanumeric that a\nhuman can type beats a code nobody can read.</li>\n<li><b>Solvent resistance:</b> ethanol, xylene and DMSO lift most inkjet labels. A laser or thermal-transfer print\nsurvives; a ballpoint over the top does not.</li>\n</ul>\n<p>Keep the position index in <a href=\"boxes-calculator\">freezer boxes</a> and the reagent record in\n<a href=\"inventory-calculator\">inventory</a>.</p>"
  },
  "maintenance": {
   "methodTitle": "How the schedule works",
@@ -612,7 +620,9 @@
     "Can the whole lab share one schedule?",
     "Not directly &mdash; the list lives in your browser. Export the calendar file and share that, or export the CSV and keep it on the group drive."
    ]
-  ]
+  ],
+  "guideTitle": "A maintenance schedule people will keep",
+  "guide": "<h3>Tie each task to a date, an interval and a person</h3>\n<p>Equipment logs fail when a task has no owner. Each entry needs the interval, who it belongs to and what was actually\ndone &mdash; \"serviced\" is not a record, \"HEPA replaced, lot 4417\" is.</p>\n<ul>\n<li><b>Pipettes:</b> calibration check every 6 months, or every 3 for anything used for qPCR standards. A gravimetric\ncheck with water takes ten minutes and catches the slow drift that quietly ruins a standard curve.</li>\n<li><b>CO2 incubator:</b> water tray weekly, CO2 and temperature verified monthly against an independent meter, full\nclean quarterly. The built-in display is the thing most likely to be wrong.</li>\n<li><b>Centrifuge:</b> rotor inspected for pitting and corrosion at every clean; most manufacturers derate an aluminium\nrotor after a set number of runs or years, and that log is what makes a rotor safe to keep using.</li>\n<li><b>&minus;80&nbsp;&deg;C freezer:</b> filters and condenser coils every 3&ndash;6 months. A blocked condenser is the\nusual cause of a freezer that fails in a heatwave.</li>\n<li><b>Biosafety cabinet:</b> certified annually, and after any move &mdash; moving one invalidates the certificate.</li>\n</ul>\n<p>For spin parameters and rotor limits see <a href=\"centrifuge-calculator\">centrifuge speed</a>, and\n<a href=\"rotor-k-calculator\">rotor k-factor</a> when a protocol has to move between rotors.</p>"
  },
  "plate": {
   "methodTitle": "How the plate map works",
@@ -626,7 +636,9 @@
     "Does it handle 6-, 24- or 48-well plates?",
     "Not at the moment &mdash; 96 and 384 are the formats it draws. The smaller formats are easy enough to lay out by hand that they have not been worth adding yet."
    ]
-  ]
+  ],
+  "guideTitle": "Laying out a plate",
+  "guide": "<h3>Edge wells are not the same as the middle</h3>\n<p>Outer wells evaporate faster and sit at a different temperature, and in a 96-well plate that is worth several\npercent on a reading &mdash; more over a long incubation. Fill the perimeter with medium or PBS and leave it out of\nthe analysis, or accept that row A and row H are not comparable with the middle.</p>\n<ul>\n<li><b>Randomise or block, do not run conditions in column order.</b> A plate read left to right means the last column\nhas been at room temperature longest, which is indistinguishable from a treatment effect.</li>\n<li><b>Replicates apart, not adjacent.</b> Three wells side by side share whatever is wrong with that part of the\nplate.</li>\n<li><b>Keep standards and blanks on every plate.</b> A curve carried over from another plate assumes nothing changed\nabout the reagents or the reader.</li>\n<li><b>Working volumes:</b> about 100&ndash;200 &micro;L for a 96-well, 0.5&ndash;1 mL for a 24-well,\n2&ndash;3 mL for a 6-well. Filling to the brim spills on the first move.</li>\n</ul>\n<p>For seeding densities per vessel see <a href=\"cells-calculator\">cell count &amp; seeding</a>, and to turn a raw\n8 &times; 12 export into blanked group means, <a href=\"plate-reader-parser-calculator\">plate reader parser</a>.</p>"
  },
  "timers": {
   "methodTitle": "How the timers work",
@@ -981,5 +993,33 @@
   "description": "Open a Sanger .ab1 trace in your browser: four-colour peaks, base calls, Phred quality bars and mixed-base detection. The file is read locally and never uploaded.",
   "guideTitle": "Reading a Sanger trace",
   "guide": "<h3>Where a read is actually good</h3>\n<p>The first 20&ndash;40 bases are unreliable &mdash; primer and unincorporated dye dominate &mdash; and quality falls\naway after roughly 700&ndash;900 bases. <b>Q20 is 1 error in 100, Q30 is 1 in 1,000</b>; trim to the stretch where the\nbars stay above Q20 and treat anything outside it as unconfirmed, however clean the peaks look.</p>\n<h3>Double peaks: four causes, one shape</h3>\n<ul>\n<li><b>A real heterozygous site</b> &mdash; two peaks of similar height at one position, clean single peaks either\nside.</li>\n<li><b>A mixed template</b> &mdash; two colonies picked together, or a contaminated prep. Double peaks appear at many\npositions at once, not one.</li>\n<li><b>A slipped homopolymer or indel</b> &mdash; the trace reads cleanly to a point, then every base after it is\ndoubled. That is two sequences out of register, not a hundred heterozygous sites.</li>\n<li><b>Dye blobs</b> &mdash; broad, usually around 60&ndash;80 bases, one colour, with the calls recovering after.</li>\n</ul>\n<p>A second peak at 25% of the first is the usual threshold for calling a position mixed: lower it and you flag noise,\nraise it and you miss real heterozygotes. Confirm anything that matters on the reverse strand. To check the primer that\nproduced the read, see <a href=\"oligo-calculator\">primer &amp; oligo</a>; to plan the reaction,\n<a href=\"pcr-mix-calculator\">PCR master mix</a>.</p>"
+ },
+ "batch-nucleic-acid-qc": {
+  "h1": "Batch DNA &amp; RNA QC and Normalisation Worksheet",
+  "title": "Batch NanoDrop / Qubit QC &amp; Normalisation Calculator | Xook",
+  "description": "Paste a run of DNA or RNA readings: purity flags on 260/280 and 260/230, and the µL of sample and diluent to bring every tube to one concentration. Exports CSV.",
+  "guideTitle": "Normalising a plate of samples",
+  "guide": "<h3>Decide the target from the worst sample, not the best</h3>\n<p>Pick a target concentration the most dilute tube can actually reach. A sample already below the target cannot be\nbrought up to it by dilution, and the worksheet will say so rather than quietly handing you an impossible volume. If\none or two tubes hold the whole plate back, concentrate those rather than dropping the target for everything.</p>\n<ul>\n<li><b>Keep every transfer above 1 &micro;L.</b> A 0.4 &micro;L addition carries more error than the concentration\ndifference you are correcting for; make an intermediate dilution of that stock instead.</li>\n<li><b>Normalise in a plate, not tube by tube.</b> Adding diluent to all wells first, then sample, is faster and more\nreproducible than making each tube up individually.</li>\n<li><b>Re-read a few after normalising.</b> Pipetting error, adsorption to plastic and incomplete mixing all show up\nhere, and a 20% spread after normalisation is common on a first attempt.</li>\n</ul>\n<h3>Purity flags are about what comes next</h3>\n<p>A 260/230 below 1.8 means guanidine, phenol or carbohydrate, all of which inhibit ligation, digestion and reverse\ntranscription at levels invisible any other way. Fix the extraction rather than the number. For a single reading and\nwhat the linear range allows, see <a href=\"nucleic-acid-calculator\">DNA &amp; RNA quantity</a>; for the dilutions\nthemselves, <a href=\"serial-dilution-calculator\">serial dilution</a>.</p>"
+ },
+ "gel-densitometry": {
+  "h1": "Western Blot Densitometry Normalisation Calculator",
+  "title": "Western Blot Densitometry &amp; Loading Control Normaliser | Xook",
+  "description": "Paste ImageJ or Image Lab columns: background subtracted, target divided by loading control, expressed against the control group, with group mean, SD and a figure.",
+  "guideTitle": "Quantifying a blot without fooling yourself",
+  "guide": "<h3>Saturation is the failure you cannot see in the numbers</h3>\n<p>A band at the top of the detector's range reads <b>lower</b> than it is, so the ratio moves the wrong way and\nnothing in the arithmetic looks odd. Check the raw intensities against the bit depth: anything within a couple of\npercent of 255 (8-bit) or 65,535 (16-bit) is saturated. Re-image with a shorter exposure; no correction recovers it.</p>\n<ul>\n<li><b>Both signals must be in the linear range.</b> A loading control exposed to saturation flattens the very\ndifferences you are normalising to, which usually makes a real effect disappear.</li>\n<li><b>Subtract a local background</b>, from an equal-area box beside the band on the same lane, not a global value.</li>\n<li><b>Normalise to total protein where you can.</b> Stain-free or Ponceau beats GAPDH or actin, both of which change\nwith confluence, hypoxia and most treatments.</li>\n<li><b>Express against the control group, not against lane 1.</b> With n = 3 the control mean is the sensible\ndenominator; a single lane carries its own error into every other value.</li>\n</ul>\n<p>For the loading that produced the blot see <a href=\"protein-wb-calculator\">BCA / Bradford &amp; WB loading</a>, and\nfor plotting groups with their points, <a href=\"barplot-calculator\">bar plots</a>.</p>"
+ },
+ "cfu": {
+  "h1": "CFU/mL Viable Count Calculator",
+  "title": "CFU/mL Calculator (Plate Count, Dilution &amp; Volume Plated) | Xook",
+  "description": "Viable count from colony counts, the dilution plated and the volume spread, with the 30-300 countable range flagged. Accepts a pasted column of replicates.",
+  "guideTitle": "Counting a plate properly",
+  "guide": "<h3>The 30 to 300 window</h3>\n<p>Below about 30 colonies the Poisson error on the count itself is large &mdash; at 10 colonies it is roughly\n&plusmn;30% before any pipetting error. Above about 300 they merge and compete for nutrients, so the plate reads low.\nNeither can be corrected for: the right answer is the plate from the next dilution in the series, which is why you\nplate two or three dilutions in the first place.</p>\n<ul>\n<li><b>Write the dilution the way it is on the tube</b> &mdash; 10<sup>&minus;5</sup>, 1e-5 and 1:100000 are the same\nplate. Forgetting the volume plated is the other common slip: 100 &micro;L is a tenfold correction on its own.</li>\n<li><b>Count at least two plates per dilution</b> and report the mean. A single plate gives no idea of the spread.</li>\n<li><b>Dry the plates before spreading.</b> Liquid left on the surface runs colonies together along the edge, which\nreads as a lower count.</li>\n<li><b>Mind the incubation.</b> Slow growers counted at 18 hours and again at 36 give different answers; fix the time.</li>\n</ul>\n<p>For the dilution series itself, see <a href=\"serial-dilution-calculator\">serial dilution</a>; for the transformation\nversion of the same arithmetic, <a href=\"transformation-efficiency-calculator\">transformation efficiency</a>.</p>"
+ },
+ "flow-cytometry-mfi": {
+  "h1": "Flow Cytometry Staining Index &amp; Absolute Count Calculator",
+  "title": "Staining Index, MFI Fold Change &amp; Counting Bead Calculator | Xook",
+  "description": "Staining index from MFI and the negative control's SD, fold change, and absolute cells/µL from counting beads. Runs entirely in your browser.",
+  "guideTitle": "Comparing stains across experiments",
+  "guide": "<h3>Why staining index and not fold change</h3>\n<p>A bare MFI ratio depends on the PMT voltage, the laser and the day. The staining index divides the separation by the\nnegative population's own spread, <b>(MFI<sub>pos</sub> &minus; MFI<sub>neg</sub>) &divide; (2 &times;\nSD<sub>neg</sub>)</b>, which is why it travels between instruments and settings in a way a fold change does not.</p>\n<ul>\n<li><b>Index under 1</b> means the populations overlap and the marker is not resolvable as set up; <b>1 to 3</b> is\nweak but usable for a bright population and marginal for a rare one; <b>above 3</b> separates cleanly.</li>\n<li><b>Use the same negative control throughout.</b> Unstained, isotype and FMO give three different numbers, and only\nFMO accounts for spillover from the other channels.</li>\n<li><b>Use a robust SD</b> if your software offers one. A long tail from debris inflates the ordinary SD and makes a\ngood stain look mediocre.</li>\n</ul>\n<h3>Counting beads</h3>\n<p>Absolute counts rest on the bead events, so their Poisson error goes straight into the concentration: at 100 beads\nthat is 10% before anything else. Collect at least 1,000, and vortex the bead stock thoroughly &mdash; they settle, and\na lot-specific concentration from the datasheet is not optional.</p>\n<p>For the tube's own cell density see <a href=\"cells-calculator\">cell count &amp; seeding</a>.</p>"
  }
 }

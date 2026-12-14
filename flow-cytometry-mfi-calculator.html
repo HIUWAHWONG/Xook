@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Flow cytometry MFI – free online tool | Xook</title>
-  <meta name="description" content="Staining index, MFI fold change, and cells/µL from counting beads. Free, no sign-up, runs in your browser.">
+  <title>Staining Index, MFI Fold Change &amp;amp; Counting Bead Calculator | Xook</title>
+  <meta name="description" content="Staining index from MFI and the negative control's SD, fold change, and absolute cells/µL from counting beads. Runs entirely in your browser.">
   <link rel="canonical" href="https://xook.uk/flow-cytometry-mfi-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Flow cytometry MFI – free online tool | Xook">
-  <meta property="og:description" content="Staining index, MFI fold change, and cells/µL from counting beads. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="Staining Index, MFI Fold Change &amp;amp; Counting Bead Calculator | Xook">
+  <meta property="og:description" content="Staining index from MFI and the negative control's SD, fold change, and absolute cells/µL from counting beads. Runs entirely in your browser.">
   <meta property="og:url" content="https://xook.uk/flow-cytometry-mfi-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,9 +34,27 @@
   <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
 
   <article id="page-info" class="page-info" data-tool="flow-cytometry-mfi">
-    <h1 class="seo-h1">Flow cytometry MFI</h1>
+    <h1 class="seo-h1">Flow Cytometry Staining Index &amp; Absolute Count Calculator</h1>
     <h2>About the Flow cytometry MFI tool</h2>
     <p>Staining index, MFI fold change, and cells/µL from counting beads.</p>
+    <h2>Comparing stains across experiments</h2>
+    <h3>Why staining index and not fold change</h3>
+    <p>A bare MFI ratio depends on the PMT voltage, the laser and the day. The staining index divides the separation by the
+    negative population's own spread, <b>(MFI<sub>pos</sub> &minus; MFI<sub>neg</sub>) &divide; (2 &times;
+    SD<sub>neg</sub>)</b>, which is why it travels between instruments and settings in a way a fold change does not.</p>
+    <ul>
+    <li><b>Index under 1</b> means the populations overlap and the marker is not resolvable as set up; <b>1 to 3</b> is
+    weak but usable for a bright population and marginal for a rare one; <b>above 3</b> separates cleanly.</li>
+    <li><b>Use the same negative control throughout.</b> Unstained, isotype and FMO give three different numbers, and only
+    FMO accounts for spillover from the other channels.</li>
+    <li><b>Use a robust SD</b> if your software offers one. A long tail from debris inflates the ordinary SD and makes a
+    good stain look mediocre.</li>
+    </ul>
+    <h3>Counting beads</h3>
+    <p>Absolute counts rest on the bead events, so their Poisson error goes straight into the concentration: at 100 beads
+    that is 10% before anything else. Collect at least 1,000, and vortex the bead stock thoroughly &mdash; they settle, and
+    a lot-specific concentration from the datasheet is not optional.</p>
+    <p>For the tube's own cell density see <a href="cells-calculator">cell count &amp; seeding</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cell culture &amp; bench tools</h2>
     <p><a href="cells-calculator">Cell count &amp; seeding</a> · <a href="centrifuge-calculator">Centrifuge speed</a> · <a href="cfu-calculator">CFU/mL</a> · <a href="doubling-calculator">Doubling time &amp; passage</a> · <a href="rotor-k-calculator">Rotor k-factor &amp; spin time</a> · <a href="tally-counter-calculator">Tally counter</a> · <a href="transfection-mix-calculator">Transfection mix</a></p>

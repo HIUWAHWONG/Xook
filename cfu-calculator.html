@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>CFU/mL – free online tool | Xook</title>
-  <meta name="description" content="Viable count from colony counts, the dilution plated and the volume spread. Free, no sign-up, runs in your browser.">
+  <title>CFU/mL Calculator (Plate Count, Dilution &amp;amp; Volume Plated) | Xook</title>
+  <meta name="description" content="Viable count from colony counts, the dilution plated and the volume spread, with the 30-300 countable range flagged. Accepts a pasted column of replicates.">
   <link rel="canonical" href="https://xook.uk/cfu-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="CFU/mL – free online tool | Xook">
-  <meta property="og:description" content="Viable count from colony counts, the dilution plated and the volume spread. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="CFU/mL Calculator (Plate Count, Dilution &amp;amp; Volume Plated) | Xook">
+  <meta property="og:description" content="Viable count from colony counts, the dilution plated and the volume spread, with the 30-300 countable range flagged. Accepts a pasted column of replicates.">
   <meta property="og:url" content="https://xook.uk/cfu-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,9 +34,25 @@
   <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
 
   <article id="page-info" class="page-info" data-tool="cfu">
-    <h1 class="seo-h1">CFU/mL</h1>
+    <h1 class="seo-h1">CFU/mL Viable Count Calculator</h1>
     <h2>About the CFU/mL tool</h2>
     <p>Viable count from colony counts, the dilution plated and the volume spread.</p>
+    <h2>Counting a plate properly</h2>
+    <h3>The 30 to 300 window</h3>
+    <p>Below about 30 colonies the Poisson error on the count itself is large &mdash; at 10 colonies it is roughly
+    &plusmn;30% before any pipetting error. Above about 300 they merge and compete for nutrients, so the plate reads low.
+    Neither can be corrected for: the right answer is the plate from the next dilution in the series, which is why you
+    plate two or three dilutions in the first place.</p>
+    <ul>
+    <li><b>Write the dilution the way it is on the tube</b> &mdash; 10<sup>&minus;5</sup>, 1e-5 and 1:100000 are the same
+    plate. Forgetting the volume plated is the other common slip: 100 &micro;L is a tenfold correction on its own.</li>
+    <li><b>Count at least two plates per dilution</b> and report the mean. A single plate gives no idea of the spread.</li>
+    <li><b>Dry the plates before spreading.</b> Liquid left on the surface runs colonies together along the edge, which
+    reads as a lower count.</li>
+    <li><b>Mind the incubation.</b> Slow growers counted at 18 hours and again at 36 give different answers; fix the time.</li>
+    </ul>
+    <p>For the dilution series itself, see <a href="serial-dilution-calculator">serial dilution</a>; for the transformation
+    version of the same arithmetic, <a href="transformation-efficiency-calculator">transformation efficiency</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cell culture &amp; bench tools</h2>
     <p><a href="cells-calculator">Cell count &amp; seeding</a> · <a href="centrifuge-calculator">Centrifuge speed</a> · <a href="doubling-calculator">Doubling time &amp; passage</a> · <a href="flow-cytometry-mfi-calculator">Flow cytometry MFI</a> · <a href="rotor-k-calculator">Rotor k-factor &amp; spin time</a> · <a href="tally-counter-calculator">Tally counter</a> · <a href="transfection-mix-calculator">Transfection mix</a></p>

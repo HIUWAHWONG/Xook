@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Batch DNA/RNA QC – free online tool | Xook</title>
-  <meta name="description" content="Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration. Free, no sign-up, runs in your browser.">
+  <title>Batch NanoDrop / Qubit QC &amp;amp; Normalisation Calculator | Xook</title>
+  <meta name="description" content="Paste a run of DNA or RNA readings: purity flags on 260/280 and 260/230, and the µL of sample and diluent to bring every tube to one concentration. Exports CSV.">
   <link rel="canonical" href="https://xook.uk/batch-nucleic-acid-qc-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Batch DNA/RNA QC – free online tool | Xook">
-  <meta property="og:description" content="Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration. Free, no sign-up, runs in your browser.">
+  <meta property="og:title" content="Batch NanoDrop / Qubit QC &amp;amp; Normalisation Calculator | Xook">
+  <meta property="og:description" content="Paste a run of DNA or RNA readings: purity flags on 260/280 and 260/230, and the µL of sample and diluent to bring every tube to one concentration. Exports CSV.">
   <meta property="og:url" content="https://xook.uk/batch-nucleic-acid-qc-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,9 +34,27 @@
   <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
 
   <article id="page-info" class="page-info" data-tool="batch-nucleic-acid-qc">
-    <h1 class="seo-h1">Batch DNA/RNA QC</h1>
+    <h1 class="seo-h1">Batch DNA &amp; RNA QC and Normalisation Worksheet</h1>
     <h2>About the Batch DNA/RNA QC tool</h2>
     <p>Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration.</p>
+    <h2>Normalising a plate of samples</h2>
+    <h3>Decide the target from the worst sample, not the best</h3>
+    <p>Pick a target concentration the most dilute tube can actually reach. A sample already below the target cannot be
+    brought up to it by dilution, and the worksheet will say so rather than quietly handing you an impossible volume. If
+    one or two tubes hold the whole plate back, concentrate those rather than dropping the target for everything.</p>
+    <ul>
+    <li><b>Keep every transfer above 1 &micro;L.</b> A 0.4 &micro;L addition carries more error than the concentration
+    difference you are correcting for; make an intermediate dilution of that stock instead.</li>
+    <li><b>Normalise in a plate, not tube by tube.</b> Adding diluent to all wells first, then sample, is faster and more
+    reproducible than making each tube up individually.</li>
+    <li><b>Re-read a few after normalising.</b> Pipetting error, adsorption to plastic and incomplete mixing all show up
+    here, and a 20% spread after normalisation is common on a first attempt.</li>
+    </ul>
+    <h3>Purity flags are about what comes next</h3>
+    <p>A 260/230 below 1.8 means guanidine, phenol or carbohydrate, all of which inhibit ligation, digestion and reverse
+    transcription at levels invisible any other way. Fix the extraction rather than the number. For a single reading and
+    what the linear range allows, see <a href="nucleic-acid-calculator">DNA &amp; RNA quantity</a>; for the dilutions
+    themselves, <a href="serial-dilution-calculator">serial dilution</a>.</p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More dna, rna &amp; protein tools</h2>
     <p><a href="protein-wb-calculator">BCA / Bradford &amp; WB loading</a> · <a href="nucleic-acid-calculator">DNA &amp; RNA quantity</a> · <a href="copy-number-calculator">DNA copy number</a> · <a href="gel-densitometry-calculator">Gel densitometry</a> · <a href="protein-mw-calculator">Protein MW &amp; pI</a> · <a href="qpcr-calculator">qPCR fold change &amp; efficiency</a></p>

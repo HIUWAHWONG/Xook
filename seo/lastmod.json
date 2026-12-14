@@ -20,7 +20,7 @@
   "date": "2026-12-14"
  },
  "batch-nucleic-acid-qc-calculator.html": {
-  "hash": "e96c7d6718944a25",
+  "hash": "143a5cf28ab6f6c6",
   "date": "2026-12-14"
  },
  "protein-wb-calculator.html": {
@@ -52,8 +52,8 @@
   "date": "2026-12-14"
  },
  "cfu-calculator.html": {
-  "hash": "4bc020bb8d69c3d2",
-  "date": "2026-12-09"
+  "hash": "7b709b1b08a08407",
+  "date": "2026-12-14"
  },
  "ab1-viewer-calculator.html": {
   "hash": "0969e34c224f613b",
@@ -96,31 +96,31 @@
   "date": "2026-12-14"
  },
  "doubling-calculator.html": {
-  "hash": "e149d29e52f4196b",
-  "date": "2026-12-09"
+  "hash": "3c5d35b630fa1ccf",
+  "date": "2026-12-14"
  },
  "enzyme-kinetics-calculator.html": {
   "hash": "baa9b092654693a8",
   "date": "2026-12-09"
  },
  "maintenance-calculator.html": {
-  "hash": "4049d22372f2ffb3",
-  "date": "2026-12-09"
+  "hash": "3ebea01b946e9acf",
+  "date": "2026-12-14"
  },
  "heatmap-calculator.html": {
   "hash": "aa3f47cb3349508f",
   "date": "2026-12-14"
  },
  "flow-cytometry-mfi-calculator.html": {
-  "hash": "d89e0b06deba43c2",
-  "date": "2026-12-09"
+  "hash": "747f4c6c7261955c",
+  "date": "2026-12-14"
  },
  "boxes-calculator.html": {
-  "hash": "4392549d19057459",
-  "date": "2026-12-09"
+  "hash": "198fdabcd9256bac",
+  "date": "2026-12-14"
  },
  "gel-densitometry-calculator.html": {
-  "hash": "00bbc9e2b7b67a89",
+  "hash": "40c3e92429ce9370",
   "date": "2026-12-14"
  },
  "venn-calculator.html": {
@@ -160,8 +160,8 @@
   "date": "2026-12-09"
  },
  "plate-calculator.html": {
-  "hash": "b4578e00e68ad3b4",
-  "date": "2026-12-09"
+  "hash": "e229d780d71baab9",
+  "date": "2026-12-14"
  },
  "plate-reader-parser-calculator.html": {
   "hash": "0d7e0235eead3a2c",
@@ -184,8 +184,8 @@
   "date": "2026-12-14"
  },
  "inventory-calculator.html": {
-  "hash": "712c4f454ed78c38",
-  "date": "2026-12-09"
+  "hash": "3816221de7b1959c",
+  "date": "2026-12-14"
  },
  "restriction-calculator.html": {
   "hash": "9c168744db79055f",
@@ -224,8 +224,8 @@
   "date": "2026-12-09"
  },
  "labels-calculator.html": {
-  "hash": "08a86399fede854c",
-  "date": "2026-12-09"
+  "hash": "03371f18ccf01ee3",
+  "date": "2026-12-14"
  },
  "upset-plot-calculator.html": {
   "hash": "5c51b6b0ecdeeb7b",
