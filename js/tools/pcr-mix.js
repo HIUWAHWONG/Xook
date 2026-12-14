@@ -42,6 +42,8 @@
             return { name: nameIn.value.trim() || "Component", perRxn: U.num(volIn.value) };
           });
           if (isNaN(n.value()) || isNaN(rxn.value())) return { empty: "Enter the number of reactions and the reaction volume." };
+          const bad = components.filter((c) => isNaN(c.perRxn) || c.perRxn < 0);
+          if (bad.length) return { error: "Every component needs a volume of zero or more: check " + bad.map((c) => c.name).join(", ") + "." };
           const r = B.masterMix({ components, reactions: n.value(), extraPct: extra.value(), rxnVolume: rxn.value(), templateVolume: tpl.value() });
           return {
             primary: { label: "Mix per tube", value: U.fmt(r.mixPerRxn) + " µL" + (r.templateVolume ? " + " + U.fmt(r.templateVolume) + " µL template" : "") },
@@ -49,6 +51,15 @@
               rows: r.rows.map((x) => [x.name, U.fmt(x.perRxn) + " µL", U.fmt(x.total) + " µL"])
                 .concat([["Total", U.fmt(r.mixPerRxn) + " µL", U.fmt(r.mixTotal) + " µL"]]) },
             note: "Master mix volumes are for " + U.fmt(r.reactionsWithExtra) + " reactions (" + n.value() + " + " + (extra.value() || 0) + "% extra).",
+            // Per reaction, not per master mix: the master mix volume is usually fine while the
+            // component that makes it up is not pipettable on its own.
+            formula: "Mix per tube = " + components.filter((c) => c.perRxn > 0).map((c) => U.fmt(c.perRxn)).join(" + ")
+              + " = " + U.fmt(r.mixPerRxn) + " uL; master mix = " + U.fmt(r.mixPerRxn) + " uL x "
+              + U.fmt(r.reactionsWithExtra) + " = " + U.fmt(r.mixTotal) + " uL",
+            alerts: [
+              ...r.rows.map((x) => LK.benchAlerts.pipette(x.perRxn, x.name)),
+              LK.benchAlerts.pipette(r.templateVolume, "The template"),
+            ].filter(Boolean),
           };
         });
       }

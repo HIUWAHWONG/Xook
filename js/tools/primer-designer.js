@@ -179,8 +179,8 @@
 
       function run() {
         errorEl.textContent = ""; stage.innerHTML = ""; readout.innerHTML = "";
-        const raw = seqField.value().replace(/^>.*$/gm, "");
-        const seq = N.clean(raw);
+        const cleaned = LK.seqClean(seqField.value(), { alphabet: "ACGT" });
+        const seq = cleaned.seq;
         seqNote.textContent = seq.length
           ? `${seq.length} bases, ${N.gcPercent(seq).toFixed(0)}% GC.`
           : "Paste a template to design against.";
@@ -222,6 +222,22 @@
 
         stage.appendChild(diagram(seq, out));
         readout.appendChild(table(out));
+
+        // The top pair, through the shared checks, plus whatever the paste lost. This tool writes
+        // its own markup, so the components are appended rather than returned.
+        const top = out.pairs[0];
+        const pairAlerts = [].concat(
+          LK.benchAlerts.tm([["The forward primer", top.forward.tm], ["The reverse primer", top.reverse.tm]]),
+          cleaned.alerts);
+        const aEl = LK.benchAlerts(pairAlerts);
+        if (aEl) readout.appendChild(aEl);
+        const fEl = LK.formulaBar(
+          "Top pair: forward " + top.forward.seq.length + " nt, Tm " + top.forward.tm.toFixed(1) + " C, "
+          + top.forward.gc.toFixed(0) + "% GC; reverse " + top.reverse.seq.length + " nt, Tm "
+          + top.reverse.tm.toFixed(1) + " C, " + top.reverse.gc.toFixed(0) + "% GC; "
+          + "dTm " + top.dTm.toFixed(1) + " C; product "
+          + top.product + " bp (template " + seq.length + " bp, " + out.templateGC.toFixed(0) + "% GC)");
+        if (fEl) readout.appendChild(fEl);
 
         const warn = [];
         const risky = out.pairs.filter((p) => p.risk !== "low");

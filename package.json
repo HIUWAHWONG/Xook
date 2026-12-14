@@ -9,7 +9,8 @@
     "build": "node scripts/build-pages.mjs",
     "check": "node scripts/build-pages.mjs --check",
     "smoke": "node tests/smoke.mjs",
-    "values": "node tests/values.mjs"
+    "values": "node tests/values.mjs",
+    "edges": "node tests/edges.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.2"

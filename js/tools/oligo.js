@@ -25,10 +25,12 @@
       });
       function run() {
         compute(result, () => {
-          const s = N.clean(seq.value());
+          // seqClean takes the FASTA header, the viewer line numbers and the spaces off a paste and
+          // says what it dropped, rather than letting any of it reach the Tm as a NaN.
+          const cleaned = LK.seqClean(seq.value());
+          const s = cleaned.seq;
           if (!s.length) return { empty: "Paste a sequence to analyze it." };
-          const bad = N.invalidChars(s, "ACGTRYSWKMBDHVN");
-          if (bad.length) return { error: "Not a DNA sequence: unexpected letter(s) " + bad.join(", ") + "." };
+          if (cleaned.invalid.length) return { error: "Not a DNA sequence: unexpected letter(s) " + cleaned.invalid.join(", ") + "." };
           const c = N.counts(s);
           let tmText, tmNote = null;
           try {
@@ -37,8 +39,19 @@
             if (t.selfComplementary) tmNote = "This sequence is self-complementary (palindromic); it can pair with itself.";
           } catch (e) { tmText = "–"; tmNote = e.message; }
           const ok = N.invalidChars(s, "ACGT").length === 0;
+          const alerts = cleaned.alerts.slice();
+          let formula = null;
+          try {
+            const t = N.tmNearestNeighbor(s, { oligoNM: oligo.value(), naMM: na.value() });
+            alerts.push(...LK.benchAlerts.tm([["This oligo", t.tm]]));
+            formula = "Tm = " + U.fmt(t.tm, 4) + " C for " + s.length + " nt, " + U.fmt(N.gcPercent(s), 3)
+              + "% GC, at " + U.fmt(oligo.value()) + " nM oligo and " + U.fmt(na.value()) + " mM Na+ "
+              + "(nearest-neighbour, SantaLucia 1998, salt-corrected)";
+          } catch (e) { /* already reported through tmNote below */ }
           return {
             primary: { label: "Tm (nearest-neighbor)", value: tmText },
+            formula,
+            alerts,
             rows: [["Length", s.length + " nt"], ["GC content", U.fmt(N.gcPercent(s), 3) + " %"],
               ["Basic Tm (Wallace)", !ok ? "–" : s.length < 14 ? N.tmWallace(s) + " °C" : "for oligos under 14 nt"],
               ["Molecular weight", ok ? U.fmt(N.oligoMW(s), 6) + " g/mol" : "–"],

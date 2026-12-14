@@ -18,6 +18,7 @@
     summary: "Find common restriction enzyme cut sites and predict linear or circular plasmid fragment sizes (bp).",
     keywords: "restriction enzyme digest cloning ecori bamhi hindiii xhoi bsai plasmid map fragments",
     render(root) {
+      const alertArea = h("div", { class: "tk-alerts" });
       const seqBox = h("textarea", {
         class: "tk-ta",
         placeholder: "Paste plasmid or insert DNA sequence (FASTA supported)...",
@@ -37,8 +38,14 @@
       const tblArea = h("div");
 
       function run() {
-        const seq = seqBox.value.replace(/^>.*$/gm, "").replace(/[^A-Za-z]/g, "").toUpperCase();
+        // Stripping only non-letters left stray letters in the sequence, which shifted every site
+        // position after them. seqClean keeps bases and reports the rest.
+        const cleaned = LK.seqClean(seqBox.value, { alphabet: "ACGT" });
+        const seq = cleaned.seq;
         tblArea.innerHTML = "";
+        alertArea.textContent = "";
+        const aEl = LK.benchAlerts(cleaned.alerts);
+        if (aEl) alertArea.appendChild(aEl);
         if (!seq) return;
         const isCirc = topoSel.value === "circular";
         const filt = filterSel.value;
@@ -81,6 +88,7 @@
       root.append(h("div", { class: "tk-w" }, [
         h("div", { class: "card" }, [
           seqBox,
+          alertArea,
           h("div", { class: "tk-r" }, [topoSel, filterSel, h("button", { class: "btn", type: "button", onclick: () => run() }, "Scan Sites")]),
           tblArea
         ])

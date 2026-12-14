@@ -53,7 +53,6 @@
           "so a structure held together by several short runs is scored more loosely than a tool like OligoAnalyzer would score it. " +
           "Use this to spot and compare candidates, not as a final thermodynamic value.</p>" })));
 
-      function clean(s) { return (s || "").toUpperCase().replace(/[^ACGT]/g, ""); }
 
       function section(title, body) { return h("div", { class: "dimer-block" }, h("h3", null, title), body); }
 
@@ -68,9 +67,21 @@
 
       function run() {
         out.innerHTML = "";
-        const f = clean(st.f), r = clean(st.r);
+        // The local clean() dropped anything that was not ACGT without a word, so a paste with a
+        // header or an ambiguity code quietly became a different primer.
+        const cf = LK.seqClean(st.f, { alphabet: "ACGT" }), cr = LK.seqClean(st.r, { alphabet: "ACGT" });
+        const f = cf.seq, r = cr.seq;
         if (f.length < 6) { out.appendChild(h("p", { class: "muted" }, "Paste a primer of at least six bases (A, C, G, T).")); return; }
         const blocks = [];
+        // Tm matters here as much as the secondary structure: a pair that cannot share an annealing
+        // temperature will give non-specific product whatever its dimer energies look like.
+        const tmOf = (x) => (x.length >= 14 ? N.tmNearestNeighbor(x, {}).tm : NaN);
+        let tmAlerts = [];
+        try {
+          tmAlerts = LK.benchAlerts.tm([["The forward primer", tmOf(f)]].concat(r.length >= 6 ? [["The reverse primer", tmOf(r)]] : []));
+        } catch (e) { /* a sequence the Tm model will not take; the dimer report still stands */ }
+        const aEl = LK.benchAlerts([].concat(tmAlerts, cf.alerts, r.length ? cr.alerts : []));
+        if (aEl) out.appendChild(aEl);
         blocks.push(report("Forward self-dimer", N.dimer(f, f), f));
         const hpF = N.hairpin(f);
         blocks.push(section("Forward hairpin", hpF

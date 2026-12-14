@@ -46,9 +46,15 @@
           const r = ratio.value();
           const ic = insConc.value();
 
-          if ([vl, vm, il, r].some((x) => isNaN(x) || x <= 0)) {
-            return { empty: "Enter positive values for vector length, vector mass, insert length, and molar ratio." };
+          if ([vl, vm, il, r].some((x) => isNaN(x))) {
+            return { empty: "Enter the vector length and mass, the insert length, and the molar ratio." };
           }
+          // Each of these divides or scales the answer, so a zero or a negative one does not give a
+          // small result - it gives a meaningless one.
+          if (vl <= 0 || il <= 0) return { error: "A length has to be greater than zero: the ratio of the two lengths is what scales the insert." };
+          if (vm <= 0) return { error: "The vector mass has to be greater than zero." };
+          if (r <= 0) return { error: "The molar ratio has to be greater than zero." };
+          if (!isNaN(ic) && ic <= 0) return { error: "The insert concentration has to be greater than zero, or left empty." };
 
           const insertMass = vm * (il / vl) * r;
           const rows = [
@@ -68,10 +74,20 @@
             primaryValue = U.fmt(insertMass) + " ng (" + U.fmt(volUl) + " µL)";
           }
 
+          const alerts = [];
+          if (!isNaN(ic) && ic > 0) alerts.push(LK.benchAlerts.pipette(insertMass / ic, "The insert volume"));
+          if (insertMass < 5) alerts.push("Only " + U.fmt(insertMass) + " ng of insert: at this scale the pipetting error is "
+            + "a large share of what goes in. Scaling the vector up to 100 ng keeps the same ratio with volumes you can measure.");
+
           return {
             primary: { label: primaryLabel, value: primaryValue },
             rows,
-            note: insertMass < 5 ? "Very small insert mass (< 5 ng): consider increasing vector mass to 100 ng for easier pipetting." : undefined,
+            // The arithmetic with the numbers in it, for the notebook entry.
+            formula: "Insert (ng) = vector " + U.fmt(vm) + " ng x (insert " + U.fmt(il) + " bp / vector " + U.fmt(vl)
+              + " bp) x ratio " + U.fmt(r) + " = " + U.fmt(insertMass) + " ng"
+              + (!isNaN(ic) && ic > 0 ? "; volume = " + U.fmt(insertMass) + " ng / " + U.fmt(ic) + " ng/uL = "
+                + U.fmt(insertMass / ic) + " uL" : ""),
+            alerts: alerts.filter(Boolean),
           };
         });
       }

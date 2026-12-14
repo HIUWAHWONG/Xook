@@ -1,0 +1,104 @@
+/* Boundary behaviour of the Cloning & PCR tools, driven in a browser.
+ *
+ * The unit tests cover the arithmetic and the smoke test covers that every page renders. Neither
+ * touches what a tool does when a field holds a zero, a negative number or a paste full of stray
+ * letters - which is where a tool silently prints NaN, or quietly drops half a sequence. This
+ * drives each one into those states and insists on a message, and on no NaN anywhere on the page.
+ *
+ * Where a shared library already rejects an input, the message asserted here is the library's: the
+ * point is what the user is shown, not which layer produced it.
+ */
+import { chromium } from "playwright";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+const t = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const srv = createServer(async (q, r) => { try { const f = path.join(process.cwd(), decodeURIComponent(q.url.split("?")[0]));
+  r.writeHead(200, { "content-type": t[path.extname(f)] || "application/octet-stream" }); r.end(await readFile(f)); }
+  catch { if (!r.headersSent) r.writeHead(404); r.end(); } });
+await new Promise((x) => srv.listen(0, x));
+const base = "http://127.0.0.1:" + srv.address().port;
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+let bad = 0;
+const open = async (slug) => {
+  const p = await b.newPage();
+  p.on("pageerror", (e) => { console.log(`  !! ${slug} pageerror: ${e.message}`); bad++; });
+  await p.goto(`${base}/${slug}-calculator.html`, { waitUntil: "networkidle" });
+  await p.waitForTimeout(500);
+  return p;
+};
+const body = async (p) => (await p.innerText("body")).replace(/\s+/g, " ");
+const check = (slug, label, text, want) => {
+  const nan = /NaN|Infinity|undefined/.test(text);
+  const ok = want.test(text) && !nan;
+  if (!ok) { console.log(`  !! ${slug} / ${label}: ${nan ? "NaN/undefined on page" : "no guard"}`); bad++; }
+  else console.log(`  ok ${slug} / ${label}`);
+};
+
+// ligation: zero length (divides), zero mass, negative concentration
+let p = await open("ligation");
+const fill = async (page, sel, v) => { await page.fill(sel, v); await page.waitForTimeout(250); };
+const inputs = await p.locator(".field input[type=number], .field input").all();
+await fill(p, ".field input >> nth=0", "0");
+check("ligation", "vector length 0", await body(p), /greater than zero/i);
+await fill(p, ".field input >> nth=0", "5400");
+await fill(p, ".field input >> nth=1", "-50");
+check("ligation", "negative vector mass", await body(p), /greater than zero/i);
+await fill(p, ".field input >> nth=1", "50");
+check("ligation", "formula bar present", await body(p), /Insert \(ng\) = vector 50 ng/);
+await p.close();
+
+// pcr-mix: zero reactions, over-filled reaction
+p = await open("pcr-mix");
+await fill(p, ".field input >> nth=0", "0");
+check("pcr-mix", "zero reactions", await body(p), /whole number of 1 or more/i);
+await fill(p, ".field input >> nth=0", "10");
+// Fields are Reactions, Extra %, Reaction volume, Template - the volume is the third.
+await fill(p, ".field input >> nth=2", "2");
+// masterMix itself rejects this, so the message is the library's, not the tool's.
+check("pcr-mix", "components exceed reaction volume", await body(p), /add up to more than the reaction volume/i);
+await fill(p, ".field input >> nth=2", "25");
+await fill(p, '.component-row input >> nth=1', "-3");
+check("pcr-mix", "negative component volume", await body(p), /volume of zero or more/i);
+await p.close();
+
+// transformation efficiency + oligo + dimer + restriction + primer designer + gibson + plasmid map
+p = await open("oligo");
+await p.fill("textarea", ">header\nACGT ACGTXZ");
+await p.waitForTimeout(400);
+check("oligo", "stray letters refused", await body(p), /unexpected letter/i);
+await p.fill("textarea", "ATGGCGTCTAGCCTGAAGGTCTGCGTAACCGGA");
+await p.waitForTimeout(400);
+check("oligo", "formula bar present", await body(p), /Tm = .* C for 33 nt/);
+await p.close();
+
+p = await open("restriction");
+await p.fill("textarea", ">plasmid\nGAATTCxxxGGATCC");
+await p.waitForTimeout(400);
+check("restriction", "stray letters reported", await body(p), /not nucleotide codes/i);
+await p.close();
+
+p = await open("plasmid-map");
+// The first input is the plasmid name; the size is the second.
+await fill(p, 'input[type=number] >> nth=0', "0");
+check("plasmid-map", "zero plasmid size", await body(p), /cannot be drawn/i);
+await p.close();
+
+p = await open("gibson");
+await p.waitForTimeout(400);
+check("gibson", "formula bar on defaults", await body(p), /Gibson primers: \d+ bp vector homology/);
+await p.close();
+
+p = await open("primer-designer");
+await p.waitForTimeout(1200);
+check("primer-designer", "formula bar on defaults", await body(p), /Top pair: forward \d+ nt/);
+await p.close();
+
+p = await open("dimer");
+await p.waitForTimeout(400);
+check("dimer", "renders with defaults", await body(p), /hairpin|dimer/i);
+await p.close();
+
+console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");
+await b.close(); srv.close();
+process.exit(bad ? 1 : 0);

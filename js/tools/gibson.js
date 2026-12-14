@@ -9,7 +9,6 @@
     for (let i = s.length - 1; i >= 0; i--) r += COMP[s[i]] || "N";
     return r;
   }
-  function clean(s) { return s.replace(/^>.*$/gm, "").replace(/[^A-Za-z]/g, "").toUpperCase(); }
   function simpleTm(s) {
     const gc = (s.match(/[GC]/g) || []).length;
     return 64.9 + (41 * (gc - 16.4)) / Math.max(1, s.length);
@@ -33,7 +32,12 @@
       const outBox = h("div", { class: "tk-res" });
 
       function run() {
-        const up = clean(vecUp.value), ins = clean(insBox.value), dn = clean(vecDn.value);
+        // The local clean() kept every letter, so a protein sequence or a stray column went into the
+        // primer as if it were DNA. seqClean keeps only bases and says what it took out.
+        const cUp = LK.seqClean(vecUp.value, { alphabet: "ACGT" });
+        const cIns = LK.seqClean(insBox.value, { alphabet: "ACGT" });
+        const cDn = LK.seqClean(vecDn.value, { alphabet: "ACGT" });
+        const up = cUp.seq, ins = cIns.seq, dn = cDn.seq;
         const ol = Math.max(15, parseInt(ovLen.value, 10) || 20);
         const al = Math.max(15, parseInt(annealLen.value, 10) || 20);
         if (up.length < ol || dn.length < ol || ins.length < al) {
@@ -54,6 +58,21 @@
           `<div><strong>Reverse Primer (5' → 3', ${revPrimer.length} nt):</strong><br>` +
           `<span style="color:${T.bad}">${revArm.toLowerCase()}</span><strong>${revBind}</strong> (Annealing Tm ≈ ${simpleTm(revBind).toFixed(1)} °C)</div>` +
           `<div style="font-size:.76rem;opacity:.75;margin-top:.5rem">Lowercase = vector homology overlap; Uppercase bold = insert-specific annealing region.</div>`;
+
+        // This tool writes its own markup rather than going through showResult, so the shared
+        // components are appended here instead of being returned as part of a result.
+        const fwdTm = simpleTm(fwdBind), revTm = simpleTm(revBind);
+        const alerts = [
+          ...LK.benchAlerts.tm([["Forward annealing region", fwdTm], ["Reverse annealing region", revTm]]),
+          ...[].concat(cUp.alerts, cIns.alerts, cDn.alerts),
+        ];
+        const aEl = LK.benchAlerts(alerts);
+        if (aEl) outBox.appendChild(aEl);
+        const fEl = LK.formulaBar(
+          "Gibson primers: " + ol + " bp vector homology + " + al + " bp annealing. "
+          + "Forward " + fwdPrimer.length + " nt, annealing Tm " + fwdTm.toFixed(1) + " C; "
+          + "reverse " + revPrimer.length + " nt, annealing Tm " + revTm.toFixed(1) + " C.");
+        if (fEl) outBox.appendChild(fEl);
       }
 
       root.append(h("div", { class: "tk-w" }, [

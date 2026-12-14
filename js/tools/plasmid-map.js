@@ -24,12 +24,20 @@
       });
 
       const cv = h("canvas", { class: "tk-cv", width: 640, height: 520 });
+      // Everything this tool used to do silently - clamping a size, snapping a feature back inside
+      // the plasmid, skipping a malformed line - is reported here instead.
+      const alertBox = h("div", { class: "tk-alerts" });
 
       function draw() {
         const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
         ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
 
-        const total = Math.max(500, parseInt(sizeIn.value, 10) || 5000);
+        const asked = parseInt(sizeIn.value, 10);
+        const total = Math.max(500, asked || 5000);
+        const notes = [];
+        if (isFinite(asked) && asked !== total) notes.push({ level: "err",
+          text: "A plasmid of " + asked + " bp cannot be drawn, so this map is 500 bp. Enter the real size." });
+        else if (!isFinite(asked)) notes.push("No plasmid size entered, so this map assumes 5,000 bp.");
         const cx = W / 2, cy = H / 2 + 10, R = 155;
 
         ctx.strokeStyle = T.ink;
@@ -58,16 +66,24 @@
 
         lines.forEach((line, idx) => {
           const parts = line.split(",").map(s => s.trim());
-          if (parts.length < 3) return;
+          if (parts.length < 3) { notes.push({ level: "err", text: "Line " + (idx + 1) + " needs at least a name, a start and an end: \u201c" + line + "\u201d." }); return; }
           const label = parts[0];
-          const start = Math.max(0, Math.min(total, parseFloat(parts[1]) || 0));
-          const end = Math.max(0, Math.min(total, parseFloat(parts[2]) || 0));
+          const rawStart = parseFloat(parts[1]), rawEnd = parseFloat(parts[2]);
+          if (!isFinite(rawStart) || !isFinite(rawEnd)) { notes.push({ level: "err", text: label + ": the start and end have to be numbers of base pairs." }); return; }
+          const start = Math.max(0, Math.min(total, rawStart));
+          const end = Math.max(0, Math.min(total, rawEnd));
+          if (start !== rawStart || end !== rawEnd) notes.push(label + " runs from " + rawStart + " to " + rawEnd
+            + " bp, outside a " + total + " bp plasmid, so it has been drawn against the nearest end.");
           const strand = parts[3] === "-" ? "-" : "+";
           const color = parts[4] && parts[4].startsWith("#") ? parts[4] : palette[idx % palette.length];
 
           const a1 = (start / total) * Math.PI * 2 - Math.PI / 2;
           const a2 = (end / total) * Math.PI * 2 - Math.PI / 2;
-          if (Math.abs(a2 - a1) < 0.01) return;
+          if (Math.abs(a2 - a1) < 0.01) {
+            notes.push(label + " spans " + Math.abs(end - start) + " bp of " + total
+              + ", too small an arc to draw at this scale; it is listed but not shown.");
+            return;
+          }
 
           ctx.strokeStyle = color;
           ctx.lineWidth = 14;
@@ -111,6 +127,9 @@
         ctx.fillStyle = T.muted;
         ctx.font = "12px sans-serif";
         ctx.fillText(`${total.toLocaleString()} bp`, cx, cy + 12);
+        alertBox.textContent = "";
+        const aEl = LK.benchAlerts(notes);
+        if (aEl) alertBox.appendChild(aEl);
       }
 
       root.append(h("div", { class: "tk-w" }, [
@@ -123,7 +142,8 @@
           ]),
           h("label", { style: "font-size:.8rem;font-weight:600;display:block;margin-bottom:.3rem" }, "Features (Name, Start, End, Strand +/-, Color)"),
           featBox,
-          h("div", { style: "text-align:center;margin-top:.75rem" }, [cv])
+          h("div", { style: "text-align:center;margin-top:.75rem" }, [cv]),
+          alertBox
         ])
       ]));
       draw();

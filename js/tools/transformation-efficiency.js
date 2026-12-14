@@ -67,8 +67,14 @@
           };
           const plain = (v) => (v >= 1e6 ? Math.round(v / 1e3).toLocaleString() + ",000" : Math.round(v).toLocaleString());
 
+          const dnaUg = dnaNg / 1000;
           return {
             primary: { label: "Transformation efficiency", value: sci(r.efficiency) + " CFU/µg" },
+            // Written out in full because the two factors people leave out - the plated fraction and
+            // the dilution - are exactly the ones a reviewer will look for.
+            formula: "CFU/ug = colonies " + num(st.colonies) + " x dilution " + num(st.dilution)
+              + " x (recovery " + num(st.recovery) + " uL / plated " + num(st.plated) + " uL) / DNA "
+              + (dnaUg < 0.001 ? dnaUg.toExponential(3) : String(dnaUg)) + " ug = " + sci(r.efficiency) + " CFU/ug",
             rows: [
               ["Also written", plain(r.efficiency) + " CFU per µg"],
               ["Fraction of the recovery plated", (r.fractionPlated * 100).toFixed(1) + "%"],
