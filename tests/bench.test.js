@@ -102,3 +102,16 @@ test("the formula bar takes the substituted arithmetic as one line", () => {
   assert.strictEqual(LK.formulaBar(""), null);
   assert.strictEqual(LK.formulaBar(null), null);
 });
+
+test("seqClean can be told it is looking at protein, not nucleotides", () => {
+  const aa = LK.seqClean("MKVLAA*", { alphabet: "ACDEFGHIKLMNPQRSTVWY*", reportAmbiguous: false });
+  assert.strictEqual(aa.seq, "MKVLAA*");
+  assert.strictEqual(aa.invalid.length, 0);
+  // Without the flag every residue would be called an ambiguous base, which is nonsense here.
+  assert.ok(!aa.alerts.some((a) => typeof a === "string" && /ambiguous/.test(a)));
+  const withFlagOn = LK.seqClean("MKVLAA*", { alphabet: "ACDEFGHIKLMNPQRSTVWY*" });
+  assert.ok(withFlagOn.alerts.some((a) => typeof a === "string" && /ambiguous/.test(a)),
+    "and the default still reports them, for nucleotide callers");
+  // A residue outside the alphabet is still an error either way.
+  assert.deepStrictEqual(LK.seqClean("MKVLZZ", { alphabet: "ACDEFGHIKLMNPQRSTVWY*", reportAmbiguous: false }).invalid, ["Z"]);
+});

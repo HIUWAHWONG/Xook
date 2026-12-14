@@ -15,8 +15,16 @@
     AGT:"S",AGC:"S",AGA:"R",AGG:"R",GGT:"G",GGC:"G",GGA:"G",GGG:"G"
   };
 
+  /**
+   * The pasted sequence, as DNA.
+   *
+   * RNA is accepted and read as DNA, so a transcript can be pasted straight in. The old version
+   * stripped only non-letters, which left any other letter in the sequence - and a stray letter
+   * shifts every ORF boundary after it.
+   */
   function cleanSeq(raw) {
-    return raw.replace(/^>.*$/gm, "").replace(/[^A-Za-z]/g, "").toUpperCase().replace(/U/g, "T");
+    const c = LK.seqClean(raw, { alphabet: "ACGTU" });
+    return { seq: c.seq.replace(/U/g, "T"), rna: /U/.test(c.seq), alerts: c.alerts };
   }
 
   function revComp(seq) {
@@ -60,12 +68,20 @@
       }
 
       function run() {
-        const seq = cleanSeq(inBox.value);
+        const cleaned = cleanSeq(inBox.value);
+        const seq = cleaned.seq;
         outArea.innerHTML = "";
+        const alerts = cleaned.alerts.slice();
+        if (cleaned.rna) alerts.push("The sequence contains U, so it has been read as RNA and reported as DNA.");
+        const aEl = LK.benchAlerts(alerts);
+        if (aEl) outArea.appendChild(aEl);
         if (!seq) { statsLine.textContent = "Paste a valid nucleotide sequence above."; return; }
         const gc = ((seq.match(/[GC]/g) || []).length / seq.length) * 100;
         const rc = revComp(seq);
         statsLine.textContent = `Length: ${seq.length} bp  |  GC Content: ${gc.toFixed(1)}%`;
+        const fEl = LK.formulaBar("Sequence: " + seq.length + " bp, GC = "
+          + (seq.match(/[GC]/g) || []).length + "/" + seq.length + " = " + gc.toFixed(1) + "%");
+        if (fEl) outArea.appendChild(fEl);
 
         outArea.append(
           block("Reverse Complement (5' -> 3')", rc),

@@ -154,6 +154,28 @@
             ? mixed.slice(0, 12).map((m) => (m.index + 1) + m.primary + "/" + m.secondary).join(", ")
               + (mixed.length > 12 ? " … (" + mixed.length + " in all)" : "")
             : "none above " + Math.round(threshold * 100) + " %"))));
+        // A read's quality is what gets recorded alongside a sequence, so it goes in a copyable line.
+        const qAlerts = [];
+        if (quals.length) {
+          const pctQ20 = (q20 / quals.length) * 100;
+          if (pctQ20 < 50) qAlerts.push({ level: "err", text: "Only " + pctQ20.toFixed(0)
+            + "% of calls reach Q20. A read this poor should be re-run rather than trimmed into shape." });
+          else if (pctQ20 < 80) qAlerts.push(pctQ20.toFixed(0) + "% of calls reach Q20: usable after trimming the ends, "
+            + "but treat single-base differences in the low-quality stretches as unconfirmed.");
+        }
+        if (mixed.length > Math.max(5, v.n * 0.1)) qAlerts.push(mixed.length + " of " + v.n
+          + " positions carry a second peak at this threshold. That many usually means a mixed template or two "
+          + "products in the reaction, not that many heterozygous sites.");
+        const qEl = LK.benchAlerts(qAlerts);
+        if (qEl) readout.appendChild(qEl);
+        const fEl = LK.formulaBar("Sanger read " + (trace.sample || "") + ": " + v.n + " calls, mean quality "
+          + (isFinite(mean) ? mean.toFixed(1) : "n/a") + ", Q20 " + q20 + "/" + quals.length
+          + (quals.length ? " (" + ((q20 / quals.length) * 100).toFixed(1) + "%)" : "")
+          + ", Q30 " + q30 + "/" + quals.length
+          + (quals.length ? " (" + ((q30 / quals.length) * 100).toFixed(1) + "%)" : "")
+          + ", " + mixed.length + " mixed positions at " + Math.round(threshold * 100) + "%");
+        if (fEl) readout.appendChild(fEl);
+
         readout.appendChild(h("p", { class: "note" }, trace.synthetic
           ? "This is a made-up trace so the page has something to show. Drop a real .ab1 in to replace it."
           : "A second peak is a flag to look at the trace yourself, not a genotype: a dye blob, a slipped repeat "

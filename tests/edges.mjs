@@ -99,6 +99,52 @@ await p.waitForTimeout(400);
 check("dimer", "renders with defaults", await body(p), /hairpin|dimer/i);
 await p.close();
 
+
+// ---- Sequences ----
+p = await open("codon-opt");
+await p.fill("textarea", ">p\nMKVLZZ");
+await p.click("button:has-text('Optimize')");
+await p.waitForTimeout(400);
+// Z has no codon in either table; it used to come out as NNN with nothing said.
+check("codon-opt", "residue with no codon", await body(p), /not nucleotide codes|No codon for/i);
+await p.fill("textarea", "MKVLAA");
+await p.click("button:has-text('Optimize')");
+await p.waitForTimeout(400);
+check("codon-opt", "formula bar present", await body(p), /Codon optimisation .*6 residues x 3 = 18 bp/);
+await p.close();
+
+p = await open("crispr");
+await p.fill("textarea", "ACGTACG");
+await p.waitForTimeout(400);
+check("crispr", "sequence shorter than a guide", await body(p), /guide plus its PAM is 23 bases/i);
+await p.fill("textarea", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+await p.waitForTimeout(400);
+check("crispr", "no PAM in the target", await body(p), /No NGG PAM/i);
+await p.close();
+
+p = await open("seq-tools");
+await p.fill("textarea", "ACGUACGU");
+await p.waitForTimeout(400);
+check("seq-tools", "RNA read as DNA", await body(p), /read as RNA/i);
+await p.fill("textarea", "ACGTxxACGT");
+await p.waitForTimeout(400);
+check("seq-tools", "stray letters reported", await body(p), /not nucleotide codes/i);
+await p.close();
+
+p = await open("msa-viewer");
+await p.fill("textarea", ">a\nACGTACGT\n>b\nACGT");
+await p.waitForTimeout(400);
+check("msa-viewer", "unequal rows refused as an alignment", await body(p), /not an aligned block/i);
+await p.fill("textarea", ">a\nACGTACGT\n>b\nACGTACGA");
+await p.waitForTimeout(400);
+check("msa-viewer", "identity in the formula bar", await body(p), /Identity to a over 8 columns/);
+await p.close();
+
+p = await open("ab1-viewer");
+await p.waitForTimeout(900);
+check("ab1-viewer", "read summary in the formula bar", await body(p), /Sanger read .*calls, mean quality/);
+await p.close();
+
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");
 await b.close(); srv.close();
 process.exit(bad ? 1 : 0);

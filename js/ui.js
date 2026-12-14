@@ -209,7 +209,9 @@
       else bad[ch] = (bad[ch] || 0) + 1;
     }
     const invalid = Object.keys(bad).sort();
-    const odd = [...new Set(seq.filter((c) => !"ACGTU".includes(c)))];
+    // The ambiguity note is about nucleotides. On a protein sequence every residue would be
+    // reported as ambiguous, so a caller working in amino acids turns it off.
+    const odd = opts.reportAmbiguous === false ? [] : [...new Set(seq.filter((c) => !"ACGTU".includes(c)))];
     const alerts = [];
     if (invalid.length) alerts.push({ level: "err",
       text: "Removed characters that are not nucleotide codes: " + invalid.map((c) => c + " \u00d7" + bad[c]).join(", ")

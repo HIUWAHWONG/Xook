@@ -22,6 +22,7 @@
     summary: "Reverse-translate amino acid sequences using optimal high-frequency codons for E. coli or Human expression.",
     keywords: "codon optimization reverse translate e coli human protein expression gene synthesis",
     render(root) {
+      const alertBox = h("div", { class: "tk-alerts" });
       const aaBox = h("textarea", {
         class: "tk-ta",
         placeholder: "Paste amino acid sequence (single-letter codes, e.g., MVSKGEELFT...)...",
@@ -36,14 +37,40 @@
       const outDna = h("div", { class: "tk-out" });
 
       function run() {
-        const aa = aaBox.value.replace(/^>.*$/gm, "").replace(/[^A-Za-z*]/g, "").toUpperCase();
-        if (!aa) { outDna.textContent = ""; return; }
+        // A protein sequence, so the ambiguity note - which is about nucleotides - is turned off.
+        const cleaned = LK.seqClean(aaBox.value, { alphabet: "ACDEFGHIKLMNPQRSTVWY*", reportAmbiguous: false });
+        const aa = cleaned.seq;
+        alertBox.textContent = "";
+        outDna.textContent = "";
+        infoLine.textContent = "";
+        if (!aa) {
+          const empty = LK.benchAlerts(cleaned.alerts);
+          if (empty) alertBox.appendChild(empty);
+          return;
+        }
         const table = hostSel.value === "ecoli" ? ECOLI_BEST : HUMAN_BEST;
+        // A residue with no codon in the table used to become NNN silently, which leaves a sequence
+        // that looks orderable and is not.
+        const noCodon = [...new Set([...aa].filter((ch) => !table[ch]))];
         let dna = "";
         for (const ch of aa) dna += table[ch] || "NNN";
         const gc = ((dna.match(/[GC]/g) || []).length / Math.max(1, dna.length)) * 100;
         infoLine.textContent = `Optimized DNA Length: ${dna.length} bp (${aa.length} residues)  |  GC Content: ${gc.toFixed(1)}%`;
         outDna.textContent = dna;
+
+        const alerts = cleaned.alerts.slice();
+        if (noCodon.length) alerts.push({ level: "err",
+          text: "No codon for " + noCodon.join(", ") + " in this table, so " + noCodon.length
+            + " position(s) came out as NNN. Replace those residues before ordering." });
+        if (gc < 30 || gc > 70) alerts.push("The optimised sequence is " + gc.toFixed(1)
+          + "% GC, outside the 30-70% most synthesis vendors accept without a surcharge, and outside what "
+          + "amplifies readily. Codon choice alone cannot always fix this - consider a different host table.");
+        const aEl = LK.benchAlerts(alerts);
+        if (aEl) alertBox.appendChild(aEl);
+        const fEl = LK.formulaBar("Codon optimisation (" + (hostSel.value === "ecoli" ? "E. coli" : "human")
+          + " most-frequent codons): " + aa.length + " residues x 3 = " + dna.length + " bp, GC "
+          + gc.toFixed(1) + "%");
+        if (fEl) alertBox.appendChild(fEl);
       }
 
       root.append(h("div", { class: "tk-w" }, [
@@ -55,7 +82,8 @@
             h("button", { class: "btn", type: "button", onclick: () => navigator.clipboard.writeText(outDna.textContent) }, "Copy DNA")
           ]),
           infoLine,
-          outDna
+          outDna,
+          alertBox
         ])
       ]));
       run();

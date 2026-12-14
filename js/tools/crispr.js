@@ -42,9 +42,18 @@
       const outDiv = h("div");
 
       function run() {
-        const seq = seqBox.value.replace(/^>.*$/gm, "").replace(/[^A-Za-z]/g, "").toUpperCase();
+        const cleaned = LK.seqClean(seqBox.value, { alphabet: "ACGT" });
+        const seq = cleaned.seq;
         outDiv.innerHTML = "";
-        if (seq.length < 23) return;
+        const cEl = LK.benchAlerts(cleaned.alerts);
+        if (cEl) outDiv.appendChild(cEl);
+        // Returning silently left the user looking at an empty panel with no idea why.
+        if (!seq.length) return;
+        if (seq.length < 23) {
+          outDiv.appendChild(h("p", { class: "muted" }, "A guide plus its PAM is 23 bases, so there is nothing to "
+            + "search in " + seq.length + ". Paste a longer target."));
+          return;
+        }
 
         const hits = [];
         for (let i = 0; i <= seq.length - 23; i++) {
@@ -63,7 +72,29 @@
         }
         hits.sort((a, b) => b.score - a.score);
 
-        outDiv.innerHTML = `<div style="font-size:.86rem;font-weight:600;margin-bottom:.4rem">Found ${hits.length} SpCas9 (NGG) targets (Top 25 shown):</div>` +
+        if (!hits.length) {
+          outDiv.appendChild(h("p", { class: "muted" }, "No NGG PAM in " + seq.length + " bases on either strand. "
+            + "SpCas9 needs one, so either the target has none or the sequence pasted is not the region you meant."));
+          return;
+        }
+        const top = hits[0];
+        const fEl = LK.formulaBar("Top guide: " + top.g20 + " + PAM " + top.pam + " at " + top.pos + " ("
+          + top.strand + " strand), GC " + top.gc.toFixed(0) + "%, score " + top.score
+          + " of " + hits.length + " NGG sites in " + seq.length + " bp");
+        const gcAlerts = [];
+        if (top.gc < 40 || top.gc > 80) gcAlerts.push("The top guide is " + top.gc.toFixed(0)
+          + "% GC, outside the 40-80% that cuts reliably: a lower-scoring guide in range is usually the better bet.");
+        if (top.warn !== "OK") gcAlerts.push("The top guide contains a run of four or more T, which terminates "
+          + "transcription from a U6 promoter. Pick one without it if the guide is to be expressed from a plasmid.");
+        const gEl = LK.benchAlerts(gcAlerts);
+        if (gEl) outDiv.appendChild(gEl);
+        if (fEl) outDiv.appendChild(fEl);
+
+        // Into a child of its own: innerHTML += re-serialises every sibling, which would throw away
+        // the copy button's listener on the formula bar above.
+        const tableWrap = h("div", {});
+        outDiv.appendChild(tableWrap);
+        tableWrap.innerHTML = `<div style="font-size:.86rem;font-weight:600;margin-bottom:.4rem">Found ${hits.length} SpCas9 (NGG) targets (Top 25 shown):</div>` +
           `<div style="overflow-x:auto"><table class="tk-tb"><thead><tr><th>Pos</th><th>Strand</th><th>20-nt Spacer (5'→3')</th><th>PAM</th><th>GC%</th><th>Score</th><th>Note</th></tr></thead><tbody>` +
           hits.slice(0, 25).map(x => `<tr><td>${x.pos}</td><td><b>${x.strand}</b></td><td><code>${x.g20}</code></td><td><b>${x.pam}</b></td><td>${x.gc.toFixed(0)}%</td><td><b>${x.score}</b></td><td style="color:${x.warn === "OK" ? T.good : T.bad}">${x.warn}</td></tr>`).join("") +
           `</tbody></table></div>`;

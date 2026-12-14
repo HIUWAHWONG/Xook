@@ -45,12 +45,58 @@
         h("option", { value: "all" }, "Color all bases (A / T / C / G)")
       ]);
 
+      const alertBox = h("div", { class: "tk-alerts" });
       const cv = h("canvas", { class: "tk-cv", width: 680, height: 220 });
 
       function draw() {
         const seqs = parseFasta(fastaBox.value);
-        if (!seqs.length) return;
+        alertBox.textContent = "";
+        if (!seqs.length) {
+          alertBox.appendChild(h("p", { class: "muted" }, "Paste an alignment in FASTA format: a > line per sequence, "
+            + "with gaps as dashes."));
+          return;
+        }
         const maxLen = Math.max(...seqs.map(s => s.seq.length));
+
+        /* An alignment has equal-length rows by definition. Unequal ones used to be padded to the
+         * longest and drawn ragged, which looks like a result. Characters outside IUPAC and the gap
+         * symbols are reported too, since they shift every column after them. */
+        const notes = [];
+        if (seqs.length === 1) notes.push("Only one sequence, so there is nothing to compare it against. "
+          + "Paste the rest of the alignment.");
+        const ragged = seqs.filter((x) => x.seq.length !== seqs[0].seq.length);
+        if (ragged.length) notes.push({ level: "err",
+          text: ragged.length + " of " + seqs.length + " sequences differ in length from "
+            + seqs[0].name + " (" + seqs[0].seq.length + " columns): "
+            + ragged.slice(0, 4).map((x) => x.name + " " + x.seq.length).join(", ")
+            + (ragged.length > 4 ? ", ..." : "")
+            + ". This is not an aligned block - the columns do not correspond, so neither does anything below." });
+        const ALLOWED = "ACGTURYSWKMBDHVN-.";
+        for (const x of seqs) {
+          const bad = [...new Set([...x.seq].filter((c) => !ALLOWED.includes(c)))];
+          if (bad.length) notes.push({ level: "err",
+            text: x.name + " contains " + bad.join(", ") + ", which is neither a nucleotide code nor a gap." });
+        }
+        const aEl = LK.benchAlerts(notes);
+        if (aEl) alertBox.appendChild(aEl);
+
+        // Identity against the first sequence, over the columns where at least one is a base.
+        if (seqs.length > 1 && !ragged.length) {
+          const ref = seqs[0].seq;
+          const ids = seqs.slice(1).map((x) => {
+            let same = 0, counted = 0;
+            for (let i = 0; i < ref.length; i++) {
+              const a = ref[i], b = x.seq[i];
+              if ((a === "-" || a === ".") && (b === "-" || b === ".")) continue;
+              counted++;
+              if (a === b) same++;
+            }
+            return { name: x.name, pct: counted ? (same / counted) * 100 : 0, same, counted };
+          });
+          const fEl = LK.formulaBar("Identity to " + seqs[0].name + " over " + ref.length + " columns: "
+            + ids.map((x) => x.name + " " + x.same + "/" + x.counted + " = " + x.pct.toFixed(1) + "%").join("; "));
+          if (fEl) alertBox.appendChild(fEl);
+        }
         const wrapCols = 60;
         const blocks = Math.ceil(maxLen / wrapCols);
         const rowH = 20, cellW = 9.5, leftW = 135;
@@ -128,7 +174,8 @@
             h("button", { class: "btn btn btn-primary", type: "button", onclick: () => draw() }, "Plot Alignment"),
             h("button", { class: "btn", type: "button", onclick: () => { const a = document.createElement("a"); a.href = cv.toDataURL(); a.download = "Xook_Alignment.png"; a.click(); } }, "Download PNG")
           ]),
-          h("div", { style: "overflow-x:auto" }, [cv])
+          h("div", { style: "overflow-x:auto" }, [cv]),
+          alertBox
         ])
       ]));
       draw();
