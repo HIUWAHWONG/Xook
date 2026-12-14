@@ -83,6 +83,12 @@
             style: "display:block;margin-bottom:.6rem",
             html: "1. Relative Gene Expression (Livak 2<sup>&minus;&Delta;&Delta;Ct</sup> Method)"
           }),
+          // The control row was lost in an earlier edit to this block, which left the tool with only
+          // the treated fields and no way to reach a result at all.
+          h("div", { class: "tk-r" }, [
+            h("div", { class: "field" }, [h("label", {}, "Control — Target Gene Ct (replicates)"), cTarg]),
+            h("div", { class: "field" }, [h("label", {}, "Control — Reference Gene Ct"), cRef])
+          ]),
           h("div", { class: "tk-r" }, [
             h("div", { class: "field" }, [h("label", {}, "Treatment — Target Gene Ct (replicates)"), tTarg]),
             h("div", { class: "field" }, [h("label", {}, "Treatment — Reference Gene Ct"), tRef]),
