@@ -75,7 +75,8 @@
   "h1": "Dilution Calculator (C1V1 = C2V2)",
   "related": [
    "enzyme-kinetics",
-   "percent-molarity"
+   "percent-molarity",
+   "lab-flow"
   ]
  },
  "ligation": {
@@ -87,7 +88,8 @@
    ]
   ],
   "related": [
-   "transformation-efficiency"
+   "transformation-efficiency",
+   "lab-flow"
   ],
   "title": "DNA Ligation Calculator (Insert : Vector Molar Ratio) | Xook",
   "description": "Calculate the insert DNA mass (ng) for 1:1, 3:1 or 5:1 insert-to-vector molar ratios in sticky-end and blunt-end ligations. Runs in your browser.",
@@ -346,6 +348,9 @@
     "Which enzymes are covered?",
     "The common cloning enzymes. If one you rely on is missing, open an issue on GitHub and it can be added."
    ]
+  ],
+  "related": [
+   "lab-flow"
   ]
  },
  "seq-tools": {
@@ -863,6 +868,32 @@
   ],
   "related": [
    "centrifuge"
+  ]
+ },
+ "lab-flow": {
+  "h1": "Wet-Lab Protocol Flow Simulator",
+  "title": "Wet-Lab Flow Simulator (Protocol Graph & Virtual Gel) | Xook",
+  "description": "Build a protocol as connected blocks and run it: volumes, concentrations by C1V1, heat inactivation, centrifuge fractions and a simulated agarose gel. Runs in your browser.",
+  "methodTitle": "How the graph is evaluated",
+  "method": "<p>Every wire carries a tube: a volume and a list of species held as an <b>amount</b>, never as a concentration. Amounts add when tubes are combined and concentrations do not, so <b>C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub></b> falls out of the arithmetic instead of being applied as a separate rule.</p><p>Steps run in topological order, so each one sees the finished state of everything upstream. A loop has no such order and is refused rather than run. One output wired to two steps is an aliquot, so the volume divides between them.</p><p>A centrifuge sends what sediments &mdash; cells, a precipitate &mdash; to the pellet, and leaves what is dissolved in the supernatant, with a share carried over in the volume left on the pellet. Nothing dissolved is concentrated by spinning it, which the tool says out loud.</p>",
+  "faq": [
+   [
+    "Does it simulate reaction kinetics?",
+    "No. It tracks what is in the tube - volume, amount, concentration, and whether an enzyme is still alive - not how fast a reaction proceeds. A digest that is set up correctly is shown as a digest that is set up correctly, not as a yield."
+   ],
+   [
+    "How is the gel drawn?",
+    "Migration is taken as proportional to the logarithm of fragment length, laid out between the largest and smallest band on the gel. It shows which fragments would resolve from one another, not how a particular agarose percentage would run on your rig."
+   ],
+   [
+    "Is anything uploaded?",
+    "No. The graph, the run and the exported SVG are all built in your browser."
+   ]
+  ],
+  "related": [
+   "dilution",
+   "ligation",
+   "restriction"
   ]
  }
 }

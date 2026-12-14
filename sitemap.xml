@@ -17,10 +17,10 @@
   <url><loc>https://xook.uk/codon-opt-calculator</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://xook.uk/crispr-calculator</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://xook.uk/de-analysis-calculator</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://xook.uk/dilution-calculator</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://xook.uk/dilution-calculator</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://xook.uk/nucleic-acid-calculator</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://xook.uk/copy-number-calculator</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://xook.uk/ligation-calculator</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://xook.uk/ligation-calculator</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://xook.uk/seq-tools-calculator</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://xook.uk/doseresponse-calculator</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://xook.uk/doubling-calculator</loc><lastmod>2026-12-09</lastmod></url>
@@ -46,7 +46,7 @@
   <url><loc>https://xook.uk/protein-mw-calculator</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://xook.uk/qpcr-calculator</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://xook.uk/inventory-calculator</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://xook.uk/restriction-calculator</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://xook.uk/restriction-calculator</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://xook.uk/rotor-k-calculator</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://xook.uk/power-calculator</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://xook.uk/msa-viewer-calculator</loc><lastmod>2026-12-09</lastmod></url>
@@ -57,6 +57,7 @@
   <url><loc>https://xook.uk/transformation-efficiency-calculator</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://xook.uk/labels-calculator</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://xook.uk/upset-plot-calculator</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://xook.uk/lab-flow-calculator</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://xook.uk/about</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://xook.uk/privacy</loc><lastmod>2026-12-09</lastmod></url>
 </urlset>

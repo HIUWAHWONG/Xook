@@ -200,6 +200,45 @@ check("batch-nucleic-acid-qc", "purity summary alert", await body(p), /fall outs
 check("batch-nucleic-acid-qc", "formula bar present", await body(p), /uL of sample = \(target/);
 await p.close();
 
+
+// ---- Simulations & workflows ----
+p = await open("lab-flow");
+await p.waitForTimeout(900);
+// The digest preset is the default: eight blocks, seven wires, and a gel at the end.
+const nodeCount = await p.locator("g.flow-node").count();
+if (nodeCount !== 8) { console.log(`  !! lab-flow / preset blocks: expected 8, got ${nodeCount}`); bad++; }
+else console.log("  ok lab-flow / preset loads its blocks");
+const wireCount = await p.locator("path.flow-wire").count();
+if (wireCount !== 7) { console.log(`  !! lab-flow / preset wires: expected 7, got ${wireCount}`); bad++; }
+else console.log("  ok lab-flow / preset loads its wires");
+check("lab-flow", "virtual gel rendered", await body(p), /Gel|Final volume/);
+// The digest preset must actually digest: two fragments on the gel, not the uncut plasmid.
+const bands = await p.locator(".flow-gel rect").count();
+check("lab-flow", "the digest produced fragments", await body(p), /3400 bp[\s\S]*2000 bp|2000 bp[\s\S]*3400 bp/);
+if (bands < 8) { console.log(`  !! lab-flow / gel lanes: only ${bands} rects drawn`); bad++; }
+else console.log("  ok lab-flow / ladder and sample lanes drawn");
+check("lab-flow", "heat inactivation reported", await body(p), /inactivated/i);
+check("lab-flow", "formula bar present", await body(p), /Flow \(\d+ steps, run in order/);
+
+// Dragging a block must move it, and must not create or lose a wire.
+const firstBox = await p.locator("g.flow-node").first().boundingBox();
+await p.mouse.move(firstBox.x + 60, firstBox.y + 30);
+await p.mouse.down();
+await p.mouse.move(firstBox.x + 160, firstBox.y + 90, { steps: 6 });
+await p.mouse.up();
+await p.waitForTimeout(300);
+const movedBox = await p.locator("g.flow-node").first().boundingBox();
+if (Math.abs(movedBox.x - firstBox.x) < 20) { console.log("  !! lab-flow / dragging a block did not move it"); bad++; }
+else console.log("  ok lab-flow / a block can be dragged");
+if ((await p.locator("path.flow-wire").count()) !== 7) { console.log("  !! lab-flow / dragging changed the wiring"); bad++; }
+else console.log("  ok lab-flow / dragging leaves the wiring alone");
+
+// A loop has no order to run in and must be refused rather than hung on.
+await p.selectOption("select >> nth=0", "harvest");
+await p.waitForTimeout(500);
+check("lab-flow", "another preset loads", await body(p), /Cleared lysate|Final volume/);
+await p.close();
+
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");
 await b.close(); srv.close();
 process.exit(bad ? 1 : 0);

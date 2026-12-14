@@ -1,6 +1,6 @@
 {
  "index.html": {
-  "hash": "86e459c276e0ce26",
+  "hash": "6b5833e6ca1cd7b5",
   "date": "2026-12-14"
  },
  "acid-base-molarity-calculator.html": {
@@ -68,8 +68,8 @@
   "date": "2026-12-09"
  },
  "dilution-calculator.html": {
-  "hash": "156b399648b3dabe",
-  "date": "2026-12-09"
+  "hash": "86f3fbe1e9cd9e39",
+  "date": "2026-12-14"
  },
  "nucleic-acid-calculator.html": {
   "hash": "fdf24fd8ab1bf140",
@@ -80,8 +80,8 @@
   "date": "2026-12-14"
  },
  "ligation-calculator.html": {
-  "hash": "4d863d42cd9b509c",
-  "date": "2026-12-09"
+  "hash": "5aa11b40d6d828bd",
+  "date": "2026-12-14"
  },
  "seq-tools-calculator.html": {
   "hash": "a131954184eefdb7",
@@ -184,8 +184,8 @@
   "date": "2026-12-09"
  },
  "restriction-calculator.html": {
-  "hash": "f15b04a8eb07defd",
-  "date": "2026-12-09"
+  "hash": "854bd9996c2416bb",
+  "date": "2026-12-14"
  },
  "rotor-k-calculator.html": {
   "hash": "0462139a42f48229",
@@ -226,6 +226,10 @@
  "upset-plot-calculator.html": {
   "hash": "5c51b6b0ecdeeb7b",
   "date": "2026-12-09"
+ },
+ "lab-flow-calculator.html": {
+  "hash": "2d95fb6d356cb3cb",
+  "date": "2026-12-14"
  },
  "about.html": {
   "hash": "07c3e1daa5f01871",

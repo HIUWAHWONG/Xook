@@ -16,6 +16,7 @@
     { name: "Cell culture & bench", cls: "cat-cell", blurb: "Counting, seeding, passaging and spins" },
     { name: "Data & plots", cls: "cat-data", blurb: "Analyse results and make figures" },
     { name: "Lab management", cls: "cat-lab", blurb: "Plates, boxes, labels, inventory" },
+    { name: "Simulations & workflows", cls: "cat-sim", blurb: "Visual protocol graphs and equation sandboxes" },
   ];
   const catInfo = (name) => CATEGORIES.find((c) => c.name === name) || { name, cls: "cat-other", blurb: "" };
 

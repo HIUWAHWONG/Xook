@@ -19,7 +19,7 @@
   --shadow-lift: 0 2px 6px rgba(0, 0, 0, .06), 0 12px 32px rgba(0, 0, 0, .08);
   --radius: 14px;
   --sol: #0a66ff; --clone: #7a3ff2; --seq: #c2378f; --mol: #5b4bdb; --cell: #1f9d63; --data: #0e8fa8;
-  --lab: #e05a2b; --eq: #e07a10; --other: #5b6170;
+  --lab: #e05a2b; --eq: #e07a10; --other: #5b6170; --sim: #4c1d95;
   /* iOS system colours. Each chip has four: the resting tint, the text on it, the fill when it is
      chosen, and the text on that fill. The vivid hues are too light for 13 px text on white, so the
      resting ink is a darker step; on a filled chip the text is black or white, whichever the hue
@@ -126,6 +126,7 @@ code, .seq, kbd { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospa
 .cat-sol { background: var(--sol); } .cat-clone { background: var(--clone); } .cat-seq { background: var(--seq); }
 .cat-mol { background: var(--mol); } .cat-cell { background: var(--cell); } .cat-data { background: var(--data); }
 .cat-lab { background: var(--lab); } .cat-other { background: var(--other); }
+.cat-sim { background: var(--sim); }
 
 /* ---------- home ---------- */
 .hero { padding: 6px 0 14px; position: relative; isolation: isolate; }
@@ -908,3 +909,12 @@ button, a, .chip, .tool-card, summary, label { touch-action: manipulation; }
 .card > div:first-child:has(> button + button) { justify-content: flex-start !important; gap: 8px !important; }
 .card > div:first-child:has(> button + button) > :first-child { margin-right: auto !important; }
 .card > div:first-child:has(> button + button) > button { margin-left: 0 !important; }
+
+/* The protocol graph: a white canvas, because it is a figure that gets exported and printed. */
+.flow-stage { overflow: auto; }
+.flow-svg { display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #fff; touch-action: none; }
+.flow-node text { user-select: none; }
+.flow-wire:hover { stroke: var(--accent); }
+.flow-panel { margin-top: 10px; }
+.flow-panel h3 { margin: 0 0 8px; font-size: 13px; }
+.flow-gel { display: block; margin: 10px 0; border-radius: 8px; max-width: 100%; }
