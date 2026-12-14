@@ -960,3 +960,9 @@ button, a, .chip, .tool-card, summary, label { touch-action: manipulation; }
   border-radius: 999px; cursor: pointer; }
 .spotlight-x:hover { color: var(--text); background: var(--line); }
 @media (max-width: 640px) { .spotlight-grid { grid-template-columns: 1fr; } .spotlight { padding: 12px; } }
+
+/* Recipe pages: the quantities table and the way into the calculator for any other volume. */
+.recipe-table th[scope="row"] { font-weight: 500; text-align: left; white-space: normal; }
+.recipe-table td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.recipe-cta { margin: 14px 0 18px; }
+.recipe-cta .btn { text-decoration: none; }

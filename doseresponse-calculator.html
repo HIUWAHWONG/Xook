@@ -22,9 +22,9 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=26761e5258">
+  <link rel="stylesheet" href="css/app.css?v=aa8dfe7247">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Dose-response & IC50 (Xook)","url":"https://xook.uk/doseresponse-calculator","description":"Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"IC50 or EC50?","acceptedAnswer":{"@type":"Answer","text":"The same number with a different name: IC50 when the response falls with dose (inhibition, killing), EC50 when it rises (activation, binding). The table follows the direction of your data."}},{"@type":"Question","name":"Should I hold the plateaus?","acceptedAnswer":{"@type":"Answer","text":"Hold them when you know what they are — 100% for an untreated control and 0% for a full-kill control — and your highest doses have not actually reached them. Holding a plateau at a value your data contradicts will bend the curve and move the IC50."}},{"@type":"Question","name":"My confidence interval is enormous.","acceptedAnswer":{"@type":"Answer","text":"The curve has no real plateau at one end, so the midpoint is poorly determined. Add doses above or below the range rather than reporting the number."}},{"@type":"Question","name":"Hill slope far from 1?","acceptedAnswer":{"@type":"Answer","text":"A slope much steeper than 1 can mean cooperativity, or just too few doses through the transition. A shallow slope often means a mixed population or a solubility limit. Either way it is a signal to look at the curve, not only the IC50."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Dose-response & IC50 (Xook)","url":"https://xook.uk/doseresponse-calculator","description":"Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"IC50 or EC50?","acceptedAnswer":{"@type":"Answer","text":"The same number with a different name: IC50 when the response falls with dose (inhibition, killing), EC50 when it rises (activation, binding). The table follows the direction of your data."}},{"@type":"Question","name":"Should I hold the plateaus?","acceptedAnswer":{"@type":"Answer","text":"Hold them when you know what they are — 100% for an untreated control and 0% for a full-kill control — and your highest doses have not actually reached them. Holding a plateau at a value your data contradicts will bend the curve and move the IC50."}},{"@type":"Question","name":"My confidence interval is enormous.","acceptedAnswer":{"@type":"Answer","text":"The curve has no real plateau at one end, so the midpoint is poorly determined. Add doses above or below the range rather than reporting the number."}},{"@type":"Question","name":"Hill slope far from 1?","acceptedAnswer":{"@type":"Answer","text":"A slope much steeper than 1 can mean cooperativity, or just too few doses through the transition. A shallow slope often means a mixed population or a solubility limit. Either way it is a signal to look at the curve, not only the IC50."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/doseresponse");</script>
 </head>
@@ -72,27 +72,27 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=26761e5258"></script>
-  <script src="js/lib/units.js?v=26761e5258"></script>
-  <script src="js/lib/bench.js?v=26761e5258"></script>
-  <script src="js/lib/labdata.js?v=26761e5258"></script>
-  <script src="js/lib/nucleic.js?v=26761e5258"></script>
-  <script src="js/lib/plate.js?v=26761e5258"></script>
-  <script src="js/lib/qr.js?v=26761e5258"></script>
-  <script src="js/lib/solutions.js?v=26761e5258"></script>
-  <script src="js/ui.js?v=26761e5258"></script>
-  <script src="js/icons.js?v=26761e5258"></script>
-  <script src="js/ads.js?v=26761e5258"></script>
-  <script src="js/store.js?v=26761e5258"></script>
-  <script src="js/tools-manifest.js?v=26761e5258"></script>
+  <script src="js/version.js?v=aa8dfe7247"></script>
+  <script src="js/lib/units.js?v=aa8dfe7247"></script>
+  <script src="js/lib/bench.js?v=aa8dfe7247"></script>
+  <script src="js/lib/labdata.js?v=aa8dfe7247"></script>
+  <script src="js/lib/nucleic.js?v=aa8dfe7247"></script>
+  <script src="js/lib/plate.js?v=aa8dfe7247"></script>
+  <script src="js/lib/qr.js?v=aa8dfe7247"></script>
+  <script src="js/lib/solutions.js?v=aa8dfe7247"></script>
+  <script src="js/ui.js?v=aa8dfe7247"></script>
+  <script src="js/icons.js?v=aa8dfe7247"></script>
+  <script src="js/ads.js?v=aa8dfe7247"></script>
+  <script src="js/store.js?v=aa8dfe7247"></script>
+  <script src="js/tools-manifest.js?v=aa8dfe7247"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=26761e5258"></script>
-  <script src="js/lib/stats.js?v=26761e5258"></script>
-  <script src="js/lib/figui.js?v=26761e5258"></script>
-  <script src="js/lib/grid.js?v=26761e5258"></script>
-  <script src="js/tools/doseresponse.js?v=26761e5258"></script>
+  <script src="js/lib/plot.js?v=aa8dfe7247"></script>
+  <script src="js/lib/stats.js?v=aa8dfe7247"></script>
+  <script src="js/lib/figui.js?v=aa8dfe7247"></script>
+  <script src="js/lib/grid.js?v=aa8dfe7247"></script>
+  <script src="js/tools/doseresponse.js?v=aa8dfe7247"></script>
 
-  <script src="js/app.js?v=26761e5258"></script>
+  <script src="js/app.js?v=aa8dfe7247"></script>
 </body>
 </html>

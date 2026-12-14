@@ -11,6 +11,7 @@
  */
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -191,8 +192,10 @@ else {
   if (got !== "31.5, 32.25, 33") note("qpcr", `a pasted column was not split into replicates (got ${JSON.stringify(got)})`);
 }
 
-// ---- the written pages ----
-for (const name of ["about.html", "privacy.html"]) {
+// ---- the written pages, and the recipe landing pages ----
+const recipePages = Object.keys(JSON.parse(readFileSync(new URL("../seo/recipes.json", import.meta.url), "utf8")))
+  .map((slug) => slug + "-recipe.html");
+for (const name of ["about.html", "privacy.html", ...recipePages]) {
   const p = await ctx.newPage();
   const errs = watch(p);
   await p.goto(`${base}/${name}`, { waitUntil: "networkidle" });
@@ -208,4 +211,5 @@ if (failures.length) {
   console.error(`\n${failures.length} page(s) in trouble:\n` + failures.map((f) => "  - " + f).join("\n") + "\n");
   process.exit(1);
 }
-console.log(`Smoke test passed: ${ids.length} tool pages, the home page and 2 written pages, with no errors.`);
+console.log(`Smoke test passed: ${ids.length} tool pages, the home page, 2 written pages and `
+  + `${recipePages.length} recipe pages, with no errors.`);
