@@ -104,7 +104,15 @@
             primary: { label: "Channel A", value: String(a) },
             rows: [["Channel B", String(b)], ["Total", String(total)],
               ["A of total", U.fmt(pct, 3) + " %"], ["B of total", U.fmt(100 - pct, 3) + " %"]],
-            note: chainNote(a, b),
+            formula: "A / (A + B) = " + a + " / " + total + " = " + U.fmt(pct, 3) + "%",
+            alerts: [
+              // The same counting window as a haemocytometer: too few and the proportion is noise.
+              total < 20 ? "Only " + total + " counted. A proportion from fewer than about 20 events carries an error "
+                + "of several per cent per event, so treat " + U.fmt(pct, 3) + "% as a rough figure until there are more." : null,
+              total >= 20 && Math.min(a, b) === 0 ? "One channel is still at zero after " + total
+                + " counts. If that is right the proportion is at a boundary and its error is not symmetric; if it is "
+                + "not, check which key is bound to which channel." : null,
+            ].filter(Boolean),
           };
         });
       }

@@ -101,6 +101,25 @@
               ["Total reagent needed", uL(m.tubeB.reagentUL)],
             ],
             table,
+            // The existing notes, plus the two things that make a plate die rather than express.
+            alerts: [
+              ...notes.map((n) => n.text),
+              (num(st.dna) / v.areaCm2) > 0.5 ? { level: "err",
+                text: (num(st.dna) / v.areaCm2).toFixed(2) + " \u00b5g/cm\u00b2 of DNA is above the 0.5 \u00b5g/cm\u00b2 "
+                  + "most protocols stay under. Past that the DNA itself is toxic and the extra goes into cell death "
+                  + "rather than expression: " + (v.areaCm2 * 0.5).toFixed(2) + " \u00b5g per well is the usual ceiling here." } : null,
+              parseFloat(st.ratio) > 4 ? { level: "err",
+                text: "A reagent-to-DNA ratio of " + parseFloat(st.ratio).toFixed(1) + ":1 is past 4:1, where the "
+                  + "cationic lipid or PEI is doing more damage to the membrane than it is delivering. Titrate the ratio "
+                  + "down before raising the DNA." } : null,
+              LK.benchAlerts.pipette(m.tubeB.reagentUL, "The reagent volume"),
+              LK.benchAlerts.pipette(m.tubeA.dnaUg > 0 ? m.tubeA.diluentUL : 0, "Tube A's diluent"),
+            ].filter(Boolean),
+            formula: "DNA density = " + num(st.dna) + " \u00b5g / " + v.areaCm2 + " cm2 = "
+              + (num(st.dna) / v.areaCm2).toFixed(3) + " \u00b5g/cm2; reagent = " + num(st.dna) + " \u00b5g x "
+              + parseFloat(st.ratio).toFixed(1) + " = " + (num(st.dna) * parseFloat(st.ratio)).toFixed(2)
+              + " \u00b5L per well; prepared for " + m.factor.toFixed(1) + " wells (" + st.overage + "% over "
+              + m.wells + ")",
             note: notes.map((n) => n.text).join(" "),
           };
         });

@@ -102,7 +102,9 @@
           // the number rather than instead of it: the arithmetic is right either way, it is the
           // plate that is outside the countable range.
           return { primary: { label: "Viable count", value: sci(perML) + " CFU/mL" }, rows,
-            note: note ? "\u26a0 " + note : null };
+            formula: "CFU/mL = mean colonies " + U.fmt(s.mean, 4) + " / (volume " + U.fmt(mL, 4)
+              + " mL x dilution " + (f < 0.01 ? f.toExponential(2) : String(f)) + ") = " + sci(perML) + " CFU/mL",
+            alerts: note ? [{ level: counts.every((c) => c < LOW) || counts.every((c) => c > HIGH) ? "err" : "warn", text: note }] : [] };
         });
       }
 

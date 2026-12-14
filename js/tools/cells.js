@@ -26,10 +26,27 @@
           if (isNaN(live.value()) || isNaN(squares.value()) || isNaN(dil.value())) { counted = NaN; return { empty: "Enter your counts." }; }
           const r = B.hemocytometer({ live: live.value(), dead: dead.value(), squares: squares.value(), dilution: dil.value() });
           counted = r.liveMl;
+          const alerts = [];
+          // Outside 20-200 per square the count is dominated by its own scatter at one end and by
+          // overlapping cells at the other, and the way out is a different dilution, not a recount.
+          if (r.perSquare > 0 && r.perSquare < 20) alerts.push("Only " + U.fmt(r.perSquare, 3)
+            + " cells per square. Below about 20 the Poisson scatter on the count is a large share of the answer: "
+            + "count more squares, or dilute less (try " + U.fmt(Math.max(1, dil.value() * r.perSquare / 60), 2)
+            + "x instead of " + U.fmt(dil.value(), 2) + "x).");
+          else if (r.perSquare > 200) alerts.push("About " + U.fmt(r.perSquare, 3)
+            + " cells per square. Above 200 they overlap and are undercounted, so the figure reads low: dilute about "
+            + U.fmt(r.perSquare / 100, 2) + "x further and count again.");
+          if (!isNaN(r.viability) && r.viability < 80) alerts.push({ level: "err",
+            text: "Viability is " + U.fmt(r.viability, 3) + "%. Below about 80% the culture is in trouble, and seeding "
+              + "from it gives a plate whose growth will not match the numbers below." });
           return { primary: { label: "Live cells", value: U.fmt(r.liveMl, 3) + " cells/mL" },
             rows: [["Viability", isNaN(r.viability) ? "–" : U.fmt(r.viability, 3) + " %"], ["All cells", U.fmt(r.totalMl, 3) + " cells/mL"],
               ["Live per square", U.fmt(r.perSquare, 3)]],
-            note: r.perSquare < 20 || r.perSquare > 200 ? "For a reliable count aim for about 20–200 cells per square; adjust the dilution." : null };
+            formula: "Cells/mL = live " + U.fmt(live.value()) + " / " + U.fmt(squares.value()) + " squares x dilution "
+              + U.fmt(dil.value()) + " x 10^4 = " + U.fmt(r.liveMl, 4) + " cells/mL"
+              + (isNaN(r.viability) ? "" : "; viability = " + U.fmt(live.value()) + " / " + U.fmt(live.value() + dead.value())
+                + " = " + U.fmt(r.viability, 3) + "%"),
+            alerts };
         });
       }
       // ---- seeding ----
@@ -52,10 +69,20 @@
           if (isNaN(c)) return { empty: "Count your cells above, or enter the concentration." };
           if ([perWell.value(), wells.value(), vol.value()].some(isNaN)) return { empty: "Enter cells per well, wells and volume." };
           const r = B.seeding({ cellsPerMl: c, cellsPerWell: perWell.value(), wells: wells.value(), volumePerWell: vol.base(), extraPct: extra.value() });
+          const alerts = [LK.benchAlerts.pipette(r.suspension * 1000, "The cell suspension to take")];
+          if (r.suspension > r.totalVolume) alerts.push({ level: "err",
+            text: "This needs " + U.fmt(r.suspension, 3) + " mL of suspension to make " + U.fmt(r.totalVolume, 3)
+              + " mL of mix, which is not a dilution. The suspension is too dilute for " + U.fmt(perWell.value(), 4)
+              + " cells in " + U.fmt(vol.base(), 4) + " µL: concentrate it, or seed fewer cells per well." });
           return {
             primary: { label: "Mix", value: U.fmt(r.suspension, 3) + " mL cells + " + U.fmt(r.medium, 3) + " mL medium" },
             rows: [["Total volume", U.fmt(r.totalVolume, 3) + " mL"], ["Final density", U.fmt(r.targetPerMl, 3) + " cells/mL"],
               ["Cells needed", U.fmt(r.totalCells, 3)], ["Then", "add " + U.best(vol.base() * 1e-3, U.VOLUME).text + " to each well"]],
+            formula: "Cells needed = " + U.fmt(perWell.value(), 4) + " per well x " + U.fmt(wells.value())
+              + " wells x " + (1 + (extra.value() || 0) / 100).toFixed(2) + " = " + U.fmt(r.totalCells, 4)
+              + "; suspension = " + U.fmt(r.totalCells, 4) + " / " + U.fmt(c, 4) + " cells/mL = " + U.fmt(r.suspension, 4)
+              + " mL, made up to " + U.fmt(r.totalVolume, 4) + " mL with medium",
+            alerts: alerts.filter(Boolean),
           };
         });
       }

@@ -115,7 +115,10 @@
               ["Force, first rotor", Math.round(r.rcfFrom).toLocaleString() + " × g"],
               ["Force, second rotor", Math.round(r.rcfTo).toLocaleString() + " × g"],
             ],
-            note: notes.join(" "),
+            alerts: notes.slice(),
+            formula: "k = 2.53e11 x ln(rmax/rmin) / rpm^2; equivalent time t2 = t1 x k2 / k1 = "
+              + hm(r.minutes),
+            note: null,
           };
         });
       }

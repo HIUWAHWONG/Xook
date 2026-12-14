@@ -58,7 +58,20 @@
             : si < 1 ? "⚠ A staining index below 1 means the two populations overlap: this is not a resolvable marker as set up."
               : si < 3 ? "An index between 1 and 3 is a weak but real separation — usable for a bright population, marginal for a rare one."
                 : "An index above 3 separates cleanly.";
-          return { primary: { label: "Staining index", value: U.fmt(si, 3) }, rows, note };
+          const alerts = [];
+          if (isFinite(b) && b > 0 && b < 1000) alerts.push("Only " + U.fmt(b, 4) + " bead events. The count's own "
+            + "Poisson error is 1/sqrt(n) = " + U.fmt(100 / Math.sqrt(b), 3) + "%, which goes straight into the "
+            + "concentration: collect at least 1,000 beads for a figure worth quoting.");
+          if (isFinite(c) && isFinite(b) && b > 0 && c / b > 1000) alerts.push({ level: "err",
+            text: "A cell-to-bead ratio of " + U.fmt(c / b, 4) + " means almost no beads were collected, so the "
+              + "concentration rests on a handful of events. Add beads, or collect longer." });
+          return { primary: { label: "Staining index", value: U.fmt(si, 3) }, rows,
+            formula: "SI = (" + U.fmt(pos, 4) + " - " + U.fmt(neg, 4) + ") / (2 x " + U.fmt(sd, 4) + ") = "
+              + U.fmt(si, 3)
+              + (isFinite(c) && isFinite(b) && isFinite(bc) && b > 0 && bc > 0
+                ? "; cells/uL = (" + U.fmt(c, 4) + " / " + U.fmt(b, 4) + ") x " + U.fmt(bc, 4) + " = "
+                  + U.fmt((c / b) * bc, 4) : ""),
+            alerts, note };
         });
       }
       run();

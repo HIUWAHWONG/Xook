@@ -329,6 +329,67 @@ if (await p.locator(".spotlight").count()) { console.log("  !! home / it is stil
 else console.log("  ok home / a category filter hides it");
 await p.close();
 
+// ---- Cell culture & bench ----
+p = await open("cells");
+await fill(p, ".field input >> nth=0", "4");
+check("cells", "too few cells per square", await body(p), /Below about 20 the Poisson scatter/i);
+await fill(p, ".field input >> nth=0", "900");
+check("cells", "too many cells per square", await body(p), /they overlap and are undercounted/i);
+await fill(p, ".field input >> nth=0", "160");
+check("cells", "counting formula present", await body(p), /Cells\/mL = live 160 \/ /);
+await p.close();
+
+p = await open("doubling");
+// Two counts a hair apart: less than one doubling, so the answer is mostly counting error.
+const byLabel = (page, label) => page.locator(`.field:has(label:text-is("${label}")) input`);
+await byLabel(p, "Cells seeded").fill("1");
+await byLabel(p, "Cells counted").fill("1.4");
+await p.waitForTimeout(350);
+check("doubling", "less than one doubling", await body(p), /Less than one doubling/i);
+await byLabel(p, "Cells counted").fill("8");
+await p.waitForTimeout(350);
+check("doubling", "doubling formula present", await body(p), /Doubling time = t x ln2/);
+await p.close();
+
+p = await open("transfection-mix");
+await p.locator('.field:has(label:text-is("DNA per well")) input').fill("20");
+await p.waitForTimeout(400);
+check("transfection-mix", "DNA density above the toxic ceiling", await body(p), /above the 0\.5 µg\/cm² most protocols/i);
+await p.locator('.field:has(label:text-is("DNA per well")) input').fill("1");
+await p.waitForTimeout(400);
+check("transfection-mix", "density formula present", await body(p), /DNA density = 1 µg \/ /);
+await p.close();
+
+p = await open("centrifuge");
+await fill(p, ".field input >> nth=0", "400");
+check("centrifuge", "radius in the wrong unit", await body(p), /larger than any benchtop rotor/i);
+await fill(p, ".field input >> nth=0", "9");
+await fill(p, ".field input >> nth=1", "60000");
+check("centrifuge", "speed past the rotor rating", await body(p), /past what a fixed-angle|past the rating/i);
+await p.close();
+
+p = await open("cfu");
+await p.fill("textarea", "4");
+await p.waitForTimeout(400);
+check("cfu", "below the countable range", await body(p), /Poisson error/i);
+await p.fill("textarea", "900");
+await p.waitForTimeout(400);
+check("cfu", "above the countable range", await body(p), /colonies merge and compete/i);
+await p.fill("textarea", "148");
+await p.waitForTimeout(400);
+check("cfu", "formula present", await body(p), /CFU\/mL = mean colonies/);
+await p.close();
+
+p = await open("tally-counter");
+await p.waitForTimeout(400);
+check("tally-counter", "renders with no counts", await body(p), /Start clicking/i);
+await p.close();
+
+p = await open("flow-cytometry-mfi");
+await fill(p, ".field input >> nth=4", "80");
+check("flow-cytometry-mfi", "too few bead events", await body(p), /Poisson error is/i);
+await p.close();
+
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");
 await b.close(); srv.close();
 process.exit(bad ? 1 : 0);

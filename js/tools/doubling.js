@@ -73,6 +73,19 @@
           }
           return {
             primary: { label: "Doubling time", value: U.fmt(td, 3) + " h" },
+            formula: "Doubling time = t x ln2 / ln(N/N0) = " + U.fmt(t, 4) + " h x 0.6931 / ln("
+              + U.fmt(n1, 4) + " / " + U.fmt(n0, 4) + ") = " + U.fmt(td, 4) + " h ("
+              + U.fmt(Math.log2(n1 / n0), 3) + " doublings over the interval)",
+            alerts: [
+              // Under one doubling the measurement is mostly the error on two counts; over about
+              // eight the culture has been through the stationary phase and back.
+              Math.log2(n1 / n0) < 1 ? "Less than one doubling over this interval, so the answer is "
+                + "mostly the error on the two counts. Leave the culture longer before counting again." : null,
+              Math.log2(n1 / n0) > 8 ? "More than eight doublings. A culture left this long has probably hit "
+                + "confluence or run out of medium partway, so this is an average over two different growth rates." : null,
+              td < 6 ? "A doubling time under 6 h is faster than almost any mammalian line; check the counts and the "
+                + "interval are the right way round." : null,
+            ].filter(Boolean),
             rows, steps,
             note: "Measured over one interval in exponential growth. Confluent or starved cultures give a longer apparent doubling time.",
           };
