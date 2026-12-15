@@ -250,6 +250,17 @@
         if (!current) return;
         stage.innerHTML = "";
         stage.appendChild(draw(current));
+        // Notes for the reader and a plain-text summary for the notebook, kept under the figure.
+        const warn = [];
+        const empty = parsed.filter((x) => !x.items.length).map((x) => x.name);
+        if (empty.length) warn.push("Empty list" + (empty.length === 1 ? "" : "s") + " ignored: " + empty.join(", ") + ".");
+        if (current.hidden > 0) warn.push(current.hidden + " smaller combination" + (current.hidden === 1 ? " is" : "s are") + " not drawn (" + current.hiddenElements + " of " + current.elements + " elements). Raise the bar limit to see them.");
+        if (parsed.filter((x) => x.items.length).length > 6) warn.push("More than six sets: bars multiply quickly, so read the top intersections rather than every one.");
+        const aEl = LK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
+        const top = current.intersections[0];
+        const fBar = LK.formulaBar(parsed.filter((x) => x.items.length).map((x) => x.name + " n = " + x.items.length).join("; ")
+          + "; " + current.elements + " distinct elements" + (top ? "; largest intersection: " + top.sets.map((i) => current.names[i]).join(" & ") + " = " + top.size : ""));
+        if (fBar) stage.appendChild(fBar);
         showDetail(current);
       }
 

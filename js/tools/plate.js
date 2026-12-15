@@ -29,6 +29,30 @@
 
       const info = h("span", { class: "plate-info" });
       const grid = h("div", { class: "plate-grid-wrap" });
+      const alertHost = h("div", { class: "plate-alerts" });
+
+      // Design mistakes that only show up after the plate has been run.
+      function plateAlerts() {
+        const { rows, cols } = P.dims(st.format);
+        const entries = Object.entries(st.layout);
+        const warn = [];
+        if (!entries.length) return warn;
+        const types = new Set(entries.map(([, v]) => v.type));
+        const hasSamples = types.has("sample") || types.has("standard");
+        if (hasSamples && !types.has("blank") && !types.has("negative") && !types.has("ntc")) warn.push("No blank, negative or no-template control on the plate: without one there is no way to tell background from signal.");
+        if (types.has("standard") && !types.has("sample")) warn.push("Standards but no samples: check that the unknown wells have been labelled.");
+        const edge = entries.filter(([k, v]) => {
+          const w = P.parseWell(k); return w && v.type === "sample" && (w.r === 0 || w.r === rows - 1 || w.c === 0 || w.c === cols - 1);
+        }).length;
+        if (edge > 0 && entries.length < rows * cols * 0.75) warn.push(edge + " sample well" + (edge === 1 ? " is" : "s are") + " on the plate edge, where evaporation and temperature gradients bias the readings. Fill the edge with buffer or controls if the layout allows.");
+        const out = entries.filter(([k]) => { const w = P.parseWell(k); return !w || w.r >= rows || w.c >= cols; }).length;
+        if (out) warn.push({ level: "err", text: out + " labelled well" + (out === 1 ? " is" : "s are") + " outside this plate format and will be dropped from the export." });
+        const names = {};
+        entries.forEach(([k, v]) => { const n = v.name || ""; if (n) names[n] = (names[n] || 0) + 1; });
+        const singles = Object.values(names).filter((n) => n === 1).length;
+        if (types.has("sample") && singles === Object.keys(names).length && Object.keys(names).length > 3) warn.push("Every sample appears in a single well: with no replicates a pipetting slip cannot be told from a real difference.");
+        return warn;
+      }
 
       function apply() {
         if (!sel.size) { LK.toast("Select wells on the plate first"); return; }
@@ -88,6 +112,8 @@
         for (const el of grid.querySelectorAll(".well")) el.classList.toggle("is-sel", sel.has(el.dataset.w));
         const s = P.summary(st.layout);
         const { rows, cols } = P.dims(st.format);
+        alertHost.innerHTML = "";
+        const aEl = LK.benchAlerts(plateAlerts()); if (aEl) alertHost.appendChild(aEl);
         info.textContent = `${Object.keys(st.layout).length} of ${rows * cols} wells used` + (sel.size ? ` · ${sel.size} selected` : "") +
           (s.length ? " · " + s.map((x) => `${x.wells} ${x.label.toLowerCase()}`).join(", ") : "");
       }
@@ -131,6 +157,7 @@
           h("button", { type: "button", class: "btn", onclick: () => { sel = new Set(allWells()); paint(); } }, "Select all"),
           h("button", { type: "button", class: "btn", onclick: () => { sel.clear(); paint(); } }, "Deselect")),
         grid,
+        alertHost,
         h("div", { class: "plate-assign" },
           lbl("Content", type.select),
           lbl("Name", nameIn, "pa-name"),

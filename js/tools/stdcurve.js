@@ -179,6 +179,15 @@
           h("div", { class: "fig-stat" }, h("b", null, P.fmtVal(curve.r2, 5)), h("span", null, "r²")),
           ...extra.map(([k, val]) => h("div", { class: "fig-stat" }, h("b", null, val), h("span", null, k)))));
         readout.appendChild(h("p", { class: "fig-hint", style: "margin-top:10px" }, equation));
+        const warn = [];
+        if (curve.r2 < 0.98) warn.push({ level: curve.r2 < 0.95 ? "err" : "warn", text: "r\u00b2 is " + P.fmtVal(curve.r2, 4) + ". A good standard curve is above 0.99: look for a mis-pipetted standard, a saturated top point, or a model that does not suit the assay." });
+        if (pts.length < 5) warn.push("Only " + pts.length + " standard concentrations: five or more are needed to see curvature and to spot one bad point.");
+        const nOut = unknowns.filter((u) => u.outside).length;
+        if (nOut) warn.push(nOut + " of " + unknowns.length + " unknowns fall outside the standards, so their concentration is an extrapolation. Dilute those samples and read them again.");
+        const wEl = LK.benchAlerts(warn); if (wEl) readout.appendChild(wEl);
+        const fBar = LK.formulaBar("Standard curve: " + equation + " (r2 = " + P.fmtVal(curve.r2, 5) + ", " + pts.length + " standards); "
+          + "unknown = (reading - intercept) / slope x dilution " + dil);
+        if (fBar) readout.appendChild(fBar);
         if (unknowns.length) {
           readout.appendChild(h("div", { class: "table-wrap", style: "margin-top:12px" }, h("table", null,
             h("thead", null, h("tr", null, h("th", null, "Sample"), h("th", null, "Reading"), h("th", null, "Concentration"))),

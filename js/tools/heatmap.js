@@ -147,6 +147,16 @@
         ctx.fillText(gMax.toFixed(1), legX + 18, legY + 8);
         ctx.fillText(((gMax + gMin) / 2).toFixed(1), legX + 18, legY + legH / 2 + 3);
         ctx.fillText(gMin.toFixed(1), legX + 18, legY + legH);
+
+        const total = ls.length - 1, skipped = rows.length - mat.length;
+        const warn = [];
+        if (total > 50) warn.push("Only the first 50 of " + total + " rows are drawn. Filter to the genes of interest (for example the top differentially expressed ones) before plotting.");
+        if (skipped > 0) warn.push(skipped + " row" + (skipped === 1 ? " was" : "s were") + " skipped because a value was missing or not a number.");
+        if (samples.length < 2) warn.push("A single sample column gives a heatmap with nothing to compare across.");
+        if (mode === "zscore" && samples.length < 3) warn.push("Row z-scores from fewer than 3 samples are very unstable: a row can only be +1 or -1.");
+        const aEl = LK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
+        const fBar = LK.formulaBar(mat.length + " genes x " + samples.length + " samples; " + (mode === "zscore"
+          ? "row z-score = (x - row mean) / row SD, clipped to +/-2.5" : "log2(x + 1)") + "; palette " + pal); if (fBar) stage.appendChild(fBar);
       }
 
       root.append(h("div", { class: "tk-w" }, [

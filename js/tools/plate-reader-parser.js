@@ -118,6 +118,15 @@
             primary: { label: "Blank", value: U.fmt(blank, 4) + (blanks.length ? " (mean of " + blanks.length + ")" : " — no blank wells marked") },
             table: { head, rows: body },
             note: chainNote(standards, unknowns, flagged, limit),
+            formula: "Blank-subtracted: each well - blank " + U.fmt(blank, 4) + (blanks.length ? " (mean of " + blanks.length + " blank wells)" : " (no blank wells)")
+              + "; CV% = SD / |mean| x 100; " + groups.length + " groups, " + used.length + " wells",
+            alerts: [
+              blanks.length ? null : "No wells are labelled 'blank', so nothing was subtracted. Label at least one blank well, or the readings include the background of the plate and medium.",
+              blanks.length === 1 ? "Only one blank well: its noise goes straight into every other well. Use three or more." : null,
+              flagged.length ? flagged.length + " group" + (flagged.length === 1 ? " has" : "s have") + " a CV above " + U.fmt(limit) + "%: " + flagged.join(", ") + ". Check those wells for a bubble, a pipetting slip or an edge effect." : null,
+              groups.some((g) => g.values.some((v) => v < 0)) ? "Some blank-subtracted readings are negative: the blank is higher than those wells, so they are below the limit of detection." : null,
+              groups.some((g) => g.stat.n < 2) ? "Some groups have a single well, so no SD or CV can be calculated." : null,
+            ].filter(Boolean),
           };
         });
       }

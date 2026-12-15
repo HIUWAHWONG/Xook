@@ -40,6 +40,7 @@
 
       const preview = h("div", { class: "label-preview" });
       const info = h("span", { class: "muted" });
+      const alertHost = h("div", { class: "label-alerts" });
 
       function labelList() {
         return L.expandLabels({ mode: mode.value(), text: listText.value, base: base.value(),
@@ -84,6 +85,18 @@
           ? `${labels.length} labels · ${s.w} × ${s.h} mm · ${perSheet} per sheet · ${sheets} sheet${sheets === 1 ? "" : "s"}`
           : "Enter what to print.";
         preview.innerHTML = "";
+        // Problems that only show once the sheet is on the printer.
+        const warn = [];
+        const longest = labels.reduce((m, t) => Math.max(m, t.length), 0);
+        const textRoom = s.w - (withQR.value() ? Math.min(s.h - 2, s.h * 0.86) + 3.5 : 3);
+        if (labels.length && longest * 1.9 > textRoom * 2.0 + 8) warn.push("The longest label (" + longest + " characters) will not fit on a " + s.w + " mm wide label at a readable size. Shorten it or choose a bigger label size.");
+        if (labels.length && withQR.value() && (qrPrefix.value() || "").length + longest > 60) warn.push("The QR code would hold " + ((qrPrefix.value() || "").length + longest) + " characters, which makes a dense code that small labels print poorly. Keep it short.");
+        if (labels.length > 500) warn.push(labels.length + " labels is " + sheets + " sheets: check the count and the replicates field before printing.");
+        if (new Set(labels).size < labels.length && mode.value() === "list") warn.push("Some labels are duplicated, which is only useful if you meant to print replicates.");
+        if (skipped >= perSheet) warn.push("Skip is " + skipped + ", at least a whole sheet (" + perSheet + " labels): the first sheet would print blank.");
+        if (!alertHost.parentNode && preview.parentNode) preview.parentNode.insertBefore(alertHost, preview);
+        alertHost.innerHTML = "";
+        const aEl = LK.benchAlerts(warn); if (aEl) alertHost.appendChild(aEl);
         if (!labels.length) { preview.appendChild(h("p", { class: "muted" }, "Your labels will appear here.")); return; }
         const px = 3.2;
         for (const t of labels.slice(0, 12)) {

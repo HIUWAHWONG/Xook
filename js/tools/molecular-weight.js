@@ -109,7 +109,16 @@
             break;
           }
           if (table) table.rows = table.rows.filter((row) => row[0] !== "");
-          return { primary, rows, table: table || comp, note: notes.length ? notes.join(" ") : null };
+          const alerts = notes.slice();
+          let formula = "MW " + st.formula.trim() + " = " + r.mw.toFixed(3) + " g/mol";
+          if (conc > 0 && vol > 0) {
+            const grams = C.massFor({ mw: r.mw, molar: conc, litres: vol / 1000 });
+            formula += "; mass = " + r.mw.toFixed(3) + " g/mol x " + conc + " mol/L x " + (vol / 1000) + " L = " + grams.toPrecision(4) + " g";
+            if (grams < 0.01) alerts.push("Only " + (grams * 1000).toFixed(2) + " mg to weigh: below about 10 mg a balance error is a large share of it. Make a larger batch, or a stock and dilute.");
+            if (grams > 1000) alerts.push("Over 1 kg to weigh: check the volume is in mL and the concentration unit is right.");
+            if (conc > 10) alerts.push("A " + (conc >= 1 ? conc.toFixed(1) + " M" : conc) + " solution is beyond the solubility of almost every solid: check the concentration unit (M or mM).");
+          } else if (st.molar !== "" && !(conc > 0)) alerts.push("Concentration has to be greater than zero to give a mass.");
+          return { primary, rows, table: table || comp, note: null, alerts, formula };
         });
       }
       run();

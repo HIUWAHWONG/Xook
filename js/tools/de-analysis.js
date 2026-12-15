@@ -93,10 +93,11 @@
         const i1 = getIdx(g1In.value), i2 = getIdx(g2In.value);
         if (i1.length < 2 || i2.length < 2) { err.textContent = "Need at least 2 sample columns per group."; return; }
         const lin = scSel.value === "linear", tmp = [];
+        let dropped = 0;
         for (const r of rows) {
-          if (r.length < headers.length) continue;
+          if (r.length < headers.length) { dropped++; continue; }
           const a = i1.map(i => parseFloat(r[i])).filter(v => !isNaN(v)), b = i2.map(i => parseFloat(r[i])).filter(v => !isNaN(v));
-          if (a.length < 2 || b.length < 2) continue;
+          if (a.length < 2 || b.length < 2) { dropped++; continue; }
           const st = welchTTest(lin ? a.map(v => Math.log2(Math.max(0, v) + 1)) : a, lin ? b.map(v => Math.log2(Math.max(0, v) + 1)) : b);
           tmp.push({ gene: r[0] || "NA", log2FC: st.log2FC, pValue: st.pValue, fdr: 1 });
         }
@@ -104,6 +105,7 @@
         const fdrs = LK.stats.benjaminiHochberg(tmp.map(d => d.pValue));
         tmp.forEach((d, i) => d.fdr = fdrs[i]);
         results = tmp.sort((a, b) => a.fdr - b.fdr);
+        results.meta = { dropped, n1: i1.length, n2: i2.length, lin };
         resCard.style.display = ""; renderOut();
       }
       function renderOut() {
@@ -144,6 +146,15 @@
         });
         fig.legend([{ label: "Up", color: T.bad }, { label: "Down", color: T.accent }, { label: "Not significant", color: T.muted }], { align: "right" });
         stage.appendChild(fig.svg);
+        const m = results.meta || {}, warn = [];
+        if (m.n1 < 3 || m.n2 < 3) warn.push("Only " + m.n1 + " vs " + m.n2 + " replicates: with fewer than 3 per group a t test per gene has very little power and unstable p values. Treat the list as exploratory.");
+        if (m.dropped) warn.push(m.dropped + " row" + (m.dropped === 1 ? " was" : "s were") + " left out for missing values or too few numbers per group.");
+        if (results.length < 200) warn.push("Only " + results.length + " genes tested: Benjamini-Hochberg FDR works best on a whole-transcriptome table. For a small panel read the raw p values too.");
+        if (up + dn === 0) warn.push("Nothing passes FDR " + fdr + " and |log2FC| " + fc + ". Loosen a threshold only if it was not chosen in advance.");
+        const aEl = LK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
+        const fBar = LK.formulaBar("Welch t test per gene on " + (m.lin ? "log2(x + 1)" : "log-scale") + " values, " + m.n1 + " vs " + m.n2
+          + " replicates, Benjamini-Hochberg FDR; thresholds FDR <= " + fdr + ", |log2FC| >= " + fc + ": " + up + " up, " + dn + " down of " + results.length);
+        if (fBar) stage.appendChild(fBar);
         tbl.innerHTML = `<table class="tk-tb"><thead><tr><th>Gene</th><th>Status</th><th>Log2FC</th><th>P-val</th><th>FDR</th></tr></thead><tbody>` +
           results.slice(0, 20).map(d => `<tr><td><b>${d.gene}</b></td><td>${d.st}</td><td>${d.log2FC.toFixed(3)}</td><td>${d.pValue.toExponential(2)}</td><td>${d.fdr.toExponential(2)}</td></tr>`).join("") + `</tbody></table>`;
       }

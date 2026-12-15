@@ -137,6 +137,16 @@
         }
 
         resGrid.innerHTML = "";
+        // Duplicates inside one list collapse silently into one gene, which changes the totals the
+        // reader expects; say how many went, and flag the identifier mix-ups that make overlaps vanish.
+        const rawA = parseList(tA.value).length, rawB = parseList(tB.value).length, rawC = hasC ? parseList(tC.value).length : 0;
+        const dup = (rawA - mA.size) + (rawB - mB.size) + (hasC ? rawC - mC.size : 0);
+        const warn = [];
+        if (dup > 0) warn.push(dup + " duplicate entr" + (dup === 1 ? "y was" : "ies were") + " merged within the lists, so the counts are of unique genes.");
+        if (sections.length && sections[0][1].length === 0) warn.push("Nothing is shared by all the lists. If you expected overlap, check that every list uses the same identifiers (gene symbols or Ensembl IDs, not a mix) and the same species.");
+        const aEl = LK.benchAlerts(warn); if (aEl) resGrid.appendChild(aEl);
+        const fBar = LK.formulaBar(nA.value + " n = " + mA.size + "; " + nB.value + " n = " + mB.size + (hasC ? "; " + nC.value + " n = " + mC.size : "")
+          + "; " + sections.map(([t, l]) => t + " = " + l.length).join("; ")); if (fBar) resGrid.appendChild(fBar);
         sections.forEach(([title, list]) => {
           const copyBtn = h("button", {
             class: "btn",

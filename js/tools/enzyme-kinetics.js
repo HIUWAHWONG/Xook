@@ -260,7 +260,13 @@
           notes.push("The standard error on Km is more than a quarter of Km itself: the readings do not pin it down. More points around Km, or less scatter, would do more than a different fitting method.");
         }
         notes.push("Km and Vmax are fitted to the readings themselves, not to the straight line. The double reciprocal is drawn because it is the picture everyone knows, but taking reciprocals gives the lowest and noisiest concentrations most of the leverage, so a line through them can sit well away from the curve that actually fits.");
-        readout.appendChild(h("p", { class: "fig-hint", style: "margin-top:10px" }, notes.join(" ")));
+        readout.appendChild(h("p", { class: "fig-hint", style: "margin-top:10px" }, notes[notes.length - 1]));
+        const warn = notes.slice(0, -1).concat(fit.r2 < 0.95 ? [{ level: "err", text: "r\u00b2 is " + P.fmtVal(fit.r2, 3) + ": the Michaelis-Menten model describes these readings poorly. Substrate inhibition, a non-initial-rate reading or an outlier would all do this." }] : [])
+          .concat(fit.df < 3 ? ["Only " + fit.df + " degrees of freedom: the standard errors are very uncertain. Add substrate concentrations."] : []);
+        const wEl = LK.benchAlerts(warn); if (wEl) readout.insertBefore(wEl, readout.firstChild);
+        const fBar = LK.formulaBar("v = Vmax [S] / (Km + [S]); Km = " + pm(fit.km, fit.seKm).replace("\u00b1", "+/-")
+          + ", Vmax = " + pm(fit.vmax, fit.seVmax).replace("\u00b1", "+/-") + ", r2 = " + P.fmtVal(fit.r2, 5) + ", n = " + fit.n);
+        if (fBar) readout.appendChild(fBar);
       }
 
       function draw() {

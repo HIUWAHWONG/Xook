@@ -147,7 +147,12 @@
               value: st.dir === "toMolar"
                 ? (molar >= 0.1 ? molar.toFixed(3) + " M" : (molar * 1000).toFixed(2) + " mM")
                 : percent.toFixed(2) + "%" },
-            rows, table, note: notes.length ? notes.join(" ") : null,
+            rows, table, note: null,
+            alerts: notes.concat(percent > 100 ? ["A percentage above 100 is not possible for a w/v, w/w or v/v solution."] : [])
+              .concat(st.kind !== "wv" && !(D > 0) ? ["w/w and v/v need the solution density; enter it, or use w/v."] : []),
+            formula: "M = (percent " + percent.toFixed(2) + "% " + ({ wv: "w/v", ww: "w/w", vv: "v/v" })[st.kind] + " x 10"
+              + (st.kind !== "wv" ? " x density " + D : "") + ") / MW " + MW + " = " + molar.toPrecision(4) + " mol/L ("
+              + gPerL.toFixed(1) + " g/L)",
           };
         });
       }

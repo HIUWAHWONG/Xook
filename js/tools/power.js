@@ -164,6 +164,17 @@
           try { await navigator.clipboard.writeText(sentence); LK.toast("Copied — paste it into your protocol"); } catch (e) { LK.toast("Could not copy"); }
         });
         readout.appendChild(copy);
+        const warn = [];
+        if (n1 < 5) warn.push("Only " + n1 + " per group: at this size the t test has almost no power against anything but a huge effect, and the normality assumption cannot be checked.");
+        if (achieved < 0.8) warn.push("Power is " + (achieved * 100).toFixed(0) + "%, under the usual 80%: a real effect of this size is missed more often than one time in five.");
+        if (alpha > 0.1) warn.push("An alpha of " + alpha + " accepts a false positive more than one time in ten; 0.05 is the usual choice.");
+        if (n1 > 1000) warn.push(n1 + " per group is a very large study for a bench experiment. Check the units of the means and the standard deviation, or whether a bigger effect is the real target.");
+        if (st.mode === "props" && (Math.min(n("p1"), n("p2")) * n1 < 5)) warn.push("Fewer than 5 expected events in a group: the normal approximation is poor, so use an exact test instead.");
+        const wEl = LK.benchAlerts(warn); if (wEl) readout.insertBefore(wEl, readout.firstChild);
+        const fBar = LK.formulaBar("n per group = " + n1 + (ratio !== 1 ? " (B: " + n2 + ")" : "") + ", power " + (achieved * 100).toFixed(1)
+          + "%, alpha " + alpha + ", " + (st.mode === "means" ? "t test, Cohen d = " + P.fmtVal(d) : "two proportions " + effectText)
+          + (att > 0 ? "; enrol " + enrol1 + " per group for " + att + "% attrition" : ""));
+        if (fBar) readout.appendChild(fBar);
         readout.appendChild(h("p", { class: "fig-hint", style: "margin-top:12px" },
           st.mode === "means"
             ? "The power comes from the noncentral t distribution, as in G*Power — not a normal approximation, which understates power at small n. The number is only as good as the standard deviation you put in: take it from a pilot experiment or from published work with the same readout."

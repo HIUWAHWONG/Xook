@@ -112,6 +112,12 @@
             primary: { label: recipe.name, value: U.best(vLiters, U.VOLUME).text },
             rows,
             note: recipe.note,
+            formula: recipe.name + " x " + U.fmt(vLiters, 4) + " L: " + recipe.items.map(([name, perLiter, unit]) =>
+              name.replace(/ \(MW [^)]*\)/, "") + " " + U.fmt(perLiter * vLiters, 4) + " " + unit).join("; "),
+            alerts: [
+              vLiters > 20 ? "Over 20 L: check the unit. Make large volumes of a stock (10X or 50X) and dilute, since weighing and dissolving this much at once is rarely practical." : null,
+              vLiters < 0.01 ? "Under 10 mL: weighing a few milligrams of solid is error-prone. Make a larger batch, or dilute from a stock." : null,
+            ].filter(Boolean),
           };
         });
       }
