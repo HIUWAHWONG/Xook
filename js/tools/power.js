@@ -20,6 +20,18 @@
         look: { xLabel: "n per group", yLabel: "Power", palette: "bright", legend: false },
       });
       const st = store.data;
+      // A link such as "#/power?mean-group-a=50&mean-group-b=60" fills the fields; this tool keeps its
+      // own store, so the shell's generic field restore does not apply to it.
+      const lp = LK.linkParams;
+      if (lp && lp.get) {
+        const keys = { "mean-group-a": "mean1", "mean-group-b": "mean2", "standard-deviation": "sd", "proportion-group-a": "p1",
+          "proportion-group-b": "p2", alpha: "alpha", "power-wanted": "power", "n-per-group": "n", "group-b-a": "ratio", attrition: "attrition" };
+        let hit = false;
+        Object.keys(keys).forEach((k) => { if (lp.has(k) && isFinite(Number(lp.get(k)))) { st[keys[k]] = lp.get(k); hit = true; } });
+        if (["means", "props"].includes(lp.get("comparison"))) { st.mode = lp.get("comparison"); hit = true; }
+        if (["n", "power"].includes(lp.get("work-out"))) { st.solve = lp.get("work-out"); hit = true; }
+        if (hit) store.touch();
+      }
 
       const stage = h("div", { class: "fig-stage" });
       const readout = h("div", { class: "card" });

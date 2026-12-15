@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=bd9cc2c7af">
+  <link rel="stylesheet" href="css/app.css?v=8bc7d90b78">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"PCR master mix (Xook)","url":"https://xook.uk/pcr-mix-calculator","description":"Scale a PCR or qPCR recipe to any number of reactions, with water filled in.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much extra should I add?","acceptedAnswer":{"@type":"Answer","text":"About 10% for ten reactions or fewer; 5% is enough for large plates. The extra covers what stays in the tip and tube."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -62,31 +62,34 @@
     2.5 mM is the first thing to titrate when a reaction is dirty or empty.</p>
     <p>Design the primers with the <a href="oligo-calculator">primer &amp; oligo tool</a>, and work out template copies per
     reaction with <a href="copy-number-calculator">copy number</a>.</p>
+    <h3>Worked example</h3>
+    <p class="worked">Known: 12 reactions plus 10% extra, 25 &micro;L each, 2 &micro;L template added separately, 12.5 &micro;L 2&times; master mix and 1 &micro;L of each primer.<br>Step 1: reactions to prepare = 12 &times; 1.10 = 13.2, and mix per tube = 25 &minus; 2 = 23 &micro;L, so water = 23 &minus; 14.5 = 8.5 &micro;L.<br>Step 2: scale each line by 13.2: master mix 12.5 &times; 13.2 = 165 &micro;L, each primer 13.2 &micro;L, water 112.2 &micro;L, total 303.6 &micro;L. Dispense 23 &micro;L per tube, then add template.</p>
+    <p><a href="#/pcr-mix?reactions=12&amp;extra=10&amp;reaction-volume=25&amp;template-per-reaction=2&amp;component=2X%20master%20mix&amp;l-per-reaction=12.5&amp;component-2=Forward%20primer&amp;l-per-reaction-2=1&amp;component-3=Reverse%20primer&amp;l-per-reaction-3=1">Load this example into the calculator &rarr;</a></p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cloning &amp; pcr tools</h2>
     <p><a href="ligation-calculator">DNA ligation</a> · <a href="gibson-calculator">Gibson cloning primers</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=bd9cc2c7af"></script>
-  <script src="js/lib/units.js?v=bd9cc2c7af"></script>
-  <script src="js/lib/bench-mode.js?v=bd9cc2c7af"></script>
-  <script src="js/lib/bench.js?v=bd9cc2c7af"></script>
-  <script src="js/lib/labdata.js?v=bd9cc2c7af"></script>
-  <script src="js/lib/nucleic.js?v=bd9cc2c7af"></script>
-  <script src="js/lib/plate.js?v=bd9cc2c7af"></script>
-  <script src="js/lib/qr.js?v=bd9cc2c7af"></script>
-  <script src="js/lib/solutions.js?v=bd9cc2c7af"></script>
-  <script src="js/lib/tubes.js?v=bd9cc2c7af"></script>
-  <script src="js/ui.js?v=bd9cc2c7af"></script>
-  <script src="js/icons.js?v=bd9cc2c7af"></script>
-  <script src="js/ads.js?v=bd9cc2c7af"></script>
-  <script src="js/store.js?v=bd9cc2c7af"></script>
-  <script src="js/tools-manifest.js?v=bd9cc2c7af"></script>
+  <script src="js/version.js?v=8bc7d90b78"></script>
+  <script src="js/lib/units.js?v=8bc7d90b78"></script>
+  <script src="js/lib/bench-mode.js?v=8bc7d90b78"></script>
+  <script src="js/lib/bench.js?v=8bc7d90b78"></script>
+  <script src="js/lib/labdata.js?v=8bc7d90b78"></script>
+  <script src="js/lib/nucleic.js?v=8bc7d90b78"></script>
+  <script src="js/lib/plate.js?v=8bc7d90b78"></script>
+  <script src="js/lib/qr.js?v=8bc7d90b78"></script>
+  <script src="js/lib/solutions.js?v=8bc7d90b78"></script>
+  <script src="js/lib/tubes.js?v=8bc7d90b78"></script>
+  <script src="js/ui.js?v=8bc7d90b78"></script>
+  <script src="js/icons.js?v=8bc7d90b78"></script>
+  <script src="js/ads.js?v=8bc7d90b78"></script>
+  <script src="js/store.js?v=8bc7d90b78"></script>
+  <script src="js/tools-manifest.js?v=8bc7d90b78"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/pcr-mix.js?v=bd9cc2c7af"></script>
+  <script src="js/tools/pcr-mix.js?v=8bc7d90b78"></script>
 
-  <script src="js/app.js?v=bd9cc2c7af"></script>
+  <script src="js/app.js?v=8bc7d90b78"></script>
 </body>
 </html>

@@ -51,6 +51,17 @@
         look: { xLabel: "[S] (µM)", yLabel: "v (µmol/min)", palette: "bright" },
       });
       const st = store.data;
+      // A link such as "#/enzyme-kinetics?vmax=200&km=10" sets the simulator; this tool keeps its own
+      // store, so the shell's generic field restore does not apply to it.
+      const lp = LK.linkParams;
+      if (lp && lp.get) {
+        let hit = false;
+        [["vmax", "vmax"], ["km", "km"], ["ki-ratio", "ratio"]].forEach(([k, f]) => {
+          if (lp.has(k) && isFinite(Number(lp.get(k))) && lp.get(k).trim() !== "") { st[f] = Number(lp.get(k)); hit = true; }
+        });
+        if (INHIBITORS.some((i) => i.value === lp.get("inhibitor"))) { st.inhibitor = lp.get("inhibitor"); hit = true; }
+        if (hit) { st.mode = "simulate"; store.touch(); }
+      }
 
       const stage = h("div", { class: "fig-stage" });
       const readout = h("div", { class: "card" });
