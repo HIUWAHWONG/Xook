@@ -15,7 +15,7 @@
   const MAX_LANES = 6;
 
   LK.registerTool({
-    id: "gel-sim", title: "Gel electrophoresis simulator", symbol: "Gel", category: "Simulations & workflows",
+    id: "gel-sim", title: "Agarose & SDS-PAGE gel simulator", symbol: "Gel", category: "Simulations & workflows",
     needs: ["figui", "plot", "gel"],
     summary: "Run an agarose or SDS-PAGE gel on screen: ladder, voltage and time, before you pour one.",
     keywords: "gel electrophoresis simulator agarose sds-page ladder 1kb plus 100bp dna ladder pageruler "

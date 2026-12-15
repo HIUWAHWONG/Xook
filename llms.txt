@@ -1,0 +1,154 @@
+# Xook
+
+> Free, private calculators and tools for the lab bench.
+
+## Solutions & buffers
+
+- [Acid & base molarity](https://xook.uk/acid-base-molarity): What the concentrated bottle actually is in mol/L, and the volume to take for a target.
+- [Antibiotic stocks](https://xook.uk/antibiotics): Stock and working concentrations for the usual antibiotics, and how much stock to add.
+- [Antibody dilution](https://xook.uk/antibody): Calculate antibody stock and blocking buffer volumes by dilution ratio (1:X) or working concentration.
+- [Buffer pH & recipe](https://xook.uk/buffer-ph): Work out what to weigh for a buffer at a given pH, and what that pH becomes at the temperature you use it.
+- [Buffer recipes](https://xook.uk/buffers): Scale standard lab buffer recipes (1X/10X PBS, 1X/50X TAE, Tris-HCl, RIPA) to any target volume.
+- [Dilution](https://xook.uk/dilution): C1·V1 = C2·V2: how much stock to add, and how much diluent.
+- [Molarity](https://xook.uk/molarity): Mass needed for a solution, or its volume or concentration.
+- [Molecular weight](https://xook.uk/molecular-weight): Molecular weight from a chemical formula, hydrates included, and the grams to weigh out.
+- [Percent ↔ molarity](https://xook.uk/percent-molarity): Convert between % w/v, % w/w and % v/v and molar concentration, then work out the dilution.
+- [Serial dilution](https://xook.uk/serial-dilution): A dilution series: concentration, transfer and diluent volume for every tube.
+
+## Simulations & workflows
+
+- [Agarose & SDS-PAGE gel simulator](https://xook.uk/gel-sim): Run an agarose or SDS-PAGE gel on screen: ladder, voltage and time, before you pour one.
+- [Biochem equation visualizer](https://xook.uk/biochem-sim): Hill, PCR, titration, FRET and peak resolution, each as a curve you can move.
+- [Wet-lab flow simulator](https://xook.uk/lab-flow): Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.
+
+## Data & plots
+
+- [Bar & dot plot](https://xook.uk/barplot): Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export.
+- [DE analysis & volcano](https://xook.uk/de-analysis): Run differential expression (log2FC, Welch's t-test, BH FDR) and generate interactive Volcano plots locally.
+- [Dose-response & IC50](https://xook.uk/doseresponse): Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.
+- [Enzyme kinetics & inhibitors](https://xook.uk/enzyme-kinetics): See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings.
+- [Expression heatmap](https://xook.uk/heatmap): Generate row-scaled Z-score expression heatmaps from CSV/TSV matrices locally in your browser.
+- [Gene Venn diagram](https://xook.uk/venn): Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams.
+- [PCA analysis](https://xook.uk/pca): Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering.
+- [Plate reader parser](https://xook.uk/plate-reader-parser): Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.
+- [Sample size & power](https://xook.uk/power): How many samples per group you need, or the power of the n you have — for two means or two proportions.
+- [Standard curve](https://xook.uk/stdcurve): Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure.
+- [UpSet plot](https://xook.uk/upset-plot): Compare 3 to 8 gene or sample lists as an UpSet plot, and read off the genes in any intersection.
+
+## DNA, RNA & protein
+
+- [Batch DNA/RNA QC](https://xook.uk/batch-nucleic-acid-qc): Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration.
+- [DNA & RNA quantity](https://xook.uk/nucleic-acid): Concentration from A260 with purity checks, and mass ↔ moles ↔ copy number.
+- [DNA copy number](https://xook.uk/copy-number): Convert DNA/RNA mass (ng, µg, pg) and fragment length (bp/nt) into exact molecule copy numbers.
+- [Gel densitometry](https://xook.uk/gel-densitometry): Normalise band intensities to a loading control and to the control group, with SD and a figure.
+- [Protein assay & Western loading](https://xook.uk/protein-wb): Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.
+- [Protein MW & pI](https://xook.uk/protein-mw): Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.
+- [qPCR fold change & efficiency](https://xook.uk/qpcr): Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.
+
+## Lab management
+
+- [Bench timers](https://xook.uk/timers): Run several named countdowns at once for incubations, spins and washes.
+- [Equipment schedule](https://xook.uk/maintenance): Keep calibration and service dates, see what is overdue, and export to your calendar.
+- [Freezer box map](https://xook.uk/boxes): Map what is in every position of your freezer and nitrogen boxes, and find a vial fast.
+- [Plate layout](https://xook.uk/plate): Design a 96- or 384-well plate by dragging, then export CSV for your instrument.
+- [Reagent inventory](https://xook.uk/inventory): Track reagents and supplies with locations, and see what is low or expiring.
+- [Tube labels & QR](https://xook.uk/labels): Print numbered cryovial and tube labels, with QR codes, on standard label sheets.
+
+## Cell culture & bench
+
+- [Cell count & seeding](https://xook.uk/cells): Cells per mL and viability from a hemocytometer, and how much to seed.
+- [Centrifuge speed](https://xook.uk/centrifuge): Convert rpm to × g (RCF) and back for your rotor.
+- [CFU/mL](https://xook.uk/cfu): Viable count from colony counts, the dilution plated and the volume spread.
+- [Doubling time & passage](https://xook.uk/doubling): Doubling time from two counts, then how many cells to seed to have what you need on the day you need it.
+- [Flow cytometry MFI](https://xook.uk/flow-cytometry-mfi): Staining index, MFI fold change, and cells/µL from counting beads.
+- [Rotor k-factor & spin time](https://xook.uk/rotor-k): Convert a spin between rotors by k-factor, with the correction for running below top speed.
+- [Tally counter](https://xook.uk/tally-counter): Two-channel click counter for cells or colonies, with viability and an undo.
+- [Transfection mix](https://xook.uk/transfection-mix): Scale a Lipofectamine or PEI transfection to any number of wells, with the two tubes written out.
+
+## Sequences
+
+- [Chromatogram viewer](https://xook.uk/ab1-viewer): Open an .ab1 trace in the browser: peaks, base calls, quality, and mixed positions.
+- [Codon optimizer](https://xook.uk/codon-opt): Reverse-translate amino acid sequences using optimal high-frequency codons for E. coli or Human expression.
+- [CRISPR sgRNA finder](https://xook.uk/crispr): Scan DNA sequences for SpCas9 (5'-NGG) sgRNA targets on both strands with GC% and efficiency heuristics.
+- [DNA reverse complement & ORF](https://xook.uk/seq-tools): Compute reverse complement, GC%, and 6-frame amino acid translations locally in your browser.
+- [Sequence alignment plot](https://xook.uk/msa-viewer): Visualize aligned FASTA sequences with color-coded bases, mismatch highlighting, and consensus PNG export.
+
+## Cloning & PCR
+
+- [DNA ligation](https://xook.uk/ligation): Calculate insert DNA mass (ng) and volume (µL) required for vector-to-insert molar ratios.
+- [Gibson cloning primers](https://xook.uk/gibson): Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.
+- [PCR & qPCR primer designer](https://xook.uk/primer-designer): Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land.
+- [PCR master mix](https://xook.uk/pcr-mix): Scale a PCR or qPCR recipe to any number of reactions, with water filled in.
+- [Plasmid map maker](https://xook.uk/plasmid-map): Draw publication-ready circular plasmid maps with directional gene features, promoters, and scale ticks.
+- [Primer & oligo](https://xook.uk/oligo): Tm, GC content, molecular weight and reverse complement of a DNA oligo.
+- [Primer dimer & hairpin](https://xook.uk/dimer): Check a primer pair for self-dimers, cross-dimers and hairpins, with the binding free energy and where it sits.
+- [Restriction digest](https://xook.uk/restriction): Find common restriction enzyme cut sites and predict linear or circular plasmid fragment sizes (bp).
+- [Transformation efficiency](https://xook.uk/transformation-efficiency): Work out CFU per µg of DNA from a plate count, correcting for how much of the recovery you plated.
+
+## Recipes
+
+- [10X PBS Buffer Recipe](https://xook.uk/10x-pbs-recipe)
+- [1X TBS-T Wash Buffer Recipe](https://xook.uk/1x-tbst-recipe)
+- [1M Tris-HCl pH 8.0 Recipe](https://xook.uk/1m-tris-hcl-ph-8-recipe)
+- [0.5M EDTA pH 8.0 Recipe](https://xook.uk/0-5m-edta-ph-8-recipe)
+- [10% SDS Solution Recipe](https://xook.uk/10-percent-sds-recipe)
+- [50X TAE Buffer Recipe](https://xook.uk/50x-tae-recipe)
+- [10X TBE Buffer Recipe](https://xook.uk/10x-tbe-recipe)
+- [RIPA Lysis Buffer Recipe](https://xook.uk/ripa-lysis-buffer-recipe)
+- [70% Ethanol Recipe](https://xook.uk/70-percent-ethanol-recipe)
+- [50 mg/mL Kanamycin Stock Recipe](https://xook.uk/50mg-ml-kanamycin-recipe)
+- [100 mg/mL Ampicillin Stock Recipe](https://xook.uk/100mg-ml-ampicillin-recipe)
+- [1M MgCl2 Stock Recipe](https://xook.uk/1m-mgcl2-recipe)
+- [5M NaCl Stock Recipe](https://xook.uk/5m-nacl-recipe)
+- [4% Paraformaldehyde Fixative Recipe](https://xook.uk/4-percent-pfa-recipe)
+- [LB Broth and LB Agar Recipe](https://xook.uk/lb-broth-agar-recipe)
+- [1X DPBS (Calcium and Magnesium Free) Recipe](https://xook.uk/1x-pbs-calcium-magnesium-free-recipe)
+- [0.25% Trypsin-EDTA Recipe](https://xook.uk/0-25-percent-trypsin-edta-recipe)
+- [Cell Freezing Medium (10% DMSO) Recipe](https://xook.uk/freezing-medium-10-dmso-recipe)
+- [1M HEPES Buffer pH 7.4 Recipe](https://xook.uk/hepes-1m-buffer-recipe)
+- [Poly-D-Lysine Coating Solution Recipe](https://xook.uk/poly-d-lysine-coating-recipe)
+- [Coomassie R-250 Gel Stain Recipe](https://xook.uk/coomassie-brilliant-blue-stain-recipe)
+- [10X Tris-Glycine-SDS Running Buffer Recipe](https://xook.uk/sds-page-running-buffer-10x-recipe)
+- [10X Towbin Transfer Buffer Recipe](https://xook.uk/western-transfer-buffer-10x-recipe)
+- [0.1% Ponceau S Stain Recipe](https://xook.uk/ponceau-s-stain-recipe)
+- [5% Non-Fat Milk Blocking Buffer Recipe](https://xook.uk/5-percent-milk-blocking-recipe)
+- [5% BSA Blocking Buffer Recipe](https://xook.uk/5-percent-bsa-blocking-recipe)
+- [1M DTT Stock Solution Recipe](https://xook.uk/1m-dtt-stock-recipe)
+- [10% Ammonium Persulfate (APS) Recipe](https://xook.uk/10-percent-aps-recipe)
+- [CTAB DNA Extraction Buffer Recipe](https://xook.uk/ctab-extraction-buffer-recipe)
+- [1X TE Buffer pH 8.0 Recipe](https://xook.uk/te-buffer-1x-recipe)
+- [20X SSC Buffer Recipe](https://xook.uk/ssc-buffer-20x-recipe)
+- [3M Sodium Acetate pH 5.2 Recipe](https://xook.uk/3m-sodium-acetate-ph-5-2-recipe)
+- [10 mg/mL RNase A Stock Recipe](https://xook.uk/10mg-ml-rnase-a-recipe)
+- [20 mg/mL Proteinase K Stock Recipe](https://xook.uk/20mg-ml-proteinase-k-recipe)
+- [SOC Outgrowth Medium Recipe](https://xook.uk/soc-medium-recipe)
+- [Terrific Broth (TB) Recipe](https://xook.uk/terrific-broth-recipe)
+- [M9 Minimal Salts Medium Recipe](https://xook.uk/m9-minimal-medium-recipe)
+- [34 mg/mL Chloramphenicol Stock Recipe](https://xook.uk/34mg-ml-chloramphenicol-recipe)
+- [10 mg/mL Tetracycline Stock Recipe](https://xook.uk/10mg-ml-tetracycline-recipe)
+- [1M IPTG Stock Solution Recipe](https://xook.uk/iptg-1m-stock-recipe)
+- [All recipes](https://xook.uk/recipes)
+
+## Reference tables
+
+- [1 kb Plus DNA Ladder](https://xook.uk/1-kb-plus-dna-ladder-reference)
+- [1 kb DNA Ladder](https://xook.uk/1-kb-dna-ladder-reference)
+- [100 bp DNA Ladder](https://xook.uk/100-bp-dna-ladder-reference)
+- [50 bp DNA Ladder](https://xook.uk/50-bp-dna-ladder-reference)
+- [Low Molecular Weight DNA Ladder](https://xook.uk/low-range-dna-ladder-reference)
+- [PageRuler Plus Prestained Protein Ladder](https://xook.uk/pageruler-plus-protein-ladder-reference)
+- [PageRuler Unstained Protein Ladder](https://xook.uk/pageruler-unstained-protein-ladder-reference)
+- [Precision Plus Protein Dual Color Standards](https://xook.uk/precision-plus-dual-color-reference)
+- [SeeBlue Plus2 Pre-Stained Protein Standard](https://xook.uk/seeblue-plus2-protein-standard-reference)
+- [BlueStar Prestained Protein Marker](https://xook.uk/bluestar-prestained-protein-marker-reference)
+- [EcoRI](https://xook.uk/ecori-restriction-enzyme-reference)
+- [BamHI](https://xook.uk/bamhi-restriction-enzyme-reference)
+- [HindIII](https://xook.uk/hindiii-restriction-enzyme-reference)
+- [XhoI](https://xook.uk/xhoi-restriction-enzyme-reference)
+- [NotI](https://xook.uk/noti-restriction-enzyme-reference)
+- [NdeI](https://xook.uk/ndei-restriction-enzyme-reference)
+- [BsaI / BsaI-HFv2](https://xook.uk/bsai-type-iis-enzyme-reference)
+- [BsmBI-v2](https://xook.uk/bsmbi-type-iis-enzyme-reference)
+- [DpnI](https://xook.uk/dpni-methylation-enzyme-reference)
+- [SalI](https://xook.uk/sali-restriction-enzyme-reference)
+- [All reference tables](https://xook.uk/reference)

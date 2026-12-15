@@ -164,43 +164,43 @@
   "date": "2026-12-14"
  },
  "1-kb-plus-dna-ladder-reference.html": {
-  "hash": "abb335be98be2fc0",
+  "hash": "f3372fd3772db382",
   "date": "2026-12-15"
  },
  "1-kb-dna-ladder-reference.html": {
-  "hash": "9632697473b3bec7",
+  "hash": "fd6542fc9788639d",
   "date": "2026-12-15"
  },
  "100-bp-dna-ladder-reference.html": {
-  "hash": "3c553637e130de1b",
+  "hash": "f0df776d523203b2",
   "date": "2026-12-15"
  },
  "50-bp-dna-ladder-reference.html": {
-  "hash": "eea022898ab363f7",
+  "hash": "159662ee4dc9f821",
   "date": "2026-12-15"
  },
  "low-range-dna-ladder-reference.html": {
-  "hash": "f022910f1bbe5d2d",
+  "hash": "c81a3dcf0292963c",
   "date": "2026-12-15"
  },
  "pageruler-plus-protein-ladder-reference.html": {
-  "hash": "4603af13093d5ace",
+  "hash": "38d2e1368b035932",
   "date": "2026-12-15"
  },
  "pageruler-unstained-protein-ladder-reference.html": {
-  "hash": "61946d8e04b38843",
+  "hash": "b25fc1fcd821839a",
   "date": "2026-12-15"
  },
  "precision-plus-dual-color-reference.html": {
-  "hash": "4afb4d54f0141f99",
+  "hash": "42c25f3681ff43be",
   "date": "2026-12-15"
  },
  "seeblue-plus2-protein-standard-reference.html": {
-  "hash": "ae2f942273bac989",
+  "hash": "255ff615b20d7368",
   "date": "2026-12-15"
  },
  "bluestar-prestained-protein-marker-reference.html": {
-  "hash": "bc3889c2c7d6516d",
+  "hash": "8bc12b5b6784ab21",
   "date": "2026-12-15"
  },
  "ecori-restriction-enzyme-reference.html": {
@@ -248,12 +248,16 @@
   "date": "2026-12-15"
  },
  "index.html": {
-  "hash": "5f2490e6640c4f1f",
+  "hash": "ae28113cf7444cf0",
   "date": "2026-12-15"
  },
  "acid-base-molarity-calculator.html": {
   "hash": "56b5579ded6a2440",
   "date": "2026-12-14"
+ },
+ "gel-sim-calculator.html": {
+  "hash": "de65ddff229bb0c8",
+  "date": "2026-12-15"
  },
  "antibiotics-calculator.html": {
   "hash": "9c3b4897008b4624",
@@ -276,8 +280,8 @@
   "date": "2026-12-14"
  },
  "biochem-sim-calculator.html": {
-  "hash": "c6f583f79284dcfa",
-  "date": "2026-12-14"
+  "hash": "4461d1a0ee9791cd",
+  "date": "2026-12-15"
  },
  "buffer-ph-calculator.html": {
   "hash": "78843c5208c63864",
@@ -364,11 +368,7 @@
   "date": "2026-12-14"
  },
  "gel-densitometry-calculator.html": {
-  "hash": "cded07c4cccfd78e",
-  "date": "2026-12-15"
- },
- "gel-sim-calculator.html": {
-  "hash": "b17afb7a3832bdd0",
+  "hash": "a8621e1a206d7e6c",
   "date": "2026-12-15"
  },
  "venn-calculator.html": {
@@ -424,7 +424,7 @@
   "date": "2026-12-14"
  },
  "protein-wb-calculator.html": {
-  "hash": "ea4fdb3cc49276f3",
+  "hash": "1c1ff0d3b07df618",
   "date": "2026-12-15"
  },
  "protein-mw-calculator.html": {
@@ -440,7 +440,7 @@
   "date": "2026-12-14"
  },
  "restriction-calculator.html": {
-  "hash": "80aa486cc7001c11",
+  "hash": "7baf0d69a2da9ec7",
   "date": "2026-12-15"
  },
  "rotor-k-calculator.html": {
@@ -484,8 +484,8 @@
   "date": "2026-12-14"
  },
  "lab-flow-calculator.html": {
-  "hash": "35b1824c1946811a",
-  "date": "2026-12-14"
+  "hash": "00377ee0adfaa15b",
+  "date": "2026-12-15"
  },
  "about.html": {
   "hash": "ffa42a2f81b9ae35",

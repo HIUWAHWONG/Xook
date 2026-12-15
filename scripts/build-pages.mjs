@@ -1,6 +1,6 @@
 // Builds the static pages of the site from scripts/page-template.html:
 //   index.html, one <tool-id>-calculator.html per tool (for search engines and direct links),
-//   sitemap.xml, robots.txt, manifest.webmanifest and sw.js (offline cache).
+//   sitemap.xml, robots.txt, llms.txt, manifest.webmanifest and sw.js (offline cache).
 // Run:  node scripts/build-pages.mjs          (writes files)
 //       node scripts/build-pages.mjs --check  (fails if the generated files are out of date)
 import fs from "node:fs";
@@ -658,6 +658,25 @@ out["sitemap.xml"] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
   (multilingual ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : "") + ">\n" +
   sitemapEntries.map((e) => `  <url><loc>${e.loc}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""}${alternates(e.page)}</url>`).join("\n") + "\n</urlset>\n";
 out["robots.txt"] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
+// llms.txt: a plain-text map of the site for AI search engines and crawlers - every tool, recipe and
+// reference table, one line each, in the llms.txt convention (H1, blockquote summary, H2 link lists).
+{
+  const plain = (x) => String(x).replace(/\s+/g, " ").trim();
+  const lines = ["# Xook", "", "> " + plain(S(EN, "site.tagline")), ""];
+  const byCat = new Map();
+  for (const t of tools) { if (!byCat.has(t.category)) byCat.set(t.category, []); byCat.get(t.category).push(t); }
+  for (const [cat, list] of byCat) {
+    lines.push("## " + cat, "");
+    for (const t of list) lines.push(`- [${plain(t.title)}](${pageUrl(t.id, EN)}): ${plain(t.summary)}`);
+    lines.push("");
+  }
+  lines.push("## Recipes", "");
+  for (const slug of recipeSlugs) lines.push(`- [${plain(RECIPES[slug].h1)}](${recipeUrl(slug)})`);
+  lines.push("- [All recipes](" + SITE + "/recipes)", "", "## Reference tables", "");
+  for (const slug of refSlugs) lines.push(`- [${plain(REFERENCE[slug].name)}](${refUrl(slug)})`);
+  lines.push("- [All reference tables](" + SITE + "/reference)", "");
+  out["llms.txt"] = lines.join("\n");
+}
 out["manifest.webmanifest"] = JSON.stringify({
   name: S(EN, "manifest.name"), short_name: S(EN, "manifest.shortName"), description: S(EN, "site.tagline"),
   start_url: "./", scope: "./", display: "standalone", background_color: "#f5f5f7", theme_color: "#0a66ff",
