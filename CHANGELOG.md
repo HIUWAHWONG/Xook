@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.7.0 (2026-12-15)
+
+- [Sanger CRISPR editing analyzer](#/crispr-edit) takes a wild-type and an edited .ab1 read plus your guide and estimates editing efficiency, frameshift rate and the indel spectrum, locally in your browser. It is a simplified TIDE/ICE-style estimate, not a copy of either, and the sgRNA finder can now send a guide straight to it.
+
 ## 3.6.0 (2026-12-15)
 
 - [DNA &amp; RNA quantity](#/nucleic-acid), [multi-gene qPCR plate analyzer](#/qpcr-plate), [DE analysis &amp; volcano](#/de-analysis) and [protein assay &amp; Western loading](#/protein-wb) now have a quiet &ldquo;Send to&rdquo; row that carries the result into ligation, copy number, a bar plot, a heatmap, a Venn diagram, an UpSet plot or the blot composer, already filled in and calculated.

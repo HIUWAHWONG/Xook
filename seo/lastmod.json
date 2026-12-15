@@ -160,7 +160,7 @@
   "date": "2026-12-14"
  },
  "recipes.html": {
-  "hash": "ad583af6c2c21d69",
+  "hash": "5b7469d2ce1ef017",
   "date": "2026-12-15"
  },
  "1-kb-plus-dna-ladder-reference.html": {
@@ -244,11 +244,11 @@
   "date": "2026-12-15"
  },
  "reference.html": {
-  "hash": "19601493220d03b3",
+  "hash": "bbb6ff8a2e0ceb28",
   "date": "2026-12-15"
  },
  "index.html": {
-  "hash": "541efdca50d1052b",
+  "hash": "2f60fe37e2e8d569",
   "date": "2026-12-15"
  },
  "acid-base-molarity-calculator.html": {
@@ -256,7 +256,7 @@
   "date": "2026-12-15"
  },
  "gel-sim-calculator.html": {
-  "hash": "ed60c0261763f467",
+  "hash": "7cda6e628f86f872",
   "date": "2026-12-15"
  },
  "antibiotics-calculator.html": {
@@ -280,7 +280,7 @@
   "date": "2026-12-15"
  },
  "biochem-sim-calculator.html": {
-  "hash": "68f5106399cec472",
+  "hash": "7dd75f9655a2c57e",
   "date": "2026-12-15"
  },
  "buffer-ph-calculator.html": {
@@ -304,7 +304,7 @@
   "date": "2026-12-15"
  },
  "ab1-viewer-calculator.html": {
-  "hash": "0e7883accafcad45",
+  "hash": "08338a75985d99d5",
   "date": "2026-12-15"
  },
  "codon-opt-calculator.html": {
@@ -312,7 +312,7 @@
   "date": "2026-12-15"
  },
  "crispr-calculator.html": {
-  "hash": "e8437ecc0bb0e5ae",
+  "hash": "40a079d78b0157b0",
   "date": "2026-12-15"
  },
  "de-analysis-calculator.html": {
@@ -332,7 +332,7 @@
   "date": "2026-12-15"
  },
  "seq-tools-calculator.html": {
-  "hash": "518df89409178f1a",
+  "hash": "f31c378eaaff9d6f",
   "date": "2026-12-15"
  },
  "doseresponse-calculator.html": {
@@ -455,6 +455,10 @@
   "hash": "d22acf5654f0fcb4",
   "date": "2026-12-15"
  },
+ "crispr-edit-calculator.html": {
+  "hash": "9ce8925d11259b8d",
+  "date": "2026-12-15"
+ },
  "msa-viewer-calculator.html": {
   "hash": "130b10df1c057b79",
   "date": "2026-12-15"
@@ -496,7 +500,7 @@
   "date": "2026-12-15"
  },
  "lab-flow-calculator.html": {
-  "hash": "68a8c5fa4f3f3c22",
+  "hash": "ec0e3c4e226003e8",
   "date": "2026-12-15"
  },
  "about.html": {

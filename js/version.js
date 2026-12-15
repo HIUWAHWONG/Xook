@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.6.0";
+  root.XK.version = "3.7.0";
   root.XK.updates = [
+    {
+      "version": "3.7.0",
+      "date": "2026-12-15",
+      "title": "Sanger CRISPR editing analyzer",
+      "text": "takes a wild-type and an edited .ab1 read plus your guide and estimates editing efficiency, frameshift rate and the indel spectrum, locally…",
+      "href": "#/crispr-edit"
+    },
     {
       "version": "3.6.0",
       "date": "2026-12-15",
@@ -53,14 +60,7 @@
       "title": "Agarose & SDS-PAGE gel simulator",
       "text": "runs an agarose or SDS-PAGE gel on screen with a ladder, voltage and time, before you pour one.",
       "href": "#/gel-sim"
-    },
-    {
-      "version": "3.3.0",
-      "date": "2026-12-15",
-      "title": "Gene Venn diagram (2 & 3 sets)",
-      "text": "now has a 2 Sets / 3 Sets switch, one-click 2- and 3-set examples, per-list unique counts, an ignore-case toggle, click-to-inspect regions…",
-      "href": "#/venn"
     }
   ];
-  root.XK.recentTools = ["nucleic-acid","qpcr-plate","de-analysis","protein-wb","flow-panel"];
+  root.XK.recentTools = ["crispr-edit","nucleic-acid","qpcr-plate","de-analysis","protein-wb"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -82,6 +82,19 @@
   const laneLabels = (p) => (p && p.lanes ? p.lanes.map((l) => l.name).join(", ") : "");
   const laneNote = (p) => (p && p.lanes && p.ug > 0 ? p.lanes.length + " lane" + (p.lanes.length === 1 ? "" : "s") + ", " + fmt(p.ug) + " µg protein per lane." : "");
 
+  // ---- crispr -> crispr-edit ----
+  /** One candidate guide: 20 nt spacer, plus its PAM, strand and position when known. */
+  function fromGuide(o) {
+    const guide = String((o && o.guide) || "").toUpperCase().replace(/U/g, "T");
+    if (!/^[ACGT]{20}$/.test(guide)) return null;
+    const pam = /^[ACGT]{3}$/i.test((o && o.pam) || "") ? String(o.pam).toUpperCase() : "";
+    return { guide, pam, strand: o.strand === "-" ? "-" : "+", pos: num(o.pos) };
+  }
+  /** The Sanger CRISPR editing analyzer takes the spacer sequence. */
+  function crisprEditFill(p) {
+    return p && /^[ACGT]{20}$/.test(p.guide || "") ? { guide: p.guide, note: "guide " + p.guide + (p.pam ? " + " + p.pam : "") } : null;
+  }
+
   /** A restrained "Send to" row. items: [{target, label, build}]; build() returns a payload or null. */
   function sendRow(items) {
     const h = XK.ui.h;
@@ -94,7 +107,7 @@
     return row;
   }
 
-  XK.pipeData = { fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote };
+  XK.pipeData = { fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill };
   XK.pipeSendRow = sendRow;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipeData;
 })(typeof globalThis !== "undefined" ? globalThis : this);

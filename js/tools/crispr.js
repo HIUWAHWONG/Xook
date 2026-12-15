@@ -95,9 +95,15 @@
         const tableWrap = h("div", {});
         outDiv.appendChild(tableWrap);
         tableWrap.innerHTML = `<div style="font-size:.86rem;font-weight:600;margin-bottom:.4rem">Found ${hits.length} SpCas9 (NGG) targets (Top 25 shown):</div>` +
-          `<div style="overflow-x:auto"><table class="tk-tb"><thead><tr><th>Pos</th><th>Strand</th><th>20-nt Spacer (5'→3')</th><th>PAM</th><th>GC%</th><th>Score</th><th>Note</th></tr></thead><tbody>` +
-          hits.slice(0, 25).map(x => `<tr><td>${x.pos}</td><td><b>${x.strand}</b></td><td><code>${x.g20}</code></td><td><b>${x.pam}</b></td><td>${x.gc.toFixed(0)}%</td><td><b>${x.score}</b></td><td style="color:${x.warn === "OK" ? T.good : T.bad}">${x.warn}</td></tr>`).join("") +
+          `<div style="overflow-x:auto"><table class="tk-tb"><thead><tr><th>Pos</th><th>Strand</th><th>20-nt Spacer (5'→3')</th><th>PAM</th><th>GC%</th><th>Score</th><th>Note</th><th>Send</th></tr></thead><tbody>` +
+          hits.slice(0, 25).map((x, i) => `<tr><td>${x.pos}</td><td><b>${x.strand}</b></td><td><code>${x.g20}</code></td><td><b>${x.pam}</b></td><td>${x.gc.toFixed(0)}%</td><td><b>${x.score}</b></td><td style="color:${x.warn === "OK" ? T.good : T.bad}">${x.warn}</td><td><button type="button" class="btn ce-send" data-i="${i}" title="Open the Sanger CRISPR editing analyzer with this guide">Send to → crispr-edit</button></td></tr>`).join("") +
           `</tbody></table></div>`;
+        // Hand one guide to the Sanger editing analyzer (XK.sendTo); listeners are attached after the table is built.
+        tableWrap.querySelectorAll(".ce-send").forEach((btn) => btn.addEventListener("click", () => {
+          const hit = hits[Number(btn.dataset.i)];
+          const payload = XK.pipeData.fromGuide({ guide: hit.g20, pam: hit.pam, strand: hit.strand, pos: hit.pos });
+          if (payload) XK.sendTo("crispr-edit", payload);
+        }));
       }
 
       root.append(h("div", { class: "tk-w" }, [

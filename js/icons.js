@@ -76,6 +76,10 @@
     + '<path d="M11 12h2.5M11 16h2.5" stroke-width="2.4"/>'
     + '<path d="M16 9.5h2.5M16 15h2.5" stroke-width="2.4"/>';
 
+  // A Sanger trace whose peaks turn into a double trace after the cut mark (dashed line).
+  I["crispr-edit"] = '<path d="M3 15c1.5 0 1.5-6 3-6s1.5 6 3 6" /><path d="M12 3v18" stroke-dasharray="2 2"/>'
+    + '<path d="M13 15c1.5 0 1.5-7 3-7s1.5 7 3 7M14.5 15c1.5 0 1.5-3.5 3-3.5s1.5 3.5 3 3.5"/><path d="M3 19h18"/>';
+
   root.XK.icons = I;
   if (typeof module !== "undefined" && module.exports) module.exports = I;
 })(typeof globalThis !== "undefined" ? globalThis : this);
