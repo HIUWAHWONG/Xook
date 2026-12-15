@@ -39,6 +39,16 @@
       const brSel = F.select(st.brackets, [{ value: "sig", label: "Significant only" }, { value: "all", label: "All pairs" }, { value: "none", label: "None" }],
         (e) => { st.brackets = e.target.value; store.touch(); draw(); });
 
+      // A fold-change table sent from the qPCR plate analyzer: one bar per sample/gene, no replicate stats.
+      const piped = XK.consumePipe("barplot", root), matrix = piped && XK.pipeData.barplotMatrix(piped.payload);
+      if (matrix) {
+        dataField.setMatrix(matrix);
+        Object.assign(st, { data: dataField.value, style: "bar", error: "none", test: "none", brackets: "none", points: false, paired: false });
+        st.look = Object.assign({}, st.look, { yLabel: "Relative expression (fold change)", legend: false });
+        styleSel.value = st.style; errSel.value = st.error; testSel.value = st.test; brSel.value = st.brackets;
+        store.touch();
+      }
+
       const look = F.appearance(st.look, (v) => { st.look = v; store.touch(); draw(); }, {
         yLabel: "Response", noLegend: true,
         extraChecks: (v, redraw) => [

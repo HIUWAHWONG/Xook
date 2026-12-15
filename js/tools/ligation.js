@@ -10,7 +10,7 @@
     symbol: "Li",
     category: "Cloning & PCR",
     summary: "Calculate insert DNA mass (ng) and volume (µL) required for vector-to-insert molar ratios.",
-    keywords: "ligation cloning vector insert molar ratio bp ng t4 dna ligase gibson assembly",
+    keywords: "ligation nanodrop concentration cloning vector insert molar ratio bp ng t4 dna ligase gibson assembly",
     render(root) {
       const upd = () => run();
 
@@ -23,6 +23,9 @@
       // A concentration measured in the DNA & RNA quantity tool, consumed once.
       const given = XK.handoff.take("ligation");
       if (given) XK.handoff.apply(insConc, given.insConc);
+      // A measured concentration and length sent from DNA & RNA quantity (XK.sendTo), consumed once.
+      const piped = XK.consumePipe("ligation", root), fill = piped && XK.pipeData.ligationFill(piped.payload);
+      if (fill) { insConc.set(fill.insConc); if (fill.insLen) insLen.set(fill.insLen); }
 
       const result = layout(root, {
         inputs: [

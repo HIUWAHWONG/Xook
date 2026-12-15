@@ -45,6 +45,19 @@
         count: 5, caseInsensitive: true, sort: "size", topN: "20", includeEmpty: false, look: "accent",
       });
       const st = store.data;
+
+      // Gene lists sent from DE analysis (XK.sendTo): they take the first sets. Sets that still hold the
+      // built-in sample genes are cleared so they do not mix with real data; anything the user typed stays.
+      const piped = XK.consumePipe("upset-plot", root);
+      if (piped && piped.payload && Array.isArray(piped.payload.lists)) {
+        const sent = piped.payload.lists.slice(0, 8);
+        for (let i = 0; i < Math.max(3, st.count, sent.length); i++) {
+          if (sent[i]) { st.names[i] = sent[i].name; st.lists[i] = sent[i].genes.join("\n"); }
+          else if (!st.lists[i] || (SAMPLE[i] && st.lists[i] === SAMPLE[i].items)) { st.names[i] = "Set " + (i + 1); st.lists[i] = ""; }
+        }
+        st.count = Math.max(3, st.count, sent.length);
+        store.touch();
+      }
            let current = null, selected = null, parsed = [], activeIdx = 0;
 
       const stage = h("div", { class: "fig-stage" });

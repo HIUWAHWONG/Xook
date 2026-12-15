@@ -9,11 +9,11 @@
 - [Antibody dilution](https://xook.uk/antibody): Calculate antibody stock and blocking buffer volumes by dilution ratio (1:X) or working concentration.
 - [Buffer pH & recipe](https://xook.uk/buffer-ph): Work out what to weigh for a buffer at a given pH, and what that pH becomes at the temperature you use it.
 - [Buffer recipes](https://xook.uk/buffers): Scale standard lab buffer recipes (1X/10X PBS, 1X/50X TAE, Tris-HCl, RIPA) to any target volume.
-- [Dilution](https://xook.uk/dilution): C1·V1 = C2·V2: how much stock to add, and how much diluent.
 - [Molarity](https://xook.uk/molarity): Mass needed for a solution, or its volume or concentration.
 - [Molecular weight](https://xook.uk/molecular-weight): Molecular weight from a chemical formula, hydrates included, and the grams to weigh out.
 - [Percent ↔ molarity](https://xook.uk/percent-molarity): Convert between % w/v, % w/w and % v/v and molar concentration, then work out the dilution.
 - [Serial dilution](https://xook.uk/serial-dilution): A dilution series: concentration, transfer and diluent volume for every tube.
+- [Stock dilution (C1V1)](https://xook.uk/dilution): C1·V1 = C2·V2: how much stock to add, and how much diluent.
 
 ## Simulations & workflows
 
@@ -34,7 +34,7 @@
 - [Sample size & power](https://xook.uk/power): How many samples per group you need, or the power of the n you have — for two means or two proportions.
 - [Standard curve](https://xook.uk/stdcurve): Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure.
 - [UpSet plot](https://xook.uk/upset-plot): Compare 3 to 8 gene or sample lists as an UpSet plot, and read off the genes in any intersection.
-- [Western blot & gel panel composer](https://xook.uk/blot-composer): Crop and label blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.
+- [Western blot panel composer](https://xook.uk/blot-composer): Crop and label blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.
 
 ## DNA, RNA & protein
 

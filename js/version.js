@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.5.0";
+  root.XK.version = "3.6.0";
   root.XK.updates = [
+    {
+      "version": "3.6.0",
+      "date": "2026-12-15",
+      "title": "DNA & RNA quantity",
+      "text": ", multi-gene qPCR plate analyzer, DE analysis & volcano and protein assay & Western loading now have a quiet &ldquo;Send to&rdquo; row that…",
+      "href": "#/nucleic-acid"
+    },
     {
       "version": "3.5.0",
       "date": "2026-12-15",
@@ -55,5 +62,5 @@
       "href": "#/venn"
     }
   ];
-  root.XK.recentTools = ["flow-panel"];
+  root.XK.recentTools = ["nucleic-acid","qpcr-plate","de-analysis","protein-wb","flow-panel"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

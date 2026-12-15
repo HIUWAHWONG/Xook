@@ -99,3 +99,91 @@ test("the status bar is built with XK.ui.h, is closable and sits first in the co
   bar.kids.find((k) => k.attrs && k.attrs.class === "pipe-x").listeners.click();
   assert.ok(bar.removed, "the close button removes the bar");
 });
+
+// ---- the four one-click pipelines: payload shapes and what each target prefills ----
+function loadAll() {
+  const env = load();
+  new Function("globalThis", fs.readFileSync(path.join(__dirname, "..", "js/lib/pipe-payloads.js"), "utf8"))(env.root);
+  return Object.assign(env, { D: env.XK.pipeData });
+}
+
+test("nucleic-acid -> ligation / copy-number: concentration and length survive the pipe", () => {
+  const { XK, D } = loadAll();
+  const payload = D.fromNucleicAcid({ conc: 125.5, length: 1200, kind: "dsDNA" });
+  XK.sendTo("ligation", payload, { id: "nucleic-acid", title: "DNA & RNA quantity" });
+  const got = XK.consumePipe("ligation");
+  assert.strictEqual(got.sourceId, "nucleic-acid");
+  assert.deepStrictEqual(D.ligationFill(got.payload), { insConc: "125.5", insLen: "1200" });
+  assert.deepStrictEqual(D.copyNumberFill(D.fromNucleicAcid({ conc: 20, length: null, kind: "RNA" })), { massNg: "20", length: "", type: "ssrna" });
+  assert.strictEqual(D.copyNumberFill(payload).type, "dsdna");
+  assert.strictEqual(D.fromNucleicAcid({ conc: 0 }), null, "no concentration, nothing to send");
+  assert.strictEqual(D.fromNucleicAcid({ conc: NaN }), null);
+});
+
+const QROWS = [
+  { sample: "Ctrl", gene: "VEGFA", fold: 1 }, { sample: "Treat", gene: "VEGFA", fold: 4.25 },
+  { sample: "Ctrl", gene: "IL6", fold: 1 }, { sample: "Treat", gene: "IL6", fold: 0.5 },
+  { sample: "Treat", gene: "BAD", fold: NaN },
+];
+
+test("qpcr-plate -> barplot / heatmap: a gene x sample fold-change matrix", () => {
+  const { XK, D } = loadAll();
+  const p = D.fromQpcr(QROWS, "Ctrl");
+  assert.deepStrictEqual(p.samples, ["Ctrl", "Treat"]);
+  assert.deepStrictEqual(p.genes, ["VEGFA", "IL6"], "a gene with no finite fold is left out");
+  XK.sendTo("heatmap", p, { id: "qpcr-plate", title: "Multi-gene qPCR plate analyzer" });
+  const got = XK.consumePipe("heatmap").payload;
+  assert.deepStrictEqual(D.heatmapMatrix(got), [["Gene", "Ctrl", "Treat"], ["VEGFA", "1", "4.25"], ["IL6", "1", "0.5"]]);
+  assert.deepStrictEqual(D.barplotMatrix(got), [["Ctrl / VEGFA", "Treat / VEGFA", "Ctrl / IL6", "Treat / IL6"], ["1", "4.25", "1", "0.5"]]);
+  assert.deepStrictEqual(D.barplotMatrix(D.fromQpcr([QROWS[0], QROWS[1]]))[0], ["Ctrl", "Treat"], "one gene: bars are named by sample");
+  assert.strictEqual(D.fromQpcr([{ sample: "a", gene: "g", fold: NaN }]), null);
+  assert.strictEqual(D.heatmapMatrix(D.fromQpcr([QROWS[0]])), null, "a heatmap needs at least two samples");
+});
+
+test("qpcr-plate payload strips separators that would break a CSV grid", () => {
+  const { D } = loadAll();
+  const m = D.heatmapMatrix(D.fromQpcr([{ sample: "a,b", gene: "G\t1", fold: 2 }, { sample: "c", gene: "G\t1", fold: 3 }]));
+  assert.deepStrictEqual(m, [["Gene", "a b", "c"], ["G 1", "2", "3"]]);
+});
+
+test("de-analysis -> venn / upset-plot: significant genes as one or two named lists", () => {
+  const { XK, D } = loadAll();
+  const res = [{ gene: "A", st: "Up" }, { gene: "B", st: "Down" }, { gene: "C", st: "NS" }, { gene: "D", st: "Up" }];
+  assert.deepStrictEqual(D.fromDE(res, "up").lists, [{ name: "DE up", genes: ["A", "D"] }]);
+  assert.deepStrictEqual(D.fromDE(res, "down").lists, [{ name: "DE down", genes: ["B"] }]);
+  const both = D.fromDE(res, "both", { fdr: 0.05, log2FC: 1 });
+  assert.strictEqual(both.lists.length, 2);
+  XK.sendTo("upset-plot", both, { id: "de-analysis", title: "DE analysis & volcano" });
+  const got = XK.consumePipe("upset-plot").payload;
+  assert.deepStrictEqual(got.cutoffs, { fdr: 0.05, log2FC: 1 });
+  assert.strictEqual(got.lists[0].genes.join("\n"), "A\nD");
+  assert.strictEqual(D.fromDE([{ gene: "C", st: "NS" }], "both"), null, "nothing significant, nothing to send");
+});
+
+test("protein-wb -> blot-composer: lane labels in order, with the loading in a note", () => {
+  const { XK, D } = loadAll();
+  const p = D.fromWestern([{ name: "Ctrl", conc: 2.5, vSample: 12 }, { name: "Treat-1", conc: 3, vSample: 10 },
+    { name: "Blank", conc: -1, vSample: Infinity }], 30);
+  assert.deepStrictEqual(p.lanes.map((l) => l.name), ["Ctrl", "Treat-1"], "a sample below the blank is not a lane");
+  XK.sendTo("blot-composer", p, { id: "protein-wb", title: "Protein assay & Western loading" });
+  const got = XK.consumePipe("blot-composer").payload;
+  assert.strictEqual(D.laneLabels(got), "Ctrl, Treat-1");
+  assert.strictEqual(D.laneNote(got), "2 lanes, 30 µg protein per lane.");
+  assert.strictEqual(got.lanes[1].vSample, 10, "Infinity is not JSON-safe and must not survive");
+  assert.strictEqual(D.fromWestern([], 30), null);
+});
+
+test("every pipeline target is a real tool and every source wires its button", () => {
+  const root = path.join(__dirname, "..");
+  const read = (f) => fs.readFileSync(path.join(root, "js/tools", f + ".js"), "utf8");
+  const pipes = { "nucleic-acid": ["ligation", "copy-number"], "qpcr-plate": ["barplot", "heatmap"],
+    "de-analysis": ["venn", "upset-plot"], "protein-wb": ["blot-composer"] };
+  for (const [src, targets] of Object.entries(pipes)) {
+    assert.ok(read(src).includes("pipeSendRow"), src + " has a Send to row");
+    for (const t of targets) {
+      assert.ok(read(src).includes('target: "' + t + '"'), src + " sends to " + t);
+      assert.ok(fs.existsSync(path.join(root, "js/tools", t + ".js")), t + " exists");
+      assert.ok(read(t).includes('consumePipe("' + t + '"'), t + " consumes its packet");
+    }
+  }
+});

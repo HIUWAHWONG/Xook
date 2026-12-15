@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.6.0 (2026-12-15)
+
+- [DNA &amp; RNA quantity](#/nucleic-acid), [multi-gene qPCR plate analyzer](#/qpcr-plate), [DE analysis &amp; volcano](#/de-analysis) and [protein assay &amp; Western loading](#/protein-wb) now have a quiet &ldquo;Send to&rdquo; row that carries the result into ligation, copy number, a bar plot, a heatmap, a Venn diagram, an UpSet plot or the blot composer, already filled in and calculated.
+* **Shorter names.** &ldquo;Dilution&rdquo; is now &ldquo;Stock dilution (C1V1)&rdquo; and &ldquo;Western blot &amp; gel panel composer&rdquo; is now &ldquo;Western blot panel composer&rdquo;. Search still finds them by the old words, and instrument names such as Qubit, QuantStudio, CCK-8 and FACS were added to the matching tools.
+
 ## 3.5.0 (2026-12-15)
 
 - [Flow cytometry panel &amp; compensation](#/flow-panel) now models the long red tail of PE emission, so PE into PerCP-Cy5.5 reads about 18% instead of near zero. The values are still estimates, not measurements.

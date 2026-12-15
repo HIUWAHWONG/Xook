@@ -17,7 +17,7 @@
     symbol: "Cn",
     category: "DNA, RNA & protein",
     summary: "Convert DNA/RNA mass (ng, µg, pg) and fragment length (bp/nt) into exact molecule copy numbers.",
-    keywords: "dna copy number copies ng plasmid qpcr standard curve aav lentivirus",
+    keywords: "nanodrop qubit dna copy number copies ng plasmid qpcr standard curve aav lentivirus",
     render(root) {
       const upd = () => run();
       const typeSel = h(
@@ -29,6 +29,14 @@
       const len = numberField({ label: "Template length (bp or nt)", value: "5400", onChange: upd });
       const mass = numberField({ label: "Nucleic acid mass", value: "10", units: U.MASS, unit: "ng", onChange: upd });
       const targetConc = numberField({ label: "Target standard stock (copies/µL, optional)", value: "1e9", placeholder: "e.g. 1e9", onChange: upd });
+
+      // A concentration and length sent from DNA & RNA quantity (XK.sendTo): 1 µL of that stock, consumed once.
+      const piped = XK.consumePipe("copy-number", root), fill = piped && XK.pipeData.copyNumberFill(piped.payload);
+      if (fill) {
+        typeSel.value = fill.type;
+        mass.set(fill.massNg);
+        if (fill.length) len.set(fill.length);
+      }
 
       const result = layout(root, {
         inputs: [

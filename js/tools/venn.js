@@ -68,6 +68,13 @@
       const st = store.data;
       let result = null, selectedMask = 0, hoverMask = 0, geom = null, overlay = null, svg = null;
 
+      // Gene lists sent from DE analysis (XK.sendTo): the first goes into List A, a second into List B.
+      const piped = XK.consumePipe("venn", root);
+      if (piped && piped.payload && Array.isArray(piped.payload.lists)) {
+        piped.payload.lists.slice(0, 3).forEach((l, i) => { st.names[i] = l.name; st.lists[i] = l.genes.join("\n"); });
+        store.touch();
+      }
+
       const stage = h("div", { class: "fig-stage" });
       const detail = h("div", { class: "card" });
       const alertsBox = h("div");

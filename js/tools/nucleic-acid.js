@@ -7,7 +7,7 @@
   XK.registerTool({
     id: "nucleic-acid", title: "DNA & RNA quantity", symbol: "Na", category: "DNA, RNA & protein",
     summary: "Concentration from A260 with purity checks, and mass ↔ moles ↔ copy number.",
-    keywords: "a260 nanodrop absorbance concentration purity 260/280 260/230 copy number pmol ng moles plasmid",
+    keywords: "a260 nanodrop qubit picogreen fluorometer dna rna concentration absorbance concentration purity 260/280 260/230 copy number pmol ng moles plasmid",
     render(root) {
       // ---- A260 ----
       const upd1 = () => runA();
@@ -51,15 +51,14 @@
             note: chainNote(conc, null) };
         });
       }
-      /** A measured ng/µL is what a ligation asks for next, so offer to carry it across. */
+      /** A measured ng/µL is what a ligation or a copy number asks for next, so offer to carry it across. */
       function chainNote(conc, text) {
-        if (!(conc > 0)) return text;
-        const link = h("a", { class: "chain-link", href: "#/ligation" }, "\u2192 Use in Ligation");
-        link.addEventListener("click", (e) => {
-          e.preventDefault();
-          XK.handoff.send("ligation", { insConc: { value: U.fmt(conc, 4) } });
-        });
-        return h("span", null, text ? text + " " : "", link);
+        const base = () => XK.pipeData.fromNucleicAcid({ conc, length: len.value(), kind: kind.value() });
+        if (!base()) return text;
+        const row = XK.pipeSendRow([
+          { target: "ligation", label: "Ligation", build: base },
+          { target: "copy-number", label: "Copy number", build: base }]);
+        return h("span", null, text ? text + " " : "", row);
       }
 
       // ---- mass / moles / copies ----

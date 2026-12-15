@@ -50,7 +50,7 @@
     // It keeps its own store, so the shell does not need to remember the fields as well.
     remember: false,
     summary: "Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.",
-    keywords: "bca bradford protein assay standard curve western blot loading volume ug ul lysate quantification",
+    keywords: "bca bradford bsa protein assay standard curve western blot loading volume ug ul lysate quantification",
     render(root) {
       const S = XK.stats, D = XK.data;
       const store = XK.store("protein-wb", {
@@ -193,7 +193,11 @@
             note: warn.length ? warn.join(" ") : null,
           };
         });
-        if (rows.length && result.querySelector("table")) result.appendChild(csvBtn);
+        if (rows.length && result.querySelector("table")) {
+          result.appendChild(csvBtn);
+          result.appendChild(XK.pipeSendRow([{ target: "blot-composer", label: "Blot composer",
+            build: () => XK.pipeData.fromWestern(rows, num(st.ug)) }]));
+        }
       }
 
       run();

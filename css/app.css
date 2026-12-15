@@ -1155,3 +1155,8 @@ body.bench-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .uc-live, .update-capsule { transition: none; } }
 @media print { .update-capsule { display: none; } }
+
+/* "Send to" row under a result: quiet text and small outline buttons, never a primary action. */
+.pipe-send { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.pipe-send .btn { min-height: 30px; padding: 3px 10px; font-size: 13px; }
+.pipe-send select { min-height: 30px; font-size: 13px; }
