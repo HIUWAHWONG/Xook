@@ -15,6 +15,9 @@
   const MAX_EDITABLE = 4000;
   const PREVIEW_ROWS = 60;
 
+  // Every grid made since the page last reset this list, in creation order; share links read it.
+  const live = [];
+
   /** Split pasted or uploaded text into a matrix. Tabs win over commas when both appear. */
   function parse(text) {
     const lines = String(text == null ? "" : text).replace(/\r\n?/g, "\n").split("\n");
@@ -208,6 +211,8 @@
       matrix: () => data.map((r) => r.slice()),
       setMatrix(m) { data = m.map((r) => r.slice()); render(); },
       setText(t) { data = parse(t); render(); },
+      /** Replace the table and tell the tool, as if the person had typed it (used by share links). */
+      load(t) { data = parse(t); render(); fire(); },
       isPreview: () => preview,
       /** Move the keyboard to a cell, counting the header as row 0. */
       focusCell: move,
@@ -217,11 +222,12 @@
       set(v) { data = parse(v); render(); },
     });
 
+    live.push(api);
     if (opts.text) data = parse(opts.text);
     else if (opts.columns) data = [opts.columns.slice()];
     render();
     return api;
   }
 
-  XK.grid = { create, parse, toCSV };
+  XK.grid = { create, parse, toCSV, live };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -48,7 +48,11 @@
               + "% GC, at " + U.fmt(oligo.value()) + " nM oligo and " + U.fmt(na.value()) + " mM Na+ "
               + "(nearest-neighbour, SantaLucia 1998, salt-corrected)";
           } catch (e) { /* already reported through tmNote below */ }
+          const methods = ok && formula ? () => XK.methodsCite.build((cite) => ["Melting temperature (Tm) of the " + s.length + "-nt oligonucleotide was calculated with the nearest-neighbor thermodynamic model using the unified parameters of SantaLucia "
+            + cite("santalucia") + ", at " + U.fmt(oligo.value()) + " nM oligonucleotide and " + U.fmt(na.value()) + " mM Na+, using the SantaLucia salt correction to the entropy term. "
+            + "Mg2+ and dNTPs were not included, so the value is for comparing oligos under the same conditions rather than a prediction for a PCR buffer."]) : null;
           return {
+            methods,
             primary: { label: "Tm (nearest-neighbor)", value: tmText },
             formula,
             alerts,

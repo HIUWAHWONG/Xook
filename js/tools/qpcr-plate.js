@@ -36,6 +36,7 @@
       const stage = h("div", { class: "fig-stage" });
       const errorEl = h("p", { class: "fig-error" });
       const readout = h("div", { class: "card" });
+      const methodsRow = XK.methodsCite.row();
 
       function save() { st.excluded = [...excluded].map((i) => parsed.wells[i].line); store.touch(); }
 
@@ -136,6 +137,7 @@
         errorEl.textContent = "";
         stage.textContent = ""; readout.textContent = "";
         svg = null; lastRes = null;
+        methodsRow.set(() => "");
         if (!parsed.wells.length) { errorEl.textContent = "Paste columns named Sample, Target and Ct to begin, or load the example."; return; }
         const refs = st.refs || [];
         if (!refs.length) { errorEl.textContent = "Tick at least one reference gene."; return; }
@@ -201,6 +203,23 @@
           + (rows.filter((r) => !r.isCalibrator).length > first.length ? "; ..." : "");
         const fEl = XK.formulaBar(text);
         if (fEl) readout.appendChild(fEl);
+        // Copy Methods: the normalisation qpcr-calc.js really applied (efficiency, references, exclusions).
+        methodsRow.set(() => XK.methodsCite.build((cite) => {
+          const multi = res.refs.length > 1;
+          const effs = res.refs.concat(res.targets).filter((g) => st.eff[g] && st.eff[g] !== 2 && st.eff[g] > 1 && st.eff[g] <= 3);
+          const effText = effs.length
+            ? " Gene-specific amplification efficiencies (" + effs.map((g) => g + " E = " + st.eff[g]).join(", ") + "; E = 2 otherwise) were applied as in the Pfaffl model " + cite("pfaffl") + ", which reduces to 2^\u2212\u0394\u0394Ct when E = 2."
+            : " Amplification efficiency was assumed to be 100% (E = 2) for every gene.";
+          const refText = multi
+            ? "normalised to the geometric mean of the reference genes " + res.refs.join(", ") + " " + cite("vandesompele")
+            : "normalised to the reference gene " + res.refs[0];
+          return ["Relative expression of " + res.targets.join(", ") + " was calculated from raw Ct values by the comparative Ct (2^\u2212\u0394\u0394Ct) method " + cite("livak")
+            + ", " + refText + " and expressed relative to the calibrator sample " + res.calibrator + "." + effText
+            + " Technical replicates were averaged" + (excluded.size ? " after excluding " + excluded.size + " flagged or deselected well" + (excluded.size === 1 ? "" : "s") : "") + ". "
+            + "Error bars show the fold-change range 2^\u2212(\u0394\u0394Ct \u00b1 s), where s combines the standard deviations of the target and reference technical replicates; "
+            + "they are not a statistical test across biological replicates."];
+        }));
+        readout.appendChild(methodsRow.el);
       }
 
       const look = F.appearance(st.look, (v) => { st.look = v; store.touch(); update(true); }, { yLabel: "Relative expression (fold change)" });

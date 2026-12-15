@@ -176,6 +176,15 @@
           + ", frameshift " + pct(res.frameshift) + ", in-frame " + pct(res.inframe) + ", WT " + pct(res.wtFraction)
           + ", R2 " + res.r2.toFixed(2) + "; main indels " + top.slice(0, 4).map((r) => r.label + " " + pct(r.fraction)).join(", "));
         if (f) results.appendChild(f);
+        // Copy Methods: states that this is a simplified estimate, as the page itself does.
+        const mRow = XK.methodsCite.row();
+        mRow.set(() => XK.methodsCite.build((cite) => ["Genome editing at the target site was estimated from Sanger reads of a wild-type control and the edited sample (" + (sample.sample || "sample") + " versus " + (wt.sample || "control")
+          + ") for the guide " + E.cleanGuide(guideIn.value).slice(0, 20) + " (" + res.site.strand + " strand; cut placed 3 bp from the PAM). "
+          + "Downstream of the cut, the edited trace was modelled as a non-negative least-squares mixture of the control trace shifted by \u221210 to +10 bases, using peak heights at the base-call positions "
+          + "(fit window of " + res.windowLength + " bases starting " + res.windowStart + " bases after the cut; fit R2 = " + res.r2.toFixed(2) + "). "
+          + "This is a simplified decomposition in the style of TIDE " + cite("tide") + " and ICE " + cite("ice") + ", not those programs, and its values are not interchangeable with theirs. "
+          + "Inserted sequence is not modelled, no significance test is applied, and estimates below about 5% cannot be distinguished from noise; key results should be confirmed by amplicon sequencing."]));
+        results.appendChild(mRow.el);
 
         results.appendChild(hx("p", "<b>An estimate, not TIDE or ICE.</b> This is a simplified decomposition in the style of "
           + "TIDE (Brinkman et al. 2014) and ICE (Conant et al. 2022): it fits shifted copies of the control trace to the edited trace "

@@ -375,8 +375,18 @@
           const formula = "Blot panel (" + labels.join(", ") + "): "
             + strips.map((s) => G.describeStrip(s.name || "unnamed", s.W, s.H, s.crop, s.bright, s.contrast)).join(" | ")
             + (spliced.length ? " | splice dividers: " + spliced.map((s) => (s.name || "strip") + " after lane " + G.parseSplices(s.spliceAt, n).join(", ")).join("; ") : "");
+          const methods = () => XK.methodsCite.build(() => {
+            const adj = strips.map((s) => ({ name: s.name || "unnamed", b: s.bright, c: s.contrast })).filter((a) => a.b !== 0 || a.c !== 1);
+            const sp = spliced.map((s) => ({ name: s.name || "strip", at: G.parseSplices(s.spliceAt, n) })).filter((s) => s.at.length);
+            return ["Blot images were cropped and arranged into a panel of " + strips.length + " strip" + (strips.length === 1 ? "" : "s") + " by " + n + " lane" + (n === 1 ? "" : "s")
+              + " (" + labels.join(", ") + "). Crop regions, in source pixels, were " + strips.map((s) => (s.name || "unnamed") + " (x = " + s.crop.x + ", y = " + s.crop.y + ", width = " + s.crop.w + ", height = " + s.crop.h + ")").join("; ") + ". "
+              + (adj.length ? "Brightness and contrast were adjusted linearly and uniformly over each whole image (" + adj.map((a) => a.name + ": brightness " + (a.b > 0 ? "+" : "") + a.b + ", contrast \u00d7" + a.c.toFixed(2)).join("; ")
+                + "); no local or non-linear (gamma) adjustment was made. " : "No brightness or contrast adjustment was applied. ")
+              + (sp.length ? "Lanes from non-adjacent positions were joined and the splice is marked by a " + (spliceStyle.value === "white" ? "white gap" : "dashed line") + " ("
+                + sp.map((s) => s.name + ", after lane " + s.at.join(" and ")).join("; ") + ")." : "No lanes were spliced.")];
+          });
           return {
-            alerts, formula,
+            methods, alerts, formula,
             primary: { label: "Panel", value: strips.length + " strip" + (strips.length === 1 ? "" : "s") + " × " + n + " lane" + (n === 1 ? "" : "s") },
             table: { head, rows: body },
             note: "Crops and linear adjustment are recorded above for the legend. Export the panel for the main figure and the un-cropped sheet for the supplement.",

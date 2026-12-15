@@ -33,6 +33,7 @@
       const stage = h("div", { class: "fig-stage" });
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });
+      const methodsRow = XK.methodsCite.row();
 
       const dataField = XK.grid.create({ text: st.data, minRows: 8, minCols: 2,
         onChange: () => { st.data = dataField.value; store.touch(); draw(); } });
@@ -60,6 +61,7 @@
 
       function draw() {
         errorEl.textContent = ""; stage.innerHTML = ""; readout.innerHTML = "";
+        methodsRow.set(() => "");
         const v = look.v;
         const rows = F.parseGrid(st.data);
         if (rows.length < 4) { errorEl.textContent = "Paste a dose column and at least one response column."; return; }
@@ -152,6 +154,21 @@
         });
         const wEl = XK.benchAlerts(warn); if (wEl) readout.appendChild(wEl);
         const fBar = XK.formulaBar(lines.join(" | ")); if (fBar) readout.appendChild(fBar);
+        // Copy Methods: the fit exactly as fit4PL ran it, with the options chosen now.
+        methodsRow.set(() => XK.methodsCite.build((cite) => {
+          const fitted = curves.filter((c) => c.fit);
+          if (!fitted.length) return [];
+          const held = st.normalise && (st.fixBottom || st.fixTop)
+            ? " After normalisation, the " + [st.fixBottom ? "low-dose plateau was held at 100%" : "", st.fixTop ? "high-dose plateau at 0%" : ""].filter(Boolean).join(" and the ") + "."
+            : "";
+          const norm = st.normalise ? "Each curve was first rescaled to its own minimum (0%) and maximum (100%). " : "";
+          return [norm + "Dose\u2013response data (" + fitted.map((c) => c.name + ", " + c.pts.length + " readings").join("; ") + ") were fitted with a four-parameter logistic model, "
+            + "y = Bottom + (Top \u2212 Bottom) / (1 + (" + label + "/x)^Hill), by unweighted nonlinear least squares on all individual readings "
+            + "(Nelder\u2013Mead simplex minimisation, restarted once " + cite("nelder") + "). Doses of zero were left out of the fit." + held + " "
+            + "The 95% confidence interval of each " + label + " is the asymptotic interval on log10(" + label + ") from the fit\u2019s numerical Jacobian, "
+            + "using Student\u2019s t distribution with n \u2212 p degrees of freedom."];
+        }));
+        readout.appendChild(methodsRow.el);
         readout.appendChild(h("p", { class: "fig-hint", style: "margin-top:10px" },
           `${label} is the dose half way between the fitted plateaus, in the same units as the doses you pasted. ` +
           "A confidence interval much wider than the dose range, or a Hill slope far from 1, usually means the curve has no real plateau: " +

@@ -246,6 +246,19 @@
           + " terms" + (isFinite(maxPv) && maxPv > 0 ? " at FDR < " + maxPv : "") + ", sorted by " + (AXES[st.sortBy] || AXES.nlp).label + "; top term: " + res.rows[0].term
           + (res.rows[0].nlp != null ? " (−log10 FDR " + XK.plot.fmtVal(res.rows[0].nlp, 3) + ")" : ""));
         if (f) notes.appendChild(f);
+        // Copy Methods: this tool plots a table; the enrichment test itself is the user's own software.
+        const mRow = XK.methodsCite.row();
+        mRow.set(() => XK.methodsCite.build(() => {
+          const kind = st.mode === "dot" ? "a dot plot" : st.style === "bar" ? "a bar plot" : "a lollipop plot";
+          const sortLabel = (AXES[st.sortBy] || AXES.nlp).label;
+          return ["Functional enrichment results, computed with [enrichment software, version, background gene set and statistical test] and exported as a table, were visualised as " + kind + ". "
+            + (isFinite(maxPv) && maxPv > 0 ? "Terms with " + (parsed.adjusted ? "an adjusted P value (FDR)" : "a P value") + " below " + maxPv + " were retained" : "No significance filter was applied")
+            + " (" + res.passing + " terms), ranked by " + sortLabel + ", and the top " + res.rows.length + " are shown. "
+            + (st.mode === "dot" ? "Point area is proportional to the gene count and colour shows \u2212log10(" + (parsed.adjusted ? "FDR" : "P value") + "). " : "Bar length shows " + AXES[out.ax].label + " and colour shows \u2212log10(" + (parsed.adjusted ? "FDR" : "P value") + "). ")
+            + (st.mode === "dot" ? "The x axis shows " + AXES[out.ax].label + ". " : "")
+            + "Xook only draws the table: it does not test for enrichment or correct P values."];
+        }));
+        notes.appendChild(mRow.el);
         notes.appendChild(h("p", { class: "fig-hint" },
           "Scope: this draws the statistics your enrichment tool already computed and does not test anything itself. Use FDR-corrected values from a defined background, and note that point area shows gene count and colour shows −log10(FDR)."));
       }

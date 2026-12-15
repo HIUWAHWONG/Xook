@@ -1,0 +1,126 @@
+/*
+ * Xook - "Copy Methods": a Materials and Methods paragraph that matches the settings on screen.
+ *
+ * A tool describes only what its own code does, using the settings the person has chosen, and hands
+ * a builder to XK.methodsCite.button(). The helper adds what is the same everywhere: the in-text
+ * citations, a numbered reference list in order of first citation, and the software line for Xook.
+ *
+ *   const text = XK.methodsCite.build((cite) => [
+ *     "Groups were compared with Welch's t test " + cite("welch") + ".",
+ *   ]);
+ *   resultActions.appendChild(XK.methodsCite.button(() => text));
+ *
+ * Rules for tools: name a test, fit or normalisation only when the code on the page applies it, and
+ * cite only works listed in REFS. A reference is added here once it has been checked against the
+ * publication itself; never write one from memory in a tool.
+ */
+(function (root) {
+  "use strict";
+  const XK = (root.XK = root.XK || {});
+
+  const SITE = "xook.uk";
+  const URL = "https://xook.uk";
+  const DOI = "10.5281/zenodo.25019876";   // the archived source, as in CITATION.cff and site.json
+
+  const REFS = {
+    livak: { short: "Livak & Schmittgen, 2001",
+      full: "Livak, K. J. & Schmittgen, T. D. Analysis of relative gene expression data using real-time quantitative PCR and the 2−ΔΔCT method. Methods 25, 402–408 (2001)." },
+    pfaffl: { short: "Pfaffl, 2001",
+      full: "Pfaffl, M. W. A new mathematical model for relative quantification in real-time RT–PCR. Nucleic Acids Res. 29, e45 (2001)." },
+    vandesompele: { short: "Vandesompele et al., 2002",
+      full: "Vandesompele, J. et al. Accurate normalization of real-time quantitative RT-PCR data by geometric averaging of multiple internal control genes. Genome Biol. 3, research0034 (2002)." },
+    santalucia: { short: "SantaLucia, 1998",
+      full: "SantaLucia, J. Jr. A unified view of polymer, dumbbell, and oligonucleotide DNA nearest-neighbor thermodynamics. Proc. Natl Acad. Sci. USA 95, 1460–1465 (1998)." },
+    bh: { short: "Benjamini & Hochberg, 1995",
+      full: "Benjamini, Y. & Hochberg, Y. Controlling the false discovery rate: a practical and powerful approach to multiple testing. J. R. Stat. Soc. B 57, 289–300 (1995)." },
+    welch: { short: "Welch, 1947",
+      full: "Welch, B. L. The generalization of ‘Student’s’ problem when several different population variances are involved. Biometrika 34, 28–35 (1947)." },
+    mannwhitney: { short: "Mann & Whitney, 1947",
+      full: "Mann, H. B. & Whitney, D. R. On a test of whether one of two random variables is stochastically larger than the other. Ann. Math. Stat. 18, 50–60 (1947)." },
+    holm: { short: "Holm, 1979",
+      full: "Holm, S. A simple sequentially rejective multiple test procedure. Scand. J. Stat. 6, 65–70 (1979)." },
+    nelder: { short: "Nelder & Mead, 1965",
+      full: "Nelder, J. A. & Mead, R. A simplex method for function minimization. Comput. J. 7, 308–313 (1965)." },
+    tide: { short: "Brinkman et al., 2014",
+      full: "Brinkman, E. K., Chen, T., Amendola, M. & van Steensel, B. Easy quantitative assessment of genome editing by sequence trace decomposition. Nucleic Acids Res. 42, e168 (2014)." },
+    ice: { short: "Conant et al., 2022",
+      full: "Conant, D. et al. Inference of CRISPR edits from Sanger trace data. CRISPR J. 5, 123–130 (2022)." },
+  };
+
+  /** The software reference, always last. Version is the one this page is running. */
+  function softwareRef(version) {
+    return "Huang, X. Xook: free, open-source calculators for the lab bench" + (version ? " (version " + version + ")" : "")
+      + ". " + URL + " (doi:" + DOI + ").";
+  }
+
+  /**
+   * Assemble the text. make(cite) returns an array of paragraphs (falsy entries are dropped);
+   * cite("welch", "holm") returns "(Welch, 1947; Holm, 1979)" and remembers the reference.
+   * opts: {version, software: false to leave the Xook line out}.
+   */
+  function build(make, opts) {
+    opts = opts || {};
+    const used = [];
+    const cite = (...keys) => {
+      const parts = keys.map((k) => {
+        if (!REFS[k]) throw new Error("methodsCite: unknown reference \"" + k + "\"");
+        if (!used.includes(k)) used.push(k);
+        return REFS[k].short;
+      });
+      return "(" + parts.join("; ") + ")";
+    };
+    const paras = make(cite).filter(Boolean);
+    const version = opts.version !== undefined ? opts.version : XK.version;
+    if (opts.software !== false) {
+      paras.push("Calculations and figures were produced with Xook (" + SITE + "), a free, open-source tool that runs in the web browser, "
+        + "so no data left the computer.");
+    }
+    const refs = used.map((k) => REFS[k].full);
+    if (opts.software !== false) refs.push(softwareRef(version));
+    return paras.join("\n\n") + (refs.length ? "\n\nReferences\n" + refs.map((r, i) => (i + 1) + ". " + r).join("\n") : "");
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) {
+      try {
+        const t = document.createElement("textarea");
+        t.value = text; document.body.appendChild(t); t.select();
+        const ok = document.execCommand("copy"); t.remove(); return !!ok;
+      } catch (e2) { return false; }
+    }
+  }
+
+  /**
+   * A restrained button. getText runs at click time so the paragraph reflects the settings as they
+   * are then; it may return "" or null when there is nothing to describe yet.
+   */
+  function button(getText, opts) {
+    opts = opts || {};
+    const h = XK.ui.h;
+    const label = opts.label || "Copy Methods";
+    const b = h("button", { type: "button", class: "btn-copy methods-btn",
+      title: "Copy a Materials and Methods paragraph that matches the current settings" }, label);
+    let timer = null;
+    b.addEventListener("click", async () => {
+      let text = "";
+      try { text = getText(); } catch (e) { text = ""; }
+      const ok = text ? await copyText(text) : false;
+      b.textContent = !text ? "Nothing to cite yet" : ok ? "Copied" : "Copy failed";
+      b.classList.toggle("ok", ok);
+      clearTimeout(timer);
+      timer = setTimeout(() => { b.textContent = label; b.classList.remove("ok"); }, 1600);
+    });
+    return b;
+  }
+
+  /** A small row to drop into a result area: {el, set(getText)} so the text can follow each redraw. */
+  function row() {
+    let getText = () => "";
+    const wrap = XK.ui.h("div", { class: "result-actions methods-row" }, button(() => getText()));
+    return { el: wrap, set(fn) { getText = fn; } };
+  }
+
+  XK.methodsCite = { SITE, URL, DOI, REFS, build, button, row };
+  if (typeof module !== "undefined" && module.exports) module.exports = XK.methodsCite;
+})(typeof globalThis !== "undefined" ? globalThis : this);

@@ -26,6 +26,7 @@
       const stage = h("div", { class: "fig-stage" });
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });
+      const methodsRow = XK.methodsCite.row();
 
       const dataField = XK.grid.create({ text: st.data, minRows: 6, minCols: 3,
         onChange: () => { st.data = dataField.value; store.touch(); draw(); } });
@@ -73,6 +74,7 @@
       function draw() {
         errorEl.textContent = "";
         stage.innerHTML = ""; readout.innerHTML = "";
+        methodsRow.set(() => "");
         const v = look.v;
         const parsed = F.columnGroups(st.data);
         const names = [], groups = [];
@@ -156,6 +158,29 @@
         names.forEach((n, i) => { if (d[i].n < 3) warn.push(n + " has only " + d[i].n + " value" + (d[i].n === 1 ? "" : "s") + ": a mean and a test on fewer than three replicates say very little. Show the points and avoid error bars or p values."); });
         if (pairs.length && d.some((x) => x.n < 5) && !d.some((x) => x.n < 3)) warn.push("With fewer than 5 per group the tests have little power and cannot check their own assumptions: treat p values as rough guides.");
         const wEl = XK.benchAlerts(warn); if (wEl) readout.appendChild(wEl);
+        // Copy Methods: only what the code above applied, in the settings chosen now.
+        methodsRow.set(() => XK.methodsCite.build((cite) => {
+          const shape = st.style === "bar" ? "Bars show the group mean" : st.style === "dot" ? "Dots show the individual values, with a line at the group mean"
+            : "Boxes show the median and quartiles (linear interpolation), with whiskers to the minimum and maximum";
+          const bars = st.style === "box" ? "" : st.error === "none" ? ", without error bars"
+            : ", with error bars showing the " + (st.error === "sd" ? "standard deviation" : st.error === "sem" ? "standard error of the mean" : "95% confidence interval of the mean (t distribution)");
+          const pts = st.style === "bar" && st.points ? " Individual data points are overlaid." : "";
+          const n = "Group sizes were " + names.map((x, i) => x + " n = " + d[i].n).join(", ") + ".";
+          let stat;
+          if (!pairs.length) stat = "No statistical test was applied.";
+          else {
+            const mw = st.test === "mann-whitney", pairedT = st.paired && !mw;
+            const kind = mw ? "two-sided Mann\u2013Whitney U tests (normal approximation with tie and continuity correction) " + cite("mannwhitney")
+              : pairedT ? "two-sided paired t tests" : "two-sided Welch\u2019s t tests (unequal variances) " + cite("welch");
+            stat = (groups.length > 2
+              ? "A one-way ANOVA across all groups was calculated, and groups were compared pairwise with " + kind + " with Holm\u2013Bonferroni correction " + cite("holm") + "."
+              : "The two groups were compared with a " + kind.replace(/tests/, "test") + ".")
+            + " Significance is marked * P < 0.05, ** P < 0.01, *** P < 0.001, **** P < 0.0001; ns, not significant"
+              + (st.brackets === "none" ? " (brackets not drawn)." : st.brackets === "all" ? " (all pairs shown)." : " (significant pairs shown).");
+          }
+          return [shape + bars + "." + pts + " " + n + " " + stat];
+        }));
+        readout.appendChild(methodsRow.el);
         const fText = names.map((n, i) => n + ": " + P.fmtVal(d[i].mean) + " +/- " + P.fmtVal(d[i].sd) + " SD (n = " + d[i].n + ")").join("; ")
           + (overall ? "; one-way ANOVA F(" + overall.df1 + ", " + overall.df2 + ") = " + P.fmtVal(overall.F) + ", p " + (overall.p < 0.0001 ? "< 0.0001" : "= " + fmtP(overall.p)) : "")
           + pairs.map((p) => "; " + names[p.i] + " vs " + names[p.j] + " (" + (p.test || "test") + ") p = " + fmtP(p.padj)).join("");

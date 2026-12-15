@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.9.0";
+  root.XK.version = "3.10.0";
   root.XK.updates = [
+    {
+      "version": "3.10.0",
+      "date": "2026-12-15",
+      "title": "Bar & dot plot",
+      "text": "and the other publication tools now have a quiet Share button that copies a link carrying your inputs and pasted tables (opening it refills…",
+      "href": "#/barplot"
+    },
     {
       "version": "3.9.0",
       "date": "2026-12-15",
@@ -53,14 +60,7 @@
       "title": "Multi-gene qPCR plate analyzer",
       "text": "takes a raw Ct table, flags bad replicates, normalises to one or more reference genes and reports 2−ΔΔCt for every gene.",
       "href": "#/qpcr-plate"
-    },
-    {
-      "version": "3.3.0",
-      "date": "2026-12-15",
-      "title": "Western blot & gel panel composer",
-      "text": "crops and labels blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.",
-      "href": "#/blot-composer"
     }
   ];
-  root.XK.recentTools = ["enrichment-plot","plate-reader-parser","doseresponse"];
+  root.XK.recentTools = ["barplot","enrichment-plot"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

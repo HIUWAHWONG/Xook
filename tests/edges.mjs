@@ -797,6 +797,66 @@ await rf.close();
   await lp.close();
 }
 
+// ---- Share link round trip and Copy Methods, with the real clipboard ----
+{
+  const sctx = await b.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
+  const sp = await sctx.newPage();
+  sp.on("pageerror", (e) => { console.log(`  !! share pageerror: ${e.message}`); bad++; });
+  const route = (page, id) => page.goto(`${base}/index.html#/${id}`, { waitUntil: "networkidle" }).then(() => page.waitForTimeout(700));
+  const clip = (page) => page.evaluate(() => navigator.clipboard.readText());
+  // A form tool: a changed field, with a Greek letter and a newline-free note, comes back in a fresh visit.
+  await route(sp, "qpcr");
+  await byLabel(sp, "Treatment — Target Gene Ct (replicates)").fill("20.10, 20.20, 20.15");
+  await byLabel(sp, "Treatment — Target Gene Ct (replicates)").dispatchEvent("change");
+  await sp.locator("button.action", { hasText: "Share" }).click();
+  await sp.waitForTimeout(300);
+  const link = await clip(sp);
+  check("share-link", "Share copies a #/<tool>?s= link", link, /#\/qpcr\?s=[A-Za-z0-9_-]+$/);
+  const rp = await sctx.newPage();
+  rp.on("pageerror", (e) => { console.log(`  !! share pageerror: ${e.message}`); bad++; });
+  await rp.goto(link.replace(/\/[a-z-]+-calculator#/, "/index.html#"), { waitUntil: "networkidle" });
+  await rp.waitForTimeout(800);
+  const restored = await byLabel(rp, "Treatment — Target Gene Ct (replicates)").inputValue();
+  if (restored !== "20.10, 20.20, 20.15") { console.log(`  !! share-link / the field came back as "${restored}"`); bad++; }
+  else console.log("  ok share-link / the changed input is restored");
+  check("share-link", "it calculated and says so", await body(rp), /Loaded shared parameters[\s\S]*Relative Fold Change/);
+  // A grid tool: Greek, micro sign and a newline inside the table survive the trip.
+  await route(sp, "barplot");
+  const table = "Dose (\u00b5M)\t\u03b1 group\tcontrol\n1\t10\t20\n2\t11\t21\n3\t12\t22";
+  await sp.evaluate((t) => window.XK.grid.live[0].load(t), table);
+  await sp.waitForTimeout(300);
+  await sp.locator("button.action", { hasText: "Share" }).click();
+  await sp.waitForTimeout(300);
+  const link2 = await clip(sp);
+  const gp = await sctx.newPage();
+  await gp.goto(link2.replace(/\/[a-z-]+-calculator#/, "/index.html#"), { waitUntil: "networkidle" });
+  await gp.waitForTimeout(800);
+  const gridText = await gp.evaluate(() => window.XK.grid.live[0].value);
+  if (!gridText.includes("\u00b5M") || !gridText.includes("\u03b1 group") || gridText.split("\n").slice(0, 4).join("\n") !== "Dose (\u00b5M),\u03b1 group,control\n1,10,20\n2,11,21\n3,12,22") { console.log(`  !! share-link / the grid came back as ${JSON.stringify(gridText)}`); bad++; }
+  else console.log("  ok share-link / a pasted table with µ and α travels intact");
+  check("share-link", "a grid tool shows the notice too", await body(gp), /Loaded shared parameters/);
+  // Copy Methods follows the settings on screen.
+  await route(sp, "barplot");
+  await sp.locator('.fig-field:has(span:text-is("Test")) select').selectOption("mann-whitney");
+  await sp.waitForTimeout(300);
+  await sp.locator("button", { hasText: "Copy Methods" }).click();
+  await sp.waitForTimeout(300);
+  const m1 = await clip(sp);
+  check("methods", "Mann-Whitney is cited when chosen", m1, /Mann\u2013Whitney[\s\S]*Holm[\s\S]*References[\s\S]*Xook/);
+  if (/Welch/.test(m1)) { console.log("  !! methods / a Welch citation appears although Mann-Whitney is selected"); bad++; }
+  await sp.locator('.fig-field:has(span:text-is("Test")) select').selectOption("t");
+  await sp.waitForTimeout(300);
+  await sp.locator("button", { hasText: "Copy Methods" }).click();
+  await sp.waitForTimeout(300);
+  check("methods", "Welch is cited for the t test", await clip(sp), /Welch[\s\S]*Biometrika/);
+  // A layout() tool puts the button beside Copy result.
+  await route(sp, "oligo");
+  await sp.locator("button", { hasText: "Copy Methods" }).click();
+  await sp.waitForTimeout(300);
+  check("methods", "oligo cites SantaLucia 1998 with the salt and concentration in use", await clip(sp), /SantaLucia, 1998[\s\S]*250 nM[\s\S]*50 mM Na\+/);
+  await sctx.close();
+}
+
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");
 await b.close(); srv.close();
 process.exit(bad ? 1 : 0);

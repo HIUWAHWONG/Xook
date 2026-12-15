@@ -156,6 +156,15 @@
         const fBar = XK.formulaBar("Welch t test per gene on " + (m.lin ? "log2(x + 1)" : "log-scale") + " values, " + m.n1 + " vs " + m.n2
           + " replicates, Benjamini-Hochberg FDR; thresholds FDR <= " + fdr + ", |log2FC| >= " + fc + ": " + up + " up, " + dn + " down of " + results.length);
         if (fBar) stage.appendChild(fBar);
+        // Copy Methods: the per-gene Welch test and BH step that run() applied, with the cutoffs now set.
+        const mRow = XK.methodsCite.row();
+        mRow.set(() => XK.methodsCite.build((cite) => ["Differential expression between " + m.n1 + " control and " + m.n2 + " treated samples was tested gene by gene on "
+          + (m.lin ? "log2(x + 1)-transformed values" : "values supplied on a log2 scale") + ". The log2 fold change was the difference of group means on that scale, and the "
+          + "P value came from a two-sided Welch\u2019s t test (unequal variances) " + cite("welch") + ". P values across all " + results.length + " tested genes were adjusted to control the false discovery rate "
+          + "by the Benjamini\u2013Hochberg procedure " + cite("bh") + ". Genes with FDR \u2264 " + fdr + " and |log2 fold change| \u2265 " + fc + " were called up- or down-regulated ("
+          + up + " up, " + dn + " down)" + (m.dropped ? "; " + m.dropped + " row" + (m.dropped === 1 ? "" : "s") + " with missing values were left out" : "") + ". "
+          + "The input matrix was used as supplied: no library-size normalisation, count-dispersion modelling or batch correction was applied."]));
+        stage.appendChild(mRow.el);
         // The significant genes under the current cutoffs, ready for a Venn diagram or an UpSet plot.
         sendHost.textContent = "";
         const which = h("select", { "aria-label": "Genes to send" }, [h("option", { value: "up" }, "Up genes"),

@@ -27,6 +27,13 @@ Whenever you add or substantially upgrade a major feature:
 
 `XK.version` in `js/version.js` is generated from `package.json`, and `package.json` must carry the same number as the newest `## x.y.z` heading of `CHANGELOG.md` (a test checks it). When you add a new heading, bump `package.json` (and the two version fields at the top of `package-lock.json`) with it. The capsule keys its dismissal (`seenVersion`) on that newest heading, so a new heading with a linked bullet wakes it again for everyone who closed it.
 
+## Share link and Copy Methods
+
+- Every tool gets the header **Share** button for free: `js/app.js` packs the form fields (keyed by label) and every `XK.grid` table into `#/<tool-id>?s=<base64url UTF-8 JSON>` (`js/lib/share.js`), skips file inputs and values over `XK.share.MAX_VALUE`, and restores them on load with one calculation and a &ldquo;Loaded shared parameters&rdquo; bar. A tool that keeps data outside form fields and `XK.grid` must still keep its inputs in real fields, or the link will not carry them.
+- High-level analysis and plotting tools offer a restrained **Copy Methods** button through `XK.methodsCite` (`js/lib/methods-cite.js`): `XK.methodsCite.row()` for figure tools, or `methods: () => text` in a `compute()` result. Build the text with `XK.methodsCite.build((cite) => [...])` from the settings on screen at click time.
+- Honesty rules: describe only the test, fit or normalisation that tool's code applies (check the code, not the tool's name); cite only references in `XK.methodsCite.REFS`, and add a new one only after checking it against the publication; say plainly where a method is simplified (for example crispr-edit is not TIDE or ICE) and use square brackets for facts Xook cannot know (such as the enrichment software). The software is cited as Xook (xook.uk), the site URL in `site.json`.
+- Currently wired: barplot, doseresponse, qpcr-plate, qpcr, de-analysis, heatmap, enrichment-plot, blot-composer, crispr-edit, oligo. Add it to any new analysis tool that reports a test, fit or normalisation.
+
 ## Ecosystem rules for new tools
 
 1. Keep a tool `title` to 3&ndash;5 English words; put synonyms and instrument or kit model names in `keywords`.

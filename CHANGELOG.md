@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.10.0 (2026-12-15)
+
+- [Bar &amp; dot plot](#/barplot) and the other publication tools now have a quiet Share button that copies a link carrying your inputs and pasted tables (opening it refills everything, recalculates once and says &ldquo;Loaded shared parameters&rdquo;), and a Copy Methods button on the bar plot, dose-response, qPCR, DE analysis, heatmap, enrichment plot, blot composer, CRISPR editing and oligo tools that writes a Materials and Methods paragraph with real references for the settings you chose. It describes only what the tool computed; fill in anything in square brackets yourself.
+
 ## 3.9.0 (2026-12-15)
 
 - [Enrichment dot &amp; bar plot](#/enrichment-plot) turns a GO or KEGG table from clusterProfiler, DAVID, Metascape, Enrichr or g:Profiler into a bubble, lollipop or bar plot (point area = gene count, colour = &minus;log<sub>10</sub>FDR), locally in your browser.

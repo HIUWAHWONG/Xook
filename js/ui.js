@@ -276,6 +276,8 @@
       try { btn = make(r); } catch (e) { btn = null; }
       if (btn) actions.appendChild(btn);
     }
+    // A tool that can state its methods passes r.methods: a function returning the paragraph for the settings in use.
+    if (typeof r.methods === "function" && XK.methodsCite) actions.appendChild(XK.methodsCite.button(r.methods));
     el.appendChild(actions);
   }
 

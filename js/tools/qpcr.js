@@ -84,6 +84,11 @@
             + "measurement. Re-run with more template." });
         const aEl = XK.benchAlerts(alerts);
         if (aEl) ddExtra.appendChild(aEl);
+        const methods = () => XK.methodsCite.build((cite) => ["Relative expression of the target gene was calculated from raw Ct values by the comparative Ct (2^\u2212\u0394\u0394Ct) method " + cite("livak")
+          + ", normalised to one reference gene and expressed relative to the control sample, assuming equal (100%) amplification efficiency for target and reference. "
+          + "Ct replicates were averaged (control target n = " + a.length + ", control reference n = " + b.length + ", treated target n = " + c.length + ", treated reference n = " + d.length + "). "
+          + "The range shown is 2^\u2212(\u0394\u0394Ct \u00b1 s), where s combines the standard deviations of the treated target and reference replicates; it is not a statistical test."]);
+        const mEl = h("div", { class: "result-actions methods-row" }, XK.methodsCite.button(methods));
         const fEl = XK.formulaBar(
           "dCt control = " + sCT.mean.toFixed(2) + " - " + sCR.mean.toFixed(2) + " = " + dCtCtrl.toFixed(2)
           + "; dCt treated = " + sTT.mean.toFixed(2) + " - " + sTR.mean.toFixed(2) + " = " + dCtTreat.toFixed(2)
@@ -91,6 +96,7 @@
           + "; fold = 2^(-" + ddCt.toFixed(2) + ") = " + fold.toFixed(2)
           + "x (range " + foldLow.toFixed(2) + "-" + foldHigh.toFixed(2) + " from the treated SD)");
         if (fEl) ddExtra.appendChild(fEl);
+        ddExtra.appendChild(mEl);
       }
 
       const slopeIn = h("input", { type: "number", step: "0.01", value: "-3.32", oninput: () => runEff() });

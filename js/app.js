@@ -520,7 +520,7 @@
     const body = h("div", { class: "tool-body" });
     const actions = h("div", { class: "tool-actions" },
       favButton(t.id, true),
-      actionBtn(ICON.link, "Copy link", "Copy a link to this tool with your current inputs", () => copyLink(t, body)),
+      actionBtn(ICON.link, "Share", "Copy a link that reopens this tool with your current inputs", () => copyLink(t, body)),
       t.remember === false ? null : actionBtn(ICON.reset, "Reset", "Restore the default inputs", () => { prefs.del("inputs." + t.id); renderTool(t, body, null); toast("Inputs reset"); }),
       actionBtn(ICON.print, "Print", "Print or save as PDF", () => window.print()));
     const related = tools.filter((x) => x.category === t.category && x.id !== t.id).slice(0, 4);
@@ -567,13 +567,26 @@
   function renderTool(t, body, link) {
     body.innerHTML = "";
     activeTool = t; activeBody = body;
+    if (XK.grid && XK.grid.live) XK.grid.live.length = 0;   // grids of the previous page are gone
+    // A hand-over from another tool (XK.sendTo) is the more deliberate arrival: it is not overwritten
+    // by a shared link that happens to be open in the same tab.
+    const piping = !!(XK.pipe && XK.pipe.hasPipe(t.id));
     try { t.render(body); } catch (e) { body.appendChild(h("p", { class: "error" }, "This tool failed to load: " + e.message)); return; }
     renderTubes();
-    if (t.remember === false) return;
     const fields = fieldsOf(body);
     const shared = link && link.state;
-    const restored = (shared && applyState(fields, shared)) || applyState(fields, prefs.get("inputs." + t.id, null));
-    if (shared && restored) toast("Opened with shared inputs");
+    // The packed form of this release is keyed by label; an older link was positional.
+    const packed = shared && !Array.isArray(shared.v) && shared.f && typeof shared.f === "object" ? shared : null;
+    let sharedHit = false;
+    if (packed && !piping) sharedHit = applyShared(body, packed);
+    if (t.remember === false) {
+      if (sharedHit) announceShared(body);
+      return;
+    }
+    const legacy = shared && Array.isArray(shared.v) ? shared : null;
+    const restored = (legacy && applyState(fields, legacy)) || (!sharedHit && applyState(fields, prefs.get("inputs." + t.id, null)));
+    if (sharedHit) announceShared(body);
+    else if (legacy && restored) toast("Opened with shared inputs");
     // Named values are applied last and win: they are what the sender actually typed.
     if (link && link.values && applyParams(fields, link.values)) toast("Opened with shared values");
     let timer = null;
@@ -581,21 +594,61 @@
     body.addEventListener("input", save);
     body.addEventListener("change", save);
   }
-  function encodeState(st) {
-    const json = JSON.stringify(st);
-    return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
+  /** Reads both the current UTF-8 packing and the older one; null when it is neither. */
   function decodeState(s) {
+    const st = XK.share && XK.share.decode(s);
+    if (st) return st;
     try { return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { return null; }
+  }
+
+  // ---------- Share: the inputs of a tool packed into #/<tool-id>?s=... ----------
+  // Header inputs of a grid are part of the grid's own text, so they are not collected twice.
+  const shareFieldsOf = (body) => fieldsOf(body).filter((f) => !f.classList.contains("sheet-h"));
+  /** {key: string} for every field a link may carry: no files, no hidden search boxes. */
+  function shareValues(body) {
+    const fields = shareFieldsOf(body), keys = keysOf(fields), out = {};
+    fields.forEach((f, i) => {
+      if (f.type === "radio") { if (f.checked) out[keys[i]] = f.value; return; }
+      if (f.type === "checkbox") { out[keys[i]] = f.checked ? "1" : "0"; return; }
+      out[keys[i]] = String(f.value == null ? "" : f.value);
+    });
+    return out;
+  }
+  /**
+   * Put a packed state back, as if typed: grids first (loading one can re-guess the columns a tool
+   * offers), then every field, then the fields once more because a tool may rebuild part of its form
+   * when its data arrives (qPCR reference genes, for example). Finally one calculation is triggered
+   * for a tool whose result waits on a button.
+   */
+  function applyShared(body, st) {
+    const f = st.f || {};
+    const source = { has: (k) => Object.prototype.hasOwnProperty.call(f, k), get: (k) => String(f[k]) };
+    let hit = false;
+    const grids = (XK.grid && XK.grid.live) || [];
+    (Array.isArray(st.g) ? st.g : []).forEach((text, i) => {
+      if (typeof text !== "string" || !text || !grids[i]) return;
+      grids[i].load(text); hit = true;
+    });
+    if (applyParams(shareFieldsOf(body), source)) hit = true;
+    applyParams(shareFieldsOf(body), source);
+    if (hit) {
+      const go = Array.from(body.querySelectorAll("button.btn-primary:not([disabled])")).find((b) => CALC_BTN.test(b.textContent.trim()));
+      if (go) go.click();
+    }
+    return hit;
+  }
+  // Only a button that computes is pressed for the person: never one that saves, adds or deletes.
+  const CALC_BTN = /^(calculate|run|analy[sz]e|plot|optimi[sz]e|redraw|compute|fit|generate)\b/i;
+  function announceShared(body) {
+    const bar = XK.share && XK.share.notice("Loaded shared parameters");
+    if (bar) body.insertBefore(bar, body.firstChild);
   }
   async function copyLink(t, body) {
     const base = location.href.split("#")[0];
-    let url = base + "#/" + t.id;
-    if (t.remember !== false) {
-      const enc = encodeState(readState(fieldsOf(body)));
-      if (enc.length < 6000) url += "?s=" + enc;
-    }
-    try { await navigator.clipboard.writeText(url); toast("Link copied"); }
+    const packed = XK.share.pack(shareValues(body), ((XK.grid && XK.grid.live) || []).map((g) => g.value));
+    const url = base + "#/" + t.id + (packed.s ? "?s=" + packed.s : "");
+    const note = packed.skipped.length ? " (left out: too large to carry)" : "";
+    try { await navigator.clipboard.writeText(url); toast("Link copied" + note); }
     catch (e) { window.prompt("Copy this link:", url); }
   }
 
@@ -615,6 +668,15 @@
     return base.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 28);
   }
   function fieldLabel(el) {
+    // A control inside its own <label> (the figure tools do this) is named by that label's text,
+    // not by the first label found higher up, which would be a neighbour's.
+    const wrap = el.closest("label");
+    if (wrap) {
+      const copy = wrap.cloneNode(true);
+      copy.querySelectorAll("input, select, textarea, option").forEach((n) => n.remove());
+      const own = copy.textContent.trim();
+      if (own) return own;
+    }
     let node = el.parentElement, depth = 0;
     while (node && depth++ < 4) {
       const l = node.querySelector("label, .field-label");
