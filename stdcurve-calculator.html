@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=6f82a9cbc7">
+  <link rel="stylesheet" href="css/app.css?v=9168c40602">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Standard curve (Xook)","url":"https://xook.uk/stdcurve-calculator","description":"Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Linear or 4PL?","acceptedAnswer":{"@type":"Answer","text":"Use a straight line when the standards really are straight over the range your samples fall in — BCA and Bradford usually are, up to about 1000 and 1500 µg/mL. Use 4PL for ELISA and for any assay with a plateau at both ends. A 4PL needs at least four standards, and is far better with six or more."}},{"@type":"Question","name":"What does r² tell me?","acceptedAnswer":{"@type":"Answer","text":"Only how well the chosen model describes these standards. An r² of 0.999 on a curved assay fitted with a straight line still gives wrong concentrations at the ends. Look at where the points sit around the line, not just the number."}},{"@type":"Question","name":"My sample reads above the top standard.","acceptedAnswer":{"@type":"Answer","text":"Then its concentration is extrapolated, and extrapolation past a standard curve is guesswork. Dilute the sample and read it again."}},{"@type":"Question","name":"Does it handle dilution?","acceptedAnswer":{"@type":"Answer","text":"Yes — set the dilution factor and the reported concentration is multiplied back up to the neat sample."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -65,6 +65,9 @@
     </ul>
     <p>For the dilutions behind the standards see <a href="serial-dilution-calculator">serial dilution</a>; for the
     protein-assay version of the same problem, <a href="protein-wb-calculator">BCA / Bradford &amp; WB loading</a>.</p>
+    <h3>Worked example</h3>
+    <p class="worked">Known: standards of 0, 200, 400 and 800 &micro;g/mL read A<sub>562</sub> 0.05, 0.25, 0.45 and 0.85, and a lysate diluted 1:2 reads 0.35.<br>Step 1: the straight-line fit gives slope = 0.001 per &micro;g/mL and intercept = 0.05, so y = 0.001x + 0.05 with r<sup>2</sup> = 1.<br>Step 2: x = (0.35 &minus; 0.05) &divide; 0.001 = 300 &micro;g/mL in the diluted sample, and 300 &times; 2 = 600 &micro;g/mL in the original lysate. The reading sits inside the standards, so it is interpolated, not extrapolated.</p>
+    <p><a href="#/stdcurve?standards=Conc%09A562%0A0%090.05%0A200%090.25%0A400%090.45%0A800%090.85&amp;unknowns=Lysate%090.35&amp;fit=linear&amp;dilution=2">Load this example into the calculator &rarr;</a></p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More data &amp; plots tools</h2>
     <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="upset-plot-calculator">UpSet plot</a></p>
@@ -73,29 +76,29 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/units.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/bench-mode.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/bench.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/labdata.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/nucleic.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/plate.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/qr.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/solutions.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/tubes.js?v=6f82a9cbc7"></script>
-  <script src="js/ui.js?v=6f82a9cbc7"></script>
-  <script src="js/icons.js?v=6f82a9cbc7"></script>
-  <script src="js/ads.js?v=6f82a9cbc7"></script>
-  <script src="js/store.js?v=6f82a9cbc7"></script>
-  <script src="js/tools-manifest.js?v=6f82a9cbc7"></script>
+  <script src="js/version.js?v=9168c40602"></script>
+  <script src="js/lib/units.js?v=9168c40602"></script>
+  <script src="js/lib/bench-mode.js?v=9168c40602"></script>
+  <script src="js/lib/bench.js?v=9168c40602"></script>
+  <script src="js/lib/labdata.js?v=9168c40602"></script>
+  <script src="js/lib/nucleic.js?v=9168c40602"></script>
+  <script src="js/lib/plate.js?v=9168c40602"></script>
+  <script src="js/lib/qr.js?v=9168c40602"></script>
+  <script src="js/lib/solutions.js?v=9168c40602"></script>
+  <script src="js/lib/tubes.js?v=9168c40602"></script>
+  <script src="js/ui.js?v=9168c40602"></script>
+  <script src="js/icons.js?v=9168c40602"></script>
+  <script src="js/ads.js?v=9168c40602"></script>
+  <script src="js/store.js?v=9168c40602"></script>
+  <script src="js/tools-manifest.js?v=9168c40602"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/stats.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/figui.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/grid.js?v=6f82a9cbc7"></script>
-  <script src="js/tools/stdcurve.js?v=6f82a9cbc7"></script>
+  <script src="js/lib/plot.js?v=9168c40602"></script>
+  <script src="js/lib/stats.js?v=9168c40602"></script>
+  <script src="js/lib/figui.js?v=9168c40602"></script>
+  <script src="js/lib/grid.js?v=9168c40602"></script>
+  <script src="js/tools/stdcurve.js?v=9168c40602"></script>
 
-  <script src="js/app.js?v=6f82a9cbc7"></script>
+  <script src="js/app.js?v=9168c40602"></script>
 </body>
 </html>

@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=6f82a9cbc7">
+  <link rel="stylesheet" href="css/app.css?v=9168c40602">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Gibson cloning primers (Xook)","url":"https://xook.uk/gibson-calculator","description":"Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long should the overlap be?","acceptedAnswer":{"@type":"Answer","text":"15&ndash;25 bp works for most Gibson and In-Fusion reactions. Longer overlaps help with difficult or GC-rich junctions."}},{"@type":"Question","name":"Does this work for In-Fusion and NEBuilder?","acceptedAnswer":{"@type":"Answer","text":"Yes. All of these seamless cloning kits join fragments through terminal homology, so the primer design is the same."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -62,6 +62,9 @@
     </ul>
     <p>Check the annealing regions of each primer in the <a href="oligo-calculator">primer &amp; oligo tool</a>, and linearise
     the vector cleanly with help from <a href="restriction-calculator">restriction digest</a>.</p>
+    <h3>Worked example</h3>
+    <p class="worked">Known: the upstream vector ends ...GGTACCGAGCTCGGATCC, the insert starts ATGGTGAGCAAGGGCGAGGAGCTG, and you want a 20 bp overlap plus a 24 bp annealing region.<br>Step 1: the forward primer is the last 20 bp of vector (ttggtaccgagctcggatcc) joined to the first 24 bp of insert, so 20 + 24 = 44 nt.<br>Step 2: the reverse primer is the reverse complement of the first 20 bp downstream plus the reverse complement of the insert's last 24 bp, also 44 nt. Both annealing regions come out at T<sub>m</sub> &asymp; 62.5&nbsp;&deg;C, inside the 5&nbsp;&deg;C window. Press Design Gibson Primers after loading.</p>
+    <p><a href="#/gibson?1-upstream-vector-sequence=GCTAGCGTTTAAACTTAAGCTTGGTACCGAGCTCGGATCC&amp;1-upstream-vector-sequence-2=ATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAG&amp;1-upstream-vector-sequence-3=CTCGAGTCTAGAGGGCCCGTTTAAACCCGCTGATCAGCCT&amp;bp=20&amp;bp-2=24">Load this example into the calculator &rarr;</a></p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cloning &amp; pcr tools</h2>
     <p><a href="ligation-calculator">DNA ligation</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="pcr-mix-calculator">PCR master mix</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>
@@ -70,25 +73,25 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/units.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/bench-mode.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/bench.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/labdata.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/nucleic.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/plate.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/qr.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/solutions.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/tubes.js?v=6f82a9cbc7"></script>
-  <script src="js/ui.js?v=6f82a9cbc7"></script>
-  <script src="js/icons.js?v=6f82a9cbc7"></script>
-  <script src="js/ads.js?v=6f82a9cbc7"></script>
-  <script src="js/store.js?v=6f82a9cbc7"></script>
-  <script src="js/tools-manifest.js?v=6f82a9cbc7"></script>
+  <script src="js/version.js?v=9168c40602"></script>
+  <script src="js/lib/units.js?v=9168c40602"></script>
+  <script src="js/lib/bench-mode.js?v=9168c40602"></script>
+  <script src="js/lib/bench.js?v=9168c40602"></script>
+  <script src="js/lib/labdata.js?v=9168c40602"></script>
+  <script src="js/lib/nucleic.js?v=9168c40602"></script>
+  <script src="js/lib/plate.js?v=9168c40602"></script>
+  <script src="js/lib/qr.js?v=9168c40602"></script>
+  <script src="js/lib/solutions.js?v=9168c40602"></script>
+  <script src="js/lib/tubes.js?v=9168c40602"></script>
+  <script src="js/ui.js?v=9168c40602"></script>
+  <script src="js/icons.js?v=9168c40602"></script>
+  <script src="js/ads.js?v=9168c40602"></script>
+  <script src="js/store.js?v=9168c40602"></script>
+  <script src="js/tools-manifest.js?v=9168c40602"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/gibson.js?v=6f82a9cbc7"></script>
+  <script src="js/tools/gibson.js?v=9168c40602"></script>
 
-  <script src="js/app.js?v=6f82a9cbc7"></script>
+  <script src="js/app.js?v=9168c40602"></script>
 </body>
 </html>

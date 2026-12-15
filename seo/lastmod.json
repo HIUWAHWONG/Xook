@@ -232,8 +232,8 @@
   "date": "2026-12-14"
  },
  "de-analysis-calculator.html": {
-  "hash": "26c315038316e29a",
-  "date": "2026-12-14"
+  "hash": "5b534d6e46f2d889",
+  "date": "2026-12-15"
  },
  "dilution-calculator.html": {
   "hash": "a7061b7d034b0472",
@@ -260,12 +260,12 @@
   "date": "2026-12-15"
  },
  "doubling-calculator.html": {
-  "hash": "90be93f7a77110be",
-  "date": "2026-12-14"
+  "hash": "d76e0d3968389ea6",
+  "date": "2026-12-15"
  },
  "enzyme-kinetics-calculator.html": {
-  "hash": "afc8543e373409df",
-  "date": "2026-12-14"
+  "hash": "ff70b29c0deeade0",
+  "date": "2026-12-15"
  },
  "maintenance-calculator.html": {
   "hash": "55fee688de827c48",
@@ -296,8 +296,8 @@
   "date": "2026-12-14"
  },
  "gibson-calculator.html": {
-  "hash": "131f75502ab41f22",
-  "date": "2026-12-14"
+  "hash": "7a963ec533db92e9",
+  "date": "2026-12-15"
  },
  "molarity-calculator.html": {
   "hash": "8f13b5a9a2eb5d9e",
@@ -316,8 +316,8 @@
   "date": "2026-12-14"
  },
  "pcr-mix-calculator.html": {
-  "hash": "b13a1f7cec05b06a",
-  "date": "2026-12-14"
+  "hash": "c422fe911e52391e",
+  "date": "2026-12-15"
  },
  "percent-molarity-calculator.html": {
   "hash": "5ba40d3b121bd010",
@@ -356,16 +356,16 @@
   "date": "2026-12-14"
  },
  "restriction-calculator.html": {
-  "hash": "c096efc81719d7e0",
-  "date": "2026-12-14"
+  "hash": "017f226db90f1e19",
+  "date": "2026-12-15"
  },
  "rotor-k-calculator.html": {
   "hash": "520e8da8be9a7dec",
   "date": "2026-12-14"
  },
  "power-calculator.html": {
-  "hash": "864cabe36f6990bd",
-  "date": "2026-12-14"
+  "hash": "0b259626d0fc890c",
+  "date": "2026-12-15"
  },
  "msa-viewer-calculator.html": {
   "hash": "c121f6bb2c541d65",
@@ -376,8 +376,8 @@
   "date": "2026-12-15"
  },
  "stdcurve-calculator.html": {
-  "hash": "29b46283c9546545",
-  "date": "2026-12-14"
+  "hash": "43daace84a30dacd",
+  "date": "2026-12-15"
  },
  "tally-counter-calculator.html": {
   "hash": "14ddf5bd018bbf93",

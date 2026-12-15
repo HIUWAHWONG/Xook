@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=6f82a9cbc7">
+  <link rel="stylesheet" href="css/app.css?v=9168c40602">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Doubling time & passage (Xook)","url":"https://xook.uk/doubling-calculator","description":"Doubling time from two counts, then how many cells to seed to have what you need on the day you need it.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is my doubling time longer than the published one?","acceptedAnswer":{"@type":"Answer","text":"Published figures come from cultures in mid-log phase with fresh medium. If the flask approached confluence, ran out of medium, or spent hours recovering from trypsin, the apparent doubling time is longer. Count between about 20% and 70% confluent."}},{"@type":"Question","name":"What is PDL for?","acceptedAnswer":{"@type":"Answer","text":"It tracks how old a line is in doublings rather than passages, which is the number that matters for primary cells and for replicative senescence. Keep a running total on the flask label and in your records."}},{"@type":"Question","name":"My cells are not dividing as predicted.","acceptedAnswer":{"@type":"Answer","text":"A newly seeded flask spends several hours attaching before it starts dividing, so short planning windows overshoot. Seed a little high when you need a firm number on a fixed day."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -63,6 +63,9 @@
     </ul>
     <p>For the counts themselves see <a href="cells-calculator">cell count &amp; seeding</a>, and for seeding at a density
     that lands where you want it, the same tool works backwards from the target.</p>
+    <h3>Worked example</h3>
+    <p class="worked">Known: 2 &times; 10<sup>5</sup> cells seeded, 1.6 &times; 10<sup>6</sup> counted 72 h later.<br>Step 1: fold increase = 1.6 &times; 10<sup>6</sup> &divide; 2 &times; 10<sup>5</sup> = 8, which is 3 doublings because 2<sup>3</sup> = 8.<br>Step 2: doubling time = t &times; ln&nbsp;2 &divide; ln(fold) = 72 &times; 0.6931 &divide; 2.0794 = 24 h, or 1 day. The growth rate is 0.693 per day. The seeding half of the tool then works out how many cells to plate for a target on a given day.</p>
+    <p><a href="#/doubling?cells-seeded=2&amp;cells-seeded-u=x10%5E5&amp;cells-counted=16&amp;cells-counted-u=x10%5E5&amp;time-between-them=72&amp;time-between-them-u=h">Load this example into the calculator &rarr;</a></p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cell culture &amp; bench tools</h2>
     <p><a href="cells-calculator">Cell count &amp; seeding</a> · <a href="centrifuge-calculator">Centrifuge speed</a> · <a href="cfu-calculator">CFU/mL</a> · <a href="flow-cytometry-mfi-calculator">Flow cytometry MFI</a> · <a href="rotor-k-calculator">Rotor k-factor &amp; spin time</a> · <a href="tally-counter-calculator">Tally counter</a> · <a href="transfection-mix-calculator">Transfection mix</a></p>
@@ -71,25 +74,25 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/units.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/bench-mode.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/bench.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/labdata.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/nucleic.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/plate.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/qr.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/solutions.js?v=6f82a9cbc7"></script>
-  <script src="js/lib/tubes.js?v=6f82a9cbc7"></script>
-  <script src="js/ui.js?v=6f82a9cbc7"></script>
-  <script src="js/icons.js?v=6f82a9cbc7"></script>
-  <script src="js/ads.js?v=6f82a9cbc7"></script>
-  <script src="js/store.js?v=6f82a9cbc7"></script>
-  <script src="js/tools-manifest.js?v=6f82a9cbc7"></script>
+  <script src="js/version.js?v=9168c40602"></script>
+  <script src="js/lib/units.js?v=9168c40602"></script>
+  <script src="js/lib/bench-mode.js?v=9168c40602"></script>
+  <script src="js/lib/bench.js?v=9168c40602"></script>
+  <script src="js/lib/labdata.js?v=9168c40602"></script>
+  <script src="js/lib/nucleic.js?v=9168c40602"></script>
+  <script src="js/lib/plate.js?v=9168c40602"></script>
+  <script src="js/lib/qr.js?v=9168c40602"></script>
+  <script src="js/lib/solutions.js?v=9168c40602"></script>
+  <script src="js/lib/tubes.js?v=9168c40602"></script>
+  <script src="js/ui.js?v=9168c40602"></script>
+  <script src="js/icons.js?v=9168c40602"></script>
+  <script src="js/ads.js?v=9168c40602"></script>
+  <script src="js/store.js?v=9168c40602"></script>
+  <script src="js/tools-manifest.js?v=9168c40602"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/doubling.js?v=6f82a9cbc7"></script>
+  <script src="js/tools/doubling.js?v=9168c40602"></script>
 
-  <script src="js/app.js?v=6f82a9cbc7"></script>
+  <script src="js/app.js?v=9168c40602"></script>
 </body>
 </html>

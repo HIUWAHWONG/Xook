@@ -36,6 +36,17 @@
         look: { xLabel: "Concentration (µg/mL)", yLabel: "Absorbance", palette: "bright" },
       });
       const st = store.data;
+      // A link such as "#/stdcurve?standards=...&fit=linear" fills the tables; this tool keeps its own
+      // store, so the shell's generic field restore does not apply to it. Rows are separated by %0A,
+      // columns by %09.
+      const lp = LK.linkParams;
+      if (lp && lp.get) {
+        let hit = false;
+        ["standards", "unknowns"].forEach((k) => { if (lp.get(k)) { st[k] = lp.get(k); hit = true; } });
+        if (["linear", "4pl"].includes(lp.get("fit"))) { st.fit = lp.get("fit"); hit = true; }
+        if (lp.has("dilution") && isFinite(Number(lp.get("dilution")))) { st.dilution = lp.get("dilution"); hit = true; }
+        if (hit) store.touch();
+      }
       // Grids handed over from the plate reader parser, consumed once.
       const given = LK.handoff.take("stdcurve");
       if (given) {

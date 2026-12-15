@@ -177,6 +177,15 @@
             "e.g. TPM, FPKM or DESeq2 counts), no dispersion shrinkage, no batch or covariate modelling, and no fold-change shrinkage.</p>" })
         ])
       ]));
+
+      // A link such as "#/de-analysis?data=Gene,C1,...&scale=log2" carries a small matrix (rows split by %0A).
+      // The shell applies the named cutoffs and column lists after render, so the run waits one tick.
+      const linked = LK.linkParams && LK.linkParams.get && LK.linkParams.get("data");
+      if (linked) {
+        box.value = linked;
+        parse(true);
+        setTimeout(() => { parse(false); run(); }, 0);
+      }
     }
   });
 })(window.LK);
