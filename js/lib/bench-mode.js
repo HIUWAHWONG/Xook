@@ -152,7 +152,9 @@
       h("header", { class: "bench-head" },
         h("div", { class: "bench-title" }, h("b", null, o.title || "Bench Mode"), counter),
         h("div", { class: "bench-head-acts" }, muteBtn, closeBtn),
-        h("div", { class: "bench-bar" }, barFill)),
+        h("div", { class: "bench-bar" }, barFill),
+        // Newcomer hint under the progress bar (\u00b7 is the middle dot)
+        h("p", { class: "bench-sub" }, "Tap anywhere on a step card to check it off \u00b7 Tap again to undo")),
       cards,
       h("footer", { class: "bench-foot" }, undoBtn, h("span", { class: "bench-hint" }, "Tap a card to tick it off")));
 
