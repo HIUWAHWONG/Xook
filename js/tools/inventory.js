@@ -34,6 +34,7 @@
       const chips = h("div", { class: "chips small" });
       const table = h("div", { class: "inv-table" });
       const summary = h("div", { class: "inv-summary" });
+      const alertHost = h("div", { class: "inv-alerts" });
 
       function visible() {
         return st.items.filter((it) => {
@@ -51,6 +52,19 @@
       function render() {
         const counts = L.inventorySummary(st.items);
         const attention = counts.expired + counts.out + counts.expiring + counts.low;
+        // Things that make the list untrustworthy or that will bite this week.
+        const names = {}, dup = [];
+        st.items.forEach((it) => { const k = String(it.name || "").trim().toLowerCase(); if (!k) return; if (names[k] && !dup.includes(k)) dup.push(k); names[k] = true; });
+        const neg = st.items.filter((it) => Number(it.qty) < 0).length;
+        const noLoc = st.items.filter((it) => String(it.name || "").trim() && !String(it.location || "").trim()).length;
+        const warn = [];
+        if (counts.expired) warn.push({ level: "err", text: counts.expired + " item" + (counts.expired === 1 ? " is" : "s are") + " past expiry. Do not use them for anything that needs to be reproducible; discard or re-validate them." });
+        if (counts.out) warn.push({ level: "err", text: counts.out + " item" + (counts.out === 1 ? " is" : "s are") + " out of stock. Use Order list to export them." });
+        if (neg) warn.push(neg + " item" + (neg === 1 ? " has" : "s have") + " a negative quantity: check the entry.");
+        if (dup.length) warn.push("Duplicate item names: " + dup.slice(0, 3).join(", ") + (dup.length > 3 ? ", ..." : "") + ". Two rows for the same reagent drift apart; merge them or add the lot number.");
+        if (noLoc) warn.push(noLoc + " item" + (noLoc === 1 ? " has" : "s have") + " no location, so nobody can find " + (noLoc === 1 ? "it" : "them") + ".");
+        alertHost.innerHTML = "";
+        const aEl = LK.benchAlerts(warn); if (aEl) alertHost.appendChild(aEl);
         summary.innerHTML = "";
         summary.append(
           stat(st.items.length, "items"),
@@ -142,7 +156,7 @@
       }
 
       root.appendChild(D.dataBar(store, {}));
-      root.appendChild(h("div", { class: "card" }, summary,
+      root.appendChild(h("div", { class: "card" }, summary, alertHost,
         h("div", { class: "inv-controls" },
           h("div", { class: "search-box wide" }, search, clear),
           h("button", { type: "button", class: "btn btn-primary", onclick: addItem }, "+ Add item"),

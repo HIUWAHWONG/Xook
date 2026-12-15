@@ -85,7 +85,11 @@
               ["Total working volume", U.best(vTotal, U.VOLUME).text],
               ["Effective dilution", "1 : " + U.fmt(factor)],
             ],
-            note: vAb < 1e-6 ? "Volume is below 1 µL: consider preparing a 1:10 intermediate pre-dilution first for pipetting accuracy." : undefined,
+            formula: "V(antibody) = V(total) " + U.fmt(vTotal * 1000, 4) + " mL / dilution factor " + U.fmt(factor, 4)
+              + " = " + U.fmt(vAb * 1e6, 4) + " uL; diluent = " + U.fmt(vBuf * 1000, 4) + " mL",
+            alerts: [LK.benchAlerts.pipette(vAb * 1e6, "The antibody stock"),
+              factor > 20000 ? "A 1:" + U.fmt(factor) + " dilution is far beyond the usual range for a primary antibody: check the stock concentration and units." : null,
+              vTotal > 0.5 ? "Over 500 mL of working solution: check that the volume is in mL, not µL." : null].filter(Boolean),
           };
         });
       }

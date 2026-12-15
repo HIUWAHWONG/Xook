@@ -37,6 +37,7 @@
 
       const tblArea = h("div");
 
+      let formulaHost = null;
       function run() {
         // Stripping only non-letters left stray letters in the sequence, which shifted every site
         // position after them. seqClean keeps bases and reports the rest.
@@ -46,7 +47,9 @@
         alertArea.textContent = "";
         const aEl = LK.benchAlerts(cleaned.alerts);
         if (aEl) alertArea.appendChild(aEl);
+        if (formulaHost) formulaHost.textContent = "";
         if (!seq) return;
+        if (seq.length < 20) alertArea.appendChild(LK.benchAlerts(["Only " + seq.length + " bp: most enzymes need flanking bases beyond the recognition site to cut, so a short oligo will not digest as shown."]));
         const isCirc = topoSel.value === "circular";
         const filt = filterSel.value;
 
@@ -83,6 +86,14 @@
           `<table class="tk-tb"><thead><tr><th>Enzyme</th><th>Site</th><th>Cuts</th><th>Positions (1-based)</th><th>Fragment Sizes</th></tr></thead><tbody>` +
           rows.map(r => `<tr><td><b>${r.name}</b></td><td><code>${r.motif}</code></td><td>${r.count}</td><td>${r.sites}</td><td>${r.frags}</td></tr>`).join("") +
           `</tbody></table>`;
+        // A notebook line naming the enzymes that cut exactly once, the usual cloning choice.
+        const singles = rows.filter((r) => r.count === 1).map((r) => r.name);
+        if (filt === "non") return;
+        if (!formulaHost) { formulaHost = h("div", { class: "tk-formula" }); tblArea.parentNode.appendChild(formulaHost); }
+        formulaHost.textContent = "";
+        const fBar = LK.formulaBar(seq.length + " bp " + (isCirc ? "circular" : "linear") + " sequence; single cutters: "
+          + (singles.length ? singles.join(", ") : "none among the listed enzymes"));
+        if (fBar) formulaHost.appendChild(fBar);
       }
 
       root.append(h("div", { class: "tk-w" }, [

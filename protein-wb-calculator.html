@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>BCA / Bradford &amp; WB loading – free online tool | Xook</title>
+  <title>Protein assay &amp; Western loading – free online tool | Xook</title>
   <meta name="description" content="Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot. Free, no sign-up, runs in your browser.">
   <link rel="canonical" href="https://xook.uk/protein-wb-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="BCA / Bradford &amp; WB loading – free online tool | Xook">
+  <meta property="og:title" content="Protein assay &amp; Western loading – free online tool | Xook">
   <meta property="og:description" content="Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot. Free, no sign-up, runs in your browser.">
   <meta property="og:url" content="https://xook.uk/protein-wb-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
@@ -23,9 +23,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=26aa87417c">
+  <link rel="stylesheet" href="css/app.css?v=5a082af0e3">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"BCA / Bradford & WB loading (Xook)","url":"https://xook.uk/protein-wb-calculator","description":"Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"My sample reads higher than the top standard. Can I still use the number?","acceptedAnswer":{"@type":"Answer","text":"No. Outside the standards the concentration is extrapolated from the line, not measured against anything, and BCA flattens at the top of its range so the real value is usually higher than the line says. Dilute the sample and read it again."}},{"@type":"Question","name":"My sample is too concentrated to load. What now?","acceptedAnswer":{"@type":"Answer","text":"Dilute it in lysis buffer and enter the dilution factor, or lower the micrograms per lane. When the volume needed does not fit the well the tool says so, and says the most that will fit."}},{"@type":"Question","name":"BCA or Bradford?","acceptedAnswer":{"@type":"Answer","text":"BCA tolerates detergents such as those in RIPA; Bradford does not, but tolerates reducing agents. Use the matching standard curve either way."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Protein assay & Western loading (Xook)","url":"https://xook.uk/protein-wb-calculator","description":"Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"My sample reads higher than the top standard. Can I still use the number?","acceptedAnswer":{"@type":"Answer","text":"No. Outside the standards the concentration is extrapolated from the line, not measured against anything, and BCA flattens at the top of its range so the real value is usually higher than the line says. Dilute the sample and read it again."}},{"@type":"Question","name":"My sample is too concentrated to load. What now?","acceptedAnswer":{"@type":"Answer","text":"Dilute it in lysis buffer and enter the dilution factor, or lower the micrograms per lane. When the volume needed does not fit the well the tool says so, and says the most that will fit."}},{"@type":"Question","name":"BCA or Bradford?","acceptedAnswer":{"@type":"Answer","text":"BCA tolerates detergents such as those in RIPA; Bradford does not, but tolerates reducing agents. Use the matching standard curve either way."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/protein-wb");</script>
 </head>
@@ -35,8 +35,8 @@
   <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
 
   <article id="page-info" class="page-info" data-tool="protein-wb">
-    <h1 class="seo-h1">BCA / Bradford &amp; WB loading</h1>
-    <h2>About the BCA / Bradford &amp; WB loading tool</h2>
+    <h1 class="seo-h1">Protein assay &amp; Western loading</h1>
+    <h2>About the Protein assay &amp; Western loading tool</h2>
     <p>Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.</p>
     <h3>How it's calculated</h3>
     <p><b>Standard curve</b>: least-squares straight line of absorbance against the BSA standards, giving slope, intercept and R&sup2;. A sample's concentration is (OD &minus; intercept) / slope, times its dilution factor. The &plusmn; figure beside it is the 95% confidence interval on that back-calculation, which widens towards the ends of the curve and with a poorer fit &mdash; it is what tells you whether two lanes really differ.</p><p><b>Loading</b>: dye = well volume &divide; the buffer's strength (20 &micro;L in 5&times; buffer takes 4 &micro;L of dye); sample = micrograms per lane &divide; concentration; lysis buffer makes every lane up to the same final volume, so equal protein is loaded in equal volumes.</p><p><b>What gets flagged</b>: a reading above the top standard or below the bottom one, because that concentration is extrapolated rather than measured; a reading below the blank, which gives a negative concentration and means the plate rather than the sample; an R&sup2; under 0.98, where the line is no longer describing the standards; and a sample too dilute to reach the target micrograms in the well, with the most that will fit.</p>
@@ -78,27 +78,27 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=26aa87417c"></script>
-  <script src="js/lib/units.js?v=26aa87417c"></script>
-  <script src="js/lib/bench-mode.js?v=26aa87417c"></script>
-  <script src="js/lib/bench.js?v=26aa87417c"></script>
-  <script src="js/lib/labdata.js?v=26aa87417c"></script>
-  <script src="js/lib/nucleic.js?v=26aa87417c"></script>
-  <script src="js/lib/plate.js?v=26aa87417c"></script>
-  <script src="js/lib/qr.js?v=26aa87417c"></script>
-  <script src="js/lib/solutions.js?v=26aa87417c"></script>
-  <script src="js/lib/tubes.js?v=26aa87417c"></script>
-  <script src="js/ui.js?v=26aa87417c"></script>
-  <script src="js/icons.js?v=26aa87417c"></script>
-  <script src="js/ads.js?v=26aa87417c"></script>
-  <script src="js/store.js?v=26aa87417c"></script>
-  <script src="js/tools-manifest.js?v=26aa87417c"></script>
+  <script src="js/version.js?v=5a082af0e3"></script>
+  <script src="js/lib/units.js?v=5a082af0e3"></script>
+  <script src="js/lib/bench-mode.js?v=5a082af0e3"></script>
+  <script src="js/lib/bench.js?v=5a082af0e3"></script>
+  <script src="js/lib/labdata.js?v=5a082af0e3"></script>
+  <script src="js/lib/nucleic.js?v=5a082af0e3"></script>
+  <script src="js/lib/plate.js?v=5a082af0e3"></script>
+  <script src="js/lib/qr.js?v=5a082af0e3"></script>
+  <script src="js/lib/solutions.js?v=5a082af0e3"></script>
+  <script src="js/lib/tubes.js?v=5a082af0e3"></script>
+  <script src="js/ui.js?v=5a082af0e3"></script>
+  <script src="js/icons.js?v=5a082af0e3"></script>
+  <script src="js/ads.js?v=5a082af0e3"></script>
+  <script src="js/store.js?v=5a082af0e3"></script>
+  <script src="js/tools-manifest.js?v=5a082af0e3"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/stats.js?v=26aa87417c"></script>
-  <script src="js/lib/grid.js?v=26aa87417c"></script>
-  <script src="js/tools/protein-wb.js?v=26aa87417c"></script>
+  <script src="js/lib/stats.js?v=5a082af0e3"></script>
+  <script src="js/lib/grid.js?v=5a082af0e3"></script>
+  <script src="js/tools/protein-wb.js?v=5a082af0e3"></script>
 
-  <script src="js/app.js?v=26aa87417c"></script>
+  <script src="js/app.js?v=5a082af0e3"></script>
 </body>
 </html>

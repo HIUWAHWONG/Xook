@@ -61,9 +61,11 @@
 
         const useLog = logSel.value === "log2";
         const features = [];
+        let skipped = 0, negatives = 0;
         for (let i = 1; i < ls.length; i++) {
           const parts = ls[i].split(sep).slice(1).map(s => parseFloat(s.trim()));
-          if (parts.length < nS || parts.some(isNaN)) continue;
+          if (parts.length < nS || parts.some(isNaN)) { skipped++; continue; }
+          if (parts.some(v => v < 0)) negatives++;
           const row = useLog ? parts.map(v => Math.log2(Math.max(0, v) + 1)) : parts;
           const mean = row.reduce((a, b) => a + b, 0) / nS;
           const centered = row.map(v => v - mean);
@@ -105,6 +107,14 @@
           fig.text(name, { x: fig.X(pc1[i]) + 8, y: fig.Y(pc2[i]) + 4, "font-size": 11, fill: T.ink });
         });
         stage.appendChild(fig.svg);
+        const warn = [];
+        if (skipped) warn.push(skipped + " row" + (skipped === 1 ? " was" : "s were") + " skipped because a value was missing or not a number.");
+        if (nS < 6) warn.push("Only " + nS + " samples: a PCA on so few points can be driven by one sample, so confirm any pattern with more replicates.");
+        if (res.components[0].explained + res.components[1].explained < 40) warn.push("PC1 and PC2 together explain only " + (res.components[0].explained + res.components[1].explained).toFixed(1) + "% of the variance: the plot hides most of the structure in the data.");
+        if (useLog && negatives) warn.push(negatives + " row" + (negatives === 1 ? " has" : "s have") + " negative values, which log2(x+1) clips to 0. Choose 'no transform' if the data are already log-scaled.");
+        const aEl = LK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
+        const fBar = LK.formulaBar("PCA of " + features.length + " features x " + nS + " samples (" + (useLog ? "log2(x+1)" : "untransformed")
+          + ", mean-centred); PC1 " + var1 + "%, PC2 " + var2 + "% of variance"); if (fBar) stage.appendChild(fBar);
       }
 
       root.append(h("div", { class: "tk-w" }, [

@@ -43,7 +43,7 @@
 
   LK.registerTool({
     id: "protein-wb",
-    title: "BCA / Bradford & WB loading",
+    title: "Protein assay & Western loading",
     symbol: "Wb",
     category: "DNA, RNA & protein",
     needs: ["stats", "grid"],

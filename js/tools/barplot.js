@@ -142,6 +142,14 @@
             h("td", null, P.fmtVal(d[i].sd)), h("td", null, P.fmtVal(d[i].sem)),
             h("td", null, d[i].n > 1 ? P.fmtVal(d[i].mean - d[i].ci95) + " – " + P.fmtVal(d[i].mean + d[i].ci95) : "—")))))));
 
+        const warn = [];
+        names.forEach((n, i) => { if (d[i].n < 3) warn.push(n + " has only " + d[i].n + " value" + (d[i].n === 1 ? "" : "s") + ": a mean and a test on fewer than three replicates say very little. Show the points and avoid error bars or p values."); });
+        if (pairs.length && d.some((x) => x.n < 5) && !d.some((x) => x.n < 3)) warn.push("With fewer than 5 per group the tests have little power and cannot check their own assumptions: treat p values as rough guides.");
+        const wEl = LK.benchAlerts(warn); if (wEl) readout.appendChild(wEl);
+        const fText = names.map((n, i) => n + ": " + P.fmtVal(d[i].mean) + " +/- " + P.fmtVal(d[i].sd) + " SD (n = " + d[i].n + ")").join("; ")
+          + (overall ? "; one-way ANOVA F(" + overall.df1 + ", " + overall.df2 + ") = " + P.fmtVal(overall.F) + ", p " + (overall.p < 0.0001 ? "< 0.0001" : "= " + fmtP(overall.p)) : "")
+          + pairs.map((p) => "; " + names[p.i] + " vs " + names[p.j] + " (" + (p.test || "test") + ") p = " + fmtP(p.padj)).join("");
+        const fBar = LK.formulaBar(fText); if (fBar) readout.appendChild(fBar);
         if (overall) readout.appendChild(h("p", { class: "fig-hint", style: "margin-top:12px" },
           `One-way ANOVA: F(${overall.df1}, ${overall.df2}) = ${P.fmtVal(overall.F)}, p ${overall.p < 0.0001 ? "< 0.0001" : "= " + fmtP(overall.p)}`));
         if (pairs.length) {

@@ -132,6 +132,18 @@
             h("td", null, P.fmtVal(cv.fit.top)),
             h("td", null, P.fmtVal(cv.fit.r2, 4)))
             : h("tr", null, h("td", null, cv.name), h("td", { colspan: "6" }, cv.error || "could not be fitted")))))));
+        const warn = [], lines = [];
+        curves.forEach((cv) => {
+          if (!cv.fit) return;
+          const f = cv.fit, doses = cv.pts.map((p) => p.x).filter((x) => x > 0);
+          lines.push(cv.name + ": " + label + " = " + P.fmtVal(f.mid) + (f.ci95 ? " (95% CI " + P.fmtVal(f.ci95[0]) + "-" + P.fmtVal(f.ci95[1]) + ")" : "")
+            + ", Hill " + P.fmtVal(f.hill) + ", r2 " + P.fmtVal(f.r2, 4) + ", 4PL, n = " + cv.pts.length);
+          if (f.mid < Math.min(...doses) || f.mid > Math.max(...doses)) warn.push(cv.name + ": the " + label + " of " + P.fmtVal(f.mid) + " lies outside the tested doses (" + P.fmtVal(Math.min(...doses)) + " to " + P.fmtVal(Math.max(...doses)) + "), so it is an extrapolation. Test doses on both sides of it.");
+          if (cv.pts.length < 6) warn.push(cv.name + ": only " + cv.pts.length + " points for a four-parameter fit. Six or more doses, spaced evenly on a log scale, are needed.");
+          if (f.r2 < 0.9) warn.push({ level: "err", text: cv.name + ": r\u00b2 is " + P.fmtVal(f.r2, 3) + ", so the curve does not describe the readings well. Check for an outlier or a pasted column in the wrong order." });
+        });
+        const wEl = LK.benchAlerts(warn); if (wEl) readout.appendChild(wEl);
+        const fBar = LK.formulaBar(lines.join(" | ")); if (fBar) readout.appendChild(fBar);
         readout.appendChild(h("p", { class: "fig-hint", style: "margin-top:10px" },
           `${label} is the dose half way between the fitted plateaus, in the same units as the doses you pasted. ` +
           "A confidence interval much wider than the dose range, or a Hill slope far from 1, usually means the curve has no real plateau: " +

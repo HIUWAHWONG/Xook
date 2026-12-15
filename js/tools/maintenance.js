@@ -34,10 +34,20 @@
       if (!Array.isArray(st.items)) st.items = [];
       const table = h("div", { class: "inv-table" });
       const summary = h("div", { class: "inv-summary" });
+      const alertHost = h("div", { class: "inv-alerts" });
 
       function render() {
         const counts = { overdue: 0, soon: 0, ok: 0, unknown: 0 };
         for (const it of st.items) counts[L.dueStatus(it).key]++;
+        const warn = [];
+        if (counts.overdue) warn.push({ level: "err", text: counts.overdue + " item" + (counts.overdue === 1 ? " is" : "s are") + " overdue. Data from equipment past its calibration or service date can be questioned later: flag it in the notebook until it is done." });
+        if (counts.unknown) warn.push(counts.unknown + " item" + (counts.unknown === 1 ? " has" : "s have") + " no usable last-done date or interval, so no due date can be worked out.");
+        const badInt = st.items.filter((it) => it.everyDays !== "" && it.everyDays !== undefined && !(Number(it.everyDays) > 0)).length;
+        if (badInt) warn.push(badInt + " item" + (badInt === 1 ? " has" : "s have") + " an interval that is not a positive number of days.");
+        const future = st.items.filter((it) => it.last && new Date(it.last) > new Date()).length;
+        if (future) warn.push(future + " item" + (future === 1 ? " has" : "s have") + " a last-done date in the future: check the year.");
+        alertHost.innerHTML = "";
+        const aEl = LK.benchAlerts(warn); if (aEl) alertHost.appendChild(aEl);
         summary.innerHTML = "";
         summary.append(
           stat(st.items.length, "items"),
@@ -104,7 +114,7 @@
       });
 
       root.appendChild(D.dataBar(store, {}));
-      root.appendChild(h("div", { class: "card" }, summary,
+      root.appendChild(h("div", { class: "card" }, summary, alertHost,
         h("div", { class: "inv-controls" },
           h("button", { type: "button", class: "btn btn-primary", onclick: () => add() }, "+ Add equipment"),
           presetSel,

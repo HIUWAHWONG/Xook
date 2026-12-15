@@ -4,8 +4,8 @@
   "date": "2026-12-14"
  },
  "1x-tbst-recipe.html": {
-  "hash": "39befc824eb320f3",
-  "date": "2026-12-14"
+  "hash": "79ef22aa91dfc12a",
+  "date": "2026-12-15"
  },
  "1m-tris-hcl-ph-8-recipe.html": {
   "hash": "4380301ca79f2c8a",
@@ -16,8 +16,8 @@
   "date": "2026-12-14"
  },
  "10-percent-sds-recipe.html": {
-  "hash": "4d6a73d8918c94b3",
-  "date": "2026-12-14"
+  "hash": "caf7e0849999abec",
+  "date": "2026-12-15"
  },
  "50x-tae-recipe.html": {
   "hash": "50150bfdf65177ef",
@@ -28,8 +28,8 @@
   "date": "2026-12-14"
  },
  "ripa-lysis-buffer-recipe.html": {
-  "hash": "60c035dd834bf8b9",
-  "date": "2026-12-14"
+  "hash": "7c9b06ad0d8e8e1a",
+  "date": "2026-12-15"
  },
  "70-percent-ethanol-recipe.html": {
   "hash": "c93e11b3276826d9",
@@ -80,36 +80,36 @@
   "date": "2026-12-14"
  },
  "coomassie-brilliant-blue-stain-recipe.html": {
-  "hash": "814ce44baed2ab79",
-  "date": "2026-12-14"
+  "hash": "1d45b401bdedcea7",
+  "date": "2026-12-15"
  },
  "sds-page-running-buffer-10x-recipe.html": {
-  "hash": "a5791c0311c43324",
-  "date": "2026-12-14"
+  "hash": "0005da96e20df6f6",
+  "date": "2026-12-15"
  },
  "western-transfer-buffer-10x-recipe.html": {
-  "hash": "0974d33e4eaa1a9d",
-  "date": "2026-12-14"
+  "hash": "766634dc3f48033b",
+  "date": "2026-12-15"
  },
  "ponceau-s-stain-recipe.html": {
-  "hash": "20fa3a8a8e0730a2",
-  "date": "2026-12-14"
+  "hash": "53dd48b319a4a0a8",
+  "date": "2026-12-15"
  },
  "5-percent-milk-blocking-recipe.html": {
-  "hash": "03f8f4462ed5532c",
-  "date": "2026-12-14"
+  "hash": "b96974cc6ebd78cf",
+  "date": "2026-12-15"
  },
  "5-percent-bsa-blocking-recipe.html": {
-  "hash": "41fa63d9dde2ba08",
-  "date": "2026-12-14"
+  "hash": "c760186ca1b54e34",
+  "date": "2026-12-15"
  },
  "1m-dtt-stock-recipe.html": {
-  "hash": "5673b06ea8468cee",
-  "date": "2026-12-14"
+  "hash": "5aa6aacbec2db4ba",
+  "date": "2026-12-15"
  },
  "10-percent-aps-recipe.html": {
-  "hash": "03de30d5b4938195",
-  "date": "2026-12-14"
+  "hash": "c2b8bee4d2ced283",
+  "date": "2026-12-15"
  },
  "ctab-extraction-buffer-recipe.html": {
   "hash": "252306458f1a017d",
@@ -248,8 +248,8 @@
   "date": "2026-12-15"
  },
  "index.html": {
-  "hash": "7338c173d714d4e8",
-  "date": "2026-12-14"
+  "hash": "5f2490e6640c4f1f",
+  "date": "2026-12-15"
  },
  "acid-base-molarity-calculator.html": {
   "hash": "56b5579ded6a2440",
@@ -268,11 +268,7 @@
   "date": "2026-12-14"
  },
  "batch-nucleic-acid-qc-calculator.html": {
-  "hash": "1e8041458fce6586",
-  "date": "2026-12-14"
- },
- "protein-wb-calculator.html": {
-  "hash": "7eb4f196a9731161",
+  "hash": "cd6eca7caa1ec282",
   "date": "2026-12-15"
  },
  "timers-calculator.html": {
@@ -324,11 +320,11 @@
   "date": "2026-12-14"
  },
  "nucleic-acid-calculator.html": {
-  "hash": "c3a5c718bb214192",
-  "date": "2026-12-14"
+  "hash": "b5f083825675fc5f",
+  "date": "2026-12-15"
  },
  "copy-number-calculator.html": {
-  "hash": "565f39298ff4f81e",
+  "hash": "f2af533d0903621c",
   "date": "2026-12-15"
  },
  "ligation-calculator.html": {
@@ -368,12 +364,12 @@
   "date": "2026-12-14"
  },
  "gel-densitometry-calculator.html": {
-  "hash": "8ed8cbfe4f6dc7b0",
+  "hash": "cded07c4cccfd78e",
   "date": "2026-12-15"
  },
  "gel-sim-calculator.html": {
-  "hash": "b9f9d28b2726b7e8",
-  "date": "2026-12-14"
+  "hash": "b17afb7a3832bdd0",
+  "date": "2026-12-15"
  },
  "venn-calculator.html": {
   "hash": "02d528628c80ce16",
@@ -427,12 +423,16 @@
   "hash": "b59ca2ebe0bd30df",
   "date": "2026-12-14"
  },
+ "protein-wb-calculator.html": {
+  "hash": "ea4fdb3cc49276f3",
+  "date": "2026-12-15"
+ },
  "protein-mw-calculator.html": {
-  "hash": "d85004df5ef6358b",
-  "date": "2026-12-14"
+  "hash": "fb9bc08743f8cf77",
+  "date": "2026-12-15"
  },
  "qpcr-calculator.html": {
-  "hash": "ab23083d0ca5dc92",
+  "hash": "7abab2250855633b",
   "date": "2026-12-15"
  },
  "inventory-calculator.html": {
@@ -460,7 +460,7 @@
   "date": "2026-12-15"
  },
  "stdcurve-calculator.html": {
-  "hash": "43daace84a30dacd",
+  "hash": "3c5d64dc13107778",
   "date": "2026-12-15"
  },
  "tally-counter-calculator.html": {

@@ -78,13 +78,18 @@
             ["Dilution", "1 in " + Math.round(fold)],
             ["Storage", a.storage],
           ];
-          let table = null;
+          const alerts = [];
+          let table = null, formula = null;
+          if (!(vol > 0)) alerts.push("Enter a volume of medium to get the amount of stock to add.");
           if (vol > 0) {
             const uL = (workUg * vol) / (stockMg * 1000) * 1000;
             table = { head: ["Medium", "Add stock"], rows: [[
               vol >= 1000 ? (vol / 1000) + " L" : vol + " mL",
               uL >= 1000 ? (uL / 1000).toFixed(2) + " mL" : uL.toFixed(uL < 10 ? 2 : 1) + " µL"]] };
             if (uL < 2) rows.push(["Note", "under 2 µL — make an intermediate dilution rather than pipetting this"]);
+            alerts.push(LK.benchAlerts.pipette(uL, "The stock to add"));
+            if (workUg > stockMg * 1000) alerts.push({ level: "err", text: "The working concentration is higher than the stock: no volume of this stock reaches it. Use a more concentrated stock." });
+            formula = "Stock to add = working " + workUg + " ug/mL x " + vol + " mL / stock " + stockMg * 1000 + " ug/mL = " + uL.toFixed(2) + " uL";
           }
           const notes = [];
           if (a.note) notes.push(a.note);
@@ -94,7 +99,8 @@
           if (/dark/.test(a.storage)) notes.push("Light-sensitive: foil the stock tube and keep the plates in the dark.");
           return {
             primary: { label: a.name, value: `${stockMg} mg/mL → ${workUg} µg/mL` },
-            rows, table, note: notes.length ? notes.join(" ") : null,
+            rows, table, note: notes.length ? notes.join(" ") : null, formula,
+            alerts: alerts.filter(Boolean),
           };
         });
       }

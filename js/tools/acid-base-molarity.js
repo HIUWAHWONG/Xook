@@ -69,19 +69,27 @@
             ["Molecular weight", U.fmt(m, 4) + " g/mol"]];
 
           const cT = cTarget.base(), vT = vTarget.base();
+          const alerts = [];
+          let formula = "Stock molarity = 10 x " + U.fmt(w) + "% x " + U.fmt(d) + " g/mL / " + U.fmt(m) + " g/mol = " + U.fmt(molar, 4) + " M";
           if (isFinite(cT) && isFinite(vT) && cT > 0 && vT > 0) {
             if (cT > molar) {
               rows.push(["Target", U.fmt(cTarget.value(), 4) + " " + cTarget.unit() + " in " + U.best(vT, U.VOLUME).text]);
               return { primary: { label: "Stock molarity", value: U.fmt(molar, 4) + " M" }, rows,
-                note: "⚠ The target is stronger than the bottle, so it cannot be reached by diluting it." };
+                alerts: [{ level: "err", text: "The target is stronger than the bottle, so it cannot be reached by diluting it." }],
+                formula: "Stock = 10 x " + U.fmt(w) + "% x " + U.fmt(d) + " g/mL / " + U.fmt(m) + " g/mol = " + U.fmt(molar, 4) + " M" };
             }
             const vConc = (cT * vT) / molar;                    // litres of the concentrate
             rows.push(["Target", U.fmt(cTarget.value(), 4) + " " + cTarget.unit() + " in " + U.best(vT, U.VOLUME).text],
               ["Take", U.best(vConc, U.VOLUME).text + " of concentrate"],
               ["Make up to", U.best(vT, U.VOLUME).text + " with water"],
               ["Dilution", "1 : " + U.fmt(vT / vConc)]);
+            formula += "; take = " + U.fmt(cT, 4) + " M x " + U.fmt(vT * 1000, 4) + " mL / " + U.fmt(molar, 4) + " M = "
+              + U.fmt(vConc * 1000, 4) + " mL, make up to " + U.fmt(vT * 1000, 4) + " mL";
+            alerts.push(LK.benchAlerts.pipette(vConc * 1e6, "The concentrate to take"));
+            if (preset.value() === "h2so4" || preset.value() === "naoh" || molar > 12) alerts.push("Add the concentrate slowly to most of the water, never the reverse: diluting it releases heat.");
           }
-          return { primary: { label: "Stock molarity", value: U.fmt(molar, 4) + " M" }, rows, note: chainNote(molar) };
+          if (w > 98 && d > 1.5) alerts.push("At this assay the solution is very viscous and fuming: weigh rather than measure by volume, and work in a fume hood.");
+          return { primary: { label: "Stock molarity", value: U.fmt(molar, 4) + " M" }, rows, note: chainNote(molar), formula, alerts: alerts.filter(Boolean) };
         });
       }
 

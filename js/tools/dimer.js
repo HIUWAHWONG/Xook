@@ -100,6 +100,12 @@
         blocks.forEach((b) => out.appendChild(b));
         const worst = Math.min(...[N.dimer(f, f), r.length >= 6 ? N.dimer(f, r) : null, r.length >= 6 ? N.dimer(r, r) : null]
           .filter(Boolean).map((x) => x.dg));
+        // One plain-text line for the notebook entry, with the same figures as the report above.
+        const dgOf = (x) => (x ? x.dg.toFixed(1) : "n/a");
+        const fBar = LK.formulaBar("Worst dG (37 C, SantaLucia 1998) = " + worst.toFixed(1) + " kcal/mol; fwd self-dimer "
+          + dgOf(N.dimer(f, f)) + ", fwd hairpin " + (hpF ? hpF.dg.toFixed(1) : "none")
+          + (r.length >= 6 ? ", rev self-dimer " + dgOf(N.dimer(r, r)) + ", cross-dimer " + dgOf(N.dimer(f, r)) : ""));
+        if (fBar) out.appendChild(fBar);
         out.appendChild(h("p", { class: "note" }, worst > -5
           ? "Nothing here should stop the reaction. If the PCR still fails, look at the annealing temperature and the template."
           : "If you see a bright band under about 100 bp on the gel, this is the usual cause. Redesign the end that pairs, or move the primer a few bases along the template."));
