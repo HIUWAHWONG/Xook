@@ -258,5 +258,25 @@
   }
 
   LK.store = store;
-  LK.data = { download, dataBar, toCSV, parseCSV, savePNG, fmtTime, hasFileSystem: hasFS };
+  /* Opens a print view in a new window. On a phone that window has no tab bar or back button (and in an
+   * installed app it can replace the app itself), so the view carries its own screen-only toolbar:
+   * "Back" closes the window, or navigates to the calculator when it cannot be closed. */
+  function printWindow(title, css, bodyHtml) {
+    const w = window.open("", "_blank");
+    if (!w) return false;
+    const home = JSON.stringify(window.location.href).replace(/</g, "\\u003c");
+    w.document.write("<!doctype html><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title><style>" + css +
+      "\n.pv-bar{position:sticky;top:0;z-index:9;display:flex;gap:8px;padding:8px;background:#fff;border-bottom:1px solid #ccc}" +
+      ".pv-bar button{font:600 15px -apple-system,Segoe UI,Roboto,sans-serif;padding:10px 16px;border-radius:8px;border:1px solid #888;background:#f4f4f4;color:#111}" +
+      "@media print{.pv-bar{display:none}}</style>" +
+      "<div class=\"pv-bar\"><button type=\"button\" id=\"pv-back\">&larr; Back</button><button type=\"button\" id=\"pv-print\">Print</button></div>" +
+      bodyHtml + "<script>document.getElementById('pv-print').onclick=function(){print()};" +
+      "document.getElementById('pv-back').onclick=function(){var h=" + home + ";window.close();" +
+      "setTimeout(function(){if(window.history.length>1)window.history.back();setTimeout(function(){location.href=h},200)},150)};" +
+      "onload=function(){print()}<\/script>");
+    w.document.close();
+    return true;
+  }
+
+  LK.data = { download, printWindow, dataBar, toCSV, parseCSV, savePNG, fmtTime, hasFileSystem: hasFS };
 })(typeof globalThis !== "undefined" ? globalThis : this);

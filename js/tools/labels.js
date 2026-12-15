@@ -99,22 +99,18 @@
         const labels = labelList();
         if (!labels.length) { LK.toast("Nothing to print yet"); return; }
         const skipped = Math.max(0, parseInt(skip.value(), 10) || 0);
-        const w = window.open("", "_blank");
-        if (!w) { LK.toast("Allow pop-ups to print labels"); return; }
         const cells = [];
         for (let i = 0; i < skipped; i++) cells.push('<div class="cell blank"></div>');
         for (const t of labels) cells.push('<div class="cell">' + labelSVG(t, s, 3.7795) + "</div>");
         const pageSize = s.page === "Letter" ? "Letter" : "A4";
-        w.document.write(`<!doctype html><title>Labels</title><style>
-          @page { size: ${pageSize}; margin: ${s.page === "Letter" ? "12.7mm 4.7mm" : "10mm 8mm"}; }
+        const css = `@page { size: ${pageSize}; margin: ${s.page === "Letter" ? "12.7mm 4.7mm" : "10mm 8mm"}; }
           body { margin:0; font:12px -apple-system,Segoe UI,Roboto,sans-serif; }
           .grid { display:grid; grid-template-columns: repeat(${s.cols}, ${s.w}mm); column-gap:${s.gapX}mm; row-gap:${s.gapY}mm; }
           .cell { width:${s.w}mm; height:${s.h}mm; overflow:hidden; }
           .cell svg { display:block; width:${s.w}mm; height:${s.h}mm; }
           .blank { visibility:hidden; }
-          @media screen { body{background:#eee;padding:10mm} .grid{background:#fff;padding:4mm} }
-        </style><div class="grid">${cells.join("")}</div><script>onload=()=>print()<\/script>`);
-        w.document.close();
+          @media screen { body{background:#eee;padding:10mm} .grid{background:#fff;padding:4mm} }`;
+        if (!LK.data.printWindow("Labels", css, `<div class="grid">${cells.join("")}</div>`)) LK.toast("Allow pop-ups to print labels");
       }
 
       root.appendChild(h("div", { class: "tool-grid" },

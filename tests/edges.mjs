@@ -684,6 +684,22 @@ else console.log("  ok share / the inputs are restored exactly for a first-time 
 check("share", "and it has already calculated", await rp.locator(".primary-value").first().textContent(), /^2\.451 µL$/);
 await rc.close();
 
+// Tube labels: the print view opens in a new window that has no browser chrome on a phone, so it must
+// carry its own way back to the calculator.
+const lp = await open("labels");
+const [pv] = await Promise.all([lp.context().waitForEvent("page"), lp.getByRole("button", { name: "Print labels" }).click()]);
+await pv.waitForLoadState("domcontentloaded");
+const backBtn = pv.locator("#pv-back");
+if (await backBtn.count() !== 1) { console.log("  !! labels / the print view has no Back button"); bad++; }
+else {
+  console.log("  ok labels / the print view has a Back button");
+  await backBtn.click();
+  await lp.waitForTimeout(600);
+  if (!pv.isClosed()) { console.log("  !! labels / Back did not leave the print view"); bad++; }
+  else console.log("  ok labels / Back closes the print view");
+}
+await lp.close();
+
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");
 await b.close(); srv.close();
 process.exit(bad ? 1 : 0);
