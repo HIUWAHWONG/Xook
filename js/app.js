@@ -395,6 +395,85 @@
       favButton(t.id));
   }
 
+  /**
+   * The update capsule: a one-line pill under the hero title that cycles through LK.updates.
+   *
+   * The queue is generated from the newest "- " bullets of CHANGELOG.md (scripts/changelog-updates.js),
+   * so adding a linked bullet there and running the build is all it takes to announce a feature.
+   * Rotation pauses while the pointer is over the capsule or focus is inside it, so a link is never
+   * pulled away mid-click. Closing stores the newest version in the "seenVersion" preference; the
+   * capsule stays hidden until a release with a higher version appears in the changelog.
+   */
+  function versionCmp(a, b) {
+    const pa = String(a).split(".").map(Number), pb = String(b).split(".").map(Number);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const d = (pa[i] || 0) - (pb[i] || 0);
+      if (d) return d < 0 ? -1 : 1;
+    }
+    return 0;
+  }
+  function updateCapsule() {
+    const list = (LK.updates || []).filter((u) => u && u.href && u.title);
+    if (!list.length) return null;
+    const seen = prefs.get("seenVersion", null);
+    if (seen && versionCmp(seen, list[0].version) >= 0) return null;
+    let i = 0, paused = false, timer = null;
+
+    const badge = h("span", { class: "uc-badge" });
+    const title = h("b", { class: "uc-title" });
+    const text = h("span", { class: "uc-text" });
+    const body = h("a", { class: "uc-body" }, title, text);
+    const live = h("div", { class: "uc-live", "aria-live": "polite", "aria-atomic": "true" }, badge, body);
+    const prev = h("button", { type: "button", class: "uc-btn", "aria-label": "Previous update" }, "‹");
+    const next = h("button", { type: "button", class: "uc-btn", "aria-label": "Next update" }, "›");
+    const close = h("button", { type: "button", class: "uc-btn uc-close", "aria-label": "Dismiss updates" }, "×");
+    const box = h("div", { class: "update-capsule", role: "region", "aria-label": "What’s new" },
+      live, h("span", { class: "uc-ctrl" }, prev, next, close));
+
+    function fill() {
+      const u = list[i];
+      const fresh = !seen || versionCmp(u.version, seen) > 0;
+      badge.textContent = fresh ? "NEW" : "v" + u.version;
+      badge.classList.toggle("is-new", fresh);
+      badge.title = u.date ? "Version " + u.version + " · " + u.date : "Version " + u.version;
+      title.textContent = u.title;
+      text.textContent = u.text;
+      body.setAttribute("href", u.href);
+    }
+    function show(n) {
+      i = (n + list.length) % list.length;
+      live.classList.add("is-out");
+      setTimeout(() => { fill(); live.classList.remove("is-out"); }, 160);
+    }
+    function restart() {
+      clearInterval(timer);
+      if (list.length > 1) timer = setInterval(() => {
+        if (!box.isConnected) { clearInterval(timer); return; }
+        if (!paused && !document.hidden) show(i + 1);
+      }, 5000);
+    }
+    function go() {
+      const href = list[i].href;
+      // The bench log is a drawer rather than a page, so its link opens the drawer in place.
+      if (href === "#/log") openLog(true); else location.hash = href;
+    }
+    body.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); go(); });
+    box.addEventListener("click", (e) => { if (!e.target.closest("button, a")) { e.stopPropagation(); go(); } });
+    prev.addEventListener("click", () => { show(i - 1); restart(); });
+    next.addEventListener("click", () => { show(i + 1); restart(); });
+    close.addEventListener("click", () => { prefs.set("seenVersion", list[0].version); clearInterval(timer); box.remove(); });
+    const pause = () => { paused = true; };
+    const resume = () => { paused = false; };
+    box.addEventListener("mouseenter", pause);
+    box.addEventListener("mouseleave", resume);
+    box.addEventListener("focusin", pause);
+    box.addEventListener("focusout", (e) => { if (!box.contains(e.relatedTarget)) resume(); });
+    if (list.length < 2) { prev.hidden = true; next.hidden = true; }
+    fill();
+    restart();
+    return box;
+  }
+
   function homePage() {
     const q = search.value.trim();
     const chips = h("div", { class: "chips", role: "tablist", "aria-label": "Filter by category" },
@@ -443,7 +522,9 @@
             return h("div", { class: "hero-status" },
               badgeRow(() => divider.removeAttribute("hidden")),
               divider, visitCount({ bare: true }));
-          })())),
+          })()),
+        // Only where the spotlight is: an unfiltered, unsearched home page.
+        !q && filter === "all" ? updateCapsule() : null),
       // Only on the unfiltered, unsearched home page: anywhere else it is in the way.
       !q && filter === "all" ? spotlight() : null,
       chips,
@@ -975,6 +1056,8 @@
 
   function route() {
     const { id, shared, values } = parseHash();
+    // #/log is not a page: it opens the Bench Log drawer over the home page.
+    const wantLog = id === "log";
     if (id === "badges") {
       current = null;
       main.innerHTML = "";
@@ -1009,6 +1092,7 @@
       if (shared || values) history.replaceState(null, "", "#/" + t.id);
     }
     renderTubes();
+    if (wantLog) { history.replaceState(null, "", "#/"); openLog(true); }
   }
 
   // ---------- events ----------

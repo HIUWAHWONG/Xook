@@ -62,7 +62,7 @@ function buildWith(locales) {
   for (const d of ["js", "css", "scripts", "seo", "i18n", "icons"]) {
     fs.cpSync(path.join(ROOT, d), path.join(dir, d), { recursive: true });
   }
-  for (const f of ["site.json", "favicon.svg"]) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
+  for (const f of ["site.json", "favicon.svg", "package.json", "CHANGELOG.md"]) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
   if (locales.length) {
     const s = JSON.parse(fs.readFileSync(path.join(dir, "site.json"), "utf8"));
     s.locales = locales.map((l) => l.code);
