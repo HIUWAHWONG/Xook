@@ -62,6 +62,7 @@
       const err = h("div", { class: "fig-error" }, "");
       const stats = h("div", { class: "tk-grid" }), tbl = h("div", { class: "table-wrap" });
       const stage = h("div", { class: "fig-stage" });
+      const sendHost = h("div");
       const resCard = h("div", { class: "card", style: "display:none" }, [
         h("div", { class: "tk-r", style: "justify-content:space-between" }, [
           h("strong", {}, "DE Results"),
@@ -71,7 +72,7 @@
             h("button", { class: "btn", type: "button", onclick: () => exportCsv() }, "Export CSV")
           ])
         ]),
-        stats, stage, tbl
+        stats, stage, sendHost, tbl
       ]);
       function parse(guess) {
         const raw = box.value.trim(); if (!raw) { headers = []; rows = []; return; }
@@ -155,6 +156,14 @@
         const fBar = XK.formulaBar("Welch t test per gene on " + (m.lin ? "log2(x + 1)" : "log-scale") + " values, " + m.n1 + " vs " + m.n2
           + " replicates, Benjamini-Hochberg FDR; thresholds FDR <= " + fdr + ", |log2FC| >= " + fc + ": " + up + " up, " + dn + " down of " + results.length);
         if (fBar) stage.appendChild(fBar);
+        // The significant genes under the current cutoffs, ready for a Venn diagram or an UpSet plot.
+        sendHost.textContent = "";
+        const which = h("select", { "aria-label": "Genes to send" }, [h("option", { value: "up" }, "Up genes"),
+          h("option", { value: "down" }, "Down genes"), h("option", { value: "both" }, "Up and down as two lists")]);
+        const build = () => XK.pipeData.fromDE(results, which.value, { fdr, log2FC: fc });
+        const row = XK.pipeSendRow([{ target: "venn", label: "Venn diagram", build }, { target: "upset-plot", label: "UpSet plot", build }]);
+        row.insertBefore(which, row.children[1]);
+        if (up + dn > 0) sendHost.appendChild(row);
         tbl.innerHTML = `<table class="tk-tb"><thead><tr><th>Gene</th><th>Status</th><th>Log2FC</th><th>P-val</th><th>FDR</th></tr></thead><tbody>` +
           results.slice(0, 20).map(d => `<tr><td><b>${d.gene}</b></td><td>${d.st}</td><td>${d.log2FC.toFixed(3)}</td><td>${d.pValue.toExponential(2)}</td><td>${d.fdr.toExponential(2)}</td></tr>`).join("") + `</tbody></table>`;
       }

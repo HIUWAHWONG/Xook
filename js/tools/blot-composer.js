@@ -19,9 +19,9 @@
   const setHref = (el, url) => { el.setAttribute("href", url); el.setAttributeNS(XLINK, "xlink:href", url); };
 
   XK.registerTool({
-    id: "blot-composer", title: "Western blot & gel panel composer", symbol: "Wb", category: "Data & plots",
+    id: "blot-composer", title: "Western blot panel composer", symbol: "Wb", category: "Data & plots",
     summary: "Crop and label blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.",
-    keywords: "western blot figure panel gel image crop splice lane label kda marker brightness contrast uncropped source data nature cell jbc plos journal",
+    keywords: "western blot gel panel composer figure gel image crop splice lane label kda marker brightness contrast uncropped source data nature cell jbc plos journal",
     needs: ["plot", "figui", "blotgeo"],
     render(root) {
       const F = XK.figui, G = XK.blotGeo;
@@ -34,6 +34,11 @@
 
       // ---- panel-wide controls ----
       const labelsIn = F.textInput("Ctrl, KD-1, KD-2, +Drug", "Ctrl, KD-1, KD-2, +Drug", () => refresh());
+      // Lane names sent from the protein assay tool (XK.sendTo) replace the default labels.
+      const piped = XK.consumePipe("blot-composer", root);
+      const sentLabels = piped && XK.pipeData.laneLabels(piped.payload);
+      const sentNote = piped && XK.pipeData.laneNote(piped.payload);
+      if (sentLabels) labelsIn.value = sentLabels;
       const laneSize = F.select("40", [{ value: "28", label: "Narrow" }, { value: "40", label: "Medium" },
         { value: "56", label: "Wide" }], () => refresh());
       const spliceStyle = F.select("dash", [{ value: "dash", label: "Dashed line" }, { value: "white", label: "White gap" }],
@@ -57,7 +62,7 @@
           h("p", { class: "fig-hint" }, "Images are read in your browser and never uploaded."),
           F.field("Add blot images", fileIn),
           F.field("Lane labels", labelsIn),
-          h("p", { class: "fig-hint" }, "Comma separated, left to right. Every strip shares these lanes."),
+          h("p", { class: "fig-hint" }, "Comma separated, left to right. Every strip shares these lanes." + (sentNote ? " " + sentNote : "")),
           F.field("Lane width", laneSize),
           F.field("Splice divider style", spliceStyle)),
         stripBox,

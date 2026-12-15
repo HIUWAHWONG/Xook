@@ -773,7 +773,7 @@ await rf.close();
   await lp.locator(".log-btn").click();
   await lp.waitForTimeout(200);
   const drawer = await lp.locator(".log-panel").innerText();
-  check("bench-log", "the drawer lists tool, input with unit and result", drawer.replace(/\s+/g, " "), /Dilution.*Final volume \(V2\) 250 µL/);
+  check("bench-log", "the drawer lists tool, input with unit and result", drawer.replace(/\s+/g, " "), /Stock dilution.*Final volume \(V2\) 250 µL/);
   const md = await lp.evaluate(() => window.XK.benchLog.toMarkdown());
   check("bench-log", "the Markdown carries the inputs block", md, /\*\*Inputs\*\*[\s\S]*Final volume \(V2\): 250 µL/);
   if (await lp.locator(".log-eln").isDisabled()) { console.log("  !! bench-log / Copy for ELN must be enabled with an entry"); bad++; }

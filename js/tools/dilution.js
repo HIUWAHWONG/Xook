@@ -5,9 +5,9 @@
   const U = XK.units, S = XK.solutions;
 
   XK.registerTool({
-    id: "dilution", title: "Dilution", symbol: "Di", category: "Solutions & buffers",
+    id: "dilution", title: "Stock dilution (C1V1)", symbol: "Di", category: "Solutions & buffers",
     summary: "C1·V1 = C2·V2: how much stock to add, and how much diluent.",
-    keywords: "c1v1 c2v2 dilute stock working solution x primer buffer",
+    keywords: "dilution c1v1 c2v2 c1 v1 c2 v2 dilute stock working solution x primer buffer",
     render(root) {
       const upd = () => run();
       const c1 = numberField({ label: "Stock concentration (C1)", value: "100", units: U.CONC, unit: "µM", onChange: upd });

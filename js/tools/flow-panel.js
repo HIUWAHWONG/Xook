@@ -23,7 +23,7 @@
     needs: ["plot", "figui", "flowpanel"],
     remember: false,
     summary: "Pick fluorophores for 2-8 antigens, see estimated spillover as a heat map, get bench alerts and a compensation controls checklist.",
-    keywords: "flow cytometry panel design fluorophore spillover spreading compensation matrix fmo single stain beads tandem dye bv421 fitc pe apc pecy7 percp brightness antigen density multicolor",
+    keywords: "flow cytometry facs panel design fluorophore spillover spreading compensation matrix fmo single stain beads tandem dye bv421 fitc pe apc pecy7 percp brightness antigen density multicolor",
     render(root) {
       const store = XK.store("flow-panel", { channels: FP.EXAMPLE.map((c) => Object.assign({}, c)), yg: false });
       const st = store.data;

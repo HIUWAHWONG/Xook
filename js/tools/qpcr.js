@@ -20,7 +20,7 @@
     symbol: "qP",
     category: "DNA, RNA & protein",
     summary: "Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.",
-    keywords: "qpcr rt-pcr ddct fold change ct threshold cycle primer efficiency slope",
+    keywords: "qpcr rt-pcr quantstudio cfx lightcycler ddct fold change ct threshold cycle primer efficiency slope",
     render(root) {
       const T = XK.ui.theme();
       const cTarg = h("input", { name: "ct-control-target", value: "24.12, 24.25, 24.08" });

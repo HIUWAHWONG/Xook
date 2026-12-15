@@ -184,7 +184,10 @@
               h("td", null, r.sample), h("td", null, r.gene), h("td", null, String(r.n)), h("td", null, fmt(r.ctMean)),
               h("td", null, fmt(r.refCt)), h("td", null, fmt(r.dCt)), h("td", null, fmt(r.ddCt)),
               h("td", null, fmt(r.fold)), h("td", null, r.isCalibrator ? "calibrator" : fmt(r.foldLow) + " to " + fmt(r.foldHigh))))))),
-          h("p", { class: "tally-actions" }, csvBtn));
+          h("p", { class: "tally-actions" }, csvBtn),
+          XK.pipeSendRow([
+            { target: "barplot", label: "Bar plot", build: () => XK.pipeData.fromQpcr(rows, res.calibrator) },
+            { target: "heatmap", label: "Heatmap", build: () => XK.pipeData.fromQpcr(rows, res.calibrator) }]));
         const notes = [];
         res.skipped.slice(0, 6).forEach((s) => notes.push("Skipped: " + s));
         const nonStd = Object.entries(st.eff).filter(([g, e]) => e && e !== 2 && parsed.genes.includes(g));

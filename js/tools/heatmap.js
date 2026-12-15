@@ -159,6 +159,10 @@
           ? "row z-score = (x - row mean) / row SD, clipped to +/-2.5" : "log2(x + 1)") + "; palette " + pal); if (fBar) stage.appendChild(fBar);
       }
 
+      // A fold-change matrix sent from the qPCR plate analyzer (XK.sendTo): fill the grid, then plot it.
+      const piped = XK.consumePipe("heatmap", root), matrix = piped && XK.pipeData.heatmapMatrix(piped.payload);
+      if (matrix) { box.setMatrix(matrix); scaleSel.value = "zscore"; }
+
       root.append(h("div", { class: "tk-w" }, [
         h("div", { class: "card" }, [
           h("div", { class: "tk-r" }, [
@@ -176,6 +180,7 @@
         ]),
         outCard
       ]));
+      if (matrix) draw();
     }
   });
 })(window.XK);

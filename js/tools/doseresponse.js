@@ -13,7 +13,7 @@
     needs: ["plot", "stats", "figui", "grid"],
     remember: false,
     summary: "Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.",
-    keywords: "ic50 ec50 dose response curve four parameter logistic 4pl hill slope inhibition viability drug screen mtt cck8 potency prism alternative sigmoid",
+    keywords: "ic50 ec50 dose response curve four parameter logistic 4pl hill slope inhibition viability drug screen mtt cck8 cck-8 potency prism alternative sigmoid",
     render(root) {
       const F = XK.figui, S = XK.stats, P = XK.plot;
       const store = XK.store("doseresponse", {
