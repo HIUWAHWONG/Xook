@@ -1111,3 +1111,6 @@ body.bench-open { overflow: hidden; }
 .recipe-table td { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .recipe-cta { margin: 14px 0 18px; }
 .recipe-cta .btn { text-decoration: none; }
+
+/* Worked example at the end of a tool's bench guide */
+.page-info .worked { border-left: 3px solid var(--accent); padding-left: 12px; }

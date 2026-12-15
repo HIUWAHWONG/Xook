@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=a3bfbe4748">
+  <link rel="stylesheet" href="css/app.css?v=3215562ab9">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Buffer pH & recipe (Xook)","url":"https://xook.uk/buffer-ph-calculator","description":"Work out what to weigh for a buffer at a given pH, and what that pH becomes at the temperature you use it.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is my Tris buffer the wrong pH in the cold room?","acceptedAnswer":{"@type":"Answer","text":"Because it is not the wrong pH &mdash; it is the pH that recipe gives at that temperature. Tris has one of the largest temperature coefficients of the common buffers, &minus;0.028 per degree. A buffer titrated to 8.0 on a 22&nbsp;&deg;C bench is 8.5 at 4&nbsp;&deg;C. Either titrate it at the temperature you will use it, or titrate to 7.5 at the bench to land on 8.0 in the cold. The tool does that arithmetic for you."}},{"@type":"Question","name":"Should I adjust the pH before or after diluting?","acceptedAnswer":{"@type":"Answer","text":"After, and at the final concentration. Diluting a concentrated buffer changes the activity coefficients and the pH with them, typically by 0.1&ndash;0.2 of a unit for a tenfold dilution. A 10&times; stock titrated to 8.0 is not a 1&times; buffer at 8.0."}},{"@type":"Question","name":"Which buffer should I pick for my pH?","acceptedAnswer":{"@type":"Answer","text":"The one whose pK\u003csub>a\u003c/sub> is nearest. Capacity peaks at the pK\u003csub>a\u003c/sub> and is already halved about 0.5 units away, so a buffer used more than a unit from its pK\u003csub>a\u003c/sub> is barely buffering. The list here shows each pK\u003csub>a\u003c/sub> and its useful range, and the tool says so when the pH you asked for is too far out."}},{"@type":"Question","name":"Do I weigh both forms, or titrate with acid?","acceptedAnswer":{"@type":"Answer","text":"Either works and they end up the same. Weighing both is reproducible and needs no meter, which is why the recipe is given that way; titrating one form with HCl or NaOH is faster and lets you confirm the number. If you titrate, do it at the temperature of use &mdash; which is the whole point above."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -67,6 +67,10 @@
     <p>Capacity scales with concentration: a 10 mM buffer holds pH against very little. 25&ndash;100 mM is the usual
     working range. See <a href="biochem-sim-calculator">the equation visualizer</a> for how capacity peaks at each pKa, and
     <a href="buffers-calculator">buffer recipes</a> for ready-made formulations.</p>
+    <h3>Worked example</h3>
+    <p class="worked">Known: 1 L of 50 mM Tris at pH 8.0, titrated at 22 &deg;C and used at 4 &deg;C.<br>Step 1: the p<i>K</i><sub>a</sub> at 22 &deg;C is 8.144, so base : acid = 10<sup>(8.0 &minus; 8.144)</sup> = 0.72, which is 41.8% Tris base and 58.2% Tris-HCl of the 50 mM total.<br>Step 2: weigh 2.531 g Tris base and 4.587 g Tris-HCl per litre. The p<i>K</i><sub>a</sub> rises as the buffer cools, so the same mixture reads pH 8.50 at 4 &deg;C. To land on 8.0 in the cold room, titrate to 7.50 at 22 &deg;C.</p>
+    <p><a href="#/buffer-ph?buffer=tris&amp;target-ph=8.0&amp;volume=1000&amp;total-concentration=50&amp;total-concentration-2=0.001&amp;titrated-at=22&amp;used-at=4">Load this example into the calculator &rarr;</a></p>
+    
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More solutions &amp; buffers tools</h2>
     <p><a href="acid-base-molarity-calculator">Acid &amp; base molarity</a> · <a href="antibiotics-calculator">Antibiotic stocks</a> · <a href="antibody-calculator">Antibody dilution</a> · <a href="buffers-calculator">Buffer recipes</a> · <a href="dilution-calculator">Dilution</a> · <a href="molarity-calculator">Molarity</a> · <a href="molecular-weight-calculator">Molecular weight</a> · <a href="percent-molarity-calculator">Percent ↔ molarity</a> · <a href="serial-dilution-calculator">Serial dilution</a></p>
@@ -75,25 +79,25 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=a3bfbe4748"></script>
-  <script src="js/lib/units.js?v=a3bfbe4748"></script>
-  <script src="js/lib/bench-mode.js?v=a3bfbe4748"></script>
-  <script src="js/lib/bench.js?v=a3bfbe4748"></script>
-  <script src="js/lib/labdata.js?v=a3bfbe4748"></script>
-  <script src="js/lib/nucleic.js?v=a3bfbe4748"></script>
-  <script src="js/lib/plate.js?v=a3bfbe4748"></script>
-  <script src="js/lib/qr.js?v=a3bfbe4748"></script>
-  <script src="js/lib/solutions.js?v=a3bfbe4748"></script>
-  <script src="js/lib/tubes.js?v=a3bfbe4748"></script>
-  <script src="js/ui.js?v=a3bfbe4748"></script>
-  <script src="js/icons.js?v=a3bfbe4748"></script>
-  <script src="js/ads.js?v=a3bfbe4748"></script>
-  <script src="js/store.js?v=a3bfbe4748"></script>
-  <script src="js/tools-manifest.js?v=a3bfbe4748"></script>
+  <script src="js/version.js?v=3215562ab9"></script>
+  <script src="js/lib/units.js?v=3215562ab9"></script>
+  <script src="js/lib/bench-mode.js?v=3215562ab9"></script>
+  <script src="js/lib/bench.js?v=3215562ab9"></script>
+  <script src="js/lib/labdata.js?v=3215562ab9"></script>
+  <script src="js/lib/nucleic.js?v=3215562ab9"></script>
+  <script src="js/lib/plate.js?v=3215562ab9"></script>
+  <script src="js/lib/qr.js?v=3215562ab9"></script>
+  <script src="js/lib/solutions.js?v=3215562ab9"></script>
+  <script src="js/lib/tubes.js?v=3215562ab9"></script>
+  <script src="js/ui.js?v=3215562ab9"></script>
+  <script src="js/icons.js?v=3215562ab9"></script>
+  <script src="js/ads.js?v=3215562ab9"></script>
+  <script src="js/store.js?v=3215562ab9"></script>
+  <script src="js/tools-manifest.js?v=3215562ab9"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/buffer-ph.js?v=a3bfbe4748"></script>
+  <script src="js/tools/buffer-ph.js?v=3215562ab9"></script>
 
-  <script src="js/app.js?v=a3bfbe4748"></script>
+  <script src="js/app.js?v=3215562ab9"></script>
 </body>
 </html>

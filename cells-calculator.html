@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=a3bfbe4748">
+  <link rel="stylesheet" href="css/app.css?v=3215562ab9">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Cell count & seeding (Xook)","url":"https://xook.uk/cells-calculator","description":"Cells per mL and viability from a hemocytometer, and how much to seed.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many cells should I count?","acceptedAnswer":{"@type":"Answer","text":"Aim for 20&ndash;200 cells per large square across at least four squares; outside that range the count is unreliable."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -44,6 +44,10 @@
     <p>Aim for 20&ndash;200 cells per large square across at least four squares; outside that range the count is unreliable.</p>
     <h2>Counting and seeding</h2>
     <p>Counting the four corner 1&nbsp;mm &times; 1&nbsp;mm squares, each holding 0.1&nbsp;mm&sup3; = 10<sup>&minus;4</sup>&nbsp;mL:</p><p><b>Cells/mL = (live cells counted &divide; squares counted) &times; dilution factor &times; 10<sup>4</sup>.</b></p><p>Aim for 20&ndash;200 cells per square. Below that the count is mostly scatter; above it they overlap and are undercounted. The tool says so when your count falls outside.</p><h3>Seeding densities</h3><table><thead><tr><th>Vessel</th><th>Growth area</th><th>Medium</th><th>Seed for 24&ndash;48 h</th></tr></thead><tbody><tr><td>96-well</td><td>0.32 cm&sup2;</td><td>100&ndash;200 &micro;L</td><td>0.5&ndash;2.0 &times; 10<sup>4</sup></td></tr><tr><td>24-well</td><td>1.9 cm&sup2;</td><td>0.5&ndash;1.0 mL</td><td>0.5&ndash;1.0 &times; 10<sup>5</sup></td></tr><tr><td>6-well</td><td>9.6 cm&sup2;</td><td>2.0&ndash;3.0 mL</td><td>2.5&ndash;5.0 &times; 10<sup>5</sup></td></tr><tr><td>T-75 flask</td><td>75 cm&sup2;</td><td>10&ndash;15 mL</td><td>1.5&ndash;3.0 &times; 10<sup>6</sup></td></tr></tbody></table><p><b>Make one master suspension.</b> Dilute the stock into a single tube holding the whole volume you need, invert to mix, then dispense. Diluting well by well gives you well-to-well variation that looks like biology.</p><p>Plates also dry fastest at the edges: for anything quantitative, fill the outer wells with medium or PBS and leave them out of the analysis.</p>
+    <h3>Worked example</h3>
+    <p class="worked">Known: 200 live and 20 dead cells over 4 large squares at a 1 : 2 trypan blue dilution; seed 24 wells at 50,000 cells in 0.5 mL, with 10% extra.<br>Step 1: live cells/mL = 200 &divide; 4 &times; 2 &times; 10<sup>4</sup> = 1.0 &times; 10<sup>6</sup>, and viability = 200 &divide; 220 = 90.9%.<br>Step 2: cells needed = 50,000 &times; 24 &times; 1.10 = 1.32 &times; 10<sup>6</sup>. Take 1.32 mL of suspension and add 11.9 mL of medium (13.2 mL at 100,000 cells/mL), then dispense 500 &micro;L per well.</p>
+    <p><a href="#/cells?live-cells-counted=200&amp;dead-cells-counted=20&amp;large-squares-counted=4&amp;dilution-factor=2&amp;cells-per-well-dish=50000&amp;wells-dishes=24&amp;volume-per-well=0.5&amp;volume-per-well-u=mL&amp;extra=10">Load this example into the calculator &rarr;</a></p>
+    
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cell culture &amp; bench tools</h2>
     <p><a href="centrifuge-calculator">Centrifuge speed</a> · <a href="cfu-calculator">CFU/mL</a> · <a href="doubling-calculator">Doubling time &amp; passage</a> · <a href="flow-cytometry-mfi-calculator">Flow cytometry MFI</a> · <a href="rotor-k-calculator">Rotor k-factor &amp; spin time</a> · <a href="tally-counter-calculator">Tally counter</a> · <a href="transfection-mix-calculator">Transfection mix</a></p>
@@ -52,25 +56,25 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=a3bfbe4748"></script>
-  <script src="js/lib/units.js?v=a3bfbe4748"></script>
-  <script src="js/lib/bench-mode.js?v=a3bfbe4748"></script>
-  <script src="js/lib/bench.js?v=a3bfbe4748"></script>
-  <script src="js/lib/labdata.js?v=a3bfbe4748"></script>
-  <script src="js/lib/nucleic.js?v=a3bfbe4748"></script>
-  <script src="js/lib/plate.js?v=a3bfbe4748"></script>
-  <script src="js/lib/qr.js?v=a3bfbe4748"></script>
-  <script src="js/lib/solutions.js?v=a3bfbe4748"></script>
-  <script src="js/lib/tubes.js?v=a3bfbe4748"></script>
-  <script src="js/ui.js?v=a3bfbe4748"></script>
-  <script src="js/icons.js?v=a3bfbe4748"></script>
-  <script src="js/ads.js?v=a3bfbe4748"></script>
-  <script src="js/store.js?v=a3bfbe4748"></script>
-  <script src="js/tools-manifest.js?v=a3bfbe4748"></script>
+  <script src="js/version.js?v=3215562ab9"></script>
+  <script src="js/lib/units.js?v=3215562ab9"></script>
+  <script src="js/lib/bench-mode.js?v=3215562ab9"></script>
+  <script src="js/lib/bench.js?v=3215562ab9"></script>
+  <script src="js/lib/labdata.js?v=3215562ab9"></script>
+  <script src="js/lib/nucleic.js?v=3215562ab9"></script>
+  <script src="js/lib/plate.js?v=3215562ab9"></script>
+  <script src="js/lib/qr.js?v=3215562ab9"></script>
+  <script src="js/lib/solutions.js?v=3215562ab9"></script>
+  <script src="js/lib/tubes.js?v=3215562ab9"></script>
+  <script src="js/ui.js?v=3215562ab9"></script>
+  <script src="js/icons.js?v=3215562ab9"></script>
+  <script src="js/ads.js?v=3215562ab9"></script>
+  <script src="js/store.js?v=3215562ab9"></script>
+  <script src="js/tools-manifest.js?v=3215562ab9"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/cells.js?v=a3bfbe4748"></script>
+  <script src="js/tools/cells.js?v=3215562ab9"></script>
 
-  <script src="js/app.js?v=a3bfbe4748"></script>
+  <script src="js/app.js?v=3215562ab9"></script>
 </body>
 </html>

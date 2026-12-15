@@ -188,8 +188,8 @@
   "date": "2026-12-14"
  },
  "protein-wb-calculator.html": {
-  "hash": "5eff9ece1fb3249a",
-  "date": "2026-12-14"
+  "hash": "7eb4f196a9731161",
+  "date": "2026-12-15"
  },
  "timers-calculator.html": {
   "hash": "9114172d1a82e294",
@@ -200,16 +200,16 @@
   "date": "2026-12-14"
  },
  "buffer-ph-calculator.html": {
-  "hash": "6833d9d455c474cb",
-  "date": "2026-12-14"
+  "hash": "78843c5208c63864",
+  "date": "2026-12-15"
  },
  "buffers-calculator.html": {
   "hash": "092bb2e9ded91cb5",
   "date": "2026-12-14"
  },
  "cells-calculator.html": {
-  "hash": "56dd17fc04c1c9c0",
-  "date": "2026-12-14"
+  "hash": "2879cd71d452a46a",
+  "date": "2026-12-15"
  },
  "centrifuge-calculator.html": {
   "hash": "3bafa29c7eb9d7b0",
@@ -244,20 +244,20 @@
   "date": "2026-12-14"
  },
  "copy-number-calculator.html": {
-  "hash": "314cf7022000305c",
-  "date": "2026-12-14"
+  "hash": "565f39298ff4f81e",
+  "date": "2026-12-15"
  },
  "ligation-calculator.html": {
-  "hash": "2b24c89986b42b98",
-  "date": "2026-12-14"
+  "hash": "61fd6e75a1c3c566",
+  "date": "2026-12-15"
  },
  "seq-tools-calculator.html": {
   "hash": "8caa80e5c2d02da2",
   "date": "2026-12-14"
  },
  "doseresponse-calculator.html": {
-  "hash": "025ff3e636aa09c6",
-  "date": "2026-12-14"
+  "hash": "18e09a3e4a03b084",
+  "date": "2026-12-15"
  },
  "doubling-calculator.html": {
   "hash": "90be93f7a77110be",
@@ -336,8 +336,8 @@
   "date": "2026-12-14"
  },
  "oligo-calculator.html": {
-  "hash": "6bfed40b6bc94dbb",
-  "date": "2026-12-14"
+  "hash": "52058d063d0d783b",
+  "date": "2026-12-15"
  },
  "dimer-calculator.html": {
   "hash": "b59ca2ebe0bd30df",
@@ -348,8 +348,8 @@
   "date": "2026-12-14"
  },
  "qpcr-calculator.html": {
-  "hash": "888d445ef48af215",
-  "date": "2026-12-14"
+  "hash": "ab23083d0ca5dc92",
+  "date": "2026-12-15"
  },
  "inventory-calculator.html": {
   "hash": "0dbbcfebcae42f1f",
@@ -372,8 +372,8 @@
   "date": "2026-12-14"
  },
  "serial-dilution-calculator.html": {
-  "hash": "a47561c6cce265da",
-  "date": "2026-12-14"
+  "hash": "49e73ba1d4bc75f1",
+  "date": "2026-12-15"
  },
  "stdcurve-calculator.html": {
   "hash": "29b46283c9546545",
@@ -384,8 +384,8 @@
   "date": "2026-12-14"
  },
  "transfection-mix-calculator.html": {
-  "hash": "f3de406533b1e3fe",
-  "date": "2026-12-14"
+  "hash": "123dc864fc62e78e",
+  "date": "2026-12-15"
  },
  "transformation-efficiency-calculator.html": {
   "hash": "893e2f1fa81b76d0",

@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=a3bfbe4748">
+  <link rel="stylesheet" href="css/app.css?v=3215562ab9">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"BCA / Bradford & WB loading (Xook)","url":"https://xook.uk/protein-wb-calculator","description":"Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"My sample reads higher than the top standard. Can I still use the number?","acceptedAnswer":{"@type":"Answer","text":"No. Outside the standards the concentration is extrapolated from the line, not measured against anything, and BCA flattens at the top of its range so the real value is usually higher than the line says. Dilute the sample and read it again."}},{"@type":"Question","name":"My sample is too concentrated to load. What now?","acceptedAnswer":{"@type":"Answer","text":"Dilute it in lysis buffer and enter the dilution factor, or lower the micrograms per lane. When the volume needed does not fit the well the tool says so, and says the most that will fit."}},{"@type":"Question","name":"BCA or Bradford?","acceptedAnswer":{"@type":"Answer","text":"BCA tolerates detergents such as those in RIPA; Bradford does not, but tolerates reducing agents. Use the matching standard curve either way."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -66,6 +66,10 @@
     across lanes with lysis buffer, not just the protein mass, or the lanes run at different speeds. A loading control
     outside the linear range of the detection is the commonest reason a blot "normalises" the wrong way &mdash; see
     <a href="gel-densitometry-calculator">gel densitometry</a> for what saturation does to a ratio.</p>
+    <h3>Worked example</h3>
+    <p class="worked">Known: standard curve OD = 0.9303 &times; conc + 0.0812 (BSA, R<sup>2</sup> = 1.000), a sample reading OD 0.620 at a 1 : 5 dilution, 30 &micro;g to load per lane, a 20 &micro;L well and 5&times; loading buffer.<br>Step 1: conc = (0.620 &minus; 0.0812) &divide; 0.9303 &times; 5 = 2.896 &micro;g/&micro;L.<br>Step 2: sample = 30 &divide; 2.896 = 10.36 &micro;L; dye = 20 &divide; 5 = 4.00 &micro;L; lysis buffer = 20 &minus; 10.36 &minus; 4.00 = 5.64 &micro;L. The three volumes add up to the 20 &micro;L well.</p>
+    <p><a href="#/protein-wb?protein-per-lane=30&amp;well-volume=20&amp;loading-buffer=5">Load this example into the calculator &rarr;</a></p>
+    
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More dna, rna &amp; protein tools</h2>
     <p><a href="batch-nucleic-acid-qc-calculator">Batch DNA/RNA QC</a> · <a href="nucleic-acid-calculator">DNA &amp; RNA quantity</a> · <a href="copy-number-calculator">DNA copy number</a> · <a href="gel-densitometry-calculator">Gel densitometry</a> · <a href="protein-mw-calculator">Protein MW &amp; pI</a> · <a href="qpcr-calculator">qPCR fold change &amp; efficiency</a></p>
@@ -74,27 +78,27 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=a3bfbe4748"></script>
-  <script src="js/lib/units.js?v=a3bfbe4748"></script>
-  <script src="js/lib/bench-mode.js?v=a3bfbe4748"></script>
-  <script src="js/lib/bench.js?v=a3bfbe4748"></script>
-  <script src="js/lib/labdata.js?v=a3bfbe4748"></script>
-  <script src="js/lib/nucleic.js?v=a3bfbe4748"></script>
-  <script src="js/lib/plate.js?v=a3bfbe4748"></script>
-  <script src="js/lib/qr.js?v=a3bfbe4748"></script>
-  <script src="js/lib/solutions.js?v=a3bfbe4748"></script>
-  <script src="js/lib/tubes.js?v=a3bfbe4748"></script>
-  <script src="js/ui.js?v=a3bfbe4748"></script>
-  <script src="js/icons.js?v=a3bfbe4748"></script>
-  <script src="js/ads.js?v=a3bfbe4748"></script>
-  <script src="js/store.js?v=a3bfbe4748"></script>
-  <script src="js/tools-manifest.js?v=a3bfbe4748"></script>
+  <script src="js/version.js?v=3215562ab9"></script>
+  <script src="js/lib/units.js?v=3215562ab9"></script>
+  <script src="js/lib/bench-mode.js?v=3215562ab9"></script>
+  <script src="js/lib/bench.js?v=3215562ab9"></script>
+  <script src="js/lib/labdata.js?v=3215562ab9"></script>
+  <script src="js/lib/nucleic.js?v=3215562ab9"></script>
+  <script src="js/lib/plate.js?v=3215562ab9"></script>
+  <script src="js/lib/qr.js?v=3215562ab9"></script>
+  <script src="js/lib/solutions.js?v=3215562ab9"></script>
+  <script src="js/lib/tubes.js?v=3215562ab9"></script>
+  <script src="js/ui.js?v=3215562ab9"></script>
+  <script src="js/icons.js?v=3215562ab9"></script>
+  <script src="js/ads.js?v=3215562ab9"></script>
+  <script src="js/store.js?v=3215562ab9"></script>
+  <script src="js/tools-manifest.js?v=3215562ab9"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/stats.js?v=a3bfbe4748"></script>
-  <script src="js/lib/grid.js?v=a3bfbe4748"></script>
-  <script src="js/tools/protein-wb.js?v=a3bfbe4748"></script>
+  <script src="js/lib/stats.js?v=3215562ab9"></script>
+  <script src="js/lib/grid.js?v=3215562ab9"></script>
+  <script src="js/tools/protein-wb.js?v=3215562ab9"></script>
 
-  <script src="js/app.js?v=a3bfbe4748"></script>
+  <script src="js/app.js?v=3215562ab9"></script>
 </body>
 </html>
