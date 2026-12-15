@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.3.0";
+  root.XK.version = "3.4.0";
   root.XK.updates = [
+    {
+      "version": "3.4.0",
+      "date": "2026-12-15",
+      "title": "Flow cytometry panel & compensation",
+      "text": "matches fluorophores to your antigens, draws an estimated spillover heat map, warns about dim-dye and tandem-dye traps and writes the…",
+      "href": "#/flow-panel"
+    },
     {
       "version": "3.3.0",
       "date": "2026-12-15",

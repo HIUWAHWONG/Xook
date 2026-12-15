@@ -38,7 +38,8 @@
   ],
   "related": [
    "doubling",
-   "transfection-mix"
+   "transfection-mix",
+   "flow-panel"
   ],
   "title": "Cell Seeding & Hemocytometer Counting Calculator | Xook",
   "description": "Cell density (cells/mL), viability (%) and the volumes to seed 96-, 24- and 6-well plates or T-flasks, from a hemocytometer count. Works offline.",
@@ -1110,7 +1111,10 @@
   "title": "Staining Index, MFI Fold Change & Counting Bead Calculator | Xook",
   "description": "Staining index from MFI and the negative control's SD, fold change, and absolute cells/µL from counting beads. Runs entirely in your browser.",
   "guideTitle": "Comparing stains across experiments",
-  "guide": "<h3>Why staining index and not fold change</h3>\n<p>A bare MFI ratio depends on the PMT voltage, the laser and the day. The staining index divides the separation by the\nnegative population's own spread, <b>(MFI<sub>pos</sub> &minus; MFI<sub>neg</sub>) &divide; (2 &times;\nSD<sub>neg</sub>)</b>, which is why it travels between instruments and settings in a way a fold change does not.</p>\n<ul>\n<li><b>Index under 1</b> means the populations overlap and the marker is not resolvable as set up; <b>1 to 3</b> is\nweak but usable for a bright population and marginal for a rare one; <b>above 3</b> separates cleanly.</li>\n<li><b>Use the same negative control throughout.</b> Unstained, isotype and FMO give three different numbers, and only\nFMO accounts for spillover from the other channels.</li>\n<li><b>Use a robust SD</b> if your software offers one. A long tail from debris inflates the ordinary SD and makes a\ngood stain look mediocre.</li>\n</ul>\n<h3>Counting beads</h3>\n<p>Absolute counts rest on the bead events, so their Poisson error goes straight into the concentration: at 100 beads\nthat is 10% before anything else. Collect at least 1,000, and vortex the bead stock thoroughly &mdash; they settle, and\na lot-specific concentration from the datasheet is not optional.</p>\n<p>For the tube's own cell density see <a href=\"cells-calculator\">cell count &amp; seeding</a>.</p>"
+  "guide": "<h3>Why staining index and not fold change</h3>\n<p>A bare MFI ratio depends on the PMT voltage, the laser and the day. The staining index divides the separation by the\nnegative population's own spread, <b>(MFI<sub>pos</sub> &minus; MFI<sub>neg</sub>) &divide; (2 &times;\nSD<sub>neg</sub>)</b>, which is why it travels between instruments and settings in a way a fold change does not.</p>\n<ul>\n<li><b>Index under 1</b> means the populations overlap and the marker is not resolvable as set up; <b>1 to 3</b> is\nweak but usable for a bright population and marginal for a rare one; <b>above 3</b> separates cleanly.</li>\n<li><b>Use the same negative control throughout.</b> Unstained, isotype and FMO give three different numbers, and only\nFMO accounts for spillover from the other channels.</li>\n<li><b>Use a robust SD</b> if your software offers one. A long tail from debris inflates the ordinary SD and makes a\ngood stain look mediocre.</li>\n</ul>\n<h3>Counting beads</h3>\n<p>Absolute counts rest on the bead events, so their Poisson error goes straight into the concentration: at 100 beads\nthat is 10% before anything else. Collect at least 1,000, and vortex the bead stock thoroughly &mdash; they settle, and\na lot-specific concentration from the datasheet is not optional.</p>\n<p>For the tube's own cell density see <a href=\"cells-calculator\">cell count &amp; seeding</a>.</p>",
+  "related": [
+   "flow-panel"
+  ]
  },
  "acid-base-molarity": {
   "h1": "Concentrated Acid &amp; Base Molarity Calculator",
@@ -1247,5 +1251,40 @@
   ],
   "guideTitle": "Analysing a multi-gene qPCR plate",
   "guide": "<h3>Clean the replicates before you normalise</h3>\n<p>Every downstream number rests on the technical-replicate mean, so look at the replicates first. Triplicates of the same cDNA should agree within about 0.3 Ct; a spread beyond that usually means one pipetting error rather than biology. Drop the single bad well, not the whole group, and keep a note of what you removed &mdash; the flagged-well table shows exactly which wells are out.</p>\n<ul>\n<li><b>Undetermined</b> means the well never crossed the threshold in the cycles run. In a positive sample that is a failed well; in a no-template control it is the answer you want.</li>\n<li><b>Ct above 35</b> sits at the limit of detection, where one or two template molecules decide the result. A fold change built on such a Ct is not a measurement &mdash; add template or accept that the gene is not expressed.</li>\n<li><b>Technical replicates are not n.</b> Three wells from one cDNA are one measurement. Report n as the number of independent biological samples, and analyse them as separate samples here.</li>\n</ul>\n<h3>Choosing reference genes</h3>\n<p>Pick genes whose expression does not change with your treatment, and tick two or three of them. Their geometric mean is a steadier yardstick than any one, and a drifting gene shows up as a spread between the reference Ct values of the samples. Do not use a gene you are also reporting as a target.</p>\n<h3>Reading the result</h3>\n<p>The calibrator, normally the untreated sample, is 1 by definition. A value of 2 means twice the normalised expression, 0.5 half. For a figure with statistics across biological replicates, export the results CSV and plot it with the <a href=\"barplot-calculator\">bar &amp; dot plot</a> tool or a clustered view in the <a href=\"heatmap-calculator\">heatmap</a>; to design the plate layout first, see the <a href=\"plate-calculator\">plate map</a>.</p>"
+ },
+ "flow-panel": {
+  "h1": "Flow Cytometry Panel Design &amp; Compensation Planner",
+  "title": "Flow Cytometry Panel Design, Spillover Matrix & Compensation Controls | Xook",
+  "description": "Match fluorophores to antigens, see an estimated spillover heat map, get brightness and tandem dye alerts and a checklist of unstained, single-stain and FMO controls. Runs in your browser.",
+  "methodTitle": "How the spillover is estimated",
+  "method": "<p><b>Spectral model.</b> Each fluorophore carries rounded excitation and emission peaks of the kind quoted in vendor spectrum viewers. Its spectra are approximated by Gaussian-type curves (a different width on the blue and red side of the emission peak, a small shared red tail, and the two excitation peaks of PE). These curves are an approximation, not measured spectra.</p><p><b>Spillover.</b> For dye A and the detector of dye B, the estimate is the signal A puts into B's detector divided by the signal A puts into its own detector: A's excitation at B's laser line times the share of A's emission inside B's filter, over the same two quantities in A's own channel. It is shown as a percentage in the heat map, with the row as the dye that spills and the column as the detector it spills into.</p><p><b>Tandem dyes</b> are given a small donor component (PE or APC) in their emission, an illustrative value for a healthy conjugate, which is why PE-Cy7 and APC-Cy7 show some signal in the PE and APC detectors. Degraded tandems leak more.</p><p><b>Score and alerts.</b> The panel score ranks panels: spillover into a low-abundance marker from a bright dye costs the most, and two dyes in one detector cost the most of all. Brightness grades (1 to 5) are qualitative. Nothing here replaces single-stain compensation controls run on your own instrument, because filters, PMT voltages and conjugate lots change the real values.</p>",
+  "faq": [
+   [
+    "How accurate are the spillover percentages?",
+    "They are estimates from a simplified spectral model, good for ranking risky pairs such as FITC into PE, not for entering into your acquisition software. Always record single-stain controls on your own instrument and let the software calculate the compensation matrix."
+   ],
+   [
+    "What does the abundance setting do?",
+    "It tells the tool how sensitive each channel is to spillover. A low or tertiary (rarest or dimmest) antigen sits close to the noise, so spillover into its detector and a dim dye on it are flagged, and its FMO control is marked essential."
+   ],
+   [
+    "Which controls does the checklist list?",
+    "An unstained tube, one single-stain tube per fluorophore with a cells or compensation beads suggestion, and a fluorescence minus one (FMO) tube for each channel, ranked as essential, recommended or optional."
+   ],
+   [
+    "Why are tandem dyes flagged?",
+    "PE-Cy7, APC-Cy7, PerCP-Cy5.5 and PE-Texas Red are tandems that can uncouple with light, heat or harsh fixation and permeabilisation. The free donor then reads as a false positive in the PE, APC or PerCP detector, and that error is not corrected by compensation made on a good tube."
+   ],
+   [
+    "Does the tool upload my panel?",
+    "No. Everything is calculated in your browser, and the panel is only kept in this browser's local storage."
+   ]
+  ],
+  "related": [
+   "flow-cytometry-mfi",
+   "cells"
+  ],
+  "guideTitle": "Designing a multicolour flow panel",
+  "guide": "<h3>Match brightness to abundance</h3>\n<p>Put the brightest fluorophores on the weakest or rarest antigens and the dim ones on abundant markers such as lineage antigens. A low-abundance cytokine on a dim dye may never separate from the negative population, however well it is compensated.</p>\n<ul>\n<li><b>Mind the neighbours.</b> A very bright dye on a strong antigen spreads into adjacent detectors. If a neighbour carries a weak marker, that spread can hide it; move one of them.</li>\n<li><b>One dye per detector.</b> FITC and Alexa Fluor 488, APC and Alexa Fluor 647, or BV421 and Pacific Blue are read in the same detector on a typical setup and cannot be used together in one panel.</li>\n<li><b>Use the laser lines you have.</b> A 561 nm laser moves PE and its tandems off the blue laser, which removes most of the FITC into PE overlap. Tick the option in the tool to see the change.</li>\n</ul>\n<h3>Tandem dyes</h3>\n<p>PE-Cy7, APC-Cy7, PerCP-Cy5.5 and PE-Texas Red lose their acceptor with light, heat and time, and with long fixation or permeabilisation. Store them dark and cold, stain, fix and acquire promptly, and prepare the single-stain control from the same vial.</p>\n<h3>Controls</h3>\n<p>Run an unstained tube and a single-stain tube for every fluorophore, each at least as bright as the sample. Compensation beads give a clean positive for most antibody conjugates, while cells suit abundant antigens. Add an FMO control for every channel where the gate boundary matters, above all for dim markers and channels that receive spillover. Counting and seeding the cells for the run is covered by <a href=\"cells-calculator\">cell count &amp; seeding</a>, and the staining index of a finished stain by the <a href=\"flow-cytometry-mfi-calculator\">flow cytometry MFI</a> tool.</p>"
  }
 }

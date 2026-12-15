@@ -245,6 +245,25 @@ await p.waitForTimeout(300);
 check("qpcr-plate", "empty paste is explained", await body(p), /Paste columns named Sample, Target and Ct/);
 await p.close();
 
+// Flow panel: channels are found by their label text, never by position.
+p = await open("flow-panel");
+check("flow-panel", "spillover matrix is drawn", await p.locator(".fig-stage svg").count() > 0 ? "svg" : "none", /svg/);
+check("flow-panel", "FITC into PE flagged", await body(p), /FITC \u2192 PE spillover is about/);
+check("flow-panel", "tandem alert shown", await body(p), /tandem dyes?/i);
+check("flow-panel", "checklist shown", await body(p), /Compensation controls checklist/);
+check("flow-panel", "formula bar present", await body(p), /6-colour panel: CD3-BV421/);
+await p.locator(".fig-field").filter({ has: p.locator("span", { hasText: /^Channel 2 fluorophore$/ }) }).locator("select").selectOption("AF488");
+await p.locator(".fig-field").filter({ has: p.locator("span", { hasText: /^Channel 1 fluorophore$/ }) }).locator("select").selectOption("AF488");
+await p.waitForTimeout(300);
+check("flow-panel", "same detector is an error", await body(p), /read in the same detector/);
+await p.locator(".fig-check").filter({ hasText: /561 nm yellow-green laser/ }).locator("input").check();
+await p.waitForTimeout(300);
+check("flow-panel", "561 nm laser accepted", await body(p), /Panel score/);
+await p.click("button:has-text('Add channel')");
+await p.waitForTimeout(300);
+check("flow-panel", "channel 7 appears", await p.locator(".fig-field span", { hasText: /^Channel 7 antigen$/ }).count() > 0 ? "yes" : "no", /yes/);
+await p.close();
+
 p = await open("protein-wb");
 await p.waitForTimeout(600);
 check("protein-wb", "formula bar present", await body(p), /Standard curve: OD = /);

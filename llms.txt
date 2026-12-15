@@ -63,6 +63,7 @@
 - [CFU/mL](https://xook.uk/cfu): Viable count from colony counts, the dilution plated and the volume spread.
 - [Doubling time & passage](https://xook.uk/doubling): Doubling time from two counts, then how many cells to seed to have what you need on the day you need it.
 - [Flow cytometry MFI](https://xook.uk/flow-cytometry-mfi): Staining index, MFI fold change, and cells/µL from counting beads.
+- [Flow cytometry panel & compensation](https://xook.uk/flow-panel): Pick fluorophores for 2-8 antigens, see estimated spillover as a heat map, get bench alerts and a compensation controls checklist.
 - [Rotor k-factor & spin time](https://xook.uk/rotor-k): Convert a spin between rotors by k-factor, with the correction for running below top speed.
 - [Tally counter](https://xook.uk/tally-counter): Two-channel click counter for cells or colonies, with viability and an undo.
 - [Transfection mix](https://xook.uk/transfection-mix): Scale a Lipofectamine or PEI transfection to any number of wells, with the two tubes written out.
