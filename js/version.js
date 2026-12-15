@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.8.0";
+  root.XK.version = "3.9.0";
   root.XK.updates = [
+    {
+      "version": "3.9.0",
+      "date": "2026-12-15",
+      "title": "Enrichment dot & bar plot",
+      "text": "turns a GO or KEGG table from clusterProfiler, DAVID, Metascape, Enrichr or g:Profiler into a bubble, lollipop or bar plot (point area =…",
+      "href": "#/enrichment-plot"
+    },
     {
       "version": "3.8.0",
       "date": "2026-12-15",
@@ -53,14 +60,7 @@
       "title": "Western blot & gel panel composer",
       "text": "crops and labels blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.",
       "href": "#/blot-composer"
-    },
-    {
-      "version": "3.3.0",
-      "date": "2026-12-15",
-      "title": "Today's Bench Log",
-      "text": "keeps the calculations you ran today and copies them as Markdown for your ELN.",
-      "href": "#/log"
     }
   ];
-  root.XK.recentTools = ["plate-reader-parser","doseresponse","crispr-edit"];
+  root.XK.recentTools = ["enrichment-plot","plate-reader-parser","doseresponse"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

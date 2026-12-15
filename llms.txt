@@ -27,6 +27,7 @@
 - [Bar & dot plot](https://xook.uk/barplot): Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export.
 - [DE analysis & volcano](https://xook.uk/de-analysis): Run differential expression (log2FC, Welch's t-test, BH FDR) and generate interactive Volcano plots locally.
 - [Dose-response & IC50](https://xook.uk/doseresponse): Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.
+- [Enrichment dot & bar plot](https://xook.uk/enrichment-plot): Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.
 - [Enzyme kinetics & inhibitors](https://xook.uk/enzyme-kinetics): See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings.
 - [Expression heatmap](https://xook.uk/heatmap): Generate row-scaled Z-score expression heatmaps from CSV/TSV matrices locally in your browser.
 - [Gene Venn diagram](https://xook.uk/venn): Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams.

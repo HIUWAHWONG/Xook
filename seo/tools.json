@@ -234,7 +234,8 @@
   ],
   "h1": "RNA-seq Differential Expression &amp; Volcano Plot (in your browser)",
   "related": [
-   "upset-plot"
+   "upset-plot",
+   "enrichment-plot"
   ],
   "guideTitle": "Reading a differential expression table",
   "guide": "<h3>Three columns, read together</h3>\n<p>A gene is interesting when the <b>adjusted</b> p-value is small, <i>and</i> the fold change is big enough to matter,\n<i>and</i> expression is high enough to measure. Any one alone will mislead you.</p>\n<ul>\n<li><b>Use the adjusted p-value.</b> Twenty thousand genes at p &lt; 0.05 gives a thousand false positives before any\nbiology. Benjamini&ndash;Hochberg at FDR 0.05 is the usual cut; the raw column is for diagnostics.</li>\n<li><b>Set a fold-change floor.</b> |log<sub>2</sub>FC| &ge; 1 is conventional. With enough replicates a 1.05-fold\nchange is significant and still invisible in any downstream assay.</li>\n<li><b>Filter low counts first.</b> Genes with a handful of reads give huge apparent fold changes and fill the wings of\na volcano plot. Rank on a shrunken log fold change where your pipeline offers one.</li>\n</ul>\n<h3>Before you believe the list</h3>\n<p>Three biological replicates is the practical minimum; technical replicates do not count. Check the\n<a href=\"pca-calculator\">PCA plot</a> first &mdash; if replicates do not group, or the first component separates\nbatches rather than conditions, the gene list is describing the batch. A <a href=\"heatmap-calculator\">heatmap</a> of\nthe top genes should block by condition, not by sample order.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: five genes, three control and three treated replicates each, already log<sub>2</sub> scaled. GENE_A reads 5.0, 5.2, 4.8 in control and 7.1, 7.0, 6.9 treated.<br>Step 1: log<sub>2</sub>FC = mean treated &minus; mean control = 7.0 &minus; 5.0 = 2.0, above the |log<sub>2</sub>FC| &ge; 1 cutoff.<br>Step 2: Welch's t test gives p = 6.5 &times; 10<sup>&minus;4</sup>, and Benjamini&ndash;Hochberg over five genes multiplies by 5 &divide; rank 1, so FDR = 0.0033, below 0.05. GENE_A is called up and GENE_C (log<sub>2</sub>FC &minus;1.0) down.</p>\n<p><a href=\"#/de-analysis?data=Gene,C1,C2,C3,T1,T2,T3%0AGENE_A,5.0,5.2,4.8,7.1,7.0,6.9%0AGENE_B,6.0,6.1,5.9,6.1,6.0,6.2%0AGENE_C,4.0,4.2,3.8,3.1,3.0,2.9%0AGENE_D,7.0,7.1,6.9,7.0,7.2,6.8%0AGENE_E,5.5,5.4,5.6,5.5,5.7,5.3&amp;scale=log2&amp;log2fc-cutoff=1&amp;fdr-cutoff=0.05\">Load this example into the calculator &rarr;</a></p>"
@@ -273,7 +274,8 @@
   "guideTitle": "Making a heatmap that is not misleading",
   "guide": "<h3>Scale before you colour</h3>\n<p>Raw values put every highly expressed gene in one colour and the rest in another, which shows abundance, not\npattern. <b>Z-score by row</b> is the usual choice: each gene is shown relative to its own mean, which is what \"this\ngene goes up in treatment\" means.</p>\n<ul>\n<li><b>Diverging palette with white at zero</b> for z-scores, sequential for anything only ever positive. A rainbow\npalette invents boundaries that are not in the data and dies in greyscale.</li>\n<li><b>Cap the range.</b> One outlier at z = 12 flattens every other cell to the midpoint; clipping at &plusmn;2 or\n&plusmn;3 keeps the rest readable, as long as the caption says so.</li>\n<li><b>log<sub>2</sub>(x + 1) counts first</b>, before scaling, or the scaling tracks the mean&ndash;variance\nrelationship rather than the biology.</li>\n</ul>\n<h3>Clustering is a test, not decoration</h3>\n<p>Row clustering groups genes that behave alike and is nearly always worth it. Column clustering tells you something:\ncluster by condition and the effect is real; cluster by run date and you are looking at a batch. Ordering columns by\nhand hides that test, so look at the clustered version even if you publish the ordered one. Start from a\n<a href=\"de-analysis-calculator\">differential expression</a> list rather than all 20,000 genes.</p>",
   "related": [
-   "qpcr-plate"
+   "qpcr-plate",
+   "enrichment-plot"
   ]
  },
  "msa-viewer": {
@@ -445,7 +447,8 @@
    ]
   ],
   "related": [
-   "upset-plot"
+   "upset-plot",
+   "enrichment-plot"
   ],
   "guideTitle": "Comparing lists honestly",
   "guide": "<h3>Make the lists comparable first</h3>\n<p>Most surprising overlaps are an identifier problem: mixed gene symbols and Ensembl IDs, trailing version numbers\n(ENSG00000141510.14 against ENSG00000141510), different species, and Excel turning SEPT9 into a date. All of them\nshrink an overlap for reasons that have nothing to do with biology. Deduplicate and normalise before counting.</p>\n<ul>\n<li><b>Thresholds decide the picture.</b> Lists cut at FDR 0.05 and at 0.01 overlap poorly even when the underlying\ndata agree completely. Cut both the same way, or compare ranks instead.</li>\n<li><b>The universe matters for any p-value.</b> An overlap of 200 is unremarkable between two lists of 5,000 drawn\nfrom 20,000, and striking between two lists of 300. A hypergeometric test needs the background you actually measured,\nnot every gene in the genome.</li>\n<li><b>Four sets is the practical limit.</b> The five-set version is unreadable; past four, an\n<a href=\"upset-plot-calculator\">UpSet plot</a> shows the same intersections legibly.</li>\n</ul>\n<p>Lists usually come from <a href=\"de-analysis-calculator\">differential expression</a> &mdash; cut them identically\nbefore comparing.</p>"
@@ -889,7 +892,8 @@
   ],
   "related": [
    "venn",
-   "de-analysis"
+   "de-analysis",
+   "enrichment-plot"
   ],
   "title": "UpSet Plot Generator for Set Intersections (Beyond Venn) | Xook",
   "description": "Visualise intersections between many sets where a Venn diagram fails: sorted intersection sizes, set totals and a matrix, exportable as SVG.",
@@ -1331,5 +1335,38 @@
   ],
   "guideTitle": "Getting a trustworthy Sanger editing estimate",
   "guide": "<h3>What to sequence</h3>\n<p>Amplify the target from the edited pool and from an unedited control with the <b>same primer pair</b>, ideally a 500&ndash;800 bp product with the cut site at least 150 bp from the sequencing primer, and sequence both with the same primer. Edited pools give a clean read up to the cut and a superposition of shifted reads after it. Check the control first in the <a href=\"ab1-viewer-calculator\">chromatogram viewer</a>: if it is already messy at the target, no decomposition can rescue it.</p>\n<h3>Reading the results</h3>\n<ul>\n<li><b>Total editing</b> is everything that is not the control sequence. <b>Frameshift score</b> counts only indels that are not a multiple of three, the ones likely to knock out a coding gene.</li>\n<li><b>R&sup2;</b> says how much of the downstream signal the &minus;10 to +10 bp model explains. A low value points to larger deletions, knock-in products or a mixed template, none of which are modelled.</li>\n<li><b>The discordance trace</b> should sit near zero upstream and rise sharply at the cut. A rise before the cut means the reads do not match; no rise means little editing.</li>\n</ul>\n<h3>Limits</h3>\n<p>This is a simplified estimate in the style of TIDE and ICE, not a copy of either. It cannot see inserted sequence, cannot separate indels in repetitive sequence and is not reliable below about 5% editing. Sanger-based methods have been shown to agree with deep sequencing only roughly, so confirm any edit that matters by amplicon sequencing.</p>\n<h3>References</h3>\n<ul>\n<li>Brinkman EK, Chen T, Amendola M, van Steensel B. <i>Easy quantitative assessment of genome editing by sequence trace decomposition.</i> Nucleic Acids Res. 2014;42(22):e168 (TIDE).</li>\n<li>Conant D, et al. <i>Inference of CRISPR edits from Sanger trace data.</i> CRISPR J. 2022;5(1):123&ndash;130 (ICE).</li>\n<li>Lawson CL, Hanson RJ. <i>Solving Least Squares Problems.</i> Prentice-Hall, 1974 (non-negative least squares).</li>\n</ul>\n<p>To choose the guide first, use the <a href=\"crispr-calculator\">sgRNA finder</a>; for the amplicon and primers, <a href=\"seq-tools-calculator\">sequence tools</a>.</p>"
+ },
+ "enrichment-plot": {
+  "h1": "GO &amp; KEGG Enrichment Dot Plot and Bar Plot Maker",
+  "methodTitle": "What the plot shows",
+  "method": "<p>The table is read exactly as your enrichment tool wrote it; nothing is re-tested here. Columns are recognised by name: <b>Description</b>, <b>Term</b> or <b>Pathway</b> for the label, <b>Count</b> or the numerator of <b>GeneRatio</b> / <b>Overlap</b> for the gene count, and <b>p.adjust</b>, <b>FDR</b>, <b>qvalue</b>, <b>Benjamini</b> or <b>Adjusted P-value</b> for significance. Metascape's log<sub>10</sub>(q) columns and g:Profiler's negative log<sub>10</sub> column are converted to &minus;log<sub>10</sub>(FDR).</p><p>In the dot plot, point <b>area</b> is proportional to the gene count (radius &prop; &radic;count) and colour follows &minus;log<sub>10</sub>(FDR) along the colour bar. The x axis is the <b>rich factor</b> (genes found in the term divided by the term's size in the background, from BgRatio, Pop Hits or term_size), the <b>gene ratio</b> (genes in the term divided by the number of input genes), the count, or &minus;log<sub>10</sub>(FDR). The lollipop and bar modes use the same colour and put the chosen measure on the length.</p><p>Terms are filtered at the FDR threshold, sorted by &minus;log<sub>10</sub>(FDR), rich factor or count, and cut to the top 5&ndash;25. Only the statistics already in your table are used, so if it carries only raw P values the tool says so.</p>",
+  "faq": [
+   [
+    "Which exports can I paste?",
+    "Tab or comma separated tables from clusterProfiler, DAVID, Metascape, Enrichr and g:Profiler. Columns are matched by header name, so a table from another tool works if it has a term column, a count or ratio, and a P or FDR column. A GeneRatio can be a fraction such as 15/200 or a decimal such as 0.075."
+   ],
+   [
+    "Does this run the enrichment test?",
+    "No. It only draws results you already have. Run the test upstream with a stated background gene set and a multiple-testing correction, then paste the table here. Nothing is uploaded."
+   ],
+   [
+    "Why is a term missing from the plot?",
+    "Either its FDR is at or above the threshold, or it is outside the top N after sorting. The note under the figure says how many terms passed."
+   ],
+   [
+    "Can I use the figure in a paper?",
+    "Yes. Download SVG for editing in a vector program, or the 300 dpi PNG. State in the legend that point area shows gene count and colour shows &minus;log<sub>10</sub>(FDR), and which tool and background produced the table."
+   ]
+  ],
+  "related": [
+   "de-analysis",
+   "heatmap",
+   "venn",
+   "upset-plot"
+  ],
+  "title": "Enrichment Dot and Bar Plot (GO, KEGG) | Xook",
+  "description": "Paste a GO or KEGG enrichment table from clusterProfiler, DAVID, Metascape, Enrichr or g:Profiler and get a bubble or bar plot as SVG or 300 dpi PNG, in your browser.",
+  "guideTitle": "Reading an enrichment plot",
+  "guide": "<h3>Choose the background first</h3>\n<p>Enrichment asks whether a term is over-represented <i>compared with a background</i>. The background should be the genes that could have been detected in your experiment: every gene expressed above your filter in RNA-seq, or every protein on the array or in the proteomics run. Leaving it at the whole genome inflates significance for tissue-specific genes, because most of the genome was never in play. Say which background you used in the legend.</p>\n<h3>Rich factor and FDR answer different questions</h3>\n<ul>\n<li><b>&minus;log<sub>10</sub>(FDR)</b> is how unlikely the overlap is by chance after multiple-testing correction. It grows with list size, so a large term with a modest effect can look very significant.</li>\n<li><b>Rich factor</b> is the fraction of the term's genes that are in your list. It measures how much of the pathway moved and does not depend on how many other terms were tested.</li>\n<li><b>Gene count</b> sets the point area. Large generic terms such as &ldquo;cell cycle&rdquo; collect many genes, so compare count with rich factor before calling a term specific.</li>\n</ul>\n<p>Report the FDR-corrected value, never the raw P, and treat near-duplicate terms (a GO parent and its child) as one finding. The gene lists often come from <a href=\"de-analysis-calculator\">differential expression</a>; to compare several lists first use a <a href=\"venn-calculator\">Venn diagram</a> or an <a href=\"upset-plot-calculator\">UpSet plot</a>, and a <a href=\"heatmap-calculator\">heatmap</a> shows the expression of the genes behind a term.</p>"
  }
 }

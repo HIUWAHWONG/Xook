@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.9.0 (2026-12-15)
+
+- [Enrichment dot &amp; bar plot](#/enrichment-plot) turns a GO or KEGG table from clusterProfiler, DAVID, Metascape, Enrichr or g:Profiler into a bubble, lollipop or bar plot (point area = gene count, colour = &minus;log<sub>10</sub>FDR), locally in your browser.
+
 ## 3.8.0 (2026-12-15)
 
 - [Plate reader parser](#/plate-reader-parser) can now express blanked wells as a percentage of a control group (with SD), loads a CCK-8 viability demo, and sends the doses and viability straight to [Dose-response &amp; IC50](#/doseresponse), which fits the curve on arrival. Normalization is only valid inside the assay&#39;s linear absorbance range.

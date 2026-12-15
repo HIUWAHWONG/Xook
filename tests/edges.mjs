@@ -424,6 +424,20 @@ await p.waitForTimeout(400);
 check("cfu", "formula present", await body(p), /CFU\/mL = mean colonies/);
 await p.close();
 
+p = await open("enrichment-plot");
+await p.waitForTimeout(400);
+await p.getByRole("button", { name: "Load worked example" }).click();
+await p.waitForTimeout(300);
+check("enrichment-plot", "the example draws points and says it is illustrative", await body(p), /Illustrative example values/);
+const dots = await p.locator(".fig-stage svg circle").count();
+if (dots < 5) { console.log(`  !! enrichment-plot / only ${dots} points drawn`); bad++; }
+else console.log(`  ok enrichment-plot / ${dots} points drawn`);
+await p.getByLabel("FDR below").fill("1e-10");
+await p.getByLabel("FDR below").dispatchEvent("input");
+await p.waitForTimeout(300);
+check("enrichment-plot", "a strict FDR threshold keeps only the strongest terms", await body(p), /pass the threshold|top \d+ of \d+ terms at FDR < 1e-10/);
+await p.close();
+
 p = await open("tally-counter");
 await p.waitForTimeout(400);
 check("tally-counter", "renders with no counts", await body(p), /Start clicking/i);
