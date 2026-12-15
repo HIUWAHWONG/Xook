@@ -31,6 +31,7 @@
     "nucleic-acid": '<path d="M9 2.8v16.4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V2.8"/><path d="M9 11.2h6"/><path d="M2.4 12h4M17.6 12h4.2M20.2 10.3 21.8 12l-1.6 1.7"/>',
     "copy-number": '<path d="M3.4 8.6h11v11h-11z"/><path d="M6.8 8.6V5.2h11v11h-3.4"/><path d="M10.2 5.2V2.4h11v11h-3.4"/>',
     qpcr: '<path d="M3.5 3.5v17h17"/><path d="M6 17.5c3.2 0 3.6-.6 4.6-3.6s1.8-6.4 4.6-6.4h5.4"/>',
+    "qpcr-plate": '<circle cx="6" cy="5.6" r="1.7"/><circle cx="12" cy="5.6" r="1.7"/><circle cx="18" cy="5.6" r="1.7"/><path d="M4.5 20.5v-6h3v6M10.5 20.5V10.5h3v10M16.5 20.5v-8.5h3v8.5M3 20.5h18"/>',
     "protein-mw": '<circle cx="4.6" cy="15.4" r="2.1"/><circle cx="10" cy="9.6" r="2.1"/><circle cx="15" cy="15" r="2.1"/><circle cx="19.8" cy="8.6" r="2.1"/><path d="M6.1 13.9 8.6 11.2M11.5 11.1 13.6 13.4M16.4 13.5l2-3.1"/>',
     "protein-wb": '<rect x="3.4" y="3.4" width="17.2" height="17.2" rx="2"/><path d="M6.6 9h3.8M13.6 9h3.8M6.6 15h3.8M13.6 15h3.8" stroke-width="3.2"/>',
 

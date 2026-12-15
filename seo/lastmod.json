@@ -160,7 +160,7 @@
   "date": "2026-12-14"
  },
  "recipes.html": {
-  "hash": "6eae65ddad2c85fd",
+  "hash": "b7aefb50aa8cae20",
   "date": "2026-12-15"
  },
  "1-kb-plus-dna-ladder-reference.html": {
@@ -244,11 +244,11 @@
   "date": "2026-12-15"
  },
  "reference.html": {
-  "hash": "c9057427081dde48",
+  "hash": "570619d38fd99e70",
   "date": "2026-12-15"
  },
  "index.html": {
-  "hash": "945e57c04c146f58",
+  "hash": "553c65395f8224f0",
   "date": "2026-12-15"
  },
  "acid-base-molarity-calculator.html": {
@@ -268,11 +268,11 @@
   "date": "2026-12-15"
  },
  "barplot-calculator.html": {
-  "hash": "cf1511a5967d8c41",
+  "hash": "862195ccb804cfea",
   "date": "2026-12-15"
  },
  "batch-nucleic-acid-qc-calculator.html": {
-  "hash": "d1dc1f96d3e30cb6",
+  "hash": "a72191b51869fa9d",
   "date": "2026-12-15"
  },
  "timers-calculator.html": {
@@ -324,11 +324,11 @@
   "date": "2026-12-15"
  },
  "nucleic-acid-calculator.html": {
-  "hash": "7ea0c12200b416f9",
+  "hash": "a537487bc9fcdc27",
   "date": "2026-12-15"
  },
  "copy-number-calculator.html": {
-  "hash": "dd9fd20ba56f61a6",
+  "hash": "44936c1d3be3e859",
   "date": "2026-12-15"
  },
  "ligation-calculator.html": {
@@ -356,7 +356,7 @@
   "date": "2026-12-15"
  },
  "heatmap-calculator.html": {
-  "hash": "2f33545ca4f77f3f",
+  "hash": "9b25085d8a610560",
   "date": "2026-12-15"
  },
  "flow-cytometry-mfi-calculator.html": {
@@ -368,7 +368,7 @@
   "date": "2026-12-15"
  },
  "gel-densitometry-calculator.html": {
-  "hash": "f9f773a4bdb7a753",
+  "hash": "c92909765bba9938",
   "date": "2026-12-15"
  },
  "venn-calculator.html": {
@@ -385,6 +385,10 @@
  },
  "molecular-weight-calculator.html": {
   "hash": "6116d70105ae0aa9",
+  "date": "2026-12-15"
+ },
+ "qpcr-plate-calculator.html": {
+  "hash": "f99321b820086e51",
   "date": "2026-12-15"
  },
  "pca-calculator.html": {
@@ -408,7 +412,7 @@
   "date": "2026-12-15"
  },
  "plate-calculator.html": {
-  "hash": "4cbbeb8d0380d8fd",
+  "hash": "b3d24c98f8d1571e",
   "date": "2026-12-15"
  },
  "plate-reader-parser-calculator.html": {
@@ -424,15 +428,15 @@
   "date": "2026-12-15"
  },
  "protein-wb-calculator.html": {
-  "hash": "4e994b70083b7b7c",
+  "hash": "78afb460f5375ee6",
   "date": "2026-12-15"
  },
  "protein-mw-calculator.html": {
-  "hash": "5926e20d13eaccda",
+  "hash": "86386493c7099262",
   "date": "2026-12-15"
  },
  "qpcr-calculator.html": {
-  "hash": "08dc9620aa4eebda",
+  "hash": "0cbe5bdd402237fc",
   "date": "2026-12-15"
  },
  "inventory-calculator.html": {

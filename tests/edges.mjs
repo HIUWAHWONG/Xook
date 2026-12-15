@@ -218,6 +218,33 @@ check("qpcr", "URL params auto-calculate", await body(p), /8\.00/);
 check("qpcr", "URL params fill Control Target by label", await p.locator(".field").filter({ has: p.locator("label", { hasText: /^Control.*Target Gene Ct/ }) }).locator("input").inputValue(), /^24\.1,24\.0,23\.9$/);
 await p.close();
 
+// Multi-gene plate analyzer: the example has one outlier well and one Undetermined well.
+p = await open("qpcr-plate");
+check("qpcr-plate", "replicate SD flagged", await body(p), /replicate SD .* above 0\.3/i);
+check("qpcr-plate", "Undetermined flagged", await body(p), /Undetermined well/i);
+check("qpcr-plate", "formula bar present", await body(p), /Reference = geometric mean of GAPDH, ACTB; calibrator = Control/);
+await p.click("button:has-text('Exclude flagged wells')");
+await p.waitForTimeout(300);
+{
+  const t = await body(p);
+  if (/replicate SD .* above 0\.3|Undetermined well\(s\)/.test(t)) { console.log("  !! qpcr-plate / exclusion did not clear the flags"); bad++; }
+  else console.log("  ok qpcr-plate / one-click exclusion clears the flags");
+}
+// Reference and calibrator are found by label text, never by position.
+await p.locator(".fig-field").filter({ has: p.locator("span", { hasText: /^Calibrator sample$/ }) }).locator("select").selectOption("Drug A");
+await p.waitForTimeout(300);
+check("qpcr-plate", "calibrator change recalculates", await body(p), /calibrator = Drug A/);
+await p.locator("label.fig-check").filter({ hasText: /^ACTB$/ }).locator("input").uncheck();
+await p.waitForTimeout(300);
+check("qpcr-plate", "single reference gene", await body(p), /Reference = GAPDH; calibrator = Drug A/);
+await p.locator("label.fig-check").filter({ hasText: /^GAPDH$/ }).locator("input").uncheck();
+await p.waitForTimeout(300);
+check("qpcr-plate", "no reference gene is explained", await body(p), /at least one reference gene/i);
+await p.fill("textarea", "");
+await p.waitForTimeout(300);
+check("qpcr-plate", "empty paste is explained", await body(p), /Paste columns named Sample, Target and Ct/);
+await p.close();
+
 p = await open("protein-wb");
 await p.waitForTimeout(600);
 check("protein-wb", "formula bar present", await body(p), /Standard curve: OD = /);
