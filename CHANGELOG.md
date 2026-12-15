@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.0 (2026-12-15)
+
+- [Gene Venn diagram](#/venn) now has a 2 Sets / 3 Sets switch, one-click 2- and 3-set examples, per-list unique counts, an ignore-case toggle, click-to-inspect regions with Copy list and CSV export, and an Excel date-mangled gene name warning.
+
 ## 3.2.0 (2026-12-09)
 
 Four tools that fill holes in what was already here rather than opening a new subject: the site had antibody dilutions but no antibiotics, protein molecular weight but no small-molecule one, buffer recipes but no pH, and rpm↔×g but no way to move a spin between rotors.

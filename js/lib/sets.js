@@ -126,7 +126,67 @@
     return [...keep.values()].sort((a, b) => String(a).localeCompare(String(b)));
   }
 
-  const api = { parseList, intersections, sortRows, sharedBy };
+  /**
+   * The seven (or three) regions of a 2- or 3-set Venn diagram, each with its genes.
+   *
+   * Regions are disjoint: the mask-3 region of three sets is "A and B but not C". `mask` has bit i
+   * set when the region lies inside set i, so a click at a point can be mapped to a region by testing
+   * which circles contain it. Empty regions are kept (at size 0) so the diagram can label them.
+   * Anything past three sets is ignored, because a circle diagram stops being readable there.
+   */
+  function venn(sets, opts) {
+    const o = Object.assign({ caseInsensitive: true }, opts || {});
+    const used = (sets || []).slice(0, 3);
+    if (used.length < 2) throw new Error("Give two or three lists for a Venn diagram.");
+    const n = used.length;
+    const parsed = used.map((s) => parseList((s.items || []).join ? (s.items || []).join("\n") : s.items, { caseInsensitive: o.caseInsensitive }));
+    const res = intersections(used.map((s, i) => ({ name: s.name, items: parsed[i].items })),
+      { caseInsensitive: o.caseInsensitive, includeEmpty: true });
+    const byMask = new Map(res.intersections.map((r) => [r.mask, r]));
+    const names = used.map((s) => s.name);
+    const regions = [];
+    for (let mask = 1; mask < (1 << n); mask++) {
+      const r = byMask.get(mask);
+      const members = [];
+      for (let i = 0; i < n; i++) if (mask & (1 << i)) members.push(i);
+      const label = members.length === 1 ? "Only in " + names[members[0]]
+        : members.length === n ? "In all " + n + " lists"
+          : members.map((i) => names[i]).join(" & ") + " only";
+      regions.push({ mask, sets: members, label, size: r ? r.size : 0, items: r ? r.items : [] });
+    }
+    return {
+      n, names, regions, union: res.elements, setSizes: res.setSizes,
+      duplicates: parsed.map((p) => p.duplicates), raw: parsed.map((p) => p.total),
+    };
+  }
+
+  const csvCell = (v) => (/[",\r\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v));
+
+  /** One region as a one-column CSV with the region's label as the header. */
+  function regionCSV(region) {
+    return [csvCell(region.label)].concat(region.items.map(csvCell)).join("\n") + "\n";
+  }
+
+  /** Every region side by side: one column per region, padded to the longest. */
+  function allRegionsCSV(result) {
+    const cols = result.regions;
+    const rows = Math.max(0, ...cols.map((r) => r.items.length));
+    const lines = [cols.map((r) => csvCell(r.label)).join(",")];
+    for (let i = 0; i < rows; i++) lines.push(cols.map((r) => (i < r.items.length ? csvCell(r.items[i]) : "")).join(","));
+    return lines.join("\n") + "\n";
+  }
+
+  /**
+   * Items that look like spreadsheet-mangled gene symbols: MARCH1 becomes "1-Mar", SEPT9 "9-Sep"
+   * (or "Sep-09" depending on locale). Those never match the symbol in another list.
+   */
+  function excelDateGenes(items) {
+    const mon = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)";
+    const re = new RegExp("^(?:\\d{1,2}-" + mon + "|" + mon + "-\\d{1,2})$", "i");
+    return (items || []).filter((x) => re.test(String(x).trim()));
+  }
+
+  const api = { parseList, intersections, sortRows, sharedBy, venn, regionCSV, allRegionsCSV, excelDateGenes };
   root.LK = root.LK || {};
   root.LK.sets = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
