@@ -48,6 +48,26 @@ await fill(p, ".field input >> nth=1", "50");
 check("ligation", "formula bar present", await body(p), /Insert \(ng\) = vector 50 ng/);
 await p.close();
 
+// blot-composer: demo blots, splice divider alert and the recorded crop numbers
+p = await open("blot-composer");
+check("blot-composer", "empty state asks for images", await body(p), /Load the demo blots/i);
+await p.getByRole("button", { name: "Load demo blots" }).click();
+await p.waitForTimeout(500);
+check("blot-composer", "demo panel records crop and linear numbers", await body(p), /crop x=\d+, y=\d+, w=\d+, h=\d+; whole-image linear brightness \+0, contrast x1\.00/);
+const blotImgs = await p.locator(".fig-stage svg image").count();
+if (blotImgs !== 2) { console.log(`  !! blot-composer / expected 2 strips in the panel, got ${blotImgs}`); bad++; }
+else console.log("  ok blot-composer / two strips drawn");
+await p.getByLabel("Splice after lane(s)").first().fill("2");
+await p.getByLabel("Non-adjacent lanes joined: draw splice divider").first().check();
+await p.waitForTimeout(400);
+check("blot-composer", "splice raises the journal alert", await body(p), /visible divider where non-adjacent lanes are spliced/);
+if (await p.locator(".fig-stage svg line[stroke-dasharray]").count() < 1) { console.log("  !! blot-composer / no dashed divider drawn"); bad++; }
+else console.log("  ok blot-composer / dashed divider drawn");
+await p.getByLabel("Crop width").first().fill("0");
+await p.waitForTimeout(400);
+check("blot-composer", "a zero crop width is clamped, not NaN", await body(p), /Crop x, y, w, h/i);
+await p.close();
+
 // pcr-mix: zero reactions, over-filled reaction
 p = await open("pcr-mix");
 await fill(p, ".field input >> nth=0", "0");

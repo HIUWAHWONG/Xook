@@ -362,7 +362,8 @@
   ],
   "related": [
    "stdcurve",
-   "gel-sim"
+   "gel-sim",
+   "blot-composer"
   ],
   "guideTitle": "Loading a western blot evenly",
   "guide": "<h3>The standard curve decides everything downstream</h3>\n<p>BCA and Bradford are both non-linear outside their range. Keep every sample <b>inside</b> the standards &mdash; a\nreading above the top standard is extrapolation, not measurement, and a reading below the blank is a plate problem\n(a bubble, the wrong blank well, read too early), not a very dilute sample. An R<sup>2</sup> below about 0.99 means the\nline is not describing the standards at all.</p>\n<h3>Which assay for which sample</h3>\n<ul>\n<li><b>BCA</b> tolerates detergent (up to about 5% SDS) but is thrown by reducing agents: DTT and\n&beta;-mercaptoethanol above about 1 mM inflate every reading.</li>\n<li><b>Bradford</b> tolerates reducing agents but not detergent, and it responds very differently to different\nproteins &mdash; a BSA standard can overstate a protein poor in arginine by twofold.</li>\n<li><b>Dilute the lysis buffer out</b> rather than correcting for it, and include the same buffer in the blank.</li>\n</ul>\n<h3>Loading</h3>\n<p>20&ndash;30 &micro;g per lane is typical for a mini-gel; a 10-well 1.0 mm comb holds about 30 &micro;L, so a sample\nneeding more than that cannot be loaded at the asked-for mass whatever the arithmetic says. Equalise the total volume\nacross lanes with lysis buffer, not just the protein mass, or the lanes run at different speeds. A loading control\noutside the linear range of the detection is the commonest reason a blot \"normalises\" the wrong way &mdash; see\n<a href=\"gel-densitometry-calculator\">gel densitometry</a> for what saturation does to a ratio.</p>\n<p>Pick the acrylamide percentage and run time with the <a href=\"gel-sim-calculator\">SDS-PAGE gel simulator</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: standard curve OD = 0.9303 &times; conc + 0.0812 (BSA, R<sup>2</sup> = 1.000), a sample reading OD 0.620 at a 1 : 5 dilution, 30 &micro;g to load per lane, a 20 &micro;L well and 5&times; loading buffer.<br>Step 1: conc = (0.620 &minus; 0.0812) &divide; 0.9303 &times; 5 = 2.896 &micro;g/&micro;L.<br>Step 2: sample = 30 &divide; 2.896 = 10.36 &micro;L; dye = 20 &divide; 5 = 4.00 &micro;L; lysis buffer = 20 &minus; 10.36 &minus; 4.00 = 5.64 &micro;L. The three volumes add up to the 20 &micro;L well.</p>\n<p><a href=\"#/protein-wb?protein-per-lane=30&amp;well-volume=20&amp;loading-buffer=5\">Load this example into the calculator &rarr;</a></p>\n"
@@ -1083,7 +1084,8 @@
   "guideTitle": "Quantifying a blot without fooling yourself",
   "guide": "<h3>Saturation is the failure you cannot see in the numbers</h3>\n<p>A band at the top of the detector's range reads <b>lower</b> than it is, so the ratio moves the wrong way and\nnothing in the arithmetic looks odd. Check the raw intensities against the bit depth: anything within a couple of\npercent of 255 (8-bit) or 65,535 (16-bit) is saturated. Re-image with a shorter exposure; no correction recovers it.</p>\n<ul>\n<li><b>Both signals must be in the linear range.</b> A loading control exposed to saturation flattens the very\ndifferences you are normalising to, which usually makes a real effect disappear.</li>\n<li><b>Subtract a local background</b>, from an equal-area box beside the band on the same lane, not a global value.</li>\n<li><b>Normalise to total protein where you can.</b> Stain-free or Ponceau beats GAPDH or actin, both of which change\nwith confluence, hypoxia and most treatments.</li>\n<li><b>Express against the control group, not against lane 1.</b> With n = 3 the control mean is the sensible\ndenominator; a single lane carries its own error into every other value.</li>\n</ul>\n<p>For the loading that produced the blot see <a href=\"protein-wb-calculator\">BCA / Bradford &amp; WB loading</a>, and\nfor plotting groups with their points, <a href=\"barplot-calculator\">bar plots</a>.</p>\n<p>To plan the gel before you run it, use the <a href=\"gel-sim-calculator\">agarose &amp; SDS-PAGE gel simulator</a>.</p>",
   "related": [
-   "gel-sim"
+   "gel-sim",
+   "blot-composer"
   ]
  },
  "cfu": {
@@ -1157,9 +1159,46 @@
    "gel-densitometry",
    "restriction",
    "protein-wb",
-   "lab-flow"
+   "lab-flow",
+   "blot-composer"
   ],
   "guideTitle": "Gel electrophoresis: protocol and bench guide",
   "guide": "<p>A gel answers one question &mdash; is what I think is in the tube actually in the tube &mdash; and most failed gels fail for reasons that are visible before the gel is poured. Running it here first costs a minute and settles the two choices that matter: the percentage and the run.</p><p><b>Pick the percentage from the fragments, not from habit.</b> A 1% agarose gel is the default in most labs, and it resolves about 500&ndash;10,000 bp. If the diagnostic difference in your digest is 250 bp against 300 bp, a 1% gel will show you one band and you will conclude the wrong thing. Put both sizes into a lane here and raise the percentage until they separate.</p><p><b>Watch the dye, not the clock.</b> Bromophenol blue migrates with roughly 300&ndash;500 bp on a 1% gel. Once the front is off the end, every fragment smaller than it has gone with it, and a lane that looks empty may simply have run out. The simulator draws the front as a dashed line, so a run that would lose your product shows it before you set the timer.</p><p><b>Voltage is not free speed.</b> Running an agarose gel much above 5&ndash;8 V per cm heats the buffer, and a hot gel smiles: the middle lanes run ahead of the outer ones and sizing goes out. If a gel is in a hurry, a shorter gel at the same field is better than the same gel at double the volts.</p><p><b>Load less than you think.</b> Over about 100 ng in a single band, DNA trails behind itself and the band bows &mdash; the sizing error that follows is larger than anything else here. For <a href=\"protein-wb-calculator\">western blots</a> the same applies in micrograms: a single protein band over about 3 &micro;g distorts its neighbours.</p><p>Once the gel is run and photographed, <a href=\"gel-densitometry-calculator\">gel densitometry</a> turns the lanes into numbers, <a href=\"restriction-calculator\">restriction digest</a> predicts the fragments a digest should give, and <a href=\"lab-flow-calculator\">the flow simulator</a> runs the whole digest-and-gel as one protocol.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: a digest that should give 250 and 300 bp fragments, 40 ng in the lane, run at 100 V for 45 min.<br>Step 1: on a 1% agarose gel the dye front is 100 &times; 45 &times; 0.0015 &divide; 1.0 = 6.75 cm down and the pair sit 0.8 mm apart, so the simulator warns that they will read as one band.<br>Step 2: change to 2% agarose and the same run puts them at 3.1 and 2.8 cm, 3 mm apart and clearly two bands, with the front well inside the 8 cm gel.</p>\n<p><a href=\"#/gel-sim?gel-percentage=2&amp;lane-1-sizes-in-bp=250%2C300&amp;lane-1-load-in-ng=40\">Load this example into the simulator &rarr;</a></p>\n"
+ },
+ "blot-composer": {
+  "h1": "Western Blot &amp; Gel Panel Composer for Journal Figures",
+  "title": "Western Blot Panel Composer - Crop, Splice, Label, Un-cropped Source Sheet | Xook",
+  "description": "Crop blot strips, apply one linear brightness and contrast, add lane labels, kDa markers and splice dividers, then export the figure (PNG, SVG) and an un-cropped source sheet. Runs in your browser.",
+  "methodTitle": "How the panel is built",
+  "method": "<p>Each strip is a rectangular crop of one source image, scaled to the width of the lanes it carries and never stretched: its height follows the crop's own aspect ratio. Brightness and contrast are one linear map for the whole image, <b>out = contrast &times; (in &minus; 128) + 128 + brightness</b>, clamped to 8 bits. There is no local, gamma or curve adjustment, so what the tool does is what journals permit.</p><p>The crop box, the source size and both adjustment numbers are written into the formula bar, ready for the bench log or a figure legend. The second export draws every <b>un-cropped</b> source once, with the crop boxes in red dashed lines, the lane labels and the kDa markers, which is the sheet reviewers ask for. Images are decoded and drawn in your browser; nothing is uploaded.</p>",
+  "faq": [
+   [
+    "How do I show that lanes were spliced?",
+    "Where lanes that were not next to each other on the gel are placed side by side, draw a clear divider (a thin line or a gap) between them, say so in the figure legend, and provide the full un-cropped blot as source data. Tick the splice option on the strip and give the lane after which the divider goes; the tool draws it and reminds you of the rest."
+   ],
+   [
+    "Which brightness and contrast changes are acceptable?",
+    "Journals such as <i>Nature</i>, <i>Cell</i>, <i>JBC</i> and <i>PLOS ONE</i> allow adjustments that are applied linearly to the whole image and do not obscure or remove information. Local changes, selective erasing and non-linear tools such as gamma or curves are not accepted. This tool only offers the linear, whole-image kind and records the values."
+   ],
+   [
+    "Do I need to supply the un-cropped blots?",
+    "Almost always. <i>Nature</i> portfolio journals ask for uncropped scans with size markers in the source data, <i>JBC</i> and <i>PLOS ONE</i> ask for the original images underlying every blot, and <i>Cell</i> Press asks for original, unprocessed data on request. The un-cropped source button builds one sheet you can attach."
+   ],
+   [
+    "What resolution should the panel have?",
+    "Line art and blots are usually asked for at 300 dpi or more at final size. The PNG export is 3&times; the on-screen size, and the tool warns when a crop has fewer source pixels than that, because enlarging a small crop adds no detail."
+   ],
+   [
+    "Can I use colour images or film scans?",
+    "Yes. Any image your browser can open works, and the same linear adjustment is applied to every colour channel. Scan film or capture at the highest bit depth and avoid saturated bands, since a saturated band cannot be quantified later."
+   ]
+  ],
+  "related": [
+   "gel-densitometry",
+   "gel-sim",
+   "protein-wb"
+  ],
+  "guideTitle": "Preparing blot figures that pass image checks",
+  "guide": "<h3>What editors and reviewers look for</h3>\n<p>Image-integrity checks at <i>Nature</i>, <i>Cell</i>, <i>JBC</i> and <i>PLOS</i> come down to a few habits: crop sensibly, adjust the whole image linearly, mark every splice, and keep the originals.</p>\n<ul>\n<li><b>Cropping.</b> A strip may be cropped to the band of interest, but leave enough of the lane and the nearest size markers to show where it sits. Report the crop and show the full blot with the marker positions in the supplement.</li>\n<li><b>Linear, whole-image adjustment only.</b> Brightness and contrast are acceptable when applied equally across the entire image and when they do not hide background or bands. Gamma, curves, dodge, burn, clone and erase are not. Write the values down: this tool puts them in the formula bar.</li>\n<li><b>Splices.</b> Lanes from different gels, or from non-adjacent positions on one gel, must be separated by a visible divider and mentioned in the legend. A dashed line or a white gap is the usual convention.</li>\n<li><b>Loading controls.</b> Show the control from the same membrane or an identically processed one, and label it with the protein and its size.</li>\n<li><b>Source data.</b> Provide the un-cropped images with the size markers and the cropped region indicated. The second export here is built for exactly that.</li>\n</ul>\n<p>Check the target journal's current author instructions, as wording and formats change. To quantify the bands before you compose the figure use <a href=\"gel-densitometry-calculator\">gel densitometry</a>; to plan the gel see the <a href=\"gel-sim-calculator\">gel simulator</a> and the <a href=\"protein-wb-calculator\">protein and WB loading calculator</a>.</p>"
  }
 }

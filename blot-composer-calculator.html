@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Western Blot Panel Composer - Crop, Splice, Label, Un-cropped Source Sheet | Xook</title>
+  <meta name="description" content="Crop blot strips, apply one linear brightness and contrast, add lane labels, kDa markers and splice dividers, then export the figure (PNG, SVG) and an un-cropped source sheet. Runs in your browser.">
+  <link rel="canonical" href="https://xook.uk/blot-composer-calculator">
+  <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
+  <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xook">
+  <meta property="og:title" content="Western Blot Panel Composer - Crop, Splice, Label, Un-cropped Source Sheet | Xook">
+  <meta property="og:description" content="Crop blot strips, apply one linear brightness and contrast, add lane labels, kDa markers and splice dividers, then export the figure (PNG, SVG) and an un-cropped source sheet. Runs in your browser.">
+  <meta property="og:url" content="https://xook.uk/blot-composer-calculator">
+  <meta property="og:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xook">
+  <link rel="stylesheet" href="css/app.css?v=bc096519b7">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Western blot & gel panel composer (Xook)","url":"https://xook.uk/blot-composer-calculator","description":"Crop and label blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I show that lanes were spliced?","acceptedAnswer":{"@type":"Answer","text":"Where lanes that were not next to each other on the gel are placed side by side, draw a clear divider (a thin line or a gap) between them, say so in the figure legend, and provide the full un-cropped blot as source data. Tick the splice option on the strip and give the lane after which the divider goes; the tool draws it and reminds you of the rest."}},{"@type":"Question","name":"Which brightness and contrast changes are acceptable?","acceptedAnswer":{"@type":"Answer","text":"Journals such as \u003ci>Nature\u003c/i>, \u003ci>Cell\u003c/i>, \u003ci>JBC\u003c/i> and \u003ci>PLOS ONE\u003c/i> allow adjustments that are applied linearly to the whole image and do not obscure or remove information. Local changes, selective erasing and non-linear tools such as gamma or curves are not accepted. This tool only offers the linear, whole-image kind and records the values."}},{"@type":"Question","name":"Do I need to supply the un-cropped blots?","acceptedAnswer":{"@type":"Answer","text":"Almost always. \u003ci>Nature\u003c/i> portfolio journals ask for uncropped scans with size markers in the source data, \u003ci>JBC\u003c/i> and \u003ci>PLOS ONE\u003c/i> ask for the original images underlying every blot, and \u003ci>Cell\u003c/i> Press asks for original, unprocessed data on request. The un-cropped source button builds one sheet you can attach."}},{"@type":"Question","name":"What resolution should the panel have?","acceptedAnswer":{"@type":"Answer","text":"Line art and blots are usually asked for at 300 dpi or more at final size. The PNG export is 3&times; the on-screen size, and the tool warns when a crop has fewer source pixels than that, because enlarging a small crop adds no detail."}},{"@type":"Question","name":"Can I use colour images or film scans?","acceptedAnswer":{"@type":"Answer","text":"Yes. Any image your browser can open works, and the same linear adjustment is applied to every colour channel. Scan film or capture at the highest bit depth and avoid saturated bands, since a saturated band cannot be quantified later."}}]}]</script>
+  <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
+  <script>if(!location.hash)history.replaceState(null,"","#/blot-composer");</script>
+</head>
+<body>
+  <!-- GENERATED by scripts/build-pages.mjs from scripts/page-template.html. Edit the template, not this file. -->
+  <div id="app"></div>
+  <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
+
+  <article id="page-info" class="page-info" data-tool="blot-composer">
+    <h1 class="seo-h1">Western Blot &amp; Gel Panel Composer for Journal Figures</h1>
+    <h2>About the Western blot &amp; gel panel composer tool</h2>
+    <p>Crop and label blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.</p>
+    <h3>How the panel is built</h3>
+    <p>Each strip is a rectangular crop of one source image, scaled to the width of the lanes it carries and never stretched: its height follows the crop's own aspect ratio. Brightness and contrast are one linear map for the whole image, <b>out = contrast &times; (in &minus; 128) + 128 + brightness</b>, clamped to 8 bits. There is no local, gamma or curve adjustment, so what the tool does is what journals permit.</p><p>The crop box, the source size and both adjustment numbers are written into the formula bar, ready for the bench log or a figure legend. The second export draws every <b>un-cropped</b> source once, with the crop boxes in red dashed lines, the lane labels and the kDa markers, which is the sheet reviewers ask for. Images are decoded and drawn in your browser; nothing is uploaded.</p>
+    <h3>How do I show that lanes were spliced?</h3>
+    <p>Where lanes that were not next to each other on the gel are placed side by side, draw a clear divider (a thin line or a gap) between them, say so in the figure legend, and provide the full un-cropped blot as source data. Tick the splice option on the strip and give the lane after which the divider goes; the tool draws it and reminds you of the rest.</p>
+    <h3>Which brightness and contrast changes are acceptable?</h3>
+    <p>Journals such as <i>Nature</i>, <i>Cell</i>, <i>JBC</i> and <i>PLOS ONE</i> allow adjustments that are applied linearly to the whole image and do not obscure or remove information. Local changes, selective erasing and non-linear tools such as gamma or curves are not accepted. This tool only offers the linear, whole-image kind and records the values.</p>
+    <h3>Do I need to supply the un-cropped blots?</h3>
+    <p>Almost always. <i>Nature</i> portfolio journals ask for uncropped scans with size markers in the source data, <i>JBC</i> and <i>PLOS ONE</i> ask for the original images underlying every blot, and <i>Cell</i> Press asks for original, unprocessed data on request. The un-cropped source button builds one sheet you can attach.</p>
+    <h3>What resolution should the panel have?</h3>
+    <p>Line art and blots are usually asked for at 300 dpi or more at final size. The PNG export is 3&times; the on-screen size, and the tool warns when a crop has fewer source pixels than that, because enlarging a small crop adds no detail.</p>
+    <h3>Can I use colour images or film scans?</h3>
+    <p>Yes. Any image your browser can open works, and the same linear adjustment is applied to every colour channel. Scan film or capture at the highest bit depth and avoid saturated bands, since a saturated band cannot be quantified later.</p>
+    <h2>Preparing blot figures that pass image checks</h2>
+    <h3>What editors and reviewers look for</h3>
+    <p>Image-integrity checks at <i>Nature</i>, <i>Cell</i>, <i>JBC</i> and <i>PLOS</i> come down to a few habits: crop sensibly, adjust the whole image linearly, mark every splice, and keep the originals.</p>
+    <ul>
+    <li><b>Cropping.</b> A strip may be cropped to the band of interest, but leave enough of the lane and the nearest size markers to show where it sits. Report the crop and show the full blot with the marker positions in the supplement.</li>
+    <li><b>Linear, whole-image adjustment only.</b> Brightness and contrast are acceptable when applied equally across the entire image and when they do not hide background or bands. Gamma, curves, dodge, burn, clone and erase are not. Write the values down: this tool puts them in the formula bar.</li>
+    <li><b>Splices.</b> Lanes from different gels, or from non-adjacent positions on one gel, must be separated by a visible divider and mentioned in the legend. A dashed line or a white gap is the usual convention.</li>
+    <li><b>Loading controls.</b> Show the control from the same membrane or an identically processed one, and label it with the protein and its size.</li>
+    <li><b>Source data.</b> Provide the un-cropped images with the size markers and the cropped region indicated. The second export here is built for exactly that.</li>
+    </ul>
+    <p>Check the target journal's current author instructions, as wording and formats change. To quantify the bands before you compose the figure use <a href="gel-densitometry-calculator">gel densitometry</a>; to plan the gel see the <a href="gel-sim-calculator">gel simulator</a> and the <a href="protein-wb-calculator">protein and WB loading calculator</a>.</p>
+    <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
+    <h2>More data &amp; plots tools</h2>
+    <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="stdcurve-calculator">Standard curve</a> · <a href="upset-plot-calculator">UpSet plot</a></p>
+    <h2>Often used with</h2>
+    <p><a href="gel-densitometry-calculator">Gel densitometry</a> · <a href="gel-sim-calculator">Agarose &amp; SDS-PAGE gel simulator</a> · <a href="protein-wb-calculator">Protein assay &amp; Western loading</a></p>
+  </article>
+
+  <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
+  <script src="js/version.js?v=bc096519b7"></script>
+  <script src="js/lib/units.js?v=bc096519b7"></script>
+  <script src="js/lib/bench-log.js?v=bc096519b7"></script>
+  <script src="js/lib/bench-mode.js?v=bc096519b7"></script>
+  <script src="js/lib/bench.js?v=bc096519b7"></script>
+  <script src="js/lib/labdata.js?v=bc096519b7"></script>
+  <script src="js/lib/nucleic.js?v=bc096519b7"></script>
+  <script src="js/lib/plate.js?v=bc096519b7"></script>
+  <script src="js/lib/qr.js?v=bc096519b7"></script>
+  <script src="js/lib/solutions.js?v=bc096519b7"></script>
+  <script src="js/lib/tubes.js?v=bc096519b7"></script>
+  <script src="js/ui.js?v=bc096519b7"></script>
+  <script src="js/icons.js?v=bc096519b7"></script>
+  <script src="js/ads.js?v=bc096519b7"></script>
+  <script src="js/store.js?v=bc096519b7"></script>
+  <script src="js/tools-manifest.js?v=bc096519b7"></script>
+
+  <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
+  <script src="js/lib/plot.js?v=bc096519b7"></script>
+  <script src="js/lib/figui.js?v=bc096519b7"></script>
+  <script src="js/lib/blot-geometry.js?v=bc096519b7"></script>
+  <script src="js/tools/blot-composer.js?v=bc096519b7"></script>
+
+  <script src="js/app.js?v=bc096519b7"></script>
+</body>
+</html>

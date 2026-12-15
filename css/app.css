@@ -857,10 +857,10 @@ button, a, .chip, .tool-card, summary, label { touch-action: manipulation; }
 .bench-alert-dot { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-top: 1px;
   border-radius: 50%; font-size: 11px; font-weight: 700; background: var(--warn); color: #fff; }
   border-radius: 50%; font-size: 11px; font-weight: 700; background: currentColor; color: var(--panel); }
-.formula-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px;
+.formula-bar { display: flex; align-items: flex-start; min-width: 0; justify-content: space-between; gap: 8px; margin-top: 12px;
   padding: 7px 10px; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); }
 .formula-text { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
-  color: var(--muted); overflow-x: auto; white-space: nowrap; flex: 1; }
+  color: var(--muted); white-space: normal; overflow-wrap: anywhere; flex: 1 1 0; min-width: 0; }
 .formula-copy { flex: none; font: inherit; font-size: 11.5px; font-weight: 500; padding: 3px 8px; min-height: 24px;
   border: 1px solid var(--field-line); border-radius: 6px; background: var(--panel); color: var(--text); cursor: pointer; }
 .formula-copy:hover { border-color: var(--accent); color: var(--accent); }
