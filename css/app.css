@@ -882,6 +882,10 @@ button, a, .chip, .tool-card, summary, label { touch-action: manipulation; }
 .recipe-card span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--muted); }
 .recipe-back { margin-top: 32px; }
 
+/* ---------- reference table pages ---------- */
+.ref-table th[scope="row"] { font-weight: 500; text-align: left; white-space: normal; }
+.ref-table td { font-variant-numeric: tabular-nums; }
+
 /* ---------- result actions (copy / save tube / share link) ---------- */
 .result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 .result-actions .btn-copy { margin-top: 0; }

@@ -195,7 +195,9 @@ else {
 // ---- the written pages, and the recipe landing pages ----
 const recipePages = Object.keys(JSON.parse(readFileSync(new URL("../seo/recipes.json", import.meta.url), "utf8")))
   .map((slug) => slug + "-recipe.html");
-for (const name of ["about.html", "privacy.html", "recipes.html", ...recipePages]) {
+const referencePages = Object.keys(JSON.parse(readFileSync(new URL("../seo/reference.json", import.meta.url), "utf8")))
+  .map((slug) => slug + "-reference.html");
+for (const name of ["about.html", "privacy.html", "recipes.html", "reference.html", ...recipePages, ...referencePages]) {
   const p = await ctx.newPage();
   const errs = watch(p);
   await p.goto(`${base}/${name}`, { waitUntil: "networkidle" });
@@ -212,4 +214,4 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(`Smoke test passed: ${ids.length} tool pages, the home page, 3 written pages and `
-  + `${recipePages.length} recipe pages, with no errors.`);
+  + `${recipePages.length} recipe pages, ${referencePages.length} reference pages, with no errors.`);

@@ -1,0 +1,2127 @@
+{
+ "1-kb-plus-dna-ladder": {
+  "name": "1 kb Plus DNA Ladder",
+  "group": "Ladders & Markers",
+  "h1": "1 kb Plus DNA Ladder Band Sizes (NEB & Thermo)",
+  "description": "1 kb Plus DNA Ladder band sizes: NEB N3200 (100 bp to 10,002 bp, 19 bands with ng per band) and Thermo GeneRuler 1 kb Plus (75 bp to 20,000 bp, 15 bands), with loading advice.",
+  "intro": "<p>&ldquo;1 kb Plus&rdquo; is not one product. <b>NEB&rsquo;s 1 kb Plus DNA Ladder (N3200)</b> runs 100&nbsp;bp to 10,002&nbsp;bp, while <b>Thermo Scientific GeneRuler 1 kb Plus</b> runs 75&nbsp;bp to 20,000&nbsp;bp with different band sizes. Check which one is in your freezer before you read a size off the gel.</p>",
+  "tables": [
+   {
+    "caption": "NEB 1 kb Plus DNA Ladder (N3200): 19 bands, 0.5 &micro;g load",
+    "head": [
+     "Band",
+     "Size (bp)",
+     "Mass at 0.5 &micro;g (ng)",
+     "% of mass*"
+    ],
+    "rows": [
+     [
+      "1",
+      "10,002",
+      "20",
+      "4.0%"
+     ],
+     [
+      "2",
+      "8,001",
+      "20",
+      "4.0%"
+     ],
+     [
+      "3",
+      "6,001",
+      "24",
+      "4.8%"
+     ],
+     [
+      "4",
+      "5,001",
+      "20",
+      "4.0%"
+     ],
+     [
+      "5",
+      "4,001",
+      "16",
+      "3.2%"
+     ],
+     [
+      "6",
+      "3,001",
+      "60",
+      "12.0%"
+     ],
+     [
+      "7",
+      "2,017",
+      "20",
+      "4.0%"
+     ],
+     [
+      "8",
+      "1,517",
+      "28.5",
+      "5.7%"
+     ],
+     [
+      "9",
+      "1,200",
+      "22.5",
+      "4.5%"
+     ],
+     [
+      "10",
+      "1,000",
+      "61",
+      "12.2%"
+     ],
+     [
+      "11",
+      "900",
+      "17",
+      "3.4%"
+     ],
+     [
+      "12",
+      "800",
+      "15.5",
+      "3.1%"
+     ],
+     [
+      "13",
+      "700",
+      "13.5",
+      "2.7%"
+     ],
+     [
+      "14",
+      "600",
+      "11.5",
+      "2.3%"
+     ],
+     [
+      "15",
+      "500 / 517",
+      "62",
+      "12.4%"
+     ],
+     [
+      "16",
+      "400",
+      "24.5",
+      "4.9%"
+     ],
+     [
+      "17",
+      "300",
+      "18.5",
+      "3.7%"
+     ],
+     [
+      "18",
+      "200",
+      "16",
+      "3.2%"
+     ],
+     [
+      "19",
+      "100",
+      "30.5",
+      "6.1%"
+     ]
+    ],
+    "note": "<p class=\"hint\">The 500, 1,000 and 3,000&nbsp;bp bands are intensified as reference points. The 500 and 517&nbsp;bp fragments run as one band (500/517). NEB recommends 0.5&ndash;1&nbsp;&micro;g per lane on a 1&ndash;1.4% agarose gel, with the best separation at 1.2%; the masses listed are for 0.5&nbsp;&micro;g. NEB stores it in 10&nbsp;mM Tris-HCl, 1&nbsp;mM EDTA, pH&nbsp;8.</p><p class=\"hint\">* Percentages are calculated here from the vendor&rsquo;s ng values (each band divided by the sum of the listed masses); the vendor does not print them.</p>"
+   },
+   {
+    "caption": "Thermo Scientific GeneRuler 1 kb Plus DNA Ladder: 15 bands",
+    "head": [
+     "Band",
+     "Size (bp)",
+     "Note"
+    ],
+    "rows": [
+     [
+      "1",
+      "20,000",
+      "&nbsp;"
+     ],
+     [
+      "2",
+      "10,000",
+      "&nbsp;"
+     ],
+     [
+      "3",
+      "7,000",
+      "&nbsp;"
+     ],
+     [
+      "4",
+      "5,000",
+      "Reference band"
+     ],
+     [
+      "5",
+      "4,000",
+      "&nbsp;"
+     ],
+     [
+      "6",
+      "3,000",
+      "&nbsp;"
+     ],
+     [
+      "7",
+      "2,000",
+      "&nbsp;"
+     ],
+     [
+      "8",
+      "1,500",
+      "Reference band"
+     ],
+     [
+      "9",
+      "1,000",
+      "&nbsp;"
+     ],
+     [
+      "10",
+      "700",
+      "&nbsp;"
+     ],
+     [
+      "11",
+      "500",
+      "Reference band"
+     ],
+     [
+      "12",
+      "400",
+      "&nbsp;"
+     ],
+     [
+      "13",
+      "300",
+      "&nbsp;"
+     ],
+     [
+      "14",
+      "200",
+      "&nbsp;"
+     ],
+     [
+      "15",
+      "75",
+      "&nbsp;"
+     ]
+    ],
+    "note": "<p class=\"hint\">Thermo supplies it at 0.5&nbsp;&micro;g/&micro;L. For a 5&nbsp;mm lane, load 1&nbsp;&micro;L ladder + 1&nbsp;&micro;L 6X TriTrack loading dye + 4&nbsp;&micro;L water (0.5&nbsp;&micro;g); for other lane widths use 0.2&nbsp;&micro;L (0.1&nbsp;&micro;g) per 1&nbsp;mm of lane. Thermo&rsquo;s user guide does not print ng per band.</p>"
+   }
+  ],
+  "tips": [
+   "<b>Do not mix vendors.</b> The two ladders share a name but not their band sizes: NEB has no 20,000, 7,000 or 75&nbsp;bp band, and Thermo has no 8,001 or 6,001&nbsp;bp band.",
+   "<b>Mind the 500/517 doublet.</b> On a gel under about 1% the two fragments merge. Treat it as a single 500&nbsp;bp band.",
+   "<b>Ladder mass is not product mass.</b> Use the ng column to estimate how much DNA a band holds, but compare bands of similar size and exposure; a strongly saturated ladder band is not a valid standard.",
+   "<b>Keep the gel and the buffer matched.</b> Band spacing shifts a little between TAE and TBE and between gel percentages, so run the ladder on the same gel as the samples."
+  ],
+  "related": [
+   "gel-densitometry",
+   "gel-sim"
+  ],
+  "sources": [
+   {
+    "label": "NEB N3200 product page",
+    "url": "https://www.neb.com/en-us/products/n3200-1-kb-plus-dna-ladder"
+   },
+   {
+    "label": "Thermo GeneRuler 1 kb Plus user guide (MAN0013047)",
+    "url": "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/MAN0013047_GeneRuler_1kb_Plus_DNALadder_250ug_UG.pdf"
+   }
+  ],
+  "title": "1 kb Plus DNA Ladder Band Sizes (NEB & Thermo) | Xook"
+ },
+ "1-kb-dna-ladder": {
+  "name": "1 kb DNA Ladder",
+  "group": "Ladders & Markers",
+  "h1": "1 kb DNA Ladder Band Sizes, 250 to 10,000 bp",
+  "description": "1 kb DNA Ladder band sizes: Thermo GeneRuler 1 kb (250 to 10,000 bp, 14 bands) and NEB 1 kb DNA Ladder N3232 (500 to 10,002 bp, with ng per band), plus loading advice.",
+  "intro": "<p>The <b>250&ndash;10,000&nbsp;bp</b> range belongs to the <b>Thermo Scientific GeneRuler 1 kb DNA Ladder</b> (14 fragments). <b>NEB&rsquo;s 1 kb DNA Ladder (N3232)</b> is a different, sparser ladder that starts at 500&nbsp;bp. Both are listed below.</p>",
+  "tables": [
+   {
+    "caption": "Thermo Scientific GeneRuler 1 kb DNA Ladder: 14 bands",
+    "head": [
+     "Band",
+     "Size (bp)"
+    ],
+    "rows": [
+     [
+      "1",
+      "10,000"
+     ],
+     [
+      "2",
+      "8,000"
+     ],
+     [
+      "3",
+      "6,000"
+     ],
+     [
+      "4",
+      "5,000"
+     ],
+     [
+      "5",
+      "4,000"
+     ],
+     [
+      "6",
+      "3,500"
+     ],
+     [
+      "7",
+      "3,000"
+     ],
+     [
+      "8",
+      "2,500"
+     ],
+     [
+      "9",
+      "2,000"
+     ],
+     [
+      "10",
+      "1,500"
+     ],
+     [
+      "11",
+      "1,000"
+     ],
+     [
+      "12",
+      "750"
+     ],
+     [
+      "13",
+      "500"
+     ],
+     [
+      "14",
+      "250"
+     ]
+    ],
+    "note": "<p class=\"hint\">Supplied at 0.5&nbsp;&micro;g/&micro;L. For a 5&nbsp;mm lane, load 1&nbsp;&micro;L ladder + 1&nbsp;&micro;L 6X TriTrack loading dye + 4&nbsp;&micro;L water; for other widths use 0.2&nbsp;&micro;L (0.1&nbsp;&micro;g) per 1&nbsp;mm of lane. Do not heat before loading. Thermo&rsquo;s user guide does not print ng per band.</p>"
+   },
+   {
+    "caption": "NEB 1 kb DNA Ladder (N3232): 0.5 &micro;g load",
+    "head": [
+     "Band",
+     "Size (bp)",
+     "Mass at 0.5 &micro;g (ng)",
+     "% of mass*"
+    ],
+    "rows": [
+     [
+      "1",
+      "10,002",
+      "42",
+      "8.4%"
+     ],
+     [
+      "2",
+      "8,001",
+      "42",
+      "8.4%"
+     ],
+     [
+      "3",
+      "6,001",
+      "50",
+      "10.0%"
+     ],
+     [
+      "4",
+      "5,001",
+      "42",
+      "8.4%"
+     ],
+     [
+      "5",
+      "4,001",
+      "33",
+      "6.6%"
+     ],
+     [
+      "6",
+      "3,001",
+      "125",
+      "24.9%"
+     ],
+     [
+      "7",
+      "2,000",
+      "48",
+      "9.6%"
+     ],
+     [
+      "8",
+      "1,500",
+      "36",
+      "7.2%"
+     ],
+     [
+      "9",
+      "1,000",
+      "42",
+      "8.4%"
+     ],
+     [
+      "10",
+      "517",
+      "21",
+      "4.2%"
+     ],
+     [
+      "11",
+      "500",
+      "21",
+      "4.2%"
+     ]
+    ],
+    "note": "<p class=\"hint\">NEB recommends 0.5&nbsp;&micro;g per lane on a 0.8&ndash;1.2% agarose gel, with the best separation at 1%. The 3,001&nbsp;bp band is the intense one.</p><p class=\"hint\">* Percentages are calculated here from the vendor&rsquo;s ng values (each band divided by the sum of the listed masses); the vendor does not print them.</p>"
+   }
+  ],
+  "tips": [
+   "<b>The 3,000 bp bands differ.</b> On the NEB ladder the 3,001&nbsp;bp band carries about a quarter of the mass, so it is the brightest band; Thermo does not mark a bright band in its user guide.",
+   "<b>It is too sparse for 100&ndash;500 bp fragments.</b> Under 500&nbsp;bp use a 100&nbsp;bp or 50&nbsp;bp ladder instead.",
+   "<b>Sizes are not exact multiples of 1,000 on every ladder.</b> NEB&rsquo;s big bands are 10,002, 8,001 and so on; round them only when you are reading a gel, not when you are calculating."
+  ],
+  "related": [
+   "gel-densitometry",
+   "gel-sim"
+  ],
+  "sources": [
+   {
+    "label": "Thermo GeneRuler 1 kb user guide (MAN0013004)",
+    "url": "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/MAN0013004_GeneRuler_1kb_DNALadder_250ug_UG.pdf"
+   },
+   {
+    "label": "NEB N3232 product page",
+    "url": "https://www.neb.com/en-us/products/n3232-1-kb-dna-ladder"
+   }
+  ],
+  "title": "1 kb DNA Ladder Band Sizes, 250 to 10,000 bp | Xook"
+ },
+ "100-bp-dna-ladder": {
+  "name": "100 bp DNA Ladder",
+  "group": "Ladders & Markers",
+  "h1": "100 bp DNA Ladder Band Sizes, 100 to 1,517 bp",
+  "description": "NEB 100 bp DNA Ladder (N3231) band sizes: 12 fragments from 100 bp to 1,517 bp, with the ng per band for a 0.5 ug load, recommended agarose percentage and loading.",
+  "intro": "<p>The <b>NEB 100 bp DNA Ladder (N3231)</b> has 12 fragments from 100 to 1,517&nbsp;bp. It is the usual choice for PCR products, colony-PCR screens and small inserts. Masses are for a 0.5&nbsp;&micro;g load.</p>",
+  "tables": [
+   {
+    "caption": "NEB 100 bp DNA Ladder (N3231): 12 bands, 0.5 &micro;g load",
+    "head": [
+     "Band",
+     "Size (bp)",
+     "Mass at 0.5 &micro;g (ng)",
+     "% of mass*"
+    ],
+    "rows": [
+     [
+      "1",
+      "1,517",
+      "45",
+      "9.0%"
+     ],
+     [
+      "2",
+      "1,200",
+      "35",
+      "7.0%"
+     ],
+     [
+      "3",
+      "1,000",
+      "95",
+      "18.9%"
+     ],
+     [
+      "4",
+      "900",
+      "27",
+      "5.4%"
+     ],
+     [
+      "5",
+      "800",
+      "24",
+      "4.8%"
+     ],
+     [
+      "6",
+      "700",
+      "21",
+      "4.2%"
+     ],
+     [
+      "7",
+      "600",
+      "18",
+      "3.6%"
+     ],
+     [
+      "8",
+      "500 / 517",
+      "97",
+      "19.3%"
+     ],
+     [
+      "9",
+      "400",
+      "38",
+      "7.6%"
+     ],
+     [
+      "10",
+      "300",
+      "29",
+      "5.8%"
+     ],
+     [
+      "11",
+      "200",
+      "25",
+      "5.0%"
+     ],
+     [
+      "12",
+      "100",
+      "48",
+      "9.6%"
+     ]
+    ],
+    "note": "<p class=\"hint\">NEB recommends 0.5&nbsp;&micro;g per lane, diluted in sample buffer, on a 1.2&ndash;3% agarose gel; the best separation is at 2%.</p><p class=\"hint\">* Percentages are calculated here from the vendor&rsquo;s ng values (each band divided by the sum of the listed masses); the vendor does not print them.</p>"
+   }
+  ],
+  "tips": [
+   "<b>The 500/517 doublet is the bright band.</b> It carries the most mass together with the 1,000&nbsp;bp band, which makes them useful orientation marks.",
+   "<b>Pick the gel for the size.</b> A 2% gel resolves 100&ndash;1,500&nbsp;bp; use 1% or less for anything above 1.5&nbsp;kb, where this ladder stops.",
+   "<b>Do not mix it up with other 100 bp ladders.</b> Some vendors&rsquo; 100 bp ladders have a bright 500 or 600&nbsp;bp band and a different top size; match the product, not just the name."
+  ],
+  "related": [
+   "gel-densitometry",
+   "gel-sim"
+  ],
+  "sources": [
+   {
+    "label": "NEB N3231 product page",
+    "url": "https://www.neb.com/en-us/products/n3231-100-bp-dna-ladder"
+   }
+  ],
+  "title": "100 bp DNA Ladder Band Sizes, 100 to 1,517 bp | Xook"
+ },
+ "50-bp-dna-ladder": {
+  "name": "50 bp DNA Ladder",
+  "group": "Ladders & Markers",
+  "h1": "50 bp DNA Ladder Band Sizes, 50 to 1,350 bp",
+  "description": "NEB 50 bp DNA Ladder (N3236) band sizes: 17 fragments from 50 bp to 1,350 bp, with the ng per band for a 1 ug load and loading advice.",
+  "intro": "<p>The <b>NEB 50 bp DNA Ladder (N3236)</b> has 17 fragments from 50 to 1,350&nbsp;bp, with closely spaced bands between 100 and 700&nbsp;bp. NEB prints its masses for a 1&nbsp;&micro;g load.</p>",
+  "tables": [
+   {
+    "caption": "NEB 50 bp DNA Ladder (N3236): 17 bands, 1 &micro;g load",
+    "head": [
+     "Band",
+     "Size (bp)",
+     "Mass at 1 &micro;g (ng)",
+     "% of mass*"
+    ],
+    "rows": [
+     [
+      "1",
+      "1,350",
+      "103",
+      "10.3%"
+     ],
+     [
+      "2",
+      "916",
+      "70",
+      "7.0%"
+     ],
+     [
+      "3",
+      "766",
+      "58",
+      "5.8%"
+     ],
+     [
+      "4",
+      "700",
+      "54",
+      "5.4%"
+     ],
+     [
+      "5",
+      "650",
+      "50",
+      "5.0%"
+     ],
+     [
+      "6",
+      "600",
+      "46",
+      "4.6%"
+     ],
+     [
+      "7",
+      "550",
+      "42",
+      "4.2%"
+     ],
+     [
+      "8",
+      "500",
+      "76",
+      "7.6%"
+     ],
+     [
+      "9",
+      "450",
+      "34",
+      "3.4%"
+     ],
+     [
+      "10",
+      "400",
+      "31",
+      "3.1%"
+     ],
+     [
+      "11",
+      "350",
+      "27",
+      "2.7%"
+     ],
+     [
+      "12",
+      "300",
+      "46",
+      "4.6%"
+     ],
+     [
+      "13",
+      "250",
+      "57",
+      "5.7%"
+     ],
+     [
+      "14",
+      "200",
+      "107",
+      "10.7%"
+     ],
+     [
+      "15",
+      "150",
+      "46",
+      "4.6%"
+     ],
+     [
+      "16",
+      "100",
+      "69",
+      "6.9%"
+     ],
+     [
+      "17",
+      "50",
+      "84",
+      "8.4%"
+     ]
+    ],
+    "note": "<p class=\"hint\">NEB recommends loading 0.5&ndash;1.0&nbsp;&micro;g per lane, diluted in sample buffer. NEB&rsquo;s figure uses a 3% TBE agarose gel; its page gives no recommended percentage. At a 0.5&nbsp;&micro;g load, halve every mass.</p><p class=\"hint\">* Percentages are calculated here from the vendor&rsquo;s ng values (each band divided by the sum of the listed masses); the vendor does not print them.</p>"
+   }
+  ],
+  "tips": [
+   "<b>Use a high-percentage gel.</b> Fragments 50 bp apart need 3% agarose or a polyacrylamide gel to separate; NEB&rsquo;s own figure is a 3% gel.",
+   "<b>The smallest bands fade first.</b> The 50 and 100&nbsp;bp bands diffuse and stain weakly if the gel runs too long, so stop before the dye reaches the end.",
+   "<b>Primer dimers sit near 50&ndash;100 bp.</b> This ladder is the right one for deciding whether a faint low band is primer-dimer or a short product."
+  ],
+  "related": [
+   "gel-densitometry",
+   "gel-sim"
+  ],
+  "sources": [
+   {
+    "label": "NEB N3236 product page",
+    "url": "https://www.neb.com/en-us/products/n3236-50-bp-dna-ladder"
+   }
+  ],
+  "title": "50 bp DNA Ladder Band Sizes, 50 to 1,350 bp | Xook"
+ },
+ "low-range-dna-ladder": {
+  "name": "Low Molecular Weight DNA Ladder",
+  "group": "Ladders & Markers",
+  "h1": "Low Molecular Weight DNA Ladder Band Sizes, 25 to 766 bp",
+  "description": "NEB Low Molecular Weight DNA Ladder (N3233) band sizes: 11 fragments from 25 bp to 766 bp, with ng per band and loading advice for small fragments and oligos.",
+  "intro": "<p>The <b>NEB Low Molecular Weight DNA Ladder (N3233)</b> has 11 fragments from 25 to 766&nbsp;bp, for small PCR products, digests and annealed oligos. The listed masses add up to about 0.5&nbsp;&micro;g, the amount NEB recommends loading.</p>",
+  "tables": [
+   {
+    "caption": "NEB Low Molecular Weight DNA Ladder (N3233): 11 bands",
+    "head": [
+     "Band",
+     "Size (bp)",
+     "Mass at 0.5 &micro;g (ng)",
+     "% of mass*"
+    ],
+    "rows": [
+     [
+      "1",
+      "766",
+      "42",
+      "8.4%"
+     ],
+     [
+      "2",
+      "500",
+      "27",
+      "5.4%"
+     ],
+     [
+      "3",
+      "350",
+      "20",
+      "4.0%"
+     ],
+     [
+      "4",
+      "300",
+      "33",
+      "6.6%"
+     ],
+     [
+      "5",
+      "250",
+      "27",
+      "5.4%"
+     ],
+     [
+      "6",
+      "200",
+      "110",
+      "22.0%"
+     ],
+     [
+      "7",
+      "150",
+      "33",
+      "6.6%"
+     ],
+     [
+      "8",
+      "100",
+      "43",
+      "8.6%"
+     ],
+     [
+      "9",
+      "75",
+      "58",
+      "11.6%"
+     ],
+     [
+      "10",
+      "50",
+      "63",
+      "12.6%"
+     ],
+     [
+      "11",
+      "25",
+      "43",
+      "8.6%"
+     ]
+    ],
+    "note": "<p class=\"hint\">NEB recommends 0.5&nbsp;&micro;g per lane, diluted in sample buffer. Its product page gives no recommended gel percentage and does not state the load that the masses refer to; they sum to about 500&nbsp;ng, so they are read here as a 0.5&nbsp;&micro;g load.</p><p class=\"hint\">* Percentages are calculated here from the vendor&rsquo;s ng values (each band divided by the sum of the listed masses); the vendor does not print them.</p>"
+   }
+  ],
+  "tips": [
+   "<b>Use 3&ndash;4% agarose or a polyacrylamide gel</b> to resolve 25&ndash;100&nbsp;bp bands; on 1&ndash;2% agarose they run together. This is general practice rather than a figure from NEB.",
+   "<b>The 200 bp band is the brightest,</b> at about a fifth of the load, so it is an easy landmark.",
+   "<b>Check the stain.</b> Intercalating dyes bind short fragments weakly, so the 25&nbsp;bp band may be nearly invisible even when it is present."
+  ],
+  "related": [
+   "gel-densitometry",
+   "gel-sim"
+  ],
+  "sources": [
+   {
+    "label": "NEB N3233 product page",
+    "url": "https://www.neb.com/en-us/products/n3233-low-molecular-weight-dna-ladder"
+   }
+  ],
+  "title": "Low Molecular Weight DNA Ladder Band Sizes, 25 to 766 bp | Xook"
+ },
+ "pageruler-plus-protein-ladder": {
+  "name": "PageRuler Plus Prestained Protein Ladder",
+  "group": "Ladders & Markers",
+  "h1": "PageRuler Plus Prestained Protein Ladder Band Sizes, 10 to 250 kDa",
+  "description": "PageRuler Plus Prestained Protein Ladder (Thermo 26619/26620) band sizes: 9 bands from 10 kDa to 250 kDa, compatible gels, and the caution about apparent size.",
+  "intro": "<p><b>Thermo Scientific PageRuler Plus Prestained Protein Ladder</b> is a ready-to-load mixture of nine blue-, orange- and green-stained proteins from 10 to 250&nbsp;kDa. It needs no heating, reducing agent or extra sample buffer.</p>",
+  "tables": [
+   {
+    "caption": "PageRuler Plus: 9 prestained bands",
+    "head": [
+     "Band",
+     "Apparent size (kDa)"
+    ],
+    "rows": [
+     [
+      "1",
+      "250"
+     ],
+     [
+      "2",
+      "130"
+     ],
+     [
+      "3",
+      "100"
+     ],
+     [
+      "4",
+      "70"
+     ],
+     [
+      "5",
+      "55"
+     ],
+     [
+      "6",
+      "35"
+     ],
+     [
+      "7",
+      "25"
+     ],
+     [
+      "8",
+      "15"
+     ],
+     [
+      "9",
+      "10"
+     ]
+    ],
+    "note": "<p class=\"hint\">Thermo lists compatibility with Bolt Bis-Tris Plus, Novex Tricine, Novex Tris-Glycine, NuPAGE Bis-Tris, NuPAGE Tris-Acetate and standard SDS-PAGE gels. Thermo&rsquo;s page does not print a colour or an amount for each band.</p>"
+   }
+  ],
+  "tips": [
+   "<b>Prestained sizes are only approximate.</b> The dye changes how each protein runs, and Thermo warns that the apparent sizes may not match the true sizes in buffer and gel systems other than classical Tris-glycine-SDS (Laemmli).",
+   "<b>Use it to follow the transfer</b> and to estimate where your protein should be, not to calculate a molecular weight; use an unstained ladder for that.",
+   "<b>Use the same gel type as the blot.</b> A band called 70&nbsp;kDa on a 4&ndash;12% Bis-Tris gel can sit at a different position on a Tris-glycine gel."
+  ],
+  "related": [
+   "gel-densitometry",
+   "gel-sim"
+  ],
+  "sources": [
+   {
+    "label": "Thermo PageRuler Plus product page (26620)",
+    "url": "https://www.thermofisher.com/order/catalog/product/26620"
+   }
+  ],
+  "title": "PageRuler Plus Prestained Protein Ladder Band Sizes, 10 to 250 kDa | Xook"
+ },
+ "pageruler-unstained-protein-ladder": {
+  "name": "PageRuler Unstained Protein Ladder",
+  "group": "Ladders & Markers",
+  "h1": "PageRuler Unstained Protein Ladder Band Sizes, 10 to 200 kDa",
+  "description": "PageRuler Unstained Protein Ladder (Thermo 26614) band sizes: 14 recombinant proteins from 10 kDa to 200 kDa, the strong 50 kDa band, and what to stain it with.",
+  "intro": "<p><b>Thermo Scientific PageRuler Unstained Protein Ladder</b> has 14 recombinant proteins from 10 to 200&nbsp;kDa. Because nothing is dyed, the bands run at their true sizes, which makes it the better choice for estimating a molecular weight on a Coomassie- or silver-stained gel.</p>",
+  "tables": [
+   {
+    "caption": "PageRuler Unstained: 14 bands",
+    "head": [
+     "Band",
+     "Apparent size (kDa)"
+    ],
+    "rows": [
+     [
+      "1",
+      "200"
+     ],
+     [
+      "2",
+      "150"
+     ],
+     [
+      "3",
+      "120"
+     ],
+     [
+      "4",
+      "100"
+     ],
+     [
+      "5",
+      "85"
+     ],
+     [
+      "6",
+      "70"
+     ],
+     [
+      "7",
+      "60"
+     ],
+     [
+      "8",
+      "50 (stronger band)"
+     ],
+     [
+      "9",
+      "40"
+     ],
+     [
+      "10",
+      "30"
+     ],
+     [
+      "11",
+      "25"
+     ],
+     [
+      "12",
+      "20"
+     ],
+     [
+      "13",
+      "15"
+     ],
+     [
+      "14",
+      "10"
+     ]
+    ],
+    "note": "<p class=\"hint\">Thermo states a protein content of 0.02&ndash;0.05&nbsp;mg/mL for each protein, supplied in two 250&nbsp;&micro;L vials. It does not print an amount per band.</p>"
+   }
+  ],
+  "tips": [
+   "<b>The 50 kDa band is the landmark.</b> Thermo makes it stronger than the others so you can orient the ladder at a glance.",
+   "<b>It is invisible on a blot.</b> It stains with Coomassie or silver, or on a membrane with a total-protein stain, but it will not show in a chemiluminescent exposure.",
+   "<b>Pair it with a prestained ladder</b> if you want to watch the transfer and also read accurate sizes from a duplicate stained gel."
+  ],
+  "related": [
+   "gel-densitometry",
+   "gel-sim"
+  ],
+  "sources": [
+   {
+    "label": "Thermo PageRuler Unstained product page (26614)",
+    "url": "https://www.thermofisher.com/order/catalog/product/26614"
+   }
+  ],
+  "title": "PageRuler Unstained Protein Ladder Band Sizes, 10 to 200 kDa | Xook"
+ },
+ "precision-plus-dual-color": {
+  "name": "Precision Plus Protein Dual Color Standards",
+  "group": "Ladders & Markers",
+  "h1": "Precision Plus Protein Dual Color Standards Band Sizes, 10 to 250 kDa",
+  "description": "Bio-Rad Precision Plus Protein Dual Color Standards band sizes: 10 prestained bands from 10 kDa to 250 kDa, the three reference bands and recommended loading volumes.",
+  "intro": "<p><b>Bio-Rad Precision Plus Protein Dual Color Standards</b> have ten prestained bands from 10 to 250&nbsp;kDa. Three of them are reference bands that are about three times as intense as the rest.</p>",
+  "tables": [
+   {
+    "caption": "Precision Plus Dual Color: 10 bands",
+    "head": [
+     "Band",
+     "Size (kDa)",
+     "Note"
+    ],
+    "rows": [
+     [
+      "1",
+      "250",
+      "&nbsp;"
+     ],
+     [
+      "2",
+      "150",
+      "&nbsp;"
+     ],
+     [
+      "3",
+      "100",
+      "&nbsp;"
+     ],
+     [
+      "4",
+      "75",
+      "Reference band (pink)"
+     ],
+     [
+      "5",
+      "50",
+      "Reference band (blue)"
+     ],
+     [
+      "6",
+      "37",
+      "&nbsp;"
+     ],
+     [
+      "7",
+      "25",
+      "Reference band (pink)"
+     ],
+     [
+      "8",
+      "20",
+      "&nbsp;"
+     ],
+     [
+      "9",
+      "15",
+      "&nbsp;"
+     ],
+     [
+      "10",
+      "10",
+      "&nbsp;"
+     ]
+    ],
+    "note": "<p class=\"hint\">Bio-Rad supplies it ready to load, with no dilution. Recommended volumes: 10&nbsp;&micro;L for a mini gel, 5&nbsp;&micro;L to monitor transfer on a mini gel, and 20&nbsp;&micro;L for a large gel. Bio-Rad&rsquo;s bulletin does not state the colours of the other seven bands, so none are given here.</p>"
+   }
+  ],
+  "tips": [
+   "<b>Use the reference bands to count.</b> The 25, 50 and 75&nbsp;kDa bands are three times stronger, so you can find your place from either end of the gel.",
+   "<b>Use half the volume for a blot.</b> A mini-gel lane that gives a clean ladder on the gel is overloaded on the membrane, so use the smaller transfer volume Bio-Rad lists.",
+   "<b>Treat the sizes as apparent.</b> Like any prestained standard, the real position shifts with the gel chemistry."
+  ],
+  "related": [
+   "gel-densitometry",
+   "gel-sim"
+  ],
+  "sources": [
+   {
+    "label": "Bio-Rad bulletin 4110025",
+    "url": "https://www.bio-rad.com/webroot/web/pdf/lsr/literature/Bulletin_4110025.pdf"
+   }
+  ],
+  "title": "Precision Plus Protein Dual Color Standards Band Sizes, 10 to 250 kDa | Xook"
+ },
+ "seeblue-plus2-protein-standard": {
+  "name": "SeeBlue Plus2 Pre-Stained Protein Standard",
+  "group": "Ladders & Markers",
+  "h1": "SeeBlue Plus2 Pre-Stained Protein Standard Band Sizes",
+  "description": "SeeBlue Plus2 Pre-Stained Protein Standard (Thermo/Invitrogen LC5925): 10 prestained bands with apparent sizes on NuPAGE 10% Bis-Tris MES gels, loading volumes, and why sizes change between gel systems.",
+  "intro": "<p><b>Invitrogen SeeBlue Plus2 Pre-Stained Protein Standard (LC5925)</b> has ten prestained bands, eight blue and two of a contrasting colour. Its apparent sizes depend on the gel and the running buffer, so there is no single list that holds for every gel.</p>",
+  "tables": [
+   {
+    "caption": "Apparent sizes on a NuPAGE 10% Bis-Tris gel with MES SDS running buffer",
+    "head": [
+     "Band",
+     "Apparent size (kDa)"
+    ],
+    "rows": [
+     [
+      "1",
+      "198"
+     ],
+     [
+      "2",
+      "98"
+     ],
+     [
+      "3",
+      "62"
+     ],
+     [
+      "4",
+      "49"
+     ],
+     [
+      "5",
+      "38"
+     ],
+     [
+      "6",
+      "28"
+     ],
+     [
+      "7",
+      "17"
+     ],
+     [
+      "8",
+      "14"
+     ],
+     [
+      "9",
+      "6"
+     ],
+     [
+      "10",
+      "3"
+     ]
+    ],
+    "note": "<p class=\"hint\">These are the values in Thermo&rsquo;s user guide for 10&nbsp;&micro;L on a NuPAGE 10% Bis-Tris gel in MES SDS running buffer. Thermo says to use the standard with NuPAGE, Tris-glycine and Tricine gels, but the guide text we could read gives no sizes for the other systems or for MOPS; see Thermo&rsquo;s chart for your gel.</p>"
+   },
+   {
+    "caption": "Loading volumes",
+    "head": [
+     "Gel",
+     "Electrophoresis",
+     "Blotting"
+    ],
+    "rows": [
+     [
+      "Mini gel, 1.0 mm",
+      "10 &micro;L",
+      "3 &micro;L"
+     ],
+     [
+      "Mini gel, 1.5 mm",
+      "20 &micro;L",
+      "5 &micro;L"
+     ],
+     [
+      "Midi gel, 1.0 mm",
+      "20 &micro;L",
+      "7 &micro;L"
+     ],
+     [
+      "Midi gel, 1.5 mm",
+      "30 &micro;L",
+      "10 &micro;L"
+     ]
+    ]
+   }
+  ],
+  "tips": [
+   "<b>Do not copy sizes from another gel system.</b> The same standard reads 198, 98, 62&hellip; kDa on Bis-Tris MES but different values on Tris-glycine or Tris-acetate; use the chart for the gel you ran.",
+   "<b>Keep the name straight.</b> &ldquo;SeeBlue Plus2&rdquo; is not the same as the older SeeBlue or SeeBlue Plus2 Pre-Stained under another catalogue number; confirm LC5925 on the vial.",
+   "<b>Use the blotting volume to check transfer,</b> not the electrophoresis volume."
+  ],
+  "related": [
+   "gel-densitometry",
+   "gel-sim"
+  ],
+  "sources": [
+   {
+    "label": "Thermo SeeBlue Plus2 user guide",
+    "url": "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/SeeBluePlus2PreStainedStnd_man.pdf"
+   }
+  ],
+  "title": "SeeBlue Plus2 Pre-Stained Protein Standard Band Sizes | Xook"
+ },
+ "bluestar-prestained-protein-marker": {
+  "name": "BlueStar Prestained Protein Marker",
+  "group": "Ladders & Markers",
+  "h1": "BlueStar Prestained Protein Marker Band Sizes, 10 to 180 kDa",
+  "description": "BlueStar Prestained Protein Marker (Nippon Genetics MWP03): 10 prestained proteins from 10 kDa to 180 kDa, reference bands, loading and storage, and what the vendor documents do not say.",
+  "intro": "<p><b>Nippon Genetics BlueStar Prestained Protein Marker (MWP03)</b> contains ten prestained proteins covering 10 to 180&nbsp;kDa, most coupled to a blue chromophore plus two reference bands in other colours.</p><p><b>Band-by-band sizes are not listed here.</b> The vendor&rsquo;s manual text gives only the 10&ndash;180&nbsp;kDa range and the reference bands; the individual sizes appear only in its gel figure. Read them from the vendor&rsquo;s datasheet rather than from a copy that cannot be checked.</p>",
+  "tables": [
+   {
+    "caption": "BlueStar properties from the vendor documents",
+    "head": [
+     "Property",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Number of bands",
+      "10 prestained proteins, 10 to 180 kDa"
+     ],
+     [
+      "Reference bands",
+      "Manual: 25&nbsp;kDa green and 75&nbsp;kDa red. A distributor listing says 28&nbsp;kDa green and 75&nbsp;kDa orange; the two sources disagree, so check your lot&rsquo;s datasheet."
+     ],
+     [
+      "Loading (mini gel)",
+      "3 &micro;L (15-well) or 5 &micro;L (10-well); 2&ndash;3 &micro;L per well for a Western blot"
+     ],
+     [
+      "Sample preparation",
+      "Do not heat, dilute or add reducing agent"
+     ],
+     [
+      "Storage stability",
+      "+25&nbsp;&deg;C: 2 weeks; +4&nbsp;&deg;C: 3 months; &minus;20&nbsp;&deg;C: 24 months"
+     ],
+     [
+      "Gel dependence",
+      "Apparent sizes were calibrated against an unstained ladder under each electrophoresis condition; the vendor advises extra calibration for accurate sizing"
+     ]
+    ]
+   }
+  ],
+  "tips": [
+   "<b>Check the reference-band colours on your own lot</b> before you rely on them to orient the gel, because the two vendor sources above disagree.",
+   "<b>Use more marker for thick gels.</b> The vendor says to apply more for gels thicker than 1.5&nbsp;mm or for large gels.",
+   "<b>Do not boil it.</b> Thaw it, load it, and keep the unused vial at &minus;20&nbsp;&deg;C."
+  ],
+  "related": [
+   "gel-densitometry",
+   "gel-sim"
+  ],
+  "sources": [
+   {
+    "label": "Nippon Genetics BlueStar manual (fastgene 12453)",
+    "url": "https://www.n-genetics.com/files/co/Documents/manual/fastgene_12453.pdf"
+   },
+   {
+    "label": "Distributor listing (Environmental XPRT)",
+    "url": "https://www.environmental-expert.com/products/prestained-protein-marker-1177502"
+   }
+  ],
+  "title": "BlueStar Prestained Protein Marker Band Sizes, 10 to 180 kDa | Xook"
+ },
+ "ecori-restriction-enzyme": {
+  "name": "EcoRI",
+  "group": "Restriction Enzymes",
+  "h1": "EcoRI: Recognition Site, Overhang, Buffer & Heat Inactivation",
+  "description": "EcoRI reaction parameters: G^AATTC site, 5' AATT overhang, 37 C incubation, NEBuffer EcoRI/SspI, 65 C heat inactivation, star activity in r2.1 and rCutSmart, and methylation sensitivity.",
+  "intro": "<p><b>EcoRI</b> cuts <b>G^AATTC</b> and leaves a four-base 5&prime; overhang. It is the standard enzyme for dropping a fragment out of a vector and for checking that an insert is there. NEB sells it with its own buffer, NEBuffer EcoRI/SspI.</p>",
+  "tables": [
+   {
+    "caption": "Reaction parameters (NEB)",
+    "head": [
+     "Parameter",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Recognition site",
+      "G^AATT_C (cuts between G and A)"
+     ],
+     [
+      "Overhang",
+      "5&prime; AATT (4 nt, sticky end); Overhang worked out from the cut positions on NEB&rsquo;s page."
+     ],
+     [
+      "Incubation",
+      "37&nbsp;&deg;C"
+     ],
+     [
+      "Recommended buffer",
+      "1X NEBuffer EcoRI/SspI"
+     ],
+     [
+      "Heat inactivation",
+      "65&nbsp;&deg;C for 20 minutes"
+     ],
+     [
+      "Star activity (NEB)",
+      "May occur in NEBuffer r2.1 or rCutSmart Buffer"
+     ],
+     [
+      "dam methylation",
+      "Not sensitive"
+     ],
+     [
+      "dcm methylation",
+      "Not sensitive"
+     ],
+     [
+      "CpG methylation",
+      "Blocked by some combinations of overlapping"
+     ]
+    ]
+   },
+   {
+    "caption": "Activity in other buffers",
+    "head": [
+     "Buffer",
+     "Activity"
+    ],
+    "rows": [
+     [
+      "NEBuffer EcoRI/SspI (supplied)",
+      "Recommended"
+     ],
+     [
+      "rCutSmart Buffer",
+      "50%"
+     ],
+     [
+      "r1.1, r2.1, r3.1",
+      "Not retrieved from the page; see NEB&rsquo;s buffer chart"
+     ]
+    ]
+   }
+  ],
+  "tips": [
+   "<b>Use EcoRI-HF if you want rCutSmart.</b> NEB&rsquo;s EcoRI-HF is a separate enzyme (R3101): rCutSmart Buffer, 37&nbsp;&deg;C, 65&nbsp;&deg;C heat inactivation, reduced star activity and 100% activity in rCutSmart. Plain EcoRI gives only 50% there and may show star activity.",
+   "<b>Do not over-digest in the wrong buffer.</b> Extra enzyme, a long incubation, or glycerol above 5% in the reaction all invite off-target cutting; use the recommended buffer and only as much enzyme as you need.",
+   "<b>Ends are compatible only with EcoRI&rsquo;s own AATT.</b> The 5&prime; AATT overhang re-anneals with any other EcoRI end, so a single-enzyme cloning step can insert the fragment in either orientation; add a second enzyme or dephosphorylate the vector."
+  ],
+  "related": [
+   "restriction",
+   "ligation"
+  ],
+  "sources": [
+   {
+    "label": "NEB EcoRI (R0101)",
+    "url": "https://www.neb.com/en-us/products/r0101-ecori"
+   },
+   {
+    "label": "NEB EcoRI-HF (R3101)",
+    "url": "https://www.neb.com/en-us/products/r3101-ecori-hf"
+   }
+  ],
+  "title": "EcoRI: Recognition Site, Overhang, Buffer & Heat Inactivation | Xook"
+ },
+ "bamhi-restriction-enzyme": {
+  "name": "BamHI",
+  "group": "Restriction Enzymes",
+  "h1": "BamHI: Recognition Site, Star Activity & Reaction Conditions",
+  "description": "BamHI reaction parameters: G^GATCC site, 5' GATC overhang, 37 C, NEBuffer r3.1, no heat inactivation, star activity in r1.1, r2.1 and rCutSmart, and methylation sensitivity.",
+  "intro": "<p><b>BamHI</b> cuts <b>G^GATCC</b> and leaves a four-base 5&prime; GATC overhang. It is a workhorse for subcloning, but NEB records star activity in several of its buffers, so the buffer choice matters.</p>",
+  "tables": [
+   {
+    "caption": "Reaction parameters (NEB)",
+    "head": [
+     "Parameter",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Recognition site",
+      "G^GATC_C (cuts between G and G)"
+     ],
+     [
+      "Overhang",
+      "5&prime; GATC (4 nt, sticky end); Overhang worked out from the cut positions on NEB&rsquo;s page."
+     ],
+     [
+      "Incubation",
+      "37&nbsp;&deg;C"
+     ],
+     [
+      "Recommended buffer",
+      "1X NEBuffer r3.1"
+     ],
+     [
+      "Heat inactivation",
+      "No (NEB lists &ldquo;No&rdquo;)"
+     ],
+     [
+      "Star activity (NEB)",
+      "May occur in NEBuffer r1.1, r2.1 and rCutSmart Buffer; also with more than 5% glycerol"
+     ],
+     [
+      "dam methylation",
+      "Not sensitive"
+     ],
+     [
+      "dcm methylation",
+      "Not sensitive"
+     ],
+     [
+      "CpG methylation",
+      "Not sensitive"
+     ]
+    ]
+   },
+   {
+    "caption": "Activity in each NEB buffer",
+    "head": [
+     "Buffer",
+     "Activity"
+    ],
+    "rows": [
+     [
+      "NEBuffer r1.1",
+      "75%"
+     ],
+     [
+      "NEBuffer r2.1",
+      "100%"
+     ],
+     [
+      "NEBuffer r3.1",
+      "100%"
+     ],
+     [
+      "rCutSmart Buffer",
+      "100%"
+     ]
+    ]
+   }
+  ],
+  "tips": [
+   "<b>Heat will not stop it.</b> NEB lists no heat inactivation, so remove the enzyme by a spin column or gel purification before ligation; do not rely on 65&nbsp;&deg;C.",
+   "<b>Choose r3.1 to avoid star activity.</b> The enzyme is fully active in r2.1 and rCutSmart, but those are exactly the buffers in which NEB notes star activity.",
+   "<b>Keep glycerol low.</b> Enzyme stocks contain glycerol; NEB warns that more than 5% in the reaction can cause star activity, so keep the enzyme to a tenth of the reaction volume or less.",
+   "<b>Check for the site in the vector first.</b> The restriction calculator on this site lists where an enzyme cuts."
+  ],
+  "related": [
+   "restriction",
+   "ligation"
+  ],
+  "sources": [
+   {
+    "label": "NEB BamHI (R0136)",
+    "url": "https://www.neb.com/en-us/products/r0136-bamhi"
+   }
+  ],
+  "title": "BamHI: Recognition Site, Star Activity & Reaction Conditions | Xook"
+ },
+ "hindiii-restriction-enzyme": {
+  "name": "HindIII",
+  "group": "Restriction Enzymes",
+  "h1": "HindIII: Recognition Site, Overhang & Heat Inactivation",
+  "description": "HindIII reaction parameters: A^AGCTT site, 5' AGCT overhang, 37 C, NEBuffer r2.1, 80 C heat inactivation, activity in other buffers, and methylation sensitivity.",
+  "intro": "<p><b>HindIII</b> cuts <b>A^AGCTT</b> and leaves a four-base 5&prime; AGCT overhang. NEB recommends NEBuffer r2.1 and halves the activity in r3.1 and rCutSmart, so it is one enzyme where the buffer should not be swapped casually.</p>",
+  "tables": [
+   {
+    "caption": "Reaction parameters (NEB)",
+    "head": [
+     "Parameter",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Recognition site",
+      "A^AGCT_T (cuts between A and A)"
+     ],
+     [
+      "Overhang",
+      "5&prime; AGCT (4 nt, sticky end); Overhang worked out from the cut positions on NEB&rsquo;s page."
+     ],
+     [
+      "Incubation",
+      "37&nbsp;&deg;C"
+     ],
+     [
+      "Recommended buffer",
+      "1X NEBuffer r2.1"
+     ],
+     [
+      "Heat inactivation",
+      "80&nbsp;&deg;C for 20 minutes"
+     ],
+     [
+      "Star activity (NEB)",
+      "May result from extended digestion"
+     ],
+     [
+      "dam methylation",
+      "Not sensitive"
+     ],
+     [
+      "dcm methylation",
+      "Not sensitive"
+     ],
+     [
+      "CpG methylation",
+      "Not sensitive"
+     ]
+    ]
+   },
+   {
+    "caption": "Activity in each NEB buffer",
+    "head": [
+     "Buffer",
+     "Activity"
+    ],
+    "rows": [
+     [
+      "NEBuffer r1.1",
+      "25%"
+     ],
+     [
+      "NEBuffer r2.1",
+      "100%"
+     ],
+     [
+      "NEBuffer r3.1",
+      "50%"
+     ],
+     [
+      "rCutSmart Buffer",
+      "50%"
+     ]
+    ]
+   }
+  ],
+  "tips": [
+   "<b>HindIII at 65 &deg;C does not die.</b> It needs 80&nbsp;&deg;C for 20 minutes, a step many protocols copy from EcoRI and get wrong.",
+   "<b>Do not digest overnight.</b> NEB links star activity to extended digestion; one hour with enough enzyme is better than one night with a little.",
+   "<b>Double digests need a compromise buffer.</b> In rCutSmart HindIII works at only half speed, so give it more units or more time, or use NEB&rsquo;s double-digest chart."
+  ],
+  "related": [
+   "restriction",
+   "ligation"
+  ],
+  "sources": [
+   {
+    "label": "NEB HindIII (R0104)",
+    "url": "https://www.neb.com/en-us/products/r0104-hindiii"
+   }
+  ],
+  "title": "HindIII: Recognition Site, Overhang & Heat Inactivation | Xook"
+ },
+ "xhoi-restriction-enzyme": {
+  "name": "XhoI",
+  "group": "Restriction Enzymes",
+  "h1": "XhoI: Recognition Site, CpG Methylation Sensitivity & Buffer",
+  "description": "XhoI reaction parameters: C^TCGAG site, 5' TCGA overhang, 37 C, rCutSmart Buffer, 65 C heat inactivation, CpG methylation impaired, and buffer activity.",
+  "intro": "<p><b>XhoI</b> cuts <b>C^TCGAG</b> and leaves a four-base 5&prime; TCGA overhang. It is active in all four common NEB buffers and is recommended in rCutSmart, which makes it easy to pair with other enzymes. NEB lists CpG methylation as <b>impaired</b>.</p>",
+  "tables": [
+   {
+    "caption": "Reaction parameters (NEB)",
+    "head": [
+     "Parameter",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Recognition site",
+      "C^TCGA_G (cuts between C and T)"
+     ],
+     [
+      "Overhang",
+      "5&prime; TCGA (4 nt, sticky end); Overhang worked out from the cut positions on NEB&rsquo;s page."
+     ],
+     [
+      "Incubation",
+      "37&nbsp;&deg;C"
+     ],
+     [
+      "Recommended buffer",
+      "1X rCutSmart Buffer"
+     ],
+     [
+      "Heat inactivation",
+      "65&nbsp;&deg;C for 20 minutes"
+     ],
+     [
+      "Star activity (NEB)",
+      "No XhoI-specific note on the product page"
+     ],
+     [
+      "dam methylation",
+      "Not sensitive"
+     ],
+     [
+      "dcm methylation",
+      "Not sensitive"
+     ],
+     [
+      "CpG methylation",
+      "Impaired"
+     ]
+    ]
+   },
+   {
+    "caption": "Activity in each NEB buffer",
+    "head": [
+     "Buffer",
+     "Activity"
+    ],
+    "rows": [
+     [
+      "NEBuffer r1.1",
+      "75%"
+     ],
+     [
+      "NEBuffer r2.1",
+      "100%"
+     ],
+     [
+      "NEBuffer r3.1",
+      "100%"
+     ],
+     [
+      "rCutSmart Buffer",
+      "100%"
+     ]
+    ]
+   }
+  ],
+  "tips": [
+   "<b>XhoI and SalI ends are compatible.</b> Both leave a 5&prime; TCGA overhang, so a fragment cut with one will ligate to a vector cut with the other; the joined site is no longer cut by either.",
+   "<b>Genomic and mammalian DNA may resist.</b> CpG methylation impairs XhoI, so a site that cuts a plasmid from E. coli can be only partly cut in methylated genomic DNA. Use more enzyme and a longer digest, and check the result.",
+   "<b>Give the site some room.</b> Enzymes cut poorly at the very end of a fragment; add a few extra bases outside the site on a PCR primer and check NEB&rsquo;s end-of-fragment cleavage chart."
+  ],
+  "related": [
+   "restriction",
+   "ligation"
+  ],
+  "sources": [
+   {
+    "label": "NEB XhoI (R0146)",
+    "url": "https://www.neb.com/en-us/products/r0146-xhoi"
+   }
+  ],
+  "title": "XhoI: Recognition Site, CpG Methylation Sensitivity & Buffer | Xook"
+ },
+ "noti-restriction-enzyme": {
+  "name": "NotI",
+  "group": "Restriction Enzymes",
+  "h1": "NotI: 8-bp Rare Cutter Site, Overhang & Reaction Conditions",
+  "description": "NotI reaction parameters: 8-bp GC^GGCCGC site, 5' GGCC overhang, 37 C, NEBuffer r3.1, 65 C heat inactivation, CpG methylation blocked, and low activity in r1.1 and rCutSmart.",
+  "intro": "<p><b>NotI</b> recognises the eight-base site <b>GC^GGCCGC</b>, so it cuts rarely, which makes it useful for linearising plasmids and for releasing large inserts. It leaves a four-base 5&prime; GGCC overhang. It is the enzyme in this set that is most sensitive to the buffer and to CpG methylation.</p>",
+  "tables": [
+   {
+    "caption": "Reaction parameters (NEB)",
+    "head": [
+     "Parameter",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Recognition site",
+      "GC^GGCC_GC (8 bp, cuts between C and G)"
+     ],
+     [
+      "Overhang",
+      "5&prime; GGCC (4 nt, sticky end); Overhang worked out from the cut positions on NEB&rsquo;s page."
+     ],
+     [
+      "Incubation",
+      "37&nbsp;&deg;C"
+     ],
+     [
+      "Recommended buffer",
+      "1X NEBuffer r3.1"
+     ],
+     [
+      "Heat inactivation",
+      "65&nbsp;&deg;C for 20 minutes"
+     ],
+     [
+      "Star activity (NEB)",
+      "No note for NotI itself; NEB&rsquo;s high-fidelity NotI-HF (R3189) is the reduced-star-activity version"
+     ],
+     [
+      "dam methylation",
+      "Not sensitive"
+     ],
+     [
+      "dcm methylation",
+      "Not sensitive"
+     ],
+     [
+      "CpG methylation",
+      "Blocked"
+     ]
+    ]
+   },
+   {
+    "caption": "Activity in each NEB buffer",
+    "head": [
+     "Buffer",
+     "Activity"
+    ],
+    "rows": [
+     [
+      "NEBuffer r1.1",
+      "&lt;10%"
+     ],
+     [
+      "NEBuffer r2.1",
+      "50%"
+     ],
+     [
+      "NEBuffer r3.1",
+      "100%"
+     ],
+     [
+      "rCutSmart Buffer",
+      "25%"
+     ]
+    ]
+   }
+  ],
+  "tips": [
+   "<b>Do not use rCutSmart or r1.1 for NotI.</b> Activity is 25% and under 10% there, so a digest can look like a failed one. Use r3.1, or switch to NotI-HF if you need rCutSmart.",
+   "<b>A CpG-methylated site will not cut.</b> The NotI site contains CpG, so in methylated mammalian DNA and in some genomic preparations the site stays closed. Plasmid DNA from E. coli is not CpG-methylated.",
+   "<b>Eight bases means few sites.</b> Expect about one in 65,000 bp in random sequence (4<sup>8</sup> = 65,536), which is why it is used to linearise a plasmid without chopping the insert."
+  ],
+  "related": [
+   "restriction",
+   "ligation"
+  ],
+  "sources": [
+   {
+    "label": "NEB NotI (R0189)",
+    "url": "https://www.neb.com/en-us/products/r0189-noti"
+   }
+  ],
+  "title": "NotI: 8-bp Rare Cutter Site, Overhang & Reaction Conditions | Xook"
+ },
+ "ndei-restriction-enzyme": {
+  "name": "NdeI",
+  "group": "Restriction Enzymes",
+  "h1": "NdeI: ATG Start Codon Cloning Site & Heat Inactivation",
+  "description": "NdeI reaction parameters: CA^TATG site containing an ATG start codon, 5' TA overhang, 37 C, rCutSmart Buffer, 65 C heat inactivation, and no methylation sensitivity.",
+  "intro": "<p><b>NdeI</b> cuts <b>CA^TATG</b> and leaves a two-base 5&prime; TA overhang. The ATG inside the site can serve as a start codon, so an insert cloned into an NdeI site is expressed without extra amino acids at the N-terminus. It is not sensitive to dam, dcm or CpG methylation.</p>",
+  "tables": [
+   {
+    "caption": "Reaction parameters (NEB)",
+    "head": [
+     "Parameter",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Recognition site",
+      "CA^TA_TG (cuts between A and T)"
+     ],
+     [
+      "Overhang",
+      "5&prime; TA (2 nt, sticky end); Overhang worked out from the cut positions on NEB&rsquo;s page."
+     ],
+     [
+      "Incubation",
+      "37&nbsp;&deg;C"
+     ],
+     [
+      "Recommended buffer",
+      "1X rCutSmart Buffer"
+     ],
+     [
+      "Heat inactivation",
+      "65&nbsp;&deg;C for 20 minutes"
+     ],
+     [
+      "Star activity (NEB)",
+      "No NdeI-specific note on the product page"
+     ],
+     [
+      "dam methylation",
+      "Not sensitive"
+     ],
+     [
+      "dcm methylation",
+      "Not sensitive"
+     ],
+     [
+      "CpG methylation",
+      "Not sensitive"
+     ]
+    ]
+   },
+   {
+    "caption": "Activity in each NEB buffer",
+    "head": [
+     "Buffer",
+     "Activity"
+    ],
+    "rows": [
+     [
+      "NEBuffer r1.1",
+      "75%"
+     ],
+     [
+      "NEBuffer r2.1",
+      "100%"
+     ],
+     [
+      "NEBuffer r3.1",
+      "100%"
+     ],
+     [
+      "rCutSmart Buffer",
+      "100%"
+     ]
+    ]
+   }
+  ],
+  "tips": [
+   "<b>The ATG is part of the site.</b> Put the NdeI site directly in front of the open reading frame, with the A of ATG as the first base after the cut, so the start codon is regenerated in frame.",
+   "<b>Check for internal NdeI sites.</b> CATATG can occur inside a gene; scan the insert with the restriction calculator before you design primers around it.",
+   "<b>A two-base overhang is a weak ligation.</b> Short overhangs anneal poorly, so ligate at a higher insert ratio or for longer than you would for EcoRI or BamHI; the ligation calculator gives the volumes.",
+   "<b>Add flanking bases to the primer.</b> NdeI is one of the enzymes that cuts poorly at the very end of a PCR product."
+  ],
+  "related": [
+   "restriction",
+   "ligation"
+  ],
+  "sources": [
+   {
+    "label": "NEB NdeI (R0111)",
+    "url": "https://www.neb.com/en-us/products/r0111-ndei"
+   }
+  ],
+  "title": "NdeI: ATG Start Codon Cloning Site & Heat Inactivation | Xook"
+ },
+ "bsai-type-iis-enzyme": {
+  "name": "BsaI / BsaI-HFv2",
+  "group": "Restriction Enzymes",
+  "h1": "BsaI / BsaI-HFv2: Golden Gate Type IIS Cut Site & Protocol",
+  "description": "BsaI-HFv2 and BsaI parameters for Golden Gate: GGTCTC(1/5) cut site, 4-nt 5' overhang, 37 C, rCutSmart Buffer, 80 C heat inactivation, methylation sensitivity and NEB's replacement notice.",
+  "intro": "<p><b>BsaI</b> is a Type IIS enzyme: it binds <b>GGTCTC</b> and cuts one base downstream on the top strand and five bases downstream on the bottom strand, written <b>GGTCTC(1/5)</b>. The four bases in between become a 5&prime; overhang that you choose, which is what Golden Gate assembly relies on. NEB discontinued the original BsaI (R0535) on 12/31/2020 and replaced it with <b>BsaI-HFv2 (R3733)</b>.</p>",
+  "tables": [
+   {
+    "caption": "Reaction parameters (NEB)",
+    "head": [
+     "Parameter",
+     "BsaI-HFv2 (R3733)",
+     "BsaI (R0535, discontinued)"
+    ],
+    "rows": [
+     [
+      "Recognition site",
+      "GGTCTC(1/5)",
+      "GGTCTC(N1)/(N5)"
+     ],
+     [
+      "Overhang",
+      "4 nt, 5&prime;, set by the four bases after the site",
+      "same"
+     ],
+     [
+      "Incubation",
+      "37&nbsp;&deg;C",
+      "37&nbsp;&deg;C (also 100% active at 50&nbsp;&deg;C)"
+     ],
+     [
+      "Recommended buffer",
+      "1X rCutSmart Buffer",
+      "1X CutSmart Buffer"
+     ],
+     [
+      "Heat inactivation",
+      "80&nbsp;&deg;C for 20 minutes",
+      "65&nbsp;&deg;C for 20 minutes"
+     ],
+     [
+      "Star activity",
+      "Engineered for significantly reduced star activity",
+      "Not stated on the page"
+     ],
+     [
+      "dam methylation",
+      "Not sensitive",
+      "Not sensitive"
+     ],
+     [
+      "dcm methylation",
+      "Impaired by some combinations of overlapping",
+      "Impaired by some combinations of overlapping"
+     ],
+     [
+      "CpG methylation",
+      "Blocked by some combinations of overlapping",
+      "Blocked by some combinations of overlapping"
+     ],
+     [
+      "Activity in NEBuffer r1.1 / r2.1 / r3.1 / rCutSmart",
+      "100% / 100% / 100% / 100%",
+      "75% / 75% / 100% / 100%"
+     ]
+    ]
+   }
+  ],
+  "tips": [
+   "<b>Use BsaI-HFv2 for Golden Gate.</b> NEB says it is optimised for the method and keeps high activity in the T4 DNA Ligase buffer that one-pot reactions use; it also works with NEBridge Ligase Master Mix.",
+   "<b>Design four-base overhangs that are all different.</b> Two fragments with the same overhang will join to the wrong partner, and a palindromic overhang can ligate to itself.",
+   "<b>Remove internal BsaI sites from every part.</b> A GGTCTC inside a part cuts it in the assembly and is the usual reason a Golden Gate gives no colonies.",
+   "<b>Follow NEB&rsquo;s Golden Gate protocol for the cycling programme.</b> This page lists only the enzyme&rsquo;s own incubation, 37&nbsp;&deg;C; the cycle numbers and temperatures belong to the kit protocol."
+  ],
+  "related": [
+   "ligation",
+   "restriction"
+  ],
+  "sources": [
+   {
+    "label": "NEB BsaI (R0535, discontinued)",
+    "url": "https://www.neb.com/en-us/products/r0535-bsai"
+   },
+   {
+    "label": "NEB BsaI-HFv2 (R3733)",
+    "url": "https://www.neb.com/en-au/products/r3733-bsai-hf-v2"
+   }
+  ],
+  "title": "BsaI / BsaI-HFv2: Golden Gate Type IIS Cut Site & Protocol | Xook"
+ },
+ "bsmbi-type-iis-enzyme": {
+  "name": "BsmBI-v2",
+  "group": "Restriction Enzymes",
+  "h1": "BsmBI: Golden Gate Type IIS Cut Site & 55 °C Incubation",
+  "description": "BsmBI-v2 parameters for Golden Gate: CGTCTC(1/5) cut site, 4-nt 5' overhang, 55 C incubation, NEBuffer r3.1, 80 C heat inactivation, only 10% activity at 37 C, and CpG methylation blocked.",
+  "intro": "<p><b>BsmBI</b> is a Type IIS enzyme that binds <b>CGTCTC</b> and cuts one base downstream on the top strand and five on the bottom strand, <b>CGTCTC(1/5)</b>, leaving a four-base 5&prime; overhang. NEB now sells the improved <b>BsmBI-v2 (R0739)</b>, which replaces the original BsmBI (R0580). Its isoschizomer is Esp3I. Unlike BsaI, it works best at <b>55&nbsp;&deg;C</b>.</p>",
+  "tables": [
+   {
+    "caption": "Reaction parameters (NEB)",
+    "head": [
+     "Parameter",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Recognition site",
+      "CGTCTC(1/5)"
+     ],
+     [
+      "Overhang",
+      "4 nt, 5&prime;, set by the four bases after the site"
+     ],
+     [
+      "Incubation",
+      "55&nbsp;&deg;C (about 10% activity at 37&nbsp;&deg;C)"
+     ],
+     [
+      "Recommended buffer",
+      "1X NEBuffer r3.1"
+     ],
+     [
+      "Heat inactivation",
+      "80&nbsp;&deg;C for 20 minutes"
+     ],
+     [
+      "dam methylation",
+      "Not sensitive"
+     ],
+     [
+      "dcm methylation",
+      "Not sensitive"
+     ],
+     [
+      "CpG methylation",
+      "Blocked"
+     ]
+    ]
+   },
+   {
+    "caption": "Activity in each NEB buffer",
+    "head": [
+     "Buffer",
+     "Activity"
+    ],
+    "rows": [
+     [
+      "NEBuffer r1.1",
+      "&lt;10%"
+     ],
+     [
+      "NEBuffer r2.1",
+      "50%"
+     ],
+     [
+      "NEBuffer r3.1",
+      "100%"
+     ],
+     [
+      "rCutSmart Buffer",
+      "25%"
+     ]
+    ]
+   }
+  ],
+  "tips": [
+   "<b>Do not run it at 37 &deg;C and expect a full digest.</b> It keeps only about 10% activity there, so a plain 37&nbsp;&deg;C digest is slow; use 55&nbsp;&deg;C for a stand-alone digest.",
+   "<b>Follow NEB&rsquo;s BsmBI-v2 kit protocol for Golden Gate.</b> Because the enzyme is much slower at 37&nbsp;&deg;C than BsaI, the one-pot programme differs from a BsaI one; this page does not give cycle temperatures. NEB reports the BsmBI-v2 and T4 ligase mix staying stable through 65 cycles.",
+   "<b>Use r3.1 or the kit buffer, not rCutSmart.</b> Activity in rCutSmart is only 25%.",
+   "<b>Remove internal CGTCTC sites</b> from every part, as with BsaI, and keep the four-base overhangs unique."
+  ],
+  "related": [
+   "ligation",
+   "restriction"
+  ],
+  "sources": [
+   {
+    "label": "NEB BsmBI-v2 (R0739)",
+    "url": "https://www.neb.com/en-us/products/r0739-bsmbi-v2"
+   },
+   {
+    "label": "NEB Golden Gate Assembly Kit (BsmBI-v2)",
+    "url": "https://www.neb.com/en-us/products/e1602-nebridge-golden-gate-assembly-kit-bsmbi-v2"
+   }
+  ],
+  "title": "BsmBI: Golden Gate Type IIS Cut Site & 55 °C Incubation | Xook"
+ },
+ "dpni-methylation-enzyme": {
+  "name": "DpnI",
+  "group": "Restriction Enzymes",
+  "h1": "DpnI: Site-Directed Mutagenesis Template Digestion",
+  "description": "DpnI parameters for removing template DNA after PCR mutagenesis: GA^TC site, blunt ends, cuts only methylated DNA, 37 C, rCutSmart Buffer, 80 C heat inactivation, and buffer activity.",
+  "intro": "<p><b>DpnI</b> cuts <b>GA^TC</b> only when the site is <b>methylated</b>. That is the property site-directed mutagenesis uses: plasmid prepared from a dam<sup>+</sup> E. coli strain is methylated and is cut, while the PCR product made in the tube is not methylated and survives, so DpnI removes the parental template before transformation.</p>",
+  "tables": [
+   {
+    "caption": "Reaction parameters (NEB)",
+    "head": [
+     "Parameter",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Recognition site",
+      "GA^TC (cuts between A and T; blunt ends). Cleaves only when the site is methylated."
+     ],
+     [
+      "Incubation",
+      "37&nbsp;&deg;C"
+     ],
+     [
+      "Recommended buffer",
+      "1X rCutSmart Buffer"
+     ],
+     [
+      "Heat inactivation",
+      "80&nbsp;&deg;C for 20 minutes"
+     ],
+     [
+      "Methylation",
+      "Requires a methylated site (NEB: &ldquo;cleaves only when its recognition site is methylated&rdquo;)"
+     ],
+     [
+      "dam methylation (NEB field)",
+      "Not sensitive"
+     ],
+     [
+      "dcm methylation (NEB field)",
+      "Not sensitive"
+     ],
+     [
+      "CpG methylation",
+      "Blocked by overlapping"
+     ]
+    ]
+   },
+   {
+    "caption": "Activity in each NEB buffer",
+    "head": [
+     "Buffer",
+     "Activity"
+    ],
+    "rows": [
+     [
+      "NEBuffer r1.1",
+      "100%"
+     ],
+     [
+      "NEBuffer r2.1",
+      "100%"
+     ],
+     [
+      "NEBuffer r3.1",
+      "75%"
+     ],
+     [
+      "rCutSmart Buffer",
+      "100%"
+     ]
+    ]
+   }
+  ],
+  "tips": [
+   "<b>Add it straight to the PCR.</b> It works in rCutSmart and is active in the other NEBuffers; many mutagenesis protocols add DpnI directly to the finished PCR and incubate at 37&nbsp;&deg;C. Follow your kit for the amount and time.",
+   "<b>The template must come from a dam<sup>+</sup> strain.</b> Plasmid from a dam<sup>&minus;</sup> host (for example JM110 or dam&minus; lines) is not methylated and DpnI will not remove it, leaving wild-type background.",
+   "<b>Heat-kill it before transformation if the protocol says so.</b> 80&nbsp;&deg;C for 20 minutes inactivates it; this is a different temperature from most other enzymes in this set."
+  ],
+  "related": [
+   "restriction"
+  ],
+  "sources": [
+   {
+    "label": "NEB DpnI (R0176)",
+    "url": "https://www.neb.com/en-us/products/r0176-dpni"
+   }
+  ],
+  "title": "DpnI: Site-Directed Mutagenesis Template Digestion | Xook"
+ },
+ "sali-restriction-enzyme": {
+  "name": "SalI",
+  "group": "Restriction Enzymes",
+  "h1": "SalI: Recognition Site, Star Activity & High-Salt Buffer",
+  "description": "SalI reaction parameters: G^TCGAC site, 5' TCGA overhang, 37 C, high-salt NEBuffer r3.1, 65 C heat inactivation, CpG methylation blocked, and the star activity gap between SalI and SalI-HF.",
+  "intro": "<p><b>SalI</b> cuts <b>G^TCGAC</b> and leaves a four-base 5&prime; TCGA overhang. It needs a <b>high-salt buffer</b>: NEB lists full activity only in NEBuffer r3.1 and less than 10% in r1.1, r2.1 and rCutSmart.</p>",
+  "tables": [
+   {
+    "caption": "Reaction parameters (NEB)",
+    "head": [
+     "Parameter",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Recognition site",
+      "G^TCGA_C (cuts between G and T)"
+     ],
+     [
+      "Overhang",
+      "5&prime; TCGA (4 nt, sticky end); Overhang worked out from the cut positions on NEB&rsquo;s page."
+     ],
+     [
+      "Incubation",
+      "37&nbsp;&deg;C"
+     ],
+     [
+      "Recommended buffer",
+      "1X NEBuffer r3.1 (100&nbsp;mM NaCl, 50&nbsp;mM Tris-HCl, 10&nbsp;mM MgCl<sub>2</sub>, 100&nbsp;&micro;g/mL recombinant albumin, pH 7.9 at 25&nbsp;&deg;C)"
+     ],
+     [
+      "Heat inactivation",
+      "65&nbsp;&deg;C for 20 minutes"
+     ],
+     [
+      "dam methylation",
+      "Not sensitive"
+     ],
+     [
+      "dcm methylation",
+      "Not sensitive"
+     ],
+     [
+      "CpG methylation",
+      "Blocked"
+     ]
+    ]
+   },
+   {
+    "caption": "Activity in each NEB buffer",
+    "head": [
+     "Buffer",
+     "Activity"
+    ],
+    "rows": [
+     [
+      "NEBuffer r1.1",
+      "&lt;10%"
+     ],
+     [
+      "NEBuffer r2.1",
+      "&lt;10%"
+     ],
+     [
+      "NEBuffer r3.1",
+      "100%"
+     ],
+     [
+      "rCutSmart Buffer",
+      "&lt;10%"
+     ]
+    ]
+   }
+  ],
+  "tips": [
+   "<b>Use r3.1, and do not default to rCutSmart.</b> In rCutSmart SalI is under 10% active, which looks like a dead enzyme or a missing site.",
+   "<b>Star activity is easier to trigger with SalI than with SalI-HF.</b> NEB&rsquo;s FAQ says star activity needs only 4 units of SalI in r3.1 (0.03 units in rCutSmart), against at least 2,000 units of SalI-HF in rCutSmart, so use SalI-HF if you must over-digest or work in rCutSmart.",
+   "<b>It pairs with XhoI.</b> Both leave 5&prime; TCGA, so SalI and XhoI ends ligate to each other, and the hybrid site is cut by neither.",
+   "<b>A CpG-methylated site is blocked.</b> The site contains CpG, so it can fail to cut methylated genomic DNA."
+  ],
+  "related": [
+   "restriction",
+   "ligation"
+  ],
+  "sources": [
+   {
+    "label": "NEB SalI (R0138)",
+    "url": "https://www.neb.com/en-us/products/r0138-sali"
+   },
+   {
+    "label": "NEB FAQ: SalI-HF vs SalI star activity",
+    "url": "https://www.neb.com/en/faqs/how-does-the-level-of-star-activity-of-sali-hf-compare-to-sali"
+   }
+  ],
+  "title": "SalI: Recognition Site, Star Activity & High-Salt Buffer | Xook"
+ }
+}

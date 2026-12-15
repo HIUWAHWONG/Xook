@@ -163,6 +163,90 @@
   "hash": "5326b16ad8825bed",
   "date": "2026-12-14"
  },
+ "1-kb-plus-dna-ladder-reference.html": {
+  "hash": "abb335be98be2fc0",
+  "date": "2026-12-15"
+ },
+ "1-kb-dna-ladder-reference.html": {
+  "hash": "9632697473b3bec7",
+  "date": "2026-12-15"
+ },
+ "100-bp-dna-ladder-reference.html": {
+  "hash": "3c553637e130de1b",
+  "date": "2026-12-15"
+ },
+ "50-bp-dna-ladder-reference.html": {
+  "hash": "eea022898ab363f7",
+  "date": "2026-12-15"
+ },
+ "low-range-dna-ladder-reference.html": {
+  "hash": "f022910f1bbe5d2d",
+  "date": "2026-12-15"
+ },
+ "pageruler-plus-protein-ladder-reference.html": {
+  "hash": "4603af13093d5ace",
+  "date": "2026-12-15"
+ },
+ "pageruler-unstained-protein-ladder-reference.html": {
+  "hash": "61946d8e04b38843",
+  "date": "2026-12-15"
+ },
+ "precision-plus-dual-color-reference.html": {
+  "hash": "4afb4d54f0141f99",
+  "date": "2026-12-15"
+ },
+ "seeblue-plus2-protein-standard-reference.html": {
+  "hash": "ae2f942273bac989",
+  "date": "2026-12-15"
+ },
+ "bluestar-prestained-protein-marker-reference.html": {
+  "hash": "bc3889c2c7d6516d",
+  "date": "2026-12-15"
+ },
+ "ecori-restriction-enzyme-reference.html": {
+  "hash": "522a9e1a4cf7e554",
+  "date": "2026-12-15"
+ },
+ "bamhi-restriction-enzyme-reference.html": {
+  "hash": "1da2f38d595c6590",
+  "date": "2026-12-15"
+ },
+ "hindiii-restriction-enzyme-reference.html": {
+  "hash": "1b7338f7808a0081",
+  "date": "2026-12-15"
+ },
+ "xhoi-restriction-enzyme-reference.html": {
+  "hash": "45e3ecc9b4a77a79",
+  "date": "2026-12-15"
+ },
+ "noti-restriction-enzyme-reference.html": {
+  "hash": "662aa4b5f462281b",
+  "date": "2026-12-15"
+ },
+ "ndei-restriction-enzyme-reference.html": {
+  "hash": "ceb4e2c065d8089b",
+  "date": "2026-12-15"
+ },
+ "bsai-type-iis-enzyme-reference.html": {
+  "hash": "4947411433bd37bf",
+  "date": "2026-12-15"
+ },
+ "bsmbi-type-iis-enzyme-reference.html": {
+  "hash": "44ff0f9e1bd66cdc",
+  "date": "2026-12-15"
+ },
+ "dpni-methylation-enzyme-reference.html": {
+  "hash": "96664b8815582332",
+  "date": "2026-12-15"
+ },
+ "sali-restriction-enzyme-reference.html": {
+  "hash": "9707fdd89e2dd8f0",
+  "date": "2026-12-15"
+ },
+ "reference.html": {
+  "hash": "084488864fb5914f",
+  "date": "2026-12-15"
+ },
  "index.html": {
   "hash": "7338c173d714d4e8",
   "date": "2026-12-14"
@@ -248,7 +332,7 @@
   "date": "2026-12-15"
  },
  "ligation-calculator.html": {
-  "hash": "61fd6e75a1c3c566",
+  "hash": "e7014961da930985",
   "date": "2026-12-15"
  },
  "seq-tools-calculator.html": {
@@ -284,8 +368,8 @@
   "date": "2026-12-14"
  },
  "gel-densitometry-calculator.html": {
-  "hash": "e8bc4e62bb5a9937",
-  "date": "2026-12-14"
+  "hash": "8ed8cbfe4f6dc7b0",
+  "date": "2026-12-15"
  },
  "gel-sim-calculator.html": {
   "hash": "b9f9d28b2726b7e8",
@@ -356,7 +440,7 @@
   "date": "2026-12-14"
  },
  "restriction-calculator.html": {
-  "hash": "017f226db90f1e19",
+  "hash": "80aa486cc7001c11",
   "date": "2026-12-15"
  },
  "rotor-k-calculator.html": {

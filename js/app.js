@@ -410,6 +410,12 @@
         title: "Standard bench recipes with quantities for 100 mL, 500 mL and 1 L" },
         "Lab recipes (" + LK.recipeCount + ")"));
     }
+    // The reference tables (ladder band sizes, enzyme parameters) are static pages in the same way.
+    if (LK.referenceCount) {
+      chips.appendChild(h("a", { class: "chip chip-link", href: (LK.root || "") + "reference.html",
+        title: "Band sizes for common DNA and protein ladders, and reaction parameters for common restriction enzymes" },
+        "Reference tables (" + LK.referenceCount + ")"));
+    }
     const sections = [];
     const section = (title, list, note, kind) => list.length && sections.push(h("section", { class: "home-group" + (kind ? " home-" + kind : "") },
       h("div", { class: "group-head" }, h("h2", { class: "group-title" }, title), note ? h("span", { class: "group-note" }, note) : null),

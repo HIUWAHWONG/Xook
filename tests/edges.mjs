@@ -709,6 +709,23 @@ else {
 }
 await lp.close();
 
+// Reference tables: the home page filter bar links to the hub, and the hub's button reaches a working calculator.
+const hp = await open("index");
+const refChip = hp.getByRole("link", { name: "Reference tables (20)" });
+if (await refChip.count() !== 1 || !/reference\.html$/.test(await refChip.getAttribute("href"))) { console.log("  !! home / no Reference tables (20) link to reference.html"); bad++; }
+else console.log("  ok home / the filter bar links to the reference tables");
+await hp.close();
+const rf = await b.newPage();
+rf.on("pageerror", (e) => { console.log(`  !! reference pageerror: ${e.message}`); bad++; });
+await rf.goto(`${base}/ecori-restriction-enzyme-reference.html`, { waitUntil: "networkidle" });
+// The test server has no clean-URL rewrite, so follow the link's target by its .html file.
+const cta = await rf.getByRole("link", { name: /restriction calculator/ }).getAttribute("href");
+await rf.goto(`${base}/${cta}.html`, { waitUntil: "networkidle" });
+await rf.waitForTimeout(500);
+if (cta !== "restriction-calculator" || !(await rf.getByRole("button", { name: /Scan Sites/ }).count())) { console.log(`  !! reference / the button did not lead to the restriction calculator (${cta})`); bad++; }
+else console.log("  ok reference / the EcoRI page leads to the restriction calculator");
+await rf.close();
+
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");
 await b.close(); srv.close();
 process.exit(bad ? 1 : 0);
