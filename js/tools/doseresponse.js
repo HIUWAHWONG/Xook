@@ -22,6 +22,14 @@
       });
       const st = store.data;
 
+      // Normalized viability sent from the plate reader parser (XK.sendTo): prefill the grid and fit at once.
+      const piped = XK.consumePipe("doseresponse", root), fill = piped && XK.pipeData.doseresponseFill(piped.payload);
+      if (fill) {
+        st.data = fill.data; st.normalise = false;
+        st.look = Object.assign({}, st.look, { xLabel: "Dose", yLabel: fill.yLabel });
+        store.touch();
+      }
+
       const stage = h("div", { class: "fig-stage" });
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.0 (2026-12-15)
+
+- [Plate reader parser](#/plate-reader-parser) can now express blanked wells as a percentage of a control group (with SD), loads a CCK-8 viability demo, and sends the doses and viability straight to [Dose-response &amp; IC50](#/doseresponse), which fits the curve on arrival. Normalization is only valid inside the assay&#39;s linear absorbance range.
+
 ## 3.7.0 (2026-12-15)
 
 - [Sanger CRISPR editing analyzer](#/crispr-edit) takes a wild-type and an edited .ab1 read plus your guide and estimates editing efficiency, frameshift rate and the indel spectrum, locally in your browser. It is a simplified TIDE/ICE-style estimate, not a copy of either, and the sgRNA finder can now send a guide straight to it.

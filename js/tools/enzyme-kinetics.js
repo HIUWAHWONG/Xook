@@ -261,6 +261,7 @@
         }
         notes.push("Km and Vmax are fitted to the readings themselves, not to the straight line. The double reciprocal is drawn because it is the picture everyone knows, but taking reciprocals gives the lowest and noisiest concentrations most of the leverage, so a line through them can sit well away from the curve that actually fits.");
         readout.appendChild(h("p", { class: "fig-hint", style: "margin-top:10px" }, notes[notes.length - 1]));
+        readout.appendChild(h("p", { class: "fig-hint" }, "Limits: single-substrate Michaelis-Menten on initial rates only. Product inhibition, substrate inhibition, tight binding and depleted substrate all bend the curve; check progress curves for linearity first."));
         const warn = notes.slice(0, -1).concat(fit.r2 < 0.95 ? [{ level: "err", text: "r\u00b2 is " + P.fmtVal(fit.r2, 3) + ": the Michaelis-Menten model describes these readings poorly. Substrate inhibition, a non-initial-rate reading or an outlier would all do this." }] : [])
           .concat(fit.df < 3 ? ["Only " + fit.df + " degrees of freedom: the standard errors are very uncertain. Add substrate concentrations."] : []);
         const wEl = XK.benchAlerts(warn); if (wEl) readout.insertBefore(wEl, readout.firstChild);

@@ -10,6 +10,10 @@ Xook is a zero-dependency, vanilla JS + SVG static lab calculator site.
 - In `tests/edges.mjs`, locate form inputs by label text, never by positional index.
 - `title` and `description` in `seo/*.json` use a plain `&` (the build escapes them with `esc()`); `guide` HTML uses entities.
 
+## Scope & Limitations for model-based tools
+
+Any tool that rests on a model estimate, an approximation or a simplifying assumption (kinetic fits, spillover estimates, Sanger deconvolution, thermodynamic predictions and the like) must state its scope and limits in one short, restrained line, either in the result area or in the "How it's calculated" fold. Say where it stops being valid (for example, needs calibration against a measured control; not suited to large insertions). Keep the interface minimal: one line, no warning banners, but never present an estimate as a measurement.
+
 ## Delivery rule: announce every major feature in the home page update capsule
 
 Whenever you add or substantially upgrade a major feature:

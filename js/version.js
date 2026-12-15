@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.7.0";
+  root.XK.version = "3.8.0";
   root.XK.updates = [
+    {
+      "version": "3.8.0",
+      "date": "2026-12-15",
+      "title": "Plate reader parser",
+      "text": "can now express blanked wells as a percentage of a control group (with SD), loads a CCK-8 viability demo, and sends the doses and viability…",
+      "href": "#/plate-reader-parser"
+    },
     {
       "version": "3.7.0",
       "date": "2026-12-15",
@@ -53,14 +60,7 @@
       "title": "Today's Bench Log",
       "text": "keeps the calculations you ran today and copies them as Markdown for your ELN.",
       "href": "#/log"
-    },
-    {
-      "version": "3.3.0",
-      "date": "2026-12-15",
-      "title": "Agarose & SDS-PAGE gel simulator",
-      "text": "runs an agarose or SDS-PAGE gel on screen with a ladder, voltage and time, before you pour one.",
-      "href": "#/gel-sim"
     }
   ];
-  root.XK.recentTools = ["crispr-edit","nucleic-acid","qpcr-plate","de-analysis","protein-wb"];
+  root.XK.recentTools = ["plate-reader-parser","doseresponse","crispr-edit"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -95,6 +95,43 @@
     return p && /^[ACGT]{20}$/.test(p.guide || "") ? { guide: p.guide, note: "guide " + p.guide + (p.pam ? " + " + p.pam : "") } : null;
   }
 
+  // ---- plate-reader-parser -> doseresponse ----
+  const meanOf = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const sdOf = (xs) => {
+    if (xs.length < 2) return null;
+    const m = meanOf(xs);
+    return Math.sqrt(xs.reduce((a, b) => a + (b - m) * (b - m), 0) / (xs.length - 1));
+  };
+  /**
+   * Express blanked readings as % of a control group: value / mean(control) x 100 for every replicate.
+   * groups: [{label, values}] of blanked readings. Returns {control, controlMean, groups:[{label, values, mean, sd, n}]},
+   * or null when the control is missing or its mean is not above zero (no meaningful baseline).
+   */
+  function normalizeToControl(groups, controlLabel) {
+    const ctrl = (groups || []).find((g) => g.label === controlLabel);
+    if (!ctrl || !ctrl.values.length) return null;
+    const controlMean = meanOf(ctrl.values);
+    if (!(controlMean > 0)) return null;
+    return { control: controlLabel, controlMean, groups: groups.map((g) => {
+      const values = g.values.map((v) => (v / controlMean) * 100);
+      return { label: g.label, values, mean: meanOf(values), sd: sdOf(values), n: values.length };
+    }) };
+  }
+  /** Normalized groups whose label is a dose (a number, control excluded) become one dose-response payload. */
+  function fromViability(norm) {
+    if (!norm) return null;
+    const rows = norm.groups.filter((g) => g.label !== norm.control && g.label.trim() !== "" && isFinite(Number(g.label)))
+      .map((g) => ({ dose: Number(g.label), ys: g.values.filter((v) => isFinite(v)) })).filter((r) => r.ys.length);
+    return rows.length >= 3 ? { control: norm.control, rows } : null;
+  }
+  /** Dose-response grid text: a dose column and one response column; a replicate sits on its own row. */
+  function doseresponseFill(p) {
+    if (!p || !p.rows || !p.rows.length) return null;
+    const lines = ["Dose\tViability (% of control)"];
+    for (const r of p.rows.slice().sort((a, b) => a.dose - b.dose)) for (const y of r.ys) lines.push(fmt(r.dose) + "\t" + fmt(y));
+    return { data: lines.join("\n"), yLabel: "Viability (% of " + clean(p.control) + ")", note: p.rows.length + " doses, normalized to " + clean(p.control) + "." };
+  }
+
   /** A restrained "Send to" row. items: [{target, label, build}]; build() returns a payload or null. */
   function sendRow(items) {
     const h = XK.ui.h;
@@ -107,7 +144,7 @@
     return row;
   }
 
-  XK.pipeData = { fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill };
+  XK.pipeData = { fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill };
   XK.pipeSendRow = sendRow;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipeData;
 })(typeof globalThis !== "undefined" ? globalThis : this);

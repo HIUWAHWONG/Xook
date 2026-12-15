@@ -1,7 +1,7 @@
 /* An 8x12 plate reader export, blanked, grouped and averaged. */
 (function (XK) {
   "use strict";
-  const { h, numberField, textArea, layout, compute } = XK.ui;
+  const { h, numberField, textArea, selectField, layout, compute } = XK.ui;
   const U = XK.units;
 
   const ROWS = "ABCDEFGH".split(""), COLS = 12;
@@ -22,10 +22,21 @@
     "B\tB", "", "", "", "",
   ].join("\n");
 
+
+  // CCK-8 viability demo: rows A-C are replicates; columns are blank, vehicle control, then seven doses (µM).
+  const DEMO_RAW = [
+    "0.082\t1.271\t1.268\t1.241\t1.145\t0.911\t0.521\t0.254\t0.158\t0\t0\t0",
+    "0.079\t1.298\t1.281\t1.226\t1.129\t0.893\t0.508\t0.247\t0.151\t0\t0\t0",
+    "0.085\t1.285\t1.259\t1.239\t1.141\t0.897\t0.512\t0.249\t0.153\t0\t0\t0",
+    "", "", "", "", "",
+  ].join("\n");
+  const DEMO_MAP = [1, 2, 3].map(() => "B\tControl\t0.01\t0.03\t0.1\t0.3\t1\t3\t10").concat(["", "", "", "", ""]).join("\n");
+  const NONE = "";
+
   XK.registerTool({
     id: "plate-reader-parser", title: "Plate reader parser", symbol: "Pr", category: "Data & plots",
     summary: "Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.",
-    keywords: "plate reader 96 well biotek tecan spectramax absorbance fluorescence blank subtract replicate cv matrix parse elisa",
+    keywords: "plate reader 96 well biotek tecan spectramax absorbance fluorescence blank subtract replicate cv matrix parse elisa cck-8 cck8 mtt celltiter-glo cell viability elisa od450 normalize control ic50",
     needs: ["figui"],
     render(root) {
       const upd = () => run();
@@ -34,18 +45,27 @@
       const map = textArea({ label: "Well map — the same shape", rows: 9, value: MAP, onChange: upd });
       const cvLimit = numberField({ label: "Flag replicates above", value: "10", units: { "% CV": 1 }, onChange: upd });
 
+      const example = selectField({ label: "Example", value: "std", onChange: () => loadExample(example.value()),
+        options: [{ value: "std", label: "Standards and lysates" }, { value: "cck8", label: "CCK-8 viability demo" }] });
+      const control = selectField({ label: "Control group (100% baseline)", value: NONE, onChange: upd,
+        options: [{ value: NONE, label: "None (raw blanked)" }] });
+
       const result = layout(root, {
-        inputs: [raw.el,
+        inputs: [example.el, raw.el,
           h("p", { class: "lead" }, "In the map, write B for a blank, a number for a standard of that concentration, " +
             "and any other label for a sample. Wells left empty are ignored, so a partly used plate needs no padding."),
-          map.el, cvLimit.el],
+          map.el, cvLimit.el, control.el],
         method: "<p>The mean of the blank wells is subtracted from every other well. Wells sharing a label are " +
           "replicates: their mean, SD and CV are reported together.</p>" +
           "<p><b>CV = SD ÷ mean × 100%</b>, on the blanked values. A high CV near the blank is usually the " +
           "blank's own noise rather than a pipetting error — a CV is a poor measure of scatter when the mean " +
           "is close to zero, which is why the absolute SD is shown next to it.</p>" +
           "<p>Nothing is discarded or corrected automatically. The flag marks a group to look at; which well to " +
-          "drop is a judgement about that plate, not arithmetic.</p>",
+          "drop is a judgement about that plate, not arithmetic.</p>" +
+          "<p><b>Control group.</b> Choosing one makes every blanked well a percentage of the control mean " +
+          "(normalized % = blanked well &divide; mean blanked control &times; 100); the SD is of those percentages. " +
+          "This is only valid while the signal is proportional to cell number: keep the absorbance inside the " +
+          "linear range of the assay (CCK-8 and MTT saturate at high OD) and use the same incubation time on every well.</p>",
       });
 
       /** The grid as a fixed 8x12 of numbers or nulls, however short the pasted lines are. */
@@ -66,6 +86,26 @@
           out.push(row);
         }
         return out;
+      }
+
+      /** Replace both grids with a preset; the demo also picks its control group. */
+      function loadExample(key) {
+        raw.input.value = key === "cck8" ? DEMO_RAW : RAW;
+        map.input.value = key === "cck8" ? DEMO_MAP : MAP;
+        pendingControl = key === "cck8" ? "Control" : NONE;
+        run();
+      }
+      let pendingControl = null;
+
+      /** Keep the dropdown in step with the groups on the plate, and keep the user's choice when it still exists. */
+      function syncControl(labels) {
+        const want = pendingControl !== null ? pendingControl : control.value();
+        pendingControl = null;
+        const sel = control.select;
+        sel.textContent = "";
+        sel.appendChild(h("option", { value: NONE }, "None (raw blanked)"));
+        for (const l of labels) sel.appendChild(h("option", { value: l }, l));
+        sel.value = labels.includes(want) ? want : NONE;
       }
 
       function stats(xs) {
@@ -99,8 +139,12 @@
           }
           if (!groups.length) return { error: "Every labelled well is a blank, so there is nothing to report." };
 
+          syncControl(groups.map((g) => g.label));
+          const norm = control.value() === NONE ? null : XK.pipeData.normalizeToControl(groups, control.value());
+          const normOf = norm ? new Map(norm.groups.map((g) => [g.label, g])) : null;
+
           const limit = cvLimit.value();
-          const head = ["Group", "Wells", "n", "Mean", "SD", "CV %"];
+          const head = ["Group", "Wells", "n", "Mean", "SD", "CV %"].concat(norm ? ["Normalized %", "SD %"] : []);
           const body = [], flagged = [];
           for (const g of groups) {
             const s = stats(g.values);
@@ -108,7 +152,8 @@
             if (cv !== null && isFinite(limit) && cv > limit) flagged.push(g.label);
             body.push([g.label, g.wells.join(" "), String(s.n), U.fmt(s.mean, 4),
               s.sd === null ? "—" : U.fmt(s.sd, 4),
-              cv === null ? "—" : U.fmt(cv, 3) + (cv > limit ? " ⚠" : "")]);
+              cv === null ? "—" : U.fmt(cv, 3) + (cv > limit ? " ⚠" : "")]
+              .concat(norm ? [U.fmt(normOf.get(g.label).mean, 4), normOf.get(g.label).sd === null ? "—" : U.fmt(normOf.get(g.label).sd, 3)] : []));
             g.stat = s;
           }
 
@@ -117,7 +162,7 @@
           return {
             primary: { label: "Blank", value: U.fmt(blank, 4) + (blanks.length ? " (mean of " + blanks.length + ")" : " — no blank wells marked") },
             table: { head, rows: body },
-            note: chainNote(standards, unknowns, flagged, limit),
+            note: chainNote(standards, unknowns, flagged, limit, norm),
             formula: "Blank-subtracted: each well - blank " + U.fmt(blank, 4) + (blanks.length ? " (mean of " + blanks.length + " blank wells)" : " (no blank wells)")
               + "; CV% = SD / |mean| x 100; " + groups.length + " groups, " + used.length + " wells",
             alerts: [
@@ -125,6 +170,7 @@
               blanks.length === 1 ? "Only one blank well: its noise goes straight into every other well. Use three or more." : null,
               flagged.length ? flagged.length + " group" + (flagged.length === 1 ? " has" : "s have") + " a CV above " + U.fmt(limit) + "%: " + flagged.join(", ") + ". Check those wells for a bubble, a pipetting slip or an edge effect." : null,
               groups.some((g) => g.values.some((v) => v < 0)) ? "Some blank-subtracted readings are negative: the blank is higher than those wells, so they are below the limit of detection." : null,
+              control.value() !== NONE && !norm ? "The control group's blanked mean is not above zero, so it cannot serve as a 100% baseline." : null,
               groups.some((g) => g.stat.n < 2) ? "Some groups have a single well, so no SD or CV can be calculated." : null,
             ].filter(Boolean),
           };
@@ -132,8 +178,15 @@
       }
 
       /** Blanked standards and unknowns are exactly what the standard curve wants next. */
-      function chainNote(standards, unknowns, flagged, limit) {
+      function chainNote(standards, unknowns, flagged, limit, norm) {
         const bits = [];
+        if (norm) {
+          bits.push(h("span", { class: "hint" }, "Normalized % = blanked well ÷ mean blanked " + norm.control +
+            " × 100; valid only while the absorbance stays within the assay's linear range. "));
+          const payload = XK.pipeData.fromViability(norm);
+          if (payload) bits.push(XK.pipeSendRow([{ target: "doseresponse", label: "Dose-response & IC50", build: () => payload }]));
+          else bits.push(h("span", null, "Label three or more wells with a dose to send viability to Dose-response. "));
+        }
         if (flagged.length) bits.push(h("span", null, "⚠ above " + U.fmt(limit) + "% CV: " + flagged.join(", ") + ". "));
         if (standards.length >= 2) {
           const link = h("a", { class: "chain-link", href: "#/stdcurve" }, "→ Use in Standard Curve");

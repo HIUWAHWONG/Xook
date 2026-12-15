@@ -187,3 +187,17 @@ test("every pipeline target is a real tool and every source wires its button", (
     }
   }
 });
+
+test("plate-reader-parser -> doseresponse: normalized viability arrives as a ready-to-fit grid", () => {
+  const { XK, D } = loadAll();
+  const norm = D.normalizeToControl([
+    { label: "Vehicle", values: [1.0, 1.0] }, { label: "0.1", values: [0.9, 0.8] },
+    { label: "1", values: [0.5, 0.5] }, { label: "10", values: [0.1, 0.1] },
+  ], "Vehicle");
+  XK.sendTo("doseresponse", D.fromViability(norm), { id: "plate-reader-parser", title: "Plate reader parser" });
+  const got = XK.consumePipe("doseresponse");
+  assert.strictEqual(got.sourceId, "plate-reader-parser");
+  const fill = D.doseresponseFill(got.payload);
+  assert.deepStrictEqual(fill.data.split("\n").slice(0, 3), ["Dose\tViability (% of control)", "0.1\t90", "0.1\t80"]);
+  assert.strictEqual(XK.consumePipe("doseresponse"), null, "single use");
+});
