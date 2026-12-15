@@ -134,8 +134,6 @@
         D.download("freezer_boxes.csv", D.toCSV(["Box", "Location", "Position", "Sample", "Details", "Owner", "Frozen on"], rows));
       }
       function printSheet() {
-        const w = window.open("", "_blank");
-        if (!w) { LK.toast("Allow pop-ups to print the box sheet"); return; }
         const esc = (s) => String(s || "").replace(/[&<>]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
         // A Letter page with 12 mm margins leaves 191.9 x 255.4 mm; the title takes about 16 mm and the
         // row-letter column 6 mm. Cells fill the width, and the height too where that keeps them close to
@@ -159,8 +157,7 @@
             <h2><span>${esc(b.name)}</span><small>${esc(b.location)}${b.location ? " · " : ""}${g.used}/${g.total} filled · ${printed}</small></h2>
             <table>${head}${grid}</table></section>`;
         }).join("");
-        w.document.write(`<!doctype html><title>Box sheets</title><style>
-          @page { size: letter portrait; margin: 12mm; }
+        const css = `@page { size: letter portrait; margin: 12mm; }
           @page land { size: letter landscape; margin: 12mm; }
           .sheet.land { page: land; }
           * { box-sizing: border-box; }
@@ -177,9 +174,8 @@
           .n { display: block; font-size: calc(8.5pt * var(--s)); font-weight: 600; word-break: break-word;
                max-height: calc(var(--ch) * 0.6); overflow: hidden; }
           .o { display: block; font-size: calc(7pt * var(--s)); color: #666; }
-          .p { position: absolute; left: 1mm; bottom: 0.6mm; font-size: calc(6.5pt * var(--s)); color: #aaa; }
-        </style>${body}<script>onload=()=>print()<\/script>`);
-        w.document.close();
+          .p { position: absolute; left: 1mm; bottom: 0.6mm; font-size: calc(6.5pt * var(--s)); color: #aaa; }`;
+        if (!D.printWindow("Box sheets", css, body)) LK.toast("Allow pop-ups to print the box sheet");
       }
 
       root.appendChild(D.dataBar(store, {}));
