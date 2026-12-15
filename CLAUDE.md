@@ -23,6 +23,12 @@ Whenever you add or substantially upgrade a major feature:
 
 `XK.version` in `js/version.js` is generated from `package.json`, and `package.json` must carry the same number as the newest `## x.y.z` heading of `CHANGELOG.md` (a test checks it). When you add a new heading, bump `package.json` (and the two version fields at the top of `package-lock.json`) with it. The capsule keys its dismissal (`seenVersion`) on that newest heading, so a new heading with a linked bullet wakes it again for everyone who closed it.
 
+## Ecosystem rules for new tools
+
+1. Keep a tool `title` to 3&ndash;5 English words; put synonyms and instrument or kit model names in `keywords`.
+2. Wire a new tool into the shared plumbing where it applies: `XK.sendTo` / `XK.consumePipe` (`js/lib/pipe.js`) for handing results to other tools, `XK.formulaBar` (the `+ Log` button) for logging a calculation, and `XK.benchAlerts` for warnings.
+3. Every new or substantially upgraded tool needs the linked `- ` bullet at the top of `CHANGELOG.md` described above. That one line also drives the sidebar new/updated dot: `npm run build` writes the `#/<tool-id>` links of the newest two versions to `XK.recentTools`, and the dot disappears per tool once it is opened. Nothing else is maintained by hand.
+
 ## Naming
 
 The global namespace is `XK` (it was `LK`, from LabKeeper). Browser storage keys use `xk.` and `xk-`; `js/lib/legacy-keys.js` copies old `lk.`/`lk-` keys once so returning visitors keep their data. Never reintroduce `LK`.

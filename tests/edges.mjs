@@ -364,44 +364,13 @@ if ((await p.locator(".sim-metric b").first().textContent()) === before) { conso
 else console.log("  ok biochem-sim / a slider updates the figure live");
 await p.close();
 
-// ---- the home page's featured pair ----
+// ---- the home page has one announcement: the update capsule, no static promo banner ----
 p = await open("index");
 await p.waitForTimeout(600);
-if (!(await p.locator(".spotlight-card").count())) { console.log("  !! home / the featured pair is missing"); bad++; }
-else console.log("  ok home / the featured pair is shown");
-// It belongs above the filter chips, not among the cards.
-const order = await p.evaluate(() => {
-  const s = document.querySelector(".spotlight"), c = document.querySelector(".chips");
-  return s && c ? (s.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) > 0 : false;
-});
-if (!order) { console.log("  !! home / the featured pair is not above the filters"); bad++; }
-else console.log("  ok home / it sits above the filters");
-// Dismissing it must remove it, and it must stay away on the next visit.
-await p.click(".spotlight-x");
-await p.waitForTimeout(250);
-if (await p.locator(".spotlight").count()) { console.log("  !! home / dismissing it left it on the page"); bad++; }
-else console.log("  ok home / dismissing removes it");
-await p.goto(`${base}/index.html`, { waitUntil: "domcontentloaded" });
-await p.waitForSelector(".chips", { timeout: 15000 });
-if (await p.locator(".spotlight").count()) { console.log("  !! home / it came back after a reload"); bad++; }
-else console.log("  ok home / it stays dismissed");
-// And it must not appear once a filter or a search is on. Bring it back first, waiting on the
-// shell rather than on the network, which never goes quiet while the ad slot is being refused.
-await p.evaluate(() => localStorage.removeItem("xk.dismissedSpotlight"));
-await p.goto(`${base}/index.html`, { waitUntil: "domcontentloaded" });
-await p.waitForSelector(".chips", { timeout: 15000 });
-if (!(await p.locator(".spotlight").count())) { console.log("  !! home / clearing the preference did not bring it back"); bad++; }
-else console.log("  ok home / clearing the preference brings it back");
-await p.fill("#search", "molarity");
-await p.waitForTimeout(400);
-if (await p.locator(".spotlight").count()) { console.log("  !! home / it is still there while searching"); bad++; }
-else console.log("  ok home / searching hides it");
-await p.fill("#search", "");
-await p.waitForTimeout(300);
-await p.click(".chip >> nth=1");
-await p.waitForTimeout(400);
-if (await p.locator(".spotlight").count()) { console.log("  !! home / it is still there with a category filter on"); bad++; }
-else console.log("  ok home / a category filter hides it");
+if (await p.locator(".spotlight, .spotlight-card").count()) { console.log("  !! home / the old static promo banner is back"); bad++; }
+else console.log("  ok home / no static promo banner");
+if ((await p.locator(".update-capsule").count()) > 1) { console.log("  !! home / more than one update capsule"); bad++; }
+else console.log("  ok home / at most one update capsule");
 await p.close();
 
 // ---- Cell culture & bench ----

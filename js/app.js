@@ -27,6 +27,8 @@
     del(k) { try { localStorage.removeItem("xk." + k); } catch (e) { /* ignore */ } },
   };
   XK.prefs = prefs;
+  // The tool a cross-tool packet (XK.sendTo) is sent from; set once routing knows the current tool.
+  XK.pipeSource = () => { const t = current && byId(current); return t ? { id: t.id, title: t.title } : {}; };
 
   // The manifest lists every tool without its code, so the shell can show them all
   // while only the tool being opened is downloaded (see loadTool).
@@ -125,10 +127,27 @@
     return b;
   }
 
+  /* Tools named in the newest changelog sections (XK.recentTools, generated into js/version.js) carry a
+     small dot in the sidebar until they are opened. The opened set is stored against the release, so
+     a new release with new links shows its dots again and old ones never pile up. */
+  function recentIds() { return (XK.recentTools || []).filter((id) => byId(id)); }
+  function unseenRecent() {
+    const stored = prefs.get("seenTools", null);
+    const seen = stored && stored.v === XK.version && Array.isArray(stored.ids) ? stored.ids : [];
+    return recentIds().filter((id) => !seen.includes(id));
+  }
+  function markSeen(id) {
+    if (!recentIds().includes(id)) return;
+    const stored = prefs.get("seenTools", null);
+    const ids = stored && stored.v === XK.version && Array.isArray(stored.ids) ? stored.ids : [];
+    if (!ids.includes(id)) prefs.set("seenTools", { v: XK.version, ids: ids.concat(id) });
+  }
   function matches(tool, q) {
     if (!q) return true;
     const hay = (tool.title + " " + tool.summary + " " + tool.category + " " + (tool.keywords || "")).toLowerCase();
-    return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.indexOf(w) >= 0);
+    const recent = recentIds();
+    return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) =>
+      hay.indexOf(w) >= 0 || ((w === "new" || w === "updated") && recent.includes(tool.id)));
   }
   // Each tool has a line icon (js/icons.js); the two-letter symbol is the fallback.
   const ICON_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
@@ -264,42 +283,6 @@
   }
   XK.noteBadge = noteBadge;
 
-  /**
-   * The two simulators, shown once and then dismissable.
-   *
-   * It sits above the filter chips rather than among the cards, because it is an announcement and
-   * not a category. Dismissal is stored against the version that made it, so the same banner never
-   * comes back, and a later release can introduce its own without reusing a stale dismissal.
-   */
-  function spotlight() {
-    if (prefs.get("dismissedSpotlight", null) === XK.version) return null;
-    const items = [
-      { id: "lab-flow", tag: "NEW \u00b7 WORKFLOW", title: "Wet-lab flow simulator",
-        sub: "Wire protocols, track volumes & simulate virtual gels" },
-      { id: "biochem-sim", tag: "INTERACTIVE \u00b7 5-IN-1", title: "Biochem equation visualizer",
-        sub: "Explore Hill, PCR, titration, FRET & peak curves" },
-    ].filter((x) => byId(x.id));
-    if (!items.length) return null;
-
-    const box = h("section", { class: "spotlight", "aria-label": "Featured tools" });
-    const close = h("button", { type: "button", class: "spotlight-x", "aria-label": "Dismiss featured tools" }, "\u00d7");
-    close.addEventListener("click", () => {
-      prefs.set("dismissedSpotlight", XK.version);
-      box.remove();
-    });
-    box.appendChild(close);
-    const grid = h("div", { class: "spotlight-grid" },
-      items.map((x) => h("a", { class: "spotlight-card", href: "#/" + x.id },
-        tile(byId(x.id)),
-        h("span", { class: "spotlight-text" },
-          h("span", { class: "spotlight-tag" }, x.tag),
-          h("b", null, x.title),
-          h("span", { class: "spotlight-sub" }, x.sub)),
-        h("span", { class: "spotlight-go", "aria-hidden": "true" }, "\u2192"))));
-    box.appendChild(grid);
-    return box;
-  }
-
   function tile(t, cls) {
     const art = (XK.icons || {})[t.id];
     const el = h("span", { class: "tile " + catInfo(t.category).cls + (cls ? " " + cls : ""), "aria-hidden": "true" });
@@ -355,8 +338,10 @@
       h("span", { class: "version" }, "v" + XK.version)));
 
   function navItem(t) {
+    const dot = unseenRecent().includes(t.id) && current !== t.id
+      ? h("span", { class: "nav-dot", title: "New / recently updated", "aria-label": "New or recently updated" }) : null;
     return h("a", { href: "#/" + t.id, class: "nav-item" + (current === t.id ? " is-active" : ""), "aria-current": current === t.id ? "page" : null },
-      tile(t), h("span", { class: "nav-text" }, t.title));
+      tile(t), h("span", { class: "nav-text" }, t.title), dot);
   }
   function renderNav() {
     const q = search.value.trim();
@@ -523,10 +508,8 @@
               badgeRow(() => divider.removeAttribute("hidden")),
               divider, visitCount({ bare: true }));
           })()),
-        // Only where the spotlight is: an unfiltered, unsearched home page.
+        // Only on an unfiltered, unsearched home page.
         !q && filter === "all" ? updateCapsule() : null),
-      // Only on the unfiltered, unsearched home page: anywhere else it is in the way.
-      !q && filter === "all" ? spotlight() : null,
       chips,
       sections.length ? sections : h("p", { class: "muted" }, "No tool matches “" + q + "”."),
       XK.ads && XK.ads.slot("home"),
@@ -1071,6 +1054,7 @@
     }
     const t = byId(id);
     current = t ? t.id : null;
+    if (t) markSeen(t.id);
     activeTool = null; activeBody = null;
     // A tool that carries more state than its fields - a graph, a layout - reads its own parameter
     // here. The address bar is tidied up at the end of this function and a tool loaded on demand

@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.4.0";
+  root.XK.version = "3.5.0";
   root.XK.updates = [
+    {
+      "version": "3.5.0",
+      "date": "2026-12-15",
+      "title": "Flow cytometry panel & compensation",
+      "text": "now models the long red tail of PE emission, so PE into PerCP-Cy5.5 reads about 18% instead of near zero.",
+      "href": "#/flow-panel"
+    },
     {
       "version": "3.4.0",
       "date": "2026-12-15",
@@ -48,4 +55,5 @@
       "href": "#/venn"
     }
   ];
+  root.XK.recentTools = ["flow-panel"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

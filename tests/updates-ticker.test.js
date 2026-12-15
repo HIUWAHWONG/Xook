@@ -5,7 +5,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const { parseChangelog, versionScript, MAX_UPDATES } = require("../scripts/changelog-updates.js");
+const { parseChangelog, parseRecentTools, versionScript, MAX_UPDATES } = require("../scripts/changelog-updates.js");
 
 const root = path.join(__dirname, "..");
 const SAMPLE = [
@@ -66,4 +66,25 @@ test("the committed js/version.js matches the real changelog", () => {
     const id = u.href.slice(2);
     assert.ok(fs.existsSync(path.join(root, "js", "tools", id + ".js")), `${u.href} points at a real tool`);
   }
+});
+
+test("recent tools are the route links of the newest two versions, deduplicated, without the log drawer", () => {
+  assert.deepStrictEqual(parseRecentTools(SAMPLE), ["venn", "old", "gel-sim"]);
+  assert.deepStrictEqual(parseRecentTools(SAMPLE, 1), ["venn", "old"]);
+  const three = SAMPLE + "\n\n## 3.2.0 (2026-12-01)\n\n- [Old tool](#/ancient) was here.";
+  assert.ok(!parseRecentTools(three).includes("ancient"), "older versions rotate out");
+  assert.ok(!parseRecentTools(three, 3).includes("log"));
+  assert.deepStrictEqual(parseRecentTools("- [x](#/before-heading)\n## 1.0.0\nplain"), []);
+});
+
+test("the generated version script and the committed js/version.js carry XK.recentTools", () => {
+  const sandbox = {}; sandbox.globalThis = sandbox; vm.createContext(sandbox);
+  vm.runInContext(versionScript("9.9.9", [], ["venn", "gel-sim"]), sandbox);
+  assert.deepStrictEqual(Array.from(sandbox.XK.recentTools), ["venn", "gel-sim"]);
+  const real = {}; real.globalThis = real; vm.createContext(real);
+  vm.runInContext(fs.readFileSync(path.join(root, "js", "version.js"), "utf8"), real);
+  const expected = parseRecentTools(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8"));
+  assert.ok(expected.includes("flow-panel"));
+  assert.deepStrictEqual(Array.from(real.XK.recentTools), expected, "run npm run build");
+  for (const id of expected) assert.ok(fs.existsSync(path.join(root, "js", "tools", id + ".js")), id + " is a real tool");
 });

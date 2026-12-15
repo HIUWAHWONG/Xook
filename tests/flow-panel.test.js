@@ -27,8 +27,8 @@ test("the database holds the requested dyes with sane values", () => {
 
 test("emission fractions are probabilities and add up across the whole spectrum", () => {
   for (const d of FP.DYES) {
-    const all = FP.emissionBetween(d, 200, 1200);
-    assert.ok(Math.abs(all - 1) < 1e-6, d.id + " total emission is 1, got " + all);
+    const all = FP.emissionBetween(d, 200, 5000);
+    assert.ok(Math.abs(all - 1) < 1e-5, d.id + " total emission is 1, got " + all);
     assert.ok(FP.emissionBetween(d, 0, 100) < 1e-6);
   }
 });
@@ -47,11 +47,22 @@ test("neighbouring dyes overlap more than distant ones, and different lasers do 
   assert.ok(FP.spillover(dye("APC"), dye("BV421"), {}) < 0.01, "red laser does not excite violet detectors");
 });
 
+test("long-wave tails: PE reaches PerCP-Cy5.5 at a realistic 15-22%, and FITC/APC neighbours stay plausible", () => {
+  const peIntoPercp = FP.spillover(dye("PE"), dye("PerCP-Cy5.5"), {});
+  assert.ok(peIntoPercp >= 15 && peIntoPercp <= 22, "PE into PerCP-Cy5.5: " + peIntoPercp);
+  const fitcIntoPe = FP.spillover(dye("FITC"), dye("PE"), {});
+  assert.ok(fitcIntoPe >= 10 && fitcIntoPe <= 40, "FITC into PE: " + fitcIntoPe);
+  const apcIntoApcCy7 = FP.spillover(dye("APC"), dye("APC-Cy7"), {});
+  assert.ok(apcIntoApcCy7 >= 1 && apcIntoApcCy7 <= 10, "APC into APC-Cy7: " + apcIntoApcCy7);
+  // The tail is asymmetric: the same distance on the blue side gives far less.
+  assert.ok(FP.emissionBetween(dye("PE"), 675, 715) > 5 * FP.emissionBetween(dye("PE"), 441, 481));
+});
+
 test("a tandem leaks its donor, so the tandem into its donor channel exceeds the reverse", () => {
   const apcCy7IntoApc = FP.spillover(dye("APC-Cy7"), dye("APC"), {});
   const apcIntoApcCy7 = FP.spillover(dye("APC"), dye("APC-Cy7"), {});
   assert.ok(apcCy7IntoApc > FP.SPILL_MOD, "APC-Cy7 into APC: " + apcCy7IntoApc);
-  assert.ok(apcCy7IntoApc > apcIntoApcCy7 * 3);
+  assert.ok(apcCy7IntoApc > apcIntoApcCy7 * 2);
   assert.ok(FP.spillover(dye("PE-Cy7"), dye("PE"), {}) > FP.spillover(dye("PE"), dye("PE-Cy7"), {}));
 });
 

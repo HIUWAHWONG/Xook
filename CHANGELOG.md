@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.5.0 (2026-12-15)
+
+- [Flow cytometry panel &amp; compensation](#/flow-panel) now models the long red tail of PE emission, so PE into PerCP-Cy5.5 reads about 18% instead of near zero. The values are still estimates, not measurements.
+* **Home page.** The old static &ldquo;featured pair&rdquo; banner is gone; the update capsule is the only announcement. The sidebar marks tools named in the newest two changelog sections with a small dot until you open them, and searching &ldquo;new&rdquo; or &ldquo;updated&rdquo; lists them.
+* **Cross-tool pipe.** `XK.sendTo(toolId, payload)` and `XK.consumePipe(toolId, container)` hand a result from one tool to another through `sessionStorage`: ten minute expiry, single use, and a closable &ldquo;Loaded data from &hellip;&rdquo; bar on arrival. No tool uses it yet.
+* **Ecosystem rules** for new tools are now written down in `CLAUDE.md`.
+
 ## 3.4.0 (2026-12-15)
 
 - [Flow cytometry panel &amp; compensation](#/flow-panel) matches fluorophores to your antigens, draws an estimated spillover heat map, warns about dim-dye and tandem-dye traps and writes the unstained, single-stain and FMO control checklist.

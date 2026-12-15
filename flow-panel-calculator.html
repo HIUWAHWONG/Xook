@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=b80e15221e">
+  <link rel="stylesheet" href="css/app.css?v=b87ec844bd">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Flow cytometry panel & compensation (Xook)","url":"https://xook.uk/flow-panel-calculator","description":"Pick fluorophores for 2-8 antigens, see estimated spillover as a heat map, get bench alerts and a compensation controls checklist.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How accurate are the spillover percentages?","acceptedAnswer":{"@type":"Answer","text":"They are estimates from a simplified spectral model, good for ranking risky pairs such as FITC into PE, not for entering into your acquisition software. Always record single-stain controls on your own instrument and let the software calculate the compensation matrix."}},{"@type":"Question","name":"What does the abundance setting do?","acceptedAnswer":{"@type":"Answer","text":"It tells the tool how sensitive each channel is to spillover. A low or tertiary (rarest or dimmest) antigen sits close to the noise, so spillover into its detector and a dim dye on it are flagged, and its FMO control is marked essential."}},{"@type":"Question","name":"Which controls does the checklist list?","acceptedAnswer":{"@type":"Answer","text":"An unstained tube, one single-stain tube per fluorophore with a cells or compensation beads suggestion, and a fluorescence minus one (FMO) tube for each channel, ranked as essential, recommended or optional."}},{"@type":"Question","name":"Why are tandem dyes flagged?","acceptedAnswer":{"@type":"Answer","text":"PE-Cy7, APC-Cy7, PerCP-Cy5.5 and PE-Texas Red are tandems that can uncouple with light, heat or harsh fixation and permeabilisation. The free donor then reads as a false positive in the PE, APC or PerCP detector, and that error is not corrected by compensation made on a good tube."}},{"@type":"Question","name":"Does the tool upload my panel?","acceptedAnswer":{"@type":"Answer","text":"No. Everything is calculated in your browser, and the panel is only kept in this browser's local storage."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -39,7 +39,7 @@
     <h2>About the Flow cytometry panel &amp; compensation tool</h2>
     <p>Pick fluorophores for 2-8 antigens, see estimated spillover as a heat map, get bench alerts and a compensation controls checklist.</p>
     <h3>How the spillover is estimated</h3>
-    <p><b>Spectral model.</b> Each fluorophore carries rounded excitation and emission peaks of the kind quoted in vendor spectrum viewers. Its spectra are approximated by Gaussian-type curves (a different width on the blue and red side of the emission peak, a small shared red tail, and the two excitation peaks of PE). These curves are an approximation, not measured spectra.</p><p><b>Spillover.</b> For dye A and the detector of dye B, the estimate is the signal A puts into B's detector divided by the signal A puts into its own detector: A's excitation at B's laser line times the share of A's emission inside B's filter, over the same two quantities in A's own channel. It is shown as a percentage in the heat map, with the row as the dye that spills and the column as the detector it spills into.</p><p><b>Tandem dyes</b> are given a small donor component (PE or APC) in their emission, an illustrative value for a healthy conjugate, which is why PE-Cy7 and APC-Cy7 show some signal in the PE and APC detectors. Degraded tandems leak more.</p><p><b>Score and alerts.</b> The panel score ranks panels: spillover into a low-abundance marker from a bright dye costs the most, and two dyes in one detector cost the most of all. Brightness grades (1 to 5) are qualitative. Nothing here replaces single-stain compensation controls run on your own instrument, because filters, PMT voltages and conjugate lots change the real values.</p>
+    <p><b>Spectral model.</b> Each fluorophore carries rounded excitation and emission peaks of the kind quoted in vendor spectrum viewers. Its spectra are approximated by Gaussian-type curves (a different width on the blue and red side of the emission peak, a small shared red tail, a slower-decaying long-wave tail that is heaviest for PE, and the two excitation peaks of PE). The tail strengths are assumptions tuned to published-order values, for example about 15&ndash;22% from PE into a PerCP-Cy5.5 detector on a 488 nm laser. These curves are an approximation, not measured spectra.</p><p><b>Spillover.</b> For dye A and the detector of dye B, the estimate is the signal A puts into B's detector divided by the signal A puts into its own detector: A's excitation at B's laser line times the share of A's emission inside B's filter, over the same two quantities in A's own channel. It is shown as a percentage in the heat map, with the row as the dye that spills and the column as the detector it spills into.</p><p><b>Tandem dyes</b> are given a small donor component (PE or APC) in their emission, an illustrative value for a healthy conjugate, which is why PE-Cy7 and APC-Cy7 show some signal in the PE and APC detectors. Degraded tandems leak more.</p><p><b>Score and alerts.</b> The panel score ranks panels: spillover into a low-abundance marker from a bright dye costs the most, and two dyes in one detector cost the most of all. Brightness grades (1 to 5) are qualitative. Nothing here replaces single-stain compensation controls run on your own instrument, because filters, PMT voltages and conjugate lots change the real values.</p>
     <h3>How accurate are the spillover percentages?</h3>
     <p>They are estimates from a simplified spectral model, good for ranking risky pairs such as FITC into PE, not for entering into your acquisition software. Always record single-stain controls on your own instrument and let the software calculate the compensation matrix.</p>
     <h3>What does the abundance setting do?</h3>
@@ -70,30 +70,31 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=b80e15221e"></script>
-  <script src="js/lib/units.js?v=b80e15221e"></script>
-  <script src="js/lib/legacy-keys.js?v=b80e15221e"></script>
-  <script src="js/lib/bench-log.js?v=b80e15221e"></script>
-  <script src="js/lib/bench-mode.js?v=b80e15221e"></script>
-  <script src="js/lib/bench.js?v=b80e15221e"></script>
-  <script src="js/lib/labdata.js?v=b80e15221e"></script>
-  <script src="js/lib/nucleic.js?v=b80e15221e"></script>
-  <script src="js/lib/plate.js?v=b80e15221e"></script>
-  <script src="js/lib/qr.js?v=b80e15221e"></script>
-  <script src="js/lib/solutions.js?v=b80e15221e"></script>
-  <script src="js/lib/tubes.js?v=b80e15221e"></script>
-  <script src="js/ui.js?v=b80e15221e"></script>
-  <script src="js/icons.js?v=b80e15221e"></script>
-  <script src="js/ads.js?v=b80e15221e"></script>
-  <script src="js/store.js?v=b80e15221e"></script>
-  <script src="js/tools-manifest.js?v=b80e15221e"></script>
+  <script src="js/version.js?v=b87ec844bd"></script>
+  <script src="js/lib/units.js?v=b87ec844bd"></script>
+  <script src="js/lib/legacy-keys.js?v=b87ec844bd"></script>
+  <script src="js/lib/bench-log.js?v=b87ec844bd"></script>
+  <script src="js/lib/bench-mode.js?v=b87ec844bd"></script>
+  <script src="js/lib/bench.js?v=b87ec844bd"></script>
+  <script src="js/lib/labdata.js?v=b87ec844bd"></script>
+  <script src="js/lib/nucleic.js?v=b87ec844bd"></script>
+  <script src="js/lib/pipe.js?v=b87ec844bd"></script>
+  <script src="js/lib/plate.js?v=b87ec844bd"></script>
+  <script src="js/lib/qr.js?v=b87ec844bd"></script>
+  <script src="js/lib/solutions.js?v=b87ec844bd"></script>
+  <script src="js/lib/tubes.js?v=b87ec844bd"></script>
+  <script src="js/ui.js?v=b87ec844bd"></script>
+  <script src="js/icons.js?v=b87ec844bd"></script>
+  <script src="js/ads.js?v=b87ec844bd"></script>
+  <script src="js/store.js?v=b87ec844bd"></script>
+  <script src="js/tools-manifest.js?v=b87ec844bd"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=b80e15221e"></script>
-  <script src="js/lib/figui.js?v=b80e15221e"></script>
-  <script src="js/lib/flowpanel.js?v=b80e15221e"></script>
-  <script src="js/tools/flow-panel.js?v=b80e15221e"></script>
+  <script src="js/lib/plot.js?v=b87ec844bd"></script>
+  <script src="js/lib/figui.js?v=b87ec844bd"></script>
+  <script src="js/lib/flowpanel.js?v=b87ec844bd"></script>
+  <script src="js/tools/flow-panel.js?v=b87ec844bd"></script>
 
-  <script src="js/app.js?v=b80e15221e"></script>
+  <script src="js/app.js?v=b87ec844bd"></script>
 </body>
 </html>

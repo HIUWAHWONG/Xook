@@ -19,6 +19,13 @@
   // not a measurement: it only keeps far-red neighbours from reading as exactly zero.
   const TAIL = { weight: 0.03, offset: 40, sigma: 45 };
 
+  // Asymmetric long-wave emission tail. Real organic and protein fluorophores fall off far more slowly
+  // on the red side than a Gaussian predicts, which is why PE reads in a 695/40 channel at roughly
+  // 15-20% on a 488 nm instrument. Modelled as an exponential decay starting at the emission peak:
+  // `weight` is the share of emission in the tail, `tau` its decay length in nm. Again an assumption
+  // tuned to published-order spillover values, not a measurement.
+  const RED_TAIL = { weight: 0.06, tau: 70 };   // default; a dye may carry its own `tail` override
+
   /* Peaks are rounded values of the kind quoted in vendor spectrum viewers. Widths (sL, sR: standard
      deviations in nm on the blue and red side of an emission peak) are approximations chosen to give
      a plausible full width at half maximum. `leak` is the share of a tandem's emission that still
@@ -32,7 +39,7 @@
       ex: [{ p: 495, w: 1, s: 20 }], em: [{ p: 519, sL: 20, sR: 30, w: 1 }], det: { 488: { c: 530, w: 30 } } },
     { id: "AF488", name: "Alexa Fluor 488", laser: 488, brightness: 3, tandem: false,
       ex: [{ p: 499, w: 1, s: 19 }], em: [{ p: 520, sL: 18, sR: 28, w: 1 }], det: { 488: { c: 530, w: 30 } } },
-    { id: "PE", name: "PE", laser: 488, brightness: 5, tandem: false,
+    { id: "PE", name: "PE", laser: 488, brightness: 5, tandem: false, tail: { weight: 0.6, tau: 90 },
       ex: [{ p: 496, w: 0.55, s: 15 }, { p: 546, w: 0.8, s: 12 }, { p: 565, w: 1, s: 14 }],
       em: [{ p: 578, sL: 16, sR: 24, w: 1 }], det: { 488: { c: 585, w: 42 }, 561: { c: 582, w: 15 } } },
     { id: "PE-Texas Red", name: "PE-Texas Red", laser: 488, brightness: 3, tandem: true,
@@ -78,12 +85,18 @@
     return x < p ? (2 * sL / k) * phi((x - p) / sL) : sL / k + (2 * sR / k) * (phi((x - p) / sR) - 0.5);
   }
 
+  /** Share of the exponential red tail (starting at peak p) lying below x. */
+  function expTailCdf(x, p, t) {
+    return x <= p ? 0 : 1 - Math.exp(-(x - p) / t.tau);
+  }
+
   /** Fraction of a dye's total emission falling between lo and hi nm. */
   function emissionBetween(dye, lo, hi) {
     let sum = 0;
     for (const c of dye.em) {
-      const tail = c.w * TAIL.weight, main = c.w - tail;
+      const tail = c.w * TAIL.weight, red = c.w * (dye.tail || RED_TAIL).weight, main = c.w - tail - red;
       sum += main * (splitCdf(hi, c.p, c.sL, c.sR) - splitCdf(lo, c.p, c.sL, c.sR));
+      sum += red * (expTailCdf(hi, c.p, dye.tail || RED_TAIL) - expTailCdf(lo, c.p, dye.tail || RED_TAIL));
       sum += tail * (splitCdf(hi, c.p + TAIL.offset, TAIL.sigma, TAIL.sigma) - splitCdf(lo, c.p + TAIL.offset, TAIL.sigma, TAIL.sigma));
     }
     return sum / dye.em.reduce((s, c) => s + c.w, 0);
