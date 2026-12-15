@@ -4,9 +4,9 @@
    js/lib/sets.js so it can be tested without a browser; this file is the interface and the drawing.
    The diagram is plain SVG so a click or hover can be mapped to a region by testing which circles
    contain the pointer, and so the exported file is the same vector figure that is on screen. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
   const NS = "http://www.w3.org/2000/svg";
 
   const EXAMPLES = {
@@ -51,7 +51,7 @@
   };
   const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
-  LK.registerTool({
+  XK.registerTool({
     id: "venn",
     needs: ["plot", "figui", "sets"],
     remember: false,
@@ -61,8 +61,8 @@
     summary: "Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams.",
     keywords: "venn diagram gene list overlap intersection unique rna-seq deg compare",
     render(root) {
-      const F = LK.figui, Sets = LK.sets, P = LK.plot;
-      const store = LK.store("venn", {
+      const F = XK.figui, Sets = XK.sets, P = XK.plot;
+      const store = XK.store("venn", {
         mode: 2, names: ["List A", "List B", "List C"], lists: ["", "", ""], ci: true, palette: "muted",
       });
       const st = store.data;
@@ -97,7 +97,7 @@
         cards[2].box.classList.toggle("is-hidden", st.mode !== 3);
       }
 
-      const modeSeg = LK.ui.segmented({ label: "", value: String(st.mode),
+      const modeSeg = XK.ui.segmented({ label: "", value: String(st.mode),
         options: [{ value: "2", label: "2 Sets" }, { value: "3", label: "3 Sets" }],
         onChange: (v) => { st.mode = +v; selectedMask = 0; applyMode(); save(); } });
       const ciBox = F.checkbox("Ignore case (TP53 = tp53)", st.ci, (e) => { st.ci = e.target.checked; selectedMask = 0; save(); });
@@ -200,9 +200,9 @@
           try { await navigator.clipboard.writeText(rg.items.join("\n")); flash(copy, "Copied"); } catch (_) { flash(copy, "Copy failed"); }
         });
         const csv = h("button", { class: "btn", type: "button" }, "Export CSV");
-        csv.addEventListener("click", () => LK.data.download("venn-region.csv", Sets.regionCSV(rg), "text/csv;charset=utf-8"));
+        csv.addEventListener("click", () => XK.data.download("venn-region.csv", Sets.regionCSV(rg), "text/csv;charset=utf-8"));
         const all = h("button", { class: "btn", type: "button" }, "Export all regions CSV");
-        all.addEventListener("click", () => LK.data.download("venn-all-regions.csv", Sets.allRegionsCSV(result), "text/csv;charset=utf-8"));
+        all.addEventListener("click", () => XK.data.download("venn-all-regions.csv", Sets.allRegionsCSV(result), "text/csv;charset=utf-8"));
         detail.append(
           h("div", { class: "tk-r", style: "justify-content:space-between;margin-bottom:.5rem" }, h("strong", null, rg.label + " (" + rg.size + ", " + pct + "%)"),
             h("div", { class: "fig-actions" }, copy, csv, all)),
@@ -244,8 +244,8 @@
         if (mangled.length) warn.push("Excel may have turned gene names into dates (" + [...new Set(mangled)].slice(0, 4).join(", ") + "): MARCH1 becomes 1-Mar and SEPT9 becomes 9-Sep. These will not match the symbols in your other lists; fix them at the source.");
         if (result.regions[result.regions.length - 1].size === 0) warn.push("Nothing is shared by all the lists. If you expected overlap, check that every list uses the same identifiers (gene symbols or Ensembl IDs, not a mix) and the same species.");
         alertsBox.innerHTML = "";
-        const aEl = LK.benchAlerts(warn); if (aEl) alertsBox.appendChild(aEl);
-        const fBar = LK.formulaBar(result.names.map((nm, i) => nm + " n = " + result.setSizes[i]).join("; ") + "; union = " + result.union + "; "
+        const aEl = XK.benchAlerts(warn); if (aEl) alertsBox.appendChild(aEl);
+        const fBar = XK.formulaBar(result.names.map((nm, i) => nm + " n = " + result.setSizes[i]).join("; ") + "; union = " + result.union + "; "
           + result.regions.map((r) => r.label + " = " + r.size).join("; "));
         if (fBar) alertsBox.appendChild(fBar);
         alertsBox.appendChild(summary);
@@ -258,4 +258,4 @@
       run();
     }
   });
-})(window.LK);
+})(window.XK);

@@ -150,7 +150,7 @@
   }
 
   const api = { MASS, parseFormula, molecularWeight, massFor };
-  root.LK = root.LK || {};
-  root.LK.chem = api;
+  root.XK = root.XK || {};
+  root.XK.chem = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

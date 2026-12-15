@@ -75,7 +75,7 @@ const seen = watch(page);
 const toolFiles = [];
 page.on("request", (r) => { if (r.url().includes("/js/tools/")) toolFiles.push(r.url().split("/").pop().split("?")[0]); });
 await page.goto(`${base}/index.html`, { waitUntil: "networkidle" });
-const ids = await page.evaluate(() => (globalThis.LK.toolManifest || []).map((t) => t.id));
+const ids = await page.evaluate(() => (globalThis.XK.toolManifest || []).map((t) => t.id));
 const cards = await page.locator(".tool-card").count();
 if (ids.length < 20) note("index.html", `the manifest holds only ${ids.length} tools`);
 // The quick-access grid repeats nine tools that also appear under their categories, so the page
@@ -89,9 +89,9 @@ if (unreachable.length) note("index.html", `no card links to ${unreachable.join(
 // proves nothing. Seed both and check each part actually reaches the pill - the badge library is
 // not loaded on the home page by default, which once left the row permanently blank.
 await page.addInitScript(() => {
-  localStorage.setItem("lk-badges", JSON.stringify({ opens: 3, tools: { molarity: 1 }, categories: ["Solutions & buffers"],
+  localStorage.setItem("xk-badges", JSON.stringify({ opens: 3, tools: { molarity: 1 }, categories: ["Solutions & buffers"],
     dayList: ["2026-12-01"], days: 1, earned: { first: "2026-12-01" }, firstSeen: "2026-12-01" }));
-  localStorage.setItem("lk-visits", JSON.stringify({ n: 82, day: "2026-12-01" }));
+  localStorage.setItem("xk-visits", JSON.stringify({ n: 82, day: "2026-12-01" }));
 });
 await page.reload({ waitUntil: "networkidle" });
 // The library loads when the page goes idle, so wait rather than sampling once.

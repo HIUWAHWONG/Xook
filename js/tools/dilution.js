@@ -1,10 +1,10 @@
 /* Dilution calculator: C1·V1 = C2·V2. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, layout, compute } = LK.ui;
-  const U = LK.units, S = LK.solutions;
+  const { h, numberField, layout, compute } = XK.ui;
+  const U = XK.units, S = XK.solutions;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "dilution", title: "Dilution", symbol: "Di", category: "Solutions & buffers",
     summary: "C1·V1 = C2·V2: how much stock to add, and how much diluent.",
     keywords: "c1v1 c2v2 dilute stock working solution x primer buffer",
@@ -15,8 +15,8 @@
       const c2 = numberField({ label: "Final concentration (C2)", value: "10", units: U.CONC, unit: "µM", onChange: upd });
       const v2 = numberField({ label: "Final volume (V2)", value: "100", units: U.VOLUME, unit: "µL", onChange: upd });
       // A concentration handed over from the molarity calculator, consumed once.
-      const given = LK.handoff.take("dilution");
-      if (given) { LK.handoff.apply(c1, given.c1); v1.set(""); }
+      const given = XK.handoff.take("dilution");
+      if (given) { XK.handoff.apply(c1, given.c1); v1.set(""); }
 
       const result = layout(root, {
         inputs: [h("p", { class: "lead" }, "Leave one box empty: it will be calculated."), c1.el, v1.el, c2.el, v2.el],
@@ -47,4 +47,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

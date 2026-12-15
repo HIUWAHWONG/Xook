@@ -1,8 +1,8 @@
 /* Reagent and supply inventory: what you have, where it is, what is running out or expiring. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
-  const L = LK.labdata, D = LK.data;
+  const { h } = XK.ui;
+  const L = XK.labdata, D = XK.data;
 
   const COLS = [
     { key: "name", label: "Item", w: "2fr", placeholder: "Anti-PAX5 (CST 8970)" },
@@ -15,13 +15,13 @@
     { key: "owner", label: "Owner", w: ".8fr", placeholder: "XH" },
   ];
 
-  LK.registerTool({
+  XK.registerTool({
     id: "inventory", title: "Reagent inventory", symbol: "In", category: "Lab management",
     remember: false,
     summary: "Track reagents and supplies with locations, and see what is low or expiring.",
     keywords: "inventory reagent stock antibody enzyme kit supplies expiry expiration low stock order list lab management",
     render(root) {
-      const store = LK.store("inventory", { items: [] });
+      const store = XK.store("inventory", { items: [] });
       const st = store.data;
       if (!Array.isArray(st.items)) st.items = [];
       let filter = "all", query = "";
@@ -64,7 +64,7 @@
         if (dup.length) warn.push("Duplicate item names: " + dup.slice(0, 3).join(", ") + (dup.length > 3 ? ", ..." : "") + ". Two rows for the same reagent drift apart; merge them or add the lot number.");
         if (noLoc) warn.push(noLoc + " item" + (noLoc === 1 ? " has" : "s have") + " no location, so nobody can find " + (noLoc === 1 ? "it" : "them") + ".");
         alertHost.innerHTML = "";
-        const aEl = LK.benchAlerts(warn); if (aEl) alertHost.appendChild(aEl);
+        const aEl = XK.benchAlerts(warn); if (aEl) alertHost.appendChild(aEl);
         summary.innerHTML = "";
         summary.append(
           stat(st.items.length, "items"),
@@ -118,13 +118,13 @@
         if (first) first.focus();
       }
       function exportCSV() {
-        if (!st.items.length) { LK.toast("Nothing to export yet"); return; }
+        if (!st.items.length) { XK.toast("Nothing to export yet"); return; }
         D.download("reagent_inventory.csv", D.toCSV(COLS.map((c) => c.label).concat("Status"),
           st.items.map((it) => COLS.map((c) => it[c.key] || "").concat(L.itemStatus(it).label))));
       }
       function exportOrderList() {
         const need = st.items.filter((it) => ["expired", "out", "low", "expiring"].includes(L.itemStatus(it).key));
-        if (!need.length) { LK.toast("Nothing needs ordering"); return; }
+        if (!need.length) { XK.toast("Nothing needs ordering"); return; }
         D.download("to_order.csv", D.toCSV(["Item", "Catalog / lot", "Qty", "Unit", "Owner", "Why"],
           need.map((it) => [it.name, it.cat, it.qty, it.unit, it.owner, L.itemStatus(it).label])));
       }
@@ -134,7 +134,7 @@
           const file = input.files[0]; input.remove();
           if (!file) return;
           const rows = D.parseCSV(await file.text());
-          if (rows.length < 2) { LK.toast("That file has no rows"); return; }
+          if (rows.length < 2) { XK.toast("That file has no rows"); return; }
           const head = rows[0].map((x) => x.trim().toLowerCase());
           const idx = {};
           const alias = { name: ["item", "name", "reagent", "product"], cat: ["catalog", "cat", "catalogue", "catalog / lot", "lot", "cat#"],
@@ -150,7 +150,7 @@
             if (Object.values(it).some(Boolean)) { st.items.push(it); added++; }
           }
           store.touch(); render();
-          LK.toast(added + " items imported");
+          XK.toast(added + " items imported");
         });
         document.body.appendChild(input); input.click();
       }
@@ -174,4 +174,4 @@
       render();
     },
   });
-})(window.LK);
+})(window.XK);

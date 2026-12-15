@@ -109,5 +109,5 @@ test("the index page carries every recipe, grouped, and the home page points at 
   assert.ok(read("sw.js").includes("recipes.html"), "the index is not precached");
   assert.ok(read("js/tools-manifest.js").includes("recipeCount = " + slugs.length),
     "the shell is not told how many recipes there are, so the home page link cannot say");
-  assert.ok(read("js/app.js").includes('href: (LK.root || "") + "recipes.html"'), "the home page has no link to it");
+  assert.ok(read("js/app.js").includes('href: (XK.root || "") + "recipes.html"'), "the home page has no link to it");
 });

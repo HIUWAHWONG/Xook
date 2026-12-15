@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 globalThis.document = { createElementNS: () => ({ setAttribute() {}, appendChild() {} }) };
 require("../js/lib/plot.js");
-const P = globalThis.LK.plot;
+const P = globalThis.XK.plot;
 
 test("tick steps round up to 1, 2, 2.5 or 5 times a power of ten", () => {
   assert.strictEqual(P.niceStep(0.0013), 0.002);

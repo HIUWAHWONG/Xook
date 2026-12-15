@@ -1,7 +1,7 @@
 /* Several bench timers at once: incubations, spins, washes and stains. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   // Two rows that combine, rather than fixed pairs: any step with any time is two taps.
   const STEPS = [["Spin", "blue"], ["Incubate", "orange"], ["Wash", "teal"], ["Block", "purple"],
@@ -14,18 +14,18 @@
     return (h2 ? h2 + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(sec).padStart(2, "0");
   };
 
-  LK.registerTool({
+  XK.registerTool({
     id: "timers", title: "Bench timers", symbol: "Ti", category: "Lab management",
     remember: false,
     summary: "Run several named countdowns at once for incubations, spins and washes.",
     keywords: "timer countdown stopwatch incubation alarm multiple parallel bench reminder minutes",
     render(root) {
       // Timers survive a reload: each stores the time it should end.
-      const store = LK.store("timers", { list: [] });
+      const store = XK.store("timers", { list: [] });
       const st = store.data;
       if (!Array.isArray(st.list)) st.list = [];
       let audioCtx = null;
-      const prefs = LK.prefs || { get: (k, d) => d, set() {} };
+      const prefs = XK.prefs || { get: (k, d) => d, set() {} };
       const muted = () => prefs.get("timerMuted", false) === true;
 
       /**
@@ -100,14 +100,14 @@
         }
       }
       function notify(t) {
-        LK.toast(t.name + " is done");
+        XK.toast(t.name + " is done");
         if ("Notification" in window && Notification.permission === "granted") {
-          try { new Notification("Xook timer", { body: t.name + " is done", tag: "lk-" + t.id }); } catch (e) { /* ignore */ }
+          try { new Notification("Xook timer", { body: t.name + " is done", tag: "xk-" + t.id }); } catch (e) { /* ignore */ }
         }
       }
 
       function addTimer(name, seconds) {
-        if (!(seconds > 0)) { LK.toast("Enter how many minutes"); return; }
+        if (!(seconds > 0)) { XK.toast("Enter how many minutes"); return; }
         st.list.push({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 6), name: name || "Timer",
           total: seconds, endsAt: Date.now() + seconds * 1000, paused: false, left: seconds, done: false });
         store.touch(); render();
@@ -239,4 +239,4 @@
       render();
     },
   });
-})(window.LK);
+})(window.XK);

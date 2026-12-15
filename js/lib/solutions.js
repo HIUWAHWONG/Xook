@@ -2,7 +2,7 @@
  * All functions take and return base units (g, L, mol/L) unless noted. */
 (function (root) {
   "use strict";
-  const U = typeof module !== "undefined" && module.exports ? require("./units.js") : root.LK.units;
+  const U = typeof module !== "undefined" && module.exports ? require("./units.js") : root.XK.units;
 
   function positive(name, v) {
     if (!(typeof v === "number" && isFinite(v) && v > 0)) throw new Error(name + " must be a number greater than 0.");
@@ -246,7 +246,7 @@
 
   const api = { molarity, dilution, serialDilution, percentToGramsPerLitre, percentToMolar,
     molarToPercent, fromStock, REAGENTS, BUFFERS, pKaAt, bufferRecipe, bufferPH };
-  root.LK = root.LK || {};
-  root.LK.solutions = api;
+  root.XK = root.XK || {};
+  root.XK.solutions = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

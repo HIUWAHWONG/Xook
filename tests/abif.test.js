@@ -15,8 +15,8 @@ const ROOT = path.join(__dirname, "..");
 // hanging itself off the wrong object fails here rather than on the page.
 const root = {};
 new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/abif.js"), "utf8"))(root);
-assert.ok(root.LK && root.LK.abif, "the module must attach itself to root.LK");
-const A = root.LK.abif;
+assert.ok(root.XK && root.XK.abif, "the module must attach itself to root.XK");
+const A = root.XK.abif;
 
 const TYPE = { BYTE: 1, CHAR: 2, SHORT: 4, LONG: 5 };
 

@@ -7,7 +7,7 @@
  */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
+  const XK = (root.XK = root.XK || {});
 
   /** A species as it travels: amount is pmol for DNA and arbitrary units otherwise. */
   function species(name, amount, extra) {
@@ -272,5 +272,5 @@
     return tube.species.map((s) => Object.assign({}, s, { conc: s.amount / tube.volume }));
   }
 
-  LK.flow = { evaluate, concentrations, combine, aliquot, species, pack, unpack, KINDS, MAX_RCF };
+  XK.flow = { evaluate, concentrations, combine, aliquot, species, pack, unpack, KINDS, MAX_RCF };
 })(typeof globalThis !== "undefined" ? globalThis : this);

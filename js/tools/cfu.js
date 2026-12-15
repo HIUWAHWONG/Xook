@@ -1,13 +1,13 @@
 /* Viable count from a spread plate: CFU/mL back-calculated through the dilution. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, textArea, layout, compute } = LK.ui;
-  const U = LK.units;
+  const { h, numberField, textArea, layout, compute } = XK.ui;
+  const U = XK.units;
 
   // 25-250 is the classic range; 30-300 is the one most protocols print, so that is what is used.
   const LOW = 30, HIGH = 300;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "cfu", title: "CFU/mL", symbol: "CF", category: "Cell culture & bench",
     summary: "Viable count from colony counts, the dilution plated and the volume spread.",
     keywords: "cfu colony forming units viable count spread plate dilution bacteria titre titer tntc",
@@ -17,7 +17,7 @@
       const colonies = textArea({ label: "Colony counts", value: "148",
         placeholder: "one plate per line, or paste a column", rows: 3, onChange: upd });
       // A column copied out of a counting sheet arrives tab- or newline-separated.
-      LK.pasteNumbers(colonies.input);
+      XK.pasteNumbers(colonies.input);
 
       const dil = h("input", { type: "text", id: "cfu-dil", value: "1e-5", spellcheck: "false" });
       dil.addEventListener("input", upd);
@@ -28,7 +28,7 @@
 
       const vol = numberField({ label: "Volume plated", value: "100", units: { "µL": 1e-3, mL: 1 }, unit: "µL", onChange: upd });
 
-      const given = LK.handoff.take("cfu");
+      const given = XK.handoff.take("cfu");
       if (given && given.colonies) colonies.input.value = String(given.colonies.value);
 
       const result = layout(root, {
@@ -118,4 +118,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

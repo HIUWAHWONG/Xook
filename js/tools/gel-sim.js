@@ -1,7 +1,7 @@
 /* Virtual electrophoresis: run a gel before running the gel. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs, text) => {
     const n = document.createElementNS(NS, tag);
@@ -14,14 +14,14 @@
   const PAGE_PERCENTS = [6, 8, 10, 12, 15, 18];
   const MAX_LANES = 6;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "gel-sim", title: "Agarose & SDS-PAGE gel simulator", symbol: "Gel", category: "Simulations & workflows",
     needs: ["figui", "plot", "gel"],
     summary: "Run an agarose or SDS-PAGE gel on screen: ladder, voltage and time, before you pour one.",
     keywords: "gel electrophoresis simulator agarose sds-page ladder 1kb plus 100bp dna ladder pageruler "
       + "precision plus dual color migration bromophenol blue dye front resolution virtual gel bands",
     render(root) {
-      const F = LK.figui, G = LK.gelPhysics;
+      const F = XK.figui, G = XK.gelPhysics;
 
       const state = {
         mode: "dna",
@@ -199,7 +199,7 @@
 
         const found = G.problems(lanes, opts);
         alerts.innerHTML = "";
-        const box = LK.benchAlerts(found.map((p) => (p.level === "err" ? { level: "err", text: p.text } : p.text)));
+        const box = XK.benchAlerts(found.map((p) => (p.level === "err" ? { level: "err", text: p.text } : p.text)));
         if (box) alerts.appendChild(box);
       }
 
@@ -243,4 +243,4 @@
       rebuild();
     },
   });
-})(window.LK);
+})(window.XK);

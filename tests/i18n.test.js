@@ -259,7 +259,7 @@ test("the DOI is the same in every place that publishes it", () => {
 
 test("the home page ships the nine most-used tools as crawlable links", () => {
   const manifest = read("js", "tools-manifest.js");
-  const ids = JSON.parse(manifest.match(/root\.LK\.mostUsed = (\[[\s\S]*?\]);/)[1]);
+  const ids = JSON.parse(manifest.match(/root\.XK\.mostUsed = (\[[\s\S]*?\]);/)[1]);
   assert.strictEqual(ids.length, 9, "a three-by-three grid");
   assert.strictEqual(new Set(ids).size, 9, "no tool listed twice");
 
@@ -282,10 +282,12 @@ test("the home page ships the nine most-used tools as crawlable links", () => {
 });
 
 test("the version is stated in one place and agrees with the package", () => {
-  // js/version.js is what the sidebar shows; it had drifted to 3.2.0 while the package said 3.3.0.
-  const shown = read("js", "version.js").match(/root\.LK\.version = "([^"]+)"/)[1];
+  // js/version.js is what the sidebar shows; it is generated from package.json, and package.json
+  // has to name the newest CHANGELOG.md heading, so all three always agree.
+  const shown = read("js", "version.js").match(/root\.XK\.version = "([^"]+)"/)[1];
   assert.strictEqual(shown, JSON.parse(read("package.json")).version);
-  assert.strictEqual(shown, "1.0.1", "the GitHub and Zenodo release");
+  const newest = read("CHANGELOG.md").match(/^## v?(\d+(?:\.\d+)*)/m)[1];
+  assert.strictEqual(shown, newest, "the newest CHANGELOG.md heading");
 });
 
 test("every library a tool needs can actually be resolved to a file", () => {
@@ -294,7 +296,7 @@ test("every library a tool needs can actually be resolved to a file", () => {
   // it could not be downloaded - but only when opened from another page, since a tool's own page
   // loads its libraries up front. The list is written by the build now; this keeps it honest.
   const manifest = read("js", "tools-manifest.js");
-  const libs = JSON.parse(manifest.match(/root\.LK\.libs = (\{[\s\S]*?\});/)[1]);
+  const libs = JSON.parse(manifest.match(/root\.XK\.libs = (\{[\s\S]*?\});/)[1]);
   const needs = [...manifest.matchAll(/"needs":\s*(\[[^\]]*\])/g)].map(([, j]) => JSON.parse(j));
   const wanted = new Set([].concat(...needs));
   assert.ok(wanted.size > 0, "some tool declares a dependency");

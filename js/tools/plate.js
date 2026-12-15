@@ -1,16 +1,16 @@
 /* Microplate layout designer: drag to select wells, label them, export CSV / grid / PNG. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, selectField, layout } = LK.ui;
-  const P = LK.plate, D = LK.data;
+  const { h, selectField, layout } = XK.ui;
+  const P = XK.plate, D = XK.data;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "plate", title: "Plate layout", symbol: "Pl", category: "Lab management",
     remember: false,
     summary: "Design a 96- or 384-well plate by dragging, then export CSV for your instrument.",
     keywords: "96 well 384 plate map layout qpcr elisa plate reader sample map design template",
     render(root) {
-      const store = LK.store("plate", { format: 96, name: "Plate 1", layout: {} });
+      const store = XK.store("plate", { format: 96, name: "Plate 1", layout: {} });
       const st = store.data;
       if (!st.layout) st.layout = {};
       let sel = new Set(), anchor = null, dragging = false;
@@ -55,7 +55,7 @@
       }
 
       function apply() {
-        if (!sel.size) { LK.toast("Select wells on the plate first"); return; }
+        if (!sel.size) { XK.toast("Select wells on the plate first"); return; }
         const wells = Array.from(sel).map((n) => P.parseWell(n)).filter(Boolean);
         const assigned = P.assign(wells, { type: type.value(), name: nameIn.value, numbered: numbered.checked,
           start: parseInt(startIn.value, 10) || 1, replicates: parseInt(repIn.value, 10) || 1, direction: dirSel.value });
@@ -67,7 +67,7 @@
         sel.clear(); store.touch(); draw();
       }
       function clearSel() {
-        if (!sel.size) { LK.toast("Select wells to clear"); return; }
+        if (!sel.size) { XK.toast("Select wells to clear"); return; }
         for (const n of sel) delete st.layout[n];
         sel.clear(); store.touch(); draw();
       }
@@ -113,7 +113,7 @@
         const s = P.summary(st.layout);
         const { rows, cols } = P.dims(st.format);
         alertHost.innerHTML = "";
-        const aEl = LK.benchAlerts(plateAlerts()); if (aEl) alertHost.appendChild(aEl);
+        const aEl = XK.benchAlerts(plateAlerts()); if (aEl) alertHost.appendChild(aEl);
         info.textContent = `${Object.keys(st.layout).length} of ${rows * cols} wells used` + (sel.size ? ` · ${sel.size} selected` : "") +
           (s.length ? " · " + s.map((x) => `${x.wells} ${x.label.toLowerCase()}`).join(", ") : "");
       }
@@ -171,7 +171,7 @@
         h("div", { class: "plate-foot" }, info,
           h("div", { class: "row-inline" },
             h("button", { type: "button", class: "btn", onclick: () => D.download((st.name || "plate") + ".csv", P.toCSV(st.layout, st.format, false)) }, "CSV"),
-            h("button", { type: "button", class: "btn", onclick: () => { navigator.clipboard.writeText(P.toGrid(st.layout, st.format)).then(() => LK.toast("Plate grid copied — paste into Excel")); } }, "Copy grid"),
+            h("button", { type: "button", class: "btn", onclick: () => { navigator.clipboard.writeText(P.toGrid(st.layout, st.format)).then(() => XK.toast("Plate grid copied — paste into Excel")); } }, "Copy grid"),
             h("button", { type: "button", class: "btn", onclick: exportPNG }, "PNG"),
             h("button", { type: "button", class: "btn btn-danger", onclick: () => { if (confirm("Clear the whole plate?")) { st.layout = {}; sel.clear(); store.touch(); draw(); } } }, "Clear plate")))));
 
@@ -192,4 +192,4 @@
       draw();
     },
   });
-})(window.LK);
+})(window.XK);

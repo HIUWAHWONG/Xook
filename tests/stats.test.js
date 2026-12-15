@@ -4,7 +4,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 require("../js/lib/stats.js");
-const S = globalThis.LK.stats;
+const S = globalThis.XK.stats;
 
 const a = [5.1, 4.9, 5.3, 5.0, 5.2];
 const b = [6.2, 6.0, 6.4, 6.1, 5.9, 6.3];

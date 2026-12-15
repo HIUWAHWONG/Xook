@@ -5,9 +5,9 @@
    travel in the longer tube. The k-factor is what makes them comparable, and the correction almost
    everyone misses is that a catalogue k is quoted at the rotor's top speed: run the same rotor at
    half speed and it takes four times as long, not twice. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, layout, compute } = LK.ui;
+  const { h, numberField, layout, compute } = XK.ui;
 
   // Radii and top speeds from the manufacturers' tables, for the rotors that turn up most.
   const ROTORS = [
@@ -20,7 +20,7 @@
     { name: "TLA-110 (fixed)", rMax: 4.00, rMin: 2.60, rpmMax: 110000 },
   ];
 
-  LK.registerTool({
+  XK.registerTool({
     id: "rotor-k",
     title: "Rotor k-factor & spin time",
     symbol: "kF",
@@ -28,7 +28,7 @@
     summary: "Convert a spin between rotors by k-factor, with the correction for running below top speed.",
     keywords: "k factor clearing factor rotor centrifuge ultracentrifuge equivalent spin time conversion sedimentation coefficient svedberg sw41 sw32 type 70 ti tla pelleting rcf",
     render(root) {
-      const B = LK.bench;
+      const B = XK.bench;
       const st = { aMax: "15.33", aMin: "6.72", aRpmMax: "41000", aRpm: "41000", aMin_: "", minutes: "60",
         bMax: "10.38", bMin: "3.57", bRpmMax: "45000", bRpm: "45000" };
       const upd = () => run();
@@ -125,4 +125,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

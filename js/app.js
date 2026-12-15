@@ -1,8 +1,8 @@
 /* Xook - app shell: navigation, search, favorites, recent tools, remembered inputs, share links, routing.
- * Tools register themselves in js/tools/ (LK.registerTool). */
-(function (LK) {
+ * Tools register themselves in js/tools/ (XK.registerTool). */
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
   const REPO = "https://github.com/HIUWAHWONG/Xook";
 
   // ---------- categories ----------
@@ -22,16 +22,16 @@
 
   // ---------- preferences (safe localStorage) ----------
   const prefs = {
-    get(k, d) { try { const v = localStorage.getItem("lk." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem("lk." + k, JSON.stringify(v)); } catch (e) { /* private mode or full */ } },
-    del(k) { try { localStorage.removeItem("lk." + k); } catch (e) { /* ignore */ } },
+    get(k, d) { try { const v = localStorage.getItem("xk." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("xk." + k, JSON.stringify(v)); } catch (e) { /* private mode or full */ } },
+    del(k) { try { localStorage.removeItem("xk." + k); } catch (e) { /* ignore */ } },
   };
-  LK.prefs = prefs;
+  XK.prefs = prefs;
 
   // The manifest lists every tool without its code, so the shell can show them all
   // while only the tool being opened is downloaded (see loadTool).
-  const tools = (LK.toolManifest || []).map((m) => Object.assign({}, m));
-  for (const real of LK.tools) {        // a tool page loads its own tool up front
+  const tools = (XK.toolManifest || []).map((m) => Object.assign({}, m));
+  for (const real of XK.tools) {        // a tool page loads its own tool up front
     const i = tools.findIndex((t) => t.id === real.id);
     if (i >= 0) tools[i] = Object.assign(tools[i], real); else tools.push(real);
   }
@@ -40,8 +40,8 @@
 
   // An empty list means the page and its scripts came from different releases — a stale service
   // worker or proxy. Nothing can be shown in that state, so drop the caches and load once more.
-  if (!tools.length && !sessionStorage.getItem("lk-reloaded")) {
-    try { sessionStorage.setItem("lk-reloaded", "1"); } catch (e) { /* private mode */ }
+  if (!tools.length && !sessionStorage.getItem("xk-reloaded")) {
+    try { sessionStorage.setItem("xk-reloaded", "1"); } catch (e) { /* private mode */ }
     Promise.all([
       navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.map((r) => r.unregister()))) : null,
       window.caches ? caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))) : null,
@@ -57,7 +57,7 @@
   // tool's own page loads its libraries up front.
   // The build writes the real map into js/tools-manifest.js; this is only the floor under a page
   // served from an old cache. A library missing from it is a tool that cannot open (see sw.js).
-  const LIBS = LK.libs || { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
+  const LIBS = XK.libs || { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
     grid: "js/lib/grid.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js",
     abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js" };
   const scripts = {};
@@ -65,14 +65,14 @@
     if (scripts[src]) return scripts[src];
     return (scripts[src] = new Promise((resolve, reject) => {
       const el = document.createElement("script");
-      el.src = src + (LK.buildId ? "?v=" + LK.buildId : "");
+      el.src = src + (XK.buildId ? "?v=" + XK.buildId : "");
       el.async = false;                                   // keep execution in the order requested
       el.onload = () => resolve();
       el.onerror = () => { delete scripts[src]; reject(new Error(src + " could not be downloaded")); };
       document.head.appendChild(el);
     }));
   }
-  LK.registerTool = (def) => {
+  XK.registerTool = (def) => {
     const i = tools.findIndex((t) => t.id === def.id);
     if (i >= 0) Object.assign(tools[i], def);
     else { tools.push(def); tools.sort((a, b) => a.title.localeCompare(b.title)); }
@@ -154,7 +154,7 @@
     const step = 100 / perRow;
     const size = small ? 24 : 32;
     list.forEach(([id, colour], i) => {
-      const art = (LK.icons || {})[id];
+      const art = (XK.icons || {})[id];
       if (!art) return;
       const row = i < perRow ? 0 : 1;
       const col = i - row * perRow;
@@ -171,7 +171,7 @@
 
   /** The same band on a tool page, drawn from the tools that sit alongside this one. */
   function pageArt(t) {
-    const family = tools.filter((o) => o.category === t.category && (LK.icons || {})[o.id]);
+    const family = tools.filter((o) => o.category === t.category && (XK.icons || {})[o.id]);
     const src = family.length ? family.map((o) => o.id) : ART.map(([id]) => id);
     const colour = catInfo(t.category).cls.replace(/^cat-/, "");
     const picked = [];
@@ -226,11 +226,11 @@
       el.removeAttribute("hidden");
     };
     let cached = null;
-    try { cached = JSON.parse(localStorage.getItem("lk-visits") || "null"); } catch (e) { /* private mode */ }
+    try { cached = JSON.parse(localStorage.getItem("xk-visits") || "null"); } catch (e) { /* private mode */ }
     if (cached && cached.n) show(cached.n);                       // last known figure, straight away
     const today = new Date().toISOString().slice(0, 10);
     const counted = visitPosted || (cached && cached.day === today)
-      || (LK.devIgnored && LK.devIgnored());   // ?dev=1 browsers read the figure, never add to it
+      || (XK.devIgnored && XK.devIgnored());   // ?dev=1 browsers read the figure, never add to it
     const method = counted ? "GET" : "POST";
     if (method === "POST") visitPosted = true;
     const ask = (retry) => fetch("/api/hits", { method, headers: { accept: "application/json" }, cache: "no-store" })
@@ -238,7 +238,7 @@
       .then((d) => {
         if (!d || typeof d.visits !== "number") return;
         show(d.visits);
-        try { localStorage.setItem("lk-visits", JSON.stringify({ n: d.visits, day: today })); } catch (e) { /* ignore */ }
+        try { localStorage.setItem("xk-visits", JSON.stringify({ n: d.visits, day: today })); } catch (e) { /* ignore */ }
       })
       .catch(() => { if (retry) setTimeout(() => ask(false), 1500); });  // one retry: a cold start can be slow
     ask(true);
@@ -246,12 +246,12 @@
   }
 
   // Badges are a small aside: the library loads only when the page is idle, and a failure to load
-  // it must never matter. LK.data.download and the figure exports are the two places worth noting
+  // it must never matter. XK.data.download and the figure exports are the two places worth noting
   // besides opening a tool, and both are single choke points.
   let badgeLib = null;
   function withBadges(fn) {
     if (badgeLib) return badgeLib.then(fn).catch(() => {});
-    const start = () => { badgeLib = loadScript(LIBS.badges).then(() => LK.badges); badgeLib.then(fn).catch(() => {}); };
+    const start = () => { badgeLib = loadScript(LIBS.badges).then(() => XK.badges); badgeLib.then(fn).catch(() => {}); };
     if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 4000 });
     else setTimeout(start, 1200);
   }
@@ -262,7 +262,7 @@
       if (!state.off) fresh.forEach((badge, i) => setTimeout(() => b.announce(badge), 400 + i * 900));
     });
   }
-  LK.noteBadge = noteBadge;
+  XK.noteBadge = noteBadge;
 
   /**
    * The two simulators, shown once and then dismissable.
@@ -272,7 +272,7 @@
    * comes back, and a later release can introduce its own without reusing a stale dismissal.
    */
   function spotlight() {
-    if (prefs.get("dismissedSpotlight", null) === LK.version) return null;
+    if (prefs.get("dismissedSpotlight", null) === XK.version) return null;
     const items = [
       { id: "lab-flow", tag: "NEW \u00b7 WORKFLOW", title: "Wet-lab flow simulator",
         sub: "Wire protocols, track volumes & simulate virtual gels" },
@@ -284,7 +284,7 @@
     const box = h("section", { class: "spotlight", "aria-label": "Featured tools" });
     const close = h("button", { type: "button", class: "spotlight-x", "aria-label": "Dismiss featured tools" }, "\u00d7");
     close.addEventListener("click", () => {
-      prefs.set("dismissedSpotlight", LK.version);
+      prefs.set("dismissedSpotlight", XK.version);
       box.remove();
     });
     box.appendChild(close);
@@ -301,7 +301,7 @@
   }
 
   function tile(t, cls) {
-    const art = (LK.icons || {})[t.id];
+    const art = (XK.icons || {})[t.id];
     const el = h("span", { class: "tile " + catInfo(t.category).cls + (cls ? " " + cls : ""), "aria-hidden": "true" });
     if (art) el.innerHTML = "<svg " + ICON_ATTRS + ">" + art + "</svg>";
     else el.textContent = t.symbol || t.title.slice(0, 2);
@@ -330,7 +330,7 @@
     toastEl.textContent = msg; toastEl.classList.add("is-visible");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 1800);
   }
-  LK.toast = toast;
+  XK.toast = toast;
 
   // ---------- sidebar ----------
   const search = h("input", { type: "search", id: "search", placeholder: "Search " + tools.length + " tools…", autocomplete: "off", "aria-label": "Search tools" });
@@ -352,7 +352,7 @@
     h("div", { class: "sidebar-foot" },
       h("a", { href: REPO, target: "_blank", rel: "noopener" }, "GitHub"),
       h("a", { href: REPO + "/issues/new?template=tool_request.md", target: "_blank", rel: "noopener" }, "Suggest a tool"),
-      h("span", { class: "version" }, "v" + LK.version)));
+      h("span", { class: "version" }, "v" + XK.version)));
 
   function navItem(t) {
     return h("a", { href: "#/" + t.id, class: "nav-item" + (current === t.id ? " is-active" : ""), "aria-current": current === t.id ? "page" : null },
@@ -396,7 +396,7 @@
   }
 
   /**
-   * The update capsule: a one-line pill under the hero title that cycles through LK.updates.
+   * The update capsule: a one-line pill under the hero title that cycles through XK.updates.
    *
    * The queue is generated from the newest "- " bullets of CHANGELOG.md (scripts/changelog-updates.js),
    * so adding a linked bullet there and running the build is all it takes to announce a feature.
@@ -413,7 +413,7 @@
     return 0;
   }
   function updateCapsule() {
-    const list = (LK.updates || []).filter((u) => u && u.href && u.title);
+    const list = (XK.updates || []).filter((u) => u && u.href && u.title);
     if (!list.length) return null;
     const seen = prefs.get("seenVersion", null);
     if (seen && versionCmp(seen, list[0].version) >= 0) return null;
@@ -484,16 +484,16 @@
       }));
     // The recipes are static pages rather than tools, so they get a link at the end of the row
     // instead of a filter: one click from the home page to all forty of them.
-    if (LK.recipeCount) {
-      chips.appendChild(h("a", { class: "chip chip-link", href: (LK.root || "") + "recipes.html",
+    if (XK.recipeCount) {
+      chips.appendChild(h("a", { class: "chip chip-link", href: (XK.root || "") + "recipes.html",
         title: "Standard bench recipes with quantities for 100 mL, 500 mL and 1 L" },
-        "Lab recipes (" + LK.recipeCount + ")"));
+        "Lab recipes (" + XK.recipeCount + ")"));
     }
     // The reference tables (ladder band sizes, enzyme parameters) are static pages in the same way.
-    if (LK.referenceCount) {
-      chips.appendChild(h("a", { class: "chip chip-link", href: (LK.root || "") + "reference.html",
+    if (XK.referenceCount) {
+      chips.appendChild(h("a", { class: "chip chip-link", href: (XK.root || "") + "reference.html",
         title: "Band sizes for common DNA and protein ladders, and reaction parameters for common restriction enzymes" },
-        "Reference tables (" + LK.referenceCount + ")"));
+        "Reference tables (" + XK.referenceCount + ")"));
     }
     const sections = [];
     const section = (title, list, note, kind) => list.length && sections.push(h("section", { class: "home-group" + (kind ? " home-" + kind : "") },
@@ -503,7 +503,7 @@
       section("Results", tools.filter((t) => matches(t, q)));
     } else if (filter === "all") {
       const own = favorites.concat(recent.filter((id) => !favorites.includes(id)));
-      const picks = own.concat((LK.mostUsed || []).filter((id) => !own.includes(id)))
+      const picks = own.concat((XK.mostUsed || []).filter((id) => !own.includes(id)))
         .map(byId).filter(Boolean).slice(0, 9);
       section(own.length ? "Quick access" : "Most used", picks,
         own.length ? "Your pinned and recent tools" : null, "quick");
@@ -529,7 +529,7 @@
       !q && filter === "all" ? spotlight() : null,
       chips,
       sections.length ? sections : h("p", { class: "muted" }, "No tool matches “" + q + "”."),
-      LK.ads && LK.ads.slot("home"),
+      XK.ads && XK.ads.slot("home"),
       pageInfo(null));
   }
 
@@ -545,7 +545,7 @@
       h("a", { class: "back", href: "#/" }, "← All tools"),
       h("header", { class: "tool-head" }, pageArt(t), tile(t), h("div", { class: "tool-head-text" }, h("div", { class: "crumb" }, t.category), h("h1", null, t.title), h("p", { class: "lead" }, t.summary)), actions),
       body,
-      LK.ads && LK.ads.slot("tool"),
+      XK.ads && XK.ads.slot("tool"),
       related.length ? h("section", { class: "related" }, h("h2", { class: "group-title" }, "More " + t.category.toLowerCase() + " tools"), h("div", { class: "cards" }, related.map(card))) : null,
       pageInfo(t.id),
       h("p", { class: "report" }, "Something wrong or missing? ",
@@ -717,7 +717,7 @@
 
   // ---------- Active Tubes ----------
   let activeTool = null, activeBody = null;
-  const TUBES = LK.tubes;
+  const TUBES = XK.tubes;
 
   const tubesLabel = h("span", { class: "tubes-count" }, "Tubes");
   const tubesBtn = h("button", { type: "button", class: "tubes-btn", "aria-expanded": "false", "aria-controls": "tubes-panel",
@@ -838,7 +838,7 @@
   TUBES.onChange(() => { if (!tubesPanel.hasAttribute("hidden")) renderTubes(); });
 
   // ---------- Today's Bench Log ----------
-  const BLOG = LK.benchLog;
+  const BLOG = XK.benchLog;
   let logDate = BLOG.dateKey();
   const logLabel = h("span", { class: "log-count" }, "Log");
   const logBtn = h("button", { type: "button", class: "log-btn", "aria-expanded": "false", "aria-controls": "log-panel",
@@ -884,7 +884,7 @@
       warnings: Array.from(scope.querySelectorAll(".bench-alert")).map((a) => cleanText(a)),
     };
   }
-  LK.logHook = (formula, anchor) => {
+  XK.logHook = (formula, anchor) => {
     const cap = captureLog(formula, anchor);
     if (!cap) { toast("Open a tool to log its result."); return false; }
     const res = BLOG.add(cap);
@@ -967,8 +967,8 @@
 
   // The buttons that act on a finished result (js/ui.js calls these, in this order).
   // Bench Mode comes first: at the bench it is the one being aimed at with a gloved hand.
-  LK.resultHooks.push((r) => (activeTool ? LK.benchMode.button(r, { toolId: activeTool.id, title: activeTool.title }) : null));
-  LK.resultHooks.push((r) => {
+  XK.resultHooks.push((r) => (activeTool ? XK.benchMode.button(r, { toolId: activeTool.id, title: activeTool.title }) : null));
+  XK.resultHooks.push((r) => {
     if (!activeTool || !r || !r.primary) return null;
     const raw = r.primary.value instanceof Node ? r.primary.value.textContent : r.primary.value;
     const got = r.save || TUBES.parseValue(raw);
@@ -984,7 +984,7 @@
     });
     return b;
   });
-  LK.resultHooks.push(() => {
+  XK.resultHooks.push(() => {
     if (!activeTool || activeTool.remember === false) return null;
     const t = activeTool, body = activeBody;
     const b = h("button", { type: "button", class: "pill-btn", title: "Copy a link that opens this tool with these values" }, "Share link");
@@ -1075,7 +1075,7 @@
     // A tool that carries more state than its fields - a graph, a layout - reads its own parameter
     // here. The address bar is tidied up at the end of this function and a tool loaded on demand
     // renders after that, so the values have to be put somewhere that outlives the hash.
-    LK.linkParams = values;
+    XK.linkParams = values;
     main.innerHTML = "";
     main.appendChild(t ? toolPage(t, { state: shared, values }) : homePage());
     main.appendChild(footer());
@@ -1125,7 +1125,7 @@
     installEvent = null; installBtn.classList.add("is-hidden");
   });
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && location.hostname !== "localhost") {
-    window.addEventListener("load", () => navigator.serviceWorker.register((LK.root || "") + "sw.js").catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register((XK.root || "") + "sw.js").catch(() => {}));
   }
 
   const menuBtn = h("button", { type: "button", class: "menu-btn", "aria-label": "Show tools", "aria-controls": "sidebar" }, h("span"), h("span"), h("span"));
@@ -1137,4 +1137,4 @@
   document.getElementById("app").append(topbar, sidebar, scrim, main, tubesDock, toastEl);
   renderTubes();
   route();
-})(window.LK);
+})(window.XK);

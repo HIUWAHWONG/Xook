@@ -6,7 +6,7 @@
  */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
+  const XK = (root.XK = root.XK || {});
 
   /* ---------------- 1. Hill ---------------- */
 
@@ -169,7 +169,7 @@
     return Math.abs(dt) / (2 * (sigma1 + sigma2));
   }
 
-  LK.biochem = { hill, ecFraction, pcrIdeal, pcrLogistic, cycleAtThreshold, deltaCt,
+  XK.biochem = { hill, ecFraction, pcrIdeal, pcrLogistic, cycleAtThreshold, deltaCt,
     SYSTEMS, pKaAt, equivalentsAtPH, pHAtEquivalents, bufferCapacity, TRIS_DPK_DT,
     fret, fretDistance, DYE_PAIRS, gaussian, resolution };
 })(typeof globalThis !== "undefined" ? globalThis : this);

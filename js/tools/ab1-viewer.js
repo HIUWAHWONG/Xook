@@ -1,22 +1,22 @@
 /* Sanger chromatogram viewer: reads an .ab1 in the browser, nothing uploaded. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
-  const U = LK.units;
+  const { h } = XK.ui;
+  const U = XK.units;
 
   // The conventional Sanger colours: green A, blue C, black G, red T.
   const COLOUR = { A: "#1e9e4a", C: "#2563d9", G: "#1a1a1a", T: "#d4342c" };
   const SAMPLE_SEQ = "ATGGCGTCTAGCCTGAAGGTCTGCGTAACCGGATTCGAACCTGCATGGTCAAGTTCCGGAGACTTAGCCGTAAG";
   const SAMPLE_HET = [27, 52];
 
-  LK.registerTool({
+  XK.registerTool({
     id: "ab1-viewer", title: "Chromatogram viewer", symbol: "Ab", category: "Sequences",
     needs: ["abif", "plot", "figui"],
     remember: false,
     summary: "Open an .ab1 trace in the browser: peaks, base calls, quality, and mixed positions.",
     keywords: "ab1 abif sanger chromatogram trace viewer sequencing base call quality phred heterozygous double peak secondary peak",
     render(root) {
-      const F = LK.figui, P = LK.plot, A = LK.abif;
+      const F = XK.figui, P = XK.plot, A = XK.abif;
       let trace = A.synthetic(SAMPLE_SEQ, { het: SAMPLE_HET, name: "example trace (not a real read)" });
       let start = 0, span = 40, svg = null, threshold = 0.25;
 
@@ -72,7 +72,7 @@
 
       const seqBox = h("pre", { class: "ab1-seq" });
       const copySeq = nav("Copy sequence", () => {
-        if (navigator.clipboard) navigator.clipboard.writeText(trace.bases).then(() => LK.toast("Sequence copied"), () => {});
+        if (navigator.clipboard) navigator.clipboard.writeText(trace.bases).then(() => XK.toast("Sequence copied"), () => {});
       });
 
       F.frame(root, {
@@ -166,9 +166,9 @@
         if (mixed.length > Math.max(5, v.n * 0.1)) qAlerts.push(mixed.length + " of " + v.n
           + " positions carry a second peak at this threshold. That many usually means a mixed template or two "
           + "products in the reaction, not that many heterozygous sites.");
-        const qEl = LK.benchAlerts(qAlerts);
+        const qEl = XK.benchAlerts(qAlerts);
         if (qEl) readout.appendChild(qEl);
-        const fEl = LK.formulaBar("Sanger read " + (trace.sample || "") + ": " + v.n + " calls, mean quality "
+        const fEl = XK.formulaBar("Sanger read " + (trace.sample || "") + ": " + v.n + " calls, mean quality "
           + (isFinite(mean) ? mean.toFixed(1) : "n/a") + ", Q20 " + q20 + "/" + quals.length
           + (quals.length ? " (" + ((q20 / quals.length) * 100).toFixed(1) + "%)" : "")
           + ", Q30 " + q30 + "/" + quals.length
@@ -196,4 +196,4 @@
       draw();
     },
   });
-})(window.LK);
+})(window.XK);

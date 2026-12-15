@@ -1,9 +1,9 @@
 /* Sample size and statistical power: how many per group, and what a planned experiment can detect. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "power",
     title: "Sample size & power",
     symbol: "Pw",
@@ -13,8 +13,8 @@
     summary: "How many samples per group you need, or the power of the n you have — for two means or two proportions.",
     keywords: "sample size power analysis statistical power n per group cohen d effect size alpha beta t test proportions chi square animal protocol iacuc grant gpower minimum detectable difference",
     render(root) {
-      const F = LK.figui, S = LK.stats, P = LK.plot;
-      const store = LK.store("power", {
+      const F = XK.figui, S = XK.stats, P = XK.plot;
+      const store = XK.store("power", {
         mode: "means", solve: "n", mean1: "100", mean2: "120", sd: "18", n: "10",
         p1: "0.30", p2: "0.55", alpha: "0.05", power: "0.80", ratio: "1", attrition: "0",
         look: { xLabel: "n per group", yLabel: "Power", palette: "bright", legend: false },
@@ -22,7 +22,7 @@
       const st = store.data;
       // A link such as "#/power?mean-group-a=50&mean-group-b=60" fills the fields; this tool keeps its
       // own store, so the shell's generic field restore does not apply to it.
-      const lp = LK.linkParams;
+      const lp = XK.linkParams;
       if (lp && lp.get) {
         const keys = { "mean-group-a": "mean1", "mean-group-b": "mean2", "standard-deviation": "sd", "proportion-group-a": "p1",
           "proportion-group-b": "p2", alpha: "alpha", "power-wanted": "power", "n-per-group": "n", "group-b-a": "ratio", attrition: "attrition" };
@@ -161,7 +161,7 @@
         readout.appendChild(box);
         const copy = h("button", { type: "button", class: "btn", style: "margin-top:10px" }, "Copy this sentence");
         copy.addEventListener("click", async () => {
-          try { await navigator.clipboard.writeText(sentence); LK.toast("Copied — paste it into your protocol"); } catch (e) { LK.toast("Could not copy"); }
+          try { await navigator.clipboard.writeText(sentence); XK.toast("Copied — paste it into your protocol"); } catch (e) { XK.toast("Could not copy"); }
         });
         readout.appendChild(copy);
         const warn = [];
@@ -170,8 +170,8 @@
         if (alpha > 0.1) warn.push("An alpha of " + alpha + " accepts a false positive more than one time in ten; 0.05 is the usual choice.");
         if (n1 > 1000) warn.push(n1 + " per group is a very large study for a bench experiment. Check the units of the means and the standard deviation, or whether a bigger effect is the real target.");
         if (st.mode === "props" && (Math.min(n("p1"), n("p2")) * n1 < 5)) warn.push("Fewer than 5 expected events in a group: the normal approximation is poor, so use an exact test instead.");
-        const wEl = LK.benchAlerts(warn); if (wEl) readout.insertBefore(wEl, readout.firstChild);
-        const fBar = LK.formulaBar("n per group = " + n1 + (ratio !== 1 ? " (B: " + n2 + ")" : "") + ", power " + (achieved * 100).toFixed(1)
+        const wEl = XK.benchAlerts(warn); if (wEl) readout.insertBefore(wEl, readout.firstChild);
+        const fBar = XK.formulaBar("n per group = " + n1 + (ratio !== 1 ? " (B: " + n2 + ")" : "") + ", power " + (achieved * 100).toFixed(1)
           + "%, alpha " + alpha + ", " + (st.mode === "means" ? "t test, Cohen d = " + P.fmtVal(d) : "two proportions " + effectText)
           + (att > 0 ? "; enrol " + enrol1 + " per group for " + att + "% attrition" : ""));
         if (fBar) readout.appendChild(fBar);
@@ -183,4 +183,4 @@
       rebuild();
     },
   });
-})(LK);
+})(XK);

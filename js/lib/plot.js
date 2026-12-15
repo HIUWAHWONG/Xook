@@ -5,7 +5,7 @@
    The scale and tick helpers are pure and are covered by tests/plot.test.js. */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
+  const XK = (root.XK = root.XK || {});
   const NS = "http://www.w3.org/2000/svg";
 
   // ---------- pure helpers ----------
@@ -454,12 +454,12 @@
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(copy);
   }
   function saveSVG(svg, filename) {
-    if (LK.noteBadge) LK.noteBadge({ figure: true });
-    LK.data.download(filename || "figure.svg", toSVGString(svg), "image/svg+xml;charset=utf-8");
+    if (XK.noteBadge) XK.noteBadge({ figure: true });
+    XK.data.download(filename || "figure.svg", toSVGString(svg), "image/svg+xml;charset=utf-8");
   }
   /** PNG at a chosen pixel scale (3 ≈ 300 dpi for a figure sized in millimetres at 96 dpi). */
   async function savePNG(svg, filename, scale) {
-    if (LK.noteBadge) LK.noteBadge({ figure: true });
+    if (XK.noteBadge) XK.noteBadge({ figure: true });
     scale = scale || 3;
     const w = parseFloat(svg.getAttribute("width")), h = parseFloat(svg.getAttribute("height"));
     const url = URL.createObjectURL(new Blob([toSVGString(svg)], { type: "image/svg+xml;charset=utf-8" }));
@@ -472,9 +472,9 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.drawImage(img, 0, 0, cv.width, cv.height);
-      await new Promise((res) => cv.toBlob((b) => { LK.data.download(filename || "figure.png", b); res(); }));
+      await new Promise((res) => cv.toBlob((b) => { XK.data.download(filename || "figure.png", b); res(); }));
     } finally { URL.revokeObjectURL(url); }
   }
 
-  LK.plot = { svgContext, figure, niceStep, niceTicks, stepDecimals, logTicks, fmtTick, fmtVal, jitter, toSVGString, saveSVG, savePNG, PALETTES, FONTS };
+  XK.plot = { svgContext, figure, niceStep, niceTicks, stepDecimals, logTicks, fmtTick, fmtVal, jitter, toSVGString, saveSVG, savePNG, PALETTES, FONTS };
 })(typeof globalThis !== "undefined" ? globalThis : this);

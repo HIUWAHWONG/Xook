@@ -13,8 +13,8 @@ const path = require("node:path");
 const ROOT = path.join(__dirname, "..");
 const root = {};
 new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/tubes.js"), "utf8"))(root);
-assert.ok(root.LK && root.LK.tubes, "the module must attach itself to root.LK");
-const T = root.LK.tubes;
+assert.ok(root.XK && root.XK.tubes, "the module must attach itself to root.XK");
+const T = root.XK.tubes;
 
 const fresh = () => T.clear();
 

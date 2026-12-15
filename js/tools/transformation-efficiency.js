@@ -4,11 +4,11 @@
    goes on the plate, and the aliquot may have been diluted first. Miss either and the result is
    ten or a hundred fold low, which is how a perfectly good batch of competent cells gets thrown
    away and made again. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, selectField, layout, compute } = LK.ui;
+  const { h, numberField, selectField, layout, compute } = XK.ui;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "transformation-efficiency",
     title: "Transformation efficiency",
     symbol: "Te",
@@ -16,7 +16,7 @@
     summary: "Work out CFU per µg of DNA from a plate count, correcting for how much of the recovery you plated.",
     keywords: "transformation efficiency competent cells cfu per ug plasmid e coli heat shock electroporation plating colony count dilution recovery soc library",
     render(root) {
-      const B = LK.bench;
+      const B = XK.bench;
       const st = { dna: "100", dnaUnit: "0.001", recovery: "1000", plated: "100", dilution: "1", colonies: "250" };
       const upd = () => run();
       const mk = (key, label, units, hint) => {
@@ -102,4 +102,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

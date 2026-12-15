@@ -1,4 +1,4 @@
-/* The home page update capsule is fed by LK.updates, which the build derives from CHANGELOG.md.
+/* The home page update capsule is fed by XK.updates, which the build derives from CHANGELOG.md.
    These tests cover the bullet parser and that the generated js/version.js carries the queue. */
 const test = require("node:test");
 const assert = require("node:assert");
@@ -44,12 +44,12 @@ test("the queue is capped and long descriptions are cut on a word", () => {
   assert.ok(long.text.length <= 141 && long.text.endsWith("…"));
 });
 
-test("the generated version script exposes LK.version and LK.updates", () => {
+test("the generated version script exposes XK.version and XK.updates", () => {
   const sandbox = {}; sandbox.globalThis = sandbox; vm.createContext(sandbox);
   vm.runInContext(versionScript("9.9.9", parseChangelog(SAMPLE)), sandbox);
-  assert.strictEqual(sandbox.LK.version, "9.9.9");
-  assert.strictEqual(sandbox.LK.updates.length, 3);
-  assert.strictEqual(sandbox.LK.updates[1].href, "#/log");
+  assert.strictEqual(sandbox.XK.version, "9.9.9");
+  assert.strictEqual(sandbox.XK.updates.length, 3);
+  assert.strictEqual(sandbox.XK.updates[1].href, "#/log");
 });
 
 test("the committed js/version.js matches the real changelog", () => {
@@ -57,7 +57,7 @@ test("the committed js/version.js matches the real changelog", () => {
   vm.runInContext(fs.readFileSync(path.join(root, "js", "version.js"), "utf8"), sandbox);
   const expected = parseChangelog(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8"));
   assert.ok(expected.length >= 5, "the changelog has linked update bullets");
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(sandbox.LK.updates)), expected, "run npm run build");
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(sandbox.XK.updates)), expected, "run npm run build");
   for (const id of ["qpcr-plate", "venn", "blot-composer", "log", "gel-sim"]) {
     assert.ok(expected.some((x) => x.href === "#/" + id), `${id} is announced`);
   }

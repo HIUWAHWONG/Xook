@@ -4,7 +4,7 @@ Xook is a zero-dependency, vanilla JS + SVG static lab calculator site.
 
 ## Code rules
 
-- Never use `innerHTML +=`. Build nodes with `LK.ui.h` or `textContent`.
+- Never use `innerHTML +=`. Build nodes with `XK.ui.h` or `textContent`.
 - Use HTML entities (`&times;`, `&minus;`, `&deg;C`, `&micro;L`, `<sup>`, `<sub>`) instead of raw Unicode superscripts or unescaped `&`.
 - Every code comment is in English.
 - In `tests/edges.mjs`, locate form inputs by label text, never by positional index.
@@ -19,6 +19,10 @@ Whenever you add or substantially upgrade a major feature:
    Use HTML entities inside the bullet (`&amp;`, `&#39;`). Use `#/log` only for the Bench Log drawer.
 2. Run `npm run build && npm test` and make sure there are 0 errors.
 
-`npm run build` reads the newest 8 linked `- ` bullets and writes them to `js/version.js` as `LK.updates`, which feeds the cycling capsule on the home page. Do not edit `js/version.js` by hand. Older `* ` bullets are prose and never reach the capsule.
+`npm run build` reads the newest 8 linked `- ` bullets and writes them to `js/version.js` as `XK.updates`, which feeds the cycling capsule on the home page. Do not edit `js/version.js` by hand. Older `* ` bullets are prose and never reach the capsule.
 
-`LK.version` in `js/version.js` is the release number from `package.json`. The capsule keys its dismissal (`seenVersion`) on the newest changelog heading instead, so a new `## x.y.z` heading with a linked bullet wakes it again for everyone who closed it.
+`XK.version` in `js/version.js` is generated from `package.json`, and `package.json` must carry the same number as the newest `## x.y.z` heading of `CHANGELOG.md` (a test checks it). When you add a new heading, bump `package.json` (and the two version fields at the top of `package-lock.json`) with it. The capsule keys its dismissal (`seenVersion`) on that newest heading, so a new heading with a linked bullet wakes it again for everyone who closed it.
+
+## Naming
+
+The global namespace is `XK` (it was `LK`, from LabKeeper). Browser storage keys use `xk.` and `xk-`; `js/lib/legacy-keys.js` copies old `lk.`/`lk-` keys once so returning visitors keep their data. Never reintroduce `LK`.

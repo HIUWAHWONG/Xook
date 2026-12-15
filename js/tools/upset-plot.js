@@ -8,9 +8,9 @@
    The regions are disjoint, which is the thing people misread. The bar over a column with two dots
    is what is in those two sets and in none of the others, not the whole of their overlap. That is
    what lets the bars add up to the number of distinct elements. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, selectField, segmented, textArea } = LK.ui;
+  const { h, numberField, selectField, segmented, textArea } = XK.ui;
   const NS = "http://www.w3.org/2000/svg";
 
   const SAMPLE = [
@@ -28,7 +28,7 @@
     return n;
   };
 
-  LK.registerTool({
+  XK.registerTool({
     id: "upset-plot",
     title: "UpSet plot",
     symbol: "Us",
@@ -38,8 +38,8 @@
     summary: "Compare 3 to 8 gene or sample lists as an UpSet plot, and read off the genes in any intersection.",
     keywords: "upset plot set intersection multiple gene lists venn alternative four five six sets overlap lex gehlenborg nature methods matrix bar chart shared unique genes",
     render(root) {
-      const F = LK.figui, Sets = LK.sets, P = LK.plot;
-      const store = LK.store("upset-plot", {
+      const F = XK.figui, Sets = XK.sets, P = XK.plot;
+      const store = XK.store("upset-plot", {
         names: SAMPLE.map((s) => s.name),
         lists: SAMPLE.map((s) => s.items),
         count: 5, caseInsensitive: true, sort: "size", topN: "20", includeEmpty: false, look: "accent",
@@ -55,7 +55,7 @@
       const listsWrap = h("div", { class: "upset-acc" });
       function buildFields() {
         listsWrap.innerHTML = "";
-        const T = LK.ui.theme();
+        const T = XK.ui.theme();
         if (activeIdx >= st.count) activeIdx = 0;
         for (let i = 0; i < st.count; i++) {
           const isOpen = i === activeIdx;
@@ -128,7 +128,7 @@
 
       // ---------- drawing ----------
       function draw(res) {
-        const T = LK.ui.theme();
+        const T = XK.ui.theme();
         const mono = st.look === "mono";
         const bar = mono ? "#1d1d1f" : T.accent;
         const dotOn = mono ? "#1d1d1f" : T.accent;
@@ -256,9 +256,9 @@
         if (empty.length) warn.push("Empty list" + (empty.length === 1 ? "" : "s") + " ignored: " + empty.join(", ") + ".");
         if (current.hidden > 0) warn.push(current.hidden + " smaller combination" + (current.hidden === 1 ? " is" : "s are") + " not drawn (" + current.hiddenElements + " of " + current.elements + " elements). Raise the bar limit to see them.");
         if (parsed.filter((x) => x.items.length).length > 6) warn.push("More than six sets: bars multiply quickly, so read the top intersections rather than every one.");
-        const aEl = LK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
+        const aEl = XK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
         const top = current.intersections[0];
-        const fBar = LK.formulaBar(parsed.filter((x) => x.items.length).map((x) => x.name + " n = " + x.items.length).join("; ")
+        const fBar = XK.formulaBar(parsed.filter((x) => x.items.length).map((x) => x.name + " n = " + x.items.length).join("; ")
           + "; " + current.elements + " distinct elements" + (top ? "; largest intersection: " + top.sets.map((i) => current.names[i]).join(" & ") + " = " + top.size : ""));
         if (fBar) stage.appendChild(fBar);
         showDetail(current);
@@ -294,4 +294,4 @@
       run();
     },
   });
-})(LK);
+})(XK);

@@ -368,7 +368,7 @@ if (await p.locator(".spotlight").count()) { console.log("  !! home / it came ba
 else console.log("  ok home / it stays dismissed");
 // And it must not appear once a filter or a search is on. Bring it back first, waiting on the
 // shell rather than on the network, which never goes quiet while the ad slot is being refused.
-await p.evaluate(() => localStorage.removeItem("lk.dismissedSpotlight"));
+await p.evaluate(() => localStorage.removeItem("xk.dismissedSpotlight"));
 await p.goto(`${base}/index.html`, { waitUntil: "domcontentloaded" });
 await p.waitForSelector(".chips", { timeout: 15000 });
 if (!(await p.locator(".spotlight").count())) { console.log("  !! home / clearing the preference did not bring it back"); bad++; }
@@ -507,7 +507,7 @@ wp.on("pageerror", (e) => { console.log(`  !! lab-flow share pageerror: ${e.mess
 await wp.goto(`${base}/lab-flow-calculator.html`, { waitUntil: "networkidle" });
 await wp.waitForTimeout(1200);
 // Change the graph first, so what comes back is this canvas and not the default template.
-await wp.evaluate(() => { window.LK.tubes.add({ value: "25", unit: "µL", name: "Shared tube" }); });
+await wp.evaluate(() => { window.XK.tubes.add({ value: "25", unit: "µL", name: "Shared tube" }); });
 await wp.locator(".tool-body select").filter({ hasText: "Active Tubes" }).selectOption({ index: 1 });
 await wp.waitForTimeout(600);
 const beforeShare = (await wp.locator(".flow-node").allTextContents()).join(" | ");
@@ -657,7 +657,7 @@ check("dilution", "the dock counts the tube", await p.locator(".tubes-btn").text
 await p.goto(`${base}/index.html#/pcr-mix`, { waitUntil: "domcontentloaded" });
 await p.waitForTimeout(1200);
 // A second tube in a unit no field here offers: with both on the rack, the highlight has to choose.
-await p.evaluate(() => window.LK.tubes.add({ value: "5400", unit: "bp", name: "Vector" }));
+await p.evaluate(() => window.XK.tubes.add({ value: "5400", unit: "bp", name: "Vector" }));
 await p.locator(".tubes-btn").click();
 await p.waitForTimeout(250);
 const rows = await p.locator(".tube-row").count();
@@ -678,12 +678,12 @@ else console.log("  ok tubes / Fill lands in the field that takes that unit");
 check("tubes", "the filled tool still computes", await body(p), /Per reaction/i);
 if (await p.locator(".tubes-panel").isVisible()) { console.log("  !! tubes / the drawer stayed open after filling"); bad++; }
 else console.log("  ok tubes / the drawer closes once a tube is used");
-await p.evaluate(() => window.LK.tubes.clear());
+await p.evaluate(() => window.XK.tubes.clear());
 await p.close();
 
 // ---- the simulator takes a tube as a starting block ----
 p = await open("index");
-await p.evaluate(() => window.LK.tubes.add({ value: "25", unit: "µL", name: "Eluate" }));
+await p.evaluate(() => window.XK.tubes.add({ value: "25", unit: "µL", name: "Eluate" }));
 await p.goto(`${base}/index.html#/lab-flow`, { waitUntil: "domcontentloaded" });
 await p.waitForTimeout(1500);
 const blocksBefore = await p.locator(".flow-node, .flow-block, svg g[data-node]").count();
@@ -704,7 +704,7 @@ else {
   else console.log("  ok lab-flow / the block count grew by the import");
   check("lab-flow", "no NaN after the import", drawn, /Eluate/);
 }
-await p.evaluate(() => window.LK.tubes.clear());
+await p.evaluate(() => window.XK.tubes.clear());
 await p.close();
 
 // ---- a link that carries the values opens ready to read ----
@@ -776,7 +776,7 @@ await rf.close();
 // bench log: "+ Log" on the formula bar files today's calculation, the dock counts it, and the drawer exports Markdown.
 {
   const lp = await open("dilution");
-  await lp.evaluate(() => { localStorage.removeItem("lk.benchlog"); });
+  await lp.evaluate(() => { localStorage.removeItem("xk.benchlog"); });
   await lp.locator('.field:has(label:text-is("Final volume (V2)")) input').fill("250");
   await lp.waitForTimeout(300);
   await lp.locator(".formula-log").click();
@@ -786,7 +786,7 @@ await rf.close();
   await lp.waitForTimeout(200);
   const drawer = await lp.locator(".log-panel").innerText();
   check("bench-log", "the drawer lists tool, input with unit and result", drawer.replace(/\s+/g, " "), /Dilution.*Final volume \(V2\) 250 µL/);
-  const md = await lp.evaluate(() => window.LK.benchLog.toMarkdown());
+  const md = await lp.evaluate(() => window.XK.benchLog.toMarkdown());
   check("bench-log", "the Markdown carries the inputs block", md, /\*\*Inputs\*\*[\s\S]*Final volume \(V2\): 250 µL/);
   if (await lp.locator(".log-eln").isDisabled()) { console.log("  !! bench-log / Copy for ELN must be enabled with an entry"); bad++; }
   await lp.locator(".log-panel .log-del").click();

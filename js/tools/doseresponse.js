@@ -1,11 +1,11 @@
 /* Dose-response: fit a four-parameter curve to one or more compounds and read off IC50 / EC50. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   const DEFAULT = "Dose (µM)\tCompound A\tCompound B\n0.01\t99\t101\n0.03\t97\t98\n0.1\t91\t96\n0.3\t74\t90\n1\t49\t78\n3\t24\t52\n10\t10\t26\n30\t4\t11\n100\t3\t5";
 
-  LK.registerTool({
+  XK.registerTool({
     id: "doseresponse",
     title: "Dose-response & IC50",
     symbol: "IC",
@@ -15,8 +15,8 @@
     summary: "Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.",
     keywords: "ic50 ec50 dose response curve four parameter logistic 4pl hill slope inhibition viability drug screen mtt cck8 potency prism alternative sigmoid",
     render(root) {
-      const F = LK.figui, S = LK.stats, P = LK.plot;
-      const store = LK.store("doseresponse", {
+      const F = XK.figui, S = XK.stats, P = XK.plot;
+      const store = XK.store("doseresponse", {
         data: DEFAULT, fixBottom: false, fixTop: false, normalise: false, showPoints: true, errorBars: true,
         look: { xLabel: "Dose (µM)", yLabel: "Response (% of control)", palette: "bright" },
       });
@@ -26,7 +26,7 @@
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });
 
-      const dataField = LK.grid.create({ text: st.data, minRows: 8, minCols: 2,
+      const dataField = XK.grid.create({ text: st.data, minRows: 8, minCols: 2,
         onChange: () => { st.data = dataField.value; store.touch(); draw(); } });
 
       const look = F.appearance(st.look, (v) => { st.look = v; store.touch(); draw(); }, {
@@ -142,8 +142,8 @@
           if (cv.pts.length < 6) warn.push(cv.name + ": only " + cv.pts.length + " points for a four-parameter fit. Six or more doses, spaced evenly on a log scale, are needed.");
           if (f.r2 < 0.9) warn.push({ level: "err", text: cv.name + ": r\u00b2 is " + P.fmtVal(f.r2, 3) + ", so the curve does not describe the readings well. Check for an outlier or a pasted column in the wrong order." });
         });
-        const wEl = LK.benchAlerts(warn); if (wEl) readout.appendChild(wEl);
-        const fBar = LK.formulaBar(lines.join(" | ")); if (fBar) readout.appendChild(fBar);
+        const wEl = XK.benchAlerts(warn); if (wEl) readout.appendChild(wEl);
+        const fBar = XK.formulaBar(lines.join(" | ")); if (fBar) readout.appendChild(fBar);
         readout.appendChild(h("p", { class: "fig-hint", style: "margin-top:10px" },
           `${label} is the dose half way between the fitted plateaus, in the same units as the doses you pasted. ` +
           "A confidence interval much wider than the dose range, or a Hill slope far from 1, usually means the curve has no real plateau: " +
@@ -152,4 +152,4 @@
       draw();
     },
   });
-})(LK);
+})(XK);

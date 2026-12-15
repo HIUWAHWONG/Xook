@@ -244,7 +244,7 @@
   const api = { rpmToRcf, rcfToRpm, kFactor, kAtSpeed, equivalentSpin, hemocytometer, seeding, masterMix,
     transformationEfficiency, transformationNotes, COMPETENCE_GRADES,
     transfectionMix, transfectionNotes, VESSELS };
-  root.LK = root.LK || {};
-  root.LK.bench = api;
+  root.XK = root.XK || {};
+  root.XK.bench = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

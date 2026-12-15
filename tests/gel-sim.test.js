@@ -14,8 +14,8 @@ const path = require("node:path");
 const ROOT = path.join(__dirname, "..");
 const root = {};
 new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/gel-physics.js"), "utf8"))(root);
-assert.ok(root.LK && root.LK.gelPhysics, "the module must attach itself to root.LK");
-const G = root.LK.gelPhysics;
+assert.ok(root.XK && root.XK.gelPhysics, "the module must attach itself to root.XK");
+const G = root.XK.gelPhysics;
 
 test("a bigger fragment always runs less far, on every gel", () => {
   for (const pct of [0.5, 0.75, 1, 1.5, 2, 3]) {
@@ -159,7 +159,7 @@ test("sizes are read the way they are written down", () => {
 /* ---------- sharing a workflow ---------- */
 const flowRoot = {};
 new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/flow.js"), "utf8"))(flowRoot);
-const FL = flowRoot.LK.flow;
+const FL = flowRoot.XK.flow;
 
 test("a workflow survives the round trip through a link", () => {
   const state = {

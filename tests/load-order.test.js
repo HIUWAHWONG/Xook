@@ -23,12 +23,12 @@ test("loaded in page order, as a browser loads them, the libraries work", () => 
   vm.createContext(sandbox);
   for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), sandbox, { filename: f });
 
-  const LK = sandbox.LK;
-  assert.ok(LK && LK.units && LK.solutions, "the libraries registered themselves");
+  const XK = sandbox.XK;
+  assert.ok(XK && XK.units && XK.solutions, "the libraries registered themselves");
 
   // C1V1 = C2V2: 100 µM stock, 100 µL of 10 µM wanted, so 10 µL of stock and 90 µL of diluent.
   // Volumes come back in the unit they were given in; concentrations come back in mol/L.
-  const r = LK.solutions.dilution({ c1: 100, c1Unit: "µM", v1: null, v1Unit: "µL", c2: 10, c2Unit: "µM", v2: 100, v2Unit: "µL" });
+  const r = XK.solutions.dilution({ c1: 100, c1Unit: "µM", v1: null, v1Unit: "µL", c2: 10, c2Unit: "µM", v2: 100, v2Unit: "µL" });
   assert.ok(Math.abs(r.v1 - 10) < 1e-9, `10 µL of stock, got ${r.v1}`);
   assert.ok(Math.abs(r.diluent - 90) < 1e-9, `90 µL of diluent, got ${r.diluent}`);
   assert.ok(Math.abs(r.factor - 10) < 1e-9, `a 1:10 dilution, got ${r.factor}`);

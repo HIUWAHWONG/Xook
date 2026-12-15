@@ -1,8 +1,8 @@
 /* DNA / RNA Copy Number Calculator (ng to copies & stock dilution). */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, layout, compute } = LK.ui;
-  const U = LK.units;
+  const { h, numberField, layout, compute } = XK.ui;
+  const U = XK.units;
 
   const AVOGADRO = 6.02214076e23;
   const TYPES = {
@@ -11,7 +11,7 @@
     ssrna: { label: "Single-stranded RNA (ssRNA, 340 g/mol/nt)", mwPerBase: 340 }
   };
 
-  LK.registerTool({
+  XK.registerTool({
     id: "copy-number",
     title: "DNA copy number",
     symbol: "Cn",
@@ -22,10 +22,10 @@
       const upd = () => run();
       const typeSel = h(
         "select",
-        { class: "lk-select", onchange: upd },
+        { class: "xk-select", onchange: upd },
         Object.keys(TYPES).map(k => h("option", { value: k }, TYPES[k].label))
       );
-      const typeField = h("div", { class: "lk-field" }, [h("label", { class: "lk-label" }, "Nucleic acid type"), typeSel]);
+      const typeField = h("div", { class: "xk-field" }, [h("label", { class: "xk-label" }, "Nucleic acid type"), typeSel]);
       const len = numberField({ label: "Template length (bp or nt)", value: "5400", onChange: upd });
       const mass = numberField({ label: "Nucleic acid mass", value: "10", units: U.MASS, unit: "ng", onChange: upd });
       const targetConc = numberField({ label: "Target standard stock (copies/µL, optional)", value: "1e9", placeholder: "e.g. 1e9", onChange: upd });
@@ -68,7 +68,7 @@
             // A standard curve wants microlitre volumes; the extremes of this calculation do not
             // give them, and the number alone does not show that.
             const totalVolUl = copies / tc;
-            alerts.push(LK.benchAlerts.pipette(totalVolUl, "The volume to resuspend in"));
+            alerts.push(XK.benchAlerts.pipette(totalVolUl, "The volume to resuspend in"));
             if (totalVolUl > 1e6) alerts.push("Reaching " + tc.toExponential(2) + " copies/uL from this much template "
               + "would take " + U.best(totalVolUl * 1e-6, U.VOLUME).text + ". Work from a smaller mass, or a serial dilution.");
           }
@@ -85,4 +85,4 @@
       run();
     }
   });
-})(window.LK);
+})(window.XK);

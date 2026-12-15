@@ -2,15 +2,15 @@
  *
  * Slots sit below the content, never inside a tool, so nothing moves under the pointer
  * while someone is working and no ad can be clicked by accident.
- * The slot IDs come from site.json (adSlots) and are written into each page as LK.adSlots.
+ * The slot IDs come from site.json (adSlots) and are written into each page as XK.adSlots.
  * With no ID configured nothing is rendered at all, so the layout is clean while you wait
  * for AdSense to approve the site. */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
-  const { h } = LK.ui;
-  const CLIENT = LK.adClient || "";
-  const SLOTS = LK.adSlots || {};
+  const XK = (root.XK = root.XK || {});
+  const { h } = XK.ui;
+  const CLIENT = XK.adClient || "";
+  const SLOTS = XK.adSlots || {};
 
   /** name: "home" or "tool". Returns an element, or null when that slot has no ID yet. */
   function slot(name) {
@@ -27,5 +27,5 @@
     return box;
   }
 
-  LK.ads = { slot };
+  XK.ads = { slot };
 })(typeof globalThis !== "undefined" ? globalThis : this);

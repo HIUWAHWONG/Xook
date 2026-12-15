@@ -15,12 +15,12 @@ A tool is one JavaScript file. No build step, no frameworks.
 3. **Create `js/tools/<your-tool>.js`** from this template:
 
 ```js
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, layout, compute } = LK.ui;
-  const U = LK.units;
+  const { h, numberField, layout, compute } = XK.ui;
+  const U = XK.units;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "my-tool",                 // used in the address: #/my-tool
     title: "My tool",
     symbol: "Mt",                  // two letters for the tile
@@ -39,7 +39,7 @@ A tool is one JavaScript file. No build step, no frameworks.
       run();
     },
   });
-})(window.LK);
+})(window.XK);
 ```
 
 4. **Draw an icon** for it in `js/icons.js`: one entry keyed by the tool id, on a 24 × 24 grid, `currentColor` strokes only (the file sets the stroke width, caps and joins for the whole set). Without one the two-letter `symbol` is used instead.
@@ -55,19 +55,19 @@ Every new or substantially upgraded major feature must be announced the same way
    `- [My tool](#/my-tool) does one thing, in one sentence.` Write `&amp;`, `&#39;` and other entities as HTML.
 2. Run `npm run build && npm test`.
 
-The build copies the newest eight linked bullets into `js/version.js` (`LK.updates`), and the home page capsule cycles through them. Older `* ` bullets are ignored, and `js/version.js` is generated, so do not edit it by hand.
+The build copies the newest eight linked bullets into `js/version.js` (`XK.updates`), and the home page capsule cycles through them. Older `* ` bullets are ignored, is generated, so do not edit it by hand.
 
 ### Tools that store records
 
 If your tool keeps data (a list, a map, a schedule), use the shared store so it behaves like the others:
 
 ```js
-const store = LK.store("my-tool", { items: [] });   // saved in this browser
-root.appendChild(LK.data.dataBar(store, {}));        // Open file / Save / Save as
+const store = XK.store("my-tool", { items: [] });   // saved in this browser
+root.appendChild(XK.data.dataBar(store, {}));        // Open file / Save / Save as
 store.data.items.push(...); store.touch();           // after every change
 ```
 
-`LK.data` also has `download`, `toCSV`, `parseCSV` and `savePNG`. Set `remember: false` on a tool that manages its own data, so the shell does not also save its fields.
+`XK.data` also has `download`, `toCSV`, `parseCSV` and `savePNG`. Set `remember: false` on a tool that manages its own data, so the shell does not also save its fields.
 
 ## Style
 

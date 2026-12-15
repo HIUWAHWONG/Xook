@@ -1,9 +1,9 @@
 /* Primer dimers and hairpins: where two primers (or a primer and itself) stick together,
    how strongly, and whether it happens at the 3' end, which is the end that extends. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, textArea } = LK.ui;
-  const N = LK.nucleic;
+  const { h, textArea } = XK.ui;
+  const N = XK.nucleic;
 
   /** The two strands drawn one above the other, each with its own 5'/3' labels. */
   function alignmentText(a, al) {
@@ -19,7 +19,7 @@
     return { text: threePrime ? "likely a problem — 3' end" : "strong", cls: "bad" };
   };
 
-  LK.registerTool({
+  XK.registerTool({
     id: "dimer",
     title: "Primer dimer & hairpin",
     symbol: "Pd",
@@ -27,7 +27,7 @@
     summary: "Check a primer pair for self-dimers, cross-dimers and hairpins, with the binding free energy and where it sits.",
     keywords: "primer dimer self dimer cross dimer hairpin secondary structure delta g free energy 3 prime end pcr troubleshooting no product oligoanalyzer primer design check",
     render(root) {
-      const store = LK.store("dimer", { f: "ACCACAGTCCATGCCATCAC", r: "TCCACCACCCTGTTGCTGTA" });
+      const store = XK.store("dimer", { f: "ACCACAGTCCATGCCATCAC", r: "TCCACCACCCTGTTGCTGTA" });
       const st = store.data;
       const out = h("div", { class: "result" });
 
@@ -69,7 +69,7 @@
         out.innerHTML = "";
         // The local clean() dropped anything that was not ACGT without a word, so a paste with a
         // header or an ambiguity code quietly became a different primer.
-        const cf = LK.seqClean(st.f, { alphabet: "ACGT" }), cr = LK.seqClean(st.r, { alphabet: "ACGT" });
+        const cf = XK.seqClean(st.f, { alphabet: "ACGT" }), cr = XK.seqClean(st.r, { alphabet: "ACGT" });
         const f = cf.seq, r = cr.seq;
         if (f.length < 6) { out.appendChild(h("p", { class: "muted" }, "Paste a primer of at least six bases (A, C, G, T).")); return; }
         const blocks = [];
@@ -78,9 +78,9 @@
         const tmOf = (x) => (x.length >= 14 ? N.tmNearestNeighbor(x, {}).tm : NaN);
         let tmAlerts = [];
         try {
-          tmAlerts = LK.benchAlerts.tm([["The forward primer", tmOf(f)]].concat(r.length >= 6 ? [["The reverse primer", tmOf(r)]] : []));
+          tmAlerts = XK.benchAlerts.tm([["The forward primer", tmOf(f)]].concat(r.length >= 6 ? [["The reverse primer", tmOf(r)]] : []));
         } catch (e) { /* a sequence the Tm model will not take; the dimer report still stands */ }
-        const aEl = LK.benchAlerts([].concat(tmAlerts, cf.alerts, r.length ? cr.alerts : []));
+        const aEl = XK.benchAlerts([].concat(tmAlerts, cf.alerts, r.length ? cr.alerts : []));
         if (aEl) out.appendChild(aEl);
         blocks.push(report("Forward self-dimer", N.dimer(f, f), f));
         const hpF = N.hairpin(f);
@@ -102,7 +102,7 @@
           .filter(Boolean).map((x) => x.dg));
         // One plain-text line for the notebook entry, with the same figures as the report above.
         const dgOf = (x) => (x ? x.dg.toFixed(1) : "n/a");
-        const fBar = LK.formulaBar("Worst dG (37 C, SantaLucia 1998) = " + worst.toFixed(1) + " kcal/mol; fwd self-dimer "
+        const fBar = XK.formulaBar("Worst dG (37 C, SantaLucia 1998) = " + worst.toFixed(1) + " kcal/mol; fwd self-dimer "
           + dgOf(N.dimer(f, f)) + ", fwd hairpin " + (hpF ? hpF.dg.toFixed(1) : "none")
           + (r.length >= 6 ? ", rev self-dimer " + dgOf(N.dimer(r, r)) + ", cross-dimer " + dgOf(N.dimer(f, r)) : ""));
         if (fBar) out.appendChild(fBar);
@@ -113,4 +113,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

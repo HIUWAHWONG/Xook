@@ -7,22 +7,22 @@
    A reading outside the standards is extrapolated, not measured, and a reading below the blank is
    a problem with the plate rather than a very dilute sample. Both used to come back as a confident
    number — the second as a clean 0.00 — so both are now said out loud. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, selectField, layout, compute } = LK.ui;
+  const { h, numberField, selectField, layout, compute } = XK.ui;
 
   const DEFAULT_STANDARDS = "Conc (µg/µL)\tOD\n0\t0.082\n0.125\t0.195\n0.25\t0.312\n0.5\t0.548\n1.0\t1.015\n2.0\t1.940";
   const DEFAULT_SAMPLES = "Ctrl_1\t0.620\t5\nCtrl_2\t0.585\t5\nTreat_1\t0.710\t5\nTreat_2\t0.490\t5";
   // Below this a straight line is not describing the standards, whatever the numbers underneath say.
   const R2_FLOOR = 0.98;
 
-  const unit = (text, u) => LK.ui.h("span", null, text + " ", LK.ui.h("span", { class: "u" }, u));
+  const unit = (text, u) => XK.ui.h("span", null, text + " ", XK.ui.h("span", { class: "u" }, u));
   const num = (s) => { const v = parseFloat(String(s).replace(/,/g, "")); return isFinite(v) ? v : NaN; };
 
   /** Rows of "concentration, reading, reading…": every number after the first is a replicate. */
   function parseStandards(text) {
     const out = [];
-    for (const cells of LK.grid.parse(text)) {
+    for (const cells of XK.grid.parse(text)) {
       const nums = cells.map(num).filter((v) => !isNaN(v));
       if (nums.length < 2) continue;
       const [x, ...ys] = nums;
@@ -33,7 +33,7 @@
 
   /** Rows of "name, reading, dilution": the name is whatever is not a number. */
   function parseSamples(text) {
-    return LK.grid.parse(text).map((cells, i) => {
+    return XK.grid.parse(text).map((cells, i) => {
       const nums = [], words = [];
       for (const c of cells) (isNaN(num(c)) ? words : nums).push(c);
       if (!nums.length) return null;
@@ -41,7 +41,7 @@
     }).filter(Boolean);
   }
 
-  LK.registerTool({
+  XK.registerTool({
     id: "protein-wb",
     title: "Protein assay & Western loading",
     symbol: "Wb",
@@ -52,17 +52,17 @@
     summary: "Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.",
     keywords: "bca bradford protein assay standard curve western blot loading volume ug ul lysate quantification",
     render(root) {
-      const S = LK.stats, D = LK.data;
-      const store = LK.store("protein-wb", {
+      const S = XK.stats, D = XK.data;
+      const store = XK.store("protein-wb", {
         standards: DEFAULT_STANDARDS, samples: DEFAULT_SAMPLES, ug: "30", vol: "20", buffer: "5",
       });
       const st = store.data;
       let rows = [];
 
       const upd = () => { store.touch(); run(); };
-      const stdField = LK.grid.create({ text: st.standards, minRows: 6, minCols: 2,
+      const stdField = XK.grid.create({ text: st.standards, minRows: 6, minCols: 2,
         onChange: () => { st.standards = stdField.value; upd(); } });
-      const smpField = LK.grid.create({ text: st.samples, minRows: 4, minCols: 3,
+      const smpField = XK.grid.create({ text: st.samples, minRows: 4, minCols: 3,
         onChange: () => { st.samples = smpField.value; upd(); } });
 
       // numberField calls back with nothing and selectField with the event, so both read their own value.
@@ -170,7 +170,7 @@
           const alerts = warn.map((text, i) => (i === 0 && fit.r2 < R2_FLOOR ? { level: "err", text } : text));
           for (const r of rows) {
             if (r.conc > 0 && isFinite(r.vSample)) {
-              const a = LK.benchAlerts.pipette(r.vSample, r.name + "'s sample volume");
+              const a = XK.benchAlerts.pipette(r.vSample, r.name + "'s sample volume");
               if (a) alerts.push(a);
             }
           }
@@ -199,4 +199,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

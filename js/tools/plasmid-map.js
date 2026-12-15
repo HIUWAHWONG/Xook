@@ -1,9 +1,9 @@
 /* Client-side Circular Plasmid Map Generator & PNG Exporter. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "plasmid-map",
     title: "Plasmid map maker",
     symbol: "Pm",
@@ -11,7 +11,7 @@
     summary: "Draw publication-ready circular plasmid maps with directional gene features, promoters, and scale ticks.",
     keywords: "plasmid map vector diagram circular cloning promoter resistance png maker",
     render(root) {
-      const T = LK.ui.theme();
+      const T = XK.ui.theme();
       const nameIn = h("input", { value: "pLV-CMV-EGFP-Puro", oninput: () => draw() });
       const sizeIn = h("input", { type: "number", value: "7450", min: "500", oninput: () => draw() });
       const featBox = h("textarea", {
@@ -128,7 +128,7 @@
         ctx.font = "12px sans-serif";
         ctx.fillText(`${total.toLocaleString()} bp`, cx, cy + 12);
         alertBox.textContent = "";
-        const aEl = LK.benchAlerts(notes);
+        const aEl = XK.benchAlerts(notes);
         if (aEl) alertBox.appendChild(aEl);
       }
 
@@ -149,4 +149,4 @@
       draw();
     }
   });
-})(window.LK);
+})(window.XK);

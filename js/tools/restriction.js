@@ -1,7 +1,7 @@
 /* Restriction Enzyme Site Finder & Fragment Size Predictor. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   const ENZYMES = [
     ["EcoRI", "GAATTC"], ["BamHI", "GGATCC"], ["HindIII", "AAGCTT"], ["XhoI", "CTCGAG"],
@@ -10,7 +10,7 @@
     ["NcoI", "CCATGG"], ["NdeI", "CATATG"], ["AgeI", "ACCGGT"], ["BsaI", "GGTCTC"]
   ];
 
-  LK.registerTool({
+  XK.registerTool({
     id: "restriction",
     title: "Restriction digest",
     symbol: "Re",
@@ -41,15 +41,15 @@
       function run() {
         // Stripping only non-letters left stray letters in the sequence, which shifted every site
         // position after them. seqClean keeps bases and reports the rest.
-        const cleaned = LK.seqClean(seqBox.value, { alphabet: "ACGT" });
+        const cleaned = XK.seqClean(seqBox.value, { alphabet: "ACGT" });
         const seq = cleaned.seq;
         tblArea.innerHTML = "";
         alertArea.textContent = "";
-        const aEl = LK.benchAlerts(cleaned.alerts);
+        const aEl = XK.benchAlerts(cleaned.alerts);
         if (aEl) alertArea.appendChild(aEl);
         if (formulaHost) formulaHost.textContent = "";
         if (!seq) return;
-        if (seq.length < 20) alertArea.appendChild(LK.benchAlerts(["Only " + seq.length + " bp: most enzymes need flanking bases beyond the recognition site to cut, so a short oligo will not digest as shown."]));
+        if (seq.length < 20) alertArea.appendChild(XK.benchAlerts(["Only " + seq.length + " bp: most enzymes need flanking bases beyond the recognition site to cut, so a short oligo will not digest as shown."]));
         const isCirc = topoSel.value === "circular";
         const filt = filterSel.value;
 
@@ -91,7 +91,7 @@
         if (filt === "non") return;
         if (!formulaHost) { formulaHost = h("div", { class: "tk-formula" }); tblArea.parentNode.appendChild(formulaHost); }
         formulaHost.textContent = "";
-        const fBar = LK.formulaBar(seq.length + " bp " + (isCirc ? "circular" : "linear") + " sequence; single cutters: "
+        const fBar = XK.formulaBar(seq.length + " bp " + (isCirc ? "circular" : "linear") + " sequence; single cutters: "
           + (singles.length ? singles.join(", ") : "none among the listed enzymes"));
         if (fBar) formulaHost.appendChild(fBar);
       }
@@ -107,4 +107,4 @@
       run();
     }
   });
-})(window.LK);
+})(window.XK);

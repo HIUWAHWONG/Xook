@@ -1,8 +1,8 @@
 /* An 8x12 plate reader export, blanked, grouped and averaged. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, textArea, layout, compute } = LK.ui;
-  const U = LK.units;
+  const { h, numberField, textArea, layout, compute } = XK.ui;
+  const U = XK.units;
 
   const ROWS = "ABCDEFGH".split(""), COLS = 12;
   const RAW = [
@@ -22,7 +22,7 @@
     "B\tB", "", "", "", "",
   ].join("\n");
 
-  LK.registerTool({
+  XK.registerTool({
     id: "plate-reader-parser", title: "Plate reader parser", symbol: "Pr", category: "Data & plots",
     summary: "Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.",
     keywords: "plate reader 96 well biotek tecan spectramax absorbance fluorescence blank subtract replicate cv matrix parse elisa",
@@ -50,7 +50,7 @@
 
       /** The grid as a fixed 8x12 of numbers or nulls, however short the pasted lines are. */
       function readGrid(text, asNumber) {
-        const g = LK.figui.parseGrid(text);
+        const g = XK.figui.parseGrid(text);
         // A reader that labels its rows gives "A 0.041 0.043 ..."; drop a leading row letter.
         const trimmed = g.map((cells) => (cells.length === COLS + 1 && /^[A-H]$/i.test(cells[0]) ? cells.slice(1) : cells));
         const out = [];
@@ -142,7 +142,7 @@
             // One row per standard, every replicate kept: the curve should see the scatter.
             const stdText = standards.map((g) => [g.conc, ...g.values.map((v) => U.fmt(v, 6))].join("\t")).join("\n");
             const unkText = unknowns.map((g) => [g.label, U.fmt(g.stat.mean, 6)].join("\t")).join("\n");
-            LK.handoff.send("stdcurve", { standards: stdText, unknowns: unkText });
+            XK.handoff.send("stdcurve", { standards: stdText, unknowns: unkText });
           });
           bits.push(link);
         } else bits.push(h("span", null, "Label two or more wells with a number to pass standards to the curve."));
@@ -152,4 +152,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

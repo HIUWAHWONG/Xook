@@ -1,10 +1,10 @@
 /* Molarity calculator: mass = concentration × volume × molecular weight. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, segmented, layout, compute } = LK.ui;
-  const U = LK.units, S = LK.solutions;
+  const { h, numberField, segmented, layout, compute } = XK.ui;
+  const U = XK.units, S = XK.solutions;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "molarity", title: "Molarity", symbol: "Mo", category: "Solutions & buffers",
     summary: "Mass needed for a solution, or its volume or concentration.",
     keywords: "molar mass weigh grams solution make stock mw formula weight",
@@ -36,7 +36,7 @@
           e.preventDefault();
           // base() multiplies by the unit factor, so divide by the same one rather than going
           // through concFromBase, which reads a different unit table.
-          LK.handoff.send("dilution", { c1: { value: U.fmt(molar / U.MOLAR[unit]), unit } });
+          XK.handoff.send("dilution", { c1: { value: U.fmt(molar / U.MOLAR[unit]), unit } });
         });
         return h("span", null, text ? text + " " : "", link);
       }
@@ -69,4 +69,4 @@
       refresh();
     },
   });
-})(window.LK);
+})(window.XK);

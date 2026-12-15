@@ -6,8 +6,8 @@
    textarea can keep the code it already had. */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
-  const { h } = LK.ui;
+  const XK = (root.XK = root.XK || {});
+  const { h } = XK.ui;
 
   // Past this many cells the browser struggles with an editable node per cell, so the table turns
   // into a preview and the data is kept as text. A differential expression matrix is often 20 000
@@ -223,5 +223,5 @@
     return api;
   }
 
-  LK.grid = { create, parse, toCSV };
+  XK.grid = { create, parse, toCSV };
 })(typeof globalThis !== "undefined" ? globalThis : this);

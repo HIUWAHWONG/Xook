@@ -1,19 +1,19 @@
 /* Five biochemistry equations, each as a curve you can move with a slider. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
   const NS = "http://www.w3.org/2000/svg";
 
   const W = 700, H = 380, PAD = { top: 26, right: 20, bottom: 46, left: 62 };
 
-  LK.registerTool({
+  XK.registerTool({
     id: "biochem-sim", title: "Biochem equation visualizer", symbol: "Bs", category: "Simulations & workflows",
     needs: ["biochem", "figui"],
     remember: false,
     summary: "Hill, PCR, titration, FRET and peak resolution, each as a curve you can move.",
     keywords: "hill equation cooperativity pcr efficiency plateau titration buffer capacity van slyke fret forster chromatography resolution gaussian simulator sandbox",
     render(root) {
-      const F = LK.figui, B = LK.biochem;
+      const F = XK.figui, B = XK.biochem;
       let svg = null;
 
       const TABS = [
@@ -378,7 +378,7 @@
       function renderReport() {
         report.textContent = "";
         report.appendChild(h("p", { class: "note" }, view.note));
-        const f = LK.formulaBar(view.formula);
+        const f = XK.formulaBar(view.formula);
         if (f) report.appendChild(f);
       }
 
@@ -397,4 +397,4 @@
       render();
     },
   });
-})(window.LK);
+})(window.XK);

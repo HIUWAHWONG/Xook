@@ -1,7 +1,7 @@
 /* Client-side Principal Component Analysis (PCA) for sample clustering. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   function demoPcaCSV() {
     const header = "Gene,Control_1,Control_2,Control_3,DrugA_1,DrugA_2,DrugA_3,DrugB_1,DrugB_2,DrugB_3";
@@ -18,7 +18,7 @@
     return rows.join("\n");
   }
 
-  LK.registerTool({
+  XK.registerTool({
     id: "pca",
     needs: ["grid", "stats", "plot", "figui"],
     title: "PCA analysis",
@@ -27,13 +27,13 @@
     summary: "Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering.",
     keywords: "pca principal component analysis rna-seq sample clustering qc scatter plot",
     render(root) {
-      const T = LK.ui.theme();
+      const T = XK.ui.theme();
       const fileIn = h("input", { type: "file", accept: ".csv,.tsv,.txt", style: "display:none", onchange: e => {
         const f = e.target.files[0]; if (!f) return;
         const rd = new FileReader(); rd.onload = ev => { box.value = ev.target.result; runPCA(); }; rd.readAsText(f);
       }});
       // A spreadsheet rather than a wall of text; the same CSV goes in and out through box.value.
-      const box = LK.grid.create({ columns: ["Feature", "Ctrl_1", "Treat_1"], minRows: 6, onChange: runPCA });
+      const box = XK.grid.create({ columns: ["Feature", "Ctrl_1", "Treat_1"], minRows: 6, onChange: runPCA });
       const logSel = h("select", { onchange: () => runPCA() }, [
         h("option", { value: "log2" }, "Apply log2(x + 1) transform first"),
         h("option", { value: "raw" }, "Use raw / already log-transformed values")
@@ -43,8 +43,8 @@
       const outCard = h("div", { class: "card", style: "display:none" }, [
         h("div", { class: "tk-r", style: "justify-content:space-between" }, [
           h("strong", {}, "PCA Scatter Plot (PC1 vs PC2)"),
-          h("button", { class: "btn", type: "button", onclick: () => LK.plot.saveSVG(stage.firstChild, "pca.svg") }, "Download SVG"),
-          h("button", { class: "btn", type: "button", onclick: () => LK.plot.savePNG(stage.firstChild, "pca.png", 3) }, "Download PNG")
+          h("button", { class: "btn", type: "button", onclick: () => XK.plot.saveSVG(stage.firstChild, "pca.svg") }, "Download SVG"),
+          h("button", { class: "btn", type: "button", onclick: () => XK.plot.savePNG(stage.firstChild, "pca.png", 3) }, "Download PNG")
         ]),
         h("div", { style: "overflow-x:auto;text-align:center" }, [stage])
       ]);
@@ -73,12 +73,12 @@
         }
         if (features.length < 2) { err.textContent = "Not enough variable features for PCA."; return; }
 
-        // The decomposition is LK.stats.pca, checked against numpy.linalg.eigh: it centres each
+        // The decomposition is XK.stats.pca, checked against numpy.linalg.eigh: it centres each
         // feature, builds the sample-by-sample Gram matrix and takes every component at once by
         // Jacobi rotation. The power iteration with deflation that used to live here agreed to
         // about one part in ten million, which rounds to the same figure on screen but is not a
         // thing to keep two copies of.
-        const res = LK.stats.pca(features, { components: 2, center: false });
+        const res = XK.stats.pca(features, { components: 2, center: false });
         const pc1 = res.points.map((pt) => pt[0]);
         const pc2 = res.points.map((pt) => pt[1]);
         const var1 = res.components[0].explained.toFixed(1);
@@ -89,7 +89,7 @@
         stage.innerHTML = "";
         const maxX = Math.max(1e-3, ...pc1.map(Math.abs)) * 1.25;
         const maxY = Math.max(1e-3, ...pc2.map(Math.abs)) * 1.25;
-        const fig = LK.plot.figure({ width: 640, height: 440,
+        const fig = XK.plot.figure({ width: 640, height: 440,
           xLabel: `PC1 (${var1}% of variance)`, yLabel: `PC2 (${var2}%)` });
         fig.xAxis(-maxX, maxX); fig.yAxis(-maxY, maxY); fig.axes();
         // The origin, so a reader can see which side of the mean each sample falls.
@@ -112,8 +112,8 @@
         if (nS < 6) warn.push("Only " + nS + " samples: a PCA on so few points can be driven by one sample, so confirm any pattern with more replicates.");
         if (res.components[0].explained + res.components[1].explained < 40) warn.push("PC1 and PC2 together explain only " + (res.components[0].explained + res.components[1].explained).toFixed(1) + "% of the variance: the plot hides most of the structure in the data.");
         if (useLog && negatives) warn.push(negatives + " row" + (negatives === 1 ? " has" : "s have") + " negative values, which log2(x+1) clips to 0. Choose 'no transform' if the data are already log-scaled.");
-        const aEl = LK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
-        const fBar = LK.formulaBar("PCA of " + features.length + " features x " + nS + " samples (" + (useLog ? "log2(x+1)" : "untransformed")
+        const aEl = XK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
+        const fBar = XK.formulaBar("PCA of " + features.length + " features x " + nS + " samples (" + (useLog ? "log2(x+1)" : "untransformed")
           + ", mean-centred); PC1 " + var1 + "%, PC2 " + var2 + "% of variance"); if (fBar) stage.appendChild(fBar);
       }
 
@@ -135,4 +135,4 @@
       ]));
     }
   });
-})(window.LK);
+})(window.XK);

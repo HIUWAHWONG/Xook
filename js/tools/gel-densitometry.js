@@ -1,16 +1,16 @@
 /* Western blot / gel densitometry: loading-control normalisation, group means and a figure. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, textArea, selectField, layout, compute } = LK.ui;
-  const U = LK.units;
+  const { h, textArea, selectField, layout, compute } = XK.ui;
+  const U = XK.units;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "gel-densitometry", title: "Gel densitometry", symbol: "De", category: "DNA, RNA & protein",
     summary: "Normalise band intensities to a loading control and to the control group, with SD and a figure.",
     keywords: "western blot densitometry imagej fiji image lab normalise normalize loading control gapdh actin fold change band intensity",
     needs: ["plot", "figui"],
     render(root) {
-      const F = LK.figui, P = LK.plot;
+      const F = XK.figui, P = XK.plot;
       const upd = () => run();
 
       const data = textArea({ label: "Measurements", rows: 9, onChange: upd,
@@ -165,4 +165,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

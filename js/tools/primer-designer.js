@@ -1,6 +1,6 @@
 /* PCR and qPCR primer design over a template.
 
-   The thermodynamics and the search are LK.nucleic.designPrimers, which is tested; this file is the
+   The thermodynamics and the search are XK.nucleic.designPrimers, which is tested; this file is the
    form around it and the picture of where the primers land.
 
    What it does not do is specificity. Every candidate here is judged on itself — melting
@@ -8,9 +8,9 @@
    genome it came from. A pair can be perfect by all of that and still prime in four other places.
    That check is a search against the whole genome, which is not something a browser can do, so the
    page says so plainly and points at Primer-BLAST rather than implying the job is finished. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, selectField, textArea, segmented } = LK.ui;
+  const { h, numberField, selectField, textArea, segmented } = XK.ui;
   const SVGNS = "http://www.w3.org/2000/svg";
 
   // A 500 bp stretch of ordinary sequence to open with, so the tool shows its own output.
@@ -30,7 +30,7 @@
     return el;
   }
 
-  LK.registerTool({
+  XK.registerTool({
     id: "primer-designer",
     title: "PCR & qPCR primer designer",
     symbol: "Pd",
@@ -40,8 +40,8 @@
     summary: "Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land.",
     keywords: "primer design pcr qpcr real time primer3 alternative forward reverse amplicon product size tm gc clamp dimer hairpin template sequence oligo melting temperature",
     render(root) {
-      const F = LK.figui, N = LK.nucleic, P = LK.plot;
-      const store = LK.store("primer-designer", {
+      const F = XK.figui, N = XK.nucleic, P = XK.plot;
+      const store = XK.store("primer-designer", {
         template: SAMPLE, mode: "pcr", regionStart: "", regionEnd: "",
         lenMin: "18", lenMax: "24", tmTarget: "60", tmTol: "", gcMin: "40", gcMax: "60", clamp: true,
       });
@@ -179,7 +179,7 @@
 
       function run() {
         errorEl.textContent = ""; stage.innerHTML = ""; readout.innerHTML = "";
-        const cleaned = LK.seqClean(seqField.value(), { alphabet: "ACGT" });
+        const cleaned = XK.seqClean(seqField.value(), { alphabet: "ACGT" });
         const seq = cleaned.seq;
         seqNote.textContent = seq.length
           ? `${seq.length} bases, ${N.gcPercent(seq).toFixed(0)}% GC.`
@@ -227,11 +227,11 @@
         // its own markup, so the components are appended rather than returned.
         const top = out.pairs[0];
         const pairAlerts = [].concat(
-          LK.benchAlerts.tm([["The forward primer", top.forward.tm], ["The reverse primer", top.reverse.tm]]),
+          XK.benchAlerts.tm([["The forward primer", top.forward.tm], ["The reverse primer", top.reverse.tm]]),
           cleaned.alerts);
-        const aEl = LK.benchAlerts(pairAlerts);
+        const aEl = XK.benchAlerts(pairAlerts);
         if (aEl) readout.appendChild(aEl);
-        const fEl = LK.formulaBar(
+        const fEl = XK.formulaBar(
           "Top pair: forward " + top.forward.seq.length + " nt, Tm " + top.forward.tm.toFixed(1) + " C, "
           + top.forward.gc.toFixed(0) + "% GC; reverse " + top.reverse.seq.length + " nt, Tm "
           + top.reverse.tm.toFixed(1) + " C, " + top.reverse.gc.toFixed(0) + "% GC; "
@@ -265,4 +265,4 @@
       run();
     },
   });
-})(LK);
+})(XK);

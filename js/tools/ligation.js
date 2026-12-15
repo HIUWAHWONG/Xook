@@ -1,10 +1,10 @@
 /* DNA ligation molar ratio calculator. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, layout, compute } = LK.ui;
-  const U = LK.units;
+  const { h, numberField, layout, compute } = XK.ui;
+  const U = XK.units;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "ligation",
     title: "DNA ligation",
     symbol: "Li",
@@ -21,8 +21,8 @@
       const insConc = numberField({ label: "Insert concentration (ng/µL, optional)", value: "", placeholder: "optional: calculates µL", onChange: upd });
 
       // A concentration measured in the DNA & RNA quantity tool, consumed once.
-      const given = LK.handoff.take("ligation");
-      if (given) LK.handoff.apply(insConc, given.insConc);
+      const given = XK.handoff.take("ligation");
+      if (given) XK.handoff.apply(insConc, given.insConc);
 
       const result = layout(root, {
         inputs: [
@@ -75,7 +75,7 @@
           }
 
           const alerts = [];
-          if (!isNaN(ic) && ic > 0) alerts.push(LK.benchAlerts.pipette(insertMass / ic, "The insert volume"));
+          if (!isNaN(ic) && ic > 0) alerts.push(XK.benchAlerts.pipette(insertMass / ic, "The insert volume"));
           if (insertMass < 5) alerts.push("Only " + U.fmt(insertMass) + " ng of insert: at this scale the pipetting error is "
             + "a large share of what goes in. Scaling the vector up to 100 ng keeps the same ratio with volumes you can measure.");
 
@@ -95,4 +95,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

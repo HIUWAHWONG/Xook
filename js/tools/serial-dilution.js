@@ -1,10 +1,10 @@
 /* Serial dilution series. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, layout, compute } = LK.ui;
-  const U = LK.units, S = LK.solutions;
+  const { h, numberField, layout, compute } = XK.ui;
+  const U = XK.units, S = XK.solutions;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "serial-dilution", title: "Serial dilution", symbol: "Sd", category: "Solutions & buffers",
     summary: "A dilution series: concentration, transfer and diluent volume for every tube.",
     keywords: "series standard curve log titration fold 1:10 1:2",
@@ -36,7 +36,7 @@
             formula: "Transfer = " + U.fmt(vol.base() * 1e3, 4) + " mL / " + U.fmt(factor.value()) + " = "
               + U.fmt(rows[0].transfer * 1e6, 4) + " uL; tube n = " + U.fmt(stock.value()) + " " + unit + " / "
               + U.fmt(factor.value()) + "^n; last tube = " + U.fmt(rows[rows.length - 1].conc) + " " + unit,
-            alerts: [LK.benchAlerts.pipette(rows[0].transfer * 1e6, "Each transfer"),
+            alerts: [XK.benchAlerts.pipette(rows[0].transfer * 1e6, "Each transfer"),
               factor.value() > 100 ? "A " + U.fmt(factor.value()) + "-fold step carries the pipetting error of one small transfer into every later tube. Use two smaller steps." : null].filter(Boolean),
             // At the bench the series is an order of operations, not a table: the diluent goes into
             // every tube first, and each transfer is one action with one volume to read.
@@ -51,4 +51,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

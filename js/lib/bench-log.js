@@ -15,9 +15,9 @@
  */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
+  const XK = (root.XK = root.XK || {});
 
-  const KEY = "lk.benchlog";
+  const KEY = "xk.benchlog";
   const MAX_DAYS = 7;
   const MAX_PER_DAY = 50;
 
@@ -181,7 +181,7 @@
     return head.concat(list.map(entryMarkdown)).join("\n").replace(/\n{3,}/g, "\n\n").replace(/\n*$/, "\n");
   }
 
-  LK.benchLog = {
+  XK.benchLog = {
     KEY, MAX_DAYS, MAX_PER_DAY,
     dateKey, makeEntry, add, dates, get, count, remove, clearDay, clearAll, onChange,
     entryMarkdown, toMarkdown,

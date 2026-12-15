@@ -1,7 +1,7 @@
 /* Protein Molecular Weight, Isoelectric Point (pI) & Extinction Coefficient Calculator. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   // Average residue masses, from the IUPAC amino-acid weights used by ExPASy and Biopython
   // (free amino acid minus one water). The whole chain then takes one water back.
@@ -47,7 +47,7 @@
     return (lo + hi) / 2;
   }
 
-  LK.registerTool({
+  XK.registerTool({
     id: "protein-mw",
     title: "Protein MW & pI",
     symbol: "Pr",
@@ -66,11 +66,11 @@
 
       function run() {
         // A protein sequence, so the nucleotide ambiguity note is off.
-        const cleaned = LK.seqClean(seqBox.value, { alphabet: "ACDEFGHIKLMNPQRSTVWY*", reportAmbiguous: false });
+        const cleaned = XK.seqClean(seqBox.value, { alphabet: "ACDEFGHIKLMNPQRSTVWY*", reportAmbiguous: false });
         const seq = cleaned.seq.replace(/\*+$/, "");
         grid.innerHTML = "";
         alertBox.textContent = "";
-        const cEl = LK.benchAlerts(cleaned.alerts);
+        const cEl = XK.benchAlerts(cleaned.alerts);
         if (cEl) alertBox.appendChild(cEl);
         if (!seq) return;
         let mw = WATER;
@@ -106,9 +106,9 @@
           + "protein cannot be quantified by A280 at all. Use a colorimetric assay instead.");
         else if (nW === 0) alerts.push("No tryptophan: an extinction coefficient from tyrosine alone carries a "
           + "larger error, so A280 here is an estimate rather than a measurement.");
-        const aEl = LK.benchAlerts(alerts);
+        const aEl = XK.benchAlerts(alerts);
         if (aEl) alertBox.appendChild(aEl);
-        const fEl = LK.formulaBar("Protein " + seq.length + " aa: MW " + mw.toFixed(1) + " Da ("
+        const fEl = XK.formulaBar("Protein " + seq.length + " aa: MW " + mw.toFixed(1) + " Da ("
           + (mw / 1000).toFixed(2) + " kDa), pI " + pi.toFixed(2) + "; e280 reduced = "
           + nW + " W x 5500 + " + nY + " Y x 1490 = " + extRed + " M^-1 cm^-1; with "
           + Math.floor(nC / 2) + " cystines = " + extOx + " M^-1 cm^-1");
@@ -121,4 +121,4 @@
       run();
     }
   });
-})(window.LK);
+})(window.XK);

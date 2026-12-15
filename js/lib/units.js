@@ -1,5 +1,5 @@
 /* Xook - unit tables and number formatting.
- * Plain script: works in the browser (window.LK.units) and in Node (require). */
+ * Plain script: works in the browser (window.XK.units) and in Node (require). */
 (function (root) {
   "use strict";
 
@@ -90,7 +90,7 @@
   }
 
   const api = { MASS, VOLUME, MOLAR, AMOUNT, CONC, toBase, fromBase, concFamily, concToBase, concFromBase, fmt, best, num };
-  root.LK = root.LK || {};
-  root.LK.units = api;
+  root.XK = root.XK || {};
+  root.XK.units = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

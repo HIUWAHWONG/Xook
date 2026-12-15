@@ -7,8 +7,8 @@ const path = require("node:path");
 
 const root = {};
 new Function("globalThis", fs.readFileSync(path.join(__dirname, "..", "js/lib/biochem.js"), "utf8"))(root);
-assert.ok(root.LK && root.LK.biochem, "the module attaches itself to root.LK");
-const B = root.LK.biochem;
+assert.ok(root.XK && root.XK.biochem, "the module attaches itself to root.XK");
+const B = root.XK.biochem;
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) < (tol === undefined ? 1e-9 : tol), `${a} vs ${b}`);
 
 test("Hill: half occupancy at Kd whatever the cooperativity", () => {

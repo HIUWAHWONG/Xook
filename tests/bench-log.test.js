@@ -15,8 +15,8 @@ function load(extra) {
   const root = Object.assign({}, extra);
   // The module reads the bare name `localStorage`, so the stub is passed as a parameter of that name.
   new Function("globalThis", "localStorage", SRC)(root, root.localStorage);
-  assert.ok(root.LK && root.LK.benchLog, "the module must attach itself to root.LK");
-  return root.LK.benchLog;
+  assert.ok(root.XK && root.XK.benchLog, "the module must attach itself to root.XK");
+  return root.XK.benchLog;
 }
 const L = load();
 const at = (s) => new Date(s); // local time: "2026-03-05T14:05:00"
@@ -140,10 +140,10 @@ test("with a real localStorage the log persists, and a corrupt value does not br
   const ls = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
   const A = load({ localStorage: ls });
   A.add(sample(), at("2026-03-05T09:00:00"));
-  assert.ok(store["lk.benchlog"], "written under its key");
+  assert.ok(store["xk.benchlog"], "written under its key");
   const B = load({ localStorage: ls });
   assert.strictEqual(B.count("2026-03-05"), 1, "a second load sees the same log");
-  store["lk.benchlog"] = "{not json";
+  store["xk.benchlog"] = "{not json";
   const C = load({ localStorage: ls });
   assert.deepStrictEqual(C.dates(), []);
   assert.ok(C.add(sample(), at("2026-03-05T09:00:00")).ok);
@@ -154,7 +154,7 @@ test("oversized or malformed stored data is trimmed on read", () => {
   for (let d = 1; d <= 10; d++) big["2026-02-" + (d < 10 ? "0" : "") + d] = [{ id: "x" + d, time: "09:00", tool: "T", inputs: [], rows: [], warnings: [] }];
   big["junk"] = [{}];
   big["2026-02-11"] = Array.from({ length: 80 }, (_, i) => ({ id: "n" + i, time: "09:00", tool: "T", inputs: [], rows: [], warnings: [] }));
-  const store = { "lk.benchlog": JSON.stringify(big) };
+  const store = { "xk.benchlog": JSON.stringify(big) };
   const A = load({ localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } } });
   assert.strictEqual(A.dates().length, 7);
   assert.strictEqual(A.count("2026-02-11"), 50);

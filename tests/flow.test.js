@@ -7,8 +7,8 @@ const path = require("node:path");
 
 const root = {};
 new Function("globalThis", fs.readFileSync(path.join(__dirname, "..", "js/lib/flow.js"), "utf8"))(root);
-assert.ok(root.LK && root.LK.flow, "the module attaches itself to root.LK");
-const F = root.LK.flow;
+assert.ok(root.XK && root.XK.flow, "the module attaches itself to root.XK");
+const F = root.XK.flow;
 
 const stock = (id, name, volume, conc, extra) =>
   ({ id, type: "stock", params: Object.assign({ name, volume, conc }, extra || {}) });

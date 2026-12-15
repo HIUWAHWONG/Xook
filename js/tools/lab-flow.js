@@ -1,7 +1,7 @@
 /* A protocol as a graph: blocks for the steps, wires for the tubes. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   const TYPES = {
     stock: { label: "Stock / Sample", outs: ["out"], ins: 0,
@@ -66,14 +66,14 @@
     },
   };
 
-  LK.registerTool({
+  XK.registerTool({
     id: "lab-flow", title: "Wet-lab flow simulator", symbol: "Fw", category: "Simulations & workflows",
     needs: ["flow", "figui"],
     remember: false,
     summary: "Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.",
     keywords: "protocol simulator flow graph labview node editor dilution digest virtual gel agarose dag workflow pipeline wet lab",
     render(root) {
-      const F = LK.figui, FL = LK.flow;
+      const F = XK.figui, FL = XK.flow;
       const state = { nodes: [], edges: [], selected: null, selectedEdge: null, pending: null };
       let svg = null, result = null;
 
@@ -115,7 +115,7 @@
        */
       const tubeSel = F.select("", [{ value: "", label: "Import from Active Tubes\u2026" }], () => {});
       const refreshTubes = () => {
-        const T = LK.tubes;
+        const T = XK.tubes;
         const list = T ? T.all() : [];
         tubeSel.innerHTML = "";
         tubeSel.appendChild(h("option", { value: "" }, list.length ? "Import from Active Tubes\u2026" : "Active Tubes is empty"));
@@ -123,16 +123,16 @@
         tubeSel.disabled = !list.length;
       };
       const microlitres = (value, unit) => {
-        const T = LK.tubes, V = LK.units.VOLUME;
+        const T = XK.tubes, V = XK.units.VOLUME;
         const key = Object.keys(V).find((k) => T.normUnit(k) === T.normUnit(unit));
         return key ? (value * V[key]) / V["\u00b5L"] : value;
       };
       tubeSel.addEventListener("change", () => {
-        const T = LK.tubes;
+        const T = XK.tubes;
         const tube = (T ? T.all() : []).find((x) => x.id === tubeSel.value);
         tubeSel.value = "";
         if (!tube) return;
-        const value = LK.units.num(tube.value);
+        const value = XK.units.num(tube.value);
         if (isNaN(value)) return;
         const isVolume = T.unitKind(tube.unit) === "volume";
         const params = { name: tube.name, kind: "dna", bp: 0,
@@ -142,12 +142,12 @@
         state.nodes.push({ id, type: "stock", x: 30, y: 30 + (state.nodes.length % 8) * 24, params });
         state.selected = id;
         run();
-        if (LK.toast) LK.toast("Added " + tube.name + " as a stock block");
+        if (XK.toast) XK.toast("Added " + tube.name + " as a stock block");
       });
       refreshTubes();
       // The rack can change while this page is open (another tab, or a tube deleted from the drawer),
       // and the menu is built once: keep it in step, and stop listening when the tool goes away.
-      const unsubscribe = LK.tubes.onChange(() => {
+      const unsubscribe = XK.tubes.onChange(() => {
         if (!root.isConnected) { unsubscribe(); return; }
         refreshTubes();
       });
@@ -180,15 +180,15 @@
       /** Copy a link that rebuilds this exact canvas for whoever opens it. */
       const shareWorkflow = async () => {
         const url = location.href.split("#")[0] + "#/lab-flow?w=" + FL.pack(state);
-        if (url.length > 8000) { if (LK.toast) LK.toast("This flow is too large to put in a link"); return; }
-        try { await navigator.clipboard.writeText(url); if (LK.toast) LK.toast("Workflow link copied"); }
+        if (url.length > 8000) { if (XK.toast) XK.toast("This flow is too large to put in a link"); return; }
+        try { await navigator.clipboard.writeText(url); if (XK.toast) XK.toast("Workflow link copied"); }
         catch (e) { window.prompt("Copy this link:", url); }
       };
 
       const openBench = () => {
-        const list = LK.benchMode.steps({ bench: benchSteps() });
-        if (!list.length) { if (LK.toast) LK.toast("Run the flow first"); return; }
-        LK.benchMode.start(list, { title: "Lab flow" });
+        const list = XK.benchMode.steps({ bench: benchSteps() });
+        if (!list.length) { if (XK.toast) XK.toast("Run the flow first"); return; }
+        XK.benchMode.start(list, { title: "Lab flow" });
       };
 
       const removeSelected = () => {
@@ -420,7 +420,7 @@
           const where = node ? (node.params.name || TYPES[node.type].label) + ": " : "";
           return i.level === "err" ? { level: "err", text: where + i.text } : where + i.text;
         });
-        const aEl = LK.benchAlerts(alerts);
+        const aEl = XK.benchAlerts(alerts);
         if (aEl) report.appendChild(aEl);
 
         const readouts = state.nodes.filter((n) => n.type === "readout");
@@ -446,7 +446,7 @@
           if (bands.length) pair.appendChild(gel(bands, String(n.params.ladder || "")));
         }
 
-        const fEl = LK.formulaBar("Flow (" + result.order.length + " steps, run in order "
+        const fEl = XK.formulaBar("Flow (" + result.order.length + " steps, run in order "
           + result.order.join(" -> ") + "). " + lines.join(" | "));
         if (fEl) report.appendChild(fEl);
       }
@@ -486,7 +486,7 @@
 
       // A shared link wins over the default template: the recipient opened it to see that flow, and
       // it runs itself, so the gel is on screen before they touch anything.
-      const shared = LK.linkParams && LK.linkParams.get && LK.linkParams.get("w");
+      const shared = XK.linkParams && XK.linkParams.get && XK.linkParams.get("w");
       const graph = shared ? FL.unpack(shared) : null;
       if (graph) {
         state.nodes = graph.nodes;
@@ -494,10 +494,10 @@
         state.selected = null; state.selectedEdge = null; state.pending = null;
         run();
         renderPanel(true);
-        if (LK.toast) LK.toast("Opened a shared workflow");
+        if (XK.toast) XK.toast("Opened a shared workflow");
       } else {
         load("digest");
       }
     },
   });
-})(window.LK);
+})(window.XK);

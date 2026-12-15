@@ -1,7 +1,7 @@
 /* Client-side Gene Expression Heatmap Generator (Z-score normalized). */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   function demoHeatmapCSV() {
     const samples = ["Ctrl_1", "Ctrl_2", "Ctrl_3", "Treat_1", "Treat_2", "Treat_3"];
@@ -16,7 +16,7 @@
     return ["Gene," + samples.join(","), ...genes.map(g => g.join(","))].join("\n");
   }
 
-  LK.registerTool({
+  XK.registerTool({
     id: "heatmap",
     needs: ["grid", "plot"],
     title: "Expression heatmap",
@@ -25,14 +25,14 @@
     summary: "Generate row-scaled Z-score expression heatmaps from CSV/TSV matrices locally in your browser.",
     keywords: "heatmap z-score gene expression rna-seq clustering visualization png",
     render(root) {
-      const T = LK.ui.theme();
+      const T = XK.ui.theme();
       let headers = [], rows = [];
       const fileIn = h("input", { type: "file", accept: ".csv,.tsv,.txt", style: "display:none", onchange: e => {
         const f = e.target.files[0]; if (!f) return;
         const rd = new FileReader(); rd.onload = ev => { box.value = ev.target.result; draw(); }; rd.readAsText(f);
       }});
       // A spreadsheet rather than a wall of text; the same CSV goes in and out through box.value.
-      const box = LK.grid.create({ columns: ["Gene", "Sample_1", "Sample_2"], minRows: 6, onChange: draw });
+      const box = XK.grid.create({ columns: ["Gene", "Sample_1", "Sample_2"], minRows: 6, onChange: draw });
       const scaleSel = h("select", { onchange: () => draw() }, [
         h("option", { value: "zscore" }, "Row Z-score (Standardized per gene)"),
         h("option", { value: "log2" }, "Log2(x + 1) raw intensity")
@@ -46,8 +46,8 @@
       const outCard = h("div", { class: "card", style: "display:none" }, [
         h("div", { class: "tk-r", style: "justify-content:space-between" }, [
           h("strong", {}, "Gene Expression Heatmap"),
-          h("button", { class: "btn", type: "button", onclick: () => LK.plot.saveSVG(stage.firstChild, "heatmap.svg") }, "Download SVG"),
-          h("button", { class: "btn", type: "button", onclick: () => LK.plot.savePNG(stage.firstChild, "heatmap.png", 3) }, "Download PNG")
+          h("button", { class: "btn", type: "button", onclick: () => XK.plot.saveSVG(stage.firstChild, "heatmap.svg") }, "Download SVG"),
+          h("button", { class: "btn", type: "button", onclick: () => XK.plot.savePNG(stage.firstChild, "heatmap.png", 3) }, "Download PNG")
         ]),
         h("div", { style: "overflow-x:auto;text-align:center" }, [stage])
       ]);
@@ -112,7 +112,7 @@
         const gridH = mat.length * cellH;
         const cvW = pad.l + gridW + pad.r, cvH = pad.t + gridH + pad.b;
 
-        const surface = LK.plot.svgContext(cvW, cvH);
+        const surface = XK.plot.svgContext(cvW, cvH);
         const ctx = surface.ctx;
         stage.innerHTML = ""; stage.appendChild(surface.svg);
         ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cvW, cvH);
@@ -154,8 +154,8 @@
         if (skipped > 0) warn.push(skipped + " row" + (skipped === 1 ? " was" : "s were") + " skipped because a value was missing or not a number.");
         if (samples.length < 2) warn.push("A single sample column gives a heatmap with nothing to compare across.");
         if (mode === "zscore" && samples.length < 3) warn.push("Row z-scores from fewer than 3 samples are very unstable: a row can only be +1 or -1.");
-        const aEl = LK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
-        const fBar = LK.formulaBar(mat.length + " genes x " + samples.length + " samples; " + (mode === "zscore"
+        const aEl = XK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
+        const fBar = XK.formulaBar(mat.length + " genes x " + samples.length + " samples; " + (mode === "zscore"
           ? "row z-score = (x - row mean) / row SD, clipped to +/-2.5" : "log2(x + 1)") + "; palette " + pal); if (fBar) stage.appendChild(fBar);
       }
 
@@ -178,4 +178,4 @@
       ]));
     }
   });
-})(window.LK);
+})(window.XK);

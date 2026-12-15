@@ -8,7 +8,7 @@ const path = require("node:path");
 
 const root = {};
 new Function("globalThis", fs.readFileSync(path.join(__dirname, "..", "js/lib/qpcr-calc.js"), "utf8"))(root);
-const C = root.LK.qpcrCalc;
+const C = root.XK.qpcrCalc;
 const near = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= (eps || 1e-9), `${msg || ""} ${a} vs ${b}`);
 
 const table = (rows) => ["Sample\tTarget\tCt", ...rows.map((r) => r.join("\t"))].join("\n");

@@ -25,7 +25,7 @@
  */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
+  const XK = (root.XK = root.XK || {});
 
   // Published resolving ranges, in bp. Linear interpolation on log10 between the listed percentages.
   const AGAROSE = [
@@ -209,6 +209,6 @@
     return String(text || "").split(/[\s,;]+/).map(Number).filter((n) => n > 0 && isFinite(n));
   }
 
-  LK.gelPhysics = { AGAROSE, PAGE, GRADIENT, GEL_CM, RESOLVE_CM, OVERLOAD,
+  XK.gelPhysics = { AGAROSE, PAGE, GRADIENT, GEL_CM, RESOLVE_CM, OVERLOAD,
     window: window_, rf, frontCm, lane, problems, LADDERS, parseSizes };
 })(typeof globalThis !== "undefined" ? globalThis : this);

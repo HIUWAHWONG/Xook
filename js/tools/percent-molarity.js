@@ -4,9 +4,9 @@
    because "percent" is three different quantities and concentrated acids are labelled with the one
    that needs the bottle's density. Reading 37% HCl as grams per 100 mL instead of per 100 g puts
    the answer out by 18%, and nothing about the arithmetic looks wrong while it happens. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, selectField, segmented, layout, compute } = LK.ui;
+  const { h, numberField, selectField, segmented, layout, compute } = XK.ui;
 
   const KINDS = [
     { value: "wv", label: "% w/v — g per 100 mL" },
@@ -18,7 +18,7 @@
     base: "Always add the base to the water, never water to a concentrated base. Dissolving it gives off enough heat to spit.",
   };
 
-  LK.registerTool({
+  XK.registerTool({
     id: "percent-molarity",
     title: "Percent ↔ molarity",
     symbol: "%M",
@@ -26,7 +26,7 @@
     summary: "Convert between % w/v, % w/w and % v/v and molar concentration, then work out the dilution.",
     keywords: "percent to molar molarity conversion w/v w/w v/v concentrated acid hcl sulfuric nitric phosphoric glacial acetic ammonium hydroxide sds glycerol ethanol stock solution dilution density",
     render(root) {
-      const S = LK.solutions;
+      const S = XK.solutions;
       const st = { reagent: "hcl", dir: "toMolar", percent: "37", kind: "ww", density: "1.18",
         mw: "36.46", molar: "", target: "1", targetUnit: "1", finalML: "100" };
 
@@ -161,4 +161,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

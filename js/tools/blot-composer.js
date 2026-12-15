@@ -1,9 +1,9 @@
 /* Western blot and gel panel composer: crop, whole-image linear adjustment, splice dividers, lane and
    kDa labels, and a second "un-cropped source blots" sheet for the supplement. Everything stays in the
    browser: images are read with the File API and drawn with canvas and SVG, nothing is uploaded. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, layout, compute } = LK.ui;
+  const { h, layout, compute } = XK.ui;
   const NS = "http://www.w3.org/2000/svg", XLINK = "http://www.w3.org/1999/xlink";
 
   /** Build an SVG element: sv("rect", {x: 1}, child, "text"). */
@@ -18,13 +18,13 @@
   }
   const setHref = (el, url) => { el.setAttribute("href", url); el.setAttributeNS(XLINK, "xlink:href", url); };
 
-  LK.registerTool({
+  XK.registerTool({
     id: "blot-composer", title: "Western blot & gel panel composer", symbol: "Wb", category: "Data & plots",
     summary: "Crop and label blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.",
     keywords: "western blot figure panel gel image crop splice lane label kda marker brightness contrast uncropped source data nature cell jbc plos journal",
     needs: ["plot", "figui", "blotgeo"],
     render(root) {
-      const F = LK.figui, G = LK.blotGeo;
+      const F = XK.figui, G = XK.blotGeo;
       let svg = null, nextId = 1, raf = 0;
       const strips = [];
 
@@ -337,7 +337,7 @@
 
       function exportSource() {
         if (!strips.length) return;
-        sourceCanvas().toBlob((b) => { if (b) LK.data.download("blot-source-uncropped.png", b); });
+        sourceCanvas().toBlob((b) => { if (b) XK.data.download("blot-source-uncropped.png", b); });
       }
 
       // ---------- results ----------
@@ -387,4 +387,4 @@
       drawPanel(); run();
     },
   });
-})(window.LK);
+})(window.XK);

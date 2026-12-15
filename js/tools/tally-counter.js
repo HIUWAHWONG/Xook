@@ -1,10 +1,10 @@
 /* Manual tally counter: two channels, counted by hand at the microscope. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, layout, compute } = LK.ui;
-  const U = LK.units;
+  const { h, layout, compute } = XK.ui;
+  const U = XK.units;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "tally-counter", title: "Tally counter", symbol: "Ta", category: "Cell culture & bench",
     summary: "Two-channel click counter for cells or colonies, with viability and an undo.",
     keywords: "tally counter clicker hand count colonies live dead viability haemocytometer hemocytometer",
@@ -122,12 +122,12 @@
         const seed = h("a", { class: "chain-link", href: "#/cells" }, "→ Use in Cell Seeding");
         seed.addEventListener("click", (e) => {
           e.preventDefault();
-          LK.handoff.send("cells", { live: { value: String(a) }, dead: { value: String(b) } });
+          XK.handoff.send("cells", { live: { value: String(a) }, dead: { value: String(b) } });
         });
         const cfu = h("a", { class: "chain-link", href: "#/cfu" }, "→ Use in CFU");
         cfu.addEventListener("click", (e) => {
           e.preventDefault();
-          LK.handoff.send("cfu", { colonies: { value: String(a) } });
+          XK.handoff.send("cfu", { colonies: { value: String(a) } });
         });
         return h("span", null, seed, cfu);
       }
@@ -135,4 +135,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

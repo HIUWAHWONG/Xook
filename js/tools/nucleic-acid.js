@@ -1,10 +1,10 @@
 /* Nucleic acid quantification (A260) and mass <-> moles <-> copies. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, selectField, layout, compute } = LK.ui;
-  const U = LK.units, N = LK.nucleic;
+  const { h, numberField, selectField, layout, compute } = XK.ui;
+  const U = XK.units, N = XK.nucleic;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "nucleic-acid", title: "DNA & RNA quantity", symbol: "Na", category: "DNA, RNA & protein",
     summary: "Concentration from A260 with purity checks, and mass ↔ moles ↔ copy number.",
     keywords: "a260 nanodrop absorbance concentration purity 260/280 260/230 copy number pmol ng moles plasmid",
@@ -42,7 +42,7 @@
           else if (a > 1.5) alerts.push({ level: "err",
             text: "A260 of " + U.fmt(a, 3) + " is above 1.5, beyond the linear range of most spectrophotometers, so the "
               + "true concentration is higher than this. Dilute and read again rather than scaling this figure up." });
-          alerts.push(...LK.benchAlerts.purity(r1, r2, k === "RNA" ? "rna" : "dna"));
+          alerts.push(...XK.benchAlerts.purity(r1, r2, k === "RNA" ? "rna" : "dna"));
 
           return { primary: { label: "Concentration", value: U.fmt(conc, 4) + " ng/µL" }, rows,
             formula: "Concentration = A260 " + U.fmt(a, 4) + " x " + N.A260_FACTOR[k] + " ng/uL per A260 ("
@@ -57,7 +57,7 @@
         const link = h("a", { class: "chain-link", href: "#/ligation" }, "\u2192 Use in Ligation");
         link.addEventListener("click", (e) => {
           e.preventDefault();
-          LK.handoff.send("ligation", { insConc: { value: U.fmt(conc, 4) } });
+          XK.handoff.send("ligation", { insConc: { value: U.fmt(conc, 4) } });
         });
         return h("span", null, text ? text + " " : "", link);
       }
@@ -94,4 +94,4 @@
       runA(); runM();
     },
   });
-})(window.LK);
+})(window.XK);

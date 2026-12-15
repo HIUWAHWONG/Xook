@@ -4,11 +4,11 @@
    are combined, stand again, and go on the cells. The arithmetic is multiplication, and the thing
    worth getting right is the overage: drawing six well-volumes out of exactly six well-volumes
    leaves the last well short, because some of it stays on the walls and in the tip. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, selectField, layout, compute, copyButton } = LK.ui;
+  const { h, numberField, selectField, layout, compute, copyButton } = XK.ui;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "transfection-mix",
     title: "Transfection mix",
     symbol: "Tf",
@@ -16,7 +16,7 @@
     summary: "Scale a Lipofectamine or PEI transfection to any number of wells, with the two tubes written out.",
     keywords: "transfection mix lipofectamine 2000 3000 pei dna reagent ratio opti-mem serum free master mix 6 well 12 well 24 well 96 well dish plasmid",
     render(root) {
-      const B = LK.bench;
+      const B = XK.bench;
       const st = { vessel: "6w", wells: "6", dna: "2.5", diluent: "125", ratio: "3", overage: "10" };
       const upd = () => run();
       const mk = (key, label, units, hint) => {
@@ -120,8 +120,8 @@
                 text: "A reagent-to-DNA ratio of " + parseFloat(st.ratio).toFixed(1) + ":1 is past 4:1, where the "
                   + "cationic lipid or PEI is doing more damage to the membrane than it is delivering. Titrate the ratio "
                   + "down before raising the DNA." } : null,
-              LK.benchAlerts.pipette(m.tubeB.reagentUL, "The reagent volume"),
-              LK.benchAlerts.pipette(m.tubeA.dnaUg > 0 ? m.tubeA.diluentUL : 0, "Tube A's diluent"),
+              XK.benchAlerts.pipette(m.tubeB.reagentUL, "The reagent volume"),
+              XK.benchAlerts.pipette(m.tubeA.dnaUg > 0 ? m.tubeA.diluentUL : 0, "Tube A's diluent"),
             ].filter(Boolean),
             formula: "DNA density = " + num(st.dna) + " \u00b5g / " + v.areaCm2 + " cm2 = "
               + (num(st.dna) / v.areaCm2).toFixed(3) + " \u00b5g/cm2; reagent = " + num(st.dna) + " \u00b5g x "
@@ -137,4 +137,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

@@ -1,7 +1,7 @@
 /* qPCR Relative Quantification (2^-ddCt) & Primer Amplification Efficiency Calculator. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   function parseNums(str) {
     return str.split(/[\s,;]+/).map(s => parseFloat(s.trim())).filter(v => !isNaN(v));
@@ -14,7 +14,7 @@
     return { mean, sd };
   }
 
-  LK.registerTool({
+  XK.registerTool({
     id: "qpcr",
     title: "qPCR fold change & efficiency",
     symbol: "qP",
@@ -22,14 +22,14 @@
     summary: "Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.",
     keywords: "qpcr rt-pcr ddct fold change ct threshold cycle primer efficiency slope",
     render(root) {
-      const T = LK.ui.theme();
+      const T = XK.ui.theme();
       const cTarg = h("input", { name: "ct-control-target", value: "24.12, 24.25, 24.08" });
       const cRef = h("input", { name: "ct-control-reference", value: "18.05, 18.12, 18.01" });
       const tTarg = h("input", { name: "ct-treated-target", value: "21.30, 21.42, 21.25" });
       const tRef = h("input", { name: "ct-treated-reference", value: "18.10, 18.08, 18.15" });
       // Replicates usually come out of a plate-reader export, so a pasted column of Ct values is
       // turned into the comma-separated list these fields parse.
-      [cTarg, cRef, tTarg, tRef].forEach((el) => LK.pasteNumbers(el));
+      [cTarg, cRef, tTarg, tRef].forEach((el) => XK.pasteNumbers(el));
       // Shared-link values are applied after render and only fire input/change events, so listening
       // for "change" recalculates once a link fills the fields. Manual typing still waits for the
       // field to commit, so a half-typed list never flashes the validation error.
@@ -82,9 +82,9 @@
           text: anyHigh.length + " Ct value(s) above 35. That is at or past the limit of detection for most assays, "
             + "where a single template molecule decides the well, so a fold change computed from it is not a "
             + "measurement. Re-run with more template." });
-        const aEl = LK.benchAlerts(alerts);
+        const aEl = XK.benchAlerts(alerts);
         if (aEl) ddExtra.appendChild(aEl);
-        const fEl = LK.formulaBar(
+        const fEl = XK.formulaBar(
           "dCt control = " + sCT.mean.toFixed(2) + " - " + sCR.mean.toFixed(2) + " = " + dCtCtrl.toFixed(2)
           + "; dCt treated = " + sTT.mean.toFixed(2) + " - " + sTR.mean.toFixed(2) + " = " + dCtTreat.toFixed(2)
           + "; ddCt = " + dCtTreat.toFixed(2) + " - " + dCtCtrl.toFixed(2) + " = " + ddCt.toFixed(2)
@@ -140,4 +140,4 @@
       runEff();
     }
   });
-})(window.LK);
+})(window.XK);

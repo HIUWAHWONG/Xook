@@ -1,7 +1,7 @@
 /* CRISPR-Cas9 (SpCas9 NGG) sgRNA Guide Finder & Quality Scorer. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   const COMP = { A: "T", T: "A", C: "G", G: "C" };
   function rc(s) {
@@ -24,7 +24,7 @@
     return { score: Math.max(0, Math.min(100, score)), gc };
   }
 
-  LK.registerTool({
+  XK.registerTool({
     id: "crispr",
     title: "CRISPR sgRNA finder",
     symbol: "Cr",
@@ -32,7 +32,7 @@
     summary: "Scan DNA sequences for SpCas9 (5'-NGG) sgRNA targets on both strands with GC% and efficiency heuristics.",
     keywords: "crispr cas9 sgrna grna pam ngg guide design knockout cloning",
     render(root) {
-      const T = LK.ui.theme();
+      const T = XK.ui.theme();
       const seqBox = h("textarea", {
         class: "tk-ta",
         placeholder: "Paste target exon DNA sequence (FASTA supported)...",
@@ -42,10 +42,10 @@
       const outDiv = h("div");
 
       function run() {
-        const cleaned = LK.seqClean(seqBox.value, { alphabet: "ACGT" });
+        const cleaned = XK.seqClean(seqBox.value, { alphabet: "ACGT" });
         const seq = cleaned.seq;
         outDiv.innerHTML = "";
-        const cEl = LK.benchAlerts(cleaned.alerts);
+        const cEl = XK.benchAlerts(cleaned.alerts);
         if (cEl) outDiv.appendChild(cEl);
         // Returning silently left the user looking at an empty panel with no idea why.
         if (!seq.length) return;
@@ -78,7 +78,7 @@
           return;
         }
         const top = hits[0];
-        const fEl = LK.formulaBar("Top guide: " + top.g20 + " + PAM " + top.pam + " at " + top.pos + " ("
+        const fEl = XK.formulaBar("Top guide: " + top.g20 + " + PAM " + top.pam + " at " + top.pos + " ("
           + top.strand + " strand), GC " + top.gc.toFixed(0) + "%, score " + top.score
           + " of " + hits.length + " NGG sites in " + seq.length + " bp");
         const gcAlerts = [];
@@ -86,7 +86,7 @@
           + "% GC, outside the 40-80% that cuts reliably: a lower-scoring guide in range is usually the better bet.");
         if (top.warn !== "OK") gcAlerts.push("The top guide contains a run of four or more T, which terminates "
           + "transcription from a U6 promoter. Pick one without it if the guide is to be expressed from a plasmid.");
-        const gEl = LK.benchAlerts(gcAlerts);
+        const gEl = XK.benchAlerts(gcAlerts);
         if (gEl) outDiv.appendChild(gEl);
         if (fEl) outDiv.appendChild(fEl);
 
@@ -110,4 +110,4 @@
       run();
     }
   });
-})(window.LK);
+})(window.XK);

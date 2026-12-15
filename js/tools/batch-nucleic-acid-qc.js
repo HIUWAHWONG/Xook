@@ -1,15 +1,15 @@
 /* A plate of NanoDrop or Qubit readings, turned into a purity check and a pipetting worksheet. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, textArea, selectField, layout, compute } = LK.ui;
-  const U = LK.units;
+  const { h, numberField, textArea, selectField, layout, compute } = XK.ui;
+  const U = XK.units;
 
   // The ranges printed in every nucleic-acid protocol. 1.8 is clean DNA, 2.0 clean RNA, so the band
   // is wide enough to cover both; below 1.8 on 260/230 means guanidine, phenol or carbohydrate.
   const BANDS = { dna: { lo: 1.7, hi: 1.9 }, rna: { lo: 1.9, hi: 2.1 } };
   const R230_LO = 1.8;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "batch-nucleic-acid-qc", title: "Batch DNA/RNA QC", symbol: "QC", category: "DNA, RNA & protein",
     summary: "Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration.",
     keywords: "nanodrop qubit batch purity 260/280 260/230 normalise normalize dilution worksheet plate ng/ul quality control",
@@ -33,7 +33,7 @@
 
       const csvBtn = h("button", { type: "button", class: "btn" }, "Download worksheet (CSV)");
       let csv = "";
-      csvBtn.addEventListener("click", () => LK.data.download("normalisation-worksheet.csv", csv, "text/csv"));
+      csvBtn.addEventListener("click", () => XK.data.download("normalisation-worksheet.csv", csv, "text/csv"));
 
       const result = layout(root, {
         inputs: [data.el, kind.el, target.el, volume.el, minVol.el, h("p", { class: "tally-actions" }, csvBtn)],
@@ -47,7 +47,7 @@
 
       /** Columns: name, concentration, then optionally 260/280 and 260/230. */
       function readRows(text) {
-        const F = LK.figui;
+        const F = XK.figui;
         const out = [];
         for (const cells of F.parseGrid(text)) {
           if (cells.length < 2) continue;
@@ -92,7 +92,7 @@
             if (verdict) flags.push(r.name);
           }
 
-          csv = LK.data.toCSV(head, body);
+          csv = XK.data.toCSV(head, body);
 
           const summary = [rows.length + " samples"];
           if (impure) summary.push(impure + " outside the purity ranges");
@@ -123,4 +123,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

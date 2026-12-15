@@ -2,8 +2,8 @@
    the export buttons. Loaded with those tools, not on every page. */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
-  const { h } = LK.ui;
+  const XK = (root.XK = root.XK || {});
+  const { h } = XK.ui;
 
   /** Split pasted text into rows of cells. Tabs (from a spreadsheet), commas or runs of spaces. */
   function parseGrid(text) {
@@ -111,7 +111,7 @@
       field("Title", textInput(v.title, "none", (e) => { v.title = e.target.value; redraw(); })),
       field("X axis label", textInput(v.xLabel, "none", (e) => { v.xLabel = e.target.value; redraw(); })),
       field("Y axis label", textInput(v.yLabel, "none", (e) => { v.yLabel = e.target.value; redraw(); })),
-      field("Colours", select(v.palette, Object.keys(LK.plot.PALETTES).map((k) => ({ value: k, label: k[0].toUpperCase() + k.slice(1) })),
+      field("Colours", select(v.palette, Object.keys(XK.plot.PALETTES).map((k) => ({ value: k, label: k[0].toUpperCase() + k.slice(1) })),
         (e) => { v.palette = e.target.value; redraw(); })),
       field("Font", select(v.font, [{ value: "sans", label: "Arial" }, { value: "system", label: "System" },
         { value: "serif", label: "Times" }, { value: "mono", label: "Mono" }], (e) => { v.font = e.target.value; redraw(); })),
@@ -133,7 +133,7 @@
   /** Width and height for the chosen size. */
   const dims = (v) => SIZES[v.size] || SIZES.m;
 
-  /** Base options for LK.plot.figure() from the appearance panel. */
+  /** Base options for XK.plot.figure() from the appearance panel. */
   function figureOpts(v, extra) {
     const [width, height] = dims(v);
     return Object.assign({ width, height, title: v.title, xLabel: v.xLabel, yLabel: v.yLabel,
@@ -148,9 +148,9 @@
       return b;
     };
     return h("div", { class: "fig-actions" },
-      btn("Download SVG", () => LK.plot.saveSVG(getSVG(), basename + ".svg"), "btn-primary"),
-      btn("PNG (300 dpi)", () => LK.plot.savePNG(getSVG(), basename + ".png", 3)),
-      btn("PNG (screen)", () => LK.plot.savePNG(getSVG(), basename + "@1x.png", 1)),
+      btn("Download SVG", () => XK.plot.saveSVG(getSVG(), basename + ".svg"), "btn-primary"),
+      btn("PNG (300 dpi)", () => XK.plot.savePNG(getSVG(), basename + ".png", 3)),
+      btn("PNG (screen)", () => XK.plot.savePNG(getSVG(), basename + "@1x.png", 1)),
       ...(extraButtons || []));
   }
 
@@ -164,5 +164,5 @@
     return wrap;
   }
 
-  LK.figui = { parseGrid, columnGroups, xyPairs, num, appearance, figureOpts, dims, exportBar, frame, field, select, textInput, checkbox, slider, SIZES };
+  XK.figui = { parseGrid, columnGroups, xyPairs, num, appearance, figureOpts, dims, exportBar, frame, field, select, textInput, checkbox, slider, SIZES };
 })(typeof globalThis !== "undefined" ? globalThis : this);

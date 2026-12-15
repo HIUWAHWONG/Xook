@@ -201,7 +201,7 @@
 
   const api = { ANTIBIOTICS, ROWS, BOX_FORMATS, posName, parsePos, boxGrid, nextFree, findVials,
     daysUntil, itemStatus, inventorySummary, LABEL_SHEETS, expandLabels, INTERVALS, dueStatus, toICS };
-  root.LK = root.LK || {};
-  root.LK.labdata = api;
+  root.XK = root.XK || {};
+  root.XK.labdata = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1,10 +1,10 @@
 /* Cell counting (hemocytometer) and seeding. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, layout, compute } = LK.ui;
-  const U = LK.units, B = LK.bench;
+  const { h, numberField, layout, compute } = XK.ui;
+  const U = XK.units, B = XK.bench;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "cells", title: "Cell count & seeding", symbol: "Ce", category: "Cell culture & bench",
     summary: "Cells per mL and viability from a hemocytometer, and how much to seed.",
     keywords: "hemocytometer haemocytometer trypan blue viability cell density seeding plate wells passage split",
@@ -16,8 +16,8 @@
       const dil = numberField({ label: "Dilution factor", value: "2", hint: "1:1 with trypan blue = 2", onChange: upd });
       root.appendChild(h("h3", { class: "section-title" }, "Count"));
       // Counts handed over from the tally counter, consumed once.
-      const given = LK.handoff.take("cells");
-      if (given) { LK.handoff.apply(live, given.live); LK.handoff.apply(dead, given.dead); }
+      const given = XK.handoff.take("cells");
+      if (given) { XK.handoff.apply(live, given.live); XK.handoff.apply(dead, given.dead); }
 
       const resC = layout(root, { inputs: [h("div", { class: "row-2" }, live.el, dead.el), h("div", { class: "row-2" }, squares.el, dil.el)] });
       let counted = NaN;
@@ -69,7 +69,7 @@
           if (isNaN(c)) return { empty: "Count your cells above, or enter the concentration." };
           if ([perWell.value(), wells.value(), vol.value()].some(isNaN)) return { empty: "Enter cells per well, wells and volume." };
           const r = B.seeding({ cellsPerMl: c, cellsPerWell: perWell.value(), wells: wells.value(), volumePerWell: vol.base(), extraPct: extra.value() });
-          const alerts = [LK.benchAlerts.pipette(r.suspension * 1000, "The cell suspension to take")];
+          const alerts = [XK.benchAlerts.pipette(r.suspension * 1000, "The cell suspension to take")];
           if (r.suspension > r.totalVolume) alerts.push({ level: "err",
             text: "This needs " + U.fmt(r.suspension, 3) + " mL of suspension to make " + U.fmt(r.totalVolume, 3)
               + " mL of mix, which is not a dilution. The suspension is too dilute for " + U.fmt(perWell.value(), 4)
@@ -89,4 +89,4 @@
       upd();
     },
   });
-})(window.LK);
+})(window.XK);

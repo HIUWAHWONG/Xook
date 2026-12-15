@@ -8,7 +8,7 @@
  * base 2 and equals the plain 2^(-ddCt) when every E is 2. */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
+  const XK = (root.XK = root.XK || {});
 
   const SD_MAX = 0.3;     // replicate spread above which a group is flagged
   const CT_MAX = 35;      // a Ct above this is at or past the limit of detection for most assays
@@ -282,6 +282,6 @@
         .flatMap(([g, cts]) => cts.map((v) => s + "\t" + g + "\t" + v))),
   ].join("\n");
 
-  LK.qpcrCalc = { SD_MAX, CT_MAX, parseCtTable, groupWells, suggestExclusions, qcGroups, analyze, geoMean, mean, sd, median, toCSV, EXAMPLE };
-  if (typeof module !== "undefined" && module.exports) module.exports = LK.qpcrCalc;
+  XK.qpcrCalc = { SD_MAX, CT_MAX, parseCtTable, groupWells, suggestExclusions, qcGroups, analyze, geoMean, mean, sd, median, toCSV, EXAMPLE };
+  if (typeof module !== "undefined" && module.exports) module.exports = XK.qpcrCalc;
 })(typeof globalThis !== "undefined" ? globalThis : this);

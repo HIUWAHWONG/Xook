@@ -205,7 +205,7 @@
   }
 
   const api = { encode, pathData };
-  root.LK = root.LK || {};
-  root.LK.qr = api;
+  root.XK = root.XK || {};
+  root.XK.qr = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

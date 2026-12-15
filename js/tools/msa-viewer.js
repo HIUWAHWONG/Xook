@@ -1,7 +1,7 @@
 /* Multiple Sequence Alignment (MSA) Color Highlighter & Consensus Plotter. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   const BASE_COLORS = {
     A: "#bbf7d0", T: "#fecaca", U: "#fecaca", C: "#bfdbfe", G: "#fef08a",
@@ -25,7 +25,7 @@
     return entries;
   }
 
-  LK.registerTool({
+  XK.registerTool({
     id: "msa-viewer",
     title: "Sequence alignment plot",
     symbol: "Al",
@@ -77,7 +77,7 @@
           if (bad.length) notes.push({ level: "err",
             text: x.name + " contains " + bad.join(", ") + ", which is neither a nucleotide code nor a gap." });
         }
-        const aEl = LK.benchAlerts(notes);
+        const aEl = XK.benchAlerts(notes);
         if (aEl) alertBox.appendChild(aEl);
 
         // Identity against the first sequence, over the columns where at least one is a base.
@@ -93,7 +93,7 @@
             }
             return { name: x.name, pct: counted ? (same / counted) * 100 : 0, same, counted };
           });
-          const fEl = LK.formulaBar("Identity to " + seqs[0].name + " over " + ref.length + " columns: "
+          const fEl = XK.formulaBar("Identity to " + seqs[0].name + " over " + ref.length + " columns: "
             + ids.map((x) => x.name + " " + x.same + "/" + x.counted + " = " + x.pct.toFixed(1) + "%").join("; "));
           if (fEl) alertBox.appendChild(fEl);
         }
@@ -181,4 +181,4 @@
       draw();
     }
   });
-})(window.LK);
+})(window.XK);

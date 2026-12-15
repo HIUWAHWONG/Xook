@@ -1,16 +1,16 @@
 /* Freezer and liquid nitrogen box maps: what is in every position, and where a sample is. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
-  const L = LK.labdata, D = LK.data;
+  const { h } = XK.ui;
+  const L = XK.labdata, D = XK.data;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "boxes", title: "Freezer box map", symbol: "Bx", category: "Lab management",
     remember: false,
     summary: "Map what is in every position of your freezer and nitrogen boxes, and find a vial fast.",
     keywords: "freezer box map cryobox liquid nitrogen vial position storage -80 rack tank inventory find sample",
     render(root) {
-      const store = LK.store("boxes", { boxes: [newBox("Box 1")] });
+      const store = XK.store("boxes", { boxes: [newBox("Box 1")] });
       const st = store.data;
       if (!st.boxes || !st.boxes.length) st.boxes = [newBox("Box 1")];
       let active = 0, selected = null;
@@ -85,7 +85,7 @@
           b.numbering = numSel.value; b.vials = moved; selected = null; store.touch(); render();
         });
         const del = h("button", { type: "button", class: "btn btn-danger", onclick: () => {
-          if (st.boxes.length === 1) { LK.toast("Keep at least one box"); return; }
+          if (st.boxes.length === 1) { XK.toast("Keep at least one box"); return; }
           if (!confirm(`Delete ${b.name} and its ${L.boxGrid(b).used} vials?`)) return;
           st.boxes.splice(active, 1); active = 0; selected = null; store.touch(); render();
         } }, "Delete box");
@@ -99,7 +99,7 @@
         if (!String(b.location || "").trim()) warn.push("No location is recorded for this box, so a vial in it cannot be found by search results alone.");
         if (!alertHost.parentNode && grid.parentNode) grid.parentNode.insertBefore(alertHost, grid);
         alertHost.innerHTML = "";
-        const aEl = LK.benchAlerts(warn); if (aEl) alertHost.appendChild(aEl);
+        const aEl = XK.benchAlerts(warn); if (aEl) alertHost.appendChild(aEl);
         grid.innerHTML = "";
         const table = h("div", { class: "box-plate", style: `--cols:${g.cols}` });
         for (const row of g.grid) for (const cell of row) {
@@ -127,7 +127,7 @@
           h("div", { class: "detail-head" }, h("strong", null, "Position " + selected), h("span", { class: "mini" }, b.name)),
           ...fields,
           h("div", { class: "row-inline" },
-            h("button", { type: "button", class: "btn btn-primary", onclick: () => { b.vials[selected] = v; store.touch(); LK.toast("Saved to " + selected); render(); } }, "Save vial"),
+            h("button", { type: "button", class: "btn btn-primary", onclick: () => { b.vials[selected] = v; store.touch(); XK.toast("Saved to " + selected); render(); } }, "Save vial"),
             b.vials[selected] ? h("button", { type: "button", class: "btn btn-danger", onclick: () => { delete b.vials[selected]; store.touch(); render(); } }, "Empty it") : null));
       }
 
@@ -138,7 +138,7 @@
           for (const cell of g.grid.flat()) if (cell.vial)
             rows.push([b.name, b.location, cell.name, cell.vial.name, cell.vial.detail, cell.vial.owner, cell.vial.date]);
         }
-        if (!rows.length) { LK.toast("No vials recorded yet"); return; }
+        if (!rows.length) { XK.toast("No vials recorded yet"); return; }
         D.download("freezer_boxes.csv", D.toCSV(["Box", "Location", "Position", "Sample", "Details", "Owner", "Frozen on"], rows));
       }
       function printSheet() {
@@ -183,7 +183,7 @@
                max-height: calc(var(--ch) * 0.6); overflow: hidden; }
           .o { display: block; font-size: calc(7pt * var(--s)); color: #666; }
           .p { position: absolute; left: 1mm; bottom: 0.6mm; font-size: calc(6.5pt * var(--s)); color: #aaa; }`;
-        if (!D.printWindow("Box sheets", css, body)) LK.toast("Allow pop-ups to print the box sheet");
+        if (!D.printWindow("Box sheets", css, body)) XK.toast("Allow pop-ups to print the box sheet");
       }
 
       root.appendChild(D.dataBar(store, {}));
@@ -203,4 +203,4 @@
       render();
     },
   });
-})(window.LK);
+})(window.XK);

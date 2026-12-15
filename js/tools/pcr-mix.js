@@ -1,12 +1,12 @@
 /* PCR master mix: scale per-reaction volumes to n reactions plus extra. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, layout, compute } = LK.ui;
-  const U = LK.units, B = LK.bench;
+  const { h, numberField, layout, compute } = XK.ui;
+  const U = XK.units, B = XK.bench;
 
   const DEFAULTS = [["2X PCR master mix", 12.5], ["Forward primer (10 µM)", 1], ["Reverse primer (10 µM)", 1]];
 
-  LK.registerTool({
+  XK.registerTool({
     id: "pcr-mix", title: "PCR master mix", symbol: "Mm", category: "Cloning & PCR",
     summary: "Scale a PCR or qPCR recipe to any number of reactions, with water filled in.",
     keywords: "pcr qpcr master mix reaction recipe pipetting reagent setup",
@@ -57,8 +57,8 @@
               + " = " + U.fmt(r.mixPerRxn) + " uL; master mix = " + U.fmt(r.mixPerRxn) + " uL x "
               + U.fmt(r.reactionsWithExtra) + " = " + U.fmt(r.mixTotal) + " uL",
             alerts: [
-              ...r.rows.map((x) => LK.benchAlerts.pipette(x.perRxn, x.name)),
-              LK.benchAlerts.pipette(r.templateVolume, "The template"),
+              ...r.rows.map((x) => XK.benchAlerts.pipette(x.perRxn, x.name)),
+              XK.benchAlerts.pipette(r.templateVolume, "The template"),
             ].filter(Boolean),
           };
         });
@@ -66,4 +66,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

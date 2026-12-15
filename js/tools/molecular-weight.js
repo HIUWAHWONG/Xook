@@ -3,9 +3,9 @@
    The reason this exists rather than a lookup table is hydrates. The bottle on the shelf is usually
    the hydrate, the protocol usually quotes the anhydrous weight, and MgCl2·6H2O against MgCl2 is a
    factor of 2.1. Nothing about weighing out the wrong one looks wrong until the experiment does. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, selectField, textArea, layout, compute } = LK.ui;
+  const { h, numberField, selectField, textArea, layout, compute } = XK.ui;
 
   const COMMON = [
     ["NaCl", "Sodium chloride"], ["KCl", "Potassium chloride"], ["MgCl2·6H2O", "Magnesium chloride hexahydrate"],
@@ -17,7 +17,7 @@
     ["C10H16N2O8", "EDTA free acid"], ["NaOH", "Sodium hydroxide"], ["NaHCO3", "Sodium bicarbonate"],
   ].filter((x) => !/·HCl$|·2Na/.test(x[0]));
 
-  LK.registerTool({
+  XK.registerTool({
     id: "molecular-weight",
     title: "Molecular weight",
     symbol: "MW",
@@ -26,7 +26,7 @@
     summary: "Molecular weight from a chemical formula, hydrates included, and the grams to weigh out.",
     keywords: "molecular weight molar mass formula weight calculator hydrate anhydrous pentahydrate hexahydrate chemical formula grams to weigh molarity percent composition",
     render(root) {
-      const C = LK.chem;
+      const C = XK.chem;
       const st = { formula: "CuSO4·5H2O", molar: "100", molarUnit: "0.001", volume: "500" };
       const upd = () => run();
 
@@ -124,4 +124,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

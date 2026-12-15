@@ -149,8 +149,8 @@ test("the index page lists every reference page once, as a CollectionPage", () =
 
 test("the home page and the three calculators point at the reference tables", () => {
   assert.ok(read("js/tools-manifest.js").includes("referenceCount = 20"), "the shell is not told how many reference pages there are");
-  assert.ok(read("js/app.js").includes('href: (LK.root || "") + "reference.html"'), "the home page has no link to the index");
-  assert.ok(read("js/app.js").includes('"Reference tables (" + LK.referenceCount + ")"'));
+  assert.ok(read("js/app.js").includes('href: (XK.root || "") + "reference.html"'), "the home page has no link to the index");
+  assert.ok(read("js/app.js").includes('"Reference tables (" + XK.referenceCount + ")"'));
   for (const id of ["restriction", "ligation", "gel-densitometry"]) {
     const html = read(id + "-calculator.html");
     assert.ok(html.includes("<h2>Reference tables</h2>") && html.includes('href="reference"'), `${id} does not link the reference tables`);

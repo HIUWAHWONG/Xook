@@ -11,12 +11,12 @@
  * every tool gets the same behaviour without a line of its own, and why the step list can be tested
  * without a browser.
  *
- * No load-time dependencies: this file is loaded before js/ui.js, so LK.ui is reached only when a
+ * No load-time dependencies: this file is loaded before js/ui.js, so XK.ui is reached only when a
  * card is actually built.
  */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
+  const XK = (root.XK = root.XK || {});
 
   // The tools whose results are a protocol rather than a single answer.
   const TOOLS = ["buffers", "serial-dilution", "pcr-mix", "transfection-mix", "lab-flow"];
@@ -118,7 +118,7 @@
       osc.start(now); osc.stop(now + (kind === "done" ? 0.45 : 0.2));
     } catch (e) { /* no audio on this device: the tick on the card is the feedback */ }
   }
-  const prefs = () => LK.prefs || { get: (k, d) => d, set() {}, del() {} };
+  const prefs = () => XK.prefs || { get: (k, d) => d, set() {}, del() {} };
   const muted = () => prefs().get("benchMuted", false) === true;
   const setMuted = (on) => prefs().set("benchMuted", !!on);
 
@@ -131,7 +131,7 @@
   let open = null;
 
   function start(list, opts) {
-    const h = LK.ui.h;
+    const h = XK.ui.h;
     const o = opts || {};
     const items = (list || []).filter((s) => s && s.text);
     if (!items.length) return null;
@@ -275,11 +275,11 @@
     if (o.toolId && !TOOLS.includes(o.toolId)) return null;
     const list = steps(result);
     if (list.length < 2) return null;                  // one line is not a protocol
-    const b = LK.ui.h("button", { type: "button", class: "pill-btn bench-start",
+    const b = XK.ui.h("button", { type: "button", class: "pill-btn bench-start",
       title: "Full screen, one step at a time, for the bench" }, "Start Bench Mode");
     b.addEventListener("click", () => start(list, { title: o.title }));
     return b;
   }
 
-  LK.benchMode = { TOOLS, steps, parseTimer, clock, start, button, beep, muted, setMuted, isOpen: () => !!open };
+  XK.benchMode = { TOOLS, steps, parseTimer, clock, start, button, beep, muted, setMuted, isOpen: () => !!open };
 })(typeof globalThis !== "undefined" ? globalThis : this);

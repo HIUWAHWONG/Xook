@@ -1,8 +1,8 @@
 /* Equipment maintenance and calibration schedule, with a calendar export. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
-  const L = LK.labdata, D = LK.data;
+  const { h } = XK.ui;
+  const L = XK.labdata, D = XK.data;
 
   const COLS = [
     { key: "name", label: "Equipment", w: "1.6fr", placeholder: "Pipette P200 #3" },
@@ -23,13 +23,13 @@
     { name: "Water bath", task: "Clean and refill", everyDays: 30 },
   ];
 
-  LK.registerTool({
+  XK.registerTool({
     id: "maintenance", title: "Equipment schedule", symbol: "Eq", category: "Lab management",
     remember: false,
     summary: "Keep calibration and service dates, see what is overdue, and export to your calendar.",
     keywords: "equipment maintenance calibration service schedule pipette biosafety cabinet autoclave reminder due ics calendar",
     render(root) {
-      const store = LK.store("maintenance", { items: [] });
+      const store = XK.store("maintenance", { items: [] });
       const st = store.data;
       if (!Array.isArray(st.items)) st.items = [];
       const table = h("div", { class: "inv-table" });
@@ -47,7 +47,7 @@
         const future = st.items.filter((it) => it.last && new Date(it.last) > new Date()).length;
         if (future) warn.push(future + " item" + (future === 1 ? " has" : "s have") + " a last-done date in the future: check the year.");
         alertHost.innerHTML = "";
-        const aEl = LK.benchAlerts(warn); if (aEl) alertHost.appendChild(aEl);
+        const aEl = XK.benchAlerts(warn); if (aEl) alertHost.appendChild(aEl);
         summary.innerHTML = "";
         summary.append(
           stat(st.items.length, "items"),
@@ -77,7 +77,7 @@
           row.appendChild(h("span", { class: "badge " + s.tone }, s.label));
           const actions = h("div", { class: "row-inline tight" },
             h("button", { type: "button", class: "btn-icon", title: "Mark done today", "aria-label": "Mark done today",
-              onclick: () => { it.last = new Date().toISOString().slice(0, 10); store.touch(); render(); LK.toast("Marked done today"); } }, "✓"),
+              onclick: () => { it.last = new Date().toISOString().slice(0, 10); store.touch(); render(); XK.toast("Marked done today"); } }, "✓"),
             h("button", { type: "button", class: "btn-icon", title: "Remove", "aria-label": "Remove",
               onclick: () => { st.items.splice(st.items.indexOf(it), 1); store.touch(); render(); } }, "×"));
           row.appendChild(actions);
@@ -94,12 +94,12 @@
       }
       function exportICS() {
         const { text, count } = L.toICS(st.items);
-        if (!count) { LK.toast("Add a last-done date and an interval first"); return; }
+        if (!count) { XK.toast("Add a last-done date and an interval first"); return; }
         D.download("lab_equipment.ics", text, "text/calendar;charset=utf-8");
-        LK.toast(count + " events — open the file to add them to your calendar");
+        XK.toast(count + " events — open the file to add them to your calendar");
       }
       function exportCSV() {
-        if (!st.items.length) { LK.toast("Nothing to export yet"); return; }
+        if (!st.items.length) { XK.toast("Nothing to export yet"); return; }
         D.download("equipment_schedule.csv", D.toCSV(COLS.map((c) => c.label).concat(["Next due", "Status"]),
           st.items.map((it) => { const s = L.dueStatus(it); return COLS.map((c) => it[c.key] || "").concat([s.next || "", s.label]); })));
       }
@@ -132,4 +132,4 @@
       render();
     },
   });
-})(window.LK);
+})(window.XK);

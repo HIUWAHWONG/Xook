@@ -10,16 +10,16 @@
  * unit menu to the tube's own unit, so nothing is ever silently rescaled. A tube whose unit a tool
  * does not offer is simply not offered for filling.
  *
- * No load-time dependencies: this file is loaded before js/ui.js, so LK.ui is reached only when a
+ * No load-time dependencies: this file is loaded before js/ui.js, so XK.ui is reached only when a
  * button is actually built, and storage falls back to memory when localStorage is unavailable
  * (private mode, or a test harness with no DOM).
  */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
+  const XK = (root.XK = root.XK || {});
 
   const MAX = 12;
-  const KEY = "lk.tubes";
+  const KEY = "xk.tubes";
 
   // ---------- storage ----------
   let memory = null; // used when localStorage throws or is absent
@@ -174,6 +174,6 @@
   }
   const matches = (tube, units) => (units || []).some((u) => normUnit(u) === normUnit(tube.unit));
 
-  LK.tubes = { MAX, all, count, add, rename, remove, clear, onChange,
+  XK.tubes = { MAX, all, count, add, rename, remove, clear, onChange,
     normUnit, unitKind, parseValue, autoName, fillable, matches, KIND_NAME };
 })(typeof globalThis !== "undefined" ? globalThis : this);

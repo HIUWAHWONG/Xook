@@ -10,9 +10,9 @@
    The fit is S.fitMM in js/lib/stats.js, checked against scipy.optimize.curve_fit. The
    Lineweaver-Burk line is drawn, and is used to seed the fit, but is never the answer: see the note
    under the plot and the FAQ on the page. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, segmented } = LK.ui;
+  const { h, segmented } = XK.ui;
 
   // A textbook-ish run: Km near 5, Vmax near 100, with the scatter a real assay has.
   const SAMPLE = "[S] (µM)\tv (µmol/min)\n0.5\t8.4\n1\t18.1\n2\t27.0\n5\t52.3\n10\t64.1\n20\t83.7\n50\t88.2\n100\t99.0";
@@ -33,7 +33,7 @@
     return { vmax, km };
   }
 
-  LK.registerTool({
+  XK.registerTool({
     id: "enzyme-kinetics",
     title: "Enzyme kinetics & inhibitors",
     symbol: "Km",
@@ -43,8 +43,8 @@
     summary: "See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings.",
     keywords: "michaelis menten enzyme kinetics km vmax lineweaver burk double reciprocal competitive noncompetitive uncompetitive inhibitor ki initial velocity substrate saturation curve fit biochemistry",
     render(root) {
-      const F = LK.figui, S = LK.stats, P = LK.plot;
-      const store = LK.store("enzyme-kinetics", {
+      const F = XK.figui, S = XK.stats, P = XK.plot;
+      const store = XK.store("enzyme-kinetics", {
         mode: "simulate", chart: "mm",
         vmax: 100, km: 15, inhibitor: "competitive", ratio: 1.5,
         data: SAMPLE, showLB: false,
@@ -53,7 +53,7 @@
       const st = store.data;
       // A link such as "#/enzyme-kinetics?vmax=200&km=10" sets the simulator; this tool keeps its own
       // store, so the shell's generic field restore does not apply to it.
-      const lp = LK.linkParams;
+      const lp = XK.linkParams;
       if (lp && lp.get) {
         let hit = false;
         [["vmax", "vmax"], ["km", "km"], ["ki-ratio", "ratio"]].forEach(([k, f]) => {
@@ -93,7 +93,7 @@
         h("div", { class: "fig-opts" }, vmaxS.el, kmS.el, inhSel, ratioS.el));
 
       // ---- data controls ----
-      const dataField = LK.grid.create({ text: st.data, minRows: 8, minCols: 2,
+      const dataField = XK.grid.create({ text: st.data, minRows: 8, minCols: 2,
         onChange: () => { st.data = dataField.value; save(); } });
       const sampleBtn = h("button", { type: "button", class: "btn" }, "Load sample data");
       sampleBtn.addEventListener("click", () => { dataField.value = SAMPLE; st.data = SAMPLE; save(); });
@@ -263,8 +263,8 @@
         readout.appendChild(h("p", { class: "fig-hint", style: "margin-top:10px" }, notes[notes.length - 1]));
         const warn = notes.slice(0, -1).concat(fit.r2 < 0.95 ? [{ level: "err", text: "r\u00b2 is " + P.fmtVal(fit.r2, 3) + ": the Michaelis-Menten model describes these readings poorly. Substrate inhibition, a non-initial-rate reading or an outlier would all do this." }] : [])
           .concat(fit.df < 3 ? ["Only " + fit.df + " degrees of freedom: the standard errors are very uncertain. Add substrate concentrations."] : []);
-        const wEl = LK.benchAlerts(warn); if (wEl) readout.insertBefore(wEl, readout.firstChild);
-        const fBar = LK.formulaBar("v = Vmax [S] / (Km + [S]); Km = " + pm(fit.km, fit.seKm).replace("\u00b1", "+/-")
+        const wEl = XK.benchAlerts(warn); if (wEl) readout.insertBefore(wEl, readout.firstChild);
+        const fBar = XK.formulaBar("v = Vmax [S] / (Km + [S]); Km = " + pm(fit.km, fit.seKm).replace("\u00b1", "+/-")
           + ", Vmax = " + pm(fit.vmax, fit.seVmax).replace("\u00b1", "+/-") + ", r2 = " + P.fmtVal(fit.r2, 5) + ", n = " + fit.n);
         if (fBar) readout.appendChild(fBar);
       }
@@ -279,4 +279,4 @@
       draw();
     },
   });
-})(LK);
+})(XK);

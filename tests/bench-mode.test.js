@@ -13,8 +13,8 @@ const path = require("node:path");
 const ROOT = path.join(__dirname, "..");
 const root = {};
 new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/bench-mode.js"), "utf8"))(root);
-assert.ok(root.LK && root.LK.benchMode, "the module must attach itself to root.LK");
-const B = root.LK.benchMode;
+assert.ok(root.XK && root.XK.benchMode, "the module must attach itself to root.XK");
+const B = root.XK.benchMode;
 
 test("a master mix table becomes one card per component, at master-mix volume", () => {
   // The shape js/tools/pcr-mix.js produces: the last column is what is actually pipetted.
@@ -94,7 +94,7 @@ test("the clock reads the way it is read at arm's length", () => {
 test("the button appears only for the tools whose answer is a protocol, and only when there is one", () => {
   assert.deepStrictEqual(B.TOOLS, ["buffers", "serial-dilution", "pcr-mix", "transfection-mix", "lab-flow"]);
   const protocol = { rows: [["Tris", "10 g"], ["NaCl", "5 g"]] };
-  // Not a browser: building the element needs LK.ui, so what is pinned here is the gate in front of it.
+  // Not a browser: building the element needs XK.ui, so what is pinned here is the gate in front of it.
   assert.strictEqual(B.button(protocol, { toolId: "molarity" }), null, "a single-answer tool gets no button");
   assert.strictEqual(B.button({ rows: [["Tris", "10 g"]] }, { toolId: "buffers" }), null, "one line is not a protocol");
   assert.strictEqual(B.button({}, { toolId: "buffers" }), null, "nothing to walk through");

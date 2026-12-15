@@ -1,12 +1,12 @@
 /* Bar, dot and box plots with error bars and significance brackets — the figure most
    experiments end up as. Paste one column per group. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   const DEFAULT = "Control\tTreated\tTreated + inhibitor\n100\t168\t118\n94\t181\t109\n108\t175\t126\n97\t190\t103\n103\t172\t121\n99\t186\t112";
 
-  LK.registerTool({
+  XK.registerTool({
     id: "barplot",
     title: "Bar & dot plot",
     symbol: "Bp",
@@ -16,8 +16,8 @@
     summary: "Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export.",
     keywords: "bar chart graph error bars sem sd 95 ci dot plot scatter box plot column significance asterisk p value t test anova mann whitney holm prism alternative figure svg",
     render(root) {
-      const F = LK.figui, S = LK.stats, P = LK.plot;
-      const store = LK.store("barplot", {
+      const F = XK.figui, S = XK.stats, P = XK.plot;
+      const store = XK.store("barplot", {
         data: DEFAULT, style: "bar", error: "sd", points: true, test: "auto", brackets: "sig", paired: false,
         look: { yLabel: "Response (% of control)", palette: "bright", legend: false },
       });
@@ -27,7 +27,7 @@
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });
 
-      const dataField = LK.grid.create({ text: st.data, minRows: 6, minCols: 3,
+      const dataField = XK.grid.create({ text: st.data, minRows: 6, minCols: 3,
         onChange: () => { st.data = dataField.value; store.touch(); draw(); } });
       const styleSel = F.select(st.style, [{ value: "bar", label: "Bars" }, { value: "dot", label: "Dots" }, { value: "box", label: "Box plot" }],
         (e) => { st.style = e.target.value; store.touch(); draw(); });
@@ -145,11 +145,11 @@
         const warn = [];
         names.forEach((n, i) => { if (d[i].n < 3) warn.push(n + " has only " + d[i].n + " value" + (d[i].n === 1 ? "" : "s") + ": a mean and a test on fewer than three replicates say very little. Show the points and avoid error bars or p values."); });
         if (pairs.length && d.some((x) => x.n < 5) && !d.some((x) => x.n < 3)) warn.push("With fewer than 5 per group the tests have little power and cannot check their own assumptions: treat p values as rough guides.");
-        const wEl = LK.benchAlerts(warn); if (wEl) readout.appendChild(wEl);
+        const wEl = XK.benchAlerts(warn); if (wEl) readout.appendChild(wEl);
         const fText = names.map((n, i) => n + ": " + P.fmtVal(d[i].mean) + " +/- " + P.fmtVal(d[i].sd) + " SD (n = " + d[i].n + ")").join("; ")
           + (overall ? "; one-way ANOVA F(" + overall.df1 + ", " + overall.df2 + ") = " + P.fmtVal(overall.F) + ", p " + (overall.p < 0.0001 ? "< 0.0001" : "= " + fmtP(overall.p)) : "")
           + pairs.map((p) => "; " + names[p.i] + " vs " + names[p.j] + " (" + (p.test || "test") + ") p = " + fmtP(p.padj)).join("");
-        const fBar = LK.formulaBar(fText); if (fBar) readout.appendChild(fBar);
+        const fBar = XK.formulaBar(fText); if (fBar) readout.appendChild(fBar);
         if (overall) readout.appendChild(h("p", { class: "fig-hint", style: "margin-top:12px" },
           `One-way ANOVA: F(${overall.df1}, ${overall.df2}) = ${P.fmtVal(overall.F)}, p ${overall.p < 0.0001 ? "< 0.0001" : "= " + fmtP(overall.p)}`));
         if (pairs.length) {
@@ -171,4 +171,4 @@
       draw();
     },
   });
-})(LK);
+})(XK);

@@ -1,15 +1,15 @@
 /* Standard curve: fit a line or a four-parameter curve to standards, then read unknowns off it.
    BCA, Bradford, ELISA, and anything else measured against a dilution series. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   const DEFAULT_STANDARDS = "Conc (µg/mL)\tA562\tA562\n0\t0.065\t0.071\n25\t0.158\t0.166\n125\t0.470\t0.455\n250\t0.812\t0.835\n500\t1.390\t1.410\n750\t1.860\t1.905\n1000\t2.230\t2.260";
   const DEFAULT_UNKNOWNS = "Lysate A\t0.642\nLysate B\t1.104\nLysate C\t0.388";
 
   /** Rows of "name<TAB>reading"; the last number on the line is the reading. */
   function parseUnknowns(text) {
-    const F = LK.figui;
+    const F = XK.figui;
     return F.parseGrid(text).map((cells, i) => {
       let idx = -1;
       for (let c = cells.length - 1; c >= 0; c--) if (isFinite(F.num(cells[c]))) { idx = c; break; }
@@ -19,7 +19,7 @@
     }).filter(Boolean);
   }
 
-  LK.registerTool({
+  XK.registerTool({
     id: "stdcurve",
     title: "Standard curve",
     symbol: "SC",
@@ -29,8 +29,8 @@
     summary: "Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure.",
     keywords: "standard curve bca bradford elisa protein assay linear regression 4pl four parameter logistic interpolate unknown concentration r2 absorbance plate reader",
     render(root) {
-      const F = LK.figui, S = LK.stats, P = LK.plot;
-      const store = LK.store("stdcurve", {
+      const F = XK.figui, S = XK.stats, P = XK.plot;
+      const store = XK.store("stdcurve", {
         standards: DEFAULT_STANDARDS, unknowns: DEFAULT_UNKNOWNS,
         fit: "linear", blank: false, dilution: "1", logX: false, showPoints: true, showUnknowns: true,
         look: { xLabel: "Concentration (µg/mL)", yLabel: "Absorbance", palette: "bright" },
@@ -39,7 +39,7 @@
       // A link such as "#/stdcurve?standards=...&fit=linear" fills the tables; this tool keeps its own
       // store, so the shell's generic field restore does not apply to it. Rows are separated by %0A,
       // columns by %09.
-      const lp = LK.linkParams;
+      const lp = XK.linkParams;
       if (lp && lp.get) {
         let hit = false;
         ["standards", "unknowns"].forEach((k) => { if (lp.get(k)) { st[k] = lp.get(k); hit = true; } });
@@ -48,7 +48,7 @@
         if (hit) store.touch();
       }
       // Grids handed over from the plate reader parser, consumed once.
-      const given = LK.handoff.take("stdcurve");
+      const given = XK.handoff.take("stdcurve");
       if (given) {
         if (given.standards) st.standards = given.standards;
         if (given.unknowns) st.unknowns = given.unknowns;
@@ -59,9 +59,9 @@
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });
 
-      const stdField = LK.grid.create({ text: st.standards, minRows: 6, minCols: 2,
+      const stdField = XK.grid.create({ text: st.standards, minRows: 6, minCols: 2,
         onChange: () => { st.standards = stdField.value; store.touch(); draw(); } });
-      const unkField = LK.grid.create({ text: st.unknowns, minRows: 3, minCols: 2,
+      const unkField = XK.grid.create({ text: st.unknowns, minRows: 3, minCols: 2,
         onChange: () => { st.unknowns = unkField.value; store.touch(); draw(); } });
 
       const fitSel = F.select(st.fit, [{ value: "linear", label: "Straight line" }, { value: "4pl", label: "Four-parameter (4PL)" }],
@@ -95,7 +95,7 @@
         const b = h("button", { type: "button", class: "btn" }, "Copy results");
         b.addEventListener("click", async () => {
           const text = lastRows.map((r) => r.join("\t")).join("\n");
-          try { await navigator.clipboard.writeText(text); LK.toast("Results copied"); } catch (e) { LK.toast("Could not copy"); }
+          try { await navigator.clipboard.writeText(text); XK.toast("Results copied"); } catch (e) { XK.toast("Could not copy"); }
         });
         return b;
       }
@@ -184,8 +184,8 @@
         if (pts.length < 5) warn.push("Only " + pts.length + " standard concentrations: five or more are needed to see curvature and to spot one bad point.");
         const nOut = unknowns.filter((u) => u.outside).length;
         if (nOut) warn.push(nOut + " of " + unknowns.length + " unknowns fall outside the standards, so their concentration is an extrapolation. Dilute those samples and read them again.");
-        const wEl = LK.benchAlerts(warn); if (wEl) readout.appendChild(wEl);
-        const fBar = LK.formulaBar("Standard curve: " + equation + " (r2 = " + P.fmtVal(curve.r2, 5) + ", " + pts.length + " standards); "
+        const wEl = XK.benchAlerts(warn); if (wEl) readout.appendChild(wEl);
+        const fBar = XK.formulaBar("Standard curve: " + equation + " (r2 = " + P.fmtVal(curve.r2, 5) + ", " + pts.length + " standards); "
           + "unknown = (reading - intercept) / slope x dilution " + dil);
         if (fBar) readout.appendChild(fBar);
         if (unknowns.length) {
@@ -204,4 +204,4 @@
       draw();
     },
   });
-})(LK);
+})(XK);

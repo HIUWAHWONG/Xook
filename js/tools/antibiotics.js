@@ -4,11 +4,11 @@
    volume of medium — and several things that go wrong often enough to be worth saying every time:
    the two that are dissolved in ethanol and precipitate in hot agar, the two that die in the light,
    and the one sold by powder weight when the protocol means base weight. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, selectField, segmented, layout, compute } = LK.ui;
+  const { h, numberField, selectField, segmented, layout, compute } = XK.ui;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "antibiotics",
     title: "Antibiotic stocks",
     symbol: "Ab",
@@ -16,7 +16,7 @@
     summary: "Stock and working concentrations for the usual antibiotics, and how much stock to add.",
     keywords: "antibiotic stock concentration working ampicillin kanamycin chloramphenicol tetracycline carbenicillin spectinomycin gentamicin puromycin hygromycin blasticidin g418 geneticin zeocin lb agar plate selection dilution",
     render(root) {
-      const L = LK.labdata, S = LK.solutions;
+      const L = XK.labdata, S = XK.solutions;
       const st = { drug: "amp", host: "ecoli", working: "", stock: "", volume: "500", volUnit: "1" };
       const upd = () => run();
 
@@ -87,7 +87,7 @@
               vol >= 1000 ? (vol / 1000) + " L" : vol + " mL",
               uL >= 1000 ? (uL / 1000).toFixed(2) + " mL" : uL.toFixed(uL < 10 ? 2 : 1) + " µL"]] };
             if (uL < 2) rows.push(["Note", "under 2 µL — make an intermediate dilution rather than pipetting this"]);
-            alerts.push(LK.benchAlerts.pipette(uL, "The stock to add"));
+            alerts.push(XK.benchAlerts.pipette(uL, "The stock to add"));
             if (workUg > stockMg * 1000) alerts.push({ level: "err", text: "The working concentration is higher than the stock: no volume of this stock reaches it. Use a more concentrated stock." });
             formula = "Stock to add = working " + workUg + " ug/mL x " + vol + " mL / stock " + stockMg * 1000 + " ug/mL = " + uL.toFixed(2) + " uL";
           }
@@ -107,4 +107,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

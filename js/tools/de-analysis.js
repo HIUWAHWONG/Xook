@@ -1,18 +1,18 @@
 /* Client-side Differential Expression (DE) Analysis & Volcano Plot tool. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   /**
    * Welch's t test and a log2 fold change for one gene.
    *
-   * The test itself is LK.stats, which is checked against SciPy; what stays here is the one
+   * The test itself is XK.stats, which is checked against SciPy; what stays here is the one
    * decision this tool has to make, which is what to report when both groups are flat. Two
    * identical constant groups are no change and no evidence; two different constant groups look
    * infinitely significant to a t test, so they get a floor rather than a zero.
    */
   function welchTTest(g1, g2) {
-    const S = LK.stats;
+    const S = XK.stats;
     const n1 = g1.length, n2 = g2.length;
     if (n1 < 2 || n2 < 2) return { log2FC: 0, pValue: 1, mean1: 0, mean2: 0 };
     const m1 = S.mean(g1), m2 = S.mean(g2);
@@ -35,7 +35,7 @@
     for (let i = 1; i <= 80; i++) { const b = 40 + (i % 10) * 15; rows.push(`GENE_${i},${Array.from({length:6},()=>val(b,b*.18)).join(",")}`); }
     return rows.join("\n");
   }
-  LK.registerTool({
+  XK.registerTool({
     id: "de-analysis",
     needs: ["grid", "stats", "plot", "figui"],
     title: "DE analysis & volcano",
@@ -44,14 +44,14 @@
     summary: "Run differential expression (log2FC, Welch's t-test, BH FDR) and generate interactive Volcano plots locally.",
     keywords: "differential expression rna-seq volcano plot log2fc fdr p-value t-test deseq2 bioinformatics",
     render(root) {
-      const T = LK.ui.theme();
+      const T = XK.ui.theme();
       let headers = [], rows = [], results = [], pts = [];
       const fileIn = h("input", { type: "file", accept: ".csv,.tsv,.txt", style: "display:none", onchange: (e) => {
         const f = e.target.files[0]; if (!f) return;
         const rd = new FileReader(); rd.onload = (ev) => { box.value = ev.target.result; parse(true); run(); }; rd.readAsText(f);
       }});
       // A spreadsheet rather than a wall of text: the same CSV goes in and out through box.value.
-      const box = LK.grid.create({ columns: ["Gene", "Sample_1", "Sample_2"], minRows: 6,
+      const box = XK.grid.create({ columns: ["Gene", "Sample_1", "Sample_2"], minRows: 6,
         onChange: () => parse(true) });
       const g1In = h("input", { value: "2,3,4" });
       const g2In = h("input", { value: "5,6,7" });
@@ -66,8 +66,8 @@
         h("div", { class: "tk-r", style: "justify-content:space-between" }, [
           h("strong", {}, "DE Results"),
           h("div", { style: "display:flex;gap:.5rem" }, [
-            h("button", { class: "btn", type: "button", onclick: () => LK.plot.saveSVG(stage.firstChild, "volcano.svg") }, "Export SVG"),
-            h("button", { class: "btn", type: "button", onclick: () => LK.plot.savePNG(stage.firstChild, "volcano.png", 3) }, "Export PNG"),
+            h("button", { class: "btn", type: "button", onclick: () => XK.plot.saveSVG(stage.firstChild, "volcano.svg") }, "Export SVG"),
+            h("button", { class: "btn", type: "button", onclick: () => XK.plot.savePNG(stage.firstChild, "volcano.png", 3) }, "Export PNG"),
             h("button", { class: "btn", type: "button", onclick: () => exportCsv() }, "Export CSV")
           ])
         ]),
@@ -102,7 +102,7 @@
           tmp.push({ gene: r[0] || "NA", log2FC: st.log2FC, pValue: st.pValue, fdr: 1 });
         }
         if (!tmp.length) { err.textContent = "No valid numeric rows found."; return; }
-        const fdrs = LK.stats.benjaminiHochberg(tmp.map(d => d.pValue));
+        const fdrs = XK.stats.benjaminiHochberg(tmp.map(d => d.pValue));
         tmp.forEach((d, i) => d.fdr = fdrs[i]);
         results = tmp.sort((a, b) => a.fdr - b.fdr);
         results.meta = { dropped, n1: i1.length, n2: i2.length, lin };
@@ -122,7 +122,7 @@
         let mx = Math.max(2, fc + 0.5), my = Math.max(2, -Math.log10(fdr) + 0.5);
         results.forEach(d => { const y = -Math.log10(Math.max(1e-50, d.fdr)); if (Math.abs(d.log2FC) > mx) mx = Math.abs(d.log2FC); if (y > my) my = y; });
         mx = Math.ceil(mx * 11) / 10; my = Math.ceil(my * 11) / 10;
-        const fig = LK.plot.figure({ width: 660, height: 420, xLabel: "log2 fold change", yLabel: "-log10 FDR" });
+        const fig = XK.plot.figure({ width: 660, height: 420, xLabel: "log2 fold change", yLabel: "-log10 FDR" });
         fig.xAxis(-mx, mx); fig.yAxis(0, my); fig.axes();
         for (const x of [fc, -fc]) if (fc > 0) fig.line([[x, 0], [x, my]], { color: T.muted, width: 1, dash: "4 4" });
         const yCut = -Math.log10(fdr);
@@ -151,8 +151,8 @@
         if (m.dropped) warn.push(m.dropped + " row" + (m.dropped === 1 ? " was" : "s were") + " left out for missing values or too few numbers per group.");
         if (results.length < 200) warn.push("Only " + results.length + " genes tested: Benjamini-Hochberg FDR works best on a whole-transcriptome table. For a small panel read the raw p values too.");
         if (up + dn === 0) warn.push("Nothing passes FDR " + fdr + " and |log2FC| " + fc + ". Loosen a threshold only if it was not chosen in advance.");
-        const aEl = LK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
-        const fBar = LK.formulaBar("Welch t test per gene on " + (m.lin ? "log2(x + 1)" : "log-scale") + " values, " + m.n1 + " vs " + m.n2
+        const aEl = XK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
+        const fBar = XK.formulaBar("Welch t test per gene on " + (m.lin ? "log2(x + 1)" : "log-scale") + " values, " + m.n1 + " vs " + m.n2
           + " replicates, Benjamini-Hochberg FDR; thresholds FDR <= " + fdr + ", |log2FC| >= " + fc + ": " + up + " up, " + dn + " down of " + results.length);
         if (fBar) stage.appendChild(fBar);
         tbl.innerHTML = `<table class="tk-tb"><thead><tr><th>Gene</th><th>Status</th><th>Log2FC</th><th>P-val</th><th>FDR</th></tr></thead><tbody>` +
@@ -191,7 +191,7 @@
 
       // A link such as "#/de-analysis?data=Gene,C1,...&scale=log2" carries a small matrix (rows split by %0A).
       // The shell applies the named cutoffs and column lists after render, so the run waits one tick.
-      const linked = LK.linkParams && LK.linkParams.get && LK.linkParams.get("data");
+      const linked = XK.linkParams && XK.linkParams.get && XK.linkParams.get("data");
       if (linked) {
         box.value = linked;
         parse(true);
@@ -199,4 +199,4 @@
       }
     }
   });
-})(window.LK);
+})(window.XK);

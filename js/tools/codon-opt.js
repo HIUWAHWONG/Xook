@@ -1,7 +1,7 @@
 /* Protein-to-DNA Codon Optimizer (E. coli & Human High-Frequency Codons). */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   const ECOLI_BEST = {
     A:"GCG", R:"CGT", N:"AAC", D:"GAT", C:"TGC", Q:"CAG", E:"GAA", G:"GGC",
@@ -14,7 +14,7 @@
     T:"ACC", W:"TGG", Y:"TAC", V:"GTG", "*":"TGA"
   };
 
-  LK.registerTool({
+  XK.registerTool({
     id: "codon-opt",
     title: "Codon optimizer",
     symbol: "Co",
@@ -38,13 +38,13 @@
 
       function run() {
         // A protein sequence, so the ambiguity note - which is about nucleotides - is turned off.
-        const cleaned = LK.seqClean(aaBox.value, { alphabet: "ACDEFGHIKLMNPQRSTVWY*", reportAmbiguous: false });
+        const cleaned = XK.seqClean(aaBox.value, { alphabet: "ACDEFGHIKLMNPQRSTVWY*", reportAmbiguous: false });
         const aa = cleaned.seq;
         alertBox.textContent = "";
         outDna.textContent = "";
         infoLine.textContent = "";
         if (!aa) {
-          const empty = LK.benchAlerts(cleaned.alerts);
+          const empty = XK.benchAlerts(cleaned.alerts);
           if (empty) alertBox.appendChild(empty);
           return;
         }
@@ -65,9 +65,9 @@
         if (gc < 30 || gc > 70) alerts.push("The optimised sequence is " + gc.toFixed(1)
           + "% GC, outside the 30-70% most synthesis vendors accept without a surcharge, and outside what "
           + "amplifies readily. Codon choice alone cannot always fix this - consider a different host table.");
-        const aEl = LK.benchAlerts(alerts);
+        const aEl = XK.benchAlerts(alerts);
         if (aEl) alertBox.appendChild(aEl);
-        const fEl = LK.formulaBar("Codon optimisation (" + (hostSel.value === "ecoli" ? "E. coli" : "human")
+        const fEl = XK.formulaBar("Codon optimisation (" + (hostSel.value === "ecoli" ? "E. coli" : "human")
           + " most-frequent codons): " + aa.length + " residues x 3 = " + dna.length + " bp, GC "
           + gc.toFixed(1) + "%");
         if (fEl) alertBox.appendChild(fEl);
@@ -89,4 +89,4 @@
       run();
     }
   });
-})(window.LK);
+})(window.XK);

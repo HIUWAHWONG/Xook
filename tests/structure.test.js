@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 require("../js/lib/nucleic.js");
-const N = globalThis.LK.nucleic;
+const N = globalThis.XK.nucleic;
 const near = (got, want, tol, what) => assert.ok(Math.abs(got - want) <= tol, `${what}: got ${got}, expected ${want}`);
 
 test("a nearest-neighbour step's free energy is dH − T·dS at 37 °C", () => {

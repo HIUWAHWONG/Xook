@@ -3,7 +3,7 @@
    Pure functions, no dependencies, no DOM. Checked against SciPy in tests/stats.test.js. */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
+  const XK = (root.XK = root.XK || {});
 
   // ---------- descriptive ----------
   const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -638,6 +638,6 @@
     };
   }
 
-  LK.stats = { sum, mean, variance, sd, sem, median, describe, lgamma, gammp, erf, ibeta, tP, fP, normCDF, normInv, nctCDF, tCrit,
+  XK.stats = { sum, mean, variance, sd, sem, median, describe, lgamma, gammp, erf, ibeta, tP, fP, normCDF, normInv, nctCDF, tCrit,
     tTest, mannWhitney, anova, holm, benjaminiHochberg, pairwise, stars, linfit, nelderMead, inverse, jacobiEigen, pca, fit4PL, fitMM };
 })(typeof globalThis !== "undefined" ? globalThis : this);

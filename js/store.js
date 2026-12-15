@@ -8,8 +8,8 @@
  */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
-  const { h } = LK.ui;
+  const XK = (root.XK = root.XK || {});
+  const { h } = XK.ui;
   const hasFS = typeof window !== "undefined" && "showSaveFilePicker" in window;
   // Files written before the rename end in .labkeeper.json; they still open, and are saved back
   // under whatever name they already have.
@@ -33,7 +33,7 @@
       return localStorage.getItem(DEV_KEY) === "1";
     } catch (e) { return false; }   // private mode: count it
   }
-  LK.devIgnored = devIgnored;
+  XK.devIgnored = devIgnored;
 
   /**
    * Carrying one tool's answer into the next one's input.
@@ -66,7 +66,7 @@
       if (v.unit && field.select && [...field.select.options].some((o) => o.value === v.unit)) field.select.value = v.unit;
     },
   };
-  LK.handoff = handoff;
+  XK.handoff = handoff;
 
   /**
    * A pasted spreadsheet column, into a field that wants "24.1, 24.2, 24.3".
@@ -89,7 +89,7 @@
     });
     return input;
   }
-  LK.pasteNumbers = pasteNumbers;
+  XK.pasteNumbers = pasteNumbers;
 
   function now() { return new Date().toISOString(); }
   function fmtTime(iso) {
@@ -101,28 +101,28 @@
     return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
 
-  /** A named store, e.g. LK.store("plates", {plates: []}). */
+  /** A named store, e.g. XK.store("plates", {plates: []}). */
   const handles = {};   // file handles survive while the tab is open
   function store(name, initial) {
     const key = "data." + name;
     const api = {
       name,
-      data: LK.prefs.get(key, null) || JSON.parse(JSON.stringify(initial)),
-      savedAt: LK.prefs.get(key + ".at", null),
-      fileName: LK.prefs.get(key + ".file", null),
+      data: XK.prefs.get(key, null) || JSON.parse(JSON.stringify(initial)),
+      savedAt: XK.prefs.get(key + ".at", null),
+      fileName: XK.prefs.get(key + ".file", null),
       listeners: [],
       onChange(fn) { api.listeners.push(fn); return api; },
       /** Call after changing api.data. */
       touch() {
         api.data.updated = now();
-        LK.prefs.set(key, api.data);
+        XK.prefs.set(key, api.data);
         api.savedAt = now();
-        LK.prefs.set(key + ".at", api.savedAt);
+        XK.prefs.set(key + ".at", api.savedAt);
         api.listeners.forEach((fn) => { try { fn(api.data); } catch (e) { console.error(e); } });
         return api;
       },
       replace(data) { api.data = data; return api.touch(); },
-      reset() { api.data = JSON.parse(JSON.stringify(initial)); handles[name] = null; api.fileName = null; LK.prefs.del(key + ".file"); return api.touch(); },
+      reset() { api.data = JSON.parse(JSON.stringify(initial)); handles[name] = null; api.fileName = null; XK.prefs.del(key + ".file"); return api.touch(); },
 
       async openFile() {
         let text, fname;
@@ -139,12 +139,12 @@
         const parsed = JSON.parse(text);
         if (!parsed || typeof parsed !== "object") throw new Error("That file is not Xook data.");
         if (parsed.kind && parsed.kind !== name) throw new Error(`That file holds ${parsed.kind} data, not ${name}.`);
-        api.fileName = fname; LK.prefs.set(key + ".file", fname);
+        api.fileName = fname; XK.prefs.set(key + ".file", fname);
         api.replace(parsed);
         return true;
       },
       async saveFile(saveAs) {
-        const payload = Object.assign({ kind: name, app: "Xook", version: LK.version, updated: now() }, api.data);
+        const payload = Object.assign({ kind: name, app: "Xook", version: XK.version, updated: now() }, api.data);
         const text = JSON.stringify(payload, null, 2);
         const suggested = (api.fileName || name + ".xook.json");
         if (hasFS) {
@@ -153,10 +153,10 @@
           handles[name] = handle;
           const w = await handle.createWritable();
           await w.write(text); await w.close();
-          api.fileName = handle.name; LK.prefs.set(key + ".file", handle.name);
+          api.fileName = handle.name; XK.prefs.set(key + ".file", handle.name);
         } else {
           download(suggested, text, "application/json");
-          api.fileName = suggested; LK.prefs.set(key + ".file", suggested);
+          api.fileName = suggested; XK.prefs.set(key + ".file", suggested);
         }
         api.touch();
         return api.fileName;
@@ -175,7 +175,7 @@
   }
 
   function download(filename, content, type) {
-    if (LK.noteBadge) LK.noteBadge({ exported: true });
+    if (XK.noteBadge) XK.noteBadge({ exported: true });
     const blob = content instanceof Blob ? content : new Blob([content], { type: type || "text/plain;charset=utf-8" });
     const a = h("a", { href: URL.createObjectURL(blob), download: filename });
     document.body.appendChild(a); a.click();
@@ -194,8 +194,8 @@
     }
     st.onChange(refresh);
     const run = (fn, ok) => async () => {
-      try { const r = await fn(); if (r !== false) LK.toast(ok); }
-      catch (e) { if (e && e.name !== "AbortError") LK.toast(e.message || "That did not work"); }
+      try { const r = await fn(); if (r !== false) XK.toast(ok); }
+      catch (e) { if (e && e.name !== "AbortError") XK.toast(e.message || "That did not work"); }
       refresh();
     };
     const bar = h("div", { class: "data-bar" },
@@ -257,7 +257,7 @@
     cv.toBlob((b) => download(filename, b));
   }
 
-  LK.store = store;
+  XK.store = store;
   /* Opens a print view in a new window. On a phone that window has no tab bar or back button (and in an
    * installed app it can replace the app itself), so the view carries its own screen-only toolbar:
    * "Back" closes the window, or navigates to the calculator when it cannot be closed. */
@@ -278,5 +278,5 @@
     return true;
   }
 
-  LK.data = { download, printWindow, dataBar, toCSV, parseCSV, savePNG, fmtTime, hasFileSystem: hasFS };
+  XK.data = { download, printWindow, dataBar, toCSV, parseCSV, savePNG, fmtTime, hasFileSystem: hasFS };
 })(typeof globalThis !== "undefined" ? globalThis : this);

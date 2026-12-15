@@ -2,7 +2,7 @@
    tested in Node. Crops are in source-image pixels; everything drawn is derived from them. */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
+  const XK = (root.XK = root.XK || {});
 
   /** Keep a crop rectangle inside a W x H image, in whole pixels, at least 1 x 1. */
   function clampCrop(c, W, H) {
@@ -152,6 +152,6 @@
     return { w, h, gray, markers: o.ladder.slice(), crop: { x: x0, y: Math.round(o.bandY - o.bandH * 4), w: w - x0, h: Math.round(o.bandH * 8) } };
   }
 
-  LK.blotGeo = { clampCrop, linearLut, applyLinear, parseLabels, parseMarkers, markersInCrop, parseSplices,
+  XK.blotGeo = { clampCrop, linearLut, applyLinear, parseLabels, parseMarkers, markersInCrop, parseSplices,
     spliceX, laneCentres, panelLayout, isUpsampled, sourceLayout, describeStrip, demoBlot };
 })(typeof globalThis !== "undefined" ? globalThis : this);

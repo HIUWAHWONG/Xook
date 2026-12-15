@@ -88,7 +88,7 @@
   }
 
   const api = { FORMATS, ROWS, TYPES, dims, wellName, parseWell, rect, order, assign, toCSV, toGrid, summary };
-  root.LK = root.LK || {};
-  root.LK.plate = api;
+  root.XK = root.XK || {};
+  root.XK.plate = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1,10 +1,10 @@
 /* Oligo analyzer: length, GC %, Tm, molecular weight, reverse complement. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, textArea, layout, compute } = LK.ui;
-  const U = LK.units, N = LK.nucleic;
+  const { h, numberField, textArea, layout, compute } = XK.ui;
+  const U = XK.units, N = XK.nucleic;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "oligo", title: "Primer & oligo", symbol: "Ol", category: "Cloning & PCR",
     summary: "Tm, GC content, molecular weight and reverse complement of a DNA oligo.",
     keywords: "primer tm melting temperature gc content reverse complement oligo sequence nearest neighbor mw",
@@ -27,7 +27,7 @@
         compute(result, () => {
           // seqClean takes the FASTA header, the viewer line numbers and the spaces off a paste and
           // says what it dropped, rather than letting any of it reach the Tm as a NaN.
-          const cleaned = LK.seqClean(seq.value());
+          const cleaned = XK.seqClean(seq.value());
           const s = cleaned.seq;
           if (!s.length) return { empty: "Paste a sequence to analyze it." };
           if (cleaned.invalid.length) return { error: "Not a DNA sequence: unexpected letter(s) " + cleaned.invalid.join(", ") + "." };
@@ -43,7 +43,7 @@
           let formula = null;
           try {
             const t = N.tmNearestNeighbor(s, { oligoNM: oligo.value(), naMM: na.value() });
-            alerts.push(...LK.benchAlerts.tm([["This oligo", t.tm]]));
+            alerts.push(...XK.benchAlerts.tm([["This oligo", t.tm]]));
             formula = "Tm = " + U.fmt(t.tm, 4) + " C for " + s.length + " nt, " + U.fmt(N.gcPercent(s), 3)
               + "% GC, at " + U.fmt(oligo.value()) + " nM oligo and " + U.fmt(na.value()) + " mM Na+ "
               + "(nearest-neighbour, SantaLucia 1998, salt-corrected)";
@@ -65,4 +65,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

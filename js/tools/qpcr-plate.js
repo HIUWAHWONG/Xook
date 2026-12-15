@@ -1,10 +1,10 @@
 /* Multi-gene qPCR plate analyzer: paste a raw Ct table, check the technical replicates, normalise to one
    or several reference genes and get 2^(-ddCt) for every target gene in every sample. All maths lives
    in js/lib/qpcr-calc.js; this file is only the screen. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
-  const F = LK.figui, P = LK.plot, C = LK.qpcrCalc;
+  const { h } = XK.ui;
+  const F = XK.figui, P = XK.plot, C = XK.qpcrCalc;
 
   const REF_HINT = /^(gapdh|actb|b-?actin|18s|hprt1?|tbp|rpl\w*|rps\w*|ppia|b2m|ef1\w*|pgk1|ubc|ywhaz)$/i;
   const CAL_HINT = /control|ctrl|untreated|vehicle|mock|dmso|wild ?type|^wt$|^nc$/i;
@@ -12,7 +12,7 @@
   const fmt = (v, d) => (isFinite(v) ? v.toFixed(d === undefined ? 2 : d) : "n/a");
   const WARN_BG = "background:rgba(214,138,0,.18)", BAD_BG = "background:rgba(200,50,50,.18)";
 
-  LK.registerTool({
+  XK.registerTool({
     id: "qpcr-plate",
     title: "Multi-gene qPCR plate analyzer",
     symbol: "qM",
@@ -22,7 +22,7 @@
     summary: "Paste a raw Ct table, flag bad replicates, normalise to one or more reference genes and get 2^(-ΔΔCt) for every gene.",
     keywords: "qpcr plate multi gene ct cq quantstudio cfx lightcycler reference genes geometric mean vandesompele ddct pfaffl efficiency technical replicates outlier fold change batch",
     render(root) {
-      const store = LK.store("qpcr-plate", { text: C.EXAMPLE, refs: null, calibrator: "", eff: {}, excluded: [],
+      const store = XK.store("qpcr-plate", { text: C.EXAMPLE, refs: null, calibrator: "", eff: {}, excluded: [],
         look: { yLabel: "Relative expression (fold change)", palette: "bright", legend: true } });
       const st = store.data;
       let parsed = C.parseCtTable(st.text);
@@ -90,7 +90,7 @@
           if (g.flags.includes("high")) msgs.push({ level: "err", text: where + ": Ct above " + C.CT_MAX + ". That is at or past the limit of detection for most assays, so the value is not a measurement." });
           if (g.flags.includes("spread")) msgs.push(where + ": replicate SD " + g.sd.toFixed(2) + " is above " + C.SD_MAX + " (n = " + g.n + "). Look for an outlier well.");
         }
-        return { groups, el: LK.benchAlerts(msgs.slice(0, 12).concat(msgs.length > 12 ? ["…and " + (msgs.length - 12) + " more flagged groups."] : [])) };
+        return { groups, el: XK.benchAlerts(msgs.slice(0, 12).concat(msgs.length > 12 ? ["…and " + (msgs.length - 12) + " more flagged groups."] : [])) };
       }
 
       function buildQC() {
@@ -175,7 +175,7 @@
 
       function table(res, rows) {
         const csvBtn = h("button", { type: "button", class: "btn" }, "Download results CSV");
-        csvBtn.addEventListener("click", () => LK.data.download("qpcr-plate-results.csv", C.toCSV(res, st.eff), "text/csv;charset=utf-8"));
+        csvBtn.addEventListener("click", () => XK.data.download("qpcr-plate-results.csv", C.toCSV(res, st.eff), "text/csv;charset=utf-8"));
         const head = ["Sample", "Gene", "n", "Mean Ct", "Reference Ct", "&Delta;Ct", "&Delta;&Delta;Ct", "Fold change (2<sup>&minus;&Delta;&Delta;Ct</sup>)", "Range"];
         readout.append(
           h("div", { class: "table-wrap" }, h("table", null,
@@ -189,14 +189,14 @@
         res.skipped.slice(0, 6).forEach((s) => notes.push("Skipped: " + s));
         const nonStd = Object.entries(st.eff).filter(([g, e]) => e && e !== 2 && parsed.genes.includes(g));
         if (nonStd.length) notes.push("Efficiency-corrected (Pfaffl) for " + nonStd.map(([g, e]) => g + " E = " + e).join(", ") + "; ΔCt and ΔΔCt are in effective cycles.");
-        const nEl = LK.benchAlerts(notes);
+        const nEl = XK.benchAlerts(notes);
         if (nEl) readout.appendChild(nEl);
         const first = rows.filter((r) => !r.isCalibrator).slice(0, 8);
         const text = "Reference = " + (res.refs.length > 1 ? "geometric mean of " + res.refs.join(", ") : res.refs[0]) + "; calibrator = " + res.calibrator
           + "; " + first.map((r) => r.sample + " / " + r.gene + ": dCt = " + fmt(r.dCt) + ", ddCt = " + fmt(r.ddCt)
             + ", fold = 2^(-" + fmt(r.ddCt) + ") = " + fmt(r.fold) + "x (range " + fmt(r.foldLow) + "-" + fmt(r.foldHigh) + ")").join("; ")
           + (rows.filter((r) => !r.isCalibrator).length > first.length ? "; ..." : "");
-        const fEl = LK.formulaBar(text);
+        const fEl = XK.formulaBar(text);
         if (fEl) readout.appendChild(fEl);
       }
 
@@ -226,4 +226,4 @@
       update();
     },
   });
-})(window.LK);
+})(window.XK);

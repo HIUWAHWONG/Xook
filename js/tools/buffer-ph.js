@@ -5,11 +5,11 @@
    in the incubator. The ratio is fixed once the solids are weighed; only the pKa moves, and the pH
    follows it one for one. That is a different experiment from the one written down, and nothing
    about the buffer looks wrong while it happens. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, selectField, layout, compute } = LK.ui;
+  const { h, numberField, selectField, layout, compute } = XK.ui;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "buffer-ph",
     title: "Buffer pH & recipe",
     symbol: "pH",
@@ -17,7 +17,7 @@
     summary: "Work out what to weigh for a buffer at a given pH, and what that pH becomes at the temperature you use it.",
     keywords: "buffer ph henderson hasselbalch pka tris hepes mes mops pipes phosphate acetate citrate glycine carbonate temperature coefficient cold room 4 degrees 37 incubator recipe weigh",
     render(root) {
-      const S = LK.solutions;
+      const S = XK.solutions;
       const st = { buffer: "tris", pH: "8.0", molar: "50", molarUnit: "0.001", volume: "1000", prepT: "22", useT: "4" };
       const upd = () => run();
       const mk = (key, label, units, hint) => {
@@ -105,4 +105,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

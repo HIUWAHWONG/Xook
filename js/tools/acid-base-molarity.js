@@ -1,8 +1,8 @@
 /* Concentrated acids and bases: the molarity of what is in the bottle, and how much of it to take. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, selectField, layout, compute } = LK.ui;
-  const U = LK.units;
+  const { h, numberField, selectField, layout, compute } = XK.ui;
+  const U = XK.units;
 
   /**
    * Stock reagents as supplied, with the strength printed on a typical bottle.
@@ -23,7 +23,7 @@
     { id: "custom", label: "Custom — read it off the bottle", pct: null, rho: null, mw: null, formula: "" },
   ];
 
-  LK.registerTool({
+  XK.registerTool({
     id: "acid-base-molarity", title: "Acid & base molarity", symbol: "Ac", category: "Solutions & buffers",
     summary: "What the concentrated bottle actually is in mol/L, and the volume to take for a target.",
     keywords: "concentrated acid base molarity hcl sulfuric nitric phosphoric acetic ammonia naoh w/w density stock",
@@ -85,7 +85,7 @@
               ["Dilution", "1 : " + U.fmt(vT / vConc)]);
             formula += "; take = " + U.fmt(cT, 4) + " M x " + U.fmt(vT * 1000, 4) + " mL / " + U.fmt(molar, 4) + " M = "
               + U.fmt(vConc * 1000, 4) + " mL, make up to " + U.fmt(vT * 1000, 4) + " mL";
-            alerts.push(LK.benchAlerts.pipette(vConc * 1e6, "The concentrate to take"));
+            alerts.push(XK.benchAlerts.pipette(vConc * 1e6, "The concentrate to take"));
             if (preset.value() === "h2so4" || preset.value() === "naoh" || molar > 12) alerts.push("Add the concentrate slowly to most of the water, never the reverse: diluting it releases heat.");
           }
           if (w > 98 && d > 1.5) alerts.push("At this assay the solution is very viscous and fuming: weigh rather than measure by volume, and work in a fume hood.");
@@ -99,7 +99,7 @@
         const link = h("a", { class: "chain-link", href: "#/dilution" }, "→ Dilute (C1·V1)");
         link.addEventListener("click", (e) => {
           e.preventDefault();
-          LK.handoff.send("dilution", { c1: { value: U.fmt(molar, 4), unit: "M" } });
+          XK.handoff.send("dilution", { c1: { value: U.fmt(molar, 4), unit: "M" } });
         });
         return h("span", null, link);
       }
@@ -108,4 +108,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

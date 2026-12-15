@@ -1,8 +1,8 @@
 /* Common wet-lab buffer recipe scaler. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, layout, compute } = LK.ui;
-  const U = LK.units;
+  const { h, numberField, layout, compute } = XK.ui;
+  const U = XK.units;
 
   const RECIPES = {
     pbs1x: {
@@ -64,7 +64,7 @@
     },
   };
 
-  LK.registerTool({
+  XK.registerTool({
     id: "buffers",
     title: "Buffer recipes",
     symbol: "Bf",
@@ -76,11 +76,11 @@
 
       const bufSel = h(
         "select",
-        { class: "lk-select", onchange: upd },
+        { class: "xk-select", onchange: upd },
         Object.keys(RECIPES).map((k) => h("option", { value: k }, RECIPES[k].name))
       );
-      const selField = h("div", { class: "lk-field" }, [
-        h("label", { class: "lk-label" }, "Select buffer recipe"),
+      const selField = h("div", { class: "xk-field" }, [
+        h("label", { class: "xk-label" }, "Select buffer recipe"),
         bufSel,
       ]);
 
@@ -125,4 +125,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

@@ -1,7 +1,7 @@
 /* DNA Reverse Complement, GC Content & 6-Frame Translation Tool. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h } = LK.ui;
+  const { h } = XK.ui;
 
   const COMP = { A: "T", T: "A", C: "G", G: "C", U: "A", R: "Y", Y: "R", S: "S", W: "W", K: "M", M: "K", B: "V", D: "H", H: "D", V: "B", N: "N" };
   const CODONS = {
@@ -23,7 +23,7 @@
    * shifts every ORF boundary after it.
    */
   function cleanSeq(raw) {
-    const c = LK.seqClean(raw, { alphabet: "ACGTU" });
+    const c = XK.seqClean(raw, { alphabet: "ACGTU" });
     return { seq: c.seq.replace(/U/g, "T"), rna: /U/.test(c.seq), alerts: c.alerts };
   }
 
@@ -41,7 +41,7 @@
     return aa;
   }
 
-  LK.registerTool({
+  XK.registerTool({
     id: "seq-tools",
     title: "DNA reverse complement & ORF",
     symbol: "Rc",
@@ -73,13 +73,13 @@
         outArea.innerHTML = "";
         const alerts = cleaned.alerts.slice();
         if (cleaned.rna) alerts.push("The sequence contains U, so it has been read as RNA and reported as DNA.");
-        const aEl = LK.benchAlerts(alerts);
+        const aEl = XK.benchAlerts(alerts);
         if (aEl) outArea.appendChild(aEl);
         if (!seq) { statsLine.textContent = "Paste a valid nucleotide sequence above."; return; }
         const gc = ((seq.match(/[GC]/g) || []).length / seq.length) * 100;
         const rc = revComp(seq);
         statsLine.textContent = `Length: ${seq.length} bp  |  GC Content: ${gc.toFixed(1)}%`;
-        const fEl = LK.formulaBar("Sequence: " + seq.length + " bp, GC = "
+        const fEl = XK.formulaBar("Sequence: " + seq.length + " bp, GC = "
           + (seq.match(/[GC]/g) || []).length + "/" + seq.length + " = " + gc.toFixed(1) + "%");
         if (fEl) outArea.appendChild(fEl);
 
@@ -106,4 +106,4 @@
       run();
     }
   });
-})(window.LK);
+})(window.XK);

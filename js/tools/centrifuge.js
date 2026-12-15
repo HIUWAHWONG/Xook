@@ -1,10 +1,10 @@
 /* Centrifuge: rpm <-> relative centrifugal force (× g). */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, layout, compute } = LK.ui;
-  const U = LK.units, B = LK.bench;
+  const { h, numberField, layout, compute } = XK.ui;
+  const U = XK.units, B = XK.bench;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "centrifuge", title: "Centrifuge speed", symbol: "Rg", category: "Cell culture & bench",
     summary: "Convert rpm to × g (RCF) and back for your rotor.",
     keywords: "rpm rcf g force xg spin rotor radius centrifugation",
@@ -68,4 +68,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

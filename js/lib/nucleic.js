@@ -413,7 +413,7 @@
     tmWallace, tmNearestNeighbor, oligoMW, a260Concentration, purityNote, polymerMW, massToMoles, molesToMass,
     NN, INIT_GC, INIT_AT, nnFreeEnergy, dimer, hairpin, runEnergy, loopPenalty,
     maxRun, endStability, gcClamp, primerBasics, primerStructure, primerProperties, designPrimers, dimerRisk, DESIGN_MODES };
-  root.LK = root.LK || {};
-  root.LK.nucleic = api;
+  root.XK = root.XK || {};
+  root.XK.nucleic = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

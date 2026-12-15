@@ -1,10 +1,10 @@
 /* Label sheets for cryovials and tubes, with optional QR codes, printed from the browser. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, selectField } = LK.ui;
-  const L = LK.labdata, QR = LK.qr;
+  const { h, selectField } = XK.ui;
+  const L = XK.labdata, QR = XK.qr;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "labels", title: "Tube labels & QR", symbol: "La", category: "Lab management",
     summary: "Print numbered cryovial and tube labels, with QR codes, on standard label sheets.",
     keywords: "label printing cryovial tube barcode qr code sample id sheet avery cryo freezer print",
@@ -96,7 +96,7 @@
         if (skipped >= perSheet) warn.push("Skip is " + skipped + ", at least a whole sheet (" + perSheet + " labels): the first sheet would print blank.");
         if (!alertHost.parentNode && preview.parentNode) preview.parentNode.insertBefore(alertHost, preview);
         alertHost.innerHTML = "";
-        const aEl = LK.benchAlerts(warn); if (aEl) alertHost.appendChild(aEl);
+        const aEl = XK.benchAlerts(warn); if (aEl) alertHost.appendChild(aEl);
         if (!labels.length) { preview.appendChild(h("p", { class: "muted" }, "Your labels will appear here.")); return; }
         const px = 3.2;
         for (const t of labels.slice(0, 12)) {
@@ -110,7 +110,7 @@
       function print() {
         const s = L.LABEL_SHEETS[sheet.value()];
         const labels = labelList();
-        if (!labels.length) { LK.toast("Nothing to print yet"); return; }
+        if (!labels.length) { XK.toast("Nothing to print yet"); return; }
         const skipped = Math.max(0, parseInt(skip.value(), 10) || 0);
         const cells = [];
         for (let i = 0; i < skipped; i++) cells.push('<div class="cell blank"></div>');
@@ -123,7 +123,7 @@
           .cell svg { display:block; width:${s.w}mm; height:${s.h}mm; }
           .blank { visibility:hidden; }
           @media screen { body{background:#eee;padding:10mm} .grid{background:#fff;padding:4mm} }`;
-        if (!LK.data.printWindow("Labels", css, `<div class="grid">${cells.join("")}</div>`)) LK.toast("Allow pop-ups to print labels");
+        if (!XK.data.printWindow("Labels", css, `<div class="grid">${cells.join("")}</div>`)) XK.toast("Allow pop-ups to print labels");
       }
 
       root.appendChild(h("div", { class: "tool-grid" },
@@ -144,4 +144,4 @@
       update();
     },
   });
-})(window.LK);
+})(window.XK);

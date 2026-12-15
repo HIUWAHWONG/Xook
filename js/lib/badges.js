@@ -3,9 +3,9 @@
    page is idle, so it never delays a tool. */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
-  const { h } = LK.ui;
-  const I = LK.icons || {};
+  const XK = (root.XK = root.XK || {});
+  const { h } = XK.ui;
+  const I = XK.icons || {};
 
   /** id, name, the line shown once it is earned, the hint shown before, and a test over the record. */
   const BADGES = [
@@ -43,7 +43,7 @@
       won: (s) => s.firstSeen && s.firstSeen < "2027-12-09" },
   ];
 
-  const KEY = "lk-badges";
+  const KEY = "xk-badges";
   const today = () => new Date().toISOString().slice(0, 10);
   function load() {
     let s = null;
@@ -142,7 +142,7 @@
     // There is no account, so a badge belongs to this browser on this machine. Moving to another
     // one means carrying the record across — the same way the lab tools carry their data.
     const saveBtn = h("button", { type: "button", class: "btn" }, "Save achievements to a file");
-    saveBtn.addEventListener("click", () => LK.data.download("xook-badges.json", JSON.stringify(load(), null, 2), "application/json"));
+    saveBtn.addEventListener("click", () => XK.data.download("xook-badges.json", JSON.stringify(load(), null, 2), "application/json"));
     const file = h("input", { type: "file", accept: ".json,application/json", hidden: "" });
     const loadBtn = h("button", { type: "button", class: "btn" }, "Restore from a file");
     loadBtn.addEventListener("click", () => file.click());
@@ -155,9 +155,9 @@
           const incoming = JSON.parse(String(reader.result));
           if (!incoming || typeof incoming !== "object" || !incoming.earned) throw new Error("not an achievements file");
           save(merge(load(), incoming));
-          LK.toast("Achievements restored");
+          XK.toast("Achievements restored");
           location.reload();
-        } catch (e) { LK.toast("That file does not hold an achievements record"); }
+        } catch (e) { XK.toast("That file does not hold an achievements record"); }
       };
       reader.readAsText(f);
     });
@@ -195,5 +195,5 @@
     return out;
   }
 
-  LK.badges = { BADGES, record, announce, page, load, save, merge, emblem };
+  XK.badges = { BADGES, record, announce, page, load, save, merge, emblem };
 })(typeof globalThis !== "undefined" ? globalThis : this);

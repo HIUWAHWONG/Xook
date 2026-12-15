@@ -187,7 +187,7 @@
   }
 
   const api = { parseList, intersections, sortRows, sharedBy, venn, regionCSV, allRegionsCSV, excelDateGenes };
-  root.LK = root.LK || {};
-  root.LK.sets = api;
+  root.XK = root.XK || {};
+  root.XK.sets = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

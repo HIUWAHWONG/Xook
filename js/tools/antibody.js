@@ -1,8 +1,8 @@
 /* Antibody dilution calculator for Western Blot, IF, IHC, and Flow Cytometry. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, layout, compute } = LK.ui;
-  const U = LK.units;
+  const { h, numberField, layout, compute } = XK.ui;
+  const U = XK.units;
 
   const MASS_CONC = [
     { unit: "mg/mL", factor: 1e-3 },
@@ -10,7 +10,7 @@
     { unit: "ng/mL", factor: 1e-9 },
   ];
 
-  LK.registerTool({
+  XK.registerTool({
     id: "antibody",
     title: "Antibody dilution",
     symbol: "Ab",
@@ -20,12 +20,12 @@
     render(root) {
       const upd = () => run();
 
-      const modeSel = h("select", { class: "lk-select", onchange: () => toggleMode() }, [
+      const modeSel = h("select", { class: "xk-select", onchange: () => toggleMode() }, [
         h("option", { value: "ratio" }, "Dilution ratio (e.g., 1 : 1000)"),
         h("option", { value: "conc" }, "Target concentration (e.g., 1 µg/mL)"),
       ]);
-      const modeField = h("div", { class: "lk-field" }, [
-        h("label", { class: "lk-label" }, "Calculation mode"),
+      const modeField = h("div", { class: "xk-field" }, [
+        h("label", { class: "xk-label" }, "Calculation mode"),
         modeSel,
       ]);
 
@@ -87,7 +87,7 @@
             ],
             formula: "V(antibody) = V(total) " + U.fmt(vTotal * 1000, 4) + " mL / dilution factor " + U.fmt(factor, 4)
               + " = " + U.fmt(vAb * 1e6, 4) + " uL; diluent = " + U.fmt(vBuf * 1000, 4) + " mL",
-            alerts: [LK.benchAlerts.pipette(vAb * 1e6, "The antibody stock"),
+            alerts: [XK.benchAlerts.pipette(vAb * 1e6, "The antibody stock"),
               factor > 20000 ? "A 1:" + U.fmt(factor) + " dilution is far beyond the usual range for a primary antibody: check the stock concentration and units." : null,
               vTotal > 0.5 ? "Over 500 mL of working solution: check that the volume is in mL, not µL." : null].filter(Boolean),
           };
@@ -97,4 +97,4 @@
       toggleMode();
     },
   });
-})(window.LK);
+})(window.XK);

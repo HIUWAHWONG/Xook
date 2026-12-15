@@ -9,7 +9,7 @@
  */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
+  const XK = (root.XK = root.XK || {});
 
   const TYPE = { BYTE: 1, CHAR: 2, WORD: 3, SHORT: 4, LONG: 5, FLOAT: 7, DOUBLE: 8, PSTRING: 18, CSTRING: 19 };
 
@@ -165,5 +165,5 @@
       sample: opts.name || "synthetic trace", tags: [], synthetic: true };
   }
 
-  LK.abif = { parse, mixedBases, synthetic, TYPE };
+  XK.abif = { parse, mixedBases, synthetic, TYPE };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1,8 +1,8 @@
 /* Doubling time from two counts, and what to seed for the cells you need on the day you need them. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { numberField, layout, compute } = LK.ui;
-  const U = LK.units;
+  const { numberField, layout, compute } = XK.ui;
+  const U = XK.units;
 
   const CELLS = { cells: 1, "x10^3": 1e3, "x10^4": 1e4, "x10^5": 1e5, "x10^6": 1e6, "x10^7": 1e7, "x10^8": 1e8 };
   /** A cell count as "9.4 x 10^5", which is how it is written on a flask. */
@@ -14,7 +14,7 @@
     return U.fmt(m, 3) + " × 10^" + e;
   }
 
-  LK.registerTool({
+  XK.registerTool({
     id: "doubling",
     title: "Doubling time & passage",
     symbol: "Dt",
@@ -94,4 +94,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

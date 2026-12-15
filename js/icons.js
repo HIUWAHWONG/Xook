@@ -63,7 +63,7 @@
     // ---------- Cell culture & bench (continued) ----------
     centrifuge: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M12 10V6.8M12 14v3.2M10 12H6.8M14 12h3.2" stroke-width="2.8"/><path d="M20.6 8.6a9.6 9.6 0 0 1 .5 3.4M3.4 15.4a9.6 9.6 0 0 1-.5-3.4"/>',
   };
-  root.LK = root.LK || {};
+  root.XK = root.XK || {};
   // ---------- Simulations & workflows ----------
   I["lab-flow"] = '<rect x="3" y="4" width="6" height="5" rx="1.5"/><rect x="15" y="4" width="6" height="5" rx="1.5"/>'
     + '<rect x="15" y="15" width="6" height="5" rx="1.5"/><path d="M9 6.5h6M12 6.5v9c0 1.1.9 2 2 2h1"/>';
@@ -75,6 +75,6 @@
     + '<path d="M11 12h2.5M11 16h2.5" stroke-width="2.4"/>'
     + '<path d="M16 9.5h2.5M16 15h2.5" stroke-width="2.4"/>';
 
-  root.LK.icons = I;
+  root.XK.icons = I;
   if (typeof module !== "undefined" && module.exports) module.exports = I;
 })(typeof globalThis !== "undefined" ? globalThis : this);

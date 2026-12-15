@@ -1,10 +1,10 @@
 /* Flow cytometry: staining index, fold change, and absolute counts from counting beads. */
-(function (LK) {
+(function (XK) {
   "use strict";
-  const { h, numberField, layout, compute } = LK.ui;
-  const U = LK.units;
+  const { h, numberField, layout, compute } = XK.ui;
+  const U = XK.units;
 
-  LK.registerTool({
+  XK.registerTool({
     id: "flow-cytometry-mfi", title: "Flow cytometry MFI", symbol: "Fl", category: "Cell culture & bench",
     summary: "Staining index, MFI fold change, and cells/µL from counting beads.",
     keywords: "flow cytometry mfi staining index stain index facs counting beads absolute count cells per microlitre fold change unstained fmo",
@@ -77,4 +77,4 @@
       run();
     },
   });
-})(window.LK);
+})(window.XK);

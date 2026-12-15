@@ -7,7 +7,7 @@ const path = require("node:path");
 
 const root = {};
 new Function("globalThis", fs.readFileSync(path.join(__dirname, "..", "js/lib/blot-geometry.js"), "utf8"))(root);
-const G = root.LK.blotGeo;
+const G = root.XK.blotGeo;
 
 test("a crop is kept inside the image, in whole pixels", () => {
   assert.deepStrictEqual(G.clampCrop({ x: -5, y: 10.4, w: 50, h: 20 }, 100, 80), { x: 0, y: 10, w: 50, h: 20 });

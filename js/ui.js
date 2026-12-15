@@ -1,8 +1,8 @@
 /* Xook - small UI toolkit shared by all tools (no dependencies). */
 (function (root) {
   "use strict";
-  const LK = (root.LK = root.LK || {});
-  const U = LK.units;
+  const XK = (root.XK = root.XK || {});
+  const U = XK.units;
 
   /** h("div", {class: "x", onclick: fn}, child, "text", [children]) */
   function h(tag, attrs) {
@@ -124,12 +124,12 @@
       setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1400);
     });
     const bar = h("div", { class: "formula-bar" }, h("code", { class: "formula-text" }, formula));
-    // "+ Log" exists only inside the shell, which registers LK.logHook; a tool rendered on its own has none.
-    if (typeof LK.logHook === "function") {
+    // "+ Log" exists only inside the shell, which registers XK.logHook; a tool rendered on its own has none.
+    if (typeof XK.logHook === "function") {
       const log = h("button", { type: "button", class: "formula-copy formula-log", title: "Add this calculation to today's bench log" }, "+ Log");
       log.addEventListener("click", () => {
         let ok = false;
-        try { ok = LK.logHook(formula, bar); } catch (_) { ok = false; }
+        try { ok = XK.logHook(formula, bar); } catch (_) { ok = false; }
         if (!ok) return;
         log.textContent = "Logged"; log.classList.add("ok");
         setTimeout(() => { log.textContent = "+ Log"; log.classList.remove("ok"); }, 1400);
@@ -271,7 +271,7 @@
     // Anything else that acts on a finished result - saving it to the rack, sharing the inputs that
     // produced it - registers a builder here. They belong to the shell, so a tool rendered on its own
     // (or in a test with no shell) simply gets the copy button.
-    for (const make of LK.resultHooks) {
+    for (const make of XK.resultHooks) {
       let btn = null;
       try { btn = make(r); } catch (e) { btn = null; }
       if (btn) actions.appendChild(btn);
@@ -319,15 +319,15 @@
     };
   }
 
-  LK.ui = { theme, h, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton,
+  XK.ui = { theme, h, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton,
     formulaBar, benchAlerts, seqClean };
-  // Also on LK itself: tools reach for these by name, and they are not only part of a result.
-  LK.formulaBar = formulaBar;
-  LK.benchAlerts = benchAlerts;
-  LK.seqClean = seqClean;
+  // Also on XK itself: tools reach for these by name, and they are not only part of a result.
+  XK.formulaBar = formulaBar;
+  XK.benchAlerts = benchAlerts;
+  XK.seqClean = seqClean;
   // Builders for the buttons under a result; the shell fills this in (see showResult).
-  LK.resultHooks = LK.resultHooks || [];
-  LK.tools = LK.tools || [];
+  XK.resultHooks = XK.resultHooks || [];
+  XK.tools = XK.tools || [];
   // app.js replaces this once the shell is running (it also resolves anything waiting on the file).
-  LK.registerTool = (def) => LK.tools.push(def);
+  XK.registerTool = (def) => XK.tools.push(def);
 })(typeof globalThis !== "undefined" ? globalThis : this);
