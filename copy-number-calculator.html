@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=9f5beaba66">
+  <link rel="stylesheet" href="css/app.css?v=1c4df2845c">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"DNA copy number (Xook)","url":"https://xook.uk/copy-number-calculator","description":"Convert DNA/RNA mass (ng, µg, pg) and fragment length (bp/nt) into exact molecule copy numbers.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does copy number matter?","acceptedAnswer":{"@type":"Answer","text":"Standard curves for qPCR and ddPCR, and molar ratios in assembly reactions, are set by the number of molecules rather than the mass."}}]}]</script>
   <script>window.LK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -59,31 +59,35 @@
     </ul>
     <p>The <a href="nucleic-acid-calculator">DNA &amp; RNA quantity tool</a> handles the A260 side, and
     <a href="serial-dilution-calculator">serial dilution</a> gives the volumes for the curve itself.</p>
+    <h3>Worked example</h3>
+    <p class="worked">Known: a 5,400 bp dsDNA plasmid, 10 ng.<br>Step 1: molecular weight = 5,400 &times; 660 g/mol per bp = 3,564,000 g/mol.<br>Step 2: copies = (10 &times; 10<sup>&minus;9</sup> g &divide; 3,564,000 g/mol) &times; 6.022 &times; 10<sup>23</sup> = 1.69 &times; 10<sup>9</sup> copies, or 2.81 fmol. Dissolving those 10 ng in 1.69 &micro;L would give 10<sup>9</sup> copies/&micro;L, but nobody pipettes that volume; make a larger stock at that concentration and dilute it serially for the standard curve.</p>
+    <p><a href="#/copy-number?nucleic-acid-type=dsdna&amp;template-length=5400&amp;nucleic-acid-mass=10&amp;nucleic-acid-mass-u=ng">Load this example into the calculator &rarr;</a></p>
+    
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More dna, rna &amp; protein tools</h2>
     <p><a href="batch-nucleic-acid-qc-calculator">Batch DNA/RNA QC</a> · <a href="protein-wb-calculator">BCA / Bradford &amp; WB loading</a> · <a href="nucleic-acid-calculator">DNA &amp; RNA quantity</a> · <a href="gel-densitometry-calculator">Gel densitometry</a> · <a href="protein-mw-calculator">Protein MW &amp; pI</a> · <a href="qpcr-calculator">qPCR fold change &amp; efficiency</a></p>
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=9f5beaba66"></script>
-  <script src="js/lib/units.js?v=9f5beaba66"></script>
-  <script src="js/lib/bench-mode.js?v=9f5beaba66"></script>
-  <script src="js/lib/bench.js?v=9f5beaba66"></script>
-  <script src="js/lib/labdata.js?v=9f5beaba66"></script>
-  <script src="js/lib/nucleic.js?v=9f5beaba66"></script>
-  <script src="js/lib/plate.js?v=9f5beaba66"></script>
-  <script src="js/lib/qr.js?v=9f5beaba66"></script>
-  <script src="js/lib/solutions.js?v=9f5beaba66"></script>
-  <script src="js/lib/tubes.js?v=9f5beaba66"></script>
-  <script src="js/ui.js?v=9f5beaba66"></script>
-  <script src="js/icons.js?v=9f5beaba66"></script>
-  <script src="js/ads.js?v=9f5beaba66"></script>
-  <script src="js/store.js?v=9f5beaba66"></script>
-  <script src="js/tools-manifest.js?v=9f5beaba66"></script>
+  <script src="js/version.js?v=1c4df2845c"></script>
+  <script src="js/lib/units.js?v=1c4df2845c"></script>
+  <script src="js/lib/bench-mode.js?v=1c4df2845c"></script>
+  <script src="js/lib/bench.js?v=1c4df2845c"></script>
+  <script src="js/lib/labdata.js?v=1c4df2845c"></script>
+  <script src="js/lib/nucleic.js?v=1c4df2845c"></script>
+  <script src="js/lib/plate.js?v=1c4df2845c"></script>
+  <script src="js/lib/qr.js?v=1c4df2845c"></script>
+  <script src="js/lib/solutions.js?v=1c4df2845c"></script>
+  <script src="js/lib/tubes.js?v=1c4df2845c"></script>
+  <script src="js/ui.js?v=1c4df2845c"></script>
+  <script src="js/icons.js?v=1c4df2845c"></script>
+  <script src="js/ads.js?v=1c4df2845c"></script>
+  <script src="js/store.js?v=1c4df2845c"></script>
+  <script src="js/tools-manifest.js?v=1c4df2845c"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/copy-number.js?v=9f5beaba66"></script>
+  <script src="js/tools/copy-number.js?v=1c4df2845c"></script>
 
-  <script src="js/app.js?v=9f5beaba66"></script>
+  <script src="js/app.js?v=1c4df2845c"></script>
 </body>
 </html>
