@@ -89,7 +89,12 @@
                 g.min >= 1e9 ? "> 1e9" : g.min >= 1e7 ? "1e7 – 1e9" : "1e5 – 1e7",
                 grade.label === g.label ? "← yours" : ""]),
             },
-            note: notes.map((n) => n.text).concat(grade.note).join(" "),
+            note: grade.note,
+            // Count-band and low-efficiency warnings, plus the plated-fraction trap: a tiny plated
+            // volume or a long dilution chain multiplies pipetting error straight into the result.
+            alerts: notes.map((n) => n.text)
+              .concat(num(st.dilution) < 1 ? ["A dilution factor below 1 would mean the sample was concentrated: enter 10 for a 1:10 dilution, not 0.1."] : [])
+              .concat(r.fractionPlated < 0.01 ? ["Only " + (r.fractionPlated * 100).toFixed(2) + "% of the recovery was plated, so each colony stands for more than 100 in the tube and one pipetting slip moves the result a lot."] : []),
           };
         });
       }
