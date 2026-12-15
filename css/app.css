@@ -1138,3 +1138,30 @@ body.bench-open { overflow: hidden; }
 .log-foot .log-eln[disabled] { opacity: .5; cursor: not-allowed; }
 .log-foot .log-eln.ok { border-color: var(--ok); color: var(--ok); }
 .formula-log { margin-right: 4px; }
+
+/* The update capsule: a one-line pill in the hero that cycles through the newest changelog entries. */
+.update-capsule { display: flex; align-items: center; gap: 6px; max-width: 100%; width: fit-content; margin: 10px 0 2px;
+  padding: 4px 6px 4px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
+  color: var(--text); font-size: 12.5px; cursor: pointer; transition: border-color .15s; }
+.update-capsule:hover, .update-capsule:focus-within { border-color: var(--accent); }
+.uc-live { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; transition: opacity .16s ease; }
+.uc-live.is-out { opacity: 0; }
+.uc-badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .06em;
+  color: var(--muted); background: var(--hover); }
+.uc-badge.is-new { color: #fff; background: var(--accent); }
+.uc-body { display: flex; align-items: baseline; gap: 6px; min-width: 0; color: inherit; text-decoration: none; }
+.uc-title { flex: none; max-width: 46ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uc-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.uc-body:hover .uc-title { color: var(--accent); }
+.uc-ctrl { display: flex; align-items: center; flex: none; }
+.uc-btn { width: 22px; height: 22px; display: grid; place-items: center; font: inherit; font-size: 15px; line-height: 1;
+  color: var(--muted); background: none; border: 0; border-radius: 999px; cursor: pointer; }
+.uc-btn:hover { color: var(--text); background: var(--line); }
+.uc-close { margin-left: 2px; }
+@media (max-width: 640px) {
+  .update-capsule { width: 100%; font-size: 12px; }
+  .uc-text { display: none; }
+  .uc-title { flex: 1; min-width: 0; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .uc-live, .update-capsule { transition: none; } }
+@media print { .update-capsule { display: none; } }

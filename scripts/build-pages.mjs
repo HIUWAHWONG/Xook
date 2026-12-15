@@ -7,6 +7,8 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import path from "node:path";
 import vm from "node:vm";
+import { createRequire } from "node:module";
+const { parseChangelog, versionScript } = createRequire(import.meta.url)("./changelog-updates.js");
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const rel = (...p) => path.join(ROOT, ...p);
@@ -71,6 +73,11 @@ const lazyLibFiles = new Set(Object.values(LAZY_LIBS));
 const LIBS_FIRST = ["js/lib/units.js"];
 const libFiles = [...LIBS_FIRST, ...fs.readdirSync(rel("js/lib")).filter((f) => f.endsWith(".js")).sort()
   .map((f) => "js/lib/" + f).filter((f) => !LIBS_FIRST.includes(f))];
+// js/version.js is generated: the release number from package.json, and the home page update queue
+// from the newest linked bullets of CHANGELOG.md. It is written before anything hashes or loads it.
+const versionJs = versionScript(JSON.parse(read("package.json")).version, parseChangelog(read("CHANGELOG.md")));
+const versionStale = !fs.existsSync(rel("js/version.js")) || read("js/version.js") !== versionJs;
+if (versionStale && !check) fs.writeFileSync(rel("js/version.js"), versionJs);
 const coreScripts = ["js/version.js", ...libFiles.filter((f) => !lazyLibFiles.has(f)),
   "js/ui.js", "js/icons.js", "js/ads.js", "js/store.js", "js/tools-manifest.js"]
   .filter((f) => f === "js/tools-manifest.js" || fs.existsSync(rel(f)));
@@ -700,6 +707,7 @@ out["sw.js"] = read("scripts/sw-template.js").replace("__VERSION__", version).re
 
 // ---------- write or check ----------
 let stale = [];
+if (versionStale && check) stale.push("js/version.js");
 for (const [f, content] of Object.entries(out)) {
   const p = rel(f);
   const old = fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null;

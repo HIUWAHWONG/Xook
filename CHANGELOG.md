@@ -2,7 +2,11 @@
 
 ## 3.3.0 (2026-12-15)
 
-- [Gene Venn diagram](#/venn) now has a 2 Sets / 3 Sets switch, one-click 2- and 3-set examples, per-list unique counts, an ignore-case toggle, click-to-inspect regions with Copy list and CSV export, and an Excel date-mangled gene name warning.
+- [Multi-gene qPCR plate analyzer](#/qpcr-plate) takes a raw Ct table, flags bad replicates, normalises to one or more reference genes and reports 2<sup>&minus;&Delta;&Delta;Ct</sup> for every gene.
+- [Western blot &amp; gel panel composer](#/blot-composer) crops and labels blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.
+- [Today&#39;s Bench Log](#/log) keeps the calculations you ran today and copies them as Markdown for your ELN.
+- [Agarose &amp; SDS-PAGE gel simulator](#/gel-sim) runs an agarose or SDS-PAGE gel on screen with a ladder, voltage and time, before you pour one.
+- [Gene Venn diagram (2 &amp; 3 sets)](#/venn) now has a 2 Sets / 3 Sets switch, one-click 2- and 3-set examples, per-list unique counts, an ignore-case toggle, click-to-inspect regions with Copy list and CSV export, and an Excel date-mangled gene name warning.
 
 ## 3.2.0 (2026-12-09)
 

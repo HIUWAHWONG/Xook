@@ -47,6 +47,16 @@ A tool is one JavaScript file. No build step, no frameworks.
 6. Optionally add an explanation and FAQ for the tool's page in `seo/tools.json`.
 7. Run `npm test`, open `index.html` in a browser and try the tool, then open a pull request.
 
+## Announce it: the home page update capsule
+
+Every new or substantially upgraded major feature must be announced the same way:
+
+1. Add a `- ` bullet at the **top** of `CHANGELOG.md` with a direct link to the tool, `#/<tool-id>`:
+   `- [My tool](#/my-tool) does one thing, in one sentence.` Write `&amp;`, `&#39;` and other entities as HTML.
+2. Run `npm run build && npm test`.
+
+The build copies the newest eight linked bullets into `js/version.js` (`LK.updates`), and the home page capsule cycles through them. Older `* ` bullets are ignored, and `js/version.js` is generated, so do not edit it by hand.
+
 ### Tools that store records
 
 If your tool keeps data (a list, a map, a schedule), use the shared store so it behaves like the others:
