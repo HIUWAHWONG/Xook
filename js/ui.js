@@ -123,8 +123,21 @@
       btn.textContent = "Copied"; btn.classList.add("ok");
       setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1400);
     });
-    return h("div", { class: "formula-bar" },
-      h("code", { class: "formula-text" }, formula), btn);
+    const bar = h("div", { class: "formula-bar" }, h("code", { class: "formula-text" }, formula));
+    // "+ Log" exists only inside the shell, which registers LK.logHook; a tool rendered on its own has none.
+    if (typeof LK.logHook === "function") {
+      const log = h("button", { type: "button", class: "formula-copy formula-log", title: "Add this calculation to today's bench log" }, "+ Log");
+      log.addEventListener("click", () => {
+        let ok = false;
+        try { ok = LK.logHook(formula, bar); } catch (_) { ok = false; }
+        if (!ok) return;
+        log.textContent = "Logged"; log.classList.add("ok");
+        setTimeout(() => { log.textContent = "+ Log"; log.classList.remove("ok"); }, 1400);
+      });
+      bar.appendChild(log);
+    }
+    bar.appendChild(btn);
+    return bar;
   }
 
   /**

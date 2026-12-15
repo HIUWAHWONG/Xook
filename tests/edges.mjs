@@ -726,6 +726,28 @@ if (cta !== "restriction-calculator" || !(await rf.getByRole("button", { name: /
 else console.log("  ok reference / the EcoRI page leads to the restriction calculator");
 await rf.close();
 
+// bench log: "+ Log" on the formula bar files today's calculation, the dock counts it, and the drawer exports Markdown.
+{
+  const lp = await open("dilution");
+  await lp.evaluate(() => { localStorage.removeItem("lk.benchlog"); });
+  await lp.locator('.field:has(label:text-is("Final volume (V2)")) input').fill("250");
+  await lp.waitForTimeout(300);
+  await lp.locator(".formula-log").click();
+  check("bench-log", "the button confirms with Logged", await lp.locator(".formula-log").textContent(), /Logged/);
+  check("bench-log", "the dock counts the entry", await lp.locator(".log-btn").textContent(), /Log \(1\)/);
+  await lp.locator(".log-btn").click();
+  await lp.waitForTimeout(200);
+  const drawer = await lp.locator(".log-panel").innerText();
+  check("bench-log", "the drawer lists tool, input with unit and result", drawer.replace(/\s+/g, " "), /Dilution.*Final volume \(V2\) 250 µL/);
+  const md = await lp.evaluate(() => window.LK.benchLog.toMarkdown());
+  check("bench-log", "the Markdown carries the inputs block", md, /\*\*Inputs\*\*[\s\S]*Final volume \(V2\): 250 µL/);
+  if (await lp.locator(".log-eln").isDisabled()) { console.log("  !! bench-log / Copy for ELN must be enabled with an entry"); bad++; }
+  await lp.locator(".log-panel .log-del").click();
+  await lp.waitForTimeout(200);
+  check("bench-log", "deleting the entry resets the count", await lp.locator(".log-btn").textContent(), /^\s*Log\s*$/);
+  await lp.close();
+}
+
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");
 await b.close(); srv.close();
 process.exit(bad ? 1 : 0);

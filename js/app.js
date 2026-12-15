@@ -756,6 +756,134 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") openTubes(false); });
   TUBES.onChange(() => { if (!tubesPanel.hasAttribute("hidden")) renderTubes(); });
 
+  // ---------- Today's Bench Log ----------
+  const BLOG = LK.benchLog;
+  let logDate = BLOG.dateKey();
+  const logLabel = h("span", { class: "log-count" }, "Log");
+  const logBtn = h("button", { type: "button", class: "log-btn", "aria-expanded": "false", "aria-controls": "log-panel",
+    title: "Calculations you logged today" }, logLabel);
+  const logList = h("div", { class: "tubes-list log-list" });
+  const logPanel = h("div", { class: "log-panel", id: "log-panel", hidden: true });
+  tubesBtn.after(logBtn);
+  tubesDock.appendChild(logPanel);
+
+  const cleanText = (n) => (n ? (n.textContent || "").replace(/\s+/g, " ").trim() : "");
+
+  /** Read the tool on screen: its inputs with units, and the result block the clicked formula bar sits in. */
+  function captureLog(formula, anchor) {
+    if (!activeTool || !activeBody) return null;
+    const inputs = [];
+    activeBody.querySelectorAll(".field").forEach((field) => {
+      if (field.closest("[hidden]")) return;
+      const label = cleanText(field.querySelector("label, .field-label"));
+      if (!label) return;
+      const input = field.querySelector(".input-group input, textarea");
+      const select = field.querySelector("select");
+      const checked = field.querySelector(".segmented input:checked");
+      if (input && input.value.trim()) {
+        const unit = field.querySelector(".input-group select") ? select.value : cleanText(field.querySelector(".unit-tag"));
+        const v = input.value.trim();
+        inputs.push({ label, value: v.length > 200 ? v.slice(0, 200) + "..." : v, unit });
+      } else if (select && !input) {
+        const opt = select.selectedOptions && select.selectedOptions[0];
+        inputs.push({ label, value: opt ? cleanText(opt) : select.value });
+      } else if (checked) {
+        const l = field.querySelector('label[for="' + checked.id + '"]');
+        inputs.push({ label, value: cleanText(l) || checked.value });
+      }
+    });
+    const scope = (anchor && anchor.parentElement) || activeBody;
+    const rows = [];
+    scope.querySelectorAll(".rows dt").forEach((dt) => rows.push([cleanText(dt), cleanText(dt.nextElementSibling)]));
+    const pl = scope.querySelector(".primary-label"), pv = scope.querySelector(".primary-value");
+    return {
+      tool: activeTool.title, toolId: activeTool.id, inputs, formula,
+      result: pl || pv ? { label: cleanText(pl), value: cleanText(pv) } : null,
+      rows,
+      warnings: Array.from(scope.querySelectorAll(".bench-alert")).map((a) => cleanText(a)),
+    };
+  }
+  LK.logHook = (formula, anchor) => {
+    const cap = captureLog(formula, anchor);
+    if (!cap) { toast("Open a tool to log its result."); return false; }
+    const res = BLOG.add(cap);
+    if (!res.ok) { toast(res.error); return false; }
+    pulseLog();
+    return true;
+  };
+
+  function pulseLog() {
+    logBtn.classList.remove("is-pulse");
+    void logBtn.offsetWidth; // restart the animation when two entries are logged in a row
+    logBtn.classList.add("is-pulse");
+    setTimeout(() => logBtn.classList.remove("is-pulse"), 700);
+  }
+
+  function logRow(e, date) {
+    const del = h("button", { type: "button", class: "tube-icon log-del", title: "Delete this entry", "aria-label": "Delete entry" }, "×");
+    del.addEventListener("click", () => { BLOG.remove(date, e.id); });
+    const bits = e.inputs.map((i) => i.label + " " + i.value + (i.unit ? " " + i.unit : "")).join("; ");
+    return h("div", { class: "log-row" },
+      h("div", { class: "log-main" },
+        h("div", { class: "tube-head" }, h("b", { class: "log-time" }, e.time), h("span", { class: "log-tool" }, e.tool)),
+        bits ? h("div", { class: "tube-value log-inputs" }, bits) : null,
+        e.result ? h("div", { class: "log-result" }, (e.result.label ? e.result.label + ": " : "") + e.result.value) : null,
+        e.warnings.length ? h("div", { class: "log-warn" }, "! " + e.warnings.join(" ")) : null),
+      del);
+  }
+
+  function renderLog() {
+    const today = BLOG.dateKey();
+    const n = BLOG.count(today);
+    logLabel.textContent = n ? "Log (" + n + ")" : "Log";
+    logBtn.classList.toggle("has-tubes", n > 0);
+    if (logPanel.hasAttribute("hidden")) return;
+    const days = BLOG.dates();
+    if (days.indexOf(today) < 0) days.unshift(today);
+    if (days.indexOf(logDate) < 0) logDate = today;
+    const entries = BLOG.get(logDate);
+    const pick = h("select", { class: "log-date", "aria-label": "Log date" }, days.map((d) =>
+      h("option", { value: d }, d === today ? d + " (today)" : d)));
+    pick.value = logDate;
+    pick.addEventListener("change", () => { logDate = pick.value; renderLog(); });
+    logList.innerHTML = "";
+    if (!entries.length) {
+      logList.appendChild(h("p", { class: "tubes-empty" },
+        "Nothing logged for this day. Press ", h("b", null, "+ Log"), " on a formula bar to keep a calculation here."));
+    } else {
+      entries.slice().reverse().forEach((e) => logList.appendChild(logRow(e, logDate)));
+    }
+    const copy = h("button", { type: "button", class: "btn-copy log-eln", disabled: entries.length ? null : "" }, "Copy for ELN (Markdown)");
+    copy.addEventListener("click", async () => {
+      const text = BLOG.toMarkdown(logDate);
+      try { await navigator.clipboard.writeText(text); }
+      catch (err) { const t = h("textarea", null); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (_) {} t.remove(); }
+      copy.textContent = "Copied"; copy.classList.add("ok");
+      setTimeout(() => { copy.textContent = "Copy for ELN (Markdown)"; copy.classList.remove("ok"); }, 1600);
+    });
+    const clear = h("button", { type: "button", class: "tube-clear" }, "Clear day");
+    clear.addEventListener("click", () => { BLOG.clearDay(logDate); });
+    logPanel.innerHTML = "";
+    logPanel.append(
+      h("div", { class: "tubes-head" }, h("b", null, "Bench Log"), pick,
+        h("span", { class: "tubes-cap" }, entries.length + " / " + BLOG.MAX_PER_DAY)),
+      logList,
+      h("div", { class: "tubes-foot log-foot" }, copy, entries.length ? clear : null));
+  }
+
+  function openLog(on) {
+    const show = on === undefined ? logPanel.hasAttribute("hidden") : on;
+    if (show) { openTubes(false); logPanel.removeAttribute("hidden"); } else logPanel.setAttribute("hidden", "");
+    logBtn.setAttribute("aria-expanded", show ? "true" : "false");
+    if (show) renderLog();
+  }
+  logBtn.addEventListener("click", (e) => { e.stopPropagation(); openLog(); });
+  document.addEventListener("click", (e) => { if (!tubesDock.contains(e.target)) openLog(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") openLog(false); });
+  BLOG.onChange(renderLog);
+  tubesBtn.addEventListener("click", () => openLog(false));
+  renderLog();
+
   // The buttons that act on a finished result (js/ui.js calls these, in this order).
   // Bench Mode comes first: at the bench it is the one being aimed at with a gloved hand.
   LK.resultHooks.push((r) => (activeTool ? LK.benchMode.button(r, { toolId: activeTool.id, title: activeTool.title }) : null));

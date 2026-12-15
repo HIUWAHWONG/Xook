@@ -966,21 +966,21 @@ body.bench-open { overflow: hidden; }
 
 /* ---------- Active Tubes dock ---------- */
 .tubes-dock { position: fixed; top: 12px; right: 16px; z-index: 30; }
-.tubes-btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; font-weight: 550;
+.tubes-btn, .log-btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; font-weight: 550;
   padding: 0 12px; min-height: 32px; border-radius: 999px; cursor: pointer; color: var(--muted);
   border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 82%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
   box-shadow: var(--shadow); transition: color .15s, border-color .15s; }
-.tubes-btn:hover, .tubes-dock.is-open .tubes-btn { color: var(--text); border-color: var(--field-line); }
-.tubes-btn.has-tubes { color: var(--accent); }
+.tubes-btn:hover, .log-btn:hover, .tubes-dock.is-open .tubes-btn, .log-btn[aria-expanded="true"] { color: var(--text); border-color: var(--field-line); }
+.tubes-btn.has-tubes, .log-btn.has-tubes { color: var(--accent); }
 .tubes-mark { display: inline-flex; }
-.tubes-btn.is-pulse { animation: tube-pulse .65s ease-out; }
+.tubes-btn.is-pulse, .log-btn.is-pulse { animation: tube-pulse .65s ease-out; }
 @keyframes tube-pulse {
   0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
   45% { transform: scale(1.06); }
   100% { transform: scale(1); box-shadow: 0 0 0 12px rgba(10, 102, 255, 0); }
 }
-.tubes-panel { position: absolute; top: 40px; right: 0; width: min(320px, calc(100vw - 32px));
+.tubes-panel, .log-panel { position: absolute; top: 40px; right: 0; width: min(320px, calc(100vw - 32px));
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lift);
   overflow: hidden; }
 .tubes-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
@@ -1118,3 +1118,23 @@ body.bench-open { overflow: hidden; }
 
 /* Worked example at the end of a tool's bench guide */
 .page-info .worked { border-left: 3px solid var(--accent); padding-left: 12px; }
+
+/* ---------- Today's Bench Log (shares the Tubes dock) ---------- */
+.tubes-dock { display: flex; gap: 6px; align-items: center; }
+.log-btn { margin-left: 0; }
+.log-panel { width: min(360px, calc(100vw - 32px)); }
+.log-date { font: inherit; font-size: 11.5px; min-height: 24px; padding: 0 4px; border: 1px solid var(--field-line);
+  border-radius: 6px; background: var(--panel); color: var(--text); }
+.log-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: start; padding: 8px 12px;
+  border-bottom: 1px solid var(--line); }
+.log-row:last-child { border-bottom: 0; }
+.log-head, .log-main { min-width: 0; }
+.log-time { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); }
+.log-tool { font-size: 13px; font-weight: 550; color: var(--text); }
+.log-inputs { font-size: 11.5px; overflow-wrap: anywhere; }
+.log-result { font-size: 12.5px; font-weight: 550; color: var(--text); overflow-wrap: anywhere; }
+.log-warn { font-size: 11.5px; color: var(--warn); overflow-wrap: anywhere; }
+.log-foot .log-eln { font-weight: 600; border-color: var(--accent); color: var(--accent); }
+.log-foot .log-eln[disabled] { opacity: .5; cursor: not-allowed; }
+.log-foot .log-eln.ok { border-color: var(--ok); color: var(--ok); }
+.formula-log { margin-right: 4px; }
