@@ -30,6 +30,10 @@
       // Replicates usually come out of a plate-reader export, so a pasted column of Ct values is
       // turned into the comma-separated list these fields parse.
       [cTarg, cRef, tTarg, tRef].forEach((el) => LK.pasteNumbers(el));
+      // Shared-link values are applied after render and only fire input/change events, so listening
+      // for "change" recalculates once a link fills the fields. Manual typing still waits for the
+      // field to commit, so a half-typed list never flashes the validation error.
+      [cTarg, cRef, tTarg, tRef].forEach((el) => el.addEventListener("change", () => runDDCT()));
 
       const ddOut = h("div", { class: "tk-grid" });
       const ddExtra = h("div", { class: "tk-alerts" });

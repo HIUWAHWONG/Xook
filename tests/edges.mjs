@@ -189,6 +189,15 @@ check("qpcr", "Ct beyond the limit of detection", await body(p), /above 35/i);
 check("qpcr", "formula bar present", await body(p), /ddCt = .*fold = 2\^\(-/);
 await p.close();
 
+// A worked-example link fills the inputs by label key and must calculate without a button press.
+p = await open("qpcr");
+await p.goto("about:blank");
+await p.goto(`${base}/qpcr-calculator.html#/qpcr?control-target-gene-ct=24.1,24.0,23.9&control-reference-gene-ct=18.1,18.0,17.9&treatment-target-gene-ct=21.1,21.0,20.9&treatment-reference-gene-ct=18.0,18.1,17.9`, { waitUntil: "networkidle" });
+await p.waitForTimeout(600);
+check("qpcr", "URL params auto-calculate", await body(p), /8\.00/);
+check("qpcr", "URL params fill Control Target by label", await p.locator(".field").filter({ has: p.locator("label", { hasText: /^Control.*Target Gene Ct/ }) }).locator("input").inputValue(), /^24\.1,24\.0,23\.9$/);
+await p.close();
+
 p = await open("protein-wb");
 await p.waitForTimeout(600);
 check("protein-wb", "formula bar present", await body(p), /Standard curve: OD = /);
