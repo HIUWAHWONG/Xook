@@ -345,11 +345,12 @@
 
   // ---------- sidebar ----------
   const search = h("input", { type: "search", id: "search", placeholder: "Search " + tools.length + " tools…", autocomplete: "off", "aria-label": "Search tools" });
-  const kbd = h("kbd", { class: "search-kbd", "aria-hidden": "true", title: "Press / or Ctrl+K to jump" }, "/");
   const clear = h("button", { type: "button", class: "search-clear", "aria-label": "Clear search", title: "Clear" }, "×");
-  // Phones show one search row: this small button inside it opens the full palette (recipes, references), and the separate "Jump to" row is hidden.
-  const moreBtn = h("button", { type: "button", class: "palette-trigger palette-trigger-inline", "aria-label": "Search tools, recipes and references", title: "Search tools, recipes and references",
-    html: '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6"/></svg>' });
+  // One search control everywhere: typing filters the tool list, and this button inside the box opens the full palette
+  // (recipes, references). It shows the Ctrl+K keycap on desktop and a small icon on phones.
+  const moreBtn = h("button", { type: "button", class: "palette-trigger palette-trigger-inline", "aria-label": "Search tools, recipes and references", title: "Jump to a tool, recipe or reference (Ctrl+K or /)" },
+    h("span", { class: "palette-icon", "aria-hidden": "true", html: '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4h10M3 8h10M3 12h6"/></svg>' }),
+    shortcutBadge());
   const nav = h("nav", { class: "nav", "aria-label": "Tools" });
   const installBtn = h("button", { type: "button", class: "install-btn is-hidden" }, "Install app");
   const sidebar = h("aside", { class: "sidebar", id: "sidebar" },
@@ -358,8 +359,7 @@
         h("span", { class: "brand-mark", "aria-hidden": "true", html: ICON.mark }),
         h("span", null, h("span", { class: "brand-name" }, "Xook"),
           h("span", { class: "brand-sub" }, "\u201cshohk\u201d \u00b7 Calculate · Plot · Simulate")))),
-    h("div", { class: "search-box" }, search, kbd, clear, moreBtn),
-    h("button", { type: "button", class: "palette-trigger palette-trigger-side", title: "Jump to a tool, recipe or reference (Ctrl+K)" }, "Jump to\u2026", shortcutBadge()),
+    h("div", { class: "search-box" }, search, clear, moreBtn),
     installBtn,
     nav,
     h("div", { class: "sidebar-foot" },
@@ -376,7 +376,6 @@
   function renderNav() {
     const q = search.value.trim();
     clear.classList.toggle("is-visible", q.length > 0);
-    kbd.classList.toggle("is-hidden", q.length > 0);
     nav.innerHTML = "";
     let any = false;
     const favs = favorites.map(byId).filter((t) => t && matches(t, q));

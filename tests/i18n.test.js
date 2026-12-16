@@ -277,7 +277,7 @@ test("the home page ships the nine most-used tools as crawlable links", () => {
   // shortcut it advertises has to actually be bound, and bound only when nothing is being typed
   // into - otherwise a slash in a sequence box would jump focus to the sidebar.
   const app = read("js", "app.js");
-  assert.ok(/class: "search-kbd"[^)]*\}, "\/"\)/.test(app), "a / keycap sits in the search box");
+  assert.ok(/palette-trigger-inline[\s\S]{0,600}shortcutBadge\(\)\);/.test(app), "a shortcut keycap sits in the search box");
   assert.ok(/e\.key === "\/" && !typing/.test(app), "and / is bound, but not while typing");
 });
 
