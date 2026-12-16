@@ -25,7 +25,7 @@
       + "automation virtual deck dilution plate drug screen protocol python csv hamilton tecan",
     render(root) {
       const F = XK.figui, L = XK.liquidHandler;
-      const store = XK.store("liquid-handler", { sources: "", transfers: "", concUnit: "uM" });
+      const store = XK.store("liquid-handler", { sources: "", transfers: "", concUnit: "uM", pipette: L.DEFAULT_PIPETTE, dmso: String(L.DMSO_LIMIT_PCT), mode: "single", autoMix: true });
       const st = store.data;
       let sim = null, svg = null;
 
@@ -40,6 +40,7 @@
           { key: "Volume_uL", label: "Volume_uL", type: "number", required: true, placeholder: "100", aliases: ["volume", "vol", "fill"], example: ["8000", "100"] },
           { key: "Conc", label: "Conc", type: "number", placeholder: "blank = diluent", aliases: ["concentration"], example: ["", "100"] },
           { key: "DMSO_pct", label: "DMSO_pct", type: "number", placeholder: "0", aliases: ["dmso", "dmsopercent"], example: ["0", "1"] },
+          { key: "Liquid_Class", label: "Liquid_Class", type: "text", placeholder: "Aqueous", aliases: ["liquidclass", "class"], example: ["Aqueous", "Aqueous"] },
         ],
         onChange: () => onTables() });
       const transfersTable = XK.dataTable.create({
@@ -50,18 +51,31 @@
           { key: "Volume_uL", label: "Volume_uL", type: "number", required: true, placeholder: "20", aliases: ["volume", "vol", "ul"], example: ["180", "20"] },
         ],
         onChange: () => onTables() });
-      const pipetteSel = F.select(L.DEFAULT_PIPETTE, Object.keys(L.PIPETTES).map((k) => ({ value: k, label: L.PIPETTES[k].label })), () => run());
+      const pipetteOptions = Object.keys(L.PIPETTES).map((k) => ({ value: k, label: L.PIPETTES[k].label }));
+      const pipetteSel = F.select(L.PIPETTES[st.pipette] ? st.pipette : L.DEFAULT_PIPETTE, pipetteOptions, () => { st.pipette = pipetteSel.value; store.touch(); run(); });
       pipetteSel.setAttribute("aria-label", "Robot and pipette");
-      const dmsoIn = F.textInput(String(L.DMSO_LIMIT_PCT), "0.1", () => run());
+      pipetteSel.id = pipetteSel.name = "lh-pipette";
+      const dmsoIn = F.textInput(st.dmso || String(L.DMSO_LIMIT_PCT), "0.1", () => { st.dmso = dmsoIn.value; store.touch(); run(); });
       dmsoIn.setAttribute("aria-label", "DMSO limit");
+      dmsoIn.id = dmsoIn.name = "lh-dmso-limit";
       dmsoIn.inputMode = "decimal";
+      const modeSel = F.select(st.mode === "distribute" ? "distribute" : "single",
+        [{ value: "single", label: "Single transfer" }, { value: "distribute", label: "Multi-dispense (distribute)" }],
+        () => { st.mode = modeSel.value; store.touch(); run(); });
+      modeSel.setAttribute("aria-label", "Transfer mode");
+      modeSel.id = modeSel.name = "lh-transfer-mode";
+      const mixBox = F.checkbox("Auto-mix (wells with several liquids or reused as a source)", st.autoMix !== false, () => { st.autoMix = mixInput.checked; store.touch(); run(); });
+      const mixInput = mixBox.querySelector("input");
+      mixInput.setAttribute("aria-label", "Auto-mix");
+      mixInput.id = mixInput.name = "lh-auto-mix";
       const unitIn = F.textInput(st.concUnit || "uM", "uM", () => { st.concUnit = unitIn.value; store.touch(); run(); });
       unitIn.setAttribute("aria-label", "Concentration unit");
+      unitIn.id = unitIn.name = "lh-conc-unit";
 
       const exampleBtn = h("button", { type: "button", class: "btn" }, "Load worked example");
       exampleBtn.addEventListener("click", () => {
         const ex = L.exampleTables();
-        sourcesTable.value = ex.sources; transfersTable.value = ex.transfers; unitIn.value = ex.concUnit;
+        sourcesTable.value = ex.sources; transfersTable.value = ex.transfers; unitIn.value = ex.concUnit; st.concUnit = ex.concUnit;
         onTables();
       });
       const clearBtn = h("button", { type: "button", class: "btn" }, "Clear");
@@ -86,15 +100,29 @@
       const ackBox = F.checkbox("Acknowledge solvent warning", false, () => renderExport(sim));
       const ackInput = ackBox.querySelector("input");
       ackBox.hidden = true;
+      const previewPre = h("pre", { class: "lh-script", tabindex: "0", style: "max-height:22em;overflow:auto;font-size:12px;white-space:pre;margin:0" });
+      const copyScriptBtn = h("button", { type: "button", class: "btn" }, "Copy script");
+      const previewNote = h("p", { class: "hint" });
+      const previewBox = h("details", { class: "card method" }, h("summary", null, "Preview Opentrons Python script"),
+        h("div", { class: "method-body" }, h("p", { class: "tally-actions" }, copyScriptBtn), previewNote, previewPre));
+      copyScriptBtn.addEventListener("click", async () => {
+        try { exportText("py"); } catch (e) { XK.toast(e.message); return; }
+        try { await navigator.clipboard.writeText(previewPre.textContent); XK.toast("Script copied"); }
+        catch (e) { XK.toast("Copy blocked by the browser: select the script and copy it by hand"); }
+      });
       const pyBtn = h("button", { type: "button", class: "btn" }, "Opentrons Python (.py)");
       const csvBtn = h("button", { type: "button", class: "btn" }, "CSV worklist (.csv)");
       pyBtn.addEventListener("click", () => exportFile("py"));
       csvBtn.addEventListener("click", () => exportFile("csv"));
 
+      const exportText = (kind) => (kind === "py"
+        ? L.compilePython(sim, { version: XK.version, acknowledgeRisks: ackInput.checked })
+        : L.compileCsv(sim, { acknowledgeRisks: ackInput.checked }));
       function exportFile(kind) {
         try {
-          if (kind === "py") XK.data.download("liquid-handler-protocol.py", L.compilePython(sim, { version: XK.version, acknowledgeRisks: ackInput.checked }), "text/x-python;charset=utf-8");
-          else XK.data.download("liquid-handler-worklist.csv", L.compileCsv(sim, { acknowledgeRisks: ackInput.checked }), "text/csv;charset=utf-8");
+          const text = exportText(kind);
+          if (kind === "py") XK.data.download("liquid-handler-protocol.py", text, "text/x-python;charset=utf-8");
+          else XK.data.download("liquid-handler-worklist.csv", text, "text/csv;charset=utf-8");
         } catch (e) { XK.toast(e.message); }
       }
 
@@ -142,7 +170,7 @@
             const px = (v) => Math.max(0, Math.min(TUBE_H, v / scale * TUBE_H));
             const bad = s.status === "short";
             const tube = el("g", { "data-tube": s.id });
-            tube.appendChild(el("title", null, s.id + " (" + s.reagent + "): loaded " + num(s.startUl) + " µL, left " + num(s.endUl) + " µL, needs "
+            tube.appendChild(el("title", null, s.id + " (" + s.reagent + (s.liquidClass !== "Aqueous" ? ", " + s.liquidClass.toLowerCase() : "") + "): loaded " + num(s.startUl) + " µL, left " + num(s.endUl) + " µL, needs "
               + num(s.demandUl) + " µL + " + s.deadUl + " µL dead volume = " + s.recommendedFillUl + " µL"));
             tube.appendChild(el("rect", { x, y: top, width: 26, height: TUBE_H, rx: 4, fill: "none", stroke: bad ? T.bad : T.muted, "stroke-width": bad ? 2 : 1 }));
             tube.appendChild(el("rect", { x: x + 1, y: top + TUBE_H - px(s.startUl), width: 24, height: px(s.startUl), fill: bad ? "#f6c9c9" : "#cfe0fb" }));
@@ -228,9 +256,12 @@
         summaryHost.textContent = "";
         const rows = [
           ["Transfers run / planned", res.summary.executed + " / " + res.summary.transfers],
-          ["Tips used", res.tips.used + (res.tips.saved ? " (" + res.tips.saved + " fewer than one per transfer)" : "") + (res.tips.racks > 1 ? ", " + res.tips.racks + " tip racks" : "")],
+          ["Tips used", res.tips.used + (res.tips.saved ? " (" + res.tips.saved + " fewer than one per transfer)" : "")],
+          ["Tip racks needed", res.tips.used ? res.summary.tipRacks + " (" + res.pipette.tiprack.replace(/^opentrons_(flex_)?/, "").replace(/_/g, " ") + ")" : "0"],
+          ["Estimated runtime", res.events.length ? "about " + num(res.summary.runtimeMin, 1) + " min (rough: fixed time per action plus volume at the default flow rate)" : "none"],
           ["Tip changes forced", res.tips.forced ? res.tips.forced + ": " + res.tips.reasons.slice(0, 3).map((r) => "step " + r.step + ", " + r.text).join("; ") + (res.tips.reasons.length > 3 ? "; …" : "") : "none"],
           ["Wells filled", String(res.summary.wellsUsed)],
+          ["Mixing and aspirations", res.summary.mixes + " mix step" + (res.summary.mixes === 1 ? "" : "s") + ", " + res.summary.aspirates + " aspirate" + (res.summary.aspirates === 1 ? "" : "s")],
           ["Wells above the DMSO limit", res.summary.risks ? res.summary.risks + " (limit " + sig(limit) + "% v/v)" : "none (limit " + sig(limit) + "% v/v)"],
         ];
         summaryHost.appendChild(h("div", { class: "card" }, h("h2", { class: "card-title" }, "Dry-run result"),
@@ -252,7 +283,13 @@
         const blockers = L.exportBlockers(res, { acknowledgeRisks: ackInput.checked });
         // Solvent risks only need a tick; any fatal error keeps the exports locked whatever the box says.
         ackBox.hidden = !(res.risks.length && !res.errors.length);
-        pyBtn.disabled = csvBtn.disabled = blockers.length > 0;
+        pyBtn.disabled = csvBtn.disabled = copyScriptBtn.disabled = blockers.length > 0;
+        // The preview shows exactly what the .py download would contain, and is empty while the export is locked.
+        if (blockers.length) { previewPre.textContent = ""; previewNote.textContent = "The script appears here once the export is allowed."; }
+        else {
+          try { previewPre.textContent = exportText("py"); previewNote.textContent = "The same script as the download. Paste it into the Opentrons App or simulator."; }
+          catch (e) { previewPre.textContent = ""; previewNote.textContent = e.message; }
+        }
         const short = res.sources.some((s) => s.shortfallUl > 0);
         applyBtn.hidden = !short;
         exportNote.textContent = blockers.length
@@ -273,7 +310,8 @@
 
       function run() {
         const limit = parseFloat(dmsoIn.value);
-        const opts = { pipette: pipetteSel.value, dmsoLimitPct: limit > 0 ? limit : L.DMSO_LIMIT_PCT, wellMaxUl: L.PLATE_MAX_UL };
+        const opts = { pipette: pipetteSel.value, dmsoLimitPct: limit > 0 ? limit : L.DMSO_LIMIT_PCT, wellMaxUl: L.PLATE_MAX_UL,
+          transferMode: modeSel.value, autoMix: mixInput.checked };
         sim = L.analyze(sourcesTable.value, transfersTable.value, opts);
         svg = drawDeck(sim);
         stage.textContent = "";
@@ -298,7 +336,10 @@
             + "a step was blocked if it would draw a tube below its dead volume (" + L.TUBES["1.5 mL"].deadUl + " µL for a 1.5 mL tube, " + L.TUBES["15 mL"].deadUl + " µL for a 15 mL tube) or fill a well above " + L.PLATE_MAX_UL + " µL. "
             + "A tip was reused only when the next liquid carried at least as much of every reagent and of DMSO as the tip had already contacted, and was otherwise replaced (" + res.tips.used + " tips used). "
             + "The final DMSO fraction of every well was calculated from the volumes added, assuming additive volumes, and compared with a limit of " + sig(opts.dmsoLimitPct) + "% (v/v).",
-          "The steps were exported as an Opentrons Python API protocol or a CSV worklist for [robot model, pipette, labware and firmware to be confirmed]. The dry run does not model mixing, liquid class, evaporation or robot calibration.",
+          (opts.autoMix ? "Wells that received several DMSO-containing liquids or served as a source were mixed (" + res.summary.mixes + " mix steps), and a tip that had been in a plate well was never put into a source tube. " : "A tip that had been in a plate well was never put into a source tube. ")
+            + (opts.transferMode === "distribute" ? "Equal consecutive transfers from one aqueous tube were run as multi-dispense. " : "")
+            + "Viscous and volatile sources were compiled with slower flow and a pause, or a blow-out, as generic settings.",
+          "The steps were exported as an Opentrons Python API protocol or a CSV worklist for [robot model, pipette, labware and firmware to be confirmed]. The dry run does not model evaporation or robot calibration, and the flow-rate factors, pauses and runtime estimate are generic, not measured for [the liquids used].",
         ]);
       }
 
@@ -315,15 +356,15 @@
         controls: [
           h("section", { class: "card fig-data" },
             h("div", { class: "field" }, h("label", null, "Source tubes"), sourcesTable.el),
-            h("p", { class: "fig-hint" }, "One tube per row. Leave Position blank to fill the rack automatically. Conc blank means a diluent that never forces a tip change."),
+            h("p", { class: "fig-hint" }, "One tube per row. Leave Position blank to fill the rack automatically. Conc blank means a diluent that never forces a tip change. Liquid_Class is optional: Aqueous (default), Viscous (slower flow, pause after aspirating) or Volatile (blow-out)."),
             h("div", { class: "field" }, h("label", null, "Transfer steps"), transfersTable.el),
             h("p", { class: "fig-hint" }, "Dest takes wells such as A1, A1:A3 or A1:H3, comma separated; each well gets its own transfer. Use plate:A1 as the source to pipette from a plate well."),
             h("div", { class: "fig-opts" },
-              F.field("Robot & pipette", pipetteSel), F.field("DMSO limit (% v/v)", dmsoIn), F.field("Concentration unit", unitIn)),
+              F.field("Robot & pipette", pipetteSel), F.field("DMSO limit (% v/v)", dmsoIn), F.field("Concentration unit", unitIn), F.field("Transfer mode", modeSel), mixBox),
             h("p", { class: "tally-actions" }, exampleBtn, clearBtn)),
         ],
         stage: [stage, F.exportBar(() => svg, "liquid-handler-deck"), alertHost,
-          ackBox, h("div", { class: "result-actions" }, applyBtn, pyBtn, csvBtn), exportNote, methodsRow.el, formulaHost, summaryHost, logHost],
+          ackBox, h("div", { class: "result-actions" }, applyBtn, pyBtn, csvBtn), previewBox, exportNote, methodsRow.el, formulaHost, summaryHost, logHost],
       });
 
       root.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"),
@@ -335,7 +376,12 @@
           + "<p><b>Tips.</b> A tip is reused while the next liquid carries at least as much of every reagent, and of DMSO, as the tip has already touched "
           + "(low to high concentration, same reagent). A different reagent or a high-to-low step drops the tip and picks up a new one.</p>"
           + "<p><b>DMSO.</b> The final fraction of a well is the DMSO volume added divided by the total volume, compared with the limit (default 0.1% v/v).</p>"
-          + "<p>Scope: volumes are assumed additive, dispensing is above the liquid, and mixing, liquid class, evaporation and robot calibration are not modelled. "
+          + "<p><b>Well carry-over.</b> A tip that has taken liquid from a plate well, or been dipped into one to mix, is replaced before the next source tube, so a stock is never contaminated by well liquid.</p>"
+          + "<p><b>Liquid class.</b> The optional Liquid_Class column (Aqueous, Viscous, Volatile) changes the exported Python only: Viscous aspirates and dispenses at 30% of the default flow rate and pauses 1.5 s after aspirating; Volatile blows out after each dispense. These are generic starting points, not calibrated values.</p>"
+          + "<p><b>Auto-mix.</b> A well that receives several liquids with DMSO, or that a later step takes liquid from, is mixed three times (half its volume, within the pipette range) after its last filling step. Without auto-mix such wells are flagged.</p>"
+          + "<p><b>Multi-dispense.</b> Consecutive equal transfers from one aqueous tube share one aspirate, up to the pipette maximum; mixed, viscous and volatile steps are not grouped.</p>"
+          + "<p><b>Runtime and tip racks.</b> The runtime adds a fixed time per tip, move and mix to volume divided by the pipette&#39;s nominal flow rate, so treat it as a rough planning figure. Tip racks are the tips used divided by 96, rounded up.</p>"
+          + "<p>Scope: volumes are assumed additive, dispensing is above the liquid unless mixing, and evaporation and robot calibration are not modelled. "
           + "It rehearses protocol logic; confirm the script in the Opentrons simulator and with a water test before using reagents.</p>" })));
 
       run();

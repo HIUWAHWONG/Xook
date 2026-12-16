@@ -13,10 +13,18 @@
  *      reagent). A different reagent or a high-to-low step drops the tip and picks up a new one.
  *   3. Solvent limit: the DMSO fraction of every well after all transfers is checked against a limit.
  *
+ * A tip that has aspirated from a plate well (or been dipped into one to mix) holds well liquid, so it
+ * is never put into a source tube again: the next tube step forces a new tip ("well-carryover").
+ *
+ * Optional behaviours: a Liquid_Class per source tube (Aqueous, Viscous, Volatile) that changes the
+ * compiled flow rates, post-aspiration dwell and blow-out; auto-mix of wells that receive several
+ * liquids or that are later used as a source; and a multi-dispense (distribute) transfer mode.
+ *
  * Model limits: volumes are additive, dispensing is assumed to be above the liquid (no tip contact
- * in the destination), nothing is mixed, and liquid class, evaporation and carry-over inside the tip
- * are not modelled. A reagent without a concentration is treated as a neutral diluent and never
- * forces a tip change. The output is a rehearsal of protocol logic, not a calibration of a robot.
+ * in the destination) except when a mix is added, and evaporation and carry-over inside the tip are not
+ * modelled. Flow-rate factors, dwell and the runtime estimate are generic values, not calibrations.
+ * A reagent without a concentration is treated as a neutral diluent and never forces a tip change.
+ * The output is a rehearsal of protocol logic, not a calibration of a robot.
  *
  * No DOM and no dependencies, so the whole module is tested in Node.
  */
@@ -29,6 +37,13 @@
   const PLATE_ROWS = "ABCDEFGH";
   const PLATE_COLS = 12;
   const TIPS_PER_RACK = 96;
+  // Liquid classes: how the compiled script treats a source. Factors scale the pipette's default flow rate.
+  const LIQUID_CLASSES = ["Aqueous", "Viscous", "Volatile"];
+  const VISCOUS_FLOW_FACTOR = 0.3;   // aspirate and dispense at 30% of the default flow rate
+  const VISCOUS_DWELL_S = 1.5;       // seconds to wait after aspirating, so the liquid can follow the plunger
+  const MIX_REPS = 3;
+  // Rough time per action (seconds) for the runtime estimate; deck travel is folded into these.
+  const TIME_S = { pick_up_tip: 6, drop_tip: 4, move: 3, blow_out: 2, mix_rep_overhead: 1 };
 
   const TUBES = {
     "1.5 mL": { label: "1.5 mL tube", deadUl: 15, maxUl: 1500, rows: 4, cols: 6, labware: "opentrons_24_tuberack_eppendorf_1.5ml_safelock_snapcap" },
@@ -37,11 +52,11 @@
   const TUBE_ORDER = ["1.5 mL", "15 mL"];
 
   const PIPETTES = {
-    "ot2-p20": { robot: "ot2", label: "OT-2 P20 single-channel (1-20 uL)", minUl: 1, maxUl: 20, instrument: "p20_single_gen2", mount: "left", tiprack: "opentrons_96_tiprack_20ul" },
-    "ot2-p300": { robot: "ot2", label: "OT-2 P300 single-channel (20-300 uL)", minUl: 20, maxUl: 300, instrument: "p300_single_gen2", mount: "right", tiprack: "opentrons_96_tiprack_300ul" },
-    "ot2-p1000": { robot: "ot2", label: "OT-2 P1000 single-channel (100-1000 uL)", minUl: 100, maxUl: 1000, instrument: "p1000_single_gen2", mount: "right", tiprack: "opentrons_96_tiprack_1000ul" },
-    "flex-50": { robot: "flex", label: "Flex 1-channel 50 uL (1-50 uL)", minUl: 1, maxUl: 50, instrument: "flex_1channel_50", mount: "left", tiprack: "opentrons_flex_96_tiprack_50ul" },
-    "flex-1000": { robot: "flex", label: "Flex 1-channel 1000 uL (5-1000 uL)", minUl: 5, maxUl: 1000, instrument: "flex_1channel_1000", mount: "left", tiprack: "opentrons_flex_96_tiprack_1000ul" },
+    "ot2-p20": { robot: "ot2", flowUlS: 7.56, label: "OT-2 P20 single-channel (1-20 uL)", minUl: 1, maxUl: 20, instrument: "p20_single_gen2", mount: "left", tiprack: "opentrons_96_tiprack_20ul" },
+    "ot2-p300": { robot: "ot2", flowUlS: 92.86, label: "OT-2 P300 single-channel (20-300 uL)", minUl: 20, maxUl: 300, instrument: "p300_single_gen2", mount: "right", tiprack: "opentrons_96_tiprack_300ul" },
+    "ot2-p1000": { robot: "ot2", flowUlS: 137.35, label: "OT-2 P1000 single-channel (100-1000 uL)", minUl: 100, maxUl: 1000, instrument: "p1000_single_gen2", mount: "right", tiprack: "opentrons_96_tiprack_1000ul" },
+    "flex-50": { robot: "flex", flowUlS: 35, label: "Flex 1-channel 50 uL (1-50 uL)", minUl: 1, maxUl: 50, instrument: "flex_1channel_50", mount: "left", tiprack: "opentrons_flex_96_tiprack_50ul" },
+    "flex-1000": { robot: "flex", flowUlS: 160, label: "Flex 1-channel 1000 uL (5-1000 uL)", minUl: 5, maxUl: 1000, instrument: "flex_1channel_1000", mount: "left", tiprack: "opentrons_flex_96_tiprack_1000ul" },
   };
   const DEFAULT_PIPETTE = "ot2-p300";
 
@@ -51,7 +66,7 @@
   };
   const PLATE_LABWARE = "nest_96_wellplate_200ul_flat";
 
-  const SOURCE_HEADER = ["ID", "Reagent", "Tube", "Position", "Volume_uL", "Conc", "DMSO_pct"];
+  const SOURCE_HEADER = ["ID", "Reagent", "Tube", "Position", "Volume_uL", "Conc", "DMSO_pct", "Liquid_Class"];
   const TRANSFER_HEADER = ["Source", "Dest", "Volume_uL"];
   const CSV_HEADER = ["Step", "Action", "Source_Slot", "Source_Well", "Dest_Well", "Volume_uL", "Tip_Change", "DMSO_Pct"];
 
@@ -144,8 +159,9 @@
     volume: (n) => n.indexOf("vol") === 0 || n === "fill",
     conc: (n) => n.indexOf("conc") === 0,
     dmso: (n) => n.indexOf("dmso") === 0,
+    liquidClass: (n) => n === "liquidclass" || n === "class" || n === "lc",
   };
-  const SOURCE_ORDER = ["id", "reagent", "tube", "position", "volume", "conc", "dmso"];
+  const SOURCE_ORDER = ["id", "reagent", "tube", "position", "volume", "conc", "dmso", "liquidClass"];
   const TRANSFER_COLS = {
     source: (n) => n === "source" || n === "from" || n === "src" || n === "sourceid",
     dest: (n) => n === "dest" || n === "destination" || n === "to" || n === "well" || n === "wells" || n === "target" || n === "destwells",
@@ -182,6 +198,16 @@
     if (raw === "15" || raw === "15ml" || raw === "falcon" || raw === "conical") return "15 mL";
     return null;
   };
+
+  /** "", "water" -> "Aqueous"; "viscous", "glycerol" -> "Viscous"; "volatile" -> "Volatile"; anything else -> null. */
+  function normLiquidClass(s) {
+    const raw = String(s == null ? "" : s).trim().toLowerCase();
+    if (raw === "" || raw === "aqueous" || raw === "aq" || raw === "water") return "Aqueous";
+    if (raw === "viscous" || raw === "glycerol") return "Viscous";
+    if (raw === "volatile" || raw === "organic") return "Volatile";
+    return null;
+  }
+  const CLASS_RANK = { Aqueous: 0, Volatile: 1, Viscous: 2 };
 
   function tubePositions(type) {
     const t = TUBES[type], out = [];
@@ -220,7 +246,9 @@
       let tube = normTube(cell(r, "tube"));
       if (tube === null) { errors.push({ code: "parse", line: r.line, message: where + ": the tube type of " + id + " has to be 1.5 mL or 15 mL." }); continue; }
       if (tube === "") tube = volume > TUBES["1.5 mL"].maxUl ? "15 mL" : "1.5 mL";
-      sources.push({ id, reagent: cell(r, "reagent").trim() || id, tube, position: cell(r, "position").trim(), volumeUl: volume,
+      const liquidClass = normLiquidClass(cell(r, "liquidClass"));
+      if (liquidClass === null) { errors.push({ code: "parse", line: r.line, message: where + ": the Liquid_Class of " + id + " has to be Aqueous, Viscous or Volatile." }); continue; }
+      sources.push({ liquidClass, id, reagent: cell(r, "reagent").trim() || id, tube, position: cell(r, "position").trim(), volumeUl: volume,
         conc: conc !== null && conc > 0 ? conc : null, dmsoPct: dmso || 0, line: r.line });
     }
     // Racks: explicit positions first, so that a blank one never takes a place somebody asked for.
@@ -278,6 +306,8 @@
   const sameOrMore = (now, before) => now >= before * (1 - 1e-9) - 1e-12;
   /** Why a tip that has touched `tip` cannot go into `liquid`, or null when it can. */
   function tipConflict(tip, liquid) {
+    // A tip that has been in a plate well holds well liquid: it must not go back into a stock tube.
+    if (tip.touchedWell && liquid.kind === "tube") return { kind: "well-carryover", text: "well-carryover (the tip touched plate liquid, so it cannot enter a source tube)" };
     for (const name of Object.keys(tip.analytes)) {
       const have = liquid.analytes[name];
       if (have === undefined) return { kind: "reagent", text: "different reagent (" + name + ")" };
@@ -299,7 +329,22 @@
     return { foldNeeded: fold, topUpToUl: topUp <= wellMax ? topUp : null, maxDmsoUl: allowedUl, text };
   }
 
-  const defaults = (o) => Object.assign({ pipette: DEFAULT_PIPETTE, dmsoLimitPct: DMSO_LIMIT_PCT, wellMaxUl: PLATE_MAX_UL }, o || {});
+  const defaults = (o) => Object.assign({ pipette: DEFAULT_PIPETTE, dmsoLimitPct: DMSO_LIMIT_PCT, wellMaxUl: PLATE_MAX_UL, autoMix: false, transferMode: "single" }, o || {});
+
+  /** Rough run time in seconds for a list of events: fixed time per action plus volume over the (class-scaled) flow rate. */
+  function estimateRuntimeS(events, pip) {
+    const flow = pip.flowUlS || 50;
+    const rate = (cls) => flow * (cls === "Viscous" ? VISCOUS_FLOW_FACTOR : 1);
+    let t = 0;
+    for (const e of events) {
+      if (e.type === "pick_up_tip") t += TIME_S.pick_up_tip;
+      else if (e.type === "drop_tip") t += TIME_S.drop_tip;
+      else if (e.type === "aspirate") t += TIME_S.move + e.volumeUl / rate(e.liquidClass) + (e.liquidClass === "Viscous" ? VISCOUS_DWELL_S : 0);
+      else if (e.type === "dispense") t += TIME_S.move + e.volumeUl / rate(e.liquidClass) + (e.liquidClass === "Volatile" ? TIME_S.blow_out : 0);
+      else if (e.type === "mix") t += TIME_S.move + e.reps * (2 * e.volumeUl / rate(e.liquidClass) + TIME_S.mix_rep_overhead);
+    }
+    return t;
+  }
 
   /**
    * Replay the transfers. sources and steps come from parseSources and parseTransfers; parseErrors are
@@ -326,17 +371,38 @@
     const unknown = {};        // source id -> first step
     const events = [], transfers = [];
     const tips = { used: 0, forced: 0, reasons: [] };
-    let tip = null, lowVolume = [];
+    let tip = null, lowVolume = [], grp = null;
+    const transferKey = (src) => (src.kind === "tube" ? "t:" + src.id.toUpperCase() : "w:" + src.well);
+
+    // Which wells need mixing: they receive more than one liquid (with DMSO among them), or a later step takes liquid from them.
+    const lastIdx = {}, srcKeys = {}, firstSrc = {}, dmsoIn = {};
+    steps.forEach((st, i) => {
+      lastIdx[st.dest] = i;
+      (srcKeys[st.dest] = srcKeys[st.dest] || new Set()).add(transferKey(st.source));
+      if (st.source.kind === "tube") { const t0 = tubes[st.source.id.toUpperCase()]; if (t0 && t0.src.dmsoPct > 0) dmsoIn[st.dest] = true; }
+      else if (firstSrc[st.source.well] === undefined) firstSrc[st.source.well] = i;
+    });
+    const mixStep = new Set(), mixWells = [];
+    for (const d of Object.keys(lastIdx)) {
+      let why = null;
+      if (srcKeys[d].size > 1 && dmsoIn[d]) { mixStep.add(lastIdx[d]); why = "several liquids with DMSO"; }
+      if (firstSrc[d] !== undefined) {
+        let j = -1;
+        steps.forEach((st, i) => { if (i < firstSrc[d] && st.dest === d) j = i; });
+        if (j >= 0) { mixStep.add(j); why = "used as a source"; }
+      }
+      if (why) mixWells.push({ well: d, why });
+    }
 
     const liquidOf = (src) => {
       if (src.kind === "tube") {
         const s = tubes[src.id.toUpperCase()].src;
-        return { analytes: s.conc ? { [s.reagent]: s.conc } : {}, dmso: s.dmsoPct };
+        return { kind: "tube", cls: s.liquidClass || "Aqueous", analytes: s.conc ? { [s.reagent]: s.conc } : {}, dmso: s.dmsoPct };
       }
       const w = wells[src.well];
       const analytes = {};
       for (const k of Object.keys(w.amounts)) if (w.amounts[k] > 0) analytes[k] = w.amounts[k] / w.volUl;
-      return { analytes, dmso: w.volUl > 0 ? w.dmsoUl / w.volUl * 100 : 0 };
+      return { kind: "well", cls: w.cls || "Aqueous", analytes, dmso: w.volUl > 0 ? w.dmsoUl / w.volUl * 100 : 0 };
     };
 
     const srcInfo = (src) => (src.kind === "tube"
@@ -387,12 +453,14 @@
       const liquid = liquidOf(st.source);
       const conflict = tip ? tipConflict(tip, liquid) : null;
       if (!tip || conflict) {
-        if (tip) { events.push({ type: "drop_tip", transfer: n }); tips.forced++; tips.reasons.push({ step: n, text: conflict.text }); }
-        events.push({ type: "pick_up_tip", transfer: n, reason: conflict ? conflict.text : "first tip" });
+        if (tip) { events.push({ type: "drop_tip", transfer: n }); tips.forced++; tips.reasons.push({ step: n, kind: conflict.kind, text: conflict.text }); }
+        events.push({ type: "pick_up_tip", transfer: n, kind: conflict ? conflict.kind : "first", reason: conflict ? conflict.text : "first tip" });
         tips.used++;
-        tip = { analytes: {}, dmso: 0 };
+        tip = { analytes: {}, dmso: 0, touchedWell: false };
+        grp = null;
         rec.tipChange = conflict ? conflict.text : "first tip";
       }
+      if (st.source.kind === "well") tip.touchedWell = true;
       for (const k of Object.keys(liquid.analytes)) tip.analytes[k] = Math.max(tip.analytes[k] || 0, liquid.analytes[k]);
       tip.dmso = Math.max(tip.dmso, liquid.dmso);
 
@@ -400,8 +468,18 @@
       const parts = Math.max(1, Math.ceil(st.volumeUl / pip.maxUl - 1e-9));
       const part = st.volumeUl / parts;
       const info = srcInfo(st.source);
+      // Multi-dispense: one aspirate feeds consecutive equal transfers from the same plain aqueous tube.
+      const key = transferKey(st.source);
+      const extend = o.transferMode === "distribute" && grp && grp.key === key && grp.part === part && parts === 1 && grp.total + part <= pip.maxUl + 1e-9;
+      const groupable = o.transferMode === "distribute" && st.source.kind === "tube" && parts === 1 && liquid.cls === "Aqueous";
+      if (!extend) grp = null;
       for (let p = 0; p < parts; p++) {
-        events.push({ type: "aspirate", transfer: n, source: info, dest: st.dest, volumeUl: part, dmsoPct: liquid.dmso });
+        if (extend) { grp.ev.volumeUl += part; grp.ev.dispenses++; grp.total += part; }
+        else {
+          const ev = { type: "aspirate", transfer: n, source: info, dest: st.dest, volumeUl: part, dmsoPct: liquid.dmso, liquidClass: liquid.cls, dispenses: 1 };
+          events.push(ev);
+          if (groupable) grp = { ev, key, part, total: part };
+        }
         // The state changes between the two events so that a later step sees this one.
         if (t) { t.remaining -= part; t.lowest = Math.min(t.lowest, t.remaining); }
         else {
@@ -412,7 +490,18 @@
         for (const k of Object.keys(liquid.analytes)) dest.amounts[k] = (dest.amounts[k] || 0) + part * liquid.analytes[k];
         dest.dmsoUl += part * liquid.dmso / 100;
         dest.volUl += part;
-        events.push({ type: "dispense", transfer: n, source: info, dest: st.dest, volumeUl: part, dmsoPct: dest.volUl > 0 ? dest.dmsoUl / dest.volUl * 100 : 0 });
+        if ((CLASS_RANK[liquid.cls] || 0) > (CLASS_RANK[dest.cls] || 0)) dest.cls = liquid.cls;
+        events.push({ type: "dispense", transfer: n, source: info, dest: st.dest, volumeUl: part, dmsoPct: dest.volUl > 0 ? dest.dmsoUl / dest.volUl * 100 : 0, liquidClass: liquid.cls });
+      }
+      // Auto-mix with the same tip: it is now dipped in the well, so it takes on the well's contents.
+      if (o.autoMix && mixStep.has(i)) {
+        const mixVol = Math.min(dest.volUl, pip.maxUl, Math.max(pip.minUl, dest.volUl * 0.5));
+        events.push({ type: "mix", transfer: n, dest: st.dest, reps: MIX_REPS, volumeUl: mixVol, liquidClass: dest.cls || "Aqueous" });
+        const mixed = liquidOf({ kind: "well", well: st.dest });
+        for (const k of Object.keys(mixed.analytes)) tip.analytes[k] = Math.max(tip.analytes[k] || 0, mixed.analytes[k]);
+        tip.dmso = Math.max(tip.dmso, mixed.dmso);
+        tip.touchedWell = true;
+        grp = null;
       }
     });
     if (tip) events.push({ type: "drop_tip", transfer: steps.length });
@@ -434,7 +523,7 @@
       }
       return { id: s.id, reagent: s.reagent, tube: s.tube, position: s.position, slot: t.slot, conc: s.conc, dmsoPct: s.dmsoPct, startUl: s.volumeUl, endUl: t.remaining, deadUl: t.deadUl,
         demandUl: t.demand, usableUl: Math.max(0, s.volumeUl - t.deadUl), recommendedFillUl: recommended, shortfallUl: short, overageUl: t.deadUl, maxUl: TUBES[s.tube].maxUl,
-        status: t.blocked.length ? "short" : "ok" };
+        status: t.blocked.length ? "short" : "ok", liquidClass: s.liquidClass || "Aqueous" };
     });
     for (const b of Object.values(blockedWells)) {
       if (b.kind === "overflow") {
@@ -444,6 +533,11 @@
         errors.push({ code: "empty-well", well: b.well, steps: b.steps.slice(),
           message: "Step " + b.steps[0] + ": plate well " + b.well + " holds " + fmt(b.have) + " uL but " + fmt(b.need) + " uL are taken out of it. Fill it in an earlier step." });
       }
+    }
+    if (!o.autoMix && mixWells.length) {
+      const names = mixWells.slice(0, 6).map((m) => m.well).join(", ") + (mixWells.length > 6 ? ", ..." : "");
+      warnings.push({ code: "mix-missing", wells: mixWells.map((m) => m.well), message: mixWells.length + " well" + (mixWells.length === 1 ? " is" : "s are") + " not mixed although they receive several liquids with DMSO or are used as a source later (" + names
+        + "). DMSO can settle and skew the gradient: turn on auto-mix or add a mix step." });
     }
     if (lowVolume.length) {
       warnings.push({ code: "low-volume", steps: lowVolume.slice(), message: lowVolume.length + " transfer" + (lowVolume.length === 1 ? " is" : "s are") + " below the " + pip.minUl + " uL minimum of the selected pipette (first: step " + lowVolume[0] + "). Choose a smaller pipette or raise the volume." });
@@ -472,11 +566,15 @@
     }
 
     const executed = transfers.filter((t) => !t.blocked).length;
+    const runtimeS = estimateRuntimeS(events, pip);
     return {
       ok: errors.length === 0, errors, warnings, risks,
       events, transfers, sources: sourceReport, wells: wellReport,
       tips: { used: tips.used, forced: tips.forced, reasons: tips.reasons, saved: Math.max(0, executed - tips.used), racks: Math.ceil(tips.used / TIPS_PER_RACK) },
-      summary: { transfers: steps.length, executed, blocked: steps.length - executed, wellsUsed: Object.keys(wellReport).filter((k) => wellReport[k].volUl > 0).length, risks: risks.length },
+      summary: { transfers: steps.length, executed, blocked: steps.length - executed, wellsUsed: Object.keys(wellReport).filter((k) => wellReport[k].volUl > 0).length, risks: risks.length,
+        tipRacks: Math.ceil(tips.used / TIPS_PER_RACK), runtimeS: runtimeS, runtimeMin: +(runtimeS / 60).toFixed(1),
+        mixes: events.filter((e) => e.type === "mix").length, aspirates: events.filter((e) => e.type === "aspirate").length },
+      mixWells,
       options: o, pipette: Object.assign({ key: PIPETTES[o.pipette] ? o.pipette : DEFAULT_PIPETTE }, pip), deck,
     };
   }
@@ -525,6 +623,8 @@
   function exportBlockers(sim, opts) {
     if (!sim) return ["Nothing has been simulated yet."];
     const why = sim.errors.map((e) => e.message);
+    // A run whose every transfer was blocked would compile to nothing but tip pick-ups and drops.
+    if (sim.summary.executed === 0 && sim.summary.transfers > 0) why.push("No transfer can run: every step is blocked, so the script would only pick up and drop tips.");
     if (!why.length && !sim.events.length) return ["There are no transfers to export."];
     if (!why.length && sim.risks.length && !(opts && opts.acknowledgeRisks)) {
       why.push(sim.risks.length + " well" + (sim.risks.length === 1 ? " is" : "s are") + " above the " + sim.options.dmsoLimitPct + "% DMSO limit: acknowledge the solvent warning to export.");
@@ -571,16 +671,30 @@
     for (let i = 0; i < tipRacks; i++) { tipVars.push("tips_" + (i + 1)); L.push("    tips_" + (i + 1) + " = protocol.load_labware(" + pyStr(pip.tiprack) + ", " + pyStr(deck.tipSlots[i]) + ")"); }
     if (flex) L.push("    trash = protocol.load_trash_bin(" + pyStr(deck.trash) + ")");
     L.push("    pipette = protocol.load_instrument(" + pyStr(pip.instrument) + ", " + pyStr(pip.mount) + ", tip_racks=[" + tipVars.join(", ") + "])");
+    const hasViscous = sim.events.some((e) => e.liquidClass === "Viscous");
+    if (hasViscous) {
+      L.push("    # Viscous liquids run at " + Math.round(VISCOUS_FLOW_FACTOR * 100) + "% of the default flow rate with a " + VISCOUS_DWELL_S + " s pause after aspiration.");
+      L.push("    default_aspirate = pipette.flow_rate.aspirate");
+      L.push("    default_dispense = pipette.flow_rate.dispense");
+    }
     L.push("");
     L.push("    # ---- reagents");
     for (const s of sim.sources.filter((x) => x.demandUl > 0)) {
       L.push("    # " + comment(s.id) + ": " + comment(s.reagent) + ", " + s.tube + " tube " + s.position + " in slot " + s.slot + ", load " + s.startUl + " uL"
-        + (s.conc ? ", conc " + sig(s.conc) : "") + (s.dmsoPct ? ", " + sig(s.dmsoPct) + "% DMSO" : ""));
+        + (s.conc ? ", conc " + sig(s.conc) : "") + (s.dmsoPct ? ", " + sig(s.dmsoPct) + "% DMSO" : "") + (s.liquidClass && s.liquidClass !== "Aqueous" ? ", " + s.liquidClass : ""));
     }
     L.push("");
     L.push("    # ---- steps");
     const loc = (src) => (src.kind === "well" ? 'plate["' + src.well + '"]' : rackVar[src.rack] + '["' + src.well + '"]');
-    let lastTransfer = 0;
+    let lastTransfer = 0, slow = false;
+    // Only emit a flow-rate line when the liquid class changes the speed.
+    const setFlow = (cls) => {
+      const wantSlow = cls === "Viscous";
+      if (wantSlow === slow || !hasViscous) return;
+      slow = wantSlow;
+      L.push("    pipette.flow_rate.aspirate = default_aspirate" + (slow ? " * " + VISCOUS_FLOW_FACTOR : ""));
+      L.push("    pipette.flow_rate.dispense = default_dispense" + (slow ? " * " + VISCOUS_FLOW_FACTOR : ""));
+    };
     for (const e of sim.events) {
       if (e.transfer !== lastTransfer && e.type !== "drop_tip") {
         const t = sim.transfers[e.transfer - 1];
@@ -588,8 +702,18 @@
         lastTransfer = e.transfer;
       }
       if (e.type === "pick_up_tip") L.push("    pipette.pick_up_tip()" + (e.reason !== "first tip" ? "  # new tip: " + comment(e.reason) : ""));
-      else if (e.type === "aspirate") L.push("    pipette.aspirate(" + pyNum(e.volumeUl) + ", " + loc(e.source) + ")");
-      else if (e.type === "dispense") L.push('    pipette.dispense(' + pyNum(e.volumeUl) + ', plate["' + e.dest + '"])');
+      else if (e.type === "aspirate") {
+        setFlow(e.liquidClass);
+        L.push("    pipette.aspirate(" + pyNum(e.volumeUl) + ", " + loc(e.source) + ")" + (e.dispenses > 1 ? "  # multi-dispense: feeds " + e.dispenses + " wells" : ""));
+        if (e.liquidClass === "Viscous") L.push("    protocol.delay(seconds=" + VISCOUS_DWELL_S + ")");
+      } else if (e.type === "dispense") {
+        setFlow(e.liquidClass);
+        L.push('    pipette.dispense(' + pyNum(e.volumeUl) + ', plate["' + e.dest + '"])');
+        if (e.liquidClass === "Volatile") L.push('    pipette.blow_out(plate["' + e.dest + '"])');
+      } else if (e.type === "mix") {
+        setFlow(e.liquidClass);
+        L.push("    pipette.mix(" + e.reps + ", " + pyNum(e.volumeUl) + ', plate["' + e.dest + '"])');
+      }
       else if (e.type === "drop_tip") L.push("    pipette.drop_tip()");
     }
     L.push("");
@@ -603,6 +727,7 @@
     requireClean(sim, opts);
     const rows = [CSV_HEADER];
     for (const e of sim.events) {
+      if (e.type === "mix") { rows.push([e.n, "Mix", "", "", e.dest, fmt(e.volumeUl), "No", ""]); continue; }
       const move = e.type === "aspirate" || e.type === "dispense";
       rows.push([
         e.n,
@@ -620,8 +745,9 @@
   function describe(e) {
     if (e.type === "pick_up_tip") return "Pick up a new tip (" + e.reason + ")";
     if (e.type === "drop_tip") return "Drop the tip";
+    if (e.type === "mix") return "Mix " + e.reps + " times with " + fmt(e.volumeUl) + " uL in " + e.dest;
     const from = e.source.kind === "well" ? "plate well " + e.source.well : e.source.id + " (" + e.source.reagent + ", " + e.source.rack + " " + e.source.well + ")";
-    if (e.type === "aspirate") return "Aspirate " + fmt(e.volumeUl) + " uL from " + from;
+    if (e.type === "aspirate") return "Aspirate " + fmt(e.volumeUl) + " uL from " + from + (e.dispenses > 1 ? " for " + e.dispenses + " dispenses" : "") + (e.liquidClass && e.liquidClass !== "Aqueous" ? " (" + e.liquidClass.toLowerCase() + ", slow)" : "");
     return "Dispense " + fmt(e.volumeUl) + " uL into " + e.dest;
   }
 
@@ -642,6 +768,7 @@
   }
 
   XK.liquidHandler = {
+    LIQUID_CLASSES, VISCOUS_FLOW_FACTOR, VISCOUS_DWELL_S, MIX_REPS, normLiquidClass, estimateRuntimeS,
     PLATE_MAX_UL, DMSO_LIMIT_PCT, PLATE_ROWS, PLATE_COLS, TIPS_PER_RACK, TUBES, PIPETTES, DEFAULT_PIPETTE, DECKS, PLATE_LABWARE,
     SOURCE_HEADER, TRANSFER_HEADER, CSV_HEADER,
     wellName, parseWell, expandWells, wellRanges, tubePositions, parseTubePosition, normTube,

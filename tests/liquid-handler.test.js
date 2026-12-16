@@ -415,3 +415,129 @@ test("tiered gate: fatal errors always lock the export, a DMSO warning unlocks w
   // The tool wires the checkbox.
   assert.match(fs.readFileSync(path.join(ROOT, "js/tools/liquid-handler.js"), "utf8"), /Acknowledge solvent warning/);
 });
+
+// ---- 6. well carry-over, empty exports, liquid classes, mixing, multi-dispense, runtime -----------------
+
+test("a tip that took liquid from a plate well is replaced before it enters a source tube", () => {
+  const sim = run("MED\tMedium\t15 mL\t\t2000\t\t0\nDIL\tDiluent\t15 mL\t\t2000\t\t0",
+    "MED\tA1\t100\nplate:A1\tB1\t20\nDIL\tC1\t50");
+  assert.strictEqual(sim.ok, true, sim.errors.map((e) => e.message).join("; "));
+  const reason = sim.tips.reasons.find((r) => r.kind === "well-carryover");
+  assert.ok(reason, "the step after the well draw forces a well-carryover change");
+  assert.strictEqual(reason.step, 3);
+  assert.match(sim.events.find((e) => e.type === "pick_up_tip" && e.kind === "well-carryover").reason, /well-carryover/);
+});
+
+test("a tip that only dispensed into wells keeps going from tube to tube of the same liquid", () => {
+  const sim = run("MED\tMedium\t15 mL\t\t2000\t\t0", "MED\tA1\t50\nMED\tA2\t50");
+  assert.strictEqual(sim.tips.used, 1);
+  assert.strictEqual(sim.tips.forced, 0);
+});
+
+test("an export is refused when every transfer is blocked", () => {
+  const sim = run("T1\tMedium\t1.5 mL\t\t20\t\t0", "T1\tA1\t50\nT1\tA2\t50");
+  assert.strictEqual(sim.summary.executed, 0);
+  assert.ok(L.exportBlockers(sim, { acknowledgeRisks: true }).some((m) => /No transfer can run/.test(m)));
+  assert.throws(() => L.compilePython(sim, { acknowledgeRisks: true }), /Export blocked/);
+  const forged = Object.assign({}, sim, { errors: [] });
+  assert.ok(L.exportBlockers(forged).some((m) => /No transfer can run/.test(m)), "the check does not depend on the error list");
+});
+
+test("Liquid_Class parses, defaults to Aqueous and rejects unknown values", () => {
+  const head = "ID\tReagent\tTube\tPosition\tVolume_uL\tConc\tDMSO_pct\tLiquid_Class\n";
+  const ok = L.parseSources(head + "G\tGlycerol\t1.5 mL\t\t200\t\t0\tviscous\nW\tWater\t1.5 mL\t\t200\t\t0\t\nE\tEtOH\t1.5 mL\t\t200\t\t0\tVolatile");
+  assert.deepStrictEqual(ok.sources.map((s) => s.liquidClass), ["Viscous", "Aqueous", "Volatile"]);
+  const bad = L.parseSources(head + "X\tOil\t1.5 mL\t\t200\t\t0\tgooey");
+  assert.strictEqual(bad.sources.length, 0);
+  assert.match(bad.errors[0].message, /Liquid_Class/);
+});
+
+const CLASS_HEAD = "ID\tReagent\tTube\tPosition\tVolume_uL\tConc\tDMSO_pct\tLiquid_Class\n";
+test("a Viscous source is compiled with slower flow, a pause after aspiration and the flow restored for water", () => {
+  const sim = L.analyze(CLASS_HEAD + "G\tGlycerol\t1.5 mL\t\t300\t\t0\tViscous\nW\tWater\t1.5 mL\t\t300\t\t0\tAqueous",
+    TR_HEAD + "G\tA1\t50\nW\tA2\t50", {});
+  const py = L.compilePython(sim, { acknowledgeRisks: true });
+  assert.match(py, /default_aspirate = pipette\.flow_rate\.aspirate/);
+  assert.match(py, /pipette\.flow_rate\.aspirate = default_aspirate \* 0\.3/);
+  assert.match(py, /pipette\.flow_rate\.dispense = default_dispense \* 0\.3/);
+  assert.match(py, /protocol\.delay\(seconds=1\.5\)/);
+  const lines = py.split("\n");
+  const slow = lines.findIndex((l) => /default_aspirate \* 0\.3/.test(l));
+  const firstAsp = lines.findIndex((l) => /pipette\.aspirate\(/.test(l));
+  assert.ok(slow < firstAsp, "the slow rate is set before the viscous aspirate");
+  assert.ok(lines.some((l) => /^    pipette\.flow_rate\.aspirate = default_aspirate$/.test(l)), "the default rate is restored for the aqueous step");
+  assert.strictEqual(lines.filter((l) => /protocol\.delay/.test(l)).length, 1, "only the viscous aspirate pauses");
+  const plain = L.compilePython(L.analyze(CLASS_HEAD + "W\tWater\t1.5 mL\t\t300\t\t0\tAqueous", TR_HEAD + "W\tA1\t50", {}), {});
+  assert.doesNotMatch(plain, /flow_rate|delay/, "aqueous protocols are unchanged");
+});
+
+test("a Volatile source is followed by a blow-out after each dispense", () => {
+  const sim = L.analyze(CLASS_HEAD + "E\tEtOH\t1.5 mL\t\t300\t\t0\tVolatile", TR_HEAD + "E\tA1:A2\t50", {});
+  const py = L.compilePython(sim, {});
+  assert.strictEqual((py.match(/pipette\.blow_out\(plate\["A[12]"\]\)/g) || []).length, 2);
+});
+
+test("auto-mix adds a mix after the last fill of a well that is reused as a source, and flags it when switched off", () => {
+  const src = "STK\tStock\t1.5 mL\t\t300\t100\t1\nDIL\tDiluent\t15 mL\t\t3000\t\t0";
+  const tr = "DIL\tA1:A2\t90\nSTK\tA1\t10\nplate:A1\tA2\t10";
+  const off = run(src, tr, {});
+  assert.ok(off.warnings.some((w) => w.code === "mix-missing" && w.wells.includes("A1")), "a yellow warning names the unmixed well");
+  assert.strictEqual(off.events.filter((e) => e.type === "mix").length, 0);
+  const on = run(src, tr, { autoMix: true });
+  assert.ok(!on.warnings.some((w) => w.code === "mix-missing"));
+  const mixes = on.events.filter((e) => e.type === "mix");
+  assert.ok(mixes.length >= 1 && mixes[0].dest === "A1" && mixes[0].reps === 3);
+  const idx = on.events.findIndex((e) => e.type === "mix" && e.dest === "A1");
+  const draw = on.events.findIndex((e) => e.type === "aspirate" && e.source.kind === "well");
+  assert.ok(idx > -1 && idx < draw, "A1 is mixed before anything is taken from it");
+  const py = L.compilePython(on, { acknowledgeRisks: true });
+  assert.match(py, /pipette\.mix\(3, [\d.]+, plate\["A1"\]\)/);
+  assert.ok(L.compileCsv(on, { acknowledgeRisks: true }).includes(",Mix,"));
+});
+
+test("a mixed well is a plate well for the tip: the next tube step gets a new tip", () => {
+  const src = "STK\tStock\t1.5 mL\t\t300\t100\t1\nDIL\tDiluent\t15 mL\t\t3000\t\t0";
+  const sim = run(src, "DIL\tA1\t90\nSTK\tA1\t10\nDIL\tB1\t90", { autoMix: true });
+  assert.ok(sim.tips.reasons.some((r) => r.kind === "well-carryover" || r.kind === "reagent"));
+  assert.ok(sim.events.filter((e) => e.type === "pick_up_tip").length >= 2);
+});
+
+test("multi-dispense feeds equal consecutive transfers with one aspirate", () => {
+  const src = "MED\tMedium\t15 mL\t\t3000\t\t0";
+  const tr = "MED\tA1:A4\t50";
+  const single = run(src, tr, {});
+  const multi = run(src, tr, { transferMode: "distribute" });
+  assert.strictEqual(single.summary.aspirates, 4);
+  assert.strictEqual(multi.summary.aspirates, 1);
+  const asp = multi.events.find((e) => e.type === "aspirate");
+  assert.strictEqual(asp.volumeUl, 200);
+  assert.strictEqual(asp.dispenses, 4);
+  assert.strictEqual(multi.events.filter((e) => e.type === "dispense").length, 4);
+  assert.ok(near(multi.sources[0].endUl, single.sources[0].endUl), "the tube ends at the same volume either way");
+  assert.match(L.compilePython(multi, {}), /pipette\.aspirate\(200, rack_15ml\["A1"\]\)  # multi-dispense: feeds 4 wells/);
+  // 7 x 50 uL does not fit one 300 uL fill: the group is split.
+  const many = run(src, "MED\tA1:A7\t50", { transferMode: "distribute" });
+  assert.strictEqual(many.summary.aspirates, 2);
+});
+
+test("multi-dispense leaves viscous liquids and different volumes alone", () => {
+  const visc = L.analyze(CLASS_HEAD + "G\tGlycerol\t1.5 mL\t\t500\t\t0\tViscous", TR_HEAD + "G\tA1:A3\t20", { transferMode: "distribute" });
+  assert.strictEqual(visc.summary.aspirates, 3);
+  const mixed = run("MED\tMedium\t15 mL\t\t3000\t\t0", "MED\tA1\t50\nMED\tA2\t60", { transferMode: "distribute" });
+  assert.strictEqual(mixed.summary.aspirates, 2);
+});
+
+test("the estimated runtime and the tip racks are reported", () => {
+  const ex = L.exampleTables();
+  const sim = L.analyze(ex.sources, ex.transfers, {});
+  assert.ok(sim.summary.runtimeMin > 0 && isFinite(sim.summary.runtimeMin));
+  assert.strictEqual(sim.summary.runtimeMin, +(sim.summary.runtimeS / 60).toFixed(1));
+  assert.strictEqual(sim.summary.tipRacks, 1);
+  const slow = L.analyze(CLASS_HEAD + "G\tGlycerol\t1.5 mL\t\t300\t\t0\tViscous", TR_HEAD + "G\tA1\t50", {});
+  const fast = L.analyze(CLASS_HEAD + "G\tGlycerol\t1.5 mL\t\t300\t\t0\tAqueous", TR_HEAD + "G\tA1\t50", {});
+  assert.ok(slow.summary.runtimeS > fast.summary.runtimeS, "a viscous step takes longer");
+  const multi = run("M\tMedium\t15 mL\t\t6000\t\t0", "M\tA1:A12\t20", { transferMode: "distribute" });
+  const one = run("M\tMedium\t15 mL\t\t6000\t\t0", "M\tA1:A12\t20", {});
+  assert.ok(multi.summary.runtimeS < one.summary.runtimeS, "multi-dispense saves time");
+  assert.strictEqual(L.analyze("", "", {}).summary.runtimeS, 0);
+});

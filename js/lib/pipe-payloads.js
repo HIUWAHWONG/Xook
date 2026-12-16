@@ -161,7 +161,7 @@
 
   // ---- serial-dilution / plate / pcr-mix -> liquid-handler ----
   // The liquid handler reads two tables; these are their headers (the lib keeps the same two lists).
-  const LH_SOURCES = ["ID", "Reagent", "Tube", "Position", "Volume_uL", "Conc", "DMSO_pct"];
+  const LH_SOURCES = ["ID", "Reagent", "Tube", "Position", "Volume_uL", "Conc", "DMSO_pct", "Liquid_Class"];
   const LH_TRANSFERS = ["Source", "Dest", "Volume_uL"];
   const LH_DEAD = { "1.5 mL": 15, "15 mL": 100 };
   const lhTable = (head, rows) => [head].concat(rows).map((r) => r.join("\t")).join("\n");
