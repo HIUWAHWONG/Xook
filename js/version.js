@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.0.1";
+  root.XK.version = "4.0.2";
   root.XK.updates = [
+    {
+      "version": "4.0.2",
+      "date": "2026-12-16",
+      "title": "Opening another tool now starts at the top of the page",
+      "text": "from the home cards, sidebar, search, Send to and related links, even when you were scrolled far down; the jump is immediate instead of a…",
+      "href": "#/molarity"
+    },
     {
       "version": "4.0.1",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "Workflow chains & quiet onboarding",
       "text": "adds three Workflow chains cards to the home page (CRISPR design to Sanger KO, CCK-8 plate to IC50, qPCR plate to bar plot), a faint Ctrl+K…",
       "href": "#/crispr"
-    },
-    {
-      "version": "3.15.0",
-      "date": "2026-12-16",
-      "title": "Command palette",
-      "text": ": press Ctrl+K (Cmd+K on a Mac), or / outside a text box, or the new Search button, to jump straight to any tool, recipe (such as 10X PBS…",
-      "href": "#/molarity"
     }
   ];
-  root.XK.recentTools = ["cloning-sim"];
+  root.XK.recentTools = ["molarity","cloning-sim"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

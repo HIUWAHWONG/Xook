@@ -465,6 +465,31 @@ for (const id of ["lab-flow", "biochem-sim", "ab1-viewer", "upset-plot", "molecu
 }
 await p.close();
 
+// ---- a route change to another page lands at the top, a same-page update does not jump ----
+{
+  const q = await open("index");
+  await q.waitForSelector(".chips", { timeout: 15000 });
+  const y = () => q.evaluate(() => Math.round(window.scrollY));
+  await q.goto(`${base}/index.html#/molarity`, { waitUntil: "domcontentloaded" });
+  await q.waitForTimeout(1200);
+  await q.evaluate(() => { document.body.style.minHeight = "4000px"; window.scrollTo({ top: 1500, behavior: "instant" }); });
+  await q.waitForTimeout(200);
+  const before = await y();
+  await q.evaluate(() => { location.hash = "#/dilution"; });
+  await q.waitForTimeout(1500);
+  const after = await y();
+  if (before < 500 || after !== 0) { console.log(`  !! navigation / new tool did not scroll to top (${before} -> ${after})`); bad++; }
+  else console.log("  ok navigation / a different tool opens at the top");
+  await q.evaluate(() => { document.body.style.minHeight = "4000px"; window.scrollTo({ top: 1200, behavior: "instant" }); });
+  await q.waitForTimeout(200);
+  await q.evaluate(() => { location.hash = "#/dilution?s=e30"; });
+  await q.waitForTimeout(1000);
+  const same = await y();
+  if (same < 500) { console.log(`  !! navigation / same-tool update jumped to ${same}`); bad++; }
+  else console.log("  ok navigation / a same-tool update keeps its position");
+  await q.close();
+}
+
 // ---- the in-silico cloning simulator ----
 p = await open("cloning-sim");
 check("cloning-sim", "the demo assembles and reports the frame", await body(p), /Assembled length 977 bp circular[\s\S]*in frame from position \d+, 96 aa/);

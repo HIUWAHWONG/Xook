@@ -1168,8 +1168,18 @@
     } catch (e) { /* a file:// copy, or a browser that refuses: the tool still works */ }
   }
 
+  // The page scrolls on the window, and css sets scroll-behavior: smooth, which would animate the jump
+  // and let the taller tool page cancel it. A route change must land at the top at once.
+  let lastRouteId;
+  function jumpToTop() {
+    try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
   function route() {
     const { id, shared, values } = parseHash();
+    // Only a change of page scrolls; a same-page update (Share link restore, query-only hash) stays put.
+    const pageChanged = id !== lastRouteId;
+    lastRouteId = id;
     // #/log is not a page: it opens the Bench Log drawer over the home page.
     const wantLog = id === "log";
     if (id === "badges") {
@@ -1180,7 +1190,7 @@
       document.title = "Achievements · Xook";
       document.body.classList.remove("nav-open");
       renderNav();
-      window.scrollTo(0, 0);
+      if (pageChanged) jumpToTop();
       return;
     }
     const t = byId(id);
@@ -1205,11 +1215,11 @@
       recent = [t.id].concat(recent.filter((x) => x !== t.id)).slice(0, 8);
       prefs.set("recent", recent);
       prefs.set("paletteRecent", XK.commandPalette.pushRecent(prefs.get("paletteRecent", []), t.id));
-      window.scrollTo(0, 0);
       main.focus({ preventScroll: true });
       if (shared || values) history.replaceState(null, "", "#/" + t.id);
     }
     renderTubes();
+    if (pageChanged && !wantLog) jumpToTop();
     if (wantLog) { history.replaceState(null, "", "#/"); openLog(true); }
   }
 
@@ -1273,7 +1283,7 @@
     if (search.value) { search.value = ""; }
     const wasHome = location.hash === "" || location.hash === "#/" || location.hash === "#";
     if (location.hash !== "#/") location.hash = "#/";
-    if (wasHome) { renderNav(); route(); window.scrollTo(0, 0); }
+    if (wasHome) { renderNav(); route(); jumpToTop(); }
   });
 
   document.getElementById("app").append(topbar, sidebar, scrim, main, tubesDock, toastEl);

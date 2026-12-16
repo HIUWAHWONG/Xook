@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.2 (2026-12-16)
+
+- [Opening another tool now starts at the top of the page](#/molarity) from the home cards, sidebar, search, Send to and related links, even when you were scrolled far down; the jump is immediate instead of a slow glide that a loading tool could interrupt.
+
 ## 4.0.1 (2026-12-16)
 
 - [A View result / Edit inputs button for phones](#/cloning-sim) adds a small floating button at the bottom of long two-column tools on narrow screens. It reads View result while you are at the inputs and switches to Edit inputs once the figure is in view; a tap scrolls smoothly to the other half (instantly if you prefer reduced motion). Desktop is unchanged.
