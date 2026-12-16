@@ -1221,7 +1221,7 @@
   menuBtn.addEventListener("click", () => document.body.classList.toggle("nav-open"));
   const scrim = h("div", { class: "scrim", "aria-hidden": "true" });
   scrim.addEventListener("click", () => document.body.classList.remove("nav-open"));
-  const paletteBtn = h("button", { type: "button", class: "palette-trigger", id: "palette-trigger", "aria-label": "Search tools, recipes and references", title: "Jump to\u2026 (Ctrl+K)" }, "Search", shortcutBadge());
+  const paletteBtn = h("button", { type: "button", class: "palette-trigger", id: "palette-trigger", "aria-label": "Search tools, recipes and references", title: "Jump to\u2026 (Ctrl+K)" }, h("span", { class: "palette-icon", "aria-hidden": "true", html: '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.8" cy="6.8" r="4.6"/><path d="M10.3 10.3L14 14"/></svg>' }), h("span", { class: "palette-label" }, "Search"), shortcutBadge());
   // Using any of the features the result tip names retires the tip for good.
   document.addEventListener("click", (e) => {
     if (XK.onboarding && XK.onboarding.isFeatureControl(e.target)) XK.onboarding.dismissHint(localStorage);

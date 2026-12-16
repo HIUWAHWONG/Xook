@@ -3,6 +3,7 @@
 ## 3.16.0 (2026-12-16)
 
 - [Workflow chains &amp; quiet onboarding](#/crispr) adds three **Workflow chains** cards to the home page (CRISPR design to Sanger KO, CCK-8 plate to IC50, qPCR plate to bar plot), a faint Ctrl+K / &#8984;K hint on the search buttons, a one-time tip under results that closes for good, and a short What&#39;s New summary when you click the update capsule.
+* Fixed the mobile top bar: Tubes and Log no longer overlap the search button on narrow phones, which now shows a compact search icon.
 
 ## 3.15.0 (2026-12-16)
 
