@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.0.5";
+  root.XK.version = "4.0.6";
   root.XK.updates = [
+    {
+      "version": "4.0.6",
+      "date": "2026-12-16",
+      "title": "One search box in the sidebar",
+      "text": "now doubles as the command-palette trigger: type to filter tools, or click the Ctrl K keycap inside the box.",
+      "href": "#/molarity"
+    },
     {
       "version": "4.0.5",
       "date": "2026-12-16",
@@ -53,13 +60,6 @@
       "title": "BLAST and g:Profiler hand-offs, tidier sequence input & a one-sheet print layout",
       "text": "adds a Check on NCBI BLAST button to the primer & oligo tool, the PCR primer designer (both primers of the top pair as one query) and the…",
       "href": "#/oligo"
-    },
-    {
-      "version": "3.19.0",
-      "date": "2026-12-16",
-      "title": "Table entry on every screen, and no more bare text boxes",
-      "text": "lets you paste a block of cells straight into any table cell (Ctrl/Cmd+V, or the Paste cells button) and it fills across columns and adds…",
-      "href": "#/doseresponse"
     }
   ];
   root.XK.recentTools = ["molarity"];

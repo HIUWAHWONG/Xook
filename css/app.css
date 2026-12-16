@@ -1208,14 +1208,14 @@ body.bench-open { overflow: hidden; }
 /* Narrow screens: the fixed Tubes/Log dock sits over the right end of the top bar, so reserve room for it and shrink the search trigger to an icon. */
 @media (max-width: 900px) {
   .topbar { padding-right: 168px; }
-  .palette-trigger:not(.palette-trigger-side) { margin-left: auto; flex-shrink: 0; }
+  .topbar .palette-trigger { margin-left: auto; flex-shrink: 0; }
   .tubes-dock { top: 9px; right: 10px; gap: 6px; flex-shrink: 0; }
 }
 @media (max-width: 480px) {
   .topbar { gap: 8px; padding-right: 150px; }
-  .palette-trigger:not(.palette-trigger-side) { width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-  .palette-trigger:not(.palette-trigger-side) .palette-icon { display: inline-flex; }
-  .palette-trigger:not(.palette-trigger-side) .palette-label, .palette-trigger:not(.palette-trigger-side) .shortcut-badge { display: none; }
+  .topbar .palette-trigger { width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .topbar .palette-trigger .palette-icon { display: inline-flex; }
+  .topbar .palette-trigger .palette-label, .topbar .palette-trigger .shortcut-badge { display: none; }
   .tubes-btn, .log-btn { padding: 0 8px; font-size: 12px; min-height: 30px; }
 }
 .shortcut-badge { margin-left: 8px; padding: 1px 5px; border: 1px solid var(--line); border-radius: 5px; font: inherit; font-size: 11px; opacity: .65; }
@@ -1343,28 +1343,30 @@ a.back > * { pointer-events: none; }
   .topbar { gap: 8px; padding: 0 12px; padding-right: 150px; height: 52px; }
   .menu-btn { width: 36px; height: 36px; flex: none; margin-left: -4px; }
   .topbar a.brand-name { min-height: 36px; padding: 0 6px; flex: none; }
-  .palette-trigger:not(.palette-trigger-side) { height: 36px; min-width: 36px; flex: none; }
+  .topbar .palette-trigger { height: 36px; min-width: 36px; flex: none; }
   .tubes-dock { top: 8px; right: 12px; display: flex; gap: 8px; }
   .tubes-btn, .log-btn { min-height: 36px; height: 36px; padding: 0 12px; box-sizing: border-box; box-shadow: none; white-space: nowrap; }
   .tubes-panel, .log-panel { top: 44px; right: 0; }
 }
 @media (max-width: 480px) {
   .topbar { gap: 8px; padding-right: 112px; }
-  .palette-trigger:not(.palette-trigger-side) { width: 36px; }
+  .topbar .palette-trigger { width: 36px; }
   /* Tubes keeps its icon only; its label is still read out through aria-label. */
   .tubes-btn { width: 36px; padding: 0; justify-content: center; }
   .tubes-btn .tubes-count { display: none; }
   .log-btn { padding: 0 12px; font-size: 12.5px; }
 }
-/* Drawer: even rhythm between the search field and the Jump to button. */
-@media (max-width: 900px) {
-  .sidebar .palette-trigger-side { height: 36px; margin-top: 8px; }
-}
 
 /* ---------- 4.0.5: one tidy phone top bar, one drawer search row ---------- */
 /* Never let stray wide content widen the layout viewport (iOS Safari then zooms out and pushes fixed controls off screen). */
 html, body { overflow-x: clip; max-width: 100%; }
-.palette-trigger-inline { display: none; }
+/* Desktop: the palette button sits inside the search box as a keycap; the icon is phone-only. */
+.search-box input { padding-right: 70px; }
+.search-box .palette-trigger-inline { display: inline-flex; position: absolute; right: 5px; top: 5px; height: 26px; margin: 0; padding: 0 2px;
+  align-items: center; border: 0; background: transparent; color: var(--muted); }
+.search-box .palette-trigger-inline .palette-icon { display: none; }
+.search-box .palette-trigger-inline .shortcut-badge { margin: 0; opacity: .8; }
+.search-box .search-clear { right: 62px; top: 6px; }
 @media (max-width: 900px) {
   /* The dock is a normal flex child of the top bar: [menu] [Xook] ........ [search] [Tubes] [Log]. */
   .topbar { padding-right: max(12px, env(safe-area-inset-right)); padding-left: max(12px, env(safe-area-inset-left)); min-width: 0; }
@@ -1373,11 +1375,9 @@ html, body { overflow-x: clip; max-width: 100%; }
   /* Panels open under the bar, inset from both edges. */
   .tubes-panel, .log-panel { position: fixed; top: 56px; left: 8px; right: 8px; width: auto; max-width: 420px; margin-left: auto; }
   /* Drawer: the separate Jump to row goes; the search field carries a small button that opens the full palette. */
-  .sidebar .palette-trigger-side { display: none; }
-  .search-box .search-kbd { display: none; }
   .search-box input { padding-right: 68px; }
-  .search-box .palette-trigger-inline { display: inline-flex; position: absolute; right: 4px; top: 4px; width: 28px; height: 28px; margin: 0; padding: 0;
-    align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+  .search-box .palette-trigger-inline { right: 4px; top: 4px; width: 28px; height: 28px; padding: 0; justify-content: center; border-radius: 8px; }
+  .search-box .palette-trigger-inline .palette-icon { display: inline-flex; }
   .search-box .search-clear { right: 34px; top: 6px; }
 }
 @media (max-width: 480px) {

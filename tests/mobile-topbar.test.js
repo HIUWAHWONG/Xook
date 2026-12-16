@@ -16,7 +16,7 @@ test("phone top bar holds the Tubes/Log dock in its own flex row", () => {
 });
 
 test("drawer shows one search row on phones", () => {
-  assert.match(css, /\.sidebar \.palette-trigger-side \{ display: none; \}/);
+  assert.doesNotMatch(css, /palette-trigger-side/); // no separate Jump to row
   assert.match(css, /\.search-box \.palette-trigger-inline \{ display: inline-flex;/);
 });
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.6 (2026-12-16)
+
+- [One search box in the sidebar](#/molarity) now doubles as the command-palette trigger: type to filter tools, or click the Ctrl K keycap inside the box. The separate Jump to row is gone.
+
 ## 4.0.5 (2026-12-16)
 
 - [Phone top bar is one row](#/molarity) with search, Tubes and Log sitting inside the bar so Log can no longer be clipped at the screen edge, and the drawer now has a single search row instead of two.
