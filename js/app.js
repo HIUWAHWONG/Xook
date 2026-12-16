@@ -834,7 +834,7 @@
   const TUBES = XK.tubes;
 
   const tubesLabel = h("span", { class: "tubes-count" }, "Tubes");
-  const tubesBtn = h("button", { type: "button", class: "tubes-btn", "aria-expanded": "false", "aria-controls": "tubes-panel",
+  const tubesBtn = h("button", { type: "button", class: "tubes-btn", "aria-label": "Tubes", "aria-expanded": "false", "aria-controls": "tubes-panel",
     title: "Values you saved from other tools" },
     h("span", { class: "tubes-mark", "aria-hidden": "true", html: ICON.tube }), tubesLabel);
   const tubesList = h("div", { class: "tubes-list" });

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.4 (2026-12-16)
+
+- [Cleaner phone top bar](#/molarity) with evenly sized menu, search, Tubes and Log controls that no longer run past the screen edge, and no keyboard-shortcut badges on touch screens.
+
 ## 4.0.3 (2026-12-16)
 
 - [Opening another tool now starts at the top of the page](#/dilution) from the home cards, sidebar, search, Send to and related links, even when you were scrolled far down; the jump is immediate instead of a slow glide that a loading tool could interrupt.
