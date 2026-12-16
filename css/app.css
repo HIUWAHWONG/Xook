@@ -1331,3 +1331,32 @@ a.back > * { pointer-events: none; }
   .fig-jump:active { transform: translateX(-50%) scale(.97); }
 }
 @media print { .fig-jump { display: none !important; } }
+
+/* ---------- 4.0.4: tidy phone top bar ---------- */
+/* No keyboard on touch screens: the shortcut keycaps in the drawer are noise. */
+@media (hover: none), (pointer: coarse), (max-width: 900px) {
+  .shortcut-badge, .search-kbd { display: none; }
+}
+/* One control height (36px) and one gap (8px) across menu, brand, search, Tubes and Log. The Tubes/Log dock is fixed over
+   the right end of the bar, so the bar reserves exactly its width and nothing can run past the viewport edge. */
+@media (max-width: 900px) {
+  .topbar { gap: 8px; padding: 0 12px; padding-right: 150px; height: 52px; }
+  .menu-btn { width: 36px; height: 36px; flex: none; margin-left: -4px; }
+  .topbar a.brand-name { min-height: 36px; padding: 0 6px; flex: none; }
+  .palette-trigger:not(.palette-trigger-side) { height: 36px; min-width: 36px; flex: none; }
+  .tubes-dock { top: 8px; right: 12px; display: flex; gap: 8px; }
+  .tubes-btn, .log-btn { min-height: 36px; height: 36px; padding: 0 12px; box-sizing: border-box; box-shadow: none; white-space: nowrap; }
+  .tubes-panel, .log-panel { top: 44px; right: 0; }
+}
+@media (max-width: 480px) {
+  .topbar { gap: 8px; padding-right: 112px; }
+  .palette-trigger:not(.palette-trigger-side) { width: 36px; }
+  /* Tubes keeps its icon only; its label is still read out through aria-label. */
+  .tubes-btn { width: 36px; padding: 0; justify-content: center; }
+  .tubes-btn .tubes-count { display: none; }
+  .log-btn { padding: 0 12px; font-size: 12.5px; }
+}
+/* Drawer: even rhythm between the search field and the Jump to button. */
+@media (max-width: 900px) {
+  .sidebar .palette-trigger-side { height: 36px; margin-top: 8px; }
+}

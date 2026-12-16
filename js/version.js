@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.0.3";
+  root.XK.version = "4.0.4";
   root.XK.updates = [
+    {
+      "version": "4.0.4",
+      "date": "2026-12-16",
+      "title": "Cleaner phone top bar",
+      "text": "with evenly sized menu, search, Tubes and Log controls that no longer run past the screen edge, and no keyboard-shortcut badges on touch…",
+      "href": "#/molarity"
+    },
     {
       "version": "4.0.3",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "Dirty-data tolerance, workflow breadcrumb & Pin baseline",
       "text": "makes the matrix tools (differential expression, heatmap, PCA, enrichment plot) skip NA, NaN, null, blank and all-zero rows and keep one…",
       "href": "#/de-analysis"
-    },
-    {
-      "version": "3.17.0",
-      "date": "2026-12-16",
-      "title": "Automated liquid handler simulator",
-      "text": "dry-runs a pipetting protocol on a virtual deck before a robot touches it: it blocks any step that would draw a tube below its dead volume…",
-      "href": "#/liquid-handler"
     }
   ];
-  root.XK.recentTools = ["dilution","molarity"];
+  root.XK.recentTools = ["molarity","dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
