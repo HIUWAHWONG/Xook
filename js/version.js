@@ -3,14 +3,21 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.0.1";
+  root.XK.version = "4.0.2";
   root.XK.updates = [
     {
-      "version": "4.0.1",
+      "version": "4.0.2",
       "date": "2026-12-16",
       "title": "What's New panel on phones",
       "text": "now opens as a clean, opaque panel above the tool cards instead of overlapping them, scrolls when long and has larger tap targets.",
       "href": "#/molarity"
+    },
+    {
+      "version": "4.0.1",
+      "date": "2026-12-16",
+      "title": "A View result / Edit inputs button for phones",
+      "text": "adds a small floating button at the bottom of long two-column tools on narrow screens.",
+      "href": "#/cloning-sim"
     },
     {
       "version": "4.0.0",
@@ -53,13 +60,6 @@
       "title": "Workflow chains & quiet onboarding",
       "text": "adds three Workflow chains cards to the home page (CRISPR design to Sanger KO, CCK-8 plate to IC50, qPCR plate to bar plot), a faint Ctrl+K…",
       "href": "#/crispr"
-    },
-    {
-      "version": "3.15.0",
-      "date": "2026-12-16",
-      "title": "Command palette",
-      "text": ": press Ctrl+K (Cmd+K on a Mac), or / outside a text box, or the new Search button, to jump straight to any tool, recipe (such as 10X PBS…",
-      "href": "#/molarity"
     }
   ];
   root.XK.recentTools = ["molarity","cloning-sim"];
