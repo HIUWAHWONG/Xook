@@ -328,7 +328,7 @@
         h("span", null, h("span", { class: "brand-name" }, "Xook"),
           h("span", { class: "brand-sub" }, "\u201cshohk\u201d \u00b7 Calculate · Plot · Simulate")))),
     h("div", { class: "search-box" }, search, kbd, clear),
-    h("button", { type: "button", class: "palette-trigger palette-trigger-side", title: "Jump to a tool, recipe or reference (Ctrl+K)" }, "Jump to\u2026"),
+    h("button", { type: "button", class: "palette-trigger palette-trigger-side", title: "Jump to a tool, recipe or reference (Ctrl+K)" }, "Jump to\u2026", shortcutBadge()),
     installBtn,
     nav,
     h("div", { class: "sidebar-foot" },
@@ -372,6 +372,21 @@
   // ---------- pages ----------
   const main = h("main", { class: "main", id: "main", tabindex: "-1" });
   let current = null;
+
+  /** A faint ⌘K / Ctrl+K badge for the palette triggers. */
+  function shortcutBadge() {
+    const O = XK.onboarding;
+    return O ? h("kbd", { class: "shortcut-badge", "aria-hidden": "true" }, O.shortcutLabel(navigator)) : null;
+  }
+  /** The Workflow chains row: three compact cards that start a cross-tool hand-off. */
+  function chainCards() {
+    const O = XK.onboarding;
+    if (!O) return null;
+    return h("section", { class: "home-group home-chains" },
+      h("div", { class: "group-head" }, h("h2", { class: "group-title" }, "Workflow chains"), h("span", { class: "group-note" }, "Results hand over to the next tool")),
+      h("div", { class: "cards cards-quick" }, O.CHAINS.map((c) => h("a", { class: "tool-card chain-card", href: c.href },
+        h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, c.title), h("span", { class: "tool-card-sum" }, c.text))))));
+  }
 
   function card(t) {
     return h("a", { class: "tool-card", href: "#/" + t.id },
@@ -436,16 +451,27 @@
         if (!paused && !document.hidden) show(i + 1);
       }, 5000);
     }
-    function go() {
-      const href = list[i].href;
-      // The bench log is a drawer rather than a page, so its link opens the drawer in place.
-      if (href === "#/log") openLog(true); else location.hash = href;
+    // Clicking the capsule opens a short What's New summary; each line there links to the tool itself.
+    const pop = h("div", { class: "news-pop", role: "dialog", "aria-label": "What\u2019s new", hidden: "" });
+    const wrap = h("div", { class: "uc-wrap" }, box, pop);
+    function buildPop() {
+      pop.textContent = "";
+      const items = XK.onboarding ? XK.onboarding.recentUpdates(list, 3) : list.slice(0, 3);
+      items.forEach((u) => pop.appendChild(h("a", { class: "news-item", href: u.href },
+        h("b", null, u.title), h("span", null, u.text))));
+      pop.appendChild(h("a", { class: "news-all", href: REPO + "/blob/main/CHANGELOG.md", target: "_blank", rel: "noopener" }, "Full changelog \u2192"));
     }
+    function go() {
+      if (pop.hidden) { buildPop(); pop.hidden = false; } else pop.hidden = true;
+    }
+    pop.addEventListener("click", (e) => { if (e.target.closest("a.news-item")) pop.hidden = true; });
+    document.addEventListener("click", (e) => { if (!pop.hidden && !wrap.contains(e.target)) pop.hidden = true; });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) pop.hidden = true; });
     body.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); go(); });
     box.addEventListener("click", (e) => { if (!e.target.closest("button, a")) { e.stopPropagation(); go(); } });
     prev.addEventListener("click", () => { show(i - 1); restart(); });
     next.addEventListener("click", () => { show(i + 1); restart(); });
-    close.addEventListener("click", () => { prefs.set("seenVersion", list[0].version); clearInterval(timer); box.remove(); });
+    close.addEventListener("click", () => { prefs.set("seenVersion", list[0].version); clearInterval(timer); wrap.remove(); });
     const pause = () => { paused = true; };
     const resume = () => { paused = false; };
     box.addEventListener("mouseenter", pause);
@@ -455,7 +481,7 @@
     if (list.length < 2) { prev.hidden = true; next.hidden = true; }
     fill();
     restart();
-    return box;
+    return wrap;
   }
 
   function homePage() {
@@ -491,6 +517,8 @@
         .map(byId).filter(Boolean).slice(0, 9);
       section(own.length ? "Quick access" : "Most used", picks,
         own.length ? "Your pinned and recent tools" : null, "quick");
+      const chains = chainCards();
+      if (chains) sections.push(chains);
       for (const c of categories()) section(c, tools.filter((t) => t.category === c), catInfo(c).blurb);
     } else if (filter === "fav") {
       section("Favorites", favorites.map(byId).filter(Boolean));
@@ -519,7 +547,7 @@
     const body = h("div", { class: "tool-body" });
     const actions = h("div", { class: "tool-actions" },
       favButton(t.id, true),
-      actionBtn(ICON.link, "Copy Result & Link", "Copy the result and a link that reopens this tool with your current inputs", () => copyLink(t, body)),
+      actionBtn(ICON.link, "Copy Result & Link", "Copy the result and a link that reopens this tool with your current inputs", () => copyLink(t, body), "copy-link"),
       t.remember === false ? null : actionBtn(ICON.reset, "Reset", "Restore the default inputs", () => { prefs.del("inputs." + t.id); renderTool(t, body, null); toast("Inputs reset"); }),
       actionBtn(ICON.print, "Print", "Print or save as PDF", () => window.print()));
     const related = tools.filter((x) => x.category === t.category && x.id !== t.id).slice(0, 4);
@@ -541,8 +569,8 @@
     }
     return page;
   }
-  function actionBtn(icon, label, title, fn) {
-    const b = h("button", { type: "button", class: "action", title }, h("span", { class: "icon", "aria-hidden": "true", html: icon }), h("span", { class: "label" }, label));
+  function actionBtn(icon, label, title, fn, feature) {
+    const b = h("button", { type: "button", class: "action", title, "data-hint-feature": feature || null }, h("span", { class: "icon", "aria-hidden": "true", html: icon }), h("span", { class: "label" }, label));
     b.addEventListener("click", fn);
     return b;
   }
@@ -1193,7 +1221,11 @@
   menuBtn.addEventListener("click", () => document.body.classList.toggle("nav-open"));
   const scrim = h("div", { class: "scrim", "aria-hidden": "true" });
   scrim.addEventListener("click", () => document.body.classList.remove("nav-open"));
-  const paletteBtn = h("button", { type: "button", class: "palette-trigger", id: "palette-trigger", "aria-label": "Search tools, recipes and references", title: "Jump to\u2026 (Ctrl+K)" }, "Search");
+  const paletteBtn = h("button", { type: "button", class: "palette-trigger", id: "palette-trigger", "aria-label": "Search tools, recipes and references", title: "Jump to\u2026 (Ctrl+K)" }, "Search", shortcutBadge());
+  // Using any of the features the result tip names retires the tip for good.
+  document.addEventListener("click", (e) => {
+    if (XK.onboarding && XK.onboarding.isFeatureControl(e.target)) XK.onboarding.dismissHint(localStorage);
+  }, true);
   // One delegated listener serves every element carrying the palette-trigger class.
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".palette-trigger")) palette.open(); });
   const topbar = h("header", { class: "topbar" }, menuBtn, h("a", { class: "brand-name", href: "#/" }, "Xook"), paletteBtn);

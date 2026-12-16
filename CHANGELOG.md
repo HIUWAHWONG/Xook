@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.16.0 (2026-12-16)
+
+- [Workflow chains &amp; quiet onboarding](#/crispr) adds three **Workflow chains** cards to the home page (CRISPR design to Sanger KO, CCK-8 plate to IC50, qPCR plate to bar plot), a faint Ctrl+K / &#8984;K hint on the search buttons, a one-time tip under results that closes for good, and a short What&#39;s New summary when you click the update capsule.
+
 ## 3.15.0 (2026-12-16)
 
 - [Command palette](#/molarity): press **Ctrl+K** (**Cmd+K** on a Mac), or **/** outside a text box, or the new **Search** button, to jump straight to any tool, recipe (such as 10X PBS or 50X TAE) or reference table (such as the 1 kb Plus DNA Ladder or EcoRI). Matching is forgiving, &uarr;/&darr; moves, Enter opens and Esc closes. An empty box lists the last four tools you opened, remembered only in this browser.

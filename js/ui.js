@@ -280,6 +280,14 @@
     // A tool that can state its methods passes r.methods: a function returning the paragraph for the settings in use.
     if (typeof r.methods === "function" && XK.methodsCite) actions.appendChild(XK.methodsCite.button(r.methods));
     el.appendChild(actions);
+    // One quiet line, shown until it is closed or one of the features it names has been used.
+    const O = XK.onboarding;
+    if (O && typeof localStorage !== "undefined" && O.hintVisible(localStorage)) {
+      const x = h("button", { type: "button", class: "hint-close", "aria-label": "Dismiss tip", title: "Dismiss" }, "\u00d7");
+      const tip = h("p", { class: "result-hint", role: "note" }, h("span", null, O.HINT_TEXT), x);
+      x.addEventListener("click", () => { O.dismissHint(localStorage); tip.remove(); });
+      el.appendChild(tip);
+    }
   }
 
   function copyButton(getText) {

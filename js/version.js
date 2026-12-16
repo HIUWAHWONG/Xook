@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.15.0";
+  root.XK.version = "3.16.0";
   root.XK.updates = [
+    {
+      "version": "3.16.0",
+      "date": "2026-12-16",
+      "title": "Workflow chains & quiet onboarding",
+      "text": "adds three Workflow chains cards to the home page (CRISPR design to Sanger KO, CCK-8 plate to IC50, qPCR plate to bar plot), a faint Ctrl+K…",
+      "href": "#/crispr"
+    },
     {
       "version": "3.15.0",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "Enrichment dot & bar plot",
       "text": "turns a GO or KEGG table from clusterProfiler, DAVID, Metascape, Enrichr or g:Profiler into a bubble, lollipop or bar plot (point area =…",
       "href": "#/enrichment-plot"
-    },
-    {
-      "version": "3.8.0",
-      "date": "2026-12-15",
-      "title": "Plate reader parser",
-      "text": "can now express blanked wells as a percentage of a control group (with SD), loads a CCK-8 viability demo, and sends the doses and viability…",
-      "href": "#/plate-reader-parser"
     }
   ];
-  root.XK.recentTools = ["molarity","pca"];
+  root.XK.recentTools = ["crispr","molarity"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

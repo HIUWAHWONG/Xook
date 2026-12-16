@@ -1199,3 +1199,19 @@ body.bench-open { overflow: hidden; }
 .palette-head, .palette-empty { padding: 6px 10px; font-size: 12px; color: var(--muted); }
 .palette-foot { padding: 7px 14px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
 @media print { .palette-overlay { display: none; } }
+
+/* Onboarding: the one-time result tip, the faint shortcut badge, workflow chain cards and the What's New summary. */
+.result-hint { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.hint-close { flex: none; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 16px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.hint-close:hover { color: var(--text); }
+.shortcut-badge { margin-left: 8px; padding: 1px 5px; border: 1px solid var(--line); border-radius: 5px; font: inherit; font-size: 11px; opacity: .65; }
+.home-chains .chain-card { min-height: 0; }
+.uc-wrap { position: relative; width: fit-content; max-width: 100%; }
+.news-pop { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: min(420px, 92vw); padding: 6px; display: flex; flex-direction: column;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.news-pop[hidden] { display: none; }
+.news-item { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; color: inherit; text-decoration: none; font-size: 12.5px; }
+.news-item:hover { background: var(--hover); }
+.news-item span { color: var(--muted); }
+.news-all { padding: 6px 10px; font-size: 12px; color: var(--accent); text-decoration: none; }
+@media print { .result-hint, .news-pop { display: none; } }
