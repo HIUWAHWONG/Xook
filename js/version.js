@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.0.2";
+  root.XK.version = "4.0.3";
   root.XK.updates = [
+    {
+      "version": "4.0.3",
+      "date": "2026-12-16",
+      "title": "Opening another tool now starts at the top of the page",
+      "text": "from the home cards, sidebar, search, Send to and related links, even when you were scrolled far down; the jump is immediate instead of a…",
+      "href": "#/dilution"
+    },
     {
       "version": "4.0.2",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "Automated liquid handler simulator",
       "text": "dry-runs a pipetting protocol on a virtual deck before a robot touches it: it blocks any step that would draw a tube below its dead volume…",
       "href": "#/liquid-handler"
-    },
-    {
-      "version": "3.16.0",
-      "date": "2026-12-16",
-      "title": "Workflow chains & quiet onboarding",
-      "text": "adds three Workflow chains cards to the home page (CRISPR design to Sanger KO, CCK-8 plate to IC50, qPCR plate to bar plot), a faint Ctrl+K…",
-      "href": "#/crispr"
     }
   ];
-  root.XK.recentTools = ["molarity","cloning-sim"];
+  root.XK.recentTools = ["dilution","molarity"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

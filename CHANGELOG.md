@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.3 (2026-12-16)
+
+- [Opening another tool now starts at the top of the page](#/dilution) from the home cards, sidebar, search, Send to and related links, even when you were scrolled far down; the jump is immediate instead of a slow glide that a loading tool could interrupt.
+
 ## 4.0.2 (2026-12-16)
 
 - [What&#39;s New panel on phones](#/molarity) now opens as a clean, opaque panel above the tool cards instead of overlapping them, scrolls when long and has larger tap targets.
