@@ -159,6 +159,94 @@
     return { kind: p.kind, vector, fragments, enzymes: Array.isArray(p.enzymes) ? p.enzymes.slice(0, 2).map(String) : [], note: clean(p.note) };
   }
 
+  // ---- serial-dilution / plate / pcr-mix -> liquid-handler ----
+  // The liquid handler reads two tables; these are their headers (the lib keeps the same two lists).
+  const LH_SOURCES = ["ID", "Reagent", "Tube", "Position", "Volume_uL", "Conc", "DMSO_pct"];
+  const LH_TRANSFERS = ["Source", "Dest", "Volume_uL"];
+  const LH_DEAD = { "1.5 mL": 15, "15 mL": 100 };
+  const lhTable = (head, rows) => [head].concat(rows).map((r) => r.join("\t")).join("\n");
+  const lhTube = (fill) => (fill > 1500 ? "15 mL" : "1.5 mL");
+  const lhFill = (taken) => Math.ceil(taken * 1.1 + LH_DEAD["1.5 mL"]);
+  /** The first n wells of a 96-well plate, row by row, as the shortest list of row ranges ("A1:A12, B1:B5"). */
+  function lhRanges(n) {
+    const rows = "ABCDEFGH", out = [];
+    let left = Math.max(0, Math.min(96, Math.floor(n)));
+    for (let r = 0; left > 0 && r < 8; r++) {
+      const k = Math.min(12, left);
+      out.push(k === 1 ? rows[r] + "1" : rows[r] + "1:" + rows[r] + k);
+      left -= k;
+    }
+    return out.join(", ");
+  }
+
+  /** A series made in the first row of a plate: stock concentration, unit label, fold per step, steps, well volume in uL. */
+  function fromSerialDilution(o) {
+    if (!o || !(o.stock > 0) || !(o.factor > 1) || !(o.steps >= 1 && o.steps <= 12) || !(o.volumeUl > 0)) return null;
+    return { kind: "serial-dilution", stock: o.stock, unit: clean(o.unit) || "", factor: o.factor, steps: Math.floor(o.steps), volumeUl: o.volumeUl };
+  }
+  /** A layout of a 96-well plate: every named group becomes one source tube. Other formats are not carried across. */
+  function fromPlateLayout(layout, format) {
+    if (+format !== 96 || !layout) return null;
+    const groups = [], idx = {};
+    const rows = "ABCDEFGH";
+    for (const r of rows) for (let c = 1; c <= 12; c++) {
+      const w = layout[r + c];
+      if (!w) continue;
+      const name = clean(w.name) || clean(w.type);
+      const key = (w.type || "") + "|" + name;
+      if (idx[key] === undefined) { idx[key] = groups.length; groups.push({ name, type: w.type || "sample", wells: [] }); }
+      groups[idx[key]].wells.push(r + c);
+    }
+    return groups.length ? { kind: "plate", groups } : null;
+  }
+  /** A master mix: reactions, extra %, and the volume of each component per reaction in uL. */
+  function fromMasterMix(o) {
+    const comps = ((o && o.components) || []).filter((c) => c && num(c.perRxn) > 0).map((c) => ({ name: clean(c.name) || "Component", perRxn: c.perRxn }));
+    if (!comps.length || !(o.reactions >= 1 && o.reactions <= 96)) return null;
+    return { kind: "pcr-mix", reactions: Math.floor(o.reactions), extraPct: num(o.extraPct) > 0 ? o.extraPct : 0, components: comps };
+  }
+
+  /** Turn any of the three payloads into the two tables of the liquid handler, or null. */
+  function liquidHandlerFill(p) {
+    if (!p || typeof p !== "object") return null;
+    if (p.kind === "serial-dilution") {
+      const n = p.steps, vol = p.volumeUl > 200 ? 100 : p.volumeUl, take = vol / p.factor;
+      const diluent = vol - take;
+      const src = [["STOCK", "Stock", "1.5 mL", "", String(lhFill(take)), fmt(p.stock), "0"],
+        ["DIL", "Diluent", lhTube(diluent * n + 100), "", String(Math.ceil(diluent * n * 1.1 + 100)), "", "0"]];
+      const tr = [["DIL", "A1:A" + n, fmt(diluent)], ["STOCK", "A1", fmt(take)]];
+      for (let i = 1; i < n; i++) tr.push(["plate:A" + i, "A" + (i + 1), fmt(take)]);
+      return { sources: lhTable(LH_SOURCES, src), transfers: lhTable(LH_TRANSFERS, tr), concUnit: clean(p.unit) || "units",
+        note: "A " + fmt(p.factor) + "-fold series in row A of the plate, " + fmt(vol) + " uL per well." };
+    }
+    if (p.kind === "plate") {
+      if (!p.groups || !p.groups.length || p.groups.length > 24) return null;
+      const per = 100;
+      const src = [], tr = [];
+      p.groups.forEach((g, i) => {
+        const id = "S" + (i + 1), taken = g.wells.length * per;
+        // A blank, negative or no-template well is a diluent; anything else is tracked as its own reagent.
+        const neutral = ["blank", "negative", "ntc"].includes(g.type);
+        src.push([id, g.name, lhTube(taken + 100), "", String(Math.ceil(taken * 1.1 + 15)), neutral ? "" : "1", "0"]);
+        tr.push([id, g.wells.join(", "), String(per)]);
+      });
+      return { sources: lhTable(LH_SOURCES, src), transfers: lhTable(LH_TRANSFERS, tr), concUnit: "x", note: "One source tube per labelled group, " + per + " uL per well." };
+    }
+    if (p.kind === "pcr-mix") {
+      const wells = lhRanges(p.reactions), mult = 1 + (p.extraPct || 0) / 100;
+      const src = [], tr = [];
+      p.components.forEach((c, i) => {
+        const id = "C" + (i + 1), taken = c.perRxn * p.reactions * mult;
+        // Water is a diluent; every other component is its own reagent, so the tip changes between them.
+        const water = /^(nuclease[- ]free )?(water|h2o|ddh2o)\b/i.test(c.name);
+        src.push([id, c.name, lhTube(taken + 100), "", String(Math.ceil(taken + 15)), water ? "" : "1", "0"]);
+        tr.push([id, wells, fmt(c.perRxn)]);
+      });
+      return { sources: lhTable(LH_SOURCES, src), transfers: lhTable(LH_TRANSFERS, tr), concUnit: "x", note: p.reactions + " reactions, one component after another." };
+    }
+    return null;
+  }
+
   /** A restrained "Send to" row. items: [{target, label, build}]; build() returns a payload or null. */
   function sendRow(items) {
     const h = XK.ui.h;
@@ -171,7 +259,7 @@
     return row;
   }
 
-  XK.pipeData = { fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill };
+  XK.pipeData = { fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
   XK.pipeSendRow = sendRow;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipeData;
 })(typeof globalThis !== "undefined" ? globalThis : this);

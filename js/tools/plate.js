@@ -173,6 +173,10 @@
             h("button", { type: "button", class: "btn", onclick: () => D.download((st.name || "plate") + ".csv", P.toCSV(st.layout, st.format, false)) }, "CSV"),
             h("button", { type: "button", class: "btn", onclick: () => { navigator.clipboard.writeText(P.toGrid(st.layout, st.format)).then(() => XK.toast("Plate grid copied — paste into Excel")); } }, "Copy grid"),
             h("button", { type: "button", class: "btn", onclick: exportPNG }, "PNG"),
+            XK.pipeSendRow([{ target: "liquid-handler", label: "Liquid handler simulator", build: () => {
+              const payload = XK.pipeData.fromPlateLayout(st.layout, st.format);
+              if (!payload) XK.toast("Label wells on a 96-well plate first");
+              return payload; } }]),
             h("button", { type: "button", class: "btn btn-danger", onclick: () => { if (confirm("Clear the whole plate?")) { st.layout = {}; sel.clear(); store.touch(); draw(); } } }, "Clear plate")))));
 
       function allWells() {

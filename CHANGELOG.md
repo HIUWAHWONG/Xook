@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.17.0 (2026-12-16)
+
+- [Automated liquid handler simulator](#/liquid-handler) dry-runs a pipetting protocol on a virtual deck before a robot touches it: it blocks any step that would draw a tube below its dead volume (and says how much more to load), changes the tip only when a different reagent or a high-to-low concentration step requires it, and rings in red every well above the DMSO limit with the adjustment. A clean run exports an Opentrons OT-2 or Flex Python protocol or a CSV worklist, and the serial dilution, plate layout and PCR master mix tools can send their results to it. It checks protocol logic only (volumes are additive, no mixing or liquid class), so confirm the script in the Opentrons simulator and with a water test.
+
 ## 3.16.0 (2026-12-16)
 
 - [Workflow chains &amp; quiet onboarding](#/crispr) adds three **Workflow chains** cards to the home page (CRISPR design to Sanger KO, CCK-8 plate to IC50, qPCR plate to bar plot), a faint Ctrl+K / &#8984;K hint on the search buttons, a one-time tip under results that closes for good, and a short What&#39;s New summary when you click the update capsule.

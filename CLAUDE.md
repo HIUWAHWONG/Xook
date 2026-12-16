@@ -35,14 +35,14 @@ Any tool that takes a table of several columns declares a **column schema** and 
 - The component gives a Visual Grid and a Paste CSV/TSV view over one text, a Template (.csv) download (header plus two example rows) and .csv/.tsv/.txt import by file or drop. More than 40 data rows opens the paste view. `onChange` fires on every edit and on `load()` (the Share link restores through it); `value` reads and writes the text without firing, like `XK.grid`.
 - The text is the one source of truth and is only rewritten (as TSV) when a cell is edited in the grid. A table that is not a plain table of the contract, such as an instrument export with metadata lines, is shown read-only and used exactly as pasted, so a tool's own vendor-format detection keeps working. Never make the grid the only way in.
 - Do not reach for the grid's header or cell internals from a tool; use the schema. Types are checked for display only (an outlined cell); the tool's parser stays the authority on what it computes.
-- Wired: enrichment-plot, qpcr-plate, barplot, heatmap, de-analysis. Tests: `tests/datatable.test.js` (pure functions) and the `datatable` block in `tests/edges.mjs`.
+- Wired: enrichment-plot, qpcr-plate, barplot, heatmap, de-analysis, liquid-handler. Tests: `tests/datatable.test.js` (pure functions) and the `datatable` block in `tests/edges.mjs`.
 
 ## Share link and Copy Methods
 
 - Every tool gets the header **Share** button for free: `js/app.js` packs the form fields (keyed by label) and every `XK.grid` table into `#/<tool-id>?s=<base64url UTF-8 JSON>` (`js/lib/share.js`), skips file inputs and values over `XK.share.MAX_VALUE`, and restores them on load with one calculation and a &ldquo;Loaded shared parameters&rdquo; bar. An `XK.dataTable` registers itself in the same `XK.grid.live` list (its `value` is the text, its `load()` restores it), and its own textarea carries `data-no-remember` so the table is not packed twice. A tool that keeps data outside form fields and `XK.grid` must still keep its inputs in real fields, or the link will not carry them.
 - High-level analysis and plotting tools offer a restrained **Copy Methods** button through `XK.methodsCite` (`js/lib/methods-cite.js`): `XK.methodsCite.row()` for figure tools, or `methods: () => text` in a `compute()` result. Build the text with `XK.methodsCite.build((cite) => [...])` from the settings on screen at click time.
 - Honesty rules: describe only the test, fit or normalisation that tool's code applies (check the code, not the tool's name); cite only references in `XK.methodsCite.REFS`, and add a new one only after checking it against the publication; say plainly where a method is simplified (for example crispr-edit is not TIDE or ICE) and use square brackets for facts Xook cannot know (such as the enrichment software). The software is cited as Xook (xook.uk), the site URL in `site.json`.
-- Currently wired: barplot, doseresponse, qpcr-plate, qpcr, de-analysis, heatmap, enrichment-plot, blot-composer, crispr-edit, oligo. Add it to any new analysis tool that reports a test, fit or normalisation.
+- Currently wired: barplot, doseresponse, qpcr-plate, qpcr, de-analysis, heatmap, enrichment-plot, blot-composer, crispr-edit, oligo, liquid-handler. Add it to any new analysis tool that reports a test, fit or normalisation.
 
 ## Ecosystem rules for new tools
 

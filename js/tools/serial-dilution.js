@@ -36,6 +36,9 @@
             formula: "Transfer = " + U.fmt(vol.base() * 1e3, 4) + " mL / " + U.fmt(factor.value()) + " = "
               + U.fmt(rows[0].transfer * 1e6, 4) + " uL; tube n = " + U.fmt(stock.value()) + " " + unit + " / "
               + U.fmt(factor.value()) + "^n; last tube = " + U.fmt(rows[rows.length - 1].conc) + " " + unit,
+            // The same series, pipetted on a plate: opens the liquid handler with it filled in (up to 12 steps, one row).
+            note: n <= 12 ? XK.pipeSendRow([{ target: "liquid-handler", label: "Liquid handler simulator", build: () => XK.pipeData.fromSerialDilution({
+              stock: stock.value(), unit: stock.unit(), factor: factor.value(), steps: n, volumeUl: vol.base() * 1e6 }) }]) : null,
             alerts: [XK.benchAlerts.pipette(rows[0].transfer * 1e6, "Each transfer"),
               factor.value() > 100 ? "A " + U.fmt(factor.value()) + "-fold step carries the pipetting error of one small transfer into every later tube. Use two smaller steps." : null].filter(Boolean),
             // At the bench the series is an order of operations, not a table: the diluent goes into

@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.16.0";
+  root.XK.version = "3.17.0";
   root.XK.updates = [
+    {
+      "version": "3.17.0",
+      "date": "2026-12-16",
+      "title": "Automated liquid handler simulator",
+      "text": "dry-runs a pipetting protocol on a virtual deck before a robot touches it: it blocks any step that would draw a tube below its dead volume…",
+      "href": "#/liquid-handler"
+    },
     {
       "version": "3.16.0",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "Bar & dot plot",
       "text": "and the other publication tools now have a quiet Share button that copies a link carrying your inputs and pasted tables (opening it refills…",
       "href": "#/barplot"
-    },
-    {
-      "version": "3.9.0",
-      "date": "2026-12-15",
-      "title": "Enrichment dot & bar plot",
-      "text": "turns a GO or KEGG table from clusterProfiler, DAVID, Metascape, Enrichr or g:Profiler into a bubble, lollipop or bar plot (point area =…",
-      "href": "#/enrichment-plot"
     }
   ];
-  root.XK.recentTools = ["crispr","molarity"];
+  root.XK.recentTools = ["liquid-handler","crispr"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
