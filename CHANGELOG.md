@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.1 (2026-12-16)
+
+- [A View result / Edit inputs button for phones](#/cloning-sim) adds a small floating button at the bottom of long two-column tools on narrow screens. It reads View result while you are at the inputs and switches to Edit inputs once the figure is in view; a tap scrolls smoothly to the other half (instantly if you prefer reduced motion). Desktop is unchanged.
+
 ## 4.0.0 (2026-12-16)
 
 - [A steadier touch, an in-silico cloning layout that starts with the inputs &amp; global star counts](#/cloning-sim) makes every button, link and card answer a tap at once with a small press effect and no accidental text selection. The Xook logo and the All tools capsule on each tool page always take you home, closing the menu and clearing the search. On phones the controls now come first on every two-column tool, so you can enter data straight away and scroll down to the figure. The star on each tool shows how many people have starred it in total (for example 42) once anyone has; starring still works offline and is kept on your device.

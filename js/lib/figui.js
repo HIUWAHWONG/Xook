@@ -314,8 +314,53 @@
       h("div", { class: "fig-main" }, stage));
     root.appendChild(wrap);
     if (below) root.appendChild(below);
+    attachJumpPill(wrap);
     return wrap;
   }
 
-  XK.figui = { parseGrid, columnGroups, xyPairs, num, appearance, figureOpts, dims, exportBar, applyStyle, pngOptions, defaultStyle, PRESETS, STYLE_PALETTES, frame, field, select, textInput, checkbox, slider, SIZES };
+  /** Which way the floating jump pill points: null (hidden), "result" (go down) or "inputs" (go up).
+      Pure so it can be tested: narrow = single-column layout, pageH/viewH in px, mainTop = top of the figure area in the viewport. */
+  function jumpState({ narrow, pageH, viewH, mainTop }) {
+    if (!narrow || !(viewH > 0) || pageH <= viewH * 1.5) return null;
+    return mainTop < viewH * 0.5 ? "inputs" : "result";
+  }
+
+  /** Narrow screens only: a quiet floating button that jumps between the inputs and the figure of a two-column tool. */
+  function attachJumpPill(wrap) {
+    if (typeof window === "undefined" || !window.matchMedia || !wrap.querySelector) return;
+    const side = wrap.querySelector(".fig-side"), main = wrap.querySelector(".fig-main");
+    if (!side || !main) return;
+    const mq = window.matchMedia("(max-width: 900px)");
+    const pill = h("button", { class: "fig-jump", type: "button", hidden: "" });
+    pill.setAttribute("data-no-remember", "");
+    let mode = null, queued = false;
+    function refresh() {
+      queued = false;
+      if (!wrap.isConnected) { cleanup(); return; }
+      const de = document.documentElement;
+      const next = jumpState({ narrow: mq.matches, pageH: de.scrollHeight, viewH: window.innerHeight, mainTop: main.getBoundingClientRect().top });
+      if (next === mode) return;
+      mode = next;
+      pill.hidden = !next;
+      if (next) pill.textContent = next === "inputs" ? "Edit inputs \u2191" : "View result \u2193";
+    }
+    function schedule() { if (!queued) { queued = true; (window.requestAnimationFrame || setTimeout)(refresh); } }
+    function cleanup() {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      pill.remove();
+    }
+    pill.addEventListener("click", () => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      (mode === "inputs" ? side : main).scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+    document.body.appendChild(pill);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    // Content (figures, tables) can grow after the first paint, so check again shortly.
+    setTimeout(schedule, 300); setTimeout(schedule, 1500);
+    schedule();
+  }
+
+  XK.figui = { parseGrid, columnGroups, xyPairs, num, appearance, figureOpts, dims, exportBar, applyStyle, pngOptions, defaultStyle, PRESETS, STYLE_PALETTES, frame, jumpState, field, select, textInput, checkbox, slider, SIZES };
 })(typeof globalThis !== "undefined" ? globalThis : this);

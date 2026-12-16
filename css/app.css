@@ -1320,3 +1320,13 @@ a.back > * { pointer-events: none; }
 .star-count[hidden] { display: none; }
 .fav-btn > * { pointer-events: none; }
 @media print { .star-count { display: none; } }
+
+/* Floating jump between inputs and result on narrow two-column tools. Bottom centre keeps clear of the top-right dock, star and search controls. */
+.fig-jump { display: none; }
+@media (max-width: 900px) {
+  .fig-jump:not([hidden]) { display: inline-flex; position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+    z-index: 25; padding: 7px 14px; font-size: 12.5px; color: var(--muted); background: var(--surface, #fff); border: 1px solid var(--field-line);
+    border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.12); opacity: .92; }
+  .fig-jump:active { transform: translateX(-50%) scale(.97); }
+}
+@media print { .fig-jump { display: none !important; } }
