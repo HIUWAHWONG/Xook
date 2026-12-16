@@ -54,7 +54,7 @@
     needs: ["plot", "figui", "grid", "datatable", "enrichment"],
     remember: false,
     summary: "Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.",
-    keywords: "GO enrichment KEGG dot plot GSEA clusterProfiler Metascape DAVID Enrichr g:Profiler pathway bubble plot rich factor gene ratio lollipop bar plot FDR",
+    keywords: "GO enrichment KEGG dot plot GSEA clusterProfiler Metascape DAVID Enrichr g:Profiler Galaxy DESeq2 pathway bubble plot rich factor gene ratio lollipop bar plot FDR",
     render(root) {
       const F = XK.figui, E = XK.enrichment;
       const store = XK.store("enrichment-plot", {
@@ -120,7 +120,9 @@
 
       F.frame(root, {
         controls: [
-          h("section", { class: "card" }, h("div", { class: "field" }, h("label", null, "Enrichment table"), dt.el), h("div", { class: "fig-actions" }, exampleBtn, clearBtn)),
+          h("section", { class: "card" }, h("div", { class: "field" }, h("label", null, "Enrichment table"), dt.el),
+            h("p", { class: "fig-hint" }, "Reads exports from g:Profiler, Enrichr, DAVID, clusterProfiler and Metascape. A Galaxy DESeq2 table lists genes, not terms: send its significant genes to one of these first."),
+            h("div", { class: "fig-actions" }, exampleBtn, clearBtn)),
           h("details", { class: "card fig-appearance", open: "" }, h("summary", null, "Plot"),
             h("div", { class: "fig-opts" }, mode.el, style.el, xAxis.el, sortBy.el, topN.el, maxP.el, scale.el, labelChars.el, longNames.el)),
         ],

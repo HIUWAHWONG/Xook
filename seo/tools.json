@@ -145,6 +145,10 @@
    [
     "Why is my Tm different from my supplier's?",
     "Suppliers use different salt and oligo concentrations and sometimes different parameter sets. Compare primers under one set of settings rather than across tools."
+   ],
+   [
+    "Can I check a primer against a genome?",
+    "The <b>Check on NCBI BLAST</b> button opens NCBI BLAST with this sequence filled in, so you can see where else it matches. This page cannot search a genome itself, and for a short primer you should pick the &ldquo;somewhat similar sequences (blastn)&rdquo; program there."
    ]
   ],
   "h1": "Primer &amp; Oligo Tm Calculator (SantaLucia 1998)",
@@ -234,6 +238,10 @@
    [
     "What format does the matrix need?",
     "CSV or TSV: first column gene names, remaining columns samples, first row a header. Then list which column numbers are control and which are treated."
+   ],
+   [
+    "Where do I take the significant genes next?",
+    "Use <b>Copy DEGs &amp; open g:Profiler</b> under the volcano plot: it copies the significant gene symbols, one per line, and opens g:Profiler (g:GOSt), where you paste them as the query. Enrichr and DAVID take the same list. Then draw the result with the <a href=\"#/enrichment-plot\">enrichment plot</a> tool."
    ]
   ],
   "h1": "RNA-seq Differential Expression &amp; Volcano Plot (in your browser)",
@@ -1354,11 +1362,15 @@
  "enrichment-plot": {
   "h1": "GO &amp; KEGG Enrichment Dot Plot and Bar Plot Maker",
   "methodTitle": "What the plot shows",
-  "method": "<p>The table is read exactly as your enrichment tool wrote it; nothing is re-tested here. Columns are recognised by name: <b>Description</b>, <b>Term</b> or <b>Pathway</b> for the label, <b>Count</b> or the numerator of <b>GeneRatio</b> / <b>Overlap</b> for the gene count, and <b>p.adjust</b>, <b>FDR</b>, <b>qvalue</b>, <b>Benjamini</b> or <b>Adjusted P-value</b> for significance. Metascape's log<sub>10</sub>(q) columns and g:Profiler's negative log<sub>10</sub> column are converted to &minus;log<sub>10</sub>(FDR).</p><p>In the dot plot, point <b>area</b> is proportional to the gene count (radius &prop; &radic;count) and colour follows &minus;log<sub>10</sub>(FDR) along the colour bar. The x axis is the <b>rich factor</b> (genes found in the term divided by the term's size in the background, from BgRatio, Pop Hits or term_size), the <b>gene ratio</b> (genes in the term divided by the number of input genes), the count, or &minus;log<sub>10</sub>(FDR). The lollipop and bar modes use the same colour and put the chosen measure on the length.</p><p>Terms are filtered at the FDR threshold, sorted by &minus;log<sub>10</sub>(FDR), rich factor or count, and cut to the top 5&ndash;25. Only the statistics already in your table are used, so if it carries only raw P values the tool says so.</p>",
+  "method": "<p>The table is read exactly as your enrichment tool wrote it; nothing is re-tested here. Columns are recognised by name: <b>Description</b>, <b>Term</b> or <b>Pathway</b> for the label, <b>Count</b> or the numerator of <b>GeneRatio</b> / <b>Overlap</b> for the gene count, and <b>p.adjust</b>, <b>FDR</b>, <b>qvalue</b>, <b>Benjamini</b> or <b>Adjusted P-value</b> for significance. Metascape's log<sub>10</sub>(q) columns and g:Profiler's negative log<sub>10</sub> column are converted to &minus;log<sub>10</sub>(FDR).</p><p>In the dot plot, point <b>area</b> is proportional to the gene count (radius &prop; &radic;count) and colour follows &minus;log<sub>10</sub>(FDR) along the colour bar. The x axis is the <b>rich factor</b> (genes found in the term divided by the term's size in the background, from BgRatio, Pop Hits or term_size), the <b>gene ratio</b> (genes in the term divided by the number of input genes), the count, or &minus;log<sub>10</sub>(FDR). The lollipop and bar modes use the same colour and put the chosen measure on the length.</p><p>Terms are filtered at the FDR threshold, sorted by &minus;log<sub>10</sub>(FDR), rich factor or count, and cut to the top 5&ndash;25. Only the statistics already in your table are used, so if it carries only raw P values the tool says so.</p><p>Upstream, a differential expression result (for example from DESeq2 on Galaxy) goes to g:Profiler, Enrichr or DAVID first; this page draws the enrichment table those tools return.</p>",
   "faq": [
    [
     "Which exports can I paste?",
-    "Tab or comma separated tables from clusterProfiler, DAVID, Metascape, Enrichr and g:Profiler. Columns are matched by header name, so a table from another tool works if it has a term column, a count or ratio, and a P or FDR column. A GeneRatio can be a fraction such as 15/200 or a decimal such as 0.075."
+    "Tab or comma separated tables from g:Profiler, Enrichr, DAVID, clusterProfiler and Metascape. Columns are matched by header name, so a table from another tool works if it has a term column, a count or ratio, and a P or FDR column. A GeneRatio can be a fraction such as 15/200 or a decimal such as 0.075."
+   ],
+   [
+    "I only have a Galaxy DESeq2 result. Can I plot it?",
+    "Not directly: a Galaxy DESeq2 table lists genes, not enriched terms. Take its significant genes (the <a href=\"#/de-analysis\">differential expression tool</a> can copy a list for g:Profiler), run them through g:Profiler, Enrichr or DAVID, then paste that enrichment export here."
    ],
    [
     "Does this run the enrichment test?",
@@ -1380,7 +1392,7 @@
    "upset-plot"
   ],
   "title": "Enrichment Dot and Bar Plot (GO, KEGG) | Xook",
-  "description": "Paste a GO or KEGG enrichment table from clusterProfiler, DAVID, Metascape, Enrichr or g:Profiler and get a bubble or bar plot as SVG or 300 dpi PNG, in your browser.",
+  "description": "Paste a GO or KEGG enrichment table from g:Profiler, Enrichr, DAVID, clusterProfiler or Metascape and get a bubble or bar plot as SVG or 300 dpi PNG, in your browser.",
   "guideTitle": "Reading an enrichment plot",
   "guide": "<h3>Choose the background first</h3>\n<p>Enrichment asks whether a term is over-represented <i>compared with a background</i>. The background should be the genes that could have been detected in your experiment: every gene expressed above your filter in RNA-seq, or every protein on the array or in the proteomics run. Leaving it at the whole genome inflates significance for tissue-specific genes, because most of the genome was never in play. Say which background you used in the legend.</p>\n<h3>Rich factor and FDR answer different questions</h3>\n<ul>\n<li><b>&minus;log<sub>10</sub>(FDR)</b> is how unlikely the overlap is by chance after multiple-testing correction. It grows with list size, so a large term with a modest effect can look very significant.</li>\n<li><b>Rich factor</b> is the fraction of the term's genes that are in your list. It measures how much of the pathway moved and does not depend on how many other terms were tested.</li>\n<li><b>Gene count</b> sets the point area. Large generic terms such as &ldquo;cell cycle&rdquo; collect many genes, so compare count with rich factor before calling a term specific.</li>\n</ul>\n<p>Report the FDR-corrected value, never the raw P, and treat near-duplicate terms (a GO parent and its child) as one finding. The gene lists often come from <a href=\"de-analysis-calculator\">differential expression</a>; to compare several lists first use a <a href=\"venn-calculator\">Venn diagram</a> or an <a href=\"upset-plot-calculator\">UpSet plot</a>, and a <a href=\"heatmap-calculator\">heatmap</a> shows the expression of the genes behind a term.</p>"
  },

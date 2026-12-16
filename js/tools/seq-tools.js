@@ -56,6 +56,7 @@
         oninput: () => run()
       });
 
+      const seqStatus = XK.seq.statusEl();
       const statsLine = h("div", { style: "font-size:.88rem;font-weight:600" }, "");
       const outArea = h("div");
 
@@ -68,6 +69,7 @@
       }
 
       function run() {
+        XK.seq.update(seqStatus, inBox.value, { alphabet: "ACGTU" });
         const cleaned = cleanSeq(inBox.value);
         const seq = cleaned.seq;
         outArea.innerHTML = "";
@@ -90,11 +92,14 @@
           block("Forward Frame +3 Translation", translate(seq, 2)),
           block("Reverse Frame -1 Translation", translate(rc, 0))
         );
+        const blast = XK.seq.blastButton(seq);
+        if (blast) outArea.appendChild(blast);
       }
 
       root.append(h("div", { class: "tk-w" }, [
         h("div", { class: "card" }, [
           inBox,
+          seqStatus,
           h("div", { class: "tk-r" }, [
             h("button", { class: "btn btn btn-primary", type: "button", onclick: () => run() }, "Analyze Sequence"),
             h("button", { class: "btn", type: "button", onclick: () => { inBox.value = ""; run(); } }, "Clear")

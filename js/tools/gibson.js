@@ -30,8 +30,16 @@
       const ovLen = h("input", { type: "number", value: "20", min: "15", max: "40" });
       const annealLen = h("input", { type: "number", value: "20", min: "15", max: "35" });
       const outBox = h("div", { class: "tk-res" });
+      const statUp = XK.seq.statusEl(), statIns = XK.seq.statusEl(), statDn = XK.seq.statusEl();
+      const paintStatus = () => {
+        XK.seq.update(statUp, vecUp.value, { alphabet: "ACGT" });
+        XK.seq.update(statIns, insBox.value, { alphabet: "ACGT" });
+        XK.seq.update(statDn, vecDn.value, { alphabet: "ACGT" });
+      };
+      for (const box of [vecUp, insBox, vecDn]) box.addEventListener("input", paintStatus);
 
       function run() {
+        paintStatus();
         // The local clean() kept every letter, so a protein sequence or a stray column went into the
         // primer as if it were DNA. seqClean keeps only bases and says what it took out.
         const cUp = XK.seqClean(vecUp.value, { alphabet: "ACGT" });
@@ -79,9 +87,9 @@
 
       root.append(h("div", { class: "tk-w" }, [
         h("div", { class: "card" }, [
-          h("label", { style: "font-size:.8rem;font-weight:600" }, "1. Upstream Vector Sequence (5' → 3')"), vecUp,
-          h("label", { style: "font-size:.8rem;font-weight:600" }, "2. Insert Sequence (5' → 3')"), insBox,
-          h("label", { style: "font-size:.8rem;font-weight:600" }, "3. Downstream Vector Sequence (5' → 3')"), vecDn,
+          h("label", { style: "font-size:.8rem;font-weight:600" }, "1. Upstream Vector Sequence (5' → 3')"), vecUp, statUp,
+          h("label", { style: "font-size:.8rem;font-weight:600" }, "2. Insert Sequence (5' → 3')"), insBox, statIns,
+          h("label", { style: "font-size:.8rem;font-weight:600" }, "3. Downstream Vector Sequence (5' → 3')"), vecDn, statDn,
           h("div", { class: "tk-r" }, [
             h("div", { class: "field" }, [h("label", { style: "font-size:.8rem;font-weight:600" }, "Overlap Length (bp)"), ovLen]),
             h("div", { class: "field" }, [h("label", { style: "font-size:.8rem;font-weight:600" }, "Annealing Length (bp)"), annealLen]),

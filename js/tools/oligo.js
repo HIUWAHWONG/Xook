@@ -10,12 +10,13 @@
     keywords: "primer tm melting temperature gc content reverse complement oligo sequence nearest neighbor mw",
     render(root) {
       const upd = () => run();
+      const seqStatus = XK.seq.statusEl();
       const seq = textArea({ label: "Sequence (5' → 3')", value: "AGCGGATAACAATTTCACACAGG", rows: 3,
         placeholder: "Paste a sequence; spaces, numbers and FASTA headers are ignored", onChange: upd });
       const oligo = numberField({ label: "Oligo concentration", value: "250", units: { nM: 1 }, onChange: upd });
       const na = numberField({ label: "Na+ (monovalent salt)", value: "50", units: { mM: 1 }, onChange: upd });
       const result = layout(root, {
-        inputs: [seq.el, h("div", { class: "row-2" }, oligo.el, na.el)],
+        inputs: [seq.el, seqStatus, h("div", { class: "row-2" }, oligo.el, na.el)],
         method: "<p><b>Tm</b>: nearest-neighbor model with the SantaLucia (1998) unified parameters and the SantaLucia salt " +
           "correction ΔS + 0.368·(N−1)·ln[Na<sup>+</sup>]; Tm = ΔH / (ΔS + R·ln(C/4)) − 273.15 for two non-complementary strands at C each. " +
           "Values are checked against Biopython's <code>Tm_NN</code>. Mg<sup>2+</sup> and dNTPs in a PCR buffer raise the real Tm; compare primers " +
@@ -27,6 +28,7 @@
         compute(result, () => {
           // seqClean takes the FASTA header, the viewer line numbers and the spaces off a paste and
           // says what it dropped, rather than letting any of it reach the Tm as a NaN.
+          XK.seq.update(seqStatus, seq.value());
           const cleaned = XK.seqClean(seq.value());
           const s = cleaned.seq;
           if (!s.length) return { empty: "Paste a sequence to analyze it." };
@@ -56,6 +58,7 @@
             primary: { label: "Tm (nearest-neighbor)", value: tmText },
             formula,
             alerts,
+            links: ok ? [XK.seq.blastLink(s)] : [],
             rows: [["Length", s.length + " nt"], ["GC content", U.fmt(N.gcPercent(s), 3) + " %"],
               ["Basic Tm (Wallace)", !ok ? "–" : s.length < 14 ? N.tmWallace(s) + " °C" : "for oligos under 14 nt"],
               ["Molecular weight", ok ? U.fmt(N.oligoMW(s), 6) + " g/mol" : "–"],

@@ -164,9 +164,32 @@
       + " (" + pairs.map(([b, c]) => lab(b) + delta(b, c)).join(", ") + ")";
   }
 
-  /** formula: the text; metrics (optional): [{label, num, unit}] to pin as the baseline, or none for no Pin button. */
+  const LABEL_STOP = new Set(["of", "to", "and", "vs", "per", "x", "at", "in", "on", "for", "with", "is", "n", "the", "a"]);
+  /**
+   * Headline numbers read out of a hand-written formula line, for tools that build their own bar:
+   * "Top pair: forward 20 nt, Tm 60.1 C" -> forward 20 nt, Tm 60.1 C. The word before a number is its
+   * label (repeats are numbered), a fraction such as 5/24 is skipped, and at most three are kept.
+   */
+  function metricsFromFormula(formula) {
+    const out = [], seen = {};
+    const re = /([A-Za-z][A-Za-z0-9']*)\s*[=:]?\s*([-+]?\d[\d,]*\.?\d*(?:e[-+]?\d+)?)(?![\d/.])\s*(%|[A-Za-z\u00b5\u00b0][A-Za-z/\u00b5\u00b0]{0,7})?/gi;
+    let m;
+    while ((m = re.exec(String(formula || ""))) && out.length < 3) {
+      const word = m[1];
+      if (LABEL_STOP.has(word.toLowerCase())) continue;
+      if (/^log\d*$/i.test(word) && formula[m.index + m[0].length] === "(") continue;
+      const num = Number(m[2].replace(/,/g, ""));
+      if (!isFinite(num)) continue;
+      seen[word] = (seen[word] || 0) + 1;
+      out.push({ label: seen[word] > 1 ? word + " #" + seen[word] : word, num, unit: (m[3] || "").slice(0, 14) });
+    }
+    return out;
+  }
+
+  /** formula: the text; metrics (optional): [{label, num, unit}] to pin as the baseline. Left out, they are read from the formula; [] means no Pin button. */
   function formulaBar(formula, metrics) {
     if (!formula) return null;
+    if (metrics === undefined) metrics = metricsFromFormula(formula);
     const btn = h("button", { type: "button", class: "formula-copy", title: "Copy formula for lab notebook" }, "Copy");
     btn.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(formula); } catch (_) {}
@@ -336,7 +359,13 @@
     if (r.steps) el.appendChild(h("ol", { class: "steps" }, r.steps.map((s) => h("li", null, s))));
     const aEl = benchAlerts(r.alerts); if (aEl) el.appendChild(aEl);
     const fEl = formulaBar(r.formula, resultMetrics(r)); if (fEl) { el.appendChild(fEl); lines.push("Formula: " + r.formula); }
-    if (r.note) el.appendChild(h("p", { class: "note" }, r.note));    
+    if (r.note) el.appendChild(h("p", { class: "note" }, r.note));
+    // Outbound links (r.links: [{label, href, title}]) open in a new tab and are never part of the copied text.
+    const links = (r.links || []).filter(Boolean);
+    if (links.length) {
+      el.appendChild(h("div", { class: "result-links" }, links.map((l) =>
+        h("a", { class: "btn btn-ext", href: l.href, target: "_blank", rel: "noopener noreferrer", title: l.title || "" }, l.label))));
+    }
     const actions = h("div", { class: "result-actions" }, copyButton(() => lines.concat(r.steps || []).join("\n")));
     // Anything else that acts on a finished result - saving it to the rack, sharing the inputs that
     // produced it - registers a builder here. They belong to the shell, so a tool rendered on its own
@@ -400,9 +429,10 @@
   }
 
   XK.ui = { theme, h, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton,
-    formulaBar, benchAlerts, seqClean };
+    formulaBar, metricsFromFormula, benchAlerts, seqClean };
   // Also on XK itself: tools reach for these by name, and they are not only part of a result.
   XK.formulaBar = formulaBar;
+  XK.metricsFromFormula = metricsFromFormula;
   XK.baseline = { metricOf, resultMetrics, baselineLine, get: baseGet, set: baseSet };
   XK.benchAlerts = benchAlerts;
   XK.seqClean = seqClean;

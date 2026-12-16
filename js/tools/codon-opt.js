@@ -35,9 +35,11 @@
       ]);
       const infoLine = h("div", { style: "font-size:.85rem;font-weight:600;margin-bottom:.4rem" }, "");
       const outDna = h("div", { class: "tk-out" });
+      const seqStatus = XK.seq.statusEl();
 
       function run() {
         // A protein sequence, so the ambiguity note - which is about nucleotides - is turned off.
+        XK.seq.update(seqStatus, aaBox.value, { protein: true });
         const cleaned = XK.seqClean(aaBox.value, { alphabet: "ACDEFGHIKLMNPQRSTVWY*", reportAmbiguous: false });
         const aa = cleaned.seq;
         alertBox.textContent = "";
@@ -76,6 +78,7 @@
       root.append(h("div", { class: "tk-w" }, [
         h("div", { class: "card" }, [
           aaBox,
+          seqStatus,
           h("div", { class: "tk-r" }, [
             hostSel,
             h("button", { class: "btn btn btn-primary", type: "button", onclick: () => run() }, "Optimize Sequence"),

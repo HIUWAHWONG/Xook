@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.20.0 (2026-12-16)
+
+- [BLAST and g:Profiler hand-offs, tidier sequence input &amp; a one-sheet print layout](#/oligo) adds a Check on NCBI BLAST button to the primer &amp; oligo tool, the PCR primer designer (both primers of the top pair as one query) and the reverse complement tool, and a Copy DEGs &amp; open g:Profiler button under the differential expression volcano plot. Primer, PCR primer designer, CRISPR sgRNA, codon optimizer, restriction digest, Gibson and reverse complement inputs now show one grey line such as Clean DNA: 24 bp &middot; GC 54.2% (FASTA header &amp; whitespace stripped), so you can see what a paste was reduced to. Pin baseline now works on every tool that shows a formula line, not only the ones that use the shared result card, and printing gives a single US Letter or A4 sheet (0.5 in margins) with the sidebar and top bar hidden and the formula, tables and vector figures kept whole.
+
 ## 3.19.0 (2026-12-16)
 
 - [Table entry on every screen, and no more bare text boxes](#/doseresponse) lets you paste a block of cells straight into any table cell (Ctrl/Cmd+V, or the Paste cells button) and it fills across columns and adds the rows it needs. Numeric cells open the decimal keypad on phones and tablets, the header stays in view on narrow screens, cells have a 40 px touch target, and each row has a Duplicate row button for replicates and dilution series. Dose-response &amp; IC50, standard curve, enzyme kinetics, protein assay, batch DNA/RNA QC, gel densitometry and PCA now use the same column-contract table with a header, example placeholders and a Template (.csv) download. The site build now also writes llms-full.txt (every tool, recipe and reference table with formulas, questions, steps and tables) next to llms.txt, and the pages carry Twitter Card tags and SoftwareApplication structured data.

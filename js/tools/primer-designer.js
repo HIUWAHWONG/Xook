@@ -56,7 +56,7 @@
       const seqField = textArea({ label: "Template (5'→3')", value: st.template, rows: 7,
         placeholder: "Paste the sequence to amplify. FASTA headers and spaces are ignored.",
         onChange: () => { st.template = seqField.value(); save(); } });
-      const seqNote = h("p", { class: "fig-hint" });
+      const seqNote = XK.seq.statusEl();
 
       const modeSeg = segmented({ label: "", value: st.mode, onChange: (v) => { st.mode = v; save(); },
         options: [{ value: "pcr", label: "Standard PCR" }, { value: "qpcr", label: "qPCR" }] });
@@ -181,9 +181,8 @@
         errorEl.textContent = ""; stage.innerHTML = ""; readout.innerHTML = "";
         const cleaned = XK.seqClean(seqField.value(), { alphabet: "ACGT" });
         const seq = cleaned.seq;
-        seqNote.textContent = seq.length
-          ? `${seq.length} bases, ${N.gcPercent(seq).toFixed(0)}% GC.`
-          : "Paste a template to design against.";
+        XK.seq.update(seqNote, seqField.value(), { alphabet: "ACGT" });
+        if (!seq.length) { seqNote.textContent = "Paste a template to design against."; seqNote.hidden = false; }
         if (!seq.length) return;
 
         let out;
@@ -255,6 +254,9 @@
             "genome and cannot be done in a browser.",
           ]).join(" ")));
 
+        // Both primers of the top pair as one multi-FASTA query, so specificity can be checked in one click.
+        const blast = XK.seq.blastButton([{ name: "forward", seq: top.forward.seq }, { name: "reverse", seq: top.reverse.seq }]);
+        if (blast) readout.appendChild(blast);
         const links = h("p", { class: "fig-hint" },
           "Take a closer look: ",
           h("a", { href: "#/oligo" }, "Primer & oligo"), " for Tm under your own salt and primer concentrations, or ",

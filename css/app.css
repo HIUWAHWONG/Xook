@@ -1262,3 +1262,31 @@ body.bench-open { overflow: hidden; }
   .dt-actions .btn { min-height: 40px; }
 }
 @media (hover: none) { .sheet-x, .sheet-dup { opacity: 1; } }
+
+/* ---------- sequence status line and outbound result links ---------- */
+.seq-status { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); font-variant-numeric: tabular-nums; }
+.seq-status[hidden] { display: none; }
+.result-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn-ext { font-size: 13px; text-decoration: none; }
+
+/* ---------- print: one sheet on US Letter or A4 ---------- */
+/* The page box takes the paper size from the printer dialog; only the margin is fixed, so the same rules fit Letter and A4. */
+@page { margin: 0.5in; }
+@media print {
+  html, body { background: #fff !important; color: #000; }
+  body { font-size: 11pt; }
+  /* Navigation and controls stay on screen; the sheet keeps the title, formula, tables and figures. */
+  .sidebar, .topbar, .update-capsule, .palette-overlay, .news-pop, .result-hint, .result-links, .result-actions,
+  .formula-copy, .formula-pin, .baseline-diff[hidden], .seq-status, .tk-r button, .crumb, .site-footer, .log-panel,
+  .tubes-btn, .install-btn, .menu-btn, .tool-actions { display: none !important; }
+  .main { margin: 0 !important; padding: 0 !important; max-width: none !important; width: auto !important; }
+  h1, h2, h3 { break-after: avoid; }
+  /* Recipe, dosing and result tables are never split across two sheets. */
+  table, .table-wrap, .table-scroll, .formula-bar, .rows, .primary, .tk-box, .tk-out, .steps, figure { break-inside: avoid; page-break-inside: avoid; }
+  tr, img { break-inside: avoid; }
+  .table-wrap, .table-scroll { overflow: visible !important; }
+  /* Vector figures scale to the printable width instead of being clipped. */
+  svg, .fig-stage svg { max-width: 100% !important; height: auto; break-inside: avoid; }
+  .formula-bar { border: 1px solid #999; background: #fff; }
+  .baseline-diff { color: #000; }
+}

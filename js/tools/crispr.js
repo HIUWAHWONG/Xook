@@ -40,8 +40,10 @@
         oninput: () => run()
       });
       const outDiv = h("div");
+      const seqStatus = XK.seq.statusEl();
 
       function run() {
+        XK.seq.update(seqStatus, seqBox.value, { alphabet: "ACGT" });
         const cleaned = XK.seqClean(seqBox.value, { alphabet: "ACGT" });
         const seq = cleaned.seq;
         outDiv.innerHTML = "";
@@ -109,6 +111,7 @@
       root.append(h("div", { class: "tk-w" }, [
         h("div", { class: "card" }, [
           seqBox,
+          seqStatus,
           h("div", { class: "tk-r" }, [h("button", { class: "btn", type: "button", onclick: () => run() }, "Design sgRNAs")]),
           outDiv
         ])

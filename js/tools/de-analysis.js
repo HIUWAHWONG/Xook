@@ -42,7 +42,7 @@
     symbol: "DE",
     category: "Data & plots",
     summary: "Run differential expression (log2FC, Welch's t-test, BH FDR) and generate interactive Volcano plots locally.",
-    keywords: "differential expression rna-seq volcano plot log2fc fdr p-value t-test deseq2 bioinformatics",
+    keywords: "differential expression rna-seq volcano plot log2fc fdr p-value t-test deseq2 galaxy gprofiler enrichr degs bioinformatics",
     render(root) {
       const T = XK.ui.theme();
       let headers = [], rows = [], results = [], pts = [];
@@ -177,8 +177,27 @@
         const row = XK.pipeSendRow([{ target: "venn", label: "Venn diagram", build }, { target: "upset-plot", label: "UpSet plot", build }]);
         row.insertBefore(which, row.children[1]);
         if (up + dn > 0) sendHost.appendChild(row);
+        if (up + dn > 0) sendHost.appendChild(gprofilerRow(results));
         tbl.innerHTML = `<table class="tk-tb"><thead><tr><th>Gene</th><th>Status</th><th>Log2FC</th><th>P-val</th><th>FDR</th></tr></thead><tbody>` +
           results.slice(0, 20).map(d => `<tr><td><b>${d.gene}</b></td><td>${d.st}</td><td>${d.log2FC.toFixed(3)}</td><td>${d.pValue.toExponential(2)}</td><td>${d.fdr.toExponential(2)}</td></tr>`).join("") + `</tbody></table>`;
+      }
+      /** The significant genes (up and down) as one list, one symbol per line, for an enrichment web tool. */
+      function degList(rows) { return rows.filter((d) => d.st !== "NS").map((d) => d.gene).join("\n"); }
+      function gprofilerRow(rows) {
+        const list = degList(rows);
+        const n = list ? list.split("\n").length : 0;
+        const btn = h("button", { class: "btn btn-ext", type: "button",
+          title: "Copies the " + n + " significant gene symbols, then opens g:Profiler (g:GOSt). Paste the list into its query box; Enrichr and DAVID take the same list." },
+          "Copy DEGs & open g:Profiler \u2197");
+        const msg = h("span", { class: "muted", role: "status" });
+        btn.addEventListener("click", async () => {
+          // Open first: a window opened after an await can be blocked as a pop-up.
+          window.open(XK.seq.gprofilerUrl, "_blank", "noopener,noreferrer");
+          let ok = true;
+          try { await navigator.clipboard.writeText(list); } catch (_) { ok = false; }
+          msg.textContent = ok ? n + " genes copied; paste them into the g:Profiler query box." : "Could not copy; select the genes from the table instead.";
+        });
+        return h("div", { class: "result-links" }, btn, msg);
       }
       function exportCsv() {
         const csv = "Gene,Status,Log2FC,PValue,FDR\n" + results.map(d => `${d.gene},${d.st},${d.log2FC.toFixed(4)},${d.pValue.toExponential(4)},${d.fdr.toExponential(4)}`).join("\n");

@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Enrichment Dot and Bar Plot (GO, KEGG) | Xook</title>
-  <meta name="description" content="Paste a GO or KEGG enrichment table from clusterProfiler, DAVID, Metascape, Enrichr or g:Profiler and get a bubble or bar plot as SVG or 300 dpi PNG, in your browser.">
+  <meta name="description" content="Paste a GO or KEGG enrichment table from g:Profiler, Enrichr, DAVID, clusterProfiler or Metascape and get a bubble or bar plot as SVG or 300 dpi PNG, in your browser.">
   <link rel="canonical" href="https://xook.uk/enrichment-plot-calculator">
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
   <meta property="og:title" content="Enrichment Dot and Bar Plot (GO, KEGG) | Xook">
-  <meta property="og:description" content="Paste a GO or KEGG enrichment table from clusterProfiler, DAVID, Metascape, Enrichr or g:Profiler and get a bubble or bar plot as SVG or 300 dpi PNG, in your browser.">
+  <meta property="og:description" content="Paste a GO or KEGG enrichment table from g:Profiler, Enrichr, DAVID, clusterProfiler or Metascape and get a bubble or bar plot as SVG or 300 dpi PNG, in your browser.">
   <meta property="og:url" content="https://xook.uk/enrichment-plot-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Enrichment Dot and Bar Plot (GO, KEGG) | Xook">
-  <meta name="twitter:description" content="Paste a GO or KEGG enrichment table from clusterProfiler, DAVID, Metascape, Enrichr or g:Profiler and get a bubble or bar plot as SVG or 300 dpi PNG, in your browser.">
+  <meta name="twitter:description" content="Paste a GO or KEGG enrichment table from g:Profiler, Enrichr, DAVID, clusterProfiler or Metascape and get a bubble or bar plot as SVG or 300 dpi PNG, in your browser.">
   <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
@@ -26,9 +26,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=17a1e20210">
+  <link rel="stylesheet" href="css/app.css?v=59dad16749">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Enrichment dot & bar plot (Xook)","url":"https://xook.uk/enrichment-plot-calculator","inLanguage":"en","keywords":"GO enrichment KEGG dot plot GSEA clusterProfiler Metascape DAVID Enrichr g:Profiler pathway bubble plot rich factor gene ratio lollipop bar plot FDR","description":"Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which exports can I paste?","acceptedAnswer":{"@type":"Answer","text":"Tab or comma separated tables from clusterProfiler, DAVID, Metascape, Enrichr and g:Profiler. Columns are matched by header name, so a table from another tool works if it has a term column, a count or ratio, and a P or FDR column. A GeneRatio can be a fraction such as 15/200 or a decimal such as 0.075."}},{"@type":"Question","name":"Does this run the enrichment test?","acceptedAnswer":{"@type":"Answer","text":"No. It only draws results you already have. Run the test upstream with a stated background gene set and a multiple-testing correction, then paste the table here. Nothing is uploaded."}},{"@type":"Question","name":"Why is a term missing from the plot?","acceptedAnswer":{"@type":"Answer","text":"Either its FDR is at or above the threshold, or it is outside the top N after sorting. The note under the figure says how many terms passed."}},{"@type":"Question","name":"Can I use the figure in a paper?","acceptedAnswer":{"@type":"Answer","text":"Yes. Download SVG for editing in a vector program, or the 300 dpi PNG. State in the legend that point area shows gene count and colour shows &minus;log\u003csub>10\u003c/sub>(FDR), and which tool and background produced the table."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Enrichment dot & bar plot (Xook)","url":"https://xook.uk/enrichment-plot-calculator","inLanguage":"en","keywords":"GO enrichment KEGG dot plot GSEA clusterProfiler Metascape DAVID Enrichr g:Profiler Galaxy DESeq2 pathway bubble plot rich factor gene ratio lollipop bar plot FDR","description":"Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which exports can I paste?","acceptedAnswer":{"@type":"Answer","text":"Tab or comma separated tables from g:Profiler, Enrichr, DAVID, clusterProfiler and Metascape. Columns are matched by header name, so a table from another tool works if it has a term column, a count or ratio, and a P or FDR column. A GeneRatio can be a fraction such as 15/200 or a decimal such as 0.075."}},{"@type":"Question","name":"I only have a Galaxy DESeq2 result. Can I plot it?","acceptedAnswer":{"@type":"Answer","text":"Not directly: a Galaxy DESeq2 table lists genes, not enriched terms. Take its significant genes (the \u003ca href=\"#/de-analysis\">differential expression tool\u003c/a> can copy a list for g:Profiler), run them through g:Profiler, Enrichr or DAVID, then paste that enrichment export here."}},{"@type":"Question","name":"Does this run the enrichment test?","acceptedAnswer":{"@type":"Answer","text":"No. It only draws results you already have. Run the test upstream with a stated background gene set and a multiple-testing correction, then paste the table here. Nothing is uploaded."}},{"@type":"Question","name":"Why is a term missing from the plot?","acceptedAnswer":{"@type":"Answer","text":"Either its FDR is at or above the threshold, or it is outside the top N after sorting. The note under the figure says how many terms passed."}},{"@type":"Question","name":"Can I use the figure in a paper?","acceptedAnswer":{"@type":"Answer","text":"Yes. Download SVG for editing in a vector program, or the 300 dpi PNG. State in the legend that point area shows gene count and colour shows &minus;log\u003csub>10\u003c/sub>(FDR), and which tool and background produced the table."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/enrichment-plot");</script>
 </head>
@@ -42,9 +42,11 @@
     <h2>About the Enrichment dot &amp; bar plot tool</h2>
     <p>Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.</p>
     <h3>What the plot shows</h3>
-    <p>The table is read exactly as your enrichment tool wrote it; nothing is re-tested here. Columns are recognised by name: <b>Description</b>, <b>Term</b> or <b>Pathway</b> for the label, <b>Count</b> or the numerator of <b>GeneRatio</b> / <b>Overlap</b> for the gene count, and <b>p.adjust</b>, <b>FDR</b>, <b>qvalue</b>, <b>Benjamini</b> or <b>Adjusted P-value</b> for significance. Metascape's log<sub>10</sub>(q) columns and g:Profiler's negative log<sub>10</sub> column are converted to &minus;log<sub>10</sub>(FDR).</p><p>In the dot plot, point <b>area</b> is proportional to the gene count (radius &prop; &radic;count) and colour follows &minus;log<sub>10</sub>(FDR) along the colour bar. The x axis is the <b>rich factor</b> (genes found in the term divided by the term's size in the background, from BgRatio, Pop Hits or term_size), the <b>gene ratio</b> (genes in the term divided by the number of input genes), the count, or &minus;log<sub>10</sub>(FDR). The lollipop and bar modes use the same colour and put the chosen measure on the length.</p><p>Terms are filtered at the FDR threshold, sorted by &minus;log<sub>10</sub>(FDR), rich factor or count, and cut to the top 5&ndash;25. Only the statistics already in your table are used, so if it carries only raw P values the tool says so.</p>
+    <p>The table is read exactly as your enrichment tool wrote it; nothing is re-tested here. Columns are recognised by name: <b>Description</b>, <b>Term</b> or <b>Pathway</b> for the label, <b>Count</b> or the numerator of <b>GeneRatio</b> / <b>Overlap</b> for the gene count, and <b>p.adjust</b>, <b>FDR</b>, <b>qvalue</b>, <b>Benjamini</b> or <b>Adjusted P-value</b> for significance. Metascape's log<sub>10</sub>(q) columns and g:Profiler's negative log<sub>10</sub> column are converted to &minus;log<sub>10</sub>(FDR).</p><p>In the dot plot, point <b>area</b> is proportional to the gene count (radius &prop; &radic;count) and colour follows &minus;log<sub>10</sub>(FDR) along the colour bar. The x axis is the <b>rich factor</b> (genes found in the term divided by the term's size in the background, from BgRatio, Pop Hits or term_size), the <b>gene ratio</b> (genes in the term divided by the number of input genes), the count, or &minus;log<sub>10</sub>(FDR). The lollipop and bar modes use the same colour and put the chosen measure on the length.</p><p>Terms are filtered at the FDR threshold, sorted by &minus;log<sub>10</sub>(FDR), rich factor or count, and cut to the top 5&ndash;25. Only the statistics already in your table are used, so if it carries only raw P values the tool says so.</p><p>Upstream, a differential expression result (for example from DESeq2 on Galaxy) goes to g:Profiler, Enrichr or DAVID first; this page draws the enrichment table those tools return.</p>
     <h3>Which exports can I paste?</h3>
-    <p>Tab or comma separated tables from clusterProfiler, DAVID, Metascape, Enrichr and g:Profiler. Columns are matched by header name, so a table from another tool works if it has a term column, a count or ratio, and a P or FDR column. A GeneRatio can be a fraction such as 15/200 or a decimal such as 0.075.</p>
+    <p>Tab or comma separated tables from g:Profiler, Enrichr, DAVID, clusterProfiler and Metascape. Columns are matched by header name, so a table from another tool works if it has a term column, a count or ratio, and a P or FDR column. A GeneRatio can be a fraction such as 15/200 or a decimal such as 0.075.</p>
+    <h3>I only have a Galaxy DESeq2 result. Can I plot it?</h3>
+    <p>Not directly: a Galaxy DESeq2 table lists genes, not enriched terms. Take its significant genes (the <a href="#/de-analysis">differential expression tool</a> can copy a list for g:Profiler), run them through g:Profiler, Enrichr or DAVID, then paste that enrichment export here.</p>
     <h3>Does this run the enrichment test?</h3>
     <p>No. It only draws results you already have. Run the test upstream with a stated background gene set and a multiple-testing correction, then paste the table here. Nothing is uploaded.</p>
     <h3>Why is a term missing from the plot?</h3>
@@ -69,38 +71,39 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=17a1e20210"></script>
-  <script src="js/lib/units.js?v=17a1e20210"></script>
-  <script src="js/lib/legacy-keys.js?v=17a1e20210"></script>
-  <script src="js/lib/bench-log.js?v=17a1e20210"></script>
-  <script src="js/lib/bench-mode.js?v=17a1e20210"></script>
-  <script src="js/lib/bench.js?v=17a1e20210"></script>
-  <script src="js/lib/command-palette.js?v=17a1e20210"></script>
-  <script src="js/lib/labdata.js?v=17a1e20210"></script>
-  <script src="js/lib/methods-cite.js?v=17a1e20210"></script>
-  <script src="js/lib/nucleic.js?v=17a1e20210"></script>
-  <script src="js/lib/onboarding.js?v=17a1e20210"></script>
-  <script src="js/lib/pipe-payloads.js?v=17a1e20210"></script>
-  <script src="js/lib/pipe.js?v=17a1e20210"></script>
-  <script src="js/lib/plate.js?v=17a1e20210"></script>
-  <script src="js/lib/qr.js?v=17a1e20210"></script>
-  <script src="js/lib/share.js?v=17a1e20210"></script>
-  <script src="js/lib/solutions.js?v=17a1e20210"></script>
-  <script src="js/lib/tubes.js?v=17a1e20210"></script>
-  <script src="js/ui.js?v=17a1e20210"></script>
-  <script src="js/icons.js?v=17a1e20210"></script>
-  <script src="js/ads.js?v=17a1e20210"></script>
-  <script src="js/store.js?v=17a1e20210"></script>
-  <script src="js/tools-manifest.js?v=17a1e20210"></script>
+  <script src="js/version.js?v=59dad16749"></script>
+  <script src="js/lib/units.js?v=59dad16749"></script>
+  <script src="js/lib/legacy-keys.js?v=59dad16749"></script>
+  <script src="js/lib/bench-log.js?v=59dad16749"></script>
+  <script src="js/lib/bench-mode.js?v=59dad16749"></script>
+  <script src="js/lib/bench.js?v=59dad16749"></script>
+  <script src="js/lib/command-palette.js?v=59dad16749"></script>
+  <script src="js/lib/labdata.js?v=59dad16749"></script>
+  <script src="js/lib/methods-cite.js?v=59dad16749"></script>
+  <script src="js/lib/nucleic.js?v=59dad16749"></script>
+  <script src="js/lib/onboarding.js?v=59dad16749"></script>
+  <script src="js/lib/pipe-payloads.js?v=59dad16749"></script>
+  <script src="js/lib/pipe.js?v=59dad16749"></script>
+  <script src="js/lib/plate.js?v=59dad16749"></script>
+  <script src="js/lib/qr.js?v=59dad16749"></script>
+  <script src="js/lib/seq.js?v=59dad16749"></script>
+  <script src="js/lib/share.js?v=59dad16749"></script>
+  <script src="js/lib/solutions.js?v=59dad16749"></script>
+  <script src="js/lib/tubes.js?v=59dad16749"></script>
+  <script src="js/ui.js?v=59dad16749"></script>
+  <script src="js/icons.js?v=59dad16749"></script>
+  <script src="js/ads.js?v=59dad16749"></script>
+  <script src="js/store.js?v=59dad16749"></script>
+  <script src="js/tools-manifest.js?v=59dad16749"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=17a1e20210"></script>
-  <script src="js/lib/figui.js?v=17a1e20210"></script>
-  <script src="js/lib/grid.js?v=17a1e20210"></script>
-  <script src="js/lib/datatable.js?v=17a1e20210"></script>
-  <script src="js/lib/enrichment.js?v=17a1e20210"></script>
-  <script src="js/tools/enrichment-plot.js?v=17a1e20210"></script>
+  <script src="js/lib/plot.js?v=59dad16749"></script>
+  <script src="js/lib/figui.js?v=59dad16749"></script>
+  <script src="js/lib/grid.js?v=59dad16749"></script>
+  <script src="js/lib/datatable.js?v=59dad16749"></script>
+  <script src="js/lib/enrichment.js?v=59dad16749"></script>
+  <script src="js/tools/enrichment-plot.js?v=59dad16749"></script>
 
-  <script src="js/app.js?v=17a1e20210"></script>
+  <script src="js/app.js?v=59dad16749"></script>
 </body>
 </html>

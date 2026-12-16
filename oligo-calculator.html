@@ -26,9 +26,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=17a1e20210">
+  <link rel="stylesheet" href="css/app.css?v=59dad16749">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Primer & oligo (Xook)","url":"https://xook.uk/oligo-calculator","inLanguage":"en","keywords":"primer tm melting temperature gc content reverse complement oligo sequence nearest neighbor mw","description":"Tm, GC content, molecular weight and reverse complement of a DNA oligo.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is my Tm different from my supplier's?","acceptedAnswer":{"@type":"Answer","text":"Suppliers use different salt and oligo concentrations and sometimes different parameter sets. Compare primers under one set of settings rather than across tools."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Primer & oligo (Xook)","url":"https://xook.uk/oligo-calculator","inLanguage":"en","keywords":"primer tm melting temperature gc content reverse complement oligo sequence nearest neighbor mw","description":"Tm, GC content, molecular weight and reverse complement of a DNA oligo.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is my Tm different from my supplier's?","acceptedAnswer":{"@type":"Answer","text":"Suppliers use different salt and oligo concentrations and sometimes different parameter sets. Compare primers under one set of settings rather than across tools."}},{"@type":"Question","name":"Can I check a primer against a genome?","acceptedAnswer":{"@type":"Answer","text":"The \u003cb>Check on NCBI BLAST\u003c/b> button opens NCBI BLAST with this sequence filled in, so you can see where else it matches. This page cannot search a genome itself, and for a short primer you should pick the &ldquo;somewhat similar sequences (blastn)&rdquo; program there."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/oligo");</script>
 </head>
@@ -45,6 +45,8 @@
     <p><b>Tm</b>: nearest-neighbor model with the SantaLucia (1998) unified parameters and the SantaLucia salt correction ΔS + 0.368·(N−1)·ln[Na<sup>+</sup>]; Tm = ΔH / (ΔS + R·ln(C/4)) − 273.15 for two non-complementary strands at C each. Values are checked against Biopython's <code>Tm_NN</code>. Mg<sup>2+</sup> and dNTPs in a PCR buffer raise the real Tm; compare primers with each other under the same settings.</p><p><b>Basic Tm</b> (Wallace rule): 2·(A+T) + 4·(G+C), for short oligos only.</p><p><b>Molecular weight</b>: unmodified single-stranded DNA with a 5'-OH: A×313.21 + T×304.2 + C×289.18 + G×329.21 − 61.96 g/mol.</p>
     <h3>Why is my Tm different from my supplier's?</h3>
     <p>Suppliers use different salt and oligo concentrations and sometimes different parameter sets. Compare primers under one set of settings rather than across tools.</p>
+    <h3>Can I check a primer against a genome?</h3>
+    <p>The <b>Check on NCBI BLAST</b> button opens NCBI BLAST with this sequence filled in, so you can see where else it matches. This page cannot search a genome itself, and for a short primer you should pick the &ldquo;somewhat similar sequences (blastn)&rdquo; program there.</p>
     <h2>Ordering a primer that works</h2>
     <h3>The numbers worth keeping to</h3>
     <ul>
@@ -78,33 +80,34 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=17a1e20210"></script>
-  <script src="js/lib/units.js?v=17a1e20210"></script>
-  <script src="js/lib/legacy-keys.js?v=17a1e20210"></script>
-  <script src="js/lib/bench-log.js?v=17a1e20210"></script>
-  <script src="js/lib/bench-mode.js?v=17a1e20210"></script>
-  <script src="js/lib/bench.js?v=17a1e20210"></script>
-  <script src="js/lib/command-palette.js?v=17a1e20210"></script>
-  <script src="js/lib/labdata.js?v=17a1e20210"></script>
-  <script src="js/lib/methods-cite.js?v=17a1e20210"></script>
-  <script src="js/lib/nucleic.js?v=17a1e20210"></script>
-  <script src="js/lib/onboarding.js?v=17a1e20210"></script>
-  <script src="js/lib/pipe-payloads.js?v=17a1e20210"></script>
-  <script src="js/lib/pipe.js?v=17a1e20210"></script>
-  <script src="js/lib/plate.js?v=17a1e20210"></script>
-  <script src="js/lib/qr.js?v=17a1e20210"></script>
-  <script src="js/lib/share.js?v=17a1e20210"></script>
-  <script src="js/lib/solutions.js?v=17a1e20210"></script>
-  <script src="js/lib/tubes.js?v=17a1e20210"></script>
-  <script src="js/ui.js?v=17a1e20210"></script>
-  <script src="js/icons.js?v=17a1e20210"></script>
-  <script src="js/ads.js?v=17a1e20210"></script>
-  <script src="js/store.js?v=17a1e20210"></script>
-  <script src="js/tools-manifest.js?v=17a1e20210"></script>
+  <script src="js/version.js?v=59dad16749"></script>
+  <script src="js/lib/units.js?v=59dad16749"></script>
+  <script src="js/lib/legacy-keys.js?v=59dad16749"></script>
+  <script src="js/lib/bench-log.js?v=59dad16749"></script>
+  <script src="js/lib/bench-mode.js?v=59dad16749"></script>
+  <script src="js/lib/bench.js?v=59dad16749"></script>
+  <script src="js/lib/command-palette.js?v=59dad16749"></script>
+  <script src="js/lib/labdata.js?v=59dad16749"></script>
+  <script src="js/lib/methods-cite.js?v=59dad16749"></script>
+  <script src="js/lib/nucleic.js?v=59dad16749"></script>
+  <script src="js/lib/onboarding.js?v=59dad16749"></script>
+  <script src="js/lib/pipe-payloads.js?v=59dad16749"></script>
+  <script src="js/lib/pipe.js?v=59dad16749"></script>
+  <script src="js/lib/plate.js?v=59dad16749"></script>
+  <script src="js/lib/qr.js?v=59dad16749"></script>
+  <script src="js/lib/seq.js?v=59dad16749"></script>
+  <script src="js/lib/share.js?v=59dad16749"></script>
+  <script src="js/lib/solutions.js?v=59dad16749"></script>
+  <script src="js/lib/tubes.js?v=59dad16749"></script>
+  <script src="js/ui.js?v=59dad16749"></script>
+  <script src="js/icons.js?v=59dad16749"></script>
+  <script src="js/ads.js?v=59dad16749"></script>
+  <script src="js/store.js?v=59dad16749"></script>
+  <script src="js/tools-manifest.js?v=59dad16749"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/oligo.js?v=17a1e20210"></script>
+  <script src="js/tools/oligo.js?v=59dad16749"></script>
 
-  <script src="js/app.js?v=17a1e20210"></script>
+  <script src="js/app.js?v=59dad16749"></script>
 </body>
 </html>

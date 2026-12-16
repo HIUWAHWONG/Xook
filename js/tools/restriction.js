@@ -36,11 +36,13 @@
       ]);
 
       const tblArea = h("div");
+      const seqStatus = XK.seq.statusEl();
 
       let formulaHost = null;
       function run() {
         // Stripping only non-letters left stray letters in the sequence, which shifted every site
         // position after them. seqClean keeps bases and reports the rest.
+        XK.seq.update(seqStatus, seqBox.value, { alphabet: "ACGT" });
         const cleaned = XK.seqClean(seqBox.value, { alphabet: "ACGT" });
         const seq = cleaned.seq;
         tblArea.innerHTML = "";
@@ -92,7 +94,8 @@
         if (!formulaHost) { formulaHost = h("div", { class: "tk-formula" }); tblArea.parentNode.appendChild(formulaHost); }
         formulaHost.textContent = "";
         const fBar = XK.formulaBar(seq.length + " bp " + (isCirc ? "circular" : "linear") + " sequence; single cutters: "
-          + (singles.length ? singles.join(", ") : "none among the listed enzymes"));
+          + (singles.length ? singles.join(", ") : "none among the listed enzymes"),
+          [{ label: "Length", num: seq.length, unit: "bp" }, { label: "Single cutters", num: singles.length, unit: "" }]);
         if (fBar) formulaHost.appendChild(fBar);
         // Hand the sequence on as a vector, with the first two single cutters as its cloning enzymes.
         const cloneable = singles.filter((n) => n !== "BsaI")   /* the simulator has no Type IIS model */;
@@ -103,6 +106,7 @@
       root.append(h("div", { class: "tk-w" }, [
         h("div", { class: "card" }, [
           seqBox,
+          seqStatus,
           alertArea,
           h("div", { class: "tk-r" }, [topoSel, filterSel, h("button", { class: "btn", type: "button", onclick: () => run() }, "Scan Sites")]),
           tblArea

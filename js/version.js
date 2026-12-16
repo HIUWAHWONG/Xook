@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.19.0";
+  root.XK.version = "3.20.0";
   root.XK.updates = [
+    {
+      "version": "3.20.0",
+      "date": "2026-12-16",
+      "title": "BLAST and g:Profiler hand-offs, tidier sequence input & a one-sheet print layout",
+      "text": "adds a Check on NCBI BLAST button to the primer & oligo tool, the PCR primer designer (both primers of the top pair as one query) and the…",
+      "href": "#/oligo"
+    },
     {
       "version": "3.19.0",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "Enrichment dot & bar plot",
       "text": ", the qPCR plate analyzer, the bar plot, the heatmap and DE analysis now take their data in a table built from the tool's own columns: a…",
       "href": "#/enrichment-plot"
-    },
-    {
-      "version": "3.12.0",
-      "date": "2026-12-16",
-      "title": "In-silico cloning simulator",
-      "text": "assembles a vector and up to three inserts by Gibson-style overlaps or two-enzyme restriction ligation, draws the plasmid map and a…",
-      "href": "#/cloning-sim"
     }
   ];
-  root.XK.recentTools = ["doseresponse","de-analysis"];
+  root.XK.recentTools = ["oligo","doseresponse"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
