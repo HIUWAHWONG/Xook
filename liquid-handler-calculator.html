@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=e7a2fac412">
+  <link rel="stylesheet" href="css/app.css?v=8ab2af4fa0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Automated liquid handler simulator (Xook)","url":"https://xook.uk/liquid-handler-calculator","description":"Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is dead volume and why does it block a step?","acceptedAnswer":{"@type":"Answer","text":"It is the liquid at the bottom of a tube that a pipette cannot take without drawing air, about 15 &micro;L in a 1.5 mL tube and 100 &micro;L in a 15 mL tube. If a step would take a tube below that, the robot would aspirate air and every later dispense from that tube would be short, so the simulator stops the step and tells you how much more to load."}},{"@type":"Question","name":"When does the simulator change the tip?","acceptedAnswer":{"@type":"Answer","text":"When the next liquid could contaminate or be contaminated by what the tip has already touched: a different reagent, a step from a higher to a lower concentration of the same reagent, or less DMSO than the tip has carried. Going from low to high concentration of the same reagent keeps the tip, which saves consumables."}},{"@type":"Question","name":"Why is 0.1% DMSO the default limit?","acceptedAnswer":{"@type":"Answer","text":"Many cell lines tolerate 0.1% v/v DMSO and show effects above it, and some primary cells and stem cells are more sensitive. Treat the default as a conservative starting point and set the limit your own cells have been tested at."}},{"@type":"Question","name":"Which robots does the Python export target?","acceptedAnswer":{"@type":"Answer","text":"The Opentrons OT-2 (API 2.15) and the Flex (API 2.19), chosen by the pipette you select. The labware names are standard Opentrons definitions; check that they match what is on your deck, and open the file in the Opentrons app simulator before running it."}},{"@type":"Question","name":"Can I use the CSV with another liquid handler?","acceptedAnswer":{"@type":"Answer","text":"The CSV is a plain list of instructions with slots, wells, volumes and the DMSO percent, so it can be mapped to a Hamilton, Tecan or Integra worklist, or followed by hand with a multichannel pipette. It is not a vendor file format."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -70,38 +70,38 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=e7a2fac412"></script>
-  <script src="js/lib/units.js?v=e7a2fac412"></script>
-  <script src="js/lib/legacy-keys.js?v=e7a2fac412"></script>
-  <script src="js/lib/bench-log.js?v=e7a2fac412"></script>
-  <script src="js/lib/bench-mode.js?v=e7a2fac412"></script>
-  <script src="js/lib/bench.js?v=e7a2fac412"></script>
-  <script src="js/lib/command-palette.js?v=e7a2fac412"></script>
-  <script src="js/lib/labdata.js?v=e7a2fac412"></script>
-  <script src="js/lib/methods-cite.js?v=e7a2fac412"></script>
-  <script src="js/lib/nucleic.js?v=e7a2fac412"></script>
-  <script src="js/lib/onboarding.js?v=e7a2fac412"></script>
-  <script src="js/lib/pipe-payloads.js?v=e7a2fac412"></script>
-  <script src="js/lib/pipe.js?v=e7a2fac412"></script>
-  <script src="js/lib/plate.js?v=e7a2fac412"></script>
-  <script src="js/lib/qr.js?v=e7a2fac412"></script>
-  <script src="js/lib/share.js?v=e7a2fac412"></script>
-  <script src="js/lib/solutions.js?v=e7a2fac412"></script>
-  <script src="js/lib/tubes.js?v=e7a2fac412"></script>
-  <script src="js/ui.js?v=e7a2fac412"></script>
-  <script src="js/icons.js?v=e7a2fac412"></script>
-  <script src="js/ads.js?v=e7a2fac412"></script>
-  <script src="js/store.js?v=e7a2fac412"></script>
-  <script src="js/tools-manifest.js?v=e7a2fac412"></script>
+  <script src="js/version.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/units.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/legacy-keys.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/bench-log.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/bench-mode.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/bench.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/command-palette.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/labdata.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/methods-cite.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/nucleic.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/onboarding.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/pipe-payloads.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/pipe.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/plate.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/qr.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/share.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/solutions.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/tubes.js?v=8ab2af4fa0"></script>
+  <script src="js/ui.js?v=8ab2af4fa0"></script>
+  <script src="js/icons.js?v=8ab2af4fa0"></script>
+  <script src="js/ads.js?v=8ab2af4fa0"></script>
+  <script src="js/store.js?v=8ab2af4fa0"></script>
+  <script src="js/tools-manifest.js?v=8ab2af4fa0"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=e7a2fac412"></script>
-  <script src="js/lib/figui.js?v=e7a2fac412"></script>
-  <script src="js/lib/grid.js?v=e7a2fac412"></script>
-  <script src="js/lib/datatable.js?v=e7a2fac412"></script>
-  <script src="js/lib/liquid-handler.js?v=e7a2fac412"></script>
-  <script src="js/tools/liquid-handler.js?v=e7a2fac412"></script>
+  <script src="js/lib/plot.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/figui.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/grid.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/datatable.js?v=8ab2af4fa0"></script>
+  <script src="js/lib/liquid-handler.js?v=8ab2af4fa0"></script>
+  <script src="js/tools/liquid-handler.js?v=8ab2af4fa0"></script>
 
-  <script src="js/app.js?v=e7a2fac412"></script>
+  <script src="js/app.js?v=8ab2af4fa0"></script>
 </body>
 </html>

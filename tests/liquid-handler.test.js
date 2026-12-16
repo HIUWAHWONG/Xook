@@ -226,11 +226,11 @@ test("the worked example is a clean run with two tips, three red wells and the d
 test("the Python protocol loads labware, and every aspirate and dispense sits between a pick up and a drop", () => {
   const ex = L.exampleTables();
   const sim = L.analyze(ex.sources, ex.transfers, {});
-  const py = L.compilePython(sim);
+  const py = L.compilePython(sim, { acknowledgeRisks: true });
   assert.match(py, /from opentrons import protocol_api/);
   assert.match(py, /metadata = \{.*"apiLevel": "2\.15"\}/);
   assert.match(py, /def run\(protocol: protocol_api\.ProtocolContext\):/);
-  assert.match(py, /plate = protocol\.load_labware\("corning_96_wellplate_360ul_flat", "2"/);
+  assert.match(py, /plate = protocol\.load_labware\("nest_96_wellplate_200ul_flat", "2"/);
   assert.match(py, /rack_1_5ml = protocol\.load_labware\("opentrons_24_tuberack_eppendorf_1\.5ml_safelock_snapcap", "1"/);
   assert.match(py, /rack_15ml = protocol\.load_labware\("opentrons_15_tuberack_falcon_15ml_conical", "4"/);
   assert.match(py, /tips_1 = protocol\.load_labware\("opentrons_96_tiprack_300ul", "3"\)/);
@@ -256,19 +256,19 @@ test("the Python protocol loads labware, and every aspirate and dispense sits be
 
 test("a Flex protocol declares the robot, a trash bin and a Flex pipette and tip rack", () => {
   const ex = L.exampleTables();
-  const py = L.compilePython(L.analyze(ex.sources, ex.transfers, { pipette: "flex-50" }));
+  const py = L.compilePython(L.analyze(ex.sources, ex.transfers, { pipette: "flex-50" }), { acknowledgeRisks: true });
   assert.match(py, /requirements = \{"robotType": "Flex", "apiLevel": "2\.19"\}/);
   assert.match(py, /trash = protocol\.load_trash_bin\("A3"\)/);
   assert.match(py, /load_instrument\("flex_1channel_50", "left", tip_racks=\[tips_1\]\)/);
   assert.match(py, /opentrons_flex_96_tiprack_50ul/);
-  assert.match(py, /plate = protocol\.load_labware\("corning_96_wellplate_360ul_flat", "B1"/);
+  assert.match(py, /plate = protocol\.load_labware\("nest_96_wellplate_200ul_flat", "B1"/);
   assert.match(py, /pipette\.aspirate\(45, rack_15ml\["A1"\]\)/, "180 uL goes in four equal 45 uL parts on a 50 uL pipette");
 });
 
 test("the CSV worklist has the eight columns, one row per instruction and the DMSO percent", () => {
   const ex = L.exampleTables();
   const sim = L.analyze(ex.sources, ex.transfers, {});
-  const rows = L.compileCsv(sim).trim().split("\r\n").map((l) => l.split(","));
+  const rows = L.compileCsv(sim, { acknowledgeRisks: true }).trim().split("\r\n").map((l) => l.split(","));
   assert.deepStrictEqual(rows[0], ["Step", "Action", "Source_Slot", "Source_Well", "Dest_Well", "Volume_uL", "Tip_Change", "DMSO_Pct"]);
   assert.strictEqual(rows.length - 1, sim.events.length);
   assert.deepStrictEqual(rows[1], ["1", "Pick Up Tip", "", "", "", "", "Yes", ""]);
@@ -289,9 +289,10 @@ test("nothing is exported while a fatal error stands, and it is exported once th
   assert.throws(() => L.compileCsv(bad), /Export blocked/);
   assert.ok(L.exportBlockers(bad).length > 0);
   const good = L.analyze(L.applyOverage(sources, bad), TR_HEAD + "D1\tA1:A3\t20", {});
-  assert.deepStrictEqual(L.exportBlockers(good), []);
-  assert.doesNotThrow(() => L.compilePython(good));
-  assert.doesNotThrow(() => L.compileCsv(good));
+  assert.match(L.exportBlockers(good)[0], /acknowledge the solvent warning/, "1% DMSO in 20 uL is a solvent warning, not a fatal error");
+  assert.deepStrictEqual(L.exportBlockers(good, { acknowledgeRisks: true }), []);
+  assert.doesNotThrow(() => L.compilePython(good, { acknowledgeRisks: true }));
+  assert.doesNotThrow(() => L.compileCsv(good, { acknowledgeRisks: true }));
   assert.ok(L.exportBlockers(L.analyze("", "", {})).length > 0, "an empty protocol exports nothing");
 });
 
@@ -389,4 +390,28 @@ test("the tool is registered, lazy-loads its library and has an icon, SEO text a
   assert.match(read("CHANGELOG.md").split("\n").slice(0, 6).join("\n"), /\[Automated liquid handler simulator\]\(#\/liquid-handler\)/);
   assert.doesNotMatch(tool + read("js/lib/liquid-handler.js"), /innerHTML\s*\+=/);
   assert.doesNotMatch(tool + read("js/lib/liquid-handler.js"), /[^\x00-\x7f]/.source.length ? /[一-鿿]/ : /$^/, "no Chinese text in the code");
+});
+
+test("tiered gate: fatal errors always lock the export, a DMSO warning unlocks with an acknowledgement", () => {
+  const ex = L.exampleTables();
+  const warn = L.analyze(ex.sources, ex.transfers, {});
+  assert.strictEqual(warn.errors.length, 0);
+  assert.strictEqual(warn.risks.length, 3);
+  assert.match(L.exportBlockers(warn)[0], /acknowledge the solvent warning/);
+  assert.throws(() => L.compilePython(warn), /acknowledge the solvent warning/);
+  assert.throws(() => L.compileCsv(warn, { acknowledgeRisks: false }), /Export blocked/);
+  assert.deepStrictEqual(L.exportBlockers(warn, { acknowledgeRisks: true }), []);
+  const py = L.compilePython(warn, { acknowledgeRisks: true });
+  assert.match(py, /Solvent warning acknowledged: 3 well\(s\) above the 0\.1% DMSO limit \(A1, A2, A3\)/);
+  assert.match(py, /^metadata = \{"protocolName": "[^"]+", "author": "[^"]+", "apiLevel": "2\.15"\}$/m);
+  assert.match(py, /from opentrons import protocol_api/);
+  // A fatal error stays locked even when the box is ticked.
+  const bad = L.analyze(SRC_HEAD + "D1\tDrug\t1.5 mL\t\t40\t10\t3", TR_HEAD + "D1\tA1:A3\t20", {});
+  assert.ok(bad.errors.length > 0 && bad.risks.length >= 0);
+  assert.throws(() => L.compilePython(bad, { acknowledgeRisks: true }), /dead volume/);
+  assert.throws(() => L.compileCsv(bad, { acknowledgeRisks: true }), /Export blocked/);
+  const over = run("M\tMedium\t15 mL\t\t5000\t\t0", "M\tA1\t201");
+  assert.throws(() => L.compileCsv(over, { acknowledgeRisks: true }), /overfill/);
+  // The tool wires the checkbox.
+  assert.match(fs.readFileSync(path.join(ROOT, "js/tools/liquid-handler.js"), "utf8"), /Acknowledge solvent warning/);
 });

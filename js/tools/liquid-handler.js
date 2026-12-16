@@ -83,6 +83,9 @@
         onTables();
         XK.toast("Fill volumes raised to the recommended overage");
       });
+      const ackBox = F.checkbox("Acknowledge solvent warning", false, () => renderExport(sim));
+      const ackInput = ackBox.querySelector("input");
+      ackBox.hidden = true;
       const pyBtn = h("button", { type: "button", class: "btn" }, "Opentrons Python (.py)");
       const csvBtn = h("button", { type: "button", class: "btn" }, "CSV worklist (.csv)");
       pyBtn.addEventListener("click", () => exportFile("py"));
@@ -90,8 +93,8 @@
 
       function exportFile(kind) {
         try {
-          if (kind === "py") XK.data.download("liquid-handler-protocol.py", L.compilePython(sim, { version: XK.version }), "text/x-python;charset=utf-8");
-          else XK.data.download("liquid-handler-worklist.csv", L.compileCsv(sim), "text/csv;charset=utf-8");
+          if (kind === "py") XK.data.download("liquid-handler-protocol.py", L.compilePython(sim, { version: XK.version, acknowledgeRisks: ackInput.checked }), "text/x-python;charset=utf-8");
+          else XK.data.download("liquid-handler-worklist.csv", L.compileCsv(sim, { acknowledgeRisks: ackInput.checked }), "text/csv;charset=utf-8");
         } catch (e) { XK.toast(e.message); }
       }
 
@@ -246,13 +249,15 @@
       }
 
       function renderExport(res) {
-        const blockers = L.exportBlockers(res);
+        const blockers = L.exportBlockers(res, { acknowledgeRisks: ackInput.checked });
+        // Solvent risks only need a tick; any fatal error keeps the exports locked whatever the box says.
+        ackBox.hidden = !(res.risks.length && !res.errors.length);
         pyBtn.disabled = csvBtn.disabled = blockers.length > 0;
         const short = res.sources.some((s) => s.shortfallUl > 0);
         applyBtn.hidden = !short;
         exportNote.textContent = blockers.length
-          ? (res.events.length ? "Export is off until the fatal errors above are fixed" + (short ? ": add the recommended overage to confirm the fill volumes." : ".") : "Add source tubes and transfer steps, or load the worked example.")
-          : "Export is allowed: no fatal error. " + (res.risks.length ? res.risks.length + " well" + (res.risks.length === 1 ? " is" : "s are") + " above the DMSO limit; the CSV lists the DMSO percent per step. " : "")
+          ? (res.errors.length === 0 && res.risks.length ? "Export is off until you acknowledge the solvent warning." : res.events.length ? "Export is off until the fatal errors above are fixed" + (short ? ": add the recommended overage to confirm the fill volumes." : ".") : "Add source tubes and transfer steps, or load the worked example.")
+          : "Export is allowed: no fatal error. " + (res.risks.length ? "Solvent warning acknowledged for " + res.risks.length + " well" + (res.risks.length === 1 ? "" : "s") + "; the CSV lists the DMSO percent per step. " : "")
             + "Dispensing is modelled above the liquid, with no mixing. Run the robot's own simulator and a water test first.";
       }
 
@@ -318,7 +323,7 @@
             h("p", { class: "tally-actions" }, exampleBtn, clearBtn)),
         ],
         stage: [stage, F.exportBar(() => svg, "liquid-handler-deck"), alertHost,
-          h("div", { class: "result-actions" }, applyBtn, pyBtn, csvBtn), exportNote, methodsRow.el, formulaHost, summaryHost, logHost],
+          ackBox, h("div", { class: "result-actions" }, applyBtn, pyBtn, csvBtn), exportNote, methodsRow.el, formulaHost, summaryHost, logHost],
       });
 
       root.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"),
