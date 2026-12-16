@@ -317,7 +317,7 @@
 
   // ---------- sidebar ----------
   const search = h("input", { type: "search", id: "search", placeholder: "Search " + tools.length + " tools…", autocomplete: "off", "aria-label": "Search tools" });
-  const kbd = h("kbd", { class: "search-kbd", "aria-hidden": "true", title: "Press / to search" }, "/");
+  const kbd = h("kbd", { class: "search-kbd", "aria-hidden": "true", title: "Press / or Ctrl+K to jump" }, "/");
   const clear = h("button", { type: "button", class: "search-clear", "aria-label": "Clear search", title: "Clear" }, "×");
   const nav = h("nav", { class: "nav", "aria-label": "Tools" });
   const installBtn = h("button", { type: "button", class: "install-btn is-hidden" }, "Install app");
@@ -328,6 +328,7 @@
         h("span", null, h("span", { class: "brand-name" }, "Xook"),
           h("span", { class: "brand-sub" }, "\u201cshohk\u201d \u00b7 Calculate · Plot · Simulate")))),
     h("div", { class: "search-box" }, search, kbd, clear),
+    h("button", { type: "button", class: "palette-trigger palette-trigger-side", title: "Jump to a tool, recipe or reference (Ctrl+K)" }, "Jump to\u2026"),
     installBtn,
     nav,
     h("div", { class: "sidebar-foot" },
@@ -1142,6 +1143,7 @@
       noteBadge({ tool: t.id, category: t.category });
       recent = [t.id].concat(recent.filter((x) => x !== t.id)).slice(0, 8);
       prefs.set("recent", recent);
+      prefs.set("paletteRecent", XK.commandPalette.pushRecent(prefs.get("paletteRecent", []), t.id));
       window.scrollTo(0, 0);
       main.focus({ preventScroll: true });
       if (shared || values) history.replaceState(null, "", "#/" + t.id);
@@ -1151,6 +1153,10 @@
   }
 
   // ---------- events ----------
+  const palette = XK.commandPalette.mount({
+    entries: XK.commandPalette.buildEntries(tools, XK.pageIndex || []),
+    getRecent: () => prefs.get("paletteRecent", []).filter(byId),
+  });
   search.addEventListener("input", () => { renderNav(); if (!current) route(); });
   search.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { const first = tools.find((t) => matches(t, search.value.trim())); if (first) { location.hash = "#/" + first.id; search.blur(); } }
@@ -1159,8 +1165,8 @@
   clear.addEventListener("click", () => { search.value = ""; search.focus(); renderNav(); if (!current) route(); });
   document.addEventListener("keydown", (e) => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") || (document.activeElement || {}).isContentEditable;
-    if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); document.body.classList.add("nav-open"); search.focus(); search.select(); }
-    else if (e.key === "/" && !typing) { e.preventDefault(); document.body.classList.add("nav-open"); search.focus(); }
+    if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); palette.open(); }
+    else if (e.key === "/" && !typing && !palette.isOpen() && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); palette.open(); }
   });
   window.addEventListener("hashchange", route);
   for (const ev of ["pointerenter", "focusin", "touchstart"]) {
@@ -1187,7 +1193,10 @@
   menuBtn.addEventListener("click", () => document.body.classList.toggle("nav-open"));
   const scrim = h("div", { class: "scrim", "aria-hidden": "true" });
   scrim.addEventListener("click", () => document.body.classList.remove("nav-open"));
-  const topbar = h("header", { class: "topbar" }, menuBtn, h("a", { class: "brand-name", href: "#/" }, "Xook"));
+  const paletteBtn = h("button", { type: "button", class: "palette-trigger", id: "palette-trigger", "aria-label": "Search tools, recipes and references", title: "Jump to\u2026 (Ctrl+K)" }, "Search");
+  // One delegated listener serves every element carrying the palette-trigger class.
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".palette-trigger")) palette.open(); });
+  const topbar = h("header", { class: "topbar" }, menuBtn, h("a", { class: "brand-name", href: "#/" }, "Xook"), paletteBtn);
 
   document.getElementById("app").append(topbar, sidebar, scrim, main, tubesDock, toastEl);
   renderTubes();

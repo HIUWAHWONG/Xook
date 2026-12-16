@@ -1183,3 +1183,19 @@ body.bench-open { overflow: hidden; }
 .fig-style .note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .pca-labels { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .pca-labels select { width: auto; }
+
+/* Command palette: a centred overlay that exists only while open. */
+.palette-trigger { margin-left: auto; height: 34px; padding: 0 12px; border: 1px solid var(--field-line); border-radius: 10px;
+  background: var(--field); color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+.palette-overlay { position: fixed; inset: 0; z-index: 120; background: rgba(0, 0, 0, .35); display: flex; justify-content: center; align-items: flex-start; padding: 12vh 12px 0; }
+.palette-box { width: min(560px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+.palette-input { width: 100%; box-sizing: border-box; height: 48px; border: 0; border-bottom: 1px solid var(--line); background: transparent;
+  color: var(--text); font: inherit; font-size: 16px; padding: 0 16px; outline: none; }
+.palette-list { list-style: none; margin: 0; padding: 6px; max-height: 50vh; overflow-y: auto; }
+.palette-item { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.palette-item.is-active { background: var(--hover); }
+.palette-title { font-size: 14px; font-weight: 600; }
+.palette-meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.palette-head, .palette-empty { padding: 6px 10px; font-size: 12px; color: var(--muted); }
+.palette-foot { padding: 7px 14px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+@media print { .palette-overlay { display: none; } }

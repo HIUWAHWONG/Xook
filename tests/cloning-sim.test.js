@@ -135,7 +135,7 @@ test("the tool is wired: library key, Send to buttons, consumePipe, and a change
     assert.ok(read("js/tools/" + src + ".js").includes('target: "cloning-sim"'), src + " sends to cloning-sim");
   }
   assert.ok(read("js/tools/cloning-sim.js").includes('consumePipe("cloning-sim"'));
-  assert.match(read("CHANGELOG.md").split("\n").slice(0, 14).join("\n"), /\(#\/cloning-sim\)/);
+  assert.match(read("CHANGELOG.md").split("\n").slice(0, 24).join("\n"), /\(#\/cloning-sim\)/);
   const seo = JSON.parse(read("seo/tools.json"));
   for (const t of ["gibson", "restriction", "plasmid-map", "gel-sim"]) {
     assert.ok(seo[t].related.includes("cloning-sim") && seo["cloning-sim"].related.includes(t), "two-way link with " + t);

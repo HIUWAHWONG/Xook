@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.14.0";
+  root.XK.version = "3.15.0";
   root.XK.updates = [
+    {
+      "version": "3.15.0",
+      "date": "2026-12-16",
+      "title": "Command palette",
+      "text": ": press Ctrl+K (Cmd+K on a Mac), or / outside a text box, or the new Search button, to jump straight to any tool, recipe (such as 10X PBS…",
+      "href": "#/molarity"
+    },
     {
       "version": "3.14.0",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "Plate reader parser",
       "text": "can now express blanked wells as a percentage of a control group (with SD), loads a CCK-8 viability demo, and sends the doses and viability…",
       "href": "#/plate-reader-parser"
-    },
-    {
-      "version": "3.7.0",
-      "date": "2026-12-15",
-      "title": "Sanger CRISPR editing analyzer",
-      "text": "takes a wild-type and an edited .ab1 read plus your guide and estimates editing efficiency, frameshift rate and the indel spectrum, locally…",
-      "href": "#/crispr-edit"
     }
   ];
-  root.XK.recentTools = ["pca","enrichment-plot","qpcr-plate","barplot","heatmap","de-analysis"];
+  root.XK.recentTools = ["molarity","pca"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

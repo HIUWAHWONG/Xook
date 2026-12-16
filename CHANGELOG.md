@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.15.0 (2026-12-16)
+
+- [Command palette](#/molarity): press **Ctrl+K** (**Cmd+K** on a Mac), or **/** outside a text box, or the new **Search** button, to jump straight to any tool, recipe (such as 10X PBS or 50X TAE) or reference table (such as the 1 kb Plus DNA Ladder or EcoRI). Matching is forgiving, &uarr;/&darr; moves, Enter opens and Esc closes. An empty box lists the last four tools you opened, remembered only in this browser.
+
 ## 3.14.0 (2026-12-16)
 
 - [PCA analysis](#/pca) no longer lets sample names pile up: **Labels: Smart** pushes overlapping names apart with thin leader lines, **Hover** (the default above 25 samples) shows a name and its PC1/PC2 values on pointing, and **Off** hides them. Every figure&#39;s download bar also gained a collapsed **Style** drawer with Standard, Journal (85 mm) and Slide / PPT presets, your own title and axis labels, Okabe-Ito, Nature / NPG and grayscale palettes, and a transparent-background PNG option. The HPDFTool link left the tool lists and stays in the footer and About page.
