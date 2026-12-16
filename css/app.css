@@ -1244,3 +1244,21 @@ body.bench-open { overflow: hidden; }
 /* The baseline comparison sits on its own row under the formula. */
 .baseline-diff { flex: 1 1 100%; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .baseline-diff[hidden] { display: none; }
+
+/* ---------- Data entry on touch screens: duplicate row, roomier cells, sticky header ---------- */
+.sheet-dup { position: absolute; bottom: 2px; right: 2px; border: 0; background: none; color: var(--muted); font-size: 12px;
+  line-height: 1; padding: 2px 4px; border-radius: 4px; cursor: pointer; opacity: 0; }
+.sheet th:hover .sheet-dup, .sheet-dup:focus-visible { opacity: 1; }
+.sheet-dup:hover { background: var(--accent-soft); color: var(--accent); }
+.dt-small[hidden] { display: none; }
+@media (max-width: 600px) {
+  .sheet-scroll { max-height: 320px; }
+  .sheet thead th { position: sticky; top: 0; }
+  .sheet td, .sheet th.rownum, .sheet-h { min-height: 40px; height: 40px; }
+  .sheet th.rownum { min-width: 56px; padding-right: 30px; }
+  .sheet-x, .sheet-dup { opacity: 1; min-width: 28px; min-height: 28px; font-size: 14px; }
+  .sheet-x { top: 0; right: 0; }
+  .sheet-dup { bottom: 0; right: 0; }
+  .dt-actions .btn { min-height: 40px; }
+}
+@media (hover: none) { .sheet-x, .sheet-dup { opacity: 1; } }

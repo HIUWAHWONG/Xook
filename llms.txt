@@ -2,6 +2,8 @@
 
 > Free, private calculators and tools for the lab bench.
 
+Xook has 66 free browser-based calculators and tools, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+
 ## Solutions & buffers
 
 - [Acid & base molarity](https://xook.uk/acid-base-molarity): What the concentrated bottle actually is in mol/L, and the volume to take for a target.
@@ -94,68 +96,68 @@
 
 ## Recipes
 
-- [10X PBS Buffer Recipe](https://xook.uk/10x-pbs-recipe)
-- [1X TBS-T Wash Buffer Recipe](https://xook.uk/1x-tbst-recipe)
-- [1M Tris-HCl pH 8.0 Recipe](https://xook.uk/1m-tris-hcl-ph-8-recipe)
-- [0.5M EDTA pH 8.0 Recipe](https://xook.uk/0-5m-edta-ph-8-recipe)
-- [10% SDS Solution Recipe](https://xook.uk/10-percent-sds-recipe)
-- [50X TAE Buffer Recipe](https://xook.uk/50x-tae-recipe)
-- [10X TBE Buffer Recipe](https://xook.uk/10x-tbe-recipe)
-- [RIPA Lysis Buffer Recipe](https://xook.uk/ripa-lysis-buffer-recipe)
-- [70% Ethanol Recipe](https://xook.uk/70-percent-ethanol-recipe)
-- [50 mg/mL Kanamycin Stock Recipe](https://xook.uk/50mg-ml-kanamycin-recipe)
-- [100 mg/mL Ampicillin Stock Recipe](https://xook.uk/100mg-ml-ampicillin-recipe)
-- [1M MgCl2 Stock Recipe](https://xook.uk/1m-mgcl2-recipe)
-- [5M NaCl Stock Recipe](https://xook.uk/5m-nacl-recipe)
-- [4% Paraformaldehyde Fixative Recipe](https://xook.uk/4-percent-pfa-recipe)
-- [LB Broth and LB Agar Recipe](https://xook.uk/lb-broth-agar-recipe)
-- [1X DPBS (Calcium and Magnesium Free) Recipe](https://xook.uk/1x-pbs-calcium-magnesium-free-recipe)
-- [0.25% Trypsin-EDTA Recipe](https://xook.uk/0-25-percent-trypsin-edta-recipe)
-- [Cell Freezing Medium (10% DMSO) Recipe](https://xook.uk/freezing-medium-10-dmso-recipe)
-- [1M HEPES Buffer pH 7.4 Recipe](https://xook.uk/hepes-1m-buffer-recipe)
-- [Poly-D-Lysine Coating Solution Recipe](https://xook.uk/poly-d-lysine-coating-recipe)
-- [Coomassie R-250 Gel Stain Recipe](https://xook.uk/coomassie-brilliant-blue-stain-recipe)
-- [10X Tris-Glycine-SDS Running Buffer Recipe](https://xook.uk/sds-page-running-buffer-10x-recipe)
-- [10X Towbin Transfer Buffer Recipe](https://xook.uk/western-transfer-buffer-10x-recipe)
-- [0.1% Ponceau S Stain Recipe](https://xook.uk/ponceau-s-stain-recipe)
-- [5% Non-Fat Milk Blocking Buffer Recipe](https://xook.uk/5-percent-milk-blocking-recipe)
-- [5% BSA Blocking Buffer Recipe](https://xook.uk/5-percent-bsa-blocking-recipe)
-- [1M DTT Stock Solution Recipe](https://xook.uk/1m-dtt-stock-recipe)
-- [10% Ammonium Persulfate (APS) Recipe](https://xook.uk/10-percent-aps-recipe)
-- [CTAB DNA Extraction Buffer Recipe](https://xook.uk/ctab-extraction-buffer-recipe)
-- [1X TE Buffer pH 8.0 Recipe](https://xook.uk/te-buffer-1x-recipe)
-- [20X SSC Buffer Recipe](https://xook.uk/ssc-buffer-20x-recipe)
-- [3M Sodium Acetate pH 5.2 Recipe](https://xook.uk/3m-sodium-acetate-ph-5-2-recipe)
-- [10 mg/mL RNase A Stock Recipe](https://xook.uk/10mg-ml-rnase-a-recipe)
-- [20 mg/mL Proteinase K Stock Recipe](https://xook.uk/20mg-ml-proteinase-k-recipe)
-- [SOC Outgrowth Medium Recipe](https://xook.uk/soc-medium-recipe)
-- [Terrific Broth (TB) Recipe](https://xook.uk/terrific-broth-recipe)
-- [M9 Minimal Salts Medium Recipe](https://xook.uk/m9-minimal-medium-recipe)
-- [34 mg/mL Chloramphenicol Stock Recipe](https://xook.uk/34mg-ml-chloramphenicol-recipe)
-- [10 mg/mL Tetracycline Stock Recipe](https://xook.uk/10mg-ml-tetracycline-recipe)
-- [1M IPTG Stock Solution Recipe](https://xook.uk/iptg-1m-stock-recipe)
+- [10X PBS Buffer Recipe](https://xook.uk/10x-pbs-recipe): How to make 10X PBS: exact grams of NaCl, KCl, Na2HPO4 and KH2PO4 for 100 mL, 500 mL and 1 L, with the pH and the precipitation problem explained.
+- [1X TBS-T Wash Buffer Recipe](https://xook.uk/1x-tbst-recipe): How to make TBS-T wash buffer for western blots: 10X TBS stock, Tween 20 at 0.1%, with volumes for 100 mL, 500 mL and 1 L and why TBS beats PBS for phospho blots.
+- [1M Tris-HCl pH 8.0 Recipe](https://xook.uk/1m-tris-hcl-ph-8-recipe): How to make 1M Tris-HCl at pH 8.0: grams of Tris base for 100 mL, 500 mL and 1 L, how much HCl it takes, and why the pH moves with temperature.
+- [0.5M EDTA pH 8.0 Recipe](https://xook.uk/0-5m-edta-ph-8-recipe): How to make 0.5M EDTA pH 8.0: grams of disodium EDTA for 100 mL, 500 mL and 1 L, and why it stays cloudy until the pH reaches 8.
+- [10% SDS Solution Recipe](https://xook.uk/10-percent-sds-recipe): How to make a 10% w/v SDS stock: grams for 100 mL, 500 mL and 1 L, why it must not be autoclaved, and what to do when it precipitates in the cold.
+- [50X TAE Buffer Recipe](https://xook.uk/50x-tae-recipe): How to make 50X TAE: Tris base, glacial acetic acid and 0.5M EDTA for 100 mL, 500 mL and 1 L, and when to use TAE rather than TBE.
+- [10X TBE Buffer Recipe](https://xook.uk/10x-tbe-recipe): How to make 10X TBE: Tris base, boric acid and EDTA for 100 mL, 500 mL and 1 L, and why the concentrate crystallises on the shelf.
+- [RIPA Lysis Buffer Recipe](https://xook.uk/ripa-lysis-buffer-recipe): How to make RIPA buffer: Tris, NaCl, NP-40, deoxycholate and SDS for 100 mL, 500 mL and 1 L, and when to add protease and phosphatase inhibitors.
+- [70% Ethanol Recipe](https://xook.uk/70-percent-ethanol-recipe): How to make 70% ethanol from 95% or absolute stock: exact volumes for 100 mL, 500 mL and 1 L, and why 70% disinfects better than 100%.
+- [50 mg/mL Kanamycin Stock Recipe](https://xook.uk/50mg-ml-kanamycin-recipe): How to make a 1000X kanamycin stock: 50 mg/mL in water, filter-sterilised, with working concentrations for broth and plates and how long it keeps.
+- [100 mg/mL Ampicillin Stock Recipe](https://xook.uk/100mg-ml-ampicillin-recipe): How to make a 1000X ampicillin stock: 100 mg/mL in water, filter-sterilised, with working concentrations and why satellite colonies appear.
+- [1M MgCl2 Stock Recipe](https://xook.uk/1m-mgcl2-recipe): How to make a 1M MgCl2 stock: grams of the hexahydrate for 100 mL, 500 mL and 1 L, and the twofold error from using the anhydrous weight.
+- [5M NaCl Stock Recipe](https://xook.uk/5m-nacl-recipe): How to make a 5M NaCl stock: grams for 100 mL, 500 mL and 1 L, how close that is to saturation, and why it must be made up to volume.
+- [4% Paraformaldehyde Fixative Recipe](https://xook.uk/4-percent-pfa-recipe): How to make 4% paraformaldehyde in PBS: exact amounts for 100 mL, 500 mL and 1 L, the heat-and-NaOH step, and the safety and storage rules.
+- [LB Broth and LB Agar Recipe](https://xook.uk/lb-broth-agar-recipe): How to make LB broth and LB agar: tryptone, yeast extract, NaCl and agar for 100 mL, 500 mL and 1 L, with the Lennox and Miller salt difference explained.
+- [1X DPBS (Calcium and Magnesium Free) Recipe](https://xook.uk/1x-pbs-calcium-magnesium-free-recipe): How to make 1X Dulbecco's PBS without calcium or magnesium: grams for 100 mL, 500 mL and 1 L, and why the divalent cations are left out before trypsinising.
+- [0.25% Trypsin-EDTA Recipe](https://xook.uk/0-25-percent-trypsin-edta-recipe): How to make 0.25% trypsin with 0.02% EDTA for passaging: quantities for 100 mL, 500 mL and 1 L, with storage, warming and neutralisation notes.
+- [Cell Freezing Medium (10% DMSO) Recipe](https://xook.uk/freezing-medium-10-dmso-recipe): How to make cryopreservation medium with 10% DMSO: volumes for 100 mL, 500 mL and 1 L, the cooling rate that matters, and why DMSO goes in cold.
+- [1M HEPES Buffer pH 7.4 Recipe](https://xook.uk/hepes-1m-buffer-recipe): How to make 1M HEPES at pH 7.4: grams for 100 mL, 500 mL and 1 L, how much NaOH it takes, and why HEPES beats phosphate for cell work.
+- [Poly-D-Lysine Coating Solution Recipe](https://xook.uk/poly-d-lysine-coating-recipe): How to make poly-D-lysine coating solution: stock and working concentrations for 100 mL, 500 mL and 1 L, coating times, and the rinse people forget.
+- [Coomassie R-250 Gel Stain Recipe](https://xook.uk/coomassie-brilliant-blue-stain-recipe): How to make Coomassie R-250 staining and destaining solutions: quantities for 100 mL, 500 mL and 1 L, staining times and the sensitivity you can expect.
+- [10X Tris-Glycine-SDS Running Buffer Recipe](https://xook.uk/sds-page-running-buffer-10x-recipe): How to make 10X Tris-glycine-SDS running buffer: grams for 100 mL, 500 mL and 1 L, and why it must never be pH-adjusted.
+- [10X Towbin Transfer Buffer Recipe](https://xook.uk/western-transfer-buffer-10x-recipe): How to make 10X Towbin transfer buffer and the 1X working solution with methanol: quantities for 100 mL, 500 mL and 1 L, and how much methanol for which protein size.
+- [0.1% Ponceau S Stain Recipe](https://xook.uk/ponceau-s-stain-recipe): How to make 0.1% Ponceau S in 5% acetic acid: quantities for 100 mL, 500 mL and 1 L, and how to use it as a loading control before blocking.
+- [5% Non-Fat Milk Blocking Buffer Recipe](https://xook.uk/5-percent-milk-blocking-recipe): How to make 5% non-fat milk blocking buffer in TBST: quantities for 100 mL, 500 mL and 1 L, and when milk is the wrong blocker.
+- [5% BSA Blocking Buffer Recipe](https://xook.uk/5-percent-bsa-blocking-recipe): How to make 5% BSA blocking buffer in TBST: quantities for 100 mL, 500 mL and 1 L, which BSA grade to use, and why phospho antibodies need it.
+- [1M DTT Stock Solution Recipe](https://xook.uk/1m-dtt-stock-recipe): How to make a 1M DTT stock: grams for 100 mL, 500 mL and 1 L, why it goes in sodium acetate, and how quickly it oxidises.
+- [10% Ammonium Persulfate (APS) Recipe](https://xook.uk/10-percent-aps-recipe): How to make 10% ammonium persulfate for polyacrylamide gels: quantities for 100 mL, 500 mL and 1 L, and why it must be made fresh.
+- [CTAB DNA Extraction Buffer Recipe](https://xook.uk/ctab-extraction-buffer-recipe): How to make 2% CTAB extraction buffer for plant and fungal DNA: quantities for 100 mL, 500 mL and 1 L, with the beta-mercaptoethanol and PVP notes.
+- [1X TE Buffer pH 8.0 Recipe](https://xook.uk/te-buffer-1x-recipe): How to make 1X TE buffer: volumes of Tris and EDTA stock for 100 mL, 500 mL and 1 L, and when the EDTA will cause you trouble.
+- [20X SSC Buffer Recipe](https://xook.uk/ssc-buffer-20x-recipe): How to make 20X SSC: grams of NaCl and sodium citrate for 100 mL, 500 mL and 1 L, and how the dilution sets hybridisation stringency.
+- [3M Sodium Acetate pH 5.2 Recipe](https://xook.uk/3m-sodium-acetate-ph-5-2-recipe): How to make 3M sodium acetate pH 5.2: grams of the trihydrate for 100 mL, 500 mL and 1 L, and how much to add to an ethanol precipitation.
+- [10 mg/mL RNase A Stock Recipe](https://xook.uk/10mg-ml-rnase-a-recipe): How to make a DNase-free 10 mg/mL RNase A stock: quantities for 100 mL, 500 mL and 1 L, and the boiling step that makes it safe for DNA work.
+- [20 mg/mL Proteinase K Stock Recipe](https://xook.uk/20mg-ml-proteinase-k-recipe): How to make a 20 mg/mL proteinase K stock: quantities for 100 mL, 500 mL and 1 L, the calcium and glycerol in the buffer, and working concentrations.
+- [SOC Outgrowth Medium Recipe](https://xook.uk/soc-medium-recipe): How to make SOC outgrowth medium: tryptone, yeast extract, salts, magnesium and glucose for 100 mL, 500 mL and 1 L, with the add-after-autoclaving steps.
+- [Terrific Broth (TB) Recipe](https://xook.uk/terrific-broth-recipe): How to make Terrific Broth: tryptone, yeast extract, glycerol and the separate phosphate buffer for 100 mL, 500 mL and 1 L, and why the buffer is autoclaved apart.
+- [M9 Minimal Salts Medium Recipe](https://xook.uk/m9-minimal-medium-recipe): How to make M9 minimal medium: 5X salts, glucose, magnesium and calcium for 100 mL, 500 mL and 1 L, with the order of addition that stops it precipitating.
+- [34 mg/mL Chloramphenicol Stock Recipe](https://xook.uk/34mg-ml-chloramphenicol-recipe): How to make a 1000X chloramphenicol stock in ethanol: quantities for 100 mL, 500 mL and 1 L, working concentrations, and why it is not made in water.
+- [10 mg/mL Tetracycline Stock Recipe](https://xook.uk/10mg-ml-tetracycline-recipe): How to make a 1000X tetracycline stock: quantities for 100 mL, 500 mL and 1 L, which solvent, and why the plates go in foil.
+- [1M IPTG Stock Solution Recipe](https://xook.uk/iptg-1m-stock-recipe): How to make a 1M IPTG stock: grams for 100 mL, 500 mL and 1 L, the induction concentrations that matter, and why more is not better.
 - [All recipes](https://xook.uk/recipes)
 
 ## Reference tables
 
-- [1 kb Plus DNA Ladder](https://xook.uk/1-kb-plus-dna-ladder-reference)
-- [1 kb DNA Ladder](https://xook.uk/1-kb-dna-ladder-reference)
-- [100 bp DNA Ladder](https://xook.uk/100-bp-dna-ladder-reference)
-- [50 bp DNA Ladder](https://xook.uk/50-bp-dna-ladder-reference)
-- [Low Molecular Weight DNA Ladder](https://xook.uk/low-range-dna-ladder-reference)
-- [PageRuler Plus Prestained Protein Ladder](https://xook.uk/pageruler-plus-protein-ladder-reference)
-- [PageRuler Unstained Protein Ladder](https://xook.uk/pageruler-unstained-protein-ladder-reference)
-- [Precision Plus Protein Dual Color Standards](https://xook.uk/precision-plus-dual-color-reference)
-- [SeeBlue Plus2 Pre-Stained Protein Standard](https://xook.uk/seeblue-plus2-protein-standard-reference)
-- [BlueStar Prestained Protein Marker](https://xook.uk/bluestar-prestained-protein-marker-reference)
-- [EcoRI](https://xook.uk/ecori-restriction-enzyme-reference)
-- [BamHI](https://xook.uk/bamhi-restriction-enzyme-reference)
-- [HindIII](https://xook.uk/hindiii-restriction-enzyme-reference)
-- [XhoI](https://xook.uk/xhoi-restriction-enzyme-reference)
-- [NotI](https://xook.uk/noti-restriction-enzyme-reference)
-- [NdeI](https://xook.uk/ndei-restriction-enzyme-reference)
-- [BsaI / BsaI-HFv2](https://xook.uk/bsai-type-iis-enzyme-reference)
-- [BsmBI-v2](https://xook.uk/bsmbi-type-iis-enzyme-reference)
-- [DpnI](https://xook.uk/dpni-methylation-enzyme-reference)
-- [SalI](https://xook.uk/sali-restriction-enzyme-reference)
+- [1 kb Plus DNA Ladder](https://xook.uk/1-kb-plus-dna-ladder-reference): 1 kb Plus DNA Ladder band sizes: NEB N3200 (100 bp to 10,002 bp, 19 bands with ng per band) and Thermo GeneRuler 1 kb Plus (75 bp to 20,000 bp, 15 bands), with loading advice.
+- [1 kb DNA Ladder](https://xook.uk/1-kb-dna-ladder-reference): 1 kb DNA Ladder band sizes: Thermo GeneRuler 1 kb (250 to 10,000 bp, 14 bands) and NEB 1 kb DNA Ladder N3232 (500 to 10,002 bp, with ng per band), plus loading advice.
+- [100 bp DNA Ladder](https://xook.uk/100-bp-dna-ladder-reference): NEB 100 bp DNA Ladder (N3231) band sizes: 12 fragments from 100 bp to 1,517 bp, with the ng per band for a 0.5 ug load, recommended agarose percentage and loading.
+- [50 bp DNA Ladder](https://xook.uk/50-bp-dna-ladder-reference): NEB 50 bp DNA Ladder (N3236) band sizes: 17 fragments from 50 bp to 1,350 bp, with the ng per band for a 1 ug load and loading advice.
+- [Low Molecular Weight DNA Ladder](https://xook.uk/low-range-dna-ladder-reference): NEB Low Molecular Weight DNA Ladder (N3233) band sizes: 11 fragments from 25 bp to 766 bp, with ng per band and loading advice for small fragments and oligos.
+- [PageRuler Plus Prestained Protein Ladder](https://xook.uk/pageruler-plus-protein-ladder-reference): PageRuler Plus Prestained Protein Ladder (Thermo 26619/26620) band sizes: 9 bands from 10 kDa to 250 kDa, compatible gels, and the caution about apparent size.
+- [PageRuler Unstained Protein Ladder](https://xook.uk/pageruler-unstained-protein-ladder-reference): PageRuler Unstained Protein Ladder (Thermo 26614) band sizes: 14 recombinant proteins from 10 kDa to 200 kDa, the strong 50 kDa band, and what to stain it with.
+- [Precision Plus Protein Dual Color Standards](https://xook.uk/precision-plus-dual-color-reference): Bio-Rad Precision Plus Protein Dual Color Standards band sizes: 10 prestained bands from 10 kDa to 250 kDa, the three reference bands and recommended loading volumes.
+- [SeeBlue Plus2 Pre-Stained Protein Standard](https://xook.uk/seeblue-plus2-protein-standard-reference): SeeBlue Plus2 Pre-Stained Protein Standard (Thermo/Invitrogen LC5925): 10 prestained bands with apparent sizes on NuPAGE 10% Bis-Tris MES gels, loading volumes, and why sizes change between gel systems.
+- [BlueStar Prestained Protein Marker](https://xook.uk/bluestar-prestained-protein-marker-reference): BlueStar Prestained Protein Marker (Nippon Genetics MWP03): 10 prestained proteins from 10 kDa to 180 kDa, reference bands, loading and storage, and what the vendor documents do not say.
+- [EcoRI](https://xook.uk/ecori-restriction-enzyme-reference): EcoRI reaction parameters: G^AATTC site, 5' AATT overhang, 37 C incubation, NEBuffer EcoRI/SspI, 65 C heat inactivation, star activity in r2.1 and rCutSmart, and methylation sensitivity.
+- [BamHI](https://xook.uk/bamhi-restriction-enzyme-reference): BamHI reaction parameters: G^GATCC site, 5' GATC overhang, 37 C, NEBuffer r3.1, no heat inactivation, star activity in r1.1, r2.1 and rCutSmart, and methylation sensitivity.
+- [HindIII](https://xook.uk/hindiii-restriction-enzyme-reference): HindIII reaction parameters: A^AGCTT site, 5' AGCT overhang, 37 C, NEBuffer r2.1, 80 C heat inactivation, activity in other buffers, and methylation sensitivity.
+- [XhoI](https://xook.uk/xhoi-restriction-enzyme-reference): XhoI reaction parameters: C^TCGAG site, 5' TCGA overhang, 37 C, rCutSmart Buffer, 65 C heat inactivation, CpG methylation impaired, and buffer activity.
+- [NotI](https://xook.uk/noti-restriction-enzyme-reference): NotI reaction parameters: 8-bp GC^GGCCGC site, 5' GGCC overhang, 37 C, NEBuffer r3.1, 65 C heat inactivation, CpG methylation blocked, and low activity in r1.1 and rCutSmart.
+- [NdeI](https://xook.uk/ndei-restriction-enzyme-reference): NdeI reaction parameters: CA^TATG site containing an ATG start codon, 5' TA overhang, 37 C, rCutSmart Buffer, 65 C heat inactivation, and no methylation sensitivity.
+- [BsaI / BsaI-HFv2](https://xook.uk/bsai-type-iis-enzyme-reference): BsaI-HFv2 and BsaI parameters for Golden Gate: GGTCTC(1/5) cut site, 4-nt 5' overhang, 37 C, rCutSmart Buffer, 80 C heat inactivation, methylation sensitivity and NEB's replacement notice.
+- [BsmBI-v2](https://xook.uk/bsmbi-type-iis-enzyme-reference): BsmBI-v2 parameters for Golden Gate: CGTCTC(1/5) cut site, 4-nt 5' overhang, 55 C incubation, NEBuffer r3.1, 80 C heat inactivation, only 10% activity at 37 C, and CpG methylation blocked.
+- [DpnI](https://xook.uk/dpni-methylation-enzyme-reference): DpnI parameters for removing template DNA after PCR mutagenesis: GA^TC site, blunt ends, cuts only methylated DNA, 37 C, rCutSmart Buffer, 80 C heat inactivation, and buffer activity.
+- [SalI](https://xook.uk/sali-restriction-enzyme-reference): SalI reaction parameters: G^TCGAC site, 5' TCGA overhang, 37 C, high-salt NEBuffer r3.1, 65 C heat inactivation, CpG methylation blocked, and the star activity gap between SalI and SalI-HF.
 - [All reference tables](https://xook.uk/reference)

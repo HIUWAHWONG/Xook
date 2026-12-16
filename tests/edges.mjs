@@ -195,7 +195,8 @@ check("protein-mw", "no Trp or Tyr for A280", await body(p), /cannot be quantifi
 await p.close();
 
 p = await open("gel-densitometry");
-await p.fill("textarea", ["Control\t255\t200", "Control\t250\t198", "Treated\t255\t201", "Treated\t254\t199"].join("\n"));
+await p.getByRole("button", { name: "Paste CSV/TSV" }).click();
+await p.fill("textarea.dt-text", ["Control\t255\t200", "Control\t250\t198", "Treated\t255\t201", "Treated\t254\t199"].join("\n"));
 await p.waitForTimeout(500);
 check("gel-densitometry", "saturated bands", await body(p), /saturated/i);
 await p.close();

@@ -42,6 +42,28 @@
     out.push(cur.trim());
     return out;
   }
+  /**
+   * Write a pasted block into a matrix with its top-left corner at (r0, c0), growing the matrix
+   * downwards (and sideways unless fixedCols) as a spreadsheet does. The first matrix row is the
+   * header. A block pasted into the very first cell of a table with more than one row replaces the
+   * whole table, which is what people mean by pasting a table over an empty one. Mutates and
+   * returns `data`.
+   */
+  function applyBlock(data, r0, c0, block, o) {
+    o = o || {};
+    if (r0 === 0 && c0 === 0 && block.length > 1 && !o.noReplace) return block.map((r) => r.slice());
+    block.forEach((row, i) => {
+      const r = r0 + i;
+      while (data.length <= r) data.push(new Array(data[0].length).fill(""));
+      row.forEach((v, j) => {
+        const c = c0 + j;
+        if (o.fixedCols && c >= data[0].length) return;      // a fixed schema never grows sideways
+        while (data[0].length <= c) for (const rr of data) rr.push("");
+        data[r][c] = v;
+      });
+    });
+    return data;
+  }
   const quote = (s) => (/[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s);
   const toCSV = (rows) => rows.map((r) => r.map((c) => quote(String(c == null ? "" : c))).join(",")).join("\n");
   const isNum = (s) => s !== "" && isFinite(parseFloat(s)) && /^[-+]?[\d.eE+\-%]+$/.test(String(s).trim());
@@ -53,6 +75,8 @@
    *   lock       a function that freezes the header of single columns (a schema's leading columns);
    *   validate   returns a message for a cell that does not fit its column, "" otherwise, and the
    *              cell is outlined; XK.dataTable supplies it;
+   *   inputMode  (r, c) => a virtual-keyboard hint such as "decimal" for one cell (XK.dataTable supplies it);
+   *   duplicate  true adds a Duplicate row button to every row;
    *   register   false keeps the grid out of XK.grid.live (a wrapper registers itself instead).
    * Returns { el, value (CSV, get/set), matrix(), setMatrix(), isPreview(), addRow(), addCol(name) }.
    */
@@ -92,6 +116,8 @@
       const td = h("td", { class: isNum(value) ? "num" : "", contenteditable: preview ? "false" : "true",
         "data-r": r, "data-c": c, spellcheck: "false" });
       td.textContent = value == null ? "" : value;
+      const im = opts.inputMode && r > 0 ? opts.inputMode(r, c) : "";
+      if (im) td.setAttribute("inputmode", im);
       mark(td, r, c);
       return td;
     }
@@ -131,6 +157,11 @@
           const del = h("button", { type: "button", class: "sheet-x", title: "Remove this row", tabindex: "-1" }, "×");
           del.addEventListener("mousedown", (e) => { e.preventDefault(); removeRow(r); });
           tr.firstChild.appendChild(del);
+          if (opts.duplicate) {
+            const dup = h("button", { type: "button", class: "sheet-dup", title: "Duplicate row", "aria-label": "Duplicate row " + r, tabindex: "-1" }, "\u29C9");
+            dup.addEventListener("mousedown", (e) => { e.preventDefault(); duplicateRow(r); });
+            tr.firstChild.appendChild(dup);
+          }
         }
         for (let c = 0; c < cols; c++) tr.appendChild(cell(r, c, data[r][c]));
         if (!preview) tr.appendChild(h("td", { class: "add" }));
@@ -161,6 +192,8 @@
       data.forEach((r, i) => r.push(i === 0 && typeof name === "string" ? name : ""));
       render(); fire();
     }
+    /** Insert a copy of row r right below it: a quick way to enter replicates or a dilution series. */
+    function duplicateRow(r) { if (r > 0 && r < data.length) { data.splice(r + 1, 0, data[r].slice()); render(); fire(); } }
     function removeRow(r) { if (data.length > 2) { data.splice(r, 1); render(); fire(); } }
     function removeCol(c) { if (data[0].length > 1 && !opts.fixedCols) { for (const r of data) r.splice(c, 1); render(); fire(); } }
 
@@ -215,26 +248,29 @@
       if (block.length === 1 && block[0].length === 1) return;        // a single value: let it through
       e.preventDefault();
       const r0 = +td.dataset.r, c0 = +td.dataset.c;
-      // Pasting a whole table into the first cell replaces everything, which is what people mean.
-      if (r0 === 0 && c0 === 0 && block.length > 1) data = block;
-      else {
-        block.forEach((row, i) => {
-          const r = r0 + i;
-          while (data.length <= r) data.push(new Array(data[0].length).fill(""));
-          row.forEach((v, j) => {
-            const c = c0 + j;
-            if (opts.fixedCols && c >= data[0].length) return;   // a fixed schema never grows sideways
-            while (data[0].length <= c) for (const rr of data) rr.push("");
-            data[r][c] = v;
-          });
-        });
-      }
+      data = applyBlock(data, r0, c0, block, { fixedCols: opts.fixedCols });
       render(); fire();
       move(r0, c0);
     });
 
+    // The cell the keyboard was last in, so a "Paste cells" button knows where to start.
+    let lastCell = null;
+    table.addEventListener("focusin", (e) => {
+      const td = e.target.closest && e.target.closest("[data-r]");
+      if (td) lastCell = { r: +td.dataset.r, c: +td.dataset.c };
+    });
+    /** Paste a block of text from (r, c), or from the last cell used, or the first data cell. */
+    function pasteAt(text, r, c) {
+      const block = parse(text);
+      if (!block.length || preview) return 0;
+      const from = r != null ? { r, c: c || 0 } : lastCell || { r: 1, c: 0 };
+      data = applyBlock(data, from.r, from.c, block, { fixedCols: opts.fixedCols });
+      render(); fire();
+      return block.length;
+    }
+
     const api = {
-      el: wrap,
+      el: wrap, pasteAt, lastCell: () => lastCell, duplicateRow,
       matrix: () => data.map((r) => r.slice()),
       setMatrix(m) { data = m.map((r) => r.slice()); render(); },
       setText(t) { data = parse(t); render(); },
@@ -259,5 +295,5 @@
     return api;
   }
 
-  XK.grid = { create, parse, toCSV, live };
+  XK.grid = { create, parse, toCSV, live, applyBlock };
 })(typeof globalThis !== "undefined" ? globalThis : this);

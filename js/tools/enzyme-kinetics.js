@@ -39,7 +39,7 @@
     title: "Enzyme kinetics & inhibitors",
     symbol: "Km",
     category: "Data & plots",
-    needs: ["plot", "stats", "figui", "grid"],
+    needs: ["plot", "stats", "figui", "grid", "datatable"],
     remember: false,
     summary: "See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings.",
     keywords: "michaelis menten enzyme kinetics km vmax lineweaver burk double reciprocal competitive noncompetitive uncompetitive inhibitor ki initial velocity substrate saturation curve fit biochemistry",
@@ -94,7 +94,10 @@
         h("div", { class: "fig-opts" }, vmaxS.el, kmS.el, inhSel, ratioS.el));
 
       // ---- data controls ----
-      const dataField = XK.grid.create({ text: st.data, minRows: 8, minCols: 2,
+      const dataField = XK.dataTable.create({ name: "enzyme-kinetics", label: "Readings", text: st.data, minRows: 8, ensureHeader: true, positional: true,
+        columns: [
+          { key: "S", label: "[S] (µM)", type: "number", required: true, placeholder: "10", aliases: ["substrate", "conc", "concentration", "s", "x"], example: ["5", "20"] },
+          { key: "v", label: "v (µmol/min)", type: "number", required: true, placeholder: "52.3", aliases: ["rate", "velocity", "v0", "y"], example: ["52.3", "83.7"] }],
         onChange: () => { st.data = dataField.value; save(); } });
       const sampleBtn = h("button", { type: "button", class: "btn" }, "Load sample data");
       sampleBtn.addEventListener("click", () => { dataField.value = SAMPLE; st.data = SAMPLE; save(); });

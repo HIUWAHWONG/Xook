@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.19.0 (2026-12-16)
+
+- [Table entry on every screen, and no more bare text boxes](#/doseresponse) lets you paste a block of cells straight into any table cell (Ctrl/Cmd+V, or the Paste cells button) and it fills across columns and adds the rows it needs. Numeric cells open the decimal keypad on phones and tablets, the header stays in view on narrow screens, cells have a 40 px touch target, and each row has a Duplicate row button for replicates and dilution series. Dose-response &amp; IC50, standard curve, enzyme kinetics, protein assay, batch DNA/RNA QC, gel densitometry and PCA now use the same column-contract table with a header, example placeholders and a Template (.csv) download. The site build now also writes llms-full.txt (every tool, recipe and reference table with formulas, questions, steps and tables) next to llms.txt, and the pages carry Twitter Card tags and SoftwareApplication structured data.
+
 ## 3.18.0 (2026-12-16)
 
 - [Dirty-data tolerance, workflow breadcrumb &amp; Pin baseline](#/de-analysis) makes the matrix tools (differential expression, heatmap, PCA, enrichment plot) skip NA, NaN, null, blank and all-zero rows and keep one row per repeated gene or term, with a faint &ldquo;Auto-cleaned&rdquo; line above the figure only when something was cleaned. After a Send to hop the next tool shows an Upstream &rarr; Current path that survives a refresh and takes you back with the upstream inputs, and the formula bar gains a Pin baseline button that shows how later changes compare with the pinned numbers.

@@ -1,7 +1,7 @@
 /* A plate of NanoDrop or Qubit readings, turned into a purity check and a pipetting worksheet. */
 (function (XK) {
   "use strict";
-  const { h, numberField, textArea, selectField, layout, compute } = XK.ui;
+  const { h, numberField, selectField, layout, compute } = XK.ui;
   const U = XK.units;
 
   // The ranges printed in every nucleic-acid protocol. 1.8 is clean DNA, 2.0 clean RNA, so the band
@@ -13,12 +13,17 @@
     id: "batch-nucleic-acid-qc", title: "Batch DNA/RNA QC", symbol: "QC", category: "DNA, RNA & protein",
     summary: "Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration.",
     keywords: "nanodrop qubit batch purity 260/280 260/230 normalise normalize dilution worksheet plate ng/ul quality control",
-    needs: ["figui"],
+    needs: ["figui", "grid", "datatable"],
     render(root) {
       const upd = () => run();
 
-      const data = textArea({ label: "Readings", rows: 9, onChange: upd,
-        value: ["Sample\tng/uL\t260/280\t260/230",
+      const data = XK.dataTable.create({ name: "batch-nucleic-acid-qc", label: "Readings", minRows: 8, ensureHeader: true, positional: true, onChange: upd,
+        columns: [
+          { key: "Sample", label: "Sample", type: "text", placeholder: "RNA-01", aliases: ["name", "id", "sampleid"], example: ["RNA-01", "RNA-02"] },
+          { key: "ng/uL", label: "ng/uL", type: "number", required: true, placeholder: "482.1", aliases: ["conc", "concentration", "ngul", "ngµl", "nucleicacid", "ngml"], example: ["482.1", "51.3"] },
+          { key: "260/280", label: "260/280", type: "number", placeholder: "2.05", aliases: ["a260a280", "r280"], example: ["2.05", "1.98"] },
+          { key: "260/230", label: "260/230", type: "number", placeholder: "2.11", aliases: ["a260a230", "r230"], example: ["2.11", "1.52"] }],
+        text: ["Sample\tng/uL\t260/280\t260/230",
           "RNA-01\t482.1\t2.05\t2.11", "RNA-02\t51.3\t1.98\t1.52",
           "RNA-03\t1240.0\t2.08\t2.20", "RNA-04\t96.7\t1.54\t1.88",
           "RNA-05\t212.4\t2.01\t2.05"].join("\n") });
@@ -36,7 +41,7 @@
       csvBtn.addEventListener("click", () => XK.data.download("normalisation-worksheet.csv", csv, "text/csv"));
 
       const result = layout(root, {
-        inputs: [data.el, kind.el, target.el, volume.el, minVol.el, h("p", { class: "tally-actions" }, csvBtn)],
+        inputs: [h("div", { class: "field" }, h("label", null, "Readings"), data.el), kind.el, target.el, volume.el, minVol.el, h("p", { class: "tally-actions" }, csvBtn)],
         method: "<p><b>µL of sample = (target × final volume) ÷ measured concentration</b>, and the rest is diluent.</p>" +
           "<p>A sample already at or below the target cannot be brought up to it by dilution; those are listed as " +
           "“too dilute” with the volume that would be needed undiluted.</p>" +
@@ -64,7 +69,7 @@
       function run() {
         compute(result, () => {
           const band = BANDS[kind.value()] || BANDS.rna;
-          const rows = readRows(data.value());
+          const rows = readRows(data.value);
           if (!rows.length) return { empty: "Paste at least one row: name, concentration, and the ratios if you have them." };
           const tgt = target.value(), vol = volume.value(), floor = minVol.value();
           if (!(tgt > 0) || !(vol > 0)) return { error: "The target concentration and the final volume both have to be greater than zero." };

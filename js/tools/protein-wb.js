@@ -46,7 +46,7 @@
     title: "Protein assay & Western loading",
     symbol: "Wb",
     category: "DNA, RNA & protein",
-    needs: ["stats", "grid"],
+    needs: ["stats", "grid", "datatable"],
     // It keeps its own store, so the shell does not need to remember the fields as well.
     remember: false,
     summary: "Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.",
@@ -60,9 +60,15 @@
       let rows = [];
 
       const upd = () => { store.touch(); run(); };
-      const stdField = XK.grid.create({ text: st.standards, minRows: 6, minCols: 2,
+      const stdField = XK.dataTable.create({ name: "protein-wb-standards", label: "BSA standards", text: st.standards, minRows: 6, ensureHeader: true,
+        columns: [{ key: "Conc", label: "Conc (µg/µL)", type: "number", required: true, placeholder: "0.5", aliases: ["concentration", "conc", "standard", "bsa", "x"], example: ["0.5", "1.0"] }],
+        allowDynamicColumns: true, dynamicLabel: "Reading", dynamicName: () => "OD", minDynamic: 1, addLabel: "Add replicate", dynamicExample: [[0.548], [1.015]],
         onChange: () => { st.standards = stdField.value; upd(); } });
-      const smpField = XK.grid.create({ text: st.samples, minRows: 4, minCols: 3,
+      const smpField = XK.dataTable.create({ name: "protein-wb-samples", label: "Samples", text: st.samples, minRows: 4, ensureHeader: true, positional: true,
+        columns: [
+          { key: "Sample", label: "Sample", type: "text", placeholder: "Ctrl_1", aliases: ["name", "id"], example: ["Ctrl_1", "Treat_1"] },
+          { key: "OD", label: "OD", type: "number", required: true, placeholder: "0.62", aliases: ["reading", "absorbance", "a562", "a595"], example: ["0.620", "0.710"] },
+          { key: "Dilution", label: "Dilution", type: "number", placeholder: "5", aliases: ["dilutionfactor", "df"], example: ["5", "5"] }],
         onChange: () => { st.samples = smpField.value; upd(); } });
 
       // numberField calls back with nothing and selectField with the event, so both read their own value.

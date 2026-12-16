@@ -42,9 +42,10 @@
       };
     });
     const dyn = !!opts.allowDynamicColumns;
+    const positional = dyn || !!opts.positional;
     const label = opts.dynamicLabel || "Sample";
     return {
-      columns, dynamic: dyn, dynamicLabel: label,
+      columns, dynamic: dyn, positional, ensureHeader: !!opts.ensureHeader, dynamicLabel: label,
       dynamicName: typeof opts.dynamicName === "function" ? opts.dynamicName : (i) => label + "_" + i,
       dynamicType: opts.dynamicType === "text" ? "text" : "number",
       dynamicAllow: opts.dynamicAllow instanceof RegExp ? opts.dynamicAllow : null,
@@ -176,12 +177,12 @@
       }
       if (i >= 0) { out[i].col = col; used.add(i); }
     });
-    if (schema.dynamic) {
+    if (schema.positional) {
       schema.columns.forEach((col, pos) => {
         if (out.some((b) => b.col === col) || pos >= out.length || used.has(pos)) return;
         out[pos].col = col; used.add(pos);
       });
-      out.forEach((b, i) => { if (!b.col) b.dynamic = true; });
+      if (schema.dynamic) out.forEach((b) => { if (!b.col) b.dynamic = true; });
     }
     return out;
   }
@@ -199,7 +200,7 @@
       return { status: "foreign", reason: "rows are longer than the header row (extra lines above the table, or a ragged export)", binding: [] };
     }
     const binding = bind(schema, header);
-    if (!schema.dynamic) {
+    if (!schema.positional) {
       const missing = schema.columns.filter((c) => c.required && !binding.some((b) => b.col === c));
       if (missing.length) return { status: "foreign", reason: "no " + missing.map((c) => c.label).join(" / ") + " column in the header", binding };
     }
@@ -269,12 +270,39 @@
     return rows.map((r) => r.map((c) => csvQuote(String(c))).join(",")).join("\n") + "\n";
   }
 
+  /**
+   * A table pasted without a header row (a bare list of numbers, a sample from an older share link)
+   * gets the contract's header put on top, so the grid has column names and the tool sees the same
+   * data. Only for schemas that opt in with ensureHeader: the first row counts as data when a cell
+   * in a numeric column position is a number.
+   */
+  function withHeader(schema, text) {
+    if (!schema.ensureHeader) return text;
+    const m = parse(text).filter((r) => !isBlankRow(r));
+    if (!m.length) return text;
+    const first = m[0];
+    const numericAt = (i) => (i < schema.columns.length ? schema.columns[i].type === "number" : schema.dynamicType === "number");
+    if (!first.some((c, i) => numericAt(i) && numOrNull(c) != null)) return text;
+    const def = defaultHeader(schema), width = Math.max(...m.map((r) => r.length));
+    const head = [];
+    for (let i = 0; i < width; i++) head.push(def[i] != null ? def[i] : schema.dynamic ? schema.dynamicName(i - schema.columns.length + 1) : "Column " + (i + 1));
+    return [head].concat(m).map((r) => r.map(cleanCell).join("\t")).join("\n");
+  }
+
   /** The matrix to show when there is no text: the header plus blank rows. */
   function emptyMatrix(schema, minRows) {
     const head = defaultHeader(schema);
     const m = [head];
     for (let i = 0; i < (minRows || 4); i++) m.push(head.map(() => ""));
     return m;
+  }
+
+  /** The virtual-keyboard hint for one column: numeric columns open the decimal keypad on phones and tablets. */
+  function inputModeFor(schema, binding, c) {
+    const b = binding && binding[c];
+    if (!b) return "";
+    if (b.col) return b.col.type === "number" || b.col.type === "ratio" ? "decimal" : "";
+    return b.dynamic && schema.dynamicType === "number" ? "decimal" : "";
   }
 
   const dataRows = (matrix) => Math.max(0, (matrix || []).filter((r) => !isBlankRow(r)).length - 1);
@@ -292,7 +320,7 @@
     opts = opts || {};
     const schema = normalize(opts);
     const minRows = opts.minRows || 6;
-    let text = String(opts.text || "");
+    let text = withHeader(schema, String(opts.text || ""));
     let view = "grid", chosen = false;      // chosen: the person picked a view, so stop choosing for them
 
     const fire = () => { if (opts.onChange) opts.onChange(); };
@@ -304,6 +332,8 @@
       fixedCols: !schema.dynamic,
       lock: (c) => !!(binding[c] && binding[c].col),
       validate: (r, c, value, row) => cellMessage(schema, binding, row, c),
+      inputMode: (r, c) => inputModeFor(schema, binding, c),
+      duplicate: true,
       onChange: () => {
         const m = grid.matrix();
         binding = bind(schema, m[0] || []);
@@ -339,13 +369,21 @@
       grid.addCol(schema.dynamicName(Math.max(1, n)));
     });
     addColBtn.hidden = !schema.dynamic;
+    const pasteBtn = h("button", { type: "button", class: "btn dt-small", title: "Paste copied cells (from Excel, Sheets or a CSV) into the grid, starting at the selected cell" }, "Paste cells");
+    pasteBtn.addEventListener("click", async () => {
+      let clip = "";
+      try { clip = await navigator.clipboard.readText(); } catch (e) { clip = ""; }
+      if (!clip) { info.textContent = "The browser did not allow reading the clipboard. Click a cell and press Ctrl+V (Cmd+V on a Mac), or use the Paste CSV/TSV view."; return; }
+      const n = grid.pasteAt(clip);
+      info.textContent = n ? "Pasted " + n + " row" + (n === 1 ? "" : "s") + " of cells." : "This table is read-only; edit it in the Paste CSV/TSV view.";
+    });
     const tplBtn = h("button", { type: "button", class: "btn dt-small", title: "Download a CSV with the header and two example rows" }, "Template (.csv)");
     tplBtn.addEventListener("click", () => downloadTemplate());
     const fileIn = h("input", { type: "file", accept: ".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain", style: "display:none", "data-no-remember": "1" });
     fileIn.addEventListener("change", () => { const f = fileIn.files && fileIn.files[0]; if (f) importFile(f); fileIn.value = ""; });
     const openBtn = h("button", { type: "button", class: "btn dt-small", title: "Open a .csv, .tsv or .txt file, or drop one here" }, "Open file");
     openBtn.addEventListener("click", () => fileIn.click());
-    const bar = h("div", { class: "dt-bar" }, views, h("div", { class: "dt-actions" }, addRowBtn, addColBtn, tplBtn, openBtn, fileIn));
+    const bar = h("div", { class: "dt-bar" }, views, h("div", { class: "dt-actions" }, pasteBtn, addRowBtn, addColBtn, tplBtn, openBtn, fileIn));
     const info = h("p", { class: "dt-status", role: "status" });
     const wrap = h("div", { class: "dt-wrap" }, bar, grid.el, ta, info);
 
@@ -369,13 +407,13 @@
       view = v === "text" ? "text" : "grid";
       if (view === "grid") showGrid(); else ta.value = text;
       grid.el.hidden = view !== "grid"; ta.hidden = view !== "text";
-      addRowBtn.hidden = view !== "grid"; addColBtn.hidden = view !== "grid" || !schema.dynamic;
+      addRowBtn.hidden = view !== "grid"; pasteBtn.hidden = view !== "grid"; addColBtn.hidden = view !== "grid" || !schema.dynamic;
       bGrid.setAttribute("aria-pressed", String(view === "grid")); bText.setAttribute("aria-pressed", String(view === "text"));
       status();
     }
     /** A change that came from outside the table (a button, a file, a share link): pick the view if the person has not. */
     function external(t) {
-      text = String(t == null ? "" : t);
+      text = withHeader(schema, String(t == null ? "" : t));
       if (!chosen) view = dataRows(parse(text)) > AUTO_TEXT_ROWS ? "text" : "grid";
       setView(view);
     }
@@ -438,7 +476,7 @@
     return api;
   }
 
-  XK.dataTable = { create, normalize, parse, serialize, bind, layout, validate, checkValue, template, emptyMatrix, defaultHeader, AUTO_TEXT_ROWS,
+  XK.dataTable = { create, normalize, parse, serialize, bind, layout, validate, checkValue, template, emptyMatrix, defaultHeader, inputModeFor, withHeader, AUTO_TEXT_ROWS,
     cleanMatrix, dedupe, numOrNull, cleanNote };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.dataTable;
 })(typeof globalThis !== "undefined" ? globalThis : this);

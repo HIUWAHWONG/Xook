@@ -34,7 +34,11 @@
         const rd = new FileReader(); rd.onload = ev => { box.value = ev.target.result; runPCA(); }; rd.readAsText(f);
       }});
       // A spreadsheet rather than a wall of text; the same CSV goes in and out through box.value.
-      const box = XK.grid.create({ columns: ["Feature", "Ctrl_1", "Treat_1"], minRows: 6, onChange: runPCA });
+      const box = XK.dataTable.create({ name: "pca", label: "Expression matrix (features by samples)", minRows: 6,
+        columns: [{ key: "Feature", label: "Feature", type: "text", required: true, placeholder: "GAPDH", aliases: ["gene", "genesymbol", "symbol", "geneid", "genename", "id", "name"], example: ["GAPDH", "ACTB"] }],
+        allowDynamicColumns: true, dynamicLabel: "Sample", dynamicName: (i) => (i === 1 ? "Ctrl_1" : i === 2 ? "Treat_1" : "Sample_" + i), minDynamic: 2, addLabel: "Add sample",
+        dynamicExample: [[9.1, 8.7], [12.4, 12.9]],
+        onChange: runPCA });
       const logSel = h("select", { onchange: () => runPCA() }, [
         h("option", { value: "log2" }, "Apply log2(x + 1) transform first"),
         h("option", { value: "raw" }, "Use raw / already log-transformed values")

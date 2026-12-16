@@ -1,20 +1,25 @@
 /* Western blot / gel densitometry: loading-control normalisation, group means and a figure. */
 (function (XK) {
   "use strict";
-  const { h, textArea, selectField, layout, compute } = XK.ui;
+  const { h, selectField, layout, compute } = XK.ui;
   const U = XK.units;
 
   XK.registerTool({
     id: "gel-densitometry", title: "Gel densitometry", symbol: "De", category: "DNA, RNA & protein",
     summary: "Normalise band intensities to a loading control and to the control group, with SD and a figure.",
     keywords: "western blot densitometry imagej fiji image lab normalise normalize loading control gapdh actin fold change band intensity",
-    needs: ["plot", "figui"],
+    needs: ["plot", "figui", "grid", "datatable"],
     render(root) {
       const F = XK.figui, P = XK.plot;
       const upd = () => run();
 
-      const data = textArea({ label: "Measurements", rows: 9, onChange: upd,
-        value: ["Control\t12500\t41000", "Control\t13100\t42500", "Control\t11900\t40200",
+      const data = XK.dataTable.create({ name: "gel-densitometry", label: "Measurements", minRows: 8, ensureHeader: true, positional: true, onChange: upd,
+        columns: [
+          { key: "Group", label: "Group", type: "text", required: true, placeholder: "Control", aliases: ["sample", "name", "lane", "condition"], example: ["Control", "Treated"] },
+          { key: "Target", label: "Target", type: "number", required: true, placeholder: "12500", aliases: ["targetintensity", "protein", "band", "intensity"], example: ["12500", "26400"] },
+          { key: "Loading", label: "Loading", type: "number", required: true, placeholder: "41000", aliases: ["loadingcontrol", "control", "gapdh", "actin", "reference"], example: ["41000", "41800"] },
+          { key: "Background", label: "Background", type: "number", placeholder: "optional", aliases: ["bg", "back"], example: ["", ""] }],
+        text: ["Control\t12500\t41000", "Control\t13100\t42500", "Control\t11900\t40200",
           "Treated\t26400\t41800", "Treated\t24900\t40100", "Treated\t27800\t43000"].join("\n") });
 
       const bg = selectField({ label: "Fourth column", value: "none", onChange: upd, options: [
@@ -28,7 +33,7 @@
       const result = layout(root, { inputs: [] });   // the written method goes below the figure
 
       F.frame(root, {
-        controls: [data.el, bg.el, refGroup.el],
+        controls: [h("div", { class: "field" }, h("label", null, "Measurements"), data.el), bg.el, refGroup.el],
         stage: [stage, F.exportBar(() => svg, "densitometry")],
         below: result.closest(".card") || result,
       });
@@ -89,7 +94,7 @@
 
       function run() {
         compute(result, () => {
-          const rows = readRows(data.value());
+          const rows = readRows(data.value);
           if (rows.length < 2) return { empty: "Paste at least two rows: group, target, loading control." };
           if (rows.some((r) => r.loading - r.back === 0)) return { error: "A loading control came to zero after background subtraction, so the ratio is undefined." };
 

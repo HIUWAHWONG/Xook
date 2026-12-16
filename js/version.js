@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.18.0";
+  root.XK.version = "3.19.0";
   root.XK.updates = [
+    {
+      "version": "3.19.0",
+      "date": "2026-12-16",
+      "title": "Table entry on every screen, and no more bare text boxes",
+      "text": "lets you paste a block of cells straight into any table cell (Ctrl/Cmd+V, or the Paste cells button) and it fills across columns and adds…",
+      "href": "#/doseresponse"
+    },
     {
       "version": "3.18.0",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "In-silico cloning simulator",
       "text": "assembles a vector and up to three inserts by Gibson-style overlaps or two-enzyme restriction ligation, draws the plasmid map and a…",
       "href": "#/cloning-sim"
-    },
-    {
-      "version": "3.11.0",
-      "date": "2026-12-15",
-      "title": "Sample size & power",
-      "text": "and every other tool's header now has Copy Result & Link, which copies two plain lines for a lab notebook or message, &ldquo;Result…",
-      "href": "#/power"
     }
   ];
-  root.XK.recentTools = ["de-analysis","liquid-handler"];
+  root.XK.recentTools = ["doseresponse","de-analysis"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

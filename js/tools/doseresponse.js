@@ -11,7 +11,7 @@
     title: "Dose-response & IC50",
     symbol: "IC",
     category: "Data & plots",
-    needs: ["plot", "stats", "figui", "grid"],
+    needs: ["plot", "stats", "figui", "grid", "datatable"],
     remember: false,
     summary: "Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.",
     keywords: "ic50 ec50 dose response curve four parameter logistic 4pl hill slope inhibition viability drug screen mtt cck8 cck-8 potency prism alternative sigmoid",
@@ -36,7 +36,11 @@
       const errorEl = h("p", { class: "fig-error" });
       const methodsRow = XK.methodsCite.row();
 
-      const dataField = XK.grid.create({ text: st.data, minRows: 8, minCols: 2,
+      // A dose column and one response column per compound; a repeated dose row is a replicate.
+      const dataField = XK.dataTable.create({ name: "doseresponse", label: "Data", text: st.data, minRows: 8, ensureHeader: true,
+        columns: [{ key: "Dose", label: "Dose (µM)", type: "number", required: true, placeholder: "0.1", aliases: ["dose", "concentration", "conc", "x"], example: ["0.1", "1"] }],
+        allowDynamicColumns: true, dynamicLabel: "Compound", dynamicName: (i) => "Compound " + String.fromCharCode(64 + Math.min(i, 26)),
+        minDynamic: 2, addLabel: "Add compound", dynamicExample: [[95, 98], [48, 70]],
         onChange: () => { st.data = dataField.value; store.touch(); draw(); } });
 
       const look = F.appearance(st.look, (v) => { st.look = v; store.touch(); draw(); }, {

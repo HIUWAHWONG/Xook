@@ -25,7 +25,7 @@
     title: "Standard curve",
     symbol: "SC",
     category: "Data & plots",
-    needs: ["plot", "stats", "figui", "grid"],
+    needs: ["plot", "stats", "figui", "grid", "datatable"],
     remember: false,
     summary: "Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure.",
     keywords: "standard curve bca bradford elisa protein assay linear regression 4pl four parameter logistic interpolate unknown concentration r2 absorbance plate reader",
@@ -60,9 +60,15 @@
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });
 
-      const stdField = XK.grid.create({ text: st.standards, minRows: 6, minCols: 2,
+      // Standards: a concentration and one or more readings. Unknowns: a name and a reading.
+      const stdField = XK.dataTable.create({ name: "standard-curve", label: "Standards", text: st.standards, minRows: 6, ensureHeader: true,
+        columns: [{ key: "Conc", label: "Conc (µg/mL)", type: "number", required: true, placeholder: "250", aliases: ["concentration", "conc", "standard", "x"], example: ["0", "250"] }],
+        allowDynamicColumns: true, dynamicLabel: "Reading", dynamicName: () => "A562", minDynamic: 2, addLabel: "Add replicate", dynamicExample: [[0.065, 0.071], [0.812, 0.835]],
         onChange: () => { st.standards = stdField.value; store.touch(); draw(); } });
-      const unkField = XK.grid.create({ text: st.unknowns, minRows: 3, minCols: 2,
+      const unkField = XK.dataTable.create({ name: "standard-curve-unknowns", label: "Unknowns", text: st.unknowns, minRows: 3, ensureHeader: true, positional: true,
+        columns: [
+          { key: "Sample", label: "Sample", type: "text", placeholder: "Lysate A", aliases: ["name", "unknown", "id"], example: ["Lysate A", "Lysate B"] },
+          { key: "Reading", label: "Reading", type: "number", required: true, placeholder: "0.642", aliases: ["a562", "od", "absorbance", "signal"], example: ["0.642", "1.104"] }],
         onChange: () => { st.unknowns = unkField.value; store.touch(); draw(); } });
 
       const fitSel = F.select(st.fit, [{ value: "linear", label: "Straight line" }, { value: "4pl", label: "Four-parameter (4PL)" }],

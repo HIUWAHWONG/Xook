@@ -369,7 +369,8 @@ for (const locale of LOCALES) {
       description: (extra.description || S(locale, "tool.description", { summary: t.summary })).slice(0, 300),
       info: info.join("\n"),
       jsonld: [
-        { "@context": "https://schema.org", "@type": "WebApplication", name: t.title + " (Xook)", url: pageUrl(tool, locale),
+        { "@context": "https://schema.org", "@type": ["SoftwareApplication", "WebApplication"], name: t.title + " (Xook)", url: pageUrl(tool, locale),
+          inLanguage: locale.htmlLang, keywords: t.keywords || undefined,
           description: t.summary, applicationCategory: "UtilitiesApplication", operatingSystem: "Web Browser",
           isAccessibleForFree: true,
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, isPartOf: { "@type": "WebSite", name: "Xook", url: SITE + "/" } },
@@ -442,6 +443,7 @@ for (const slug of recipeSlugs) {
     .replace(/{{TITLE}}/g, esc(r.title))
     .replace(/{{DESCRIPTION}}/g, esc(r.description))
     .replace(/{{CANONICAL}}/g, recipeUrl(slug))
+    .replace(/{{SITE}}/g, SITE)
     .replace(/{{SOURCE}}/g, "recipes.json")
     .replace("{{CONTENT}}", `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n`
       + recipeBody(slug).split("\n").map((l) => "      " + l).join("\n")), EN);
@@ -481,6 +483,7 @@ for (const slug of recipeSlugs) {
     .replace(/{{DESCRIPTION}}/g, esc(`Every standard bench recipe in one place: ${recipeSlugs.length} buffers, `
       + "media, stains and antibiotic stocks, each with quantities for 100 mL, 500 mL and 1 L."))
     .replace(/{{CANONICAL}}/g, SITE + "/recipes")
+    .replace(/{{SITE}}/g, SITE)
     .replace(/{{SOURCE}}/g, "recipes.json")
     .replace("{{CONTENT}}", `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n`
       + body.split("\n").map((l) => "      " + l).join("\n")), EN);
@@ -552,6 +555,7 @@ for (const slug of refSlugs) {
     .replace(/{{TITLE}}/g, esc(r.title))
     .replace(/{{DESCRIPTION}}/g, esc(r.description))
     .replace(/{{CANONICAL}}/g, refUrl(slug))
+    .replace(/{{SITE}}/g, SITE)
     .replace(/{{SOURCE}}/g, "reference.json")
     .replace("{{CONTENT}}", `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>\n`
       + referenceBody(slug).split("\n").map((l) => "      " + l).join("\n")), EN);
@@ -587,6 +591,7 @@ for (const slug of refSlugs) {
     .replace(/{{DESCRIPTION}}/g, esc(`Quick reference: band sizes for ${refSlugs.length - 10} common DNA and protein ladders, and `
       + "recognition site, overhang, buffer and heat inactivation for 10 restriction enzymes."))
     .replace(/{{CANONICAL}}/g, SITE + "/reference")
+    .replace(/{{SITE}}/g, SITE)
     .replace(/{{SOURCE}}/g, "reference.json")
     .replace("{{CONTENT}}", `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n`
       + body.split("\n").map((l) => "      " + l).join("\n")), EN);
@@ -604,6 +609,7 @@ for (const locale of LOCALES) {
       .replace(/{{TITLE}}/g, esc(S(locale, name + ".title")))
       .replace(/{{DESCRIPTION}}/g, esc(S(locale, name + ".description")))
       .replace(/{{CANONICAL}}/g, pageUrl(name, locale))
+      .replace(/{{SITE}}/g, SITE)
       .replace(/{{SOURCE}}/g, source)
       .replace("{{CONTENT}}", localeRead(locale, "seo/" + source).trim().split("\n").map((l) => "      " + l).join("\n")), locale);
   }
@@ -667,9 +673,24 @@ out["sitemap.xml"] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
 out["robots.txt"] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
 // llms.txt: a plain-text map of the site for AI search engines and crawlers - every tool, recipe and
 // reference table, one line each, in the llms.txt convention (H1, blockquote summary, H2 link lists).
+// llms-full.txt carries the same pages with their content (formula, questions, steps, tables), so a
+// model can answer from it without fetching every page. Both are built from the same sources as the
+// pages themselves, so the counts and URLs can never drift from the site.
 {
   const plain = (x) => String(x).replace(/\s+/g, " ").trim();
-  const lines = ["# Xook", "", "> " + plain(S(EN, "site.tagline")), ""];
+  // HTML from the seo files to plain text: tags dropped, the few entities in use decoded.
+  const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " ", times: "\u00d7", minus: "\u2212", deg: "\u00b0", micro: "\u00b5",
+    ndash: "\u2013", mdash: "\u2014", ldquo: "\u201c", rdquo: "\u201d", lsquo: "\u2018", rsquo: "\u2019", hellip: "\u2026",
+    rarr: "\u2192", larr: "\u2190", plusmn: "\u00b1", divide: "\u00f7", middot: "\u00b7", le: "\u2264", ge: "\u2265", asymp: "\u2248", alpha: "\u03b1", beta: "\u03b2", sigma: "\u03c3", epsilon: "\u03b5", bull: "\u2022", harr: "\u2194", prime: "\u2032", prop: "\u221d", radic: "\u221a", sup1: "\u00b9", sup2: "\u00b2", sup3: "\u00b3", theta: "\u03b8" };
+  const text = (html) => plain(String(html == null ? "" : html)
+    .replace(/<sup>(.*?)<\/sup>/g, "^$1").replace(/<sub>(.*?)<\/sub>/g, "_$1")
+    .replace(/<\/(p|li|h[1-6]|tr|div)>/g, " ").replace(/<[^>]+>/g, "")
+    .replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#39;/g, "'")
+    .replace(/&(\w+);/g, (m, n) => (n in ENT ? ENT[n] : m)));
+  const seoEn = JSON.parse(read("seo/tools.json"));
+  const lines = ["# Xook", "", "> " + plain(S(EN, "site.tagline")), "",
+    `Xook has ${tools.length} free browser-based calculators and tools, ${recipeSlugs.length} lab recipes and ${refSlugs.length} reference tables. `
+    + "Everything runs in the visitor's browser; no data is uploaded. Full content for every page: " + SITE + "/llms-full.txt", ""];
   const byCat = new Map();
   for (const t of tools) { if (!byCat.has(t.category)) byCat.set(t.category, []); byCat.get(t.category).push(t); }
   for (const [cat, list] of byCat) {
@@ -678,11 +699,48 @@ out["robots.txt"] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
     lines.push("");
   }
   lines.push("## Recipes", "");
-  for (const slug of recipeSlugs) lines.push(`- [${plain(RECIPES[slug].h1)}](${recipeUrl(slug)})`);
+  for (const slug of recipeSlugs) lines.push(`- [${plain(RECIPES[slug].h1)}](${recipeUrl(slug)}): ${text(RECIPES[slug].description)}`);
   lines.push("- [All recipes](" + SITE + "/recipes)", "", "## Reference tables", "");
-  for (const slug of refSlugs) lines.push(`- [${plain(REFERENCE[slug].name)}](${refUrl(slug)})`);
+  for (const slug of refSlugs) lines.push(`- [${plain(REFERENCE[slug].name)}](${refUrl(slug)}): ${text(REFERENCE[slug].description)}`);
   lines.push("- [All reference tables](" + SITE + "/reference)", "");
   out["llms.txt"] = lines.join("\n");
+
+  const full = ["# Xook: full content", "", "> " + plain(S(EN, "site.tagline")), "",
+    `${tools.length} tools, ${recipeSlugs.length} recipes, ${refSlugs.length} reference tables. Index: ${SITE}/llms.txt`, "", "# Tools", ""];
+  for (const t0 of tools) {
+    const t = toolText(EN, t0), x = seoEn[t.id] || {};
+    full.push(`## ${plain(t.title)}`, "", `URL: ${pageUrl(t.id, EN)}`, `Category: ${t.category}`, "", plain(t.summary), "");
+    const method = text(x.method || t0.method);
+    if (method) full.push(`How it is calculated: ${method}`, "");
+    if (t0.keywords) full.push(`Used for: ${plain(t0.keywords)}`, "");
+    for (const [q, a] of x.faq || []) full.push(`Q: ${text(q)}`, `A: ${text(a)}`, "");
+    if (x.guide) full.push(`${text(x.guideTitle || "Bench guide")}: ${text(x.guide)}`, "");
+  }
+  full.push("# Recipes", "");
+  for (const slug of recipeSlugs) {
+    const r = RECIPES[slug];
+    full.push(`## ${plain(r.h1)}`, "", `URL: ${recipeUrl(slug)}`, "", text(r.description), "",
+      "Quantities (100 mL | 500 mL | 1 L):");
+    for (const row of r.rows) full.push("- " + row.map(text).join(" | "));
+    full.push("", "Steps:");
+    r.steps.forEach((st, i) => full.push(`${i + 1}. ${text(st)}`));
+    if (r.pitfalls && r.pitfalls.length) { full.push("", "Pitfalls:"); for (const pf of r.pitfalls) full.push("- " + text(pf)); }
+    full.push("");
+  }
+  full.push("# Reference tables", "");
+  for (const slug of refSlugs) {
+    const r = REFERENCE[slug];
+    full.push(`## ${plain(r.h1)}`, "", `URL: ${refUrl(slug)}`, "", text(r.description), "");
+    for (const tb of r.tables || []) {
+      full.push(text(tb.caption) + ":", tb.head.map(text).join(" | "));
+      for (const row of tb.rows) full.push(row.map(text).join(" | "));
+      full.push("");
+    }
+    for (const tip of r.tips || []) full.push("- " + text(tip));
+    if ((r.sources || []).length) full.push("", "Sources: " + r.sources.map((q) => `${q.label} (${q.url})`).join("; "));
+    full.push("");
+  }
+  out["llms-full.txt"] = full.join("\n");
 }
 out["manifest.webmanifest"] = JSON.stringify({
   name: S(EN, "manifest.name"), short_name: S(EN, "manifest.shortName"), description: S(EN, "site.tagline"),
