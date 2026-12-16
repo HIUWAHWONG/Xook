@@ -8,6 +8,7 @@
 
   XK.registerTool({
     id: "barplot",
+    method: "<p>Two groups: Welch&#39;s t test (unequal variances, Welch&ndash;Satterthwaite df; Welch, <em>Biometrika</em> 34, 28&ndash;35, 1947), paired t test, or Mann&ndash;Whitney U (normal approximation with tie and continuity correction). More than two groups: one-way ANOVA, then pairwise comparisons with Holm&ndash;Bonferroni correction (Holm, <em>Scand. J. Stat.</em> 6, 65&ndash;70, 1979). Error bars show what the option on screen says.</p><p class=\"note\">Scope: with very small n the p value is only as good as the normality assumption (t tests) or the normal approximation (Mann&ndash;Whitney).</p>",
     title: "Bar & dot plot",
     symbol: "Bp",
     category: "Data & plots",

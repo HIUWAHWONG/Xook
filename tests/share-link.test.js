@@ -85,6 +85,27 @@ test("app.js keeps file inputs and grid headers out of a link, and never presses
   for (const no of ["Save vial", "+ Add equipment", "Apply", "Exclude flagged wells", "Load demo blots"]) assert.ok(!re.test(no), no);
 });
 
+// ---------- Copy Result & Link ----------
+test("summarize takes the headline value, then the first rows, and adds the formula", () => {
+  const share = S();
+  assert.strictEqual(share.summarize({ primary: { label: "Fold change", value: "2.4" }, formula: "2^-ddCt" }), "Fold change: 2.4 (2^-ddCt)");
+  assert.strictEqual(share.summarize({ rows: [["A", "1"], ["B", "2"]] }), "A: 1; B: 2");
+  assert.strictEqual(share.summarize({ primary: { label: "Tm", value: "62\n\u00b0C" } }), "Tm: 62 \u00b0C", "line breaks collapse");
+  for (const none of [null, {}, { error: "bad" }, { empty: "Fill in" }]) assert.strictEqual(share.summarize(none), "");
+});
+
+test("formatCopy gives two plain lines with the canonical hash route, or the link alone", () => {
+  const share = S();
+  const two = share.formatCopy("Tm: 62 \u00b0C", "oligo", "abc_-9");
+  assert.strictEqual(two.text, "Result: Tm: 62 \u00b0C\nReproduce: https://xook.uk/#/oligo?s=abc_-9");
+  assert.strictEqual(two.linkOnly, false);
+  const only = share.formatCopy("", "oligo", "abc");
+  assert.strictEqual(only.text, "https://xook.uk/#/oligo?s=abc");
+  assert.strictEqual(only.linkOnly, true);
+  assert.strictEqual(share.formatCopy("  ", "dilution", "").text, "https://xook.uk/#/dilution", "no inputs, no ?s=");
+  assert.ok(share.ORIGIN.startsWith(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "site.json"), "utf8")).url));
+});
+
 // ---------- Copy Methods ----------
 test("methodsCite numbers references in order of first citation and ends with Xook", () => {
   const m = M();

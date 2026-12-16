@@ -21,6 +21,7 @@
 
   XK.registerTool({
     id: "stdcurve",
+    method: "<p>Straight line: ordinary least squares on every replicate, <code>y = slope&middot;x + intercept</code>, r&sup2; = 1 &minus; SS<sub>res</sub>/SS<sub>tot</sub>; unknowns are read back as x = (y &minus; intercept)/slope. 4PL: <code>y = bottom + (top &minus; bottom)/(1 + (mid/x)<sup>hill</sup>)</code> fitted by nonlinear least squares, unknowns by the inverse x = mid&middot;((y &minus; bottom)/(top &minus; y))<sup>1/hill</sup>, multiplied by the dilution factor.</p><p class=\"note\">Scope: unknowns are valid only inside the range of the standards; readings outside it are flagged, not extrapolated.</p>",
     title: "Standard curve",
     symbol: "SC",
     category: "Data & plots",

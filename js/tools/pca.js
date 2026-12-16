@@ -20,6 +20,7 @@
 
   XK.registerTool({
     id: "pca",
+    method: "<p>Each feature (row) is centred across samples (after optional log<sub>2</sub>(x + 1)), the sample covariance of the centred rows is built, and its eigenvectors are found with the Jacobi method; PC scores are the projections and % variance = eigenvalue / sum of eigenvalues.</p><p class=\"note\">Scope: unsupervised and unscaled, so high-variance features dominate; with few samples a pattern can come from one sample.</p>",
     needs: ["grid", "stats", "plot", "figui"],
     title: "PCA analysis",
     symbol: "PC",

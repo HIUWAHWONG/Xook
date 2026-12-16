@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.10.0";
+  root.XK.version = "3.11.0";
   root.XK.updates = [
+    {
+      "version": "3.11.0",
+      "date": "2026-12-15",
+      "title": "Sample size & power",
+      "text": "and every other tool's header now has Copy Result & Link, which copies two plain lines for a lab notebook or message, &ldquo;Result…",
+      "href": "#/power"
+    },
     {
       "version": "3.10.0",
       "date": "2026-12-15",
@@ -53,14 +60,7 @@
       "title": "Flow cytometry panel & compensation",
       "text": "matches fluorophores to your antigens, draws an estimated spillover heat map, warns about dim-dye and tandem-dye traps and writes the…",
       "href": "#/flow-panel"
-    },
-    {
-      "version": "3.3.0",
-      "date": "2026-12-15",
-      "title": "Multi-gene qPCR plate analyzer",
-      "text": "takes a raw Ct table, flags bad replicates, normalises to one or more reference genes and reports 2−ΔΔCt for every gene.",
-      "href": "#/qpcr-plate"
     }
   ];
-  root.XK.recentTools = ["barplot","enrichment-plot"];
+  root.XK.recentTools = ["power","barplot"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

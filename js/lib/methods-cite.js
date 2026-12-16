@@ -13,6 +13,8 @@
  * Rules for tools: name a test, fit or normalisation only when the code on the page applies it, and
  * cite only works listed in REFS. A reference is added here once it has been checked against the
  * publication itself; never write one from memory in a tool.
+ * Every entry was checked on 2026-12-15 against PubMed, PMC, the publisher or JSTOR (see CHANGELOG 3.11.0);
+ * `doi` is kept only where the DOI itself was seen on such a page.
  */
 (function (root) {
   "use strict";
@@ -24,27 +26,27 @@
 
   const REFS = {
     livak: { short: "Livak & Schmittgen, 2001",
-      full: "Livak, K. J. & Schmittgen, T. D. Analysis of relative gene expression data using real-time quantitative PCR and the 2−ΔΔCT method. Methods 25, 402–408 (2001)." },
+      full: "Livak, K. J. & Schmittgen, T. D. Analysis of relative gene expression data using real-time quantitative PCR and the 2−ΔΔCT method. Methods 25, 402–408 (2001). doi:10.1006/meth.2001.1262", doi: "10.1006/meth.2001.1262" },
     pfaffl: { short: "Pfaffl, 2001",
-      full: "Pfaffl, M. W. A new mathematical model for relative quantification in real-time RT–PCR. Nucleic Acids Res. 29, e45 (2001)." },
+      full: "Pfaffl, M. W. A new mathematical model for relative quantification in real-time RT–PCR. Nucleic Acids Res. 29, e45 (2001). doi:10.1093/nar/29.9.e45", doi: "10.1093/nar/29.9.e45" },
     vandesompele: { short: "Vandesompele et al., 2002",
-      full: "Vandesompele, J. et al. Accurate normalization of real-time quantitative RT-PCR data by geometric averaging of multiple internal control genes. Genome Biol. 3, research0034 (2002)." },
+      full: "Vandesompele, J. et al. Accurate normalization of real-time quantitative RT-PCR data by geometric averaging of multiple internal control genes. Genome Biol. 3, research0034 (2002). doi:10.1186/gb-2002-3-7-research0034", doi: "10.1186/gb-2002-3-7-research0034" },
     santalucia: { short: "SantaLucia, 1998",
-      full: "SantaLucia, J. Jr. A unified view of polymer, dumbbell, and oligonucleotide DNA nearest-neighbor thermodynamics. Proc. Natl Acad. Sci. USA 95, 1460–1465 (1998)." },
+      full: "SantaLucia, J. Jr. A unified view of polymer, dumbbell, and oligonucleotide DNA nearest-neighbor thermodynamics. Proc. Natl Acad. Sci. USA 95, 1460–1465 (1998). doi:10.1073/pnas.95.4.1460", doi: "10.1073/pnas.95.4.1460" },
     bh: { short: "Benjamini & Hochberg, 1995",
-      full: "Benjamini, Y. & Hochberg, Y. Controlling the false discovery rate: a practical and powerful approach to multiple testing. J. R. Stat. Soc. B 57, 289–300 (1995)." },
+      full: "Benjamini, Y. & Hochberg, Y. Controlling the false discovery rate: a practical and powerful approach to multiple testing. J. R. Stat. Soc. B 57, 289–300 (1995). doi:10.1111/j.2517-6161.1995.tb02031.x", doi: "10.1111/j.2517-6161.1995.tb02031.x" },
     welch: { short: "Welch, 1947",
-      full: "Welch, B. L. The generalization of ‘Student’s’ problem when several different population variances are involved. Biometrika 34, 28–35 (1947)." },
+      full: "Welch, B. L. The generalization of ‘Student’s’ problem when several different population variances are involved. Biometrika 34, 28–35 (1947). doi:10.1093/biomet/34.1-2.28", doi: "10.1093/biomet/34.1-2.28" },
     mannwhitney: { short: "Mann & Whitney, 1947",
-      full: "Mann, H. B. & Whitney, D. R. On a test of whether one of two random variables is stochastically larger than the other. Ann. Math. Stat. 18, 50–60 (1947)." },
+      full: "Mann, H. B. & Whitney, D. R. On a test of whether one of two random variables is stochastically larger than the other. Ann. Math. Stat. 18, 50–60 (1947). doi:10.1214/aoms/1177730491", doi: "10.1214/aoms/1177730491" },
     holm: { short: "Holm, 1979",
-      full: "Holm, S. A simple sequentially rejective multiple test procedure. Scand. J. Stat. 6, 65–70 (1979)." },
+      full: "Holm, S. A simple sequentially rejective multiple test procedure. Scand. J. Stat. 6, 65–70 (1979). https://www.jstor.org/stable/4615733" },
     nelder: { short: "Nelder & Mead, 1965",
       full: "Nelder, J. A. & Mead, R. A simplex method for function minimization. Comput. J. 7, 308–313 (1965)." },
     tide: { short: "Brinkman et al., 2014",
-      full: "Brinkman, E. K., Chen, T., Amendola, M. & van Steensel, B. Easy quantitative assessment of genome editing by sequence trace decomposition. Nucleic Acids Res. 42, e168 (2014)." },
+      full: "Brinkman, E. K., Chen, T., Amendola, M. & van Steensel, B. Easy quantitative assessment of genome editing by sequence trace decomposition. Nucleic Acids Res. 42, e168 (2014). doi:10.1093/nar/gku936", doi: "10.1093/nar/gku936" },
     ice: { short: "Conant et al., 2022",
-      full: "Conant, D. et al. Inference of CRISPR edits from Sanger trace data. CRISPR J. 5, 123–130 (2022)." },
+      full: "Conant, D. et al. Inference of CRISPR edits from Sanger trace data. CRISPR J. 5, 123–130 (2022). doi:10.1089/crispr.2021.0113", doi: "10.1089/crispr.2021.0113" },
   };
 
   /** The software reference, always last. Version is the one this page is running. */

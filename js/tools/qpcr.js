@@ -16,6 +16,7 @@
 
   XK.registerTool({
     id: "qpcr",
+    method: "<p>&Delta;Ct = Ct<sub>target</sub> &minus; Ct<sub>reference</sub> in each sample, &Delta;&Delta;Ct = &Delta;Ct<sub>treated</sub> &minus; &Delta;Ct<sub>control</sub>, fold change = 2<sup>&minus;&Delta;&Delta;Ct</sup> (Livak &amp; Schmittgen, <em>Methods</em> 25, 402&ndash;408, 2001; doi:10.1006/meth.2001.1262). The range is 2<sup>&minus;(&Delta;&Delta;Ct &plusmn; s)</sup> with s from the treated replicates.</p><p class=\"note\">Scope: assumes about 100% efficiency for both genes; with different efficiencies use the plate analyzer. The range is not a statistical test.</p>",
     title: "qPCR fold change & efficiency",
     symbol: "qP",
     category: "DNA, RNA & protein",

@@ -7,6 +7,7 @@
 
   XK.registerTool({
     id: "doseresponse",
+    method: "<p>Four-parameter logistic, <code>y = bottom + (top &minus; bottom)/(1 + (mid/x)<sup>hill</sup>)</code>, fitted to all individual readings by unweighted least squares (Nelder&ndash;Mead simplex, restarted once; Nelder &amp; Mead, <em>Comput. J.</em> 7, 308&ndash;313, 1965). The 95% CI is asymptotic on log<sub>10</sub>(mid) from the numerical Jacobian with Student&#39;s t, df = n &minus; p. Doses of zero are left out.</p><p class=\"note\">Scope: needs plateaus on both sides (or held values) for a trustworthy mid-point; an IC<sub>50</sub> outside the tested doses is an extrapolation.</p>",
     title: "Dose-response & IC50",
     symbol: "IC",
     category: "Data & plots",

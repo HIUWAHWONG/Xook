@@ -808,13 +808,17 @@ await rf.close();
   await route(sp, "qpcr");
   await byLabel(sp, "Treatment — Target Gene Ct (replicates)").fill("20.10, 20.20, 20.15");
   await byLabel(sp, "Treatment — Target Gene Ct (replicates)").dispatchEvent("change");
-  await sp.locator("button.action", { hasText: "Share" }).click();
+  await sp.locator("button.btn-primary", { hasText: "Calculate" }).first().click();
   await sp.waitForTimeout(300);
-  const link = await clip(sp);
-  check("share-link", "Share copies a #/<tool>?s= link", link, /#\/qpcr\?s=[A-Za-z0-9_-]+$/);
+  await sp.locator("button.action", { hasText: "Copy Result & Link" }).click();
+  await sp.waitForTimeout(300);
+  const copied = await clip(sp);
+  check("share-link", "Copy Result & Link gives a Result line and a canonical Reproduce link", copied, /^Result: .+\nReproduce: https:\/\/xook\.uk\/#\/qpcr\?s=[A-Za-z0-9_-]+$/);
+  // Open the copied link on the local server instead of the live site.
+  const link = copied.split("Reproduce: ")[1].replace("https://xook.uk/", `${base}/index.html`);
   const rp = await sctx.newPage();
   rp.on("pageerror", (e) => { console.log(`  !! share pageerror: ${e.message}`); bad++; });
-  await rp.goto(link.replace(/\/[a-z-]+-calculator#/, "/index.html#"), { waitUntil: "networkidle" });
+  await rp.goto(link, { waitUntil: "networkidle" });
   await rp.waitForTimeout(800);
   const restored = await byLabel(rp, "Treatment — Target Gene Ct (replicates)").inputValue();
   if (restored !== "20.10, 20.20, 20.15") { console.log(`  !! share-link / the field came back as "${restored}"`); bad++; }
@@ -825,11 +829,11 @@ await rf.close();
   const table = "Dose (\u00b5M)\t\u03b1 group\tcontrol\n1\t10\t20\n2\t11\t21\n3\t12\t22";
   await sp.evaluate((t) => window.XK.grid.live[0].load(t), table);
   await sp.waitForTimeout(300);
-  await sp.locator("button.action", { hasText: "Share" }).click();
+  await sp.locator("button.action", { hasText: "Copy Result & Link" }).click();
   await sp.waitForTimeout(300);
-  const link2 = await clip(sp);
+  const link2 = (await clip(sp)).split("Reproduce: ").pop().replace("https://xook.uk/", `${base}/index.html`);
   const gp = await sctx.newPage();
-  await gp.goto(link2.replace(/\/[a-z-]+-calculator#/, "/index.html#"), { waitUntil: "networkidle" });
+  await gp.goto(link2, { waitUntil: "networkidle" });
   await gp.waitForTimeout(800);
   const gridText = await gp.evaluate(() => window.XK.grid.live[0].value);
   if (!gridText.includes("\u00b5M") || !gridText.includes("\u03b1 group") || gridText.split("\n").slice(0, 4).join("\n") !== "Dose (\u00b5M),\u03b1 group,control\n1,10,20\n2,11,21\n3,12,22") { console.log(`  !! share-link / the grid came back as ${JSON.stringify(gridText)}`); bad++; }

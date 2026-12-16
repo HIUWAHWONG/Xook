@@ -87,6 +87,34 @@
     return bar;
   }
 
-  XK.share = { VERSION, MAX_VALUE, MAX_ENCODED, encode, decode, pack, notice };
+  const ORIGIN = "https://xook.uk/";   // the canonical site; links pasted into a notebook must not point at localhost
+
+  const squash = (v) => String(v == null ? "" : v instanceof Object && "textContent" in v ? v.textContent : v).replace(/\s+/g, " ").trim();
+
+  /**
+   * One line that states what a tool concluded, from a showResult() object: the headline value, else
+   * the first row, followed by the formula when the tool gave one. "" when there is nothing to say.
+   */
+  function summarize(r) {
+    if (!r || r.error || r.empty) return "";
+    let head = "";
+    if (r.primary) head = squash(r.primary.label) + ": " + squash(r.primary.value);
+    else if (r.rows && r.rows.length) head = r.rows.slice(0, 3).map(([k, v]) => squash(k) + ": " + squash(v)).join("; ");
+    const f = squash(r.formula);
+    return head && f ? head + " (" + f + ")" : head || f;
+  }
+
+  /**
+   * The text for an electronic lab notebook or a message: two lines, Result and Reproduce.
+   * With no summary only the link is returned, and `linkOnly` says so.
+   */
+  function formatCopy(summary, toolId, packedS) {
+    const url = ORIGIN + "#/" + toolId + (packedS ? "?s=" + packedS : "");
+    const line = squash(summary);
+    return line ? { text: "Result: " + line + "\nReproduce: " + url, linkOnly: false, url }
+                : { text: url, linkOnly: true, url };
+  }
+
+  XK.share = { VERSION, MAX_VALUE, MAX_ENCODED, ORIGIN, encode, decode, pack, notice, summarize, formatCopy };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.share;
 })(typeof globalThis !== "undefined" ? globalThis : this);

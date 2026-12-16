@@ -243,6 +243,7 @@
       return;
     }
     if (r.error) { el.appendChild(h("p", { class: "error", role: "alert" }, r.error)); return; }
+    XK.lastResult = { r, el };   // read by the header "Copy Result & Link" button
     const lines = [];
     if (r.primary) {
       el.appendChild(h("div", { class: "primary" }, h("div", { class: "primary-label" }, r.primary.label),

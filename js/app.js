@@ -520,7 +520,7 @@
     const body = h("div", { class: "tool-body" });
     const actions = h("div", { class: "tool-actions" },
       favButton(t.id, true),
-      actionBtn(ICON.link, "Share", "Copy a link that reopens this tool with your current inputs", () => copyLink(t, body)),
+      actionBtn(ICON.link, "Copy Result & Link", "Copy the result and a link that reopens this tool with your current inputs", () => copyLink(t, body)),
       t.remember === false ? null : actionBtn(ICON.reset, "Reset", "Restore the default inputs", () => { prefs.del("inputs." + t.id); renderTool(t, body, null); toast("Inputs reset"); }),
       actionBtn(ICON.print, "Print", "Print or save as PDF", () => window.print()));
     const related = tools.filter((x) => x.category === t.category && x.id !== t.id).slice(0, 4);
@@ -571,7 +571,10 @@
     // A hand-over from another tool (XK.sendTo) is the more deliberate arrival: it is not overwritten
     // by a shared link that happens to be open in the same tab.
     const piping = !!(XK.pipe && XK.pipe.hasPipe(t.id));
+    XK.lastResult = null;
     try { t.render(body); } catch (e) { body.appendChild(h("p", { class: "error" }, "This tool failed to load: " + e.message)); return; }
+    // A tool that draws its own page can still state its formula and scope: t.method is trusted static HTML.
+    if (t.method) body.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"), h("div", { class: "method-body", html: t.method })));
     renderTubes();
     const fields = fieldsOf(body);
     const shared = link && link.state;
@@ -643,13 +646,21 @@
     const bar = XK.share && XK.share.notice("Loaded shared parameters");
     if (bar) body.insertBefore(bar, body.firstChild);
   }
+  /** The summary of the result on screen, or "" when this tool has not produced one (yet). */
+  function resultSummary(body) {
+    const last = XK.lastResult;
+    if (last && body.contains(last.el)) return XK.share.summarize(last.r);
+    // A tool that draws its own result still shows its conclusion in a formula bar.
+    const bars = body.querySelectorAll(".formula-text");
+    return bars.length ? bars[0].textContent : "";
+  }
   async function copyLink(t, body) {
-    const base = location.href.split("#")[0];
     const packed = XK.share.pack(shareValues(body), ((XK.grid && XK.grid.live) || []).map((g) => g.value));
-    const url = base + "#/" + t.id + (packed.s ? "?s=" + packed.s : "");
+    const out = XK.share.formatCopy(resultSummary(body), t.id, packed.s);
     const note = packed.skipped.length ? " (left out: too large to carry)" : "";
-    try { await navigator.clipboard.writeText(url); toast("Link copied" + note); }
-    catch (e) { window.prompt("Copy this link:", url); }
+    const msg = out.linkOnly ? "No result yet: link copied" + note : "Result & link copied" + note;
+    try { await navigator.clipboard.writeText(out.text); toast(msg); }
+    catch (e) { window.prompt("Copy this text:", out.text); }
   }
 
   // ---------- share a link that carries the values ----------

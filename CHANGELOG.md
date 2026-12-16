@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.11.0 (2026-12-15)
+
+- [Sample size &amp; power](#/power) and every other tool&#39;s header now has **Copy Result &amp; Link**, which copies two plain lines for a lab notebook or message, &ldquo;Result: &hellip;&rdquo; and &ldquo;Reproduce: https://xook.uk/#/&hellip;?s=&hellip;&rdquo;, and says &ldquo;Result &amp; link copied&rdquo; (before a result exists it copies the link alone and says so). All eleven references behind Copy Methods were re-checked against PubMed or the publisher and now carry their DOI, and Sample size, Standard curve, PCA, Enzyme kinetics, Protein MW, Dose-response, qPCR, Heatmap and Bar plot gained a &ldquo;How it&#39;s calculated&rdquo; fold with the formula, its source where one was verified, and where it stops being valid.
+
 ## 3.10.0 (2026-12-15)
 
 - [Bar &amp; dot plot](#/barplot) and the other publication tools now have a quiet Share button that copies a link carrying your inputs and pasted tables (opening it refills everything, recalculates once and says &ldquo;Loaded shared parameters&rdquo;), and a Copy Methods button on the bar plot, dose-response, qPCR, DE analysis, heatmap, enrichment plot, blot composer, CRISPR editing and oligo tools that writes a Materials and Methods paragraph with real references for the settings you chose. It describes only what the tool computed; fill in anything in square brackets yourself.

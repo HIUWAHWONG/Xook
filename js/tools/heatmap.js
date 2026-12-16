@@ -18,6 +18,7 @@
 
   XK.registerTool({
     id: "heatmap",
+    method: "<p>Z-score mode: z = (x &minus; row mean)/row SD (sample SD, n &minus; 1), clipped to &plusmn;2.5. Log mode: log<sub>2</sub>(x + 1). Rows keep the input order; no clustering is applied.</p><p class=\"note\">Scope: a display of what you pasted, not a test; z-scores from fewer than 3 samples are unstable.</p>",
     needs: ["grid", "plot"],
     title: "Expression heatmap",
     symbol: "Hm",
