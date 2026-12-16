@@ -19,7 +19,7 @@
   XK.registerTool({
     id: "heatmap",
     method: "<p>Z-score mode: z = (x &minus; row mean)/row SD (sample SD, n &minus; 1), clipped to &plusmn;2.5. Log mode: log<sub>2</sub>(x + 1). Rows keep the input order; no clustering is applied.</p><p class=\"note\">Scope: a display of what you pasted, not a test; z-scores from fewer than 3 samples are unstable.</p>",
-    needs: ["grid", "plot"],
+    needs: ["grid", "datatable", "plot"],
     title: "Expression heatmap",
     symbol: "Hm",
     category: "Data & plots",
@@ -28,12 +28,12 @@
     render(root) {
       const T = XK.ui.theme();
       let headers = [], rows = [];
-      const fileIn = h("input", { type: "file", accept: ".csv,.tsv,.txt", style: "display:none", onchange: e => {
-        const f = e.target.files[0]; if (!f) return;
-        const rd = new FileReader(); rd.onload = ev => { box.value = ev.target.result; draw(); }; rd.readAsText(f);
-      }});
-      // A spreadsheet rather than a wall of text; the same CSV goes in and out through box.value.
-      const box = XK.grid.create({ columns: ["Gene", "Sample_1", "Sample_2"], minRows: 6, onChange: draw });
+      // Gene plus one numeric column per sample ("+ Add sample"); the same text goes in and out through box.value.
+      const box = XK.dataTable.create({ name: "heatmap", label: "Expression matrix (genes by samples)", minRows: 6,
+        columns: [{ key: "Gene", label: "Gene", type: "text", required: true, placeholder: "GAPDH", aliases: ["genesymbol", "symbol", "geneid", "genename", "id", "feature", "name"], example: ["GAPDH", "ACTB"] }],
+        allowDynamicColumns: true, dynamicLabel: "Sample", minDynamic: 2, addLabel: "Add sample",
+        dynamicExample: [[9.1, 8.7], [12.4, 12.9]],
+        onChange: draw });
       const scaleSel = h("select", { onchange: () => draw() }, [
         h("option", { value: "zscore" }, "Row Z-score (Standardized per gene)"),
         h("option", { value: "log2" }, "Log2(x + 1) raw intensity")
@@ -174,8 +174,6 @@
       root.append(h("div", { class: "tk-w" }, [
         h("div", { class: "card" }, [
           h("div", { class: "tk-r" }, [
-            fileIn,
-            h("button", { class: "btn", type: "button", onclick: () => fileIn.click() }, "Upload CSV/TSV"),
             h("button", { class: "btn", type: "button", onclick: () => { box.value = demoHeatmapCSV(); draw(); } }, "Load Demo Matrix")
           ]),
           box.el,

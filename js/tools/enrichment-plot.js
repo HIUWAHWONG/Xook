@@ -5,7 +5,7 @@
    js/lib/enrichment.js. Nothing is tested or recomputed here. */
 (function (XK) {
   "use strict";
-  const { h, numberField, selectField, segmented, textArea } = XK.ui;
+  const { h, numberField, selectField, segmented } = XK.ui;
   const NS = "http://www.w3.org/2000/svg";
 
   // Illustrative values written for this example, not the output of any real analysis.
@@ -51,7 +51,7 @@
     title: "Enrichment dot & bar plot",
     symbol: "En",
     category: "Data & plots",
-    needs: ["plot", "figui", "enrichment"],
+    needs: ["plot", "figui", "grid", "datatable", "enrichment"],
     remember: false,
     summary: "Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.",
     keywords: "GO enrichment KEGG dot plot GSEA clusterProfiler Metascape DAVID Enrichr g:Profiler pathway bubble plot rich factor gene ratio lollipop bar plot FDR",
@@ -77,22 +77,23 @@
       let current = null;
       const save = () => { store.touch(); run(); };
 
-      const ta = textArea({ label: "Enrichment table (tab or comma separated, with header row)", value: st.text, rows: 9,
-        placeholder: "Paste a table exported from clusterProfiler, DAVID, Metascape, Enrichr or g:Profiler",
-        onChange: () => { st.text = ta.value(); save(); } });
+      // The table input: a Visual Grid and a paste box over one text. The contract names the columns;
+      // aliases let the headers of clusterProfiler, DAVID, Enrichr and the rest bind to them, and any
+      // other layout (Metascape log columns, extra header lines) is used exactly as pasted.
+      const dt = XK.dataTable.create({
+        name: "enrichment", label: "Enrichment table (tab or comma separated, with header row)", text: st.text, minRows: 8, textRows: 9,
+        textPlaceholder: "Paste a table exported from clusterProfiler, DAVID, Metascape, Enrichr or g:Profiler",
+        columns: [
+          { key: "Term", label: "Term", type: "text", required: true, placeholder: "inflammatory response", aliases: E.HEADERS.term, example: ["inflammatory response", "cell division"] },
+          { key: "GeneRatio", label: "GeneRatio", type: "ratio", placeholder: "58/412 or 0.14", aliases: E.HEADERS.geneRatio, example: ["58/412", "31/412"] },
+          { key: "Count", label: "Count", type: "number", placeholder: "58", aliases: E.HEADERS.count, allow: /^\d+\s*\/\s*\d+$/, example: ["58", "31"] },
+          { key: "FDR", label: "FDR", type: "number", required: true, placeholder: "8.4e-20", aliases: E.HEADERS.adj.concat(E.HEADERS.raw), example: ["8.4e-20", "2.9e-05"] },
+        ],
+        onChange: () => { st.text = dt.value; save(); } });
       const exampleBtn = h("button", { type: "button", class: "btn" }, "Load worked example");
-      exampleBtn.addEventListener("click", () => { st.text = EXAMPLE; ta.input.value = EXAMPLE; save(); });
+      exampleBtn.addEventListener("click", () => { dt.value = EXAMPLE; st.text = EXAMPLE; save(); });
       const clearBtn = h("button", { type: "button", class: "btn" }, "Clear");
-      clearBtn.addEventListener("click", () => { st.text = ""; ta.input.value = ""; save(); });
-      const fileIn = h("input", { type: "file", accept: ".csv,.tsv,.txt", style: "display:none" });
-      fileIn.addEventListener("change", () => {
-        const f = fileIn.files[0]; if (!f) return;
-        const rd = new FileReader();
-        rd.onload = (ev) => { st.text = String(ev.target.result || ""); ta.input.value = st.text; save(); };
-        rd.readAsText(f);
-      });
-      const fileBtn = h("button", { type: "button", class: "btn" }, "Open file");
-      fileBtn.addEventListener("click", () => fileIn.click());
+      clearBtn.addEventListener("click", () => { dt.value = ""; st.text = ""; save(); });
 
       const mode = segmented({ label: "", value: st.mode, options: [{ value: "dot", label: "Dot plot" }, { value: "bar", label: "Lollipop / bar" }],
         onChange: (v) => { st.mode = v; save(); } });
@@ -118,7 +119,7 @@
 
       F.frame(root, {
         controls: [
-          h("section", { class: "card" }, ta.el, h("div", { class: "fig-actions" }, exampleBtn, fileBtn, clearBtn, fileIn)),
+          h("section", { class: "card" }, h("div", { class: "field" }, h("label", null, "Enrichment table"), dt.el), h("div", { class: "fig-actions" }, exampleBtn, clearBtn)),
           h("details", { class: "card fig-appearance", open: "" }, h("summary", null, "Plot"),
             h("div", { class: "fig-opts" }, mode.el, style.el, xAxis.el, sortBy.el, topN.el, maxP.el, scale.el, labelChars.el, longNames.el)),
         ],

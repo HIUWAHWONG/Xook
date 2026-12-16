@@ -37,7 +37,7 @@
   }
   XK.registerTool({
     id: "de-analysis",
-    needs: ["grid", "stats", "plot", "figui"],
+    needs: ["grid", "datatable", "stats", "plot", "figui"],
     title: "DE analysis & volcano",
     symbol: "DE",
     category: "Data & plots",
@@ -46,13 +46,12 @@
     render(root) {
       const T = XK.ui.theme();
       let headers = [], rows = [], results = [], pts = [];
-      const fileIn = h("input", { type: "file", accept: ".csv,.tsv,.txt", style: "display:none", onchange: (e) => {
-        const f = e.target.files[0]; if (!f) return;
-        const rd = new FileReader(); rd.onload = (ev) => { box.value = ev.target.result; parse(true); run(); }; rd.readAsText(f);
-      }});
-      // A spreadsheet rather than a wall of text: the same CSV goes in and out through box.value.
-      const box = XK.grid.create({ columns: ["Gene", "Sample_1", "Sample_2"], minRows: 6,
-        onChange: () => parse(true) });
+      // Gene plus one numeric column per sample ("+ Add sample"); the same text goes in and out through box.value.
+      const box = XK.dataTable.create({ name: "de-analysis", label: "Expression matrix (genes by samples)", minRows: 6,
+        columns: [{ key: "Gene", label: "Gene", type: "text", required: true, placeholder: "GAPDH", aliases: ["genesymbol", "symbol", "geneid", "genename", "id", "feature", "name"], example: ["GAPDH", "ACTB"] }],
+        allowDynamicColumns: true, dynamicLabel: "Sample", minDynamic: 2, addLabel: "Add sample",
+        dynamicExample: [[9.1, 8.7], [12.4, 12.9]],
+        onChange: () => parse(true), onImport: () => run() });
       const g1In = h("input", { value: "2,3,4" });
       const g2In = h("input", { value: "5,6,7" });
       const scSel = h("select", { class: "" }, [h("option", { value: "linear" }, "Linear (TPM/FPKM/Counts -> log2(x+1))"), h("option", { value: "log2" }, "Already Log2")]);
@@ -182,7 +181,7 @@
       }
       root.append(h("div", { class: "tk-w" }, [
         h("div", { class: "card" }, [
-          h("div", { class: "tk-r" }, [fileIn, h("button", { class: "btn", type: "button", onclick: () => fileIn.click() }, "Upload CSV/TSV"), h("button", { class: "btn", type: "button", onclick: () => { box.value = demoCSV(); scSel.value = "linear"; parse(true); run(); } }, "Load Demo Data")]),
+          h("div", { class: "tk-r" }, [h("button", { class: "btn", type: "button", onclick: () => { box.value = demoCSV(); scSel.value = "linear"; parse(true); run(); } }, "Load Demo Data")]),
           box.el, hint,
           h("div", { class: "tk-r" }, [h("div", { class: "field" }, [h("label", {}, "Control Cols"), g1In]), h("div", { class: "field" }, [h("label", {}, "Treat Cols"), g2In]), h("div", { class: "field" }, [h("label", {}, "Scale"), scSel])]),
           h("div", { class: "tk-r" }, [h("div", { class: "field" }, [h("label", {}, "|Log2FC| Cutoff"), fcIn]), h("div", { class: "field" }, [h("label", {}, "FDR Cutoff"), fdrIn]), h("button", { class: "btn btn-primary", type: "button", onclick: () => { parse(false); run(); } }, "Run DE Analysis")]),

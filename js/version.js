@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.12.0";
+  root.XK.version = "3.13.0";
   root.XK.updates = [
+    {
+      "version": "3.13.0",
+      "date": "2026-12-16",
+      "title": "Enrichment dot & bar plot",
+      "text": ", the qPCR plate analyzer, the bar plot, the heatmap and DE analysis now take their data in a table built from the tool's own columns: a…",
+      "href": "#/enrichment-plot"
+    },
     {
       "version": "3.12.0",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "DNA & RNA quantity",
       "text": ", multi-gene qPCR plate analyzer, DE analysis & volcano and protein assay & Western loading now have a quiet &ldquo;Send to&rdquo; row that…",
       "href": "#/nucleic-acid"
-    },
-    {
-      "version": "3.5.0",
-      "date": "2026-12-15",
-      "title": "Flow cytometry panel & compensation",
-      "text": "now models the long red tail of PE emission, so PE into PerCP-Cy5.5 reads about 18% instead of near zero.",
-      "href": "#/flow-panel"
     }
   ];
-  root.XK.recentTools = ["cloning-sim","power"];
+  root.XK.recentTools = ["enrichment-plot","qpcr-plate","barplot","heatmap","de-analysis","cloning-sim"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

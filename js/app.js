@@ -60,7 +60,7 @@
   // The build writes the real map into js/tools-manifest.js; this is only the floor under a page
   // served from an old cache. A library missing from it is a tool that cannot open (see sw.js).
   const LIBS = XK.libs || { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
-    grid: "js/lib/grid.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js",
+    grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js",
     abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js" };
   const scripts = {};
   function loadScript(src) {
@@ -549,7 +549,7 @@
   }
 
   // ---------- remembered inputs and share links ----------
-  const FIELD_SEL = "input:not([type=file]):not([type=button]):not([type=submit]):not([type=search]):not([data-no-remember]), select, textarea";
+  const FIELD_SEL = "input:not([type=file]):not([type=button]):not([type=submit]):not([type=search]):not([data-no-remember]), select:not([data-no-remember]), textarea:not([data-no-remember])";
   const fieldsOf = (el) => Array.from(el.querySelectorAll(FIELD_SEL));
   const signature = (fields) => fields.map((f) => f.tagName[0] + (f.type || "")[0]).join("");
   function readState(fields) {

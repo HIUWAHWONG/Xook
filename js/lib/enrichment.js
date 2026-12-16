@@ -234,7 +234,7 @@
   }
 
   const api = { parseTable, parseRatio, parseFraction, parseNumber, negLog10, cleanTerm, select, colorAt, colorRange, radius,
-    legendCounts, fitLabel, SCALES };
+    legendCounts, fitLabel, SCALES, HEADERS: H };
   root.XK = root.XK || {};
   root.XK.enrichment = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

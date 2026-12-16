@@ -240,7 +240,8 @@ check("qpcr-plate", "single reference gene", await body(p), /Reference = GAPDH; 
 await p.locator("label.fig-check").filter({ hasText: /^GAPDH$/ }).locator("input").uncheck();
 await p.waitForTimeout(300);
 check("qpcr-plate", "no reference gene is explained", await body(p), /at least one reference gene/i);
-await p.fill("textarea", "");
+await p.getByRole("button", { name: "Paste CSV/TSV" }).click();
+await p.getByLabel("Raw Ct table").fill("");
 await p.waitForTimeout(300);
 check("qpcr-plate", "empty paste is explained", await body(p), /Paste columns named Sample, Target and Ct/);
 await p.close();
@@ -864,7 +865,7 @@ await rf.close();
   await gp.goto(link2, { waitUntil: "networkidle" });
   await gp.waitForTimeout(800);
   const gridText = await gp.evaluate(() => window.XK.grid.live[0].value);
-  if (!gridText.includes("\u00b5M") || !gridText.includes("\u03b1 group") || gridText.split("\n").slice(0, 4).join("\n") !== "Dose (\u00b5M),\u03b1 group,control\n1,10,20\n2,11,21\n3,12,22") { console.log(`  !! share-link / the grid came back as ${JSON.stringify(gridText)}`); bad++; }
+  if (!gridText.includes("\u00b5M") || !gridText.includes("\u03b1 group") || gridText.split("\n").slice(0, 4).join("\n") !== table) { console.log(`  !! share-link / the grid came back as ${JSON.stringify(gridText)}`); bad++; }
   else console.log("  ok share-link / a pasted table with µ and α travels intact");
   check("share-link", "a grid tool shows the notice too", await body(gp), /Loaded shared parameters/);
   // Copy Methods follows the settings on screen.
@@ -887,6 +888,72 @@ await rf.close();
   await sp.waitForTimeout(300);
   check("methods", "oligo cites SantaLucia 1998 with the salt and concentration in use", await clip(sp), /SantaLucia, 1998[\s\S]*250 nM[\s\S]*50 mM Na\+/);
   await sctx.close();
+}
+
+// XK.dataTable: the Visual Grid and the Paste CSV/TSV view over one text, driven by label and role.
+{
+  const dp = await open("qpcr-plate");
+  const flat = async (page, sel) => (await page.locator(sel).first().innerText()).replace(/\s+/g, " ");
+  check("datatable", "the grid shows the header of the table", await dp.locator(".dt-wrap .sheet thead input.sheet-h").evaluateAll((els) => els.map((e) => e.value).join(" ")), /^Sample Target Ct$/);
+  check("datatable", "the status counts rows", await flat(dp, ".dt-status"), /^36 rows/);
+  // Grid edit reaches the paste view and the analysis.
+  await dp.locator('.dt-wrap td[data-r="1"][data-c="2"]').click();
+  await dp.keyboard.press("Control+A");
+  await dp.keyboard.type("19.9");
+  await dp.waitForTimeout(300);
+  await dp.getByRole("button", { name: "Paste CSV/TSV" }).click();
+  const pasted = await dp.getByLabel("Raw Ct table").inputValue();
+  if (!/^Sample\tTarget\tCt\nControl\tGENE1\t19\.9\n/.test(pasted)) { console.log("  !! datatable / grid edit did not reach the paste view: " + JSON.stringify(pasted.slice(0, 80))); bad++; }
+  else console.log("  ok datatable / a grid edit appears in the paste view");
+  // Paste edit with a bad Ct reaches the grid as an outlined cell.
+  await dp.getByLabel("Raw Ct table").fill(pasted.replace("\t24.25", "\toops"));
+  await dp.getByRole("button", { name: "Visual grid" }).click();
+  await dp.waitForTimeout(300);
+  const outlined = await dp.locator(".dt-wrap td.invalid").count();
+  if (outlined !== 1) { console.log(`  !! datatable / expected one outlined cell, got ${outlined}`); bad++; } else console.log("  ok datatable / a non-numeric Ct is outlined");
+  check("datatable", "the status says so", await flat(dp, ".dt-status"), /1 cell outlined \(not a number\)/);
+  // Template download: header and two example rows.
+  const [dl] = await Promise.all([dp.waitForEvent("download"), dp.getByRole("button", { name: "Template (.csv)" }).click()]);
+  const tpl = (await readFile(await dl.path(), "utf8"));
+  if (tpl !== "Sample,Gene,Ct\nControl,GAPDH,18.2\nControl,GAPDH,18.4\n") { console.log("  !! datatable / template was " + JSON.stringify(tpl)); bad++; } else console.log("  ok datatable / Template (.csv) has the header and two example rows");
+  // Import by file picker.
+  await dp.locator('.dt-wrap input[type="file"]').setInputFiles({ name: "ct.tsv", mimeType: "text/tab-separated-values", buffer: Buffer.from("Sample\tGene\tCt\nA\tG1\t20.1\nA\tG1\t20.2\nB\tG1\t22.0\nB\tG1\t22.1\nA\tREF\t18\nA\tREF\t18.1\nB\tREF\t18\nB\tREF\t18.1\n") });
+  await dp.waitForTimeout(500);
+  check("datatable", "an imported file is read", await flat(dp, ".dt-status"), /^8 rows/);
+  check("datatable", "and analysed", await body(dp), /8 wells/);
+  // An instrument export with metadata lines stays as pasted, read-only in the grid.
+  await dp.getByRole("button", { name: "Paste CSV/TSV" }).click();
+  const qs = "* Block Type = 96-Well\n[Results]\nWell,Sample Name,Target Name,CT\n1,Ctrl,GAPDH,18.1\n2,Ctrl,GAPDH,18.2\n3,Drug,GAPDH,18.0\n4,Ctrl,GENE1,24.1\n5,Drug,GENE1,22.0";
+  await dp.getByLabel("Raw Ct table").fill(qs);
+  await dp.getByRole("button", { name: "Visual grid" }).click();
+  check("datatable", "a vendor export is used exactly as pasted", await body(dp), /used exactly as pasted/);
+  const kept = await dp.evaluate(() => window.XK.grid.live[0].value);
+  if (kept !== qs) { console.log("  !! datatable / the vendor text was rewritten"); bad++; } else console.log("  ok datatable / the vendor text is untouched by the view switch");
+  await dp.close();
+
+  // Dynamic columns: + Add group, and more than 40 rows opens the text view.
+  const bp = await open("barplot");
+  const before = await bp.locator(".dt-wrap .sheet thead input.sheet-h").count();
+  await bp.getByRole("button", { name: "+ Add group" }).click();
+  await bp.waitForTimeout(200);
+  const after = await bp.locator(".dt-wrap .sheet thead input.sheet-h").count();
+  if (after !== before + 1) { console.log(`  !! datatable / + Add group gave ${before} -> ${after} columns`); bad++; } else console.log("  ok datatable / + Add group adds a sample column");
+  const big = ["Gene\tS1\tS2"].concat(Array.from({ length: 60 }, (_, i) => `G${i}\t${i}\t${i + 1}`)).join("\n");
+  await bp.evaluate((t) => window.XK.grid.live[0].load(t), big);
+  await bp.waitForTimeout(300);
+  const pressed = await bp.locator(".dt-tab[aria-pressed=true]").innerText();
+  if (pressed !== "Paste CSV/TSV") { console.log("  !! datatable / a 60-row table opened in " + pressed); bad++; } else console.log("  ok datatable / more than 40 rows defaults to the text view");
+  await bp.close();
+
+  // Phone width: the toolbar wraps and nothing overflows the page horizontally.
+  const mctx = await b.newContext({ viewport: { width: 375, height: 800 } });
+  const mp = await mctx.newPage();
+  await mp.goto(`${base}/heatmap-calculator.html`, { waitUntil: "networkidle" });
+  await mp.getByRole("button", { name: "Load Demo Matrix" }).click();
+  await mp.waitForTimeout(400);
+  const overflow = await mp.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (overflow > 1) { console.log(`  !! datatable / the page scrolls sideways by ${overflow}px at 375px`); bad++; } else console.log("  ok datatable / no sideways overflow at 375px");
+  await mctx.close();
 }
 
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");

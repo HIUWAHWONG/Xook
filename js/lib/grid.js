@@ -47,14 +47,21 @@
   const isNum = (s) => s !== "" && isFinite(parseFloat(s)) && /^[-+]?[\d.eE+\-%]+$/.test(String(s).trim());
 
   /**
-   * opts: { text, columns, rows, minRows, minCols, onChange, numeric, firstColumnText }
-   * Returns { el, value (CSV, get/set), matrix(), setMatrix(), isPreview() }.
+   * opts: { text, columns, rows, minRows, minCols, onChange, numeric, firstColumnText,
+   *         fixedCols, lock(c, name), validate(r, c, value, row, header), register }
+   *   fixedCols  no column can be added or removed and no header can be renamed (a fixed schema);
+   *   lock       a function that freezes the header of single columns (a schema's leading columns);
+   *   validate   returns a message for a cell that does not fit its column, "" otherwise, and the
+   *              cell is outlined; XK.dataTable supplies it;
+   *   register   false keeps the grid out of XK.grid.live (a wrapper registers itself instead).
+   * Returns { el, value (CSV, get/set), matrix(), setMatrix(), isPreview(), addRow(), addCol(name) }.
    */
   function create(opts) {
     opts = opts || {};
     const minRows = opts.minRows || 4, minCols = opts.minCols || 2;
     let data = [];
     let preview = false;
+    let forced = "";      // a note that pins the grid to a read-only preview (set by a wrapper)
 
     const table = h("table", { class: "sheet" });
     const head = h("thead"), body = h("tbody");
@@ -64,6 +71,15 @@
     const wrap = h("div", { class: "sheet-wrap" }, scroll, note);
 
     const fire = () => { if (opts.onChange) opts.onChange(); };
+    const isLocked = (c, name) => !!opts.fixedCols || !!(opts.lock && opts.lock(c, name));
+    const problem = (r, c) => (opts.validate && r > 0 ? opts.validate(r, c, data[r][c], data[r], data[0]) || "" : "");
+    function mark(td, r, c) {
+      const msg = problem(r, c);
+      td.classList.toggle("invalid", !!msg);
+      if (msg) td.setAttribute("title", msg); else td.removeAttribute("title");
+    }
+    /** Re-check every cell on screen (a header rename can change which column a cell belongs to). */
+    function revalidate() { body.querySelectorAll("td[data-r]").forEach((td) => mark(td, +td.dataset.r, +td.dataset.c)); }
 
     function pad() {
       if (!data.length) data = [Array.from({ length: minCols }, (_, i) => opts.columns && opts.columns[i] || "")];
@@ -76,13 +92,14 @@
       const td = h("td", { class: isNum(value) ? "num" : "", contenteditable: preview ? "false" : "true",
         "data-r": r, "data-c": c, spellcheck: "false" });
       td.textContent = value == null ? "" : value;
+      mark(td, r, c);
       return td;
     }
 
     function render() {
       pad();
       const cols = data[0].length;
-      preview = data.length * cols > MAX_EDITABLE;
+      preview = !!forced || data.length * cols > MAX_EDITABLE;
       head.innerHTML = ""; body.innerHTML = "";
 
       const hr = h("tr", null, h("th", { class: "corner" }));
@@ -90,18 +107,19 @@
         // The header name lives in an input, not in the cell itself: a delete button inside an
         // editable cell would end up inside the text.
         const field = h("input", { class: "sheet-h", type: "text", size: "1", value: name, spellcheck: "false",
-          "data-r": "0", "data-c": String(c), "aria-label": "Column " + (c + 1) + " name", disabled: preview ? "" : null });
+          "data-r": "0", "data-c": String(c), "aria-label": "Column " + (c + 1) + " name",
+          disabled: preview || isLocked(c, name) ? "" : null });
         field.value = name;
         const th = h("th", { class: "col" }, field);
         hr.appendChild(th);
-        if (!preview) {
+        if (!preview && !isLocked(c, name)) {
           const del = h("button", { type: "button", class: "sheet-x", title: "Remove this column", tabindex: "-1" }, "×");
           del.addEventListener("mousedown", (e) => { e.preventDefault(); removeCol(c); });
           th.appendChild(del);
         }
       });
-      if (!preview) {
-        const add = h("th", { class: "add" }, plusButton("Add a column", addCol));
+      if (!preview && !opts.fixedCols) {
+        const add = h("th", { class: "add" }, plusButton("Add a column", () => addCol()));
         hr.appendChild(add);
       }
       head.appendChild(hr);
@@ -124,7 +142,10 @@
         body.appendChild(tr);
       }
 
-      if (preview) {
+      if (forced) {
+        note.hidden = false;
+        note.textContent = forced;
+      } else if (preview) {
         note.hidden = false;
         note.textContent = `${(data.length - 1).toLocaleString()} rows × ${cols} columns — too large to edit here, so this is a preview of the first ${PREVIEW_ROWS}. Upload a file or paste to replace it.`;
       } else note.hidden = true;
@@ -136,9 +157,12 @@
       return b;
     }
     function addRow() { data.push(new Array(data[0].length).fill("")); render(); fire(); }
-    function addCol() { for (const r of data) r.push(""); render(); fire(); }
+    function addCol(name) {
+      data.forEach((r, i) => r.push(i === 0 && typeof name === "string" ? name : ""));
+      render(); fire();
+    }
     function removeRow(r) { if (data.length > 2) { data.splice(r, 1); render(); fire(); } }
-    function removeCol(c) { if (data[0].length > 1) { for (const r of data) r.splice(c, 1); render(); fire(); } }
+    function removeCol(c) { if (data[0].length > 1 && !opts.fixedCols) { for (const r of data) r.splice(c, 1); render(); fire(); } }
 
     // ---- editing ----
     table.addEventListener("input", (e) => {
@@ -147,6 +171,8 @@
       const r = +td.dataset.r, c = +td.dataset.c;
       data[r][c] = (td.tagName === "INPUT" ? td.value : td.textContent).trim();
       if (td.tagName === "TD") td.classList.toggle("num", isNum(data[r][c]));
+      if (r === 0) revalidate();
+      else body.querySelectorAll(`td[data-r="${r}"]`).forEach((cellEl) => mark(cellEl, r, +cellEl.dataset.c));
       fire();
     });
 
@@ -197,6 +223,7 @@
           while (data.length <= r) data.push(new Array(data[0].length).fill(""));
           row.forEach((v, j) => {
             const c = c0 + j;
+            if (opts.fixedCols && c >= data[0].length) return;   // a fixed schema never grows sideways
             while (data[0].length <= c) for (const rr of data) rr.push("");
             data[r][c] = v;
           });
@@ -216,13 +243,16 @@
       isPreview: () => preview,
       /** Move the keyboard to a cell, counting the header as row 0. */
       focusCell: move,
+      addRow, addCol, revalidate,
+      /** Pin the grid to a read-only preview with a note, or release it with "". */
+      setLocked(msg) { forced = msg || ""; render(); },
     };
     Object.defineProperty(api, "value", {
       get: () => toCSV(data),
       set(v) { data = parse(v); render(); },
     });
 
-    live.push(api);
+    if (opts.register !== false) live.push(api);
     if (opts.text) data = parse(opts.text);
     else if (opts.columns) data = [opts.columns.slice()];
     render();

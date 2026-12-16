@@ -666,7 +666,7 @@ body.static { background: var(--bg); }
 .sheet-h { width: 100%; min-width: 0; height: auto; border: 0; background: none; padding: 6px 20px 6px 9px;
   font: inherit; font-weight: 600; font-size: 12px; color: var(--text); border-radius: 0; }
 .sheet-h:focus { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--panel); }
-.sheet-h:disabled { color: var(--muted); -webkit-text-fill-color: var(--muted); opacity: 1; }
+.sheet-h:disabled { border: 0; border-radius: 0; box-shadow: none; color: var(--muted); -webkit-text-fill-color: var(--muted); opacity: 1; }
 .sheet th.corner, .sheet th.rownum { position: sticky; left: 0; z-index: 1; background: var(--hover); color: var(--muted);
   font-weight: 500; font-size: 11px; text-align: right; min-width: 34px; padding: 5px 7px; }
 .sheet thead th.corner { z-index: 3; }
@@ -1160,3 +1160,20 @@ body.bench-open { overflow: hidden; }
 .pipe-send { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 13px; color: var(--muted); }
 .pipe-send .btn { min-height: 30px; padding: 3px 10px; font-size: 13px; }
 .pipe-send select { min-height: 30px; font-size: 13px; }
+
+/* ---------- Schema-driven data table (XK.dataTable) ---------- */
+.dt-wrap { display: flex; flex-direction: column; gap: 8px; }
+.dt-wrap.dt-drop { outline: 2px dashed var(--accent); outline-offset: 3px; border-radius: 10px; }
+.dt-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.dt-views { display: inline-flex; border: 1px solid var(--field-line); border-radius: 8px; overflow: hidden; }
+.dt-tab { border: 0; background: var(--field); color: var(--muted); font: inherit; font-size: 13px; padding: 6px 12px; cursor: pointer; }
+.dt-tab + .dt-tab { border-left: 1px solid var(--field-line); }
+.dt-tab[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.dt-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.dt-small { font-size: 13px; padding: 5px 10px; }
+.dt-text { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; white-space: pre; overflow: auto; }
+.dt-text[hidden], .dt-wrap .sheet-wrap[hidden], .dt-small[hidden] { display: none; }
+.dt-status { margin: 0; font-size: 12.5px; color: var(--muted); }
+.dt-status.dt-bad { color: var(--err); }
+.sheet td.invalid { box-shadow: inset 0 0 0 2px var(--err); background: rgba(209, 47, 47, .08); }
+@media (max-width: 560px) { .dt-bar { align-items: stretch; } .dt-actions .btn { flex: 1 1 auto; } }

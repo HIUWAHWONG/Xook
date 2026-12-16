@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.13.0 (2026-12-16)
+
+- [Enrichment dot &amp; bar plot](#/enrichment-plot), the [qPCR plate analyzer](#/qpcr-plate), the [bar plot](#/barplot), the [heatmap](#/heatmap) and [DE analysis](#/de-analysis) now take their data in a table built from the tool&#39;s own columns: a visual grid with typed cells (a bad number is outlined), a Paste CSV/TSV view that stays in step with it, a **Template (.csv)** download with a header and two example rows, and .csv/.tsv/.txt files by Open file or drag and drop. Tables over 40 rows open in the paste view, an instrument export with extra header lines is used exactly as pasted, and Share links carry the table as before.
+
 ## 3.12.0 (2026-12-16)
 
 - [In-silico cloning simulator](#/cloning-sim) assembles a vector and up to three inserts by Gibson-style overlaps or two-enzyme restriction ligation, draws the plasmid map and a diagnostic digest or colony PCR gel, checks overlaps, orientation and reading frame, and exports FASTA. It rehearses ideal sequence only; confirm real constructs by sequencing the junctions.

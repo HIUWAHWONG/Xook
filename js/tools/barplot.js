@@ -12,7 +12,7 @@
     title: "Bar & dot plot",
     symbol: "Bp",
     category: "Data & plots",
-    needs: ["plot", "stats", "figui", "grid"],
+    needs: ["plot", "stats", "figui", "grid", "datatable"],
     remember: false,
     summary: "Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export.",
     keywords: "bar chart graph error bars sem sd 95 ci dot plot scatter box plot column significance asterisk p value t test anova mann whitney holm prism alternative figure svg",
@@ -29,7 +29,10 @@
       const errorEl = h("p", { class: "fig-error" });
       const methodsRow = XK.methodsCite.row();
 
-      const dataField = XK.grid.create({ text: st.data, minRows: 6, minCols: 3,
+      // One column per group, replicates down the rows; "+ Add group" appends a column.
+      const dataField = XK.dataTable.create({ name: "barplot", label: "Data (one column per group)", text: st.data, minRows: 6,
+        allowDynamicColumns: true, dynamicLabel: "Group", dynamicName: (i) => "Group " + i, minDynamic: 3, addLabel: "Add group",
+        dynamicExample: [[100, 168, 118], [94, 181, 109]],
         onChange: () => { st.data = dataField.value; store.touch(); draw(); } });
       const styleSel = F.select(st.style, [{ value: "bar", label: "Bars" }, { value: "dot", label: "Dots" }, { value: "box", label: "Box plot" }],
         (e) => { st.style = e.target.value; store.touch(); draw(); });

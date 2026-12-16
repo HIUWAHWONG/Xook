@@ -17,7 +17,7 @@
     title: "Multi-gene qPCR plate analyzer",
     symbol: "qM",
     category: "DNA, RNA & protein",
-    needs: ["plot", "figui", "qpcrcalc"],
+    needs: ["plot", "figui", "grid", "datatable", "qpcrcalc"],
     remember: false,
     summary: "Paste a raw Ct table, flag bad replicates, normalise to one or more reference genes and get 2^(-ΔΔCt) for every gene.",
     keywords: "qpcr plate multi gene ct cq quantstudio cfx lightcycler reference genes geometric mean vandesompele ddct pfaffl efficiency technical replicates outlier fold change batch",
@@ -29,8 +29,18 @@
       let excluded = new Set(parsed.wells.map((w, i) => (st.excluded.includes(w.line) ? i : -1)).filter((i) => i >= 0));
       let svg = null, lastRes = null;
 
-      const input = h("textarea", { rows: "9", spellcheck: "false", style: "width:100%;font-family:monospace;font-size:.8rem" });
-      input.value = st.text;
+      // Visual Grid and paste box over one text. Instrument exports with metadata lines or other layouts
+      // stay exactly as pasted: the parser in qpcr-calc.js finds its own header.
+      const input = XK.dataTable.create({
+        name: "qpcr-plate", label: "Raw Ct table", text: st.text, minRows: 8, textRows: 9,
+        textPlaceholder: "Paste the exported results from QuantStudio, CFX Maestro or LightCycler",
+        columns: [
+          { key: "Sample", label: "Sample", type: "text", required: true, placeholder: "Control", aliases: ["samplename", "sampleid", "name"], example: ["Control", "Control"] },
+          { key: "Gene", label: "Gene", type: "text", required: true, placeholder: "GAPDH", aliases: ["target", "targetname", "genename", "detector", "detectorname", "assay"], example: ["GAPDH", "GAPDH"] },
+          { key: "Ct", label: "Ct", type: "number", required: true, placeholder: "18.2", aliases: ["cq", "cp", "ctvalue", "cqvalue", "crossingpoint", "cyclethreshold"],
+            allow: /^(undetermined|undet\.?|n\/?a|nan|no ?ct|no ?cq|none|-+|>\s*\d+)$/i, example: ["18.2", "18.4"] },
+        ],
+        onChange: () => onText() });
       const setup = h("div");
       const qcBox = h("div", { class: "card" });
       const stage = h("div", { class: "fig-stage" });
@@ -54,7 +64,6 @@
         buildSetup();
         update();
       }
-      input.addEventListener("input", onText);
 
       // Reference genes, calibrator and per-gene efficiency are rebuilt whenever the pasted genes change.
       function buildSetup() {
@@ -232,7 +241,7 @@
       F.frame(root, {
         controls: [
           h("section", { class: "card fig-data" },
-            F.field("Raw Ct table", input),
+            h("div", { class: "fig-field" }, h("span", null, "Raw Ct table"), input.el),
             h("p", { class: "fig-hint" }, "Paste the exported results from QuantStudio, CFX Maestro or LightCycler (tab or comma separated). Columns Sample, Target and Ct (or Cq) are found by their names; a plain three-column list works too."),
             h("p", { class: "tally-actions" }, exampleBtn, clearBtn),
             setup),
