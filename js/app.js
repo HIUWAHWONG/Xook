@@ -126,8 +126,19 @@
     prefs.set("favorites", favorites);
     renderNav();
     document.querySelectorAll('[data-fav="' + id + '"]').forEach(syncFavButton);
+    // Shared count: fire and forget, local favourites never wait for it or depend on it.
+    if (stars) stars.report(id, favorites.includes(id));
   }
+  // Global star counts (see js/lib/star-counts.js). Every failure there is silent.
+  const stars = XK.starCounts ? XK.starCounts.create({
+    storage: window.localStorage,
+    onChange: (id) => document.querySelectorAll(id ? '[data-fav="' + id + '"]' : "[data-fav]").forEach(syncFavButton),
+  }) : null;
   function syncFavButton(b) {
+    const n = stars ? stars.count(b.dataset.fav) : 0;
+    const badge = b.querySelector(".star-count");
+    if (badge) { badge.textContent = XK.starCounts.label(n); badge.hidden = !(n > 0); }
+    b.classList.toggle("has-count", n > 0);
     const on = favorites.includes(b.dataset.fav);
     b.classList.toggle("is-on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -137,7 +148,8 @@
   }
   function favButton(id, withLabel) {
     const b = h("button", { type: "button", class: "fav-btn" + (withLabel ? " action" : ""), "data-fav": id },
-      h("span", { class: "icon", "aria-hidden": "true", html: ICON.star }), withLabel ? h("span", { class: "label" }) : null);
+      h("span", { class: "icon", "aria-hidden": "true", html: ICON.star }), withLabel ? h("span", { class: "label" }) : null,
+      h("span", { class: "star-count", hidden: true, "aria-label": "Total stars" }));
     b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); toggleFavorite(id); });
     syncFavButton(b);
     return b;
@@ -568,7 +580,7 @@
       actionBtn(ICON.print, "Print", "Print or save as PDF", () => window.print()));
     const related = tools.filter((x) => x.category === t.category && x.id !== t.id).slice(0, 4);
     const page = h("div", { class: "page tool" },
-      h("a", { class: "back", href: "#/" }, "← All tools"),
+      h("a", { class: "back", href: "#/" }, h("span", { class: "back-chev", "aria-hidden": "true" }, "\u2039"), h("span", null, "All tools")),
       h("header", { class: "tool-head" }, pageArt(t), tile(t), h("div", { class: "tool-head-text" }, h("div", { class: "crumb" }, t.category), h("h1", null, t.title), h("p", { class: "lead" }, t.summary)), actions),
       body,
       XK.ads && XK.ads.slot("tool"),
@@ -1251,7 +1263,21 @@
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".palette-trigger")) palette.open(); });
   const topbar = h("header", { class: "topbar" }, menuBtn, h("a", { class: "brand-name", href: "#/" }, "Xook"), paletteBtn);
 
+  // Brand and All tools links always land on the home page: clear the search, close the drawer, and
+  // re-render even when the hash is already "#/" (no hashchange fires then).
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a.brand, a.brand-name, a.back");
+    if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    document.body.classList.remove("nav-open");
+    if (search.value) { search.value = ""; }
+    const wasHome = location.hash === "" || location.hash === "#/" || location.hash === "#";
+    if (location.hash !== "#/") location.hash = "#/";
+    if (wasHome) { renderNav(); route(); window.scrollTo(0, 0); }
+  });
+
   document.getElementById("app").append(topbar, sidebar, scrim, main, tubesDock, toastEl);
   renderTubes();
   route();
+  if (stars) stars.load();
 })(window.XK);

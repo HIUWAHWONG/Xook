@@ -639,8 +639,8 @@ body.static { background: var(--bg); }
 .fig-stat b { display: block; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
 .fig-stat span { font-size: 12px; color: var(--muted); }
 .fig-error { color: var(--err); font-size: 13.5px; margin: 8px 0 0; }
-/* On a phone the figure comes first: it is the answer, and the controls are a scroll away. */
-@media (max-width: 900px) { .fig-wrap { grid-template-columns: 1fr; } .fig-main { order: -1; } }
+/* On a phone the controls come first so data can be entered at once; the figure follows below. */
+@media (max-width: 900px) { .fig-wrap { grid-template-columns: 1fr; } .fig-side { order: 1; } .fig-main { order: 2; } }
 
 /* ---------- Primer dimer ---------- */
 .dimer-block { margin-bottom: 18px; }
@@ -1290,3 +1290,33 @@ body.bench-open { overflow: hidden; }
   .formula-bar { border: 1px solid #999; background: #fff; }
   .baseline-diff { color: #000; }
 }
+
+/* ---------- 4.0: touch feel, brand and All tools hit areas, star counts ---------- */
+/* One rule for everything tappable: no double-tap zoom delay, no accidental text selection, no grey flash. */
+button, a, summary, [role="button"], .chip, .btn, .action, .tool-card, .nav-item, .box-tab, .brand, .brand-name, .back, .fav-btn, .menu-btn, .palette-trigger {
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+/* Restrained press feedback, the same everywhere. Fields and text stay selectable. */
+button:active, a.brand:active, a.brand-name:active, .back:active, .chip:active, .btn:active, .action:active,
+.tool-card:active, .nav-item:active, .box-tab:active, .fav-btn:active, .menu-btn:active, .palette-trigger:active {
+  opacity: .68; transform: scale(.985); transition: transform 80ms ease, opacity 80ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  button:active, a.brand:active, a.brand-name:active, .back:active, .chip:active, .btn:active, .action:active,
+  .tool-card:active, .nav-item:active, .box-tab:active, .fav-btn:active, .menu-btn:active, .palette-trigger:active { transform: none; }
+}
+/* Brand: the whole block is the hit area; children never intercept the tap. */
+a.brand { min-height: 44px; padding: 10px 12px; margin: 12px -6px 0; border-radius: 12px; }
+a.brand > *, a.brand-name > * { pointer-events: none; }
+.topbar a.brand-name { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; }
+/* All tools: a quiet capsule with a left chevron. */
+a.back { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 14px 0 10px; margin-bottom: 14px;
+  border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: 14px; font-weight: 500; text-decoration: none; }
+a.back:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+a.back > * { pointer-events: none; }
+.back-chev { font-size: 22px; line-height: 1; margin-top: -2px; }
+.static-head a.back { margin: 0; }
+/* Global star count beside the star: small, grey, monospaced, hidden while zero. */
+.fav-btn { display: inline-flex; align-items: center; gap: 4px; }
+.star-count { font: 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); font-variant-numeric: tabular-nums; }
+.star-count[hidden] { display: none; }
+.fav-btn > * { pointer-events: none; }
+@media print { .star-count { display: none; } }

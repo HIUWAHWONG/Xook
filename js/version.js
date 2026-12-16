@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.20.0";
+  root.XK.version = "4.0.0";
   root.XK.updates = [
+    {
+      "version": "4.0.0",
+      "date": "2026-12-16",
+      "title": "A steadier touch, an in-silico cloning layout that starts with the inputs & global star counts",
+      "text": "makes every button, link and card answer a tap at once with a small press effect and no accidental text selection.",
+      "href": "#/cloning-sim"
+    },
     {
       "version": "3.20.0",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "PCA analysis",
       "text": "no longer lets sample names pile up: Labels: Smart pushes overlapping names apart with thin leader lines, Hover (the default above 25…",
       "href": "#/pca"
-    },
-    {
-      "version": "3.13.0",
-      "date": "2026-12-16",
-      "title": "Enrichment dot & bar plot",
-      "text": ", the qPCR plate analyzer, the bar plot, the heatmap and DE analysis now take their data in a table built from the tool's own columns: a…",
-      "href": "#/enrichment-plot"
     }
   ];
-  root.XK.recentTools = ["oligo","doseresponse"];
+  root.XK.recentTools = ["cloning-sim","oligo"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

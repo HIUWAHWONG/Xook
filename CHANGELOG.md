@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.0 (2026-12-16)
+
+- [A steadier touch, an in-silico cloning layout that starts with the inputs &amp; global star counts](#/cloning-sim) makes every button, link and card answer a tap at once with a small press effect and no accidental text selection. The Xook logo and the All tools capsule on each tool page always take you home, closing the menu and clearing the search. On phones the controls now come first on every two-column tool, so you can enter data straight away and scroll down to the figure. The star on each tool shows how many people have starred it in total (for example 42) once anyone has; starring still works offline and is kept on your device.
+
 ## 3.20.0 (2026-12-16)
 
 - [BLAST and g:Profiler hand-offs, tidier sequence input &amp; a one-sheet print layout](#/oligo) adds a Check on NCBI BLAST button to the primer &amp; oligo tool, the PCR primer designer (both primers of the top pair as one query) and the reverse complement tool, and a Copy DEGs &amp; open g:Profiler button under the differential expression volcano plot. Primer, PCR primer designer, CRISPR sgRNA, codon optimizer, restriction digest, Gibson and reverse complement inputs now show one grey line such as Clean DNA: 24 bp &middot; GC 54.2% (FASTA header &amp; whitespace stripped), so you can see what a paste was reduced to. Pin baseline now works on every tool that shows a formula line, not only the ones that use the shared result card, and printing gives a single US Letter or A4 sheet (0.5 in margins) with the sidebar and top bar hidden and the formula, tables and vector figures kept whole.

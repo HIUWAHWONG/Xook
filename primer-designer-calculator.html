@@ -26,7 +26,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=59dad16749">
+  <link rel="stylesheet" href="css/app.css?v=9b1362d9f0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"PCR & qPCR primer designer (Xook)","url":"https://xook.uk/primer-designer-calculator","inLanguage":"en","keywords":"primer design pcr qpcr real time primer3 alternative forward reverse amplicon product size tm gc clamp dimer hairpin template sequence oligo melting temperature","description":"Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this check that the primers are specific?","acceptedAnswer":{"@type":"Answer","text":"No, and nothing in a browser can. Every primer here is judged on itself and on its partner &mdash; melting temperature, composition, what it does to itself and to the other primer &mdash; and on nothing else in the genome it came from. A pair can meet every condition on this page and still prime in several other places. Before ordering for anything more complicated than a plasmid, put the pair through NCBI Primer-BLAST against the right genome. That is a search of the whole genome, which is why it is a server's job and not this page's."}},{"@type":"Question","name":"Why does it find nothing for my sequence?","acceptedAnswer":{"@type":"Answer","text":"Usually because the template cannot reach the melting temperature you asked for inside the length you allowed. An AT-rich stretch will not make 60 &deg;C in 24 bases at 40&ndash;60% GC, and a GC-rich one overshoots. When nothing fits, the tool says which condition turned away the most candidates and what to relax, and shows the template's own GC content, rather than returning an empty table or forcing out a pair that will not work."}},{"@type":"Question","name":"Why is the qPCR product so short?","acceptedAnswer":{"@type":"Answer","text":"A short amplicon amplifies closer to full efficiency each cycle, which is what the &Delta;&Delta;Ct arithmetic assumes, and it is less affected by partly degraded RNA. 80&ndash;200 bp is the usual compromise; much shorter and primer dimers start to overlap the product on a melt curve."}},{"@type":"Question","name":"What is the 3' end stability, and why does it matter?","acceptedAnswer":{"@type":"Answer","text":"It is the free energy of the last five bases taken as a stack of nearest neighbours. A very stable 3' end grips hard even where the rest of the primer matches poorly, which is exactly how a primer extends somewhere it should not. A 3' end that is too stable is rejected here for the same reason Primer3 rejects it."}},{"@type":"Question","name":"Can I use these for cloning with overhangs?","acceptedAnswer":{"@type":"Answer","text":"Design the annealing part here, then add your restriction site or Gibson overlap to the 5' end. The 5' end does not take part in the first round of annealing, so the Tm reported here is the one that matters for the first few cycles. The Gibson cloning primers tool does the overlap arithmetic for you."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -79,36 +79,37 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=59dad16749"></script>
-  <script src="js/lib/units.js?v=59dad16749"></script>
-  <script src="js/lib/legacy-keys.js?v=59dad16749"></script>
-  <script src="js/lib/bench-log.js?v=59dad16749"></script>
-  <script src="js/lib/bench-mode.js?v=59dad16749"></script>
-  <script src="js/lib/bench.js?v=59dad16749"></script>
-  <script src="js/lib/command-palette.js?v=59dad16749"></script>
-  <script src="js/lib/labdata.js?v=59dad16749"></script>
-  <script src="js/lib/methods-cite.js?v=59dad16749"></script>
-  <script src="js/lib/nucleic.js?v=59dad16749"></script>
-  <script src="js/lib/onboarding.js?v=59dad16749"></script>
-  <script src="js/lib/pipe-payloads.js?v=59dad16749"></script>
-  <script src="js/lib/pipe.js?v=59dad16749"></script>
-  <script src="js/lib/plate.js?v=59dad16749"></script>
-  <script src="js/lib/qr.js?v=59dad16749"></script>
-  <script src="js/lib/seq.js?v=59dad16749"></script>
-  <script src="js/lib/share.js?v=59dad16749"></script>
-  <script src="js/lib/solutions.js?v=59dad16749"></script>
-  <script src="js/lib/tubes.js?v=59dad16749"></script>
-  <script src="js/ui.js?v=59dad16749"></script>
-  <script src="js/icons.js?v=59dad16749"></script>
-  <script src="js/ads.js?v=59dad16749"></script>
-  <script src="js/store.js?v=59dad16749"></script>
-  <script src="js/tools-manifest.js?v=59dad16749"></script>
+  <script src="js/version.js?v=9b1362d9f0"></script>
+  <script src="js/lib/units.js?v=9b1362d9f0"></script>
+  <script src="js/lib/legacy-keys.js?v=9b1362d9f0"></script>
+  <script src="js/lib/bench-log.js?v=9b1362d9f0"></script>
+  <script src="js/lib/bench-mode.js?v=9b1362d9f0"></script>
+  <script src="js/lib/bench.js?v=9b1362d9f0"></script>
+  <script src="js/lib/command-palette.js?v=9b1362d9f0"></script>
+  <script src="js/lib/labdata.js?v=9b1362d9f0"></script>
+  <script src="js/lib/methods-cite.js?v=9b1362d9f0"></script>
+  <script src="js/lib/nucleic.js?v=9b1362d9f0"></script>
+  <script src="js/lib/onboarding.js?v=9b1362d9f0"></script>
+  <script src="js/lib/pipe-payloads.js?v=9b1362d9f0"></script>
+  <script src="js/lib/pipe.js?v=9b1362d9f0"></script>
+  <script src="js/lib/plate.js?v=9b1362d9f0"></script>
+  <script src="js/lib/qr.js?v=9b1362d9f0"></script>
+  <script src="js/lib/seq.js?v=9b1362d9f0"></script>
+  <script src="js/lib/share.js?v=9b1362d9f0"></script>
+  <script src="js/lib/solutions.js?v=9b1362d9f0"></script>
+  <script src="js/lib/star-counts.js?v=9b1362d9f0"></script>
+  <script src="js/lib/tubes.js?v=9b1362d9f0"></script>
+  <script src="js/ui.js?v=9b1362d9f0"></script>
+  <script src="js/icons.js?v=9b1362d9f0"></script>
+  <script src="js/ads.js?v=9b1362d9f0"></script>
+  <script src="js/store.js?v=9b1362d9f0"></script>
+  <script src="js/tools-manifest.js?v=9b1362d9f0"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=59dad16749"></script>
-  <script src="js/lib/figui.js?v=59dad16749"></script>
-  <script src="js/tools/primer-designer.js?v=59dad16749"></script>
+  <script src="js/lib/plot.js?v=9b1362d9f0"></script>
+  <script src="js/lib/figui.js?v=9b1362d9f0"></script>
+  <script src="js/tools/primer-designer.js?v=9b1362d9f0"></script>
 
-  <script src="js/app.js?v=59dad16749"></script>
+  <script src="js/app.js?v=9b1362d9f0"></script>
 </body>
 </html>

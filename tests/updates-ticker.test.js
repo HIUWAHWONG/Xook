@@ -58,7 +58,7 @@ test("the committed js/version.js matches the real changelog", () => {
   const expected = parseChangelog(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8"));
   assert.ok(expected.length >= 5, "the changelog has linked update bullets");
   assert.deepStrictEqual(JSON.parse(JSON.stringify(sandbox.XK.updates)), expected, "run npm run build");
-  for (const id of ["molarity", "pca", "enrichment-plot", "oligo"]) {
+  for (const id of ["molarity", "pca", "de-analysis", "oligo"]) {
     assert.ok(expected.some((x) => x.href === "#/" + id), `${id} is announced`);
   }
   for (const u of expected) {
@@ -84,8 +84,8 @@ test("the generated version script and the committed js/version.js carry XK.rece
   const real = {}; real.globalThis = real; vm.createContext(real);
   vm.runInContext(fs.readFileSync(path.join(root, "js", "version.js"), "utf8"), real);
   const expected = parseRecentTools(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8"));
-  assert.ok(expected.includes("doseresponse"), "the newest changelog bullet links the table-entry update");
-  assert.ok(expected.includes("oligo"), "the newest changelog bullet links the BLAST hand-off and sequence input update");
+  assert.ok(expected.includes("cloning-sim"), "the newest changelog bullet links the 4.0 update");
+  assert.ok(expected.includes("oligo"), "the previous release links the BLAST hand-off and sequence input update");
   assert.deepStrictEqual(Array.from(real.XK.recentTools), expected, "run npm run build");
   for (const id of expected) assert.ok(fs.existsSync(path.join(root, "js", "tools", id + ".js")), id + " is a real tool");
 });
