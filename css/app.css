@@ -130,7 +130,7 @@ code, .seq, kbd { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospa
 .cat-sim { background: var(--sim); }
 
 /* ---------- home ---------- */
-.hero { padding: 6px 0 14px; position: relative; isolation: isolate; }
+.hero { padding: 6px 0 14px; position: relative; isolation: isolate; z-index: 2; } /* z-index lifts the hero (and the What's New popover inside it) above the cards that follow */
 /* The icons sit behind the words, fading out towards them. Decoration only: no pointer, no reader. */
 .hero-art { position: absolute; inset: -30px -10px -36px -10px; z-index: -1; overflow: hidden;
   pointer-events: none; opacity: .5;
@@ -1221,8 +1221,9 @@ body.bench-open { overflow: hidden; }
 .shortcut-badge { margin-left: 8px; padding: 1px 5px; border: 1px solid var(--line); border-radius: 5px; font: inherit; font-size: 11px; opacity: .65; }
 .home-chains .chain-card { min-height: 0; }
 .uc-wrap { position: relative; width: fit-content; max-width: 100%; }
-.news-pop { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: min(420px, 92vw); padding: 6px; display: flex; flex-direction: column;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.news-pop { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: min(420px, 92vw); max-height: min(70vh, 480px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; display: flex; flex-direction: column;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .28); }
+@media (max-width: 640px) { .news-pop { width: 100%; right: 0; } .news-item, .news-all { min-height: 44px; justify-content: center; } }
 .news-pop[hidden] { display: none; }
 .news-item { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; color: inherit; text-decoration: none; font-size: 12.5px; }
 .news-item:hover { background: var(--hover); }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.1 (2026-12-16)
+
+- [What&#39;s New panel on phones](#/molarity) now opens as a clean, opaque panel above the tool cards instead of overlapping them, scrolls when long and has larger tap targets.
+
 ## 4.0.0 (2026-12-16)
 
 - [A steadier touch, an in-silico cloning layout that starts with the inputs &amp; global star counts](#/cloning-sim) makes every button, link and card answer a tap at once with a small press effect and no accidental text selection. The Xook logo and the All tools capsule on each tool page always take you home, closing the menu and clearing the search. On phones the controls now come first on every two-column tool, so you can enter data straight away and scroll down to the figure. The star on each tool shows how many people have starred it in total (for example 42) once anyone has; starring still works offline and is kept on your device.

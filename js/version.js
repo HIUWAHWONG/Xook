@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.0.0";
+  root.XK.version = "4.0.1";
   root.XK.updates = [
+    {
+      "version": "4.0.1",
+      "date": "2026-12-16",
+      "title": "What's New panel on phones",
+      "text": "now opens as a clean, opaque panel above the tool cards instead of overlapping them, scrolls when long and has larger tap targets.",
+      "href": "#/molarity"
+    },
     {
       "version": "4.0.0",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "Command palette",
       "text": ": press Ctrl+K (Cmd+K on a Mac), or / outside a text box, or the new Search button, to jump straight to any tool, recipe (such as 10X PBS…",
       "href": "#/molarity"
-    },
-    {
-      "version": "3.14.0",
-      "date": "2026-12-16",
-      "title": "PCA analysis",
-      "text": "no longer lets sample names pile up: Labels: Smart pushes overlapping names apart with thin leader lines, Hover (the default above 25…",
-      "href": "#/pca"
     }
   ];
-  root.XK.recentTools = ["cloning-sim","oligo"];
+  root.XK.recentTools = ["molarity","cloning-sim"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
