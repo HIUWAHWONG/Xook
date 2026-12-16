@@ -102,9 +102,11 @@ const stray = await page.locator(".hero-status > *").evaluateAll(
   (els) => els.filter((el) => getComputedStyle(el).position !== "static").map((el) => el.className));
 if (stray.length) note("index.html", `a status-pill child is positioned, so it can escape the pill: ${stray.join(", ")}`);
 
-const quick = await page.locator(".cards-quick .tool-card").count();
+// The Workflow chains row reuses the quick-grid classes, so leave its cards out of both counts.
+const chains = await page.locator(".chain-card").count();
+const quick = await page.locator(".cards-quick .tool-card:not(.chain-card)").count();
 if (quick !== 9) note("index.html", `the quick-access grid holds ${quick} cards, expected 9`);
-if (cards !== ids.length + quick) note("index.html", `${ids.length} tools + ${quick} quick cards, but ${cards} cards on the page`);
+if (cards - chains !== ids.length + quick) note("index.html", `${ids.length} tools + ${quick} quick cards, but ${cards - chains} cards on the page`);
 if (toolFiles.length) note("index.html", `downloaded ${toolFiles.length} tool files before any tool was opened`);
 await page.fill("#search", "freezer");
 await page.waitForTimeout(150);
