@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.0.4";
+  root.XK.version = "4.0.5";
   root.XK.updates = [
+    {
+      "version": "4.0.5",
+      "date": "2026-12-16",
+      "title": "Phone top bar is one row",
+      "text": "with search, Tubes and Log sitting inside the bar so Log can no longer be clipped at the screen edge, and the drawer now has a single…",
+      "href": "#/molarity"
+    },
     {
       "version": "4.0.4",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "Table entry on every screen, and no more bare text boxes",
       "text": "lets you paste a block of cells straight into any table cell (Ctrl/Cmd+V, or the Paste cells button) and it fills across columns and adds…",
       "href": "#/doseresponse"
-    },
-    {
-      "version": "3.18.0",
-      "date": "2026-12-16",
-      "title": "Dirty-data tolerance, workflow breadcrumb & Pin baseline",
-      "text": "makes the matrix tools (differential expression, heatmap, PCA, enrichment plot) skip NA, NaN, null, blank and all-zero rows and keep one…",
-      "href": "#/de-analysis"
     }
   ];
-  root.XK.recentTools = ["molarity","dilution"];
+  root.XK.recentTools = ["molarity"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

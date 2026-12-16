@@ -347,6 +347,9 @@
   const search = h("input", { type: "search", id: "search", placeholder: "Search " + tools.length + " tools…", autocomplete: "off", "aria-label": "Search tools" });
   const kbd = h("kbd", { class: "search-kbd", "aria-hidden": "true", title: "Press / or Ctrl+K to jump" }, "/");
   const clear = h("button", { type: "button", class: "search-clear", "aria-label": "Clear search", title: "Clear" }, "×");
+  // Phones show one search row: this small button inside it opens the full palette (recipes, references), and the separate "Jump to" row is hidden.
+  const moreBtn = h("button", { type: "button", class: "palette-trigger palette-trigger-inline", "aria-label": "Search tools, recipes and references", title: "Search tools, recipes and references",
+    html: '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6"/></svg>' });
   const nav = h("nav", { class: "nav", "aria-label": "Tools" });
   const installBtn = h("button", { type: "button", class: "install-btn is-hidden" }, "Install app");
   const sidebar = h("aside", { class: "sidebar", id: "sidebar" },
@@ -355,7 +358,7 @@
         h("span", { class: "brand-mark", "aria-hidden": "true", html: ICON.mark }),
         h("span", null, h("span", { class: "brand-name" }, "Xook"),
           h("span", { class: "brand-sub" }, "\u201cshohk\u201d \u00b7 Calculate · Plot · Simulate")))),
-    h("div", { class: "search-box" }, search, kbd, clear),
+    h("div", { class: "search-box" }, search, kbd, clear, moreBtn),
     h("button", { type: "button", class: "palette-trigger palette-trigger-side", title: "Jump to a tool, recipe or reference (Ctrl+K)" }, "Jump to\u2026", shortcutBadge()),
     installBtn,
     nav,
@@ -1287,6 +1290,15 @@
   });
 
   document.getElementById("app").append(topbar, sidebar, scrim, main, tubesDock, toastEl);
+  // On phones the Tubes/Log dock lives inside the top bar's flex row, so it can never be positioned past the viewport edge
+  // (a fixed dock anchors to the layout viewport, which iOS Safari may widen). On wider screens it stays the floating dock.
+  const phoneBar = window.matchMedia ? window.matchMedia("(max-width: 900px)") : null;
+  function placeDock() {
+    if (phoneBar && phoneBar.matches) topbar.appendChild(tubesDock);
+    else document.getElementById("app").insertBefore(tubesDock, toastEl);
+  }
+  placeDock();
+  if (phoneBar && phoneBar.addEventListener) phoneBar.addEventListener("change", placeDock);
   renderTubes();
   route();
   if (stars) stars.load();
