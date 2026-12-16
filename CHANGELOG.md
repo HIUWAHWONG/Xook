@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.2 (2026-12-16)
+
+- [What&#39;s New panel on phones](#/molarity) now opens as a clean, opaque panel above the tool cards instead of overlapping them, scrolls when long and has larger tap targets.
+
 ## 4.0.1 (2026-12-16)
 
 - [A View result / Edit inputs button for phones](#/cloning-sim) adds a small floating button at the bottom of long two-column tools on narrow screens. It reads View result while you are at the inputs and switches to Edit inputs once the figure is in view; a tap scrolls smoothly to the other half (instantly if you prefer reduced motion). Desktop is unchanged.
