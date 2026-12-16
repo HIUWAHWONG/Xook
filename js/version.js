@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.13.0";
+  root.XK.version = "3.14.0";
   root.XK.updates = [
+    {
+      "version": "3.14.0",
+      "date": "2026-12-16",
+      "title": "PCA analysis",
+      "text": "no longer lets sample names pile up: Labels: Smart pushes overlapping names apart with thin leader lines, Hover (the default above 25…",
+      "href": "#/pca"
+    },
     {
       "version": "3.13.0",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "Sanger CRISPR editing analyzer",
       "text": "takes a wild-type and an edited .ab1 read plus your guide and estimates editing efficiency, frameshift rate and the indel spectrum, locally…",
       "href": "#/crispr-edit"
-    },
-    {
-      "version": "3.6.0",
-      "date": "2026-12-15",
-      "title": "DNA & RNA quantity",
-      "text": ", multi-gene qPCR plate analyzer, DE analysis & volcano and protein assay & Western loading now have a quiet &ldquo;Send to&rdquo; row that…",
-      "href": "#/nucleic-acid"
     }
   ];
-  root.XK.recentTools = ["enrichment-plot","qpcr-plate","barplot","heatmap","de-analysis","cloning-sim"];
+  root.XK.recentTools = ["pca","enrichment-plot","qpcr-plate","barplot","heatmap","de-analysis"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

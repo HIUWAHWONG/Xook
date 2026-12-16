@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.14.0 (2026-12-16)
+
+- [PCA analysis](#/pca) no longer lets sample names pile up: **Labels: Smart** pushes overlapping names apart with thin leader lines, **Hover** (the default above 25 samples) shows a name and its PC1/PC2 values on pointing, and **Off** hides them. Every figure&#39;s download bar also gained a collapsed **Style** drawer with Standard, Journal (85 mm) and Slide / PPT presets, your own title and axis labels, Okabe-Ito, Nature / NPG and grayscale palettes, and a transparent-background PNG option. The HPDFTool link left the tool lists and stays in the footer and About page.
+
 ## 3.13.0 (2026-12-16)
 
 - [Enrichment dot &amp; bar plot](#/enrichment-plot), the [qPCR plate analyzer](#/qpcr-plate), the [bar plot](#/barplot), the [heatmap](#/heatmap) and [DE analysis](#/de-analysis) now take their data in a table built from the tool&#39;s own columns: a visual grid with typed cells (a bad number is outlined), a Paste CSV/TSV view that stays in step with it, a **Template (.csv)** download with a header and two example rows, and .csv/.tsv/.txt files by Open file or drag and drop. Tables over 40 rows open in the paste view, an instrument export with extra header lines is used exactly as pasted, and Share links carry the table as before.

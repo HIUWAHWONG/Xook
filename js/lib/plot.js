@@ -191,9 +191,11 @@
 
     const svg = node("svg", { xmlns: NS, width: o.width, height: o.height,
       viewBox: `0 0 ${o.width} ${o.height}`, "font-family": fontFamily, role: "img" });
-    svg.appendChild(node("rect", { x: 0, y: 0, width: o.width, height: o.height, fill: o.background }));
+    svg.setAttribute("data-palette", PALETTES[o.palette] ? o.palette : "bright");
+    svg.appendChild(node("rect", { x: 0, y: 0, width: o.width, height: o.height, fill: o.background, "data-role": "bg" }));
     const layers = { grid: node("g", {}), data: node("g", {}), axes: node("g", {}), labels: node("g", {}) };
-    for (const k of ["grid", "data", "axes", "labels"]) svg.appendChild(layers[k]);
+    // Layer names let the export Style drawer find gridlines and axis strokes without guessing.
+    for (const k of ["grid", "data", "axes", "labels"]) { layers[k].setAttribute("data-layer", k); svg.appendChild(layers[k]); }
 
     const pad = Object.assign({
       top: o.title ? fs * 2.4 : fs * 1.2,
@@ -296,10 +298,10 @@
           if (x >= L && x <= R) layers.axes.appendChild(node("line", Object.assign({ x1: x, x2: x, y1: baseY, y2: baseY + 3 }, stroke)));
         }
       }
-      if (o.xLabel) text(layers.labels, o.xLabel, { x: L + W / 2, y: o.height - fs * 0.6, "text-anchor": "middle", "font-size": fs * 1.05, "font-weight": 600 });
+      if (o.xLabel) text(layers.labels, o.xLabel, { x: L + W / 2, y: o.height - fs * 0.6, "text-anchor": "middle", "font-size": fs * 1.05, "font-weight": 600, "data-role": "xlabel" });
       if (o.yLabel) text(layers.labels, o.yLabel, { x: fs * 1.1, y: T + H / 2, "text-anchor": "middle", "font-size": fs * 1.05, "font-weight": 600,
-        transform: `rotate(-90 ${fs * 1.1} ${T + H / 2})` });
-      if (o.title) text(layers.labels, o.title, { x: L + W / 2, y: fs * 1.5, "text-anchor": "middle", "font-size": fs * 1.25, "font-weight": 700 });
+        "data-role": "ylabel", transform: `rotate(-90 ${fs * 1.1} ${T + H / 2})` });
+      if (o.title) text(layers.labels, o.title, { x: L + W / 2, y: fs * 1.5, "text-anchor": "middle", "font-size": fs * 1.25, "font-weight": 700, "data-role": "title" });
       return fig;
     };
 
@@ -446,6 +448,104 @@
     return fig;
   }
 
+  // ---------- label layout ----------
+  /**
+   * Keep point labels from piling on top of each other. `items` are {x, y, text, fontSize, r}: the
+   * anchor point in pixels, the label text, its size and the marker radius. `bounds` is
+   * {left, top, right, bottom} in the same pixels. Box sizes are estimated from the text length (no
+   * DOM measurement), each label starts at the free spot among eight around its point, then
+   * repulsion between labels, repulsion from every marker and a weak spring back to the start are
+   * iterated. Returns one {x, y, w, h, tx, ty, leader} per item, in order: (x, y) is the top-left of
+   * the box, (tx, ty) the text baseline start, and `leader` is {x1, y1, x2, y2} from the point to the
+   * nearest box edge, or null when the label still sits against its own point. Deterministic.
+   */
+  function repelLabels(items, bounds, opts) {
+    opts = opts || {};
+    const iters = opts.iterations || 240, spring = opts.spring === undefined ? 0.04 : opts.spring;
+    const bb = bounds || { left: 0, top: 0, right: 1e9, bottom: 1e9 };
+    const n = items.length;
+    const boxes = items.map((it) => {
+      const fs = it.fontSize || 11, r = it.r === undefined ? 5 : it.r;
+      return { w: String(it.text).length * fs * 0.58 + 2, h: fs * 1.25, fs, r, x: 0, y: 0, ax: 0, ay: 0 };
+    });
+    const hit = (a, b, pad) => a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+    const clamp = (b) => {
+      b.x = Math.min(Math.max(b.x, bb.left), Math.max(bb.left, bb.right - b.w));
+      b.y = Math.min(Math.max(b.y, bb.top), Math.max(bb.top, bb.bottom - b.h));
+    };
+    const dotBox = (it, r) => ({ x: it.x - r, y: it.y - r, w: 2 * r, h: 2 * r });
+    // Starting spots: right, left, above, below, then the diagonals.
+    const spots = (b, it) => { const g = b.r + 3; return [
+      [it.x + g, it.y - b.h / 2], [it.x - g - b.w, it.y - b.h / 2], [it.x - b.w / 2, it.y - g - b.h],
+      [it.x - b.w / 2, it.y + g], [it.x + g, it.y - g - b.h], [it.x - g - b.w, it.y - g - b.h],
+      [it.x + g, it.y + g], [it.x - g - b.w, it.y + g]]; };
+    for (let i = 0; i < n; i++) {
+      const b = boxes[i], it = items[i];
+      let best = null, bestCost = Infinity;
+      for (const [sx, sy] of spots(b, it)) {
+        b.x = sx; b.y = sy; clamp(b);
+        let cost = Math.abs(sx - b.x) + Math.abs(sy - b.y);
+        for (let j = 0; j < i; j++) if (hit(b, boxes[j], 1)) cost += 100;
+        for (let j = 0; j < n; j++) if (hit(b, dotBox(items[j], boxes[j].r), 0) && j !== i) cost += 50;
+        if (cost < bestCost) { bestCost = cost; best = [b.x, b.y]; }
+        if (cost === 0) break;
+      }
+      b.x = best[0]; b.y = best[1]; b.ax = b.x; b.ay = b.y;
+    }
+    for (let k = 0; k < iters; k++) {
+      let moved = 0;
+      for (let i = 0; i < n; i++) {
+        const a = boxes[i];
+        let fx = (a.ax - a.x) * spring, fy = (a.ay - a.y) * spring;
+        for (let j = 0; j < n; j++) {
+          if (j === i) continue;
+          const b = boxes[j];
+          if (hit(a, b, 1)) {
+            const dx = (a.x + a.w / 2) - (b.x + b.w / 2), dy = (a.y + a.h / 2) - (b.y + b.h / 2);
+            const ox = (a.w + b.w) / 2 - Math.abs(dx) + 1, oy = (a.h + b.h) / 2 - Math.abs(dy) + 1;
+            // Separate along the axis that needs the smaller push; exact ties go by index.
+            if (ox < oy) fx += (dx === 0 ? (i < j ? -1 : 1) : Math.sign(dx)) * ox / 2;
+            else fy += (dy === 0 ? (i < j ? -1 : 1) : Math.sign(dy)) * oy / 2;
+          }
+          const dot = dotBox(items[j], boxes[j].r + 1);
+          if (hit(a, dot, 0)) {
+            const dx = (a.x + a.w / 2) - items[j].x, dy = (a.y + a.h / 2) - items[j].y;
+            const ox = (a.w + dot.w) / 2 - Math.abs(dx), oy = (a.h + dot.h) / 2 - Math.abs(dy);
+            if (ox < oy) fx += (dx === 0 ? 1 : Math.sign(dx)) * ox; else fy += (dy === 0 ? -1 : Math.sign(dy)) * oy;
+          }
+        }
+        a.x += fx; a.y += fy; clamp(a);
+        moved += Math.abs(fx) + Math.abs(fy);
+      }
+      if (moved < 0.01) break;
+    }
+    // A last greedy pass for anything still touching: walk outward in rings to the nearest free spot.
+    for (let i = 0; i < n; i++) {
+      const a = boxes[i];
+      const clash = () => boxes.some((b, j) => j !== i && hit(a, b, 0)) ||
+        items.some((it, j) => j !== i && hit(a, dotBox(it, boxes[j].r), 0));
+      if (!clash()) continue;
+      const x0 = a.x, y0 = a.y;
+      let done = false;
+      for (let ring = 1; ring <= 60 && !done; ring++) {
+        const d = ring * 4;
+        for (let k = 0; k < 16 && !done; k++) {
+          const ang = (k / 16) * 2 * Math.PI;
+          a.x = x0 + Math.cos(ang) * d; a.y = y0 + Math.sin(ang) * d; clamp(a);
+          if (!clash()) done = true;
+        }
+      }
+      if (!done) { a.x = x0; a.y = y0; }
+    }
+    return boxes.map((b, i) => {
+      const it = items[i];
+      const nx = Math.min(Math.max(it.x, b.x), b.x + b.w), ny = Math.min(Math.max(it.y, b.y), b.y + b.h);
+      const far = Math.hypot(nx - it.x, ny - it.y) > b.r + 4;
+      return { x: b.x, y: b.y, w: b.w, h: b.h, tx: b.x + 1, ty: b.y + b.h * 0.78,
+        leader: far ? { x1: it.x, y1: it.y, x2: nx, y2: ny } : null };
+    });
+  }
+
   // ---------- export ----------
   function toSVGString(svg) {
     const copy = svg.cloneNode(true);
@@ -457,8 +557,8 @@
     if (XK.noteBadge) XK.noteBadge({ figure: true });
     XK.data.download(filename || "figure.svg", toSVGString(svg), "image/svg+xml;charset=utf-8");
   }
-  /** PNG at a chosen pixel scale (3 ≈ 300 dpi for a figure sized in millimetres at 96 dpi). */
-  async function savePNG(svg, filename, scale) {
+  /** PNG at a chosen pixel scale (3 ≈ 300 dpi for a figure sized in millimetres at 96 dpi). opts.transparent keeps the background clear. */
+  async function savePNG(svg, filename, scale, opts) {
     if (XK.noteBadge) XK.noteBadge({ figure: true });
     scale = scale || 3;
     const w = parseFloat(svg.getAttribute("width")), h = parseFloat(svg.getAttribute("height"));
@@ -469,12 +569,15 @@
       const cv = document.createElement("canvas");
       cv.width = Math.round(w * scale); cv.height = Math.round(h * scale);
       const ctx = cv.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, cv.width, cv.height);
+      // A transparent PNG leaves the canvas clear; the SVG's own background must be clear too.
+      if (!(opts && opts.transparent)) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, cv.width, cv.height);
+      }
       ctx.drawImage(img, 0, 0, cv.width, cv.height);
       await new Promise((res) => cv.toBlob((b) => { XK.data.download(filename || "figure.png", b); res(); }));
     } finally { URL.revokeObjectURL(url); }
   }
 
-  XK.plot = { svgContext, figure, niceStep, niceTicks, stepDecimals, logTicks, fmtTick, fmtVal, jitter, toSVGString, saveSVG, savePNG, PALETTES, FONTS };
+  XK.plot = { svgContext, figure, niceStep, niceTicks, stepDecimals, logTicks, fmtTick, fmtVal, jitter, toSVGString, saveSVG, savePNG, repelLabels, PALETTES, FONTS };
 })(typeof globalThis !== "undefined" ? globalThis : this);

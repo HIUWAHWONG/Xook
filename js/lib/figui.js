@@ -140,18 +140,171 @@
       palette: v.palette, font: v.font, fontSize: v.fontSize, grid: v.grid }, extra);
   }
 
-  /** Download buttons. getSVG() returns the current <svg> element. */
+  // ---------- the Style drawer: presets, labels, palettes, transparent PNG ----------
+  const STYLE_PALETTES = {
+    default: null,
+    okabe: ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#56B4E9", "#CC79A7", "#F0E442", "#000000"],
+    npg: ["#E64B35", "#4DBBD5", "#00A087", "#3C5488", "#F39B7F", "#8491B4", "#91D1C2", "#DC0000"],
+    grayscale: ["#1a1a1a", "#6b6b6b", "#9a9a9a", "#c2c2c2", "#454545", "#808080", "#adadad", "#d6d6d6"],
+  };
+  const STYLE_PALETTE_LABELS = [["default", "Default"], ["okabe", "Okabe-Ito (Colorblind-safe)"], ["npg", "Nature / NPG"], ["grayscale", "Grayscale"]];
+  const PRESETS = {
+    standard: { label: "Standard", width: null, text: 1, axis: 1, data: 1, grid: true },
+    journal: { label: "Journal (85 mm)", width: 321.26, targetPx: 9.33, axis: 1.6, data: 1, grid: false },
+    slide: { label: "Slide / PPT", width: null, text: 1.45, axis: 2, data: 1.6, grid: true },
+  };
+  const defaultStyle = () => ({ preset: "standard", title: "", xLabel: "", yLabel: "", palette: "default", transparent: false });
+  /** True when a style would change nothing in the figure (a transparent PNG alone does not count). */
+  const isPlainStyle = (st) => st.preset === "standard" && !st.title && !st.xLabel && !st.yLabel && st.palette === "default";
+
+  /** Read an attribute's first-seen value, remembering it so a style can be re-applied or undone. */
+  function origAttr(el, name) {
+    const key = "data-xk0-" + name;
+    if (el.getAttribute(key) === null) {
+      const cur = el.getAttribute(name);
+      el.setAttribute(key, cur === null ? "" : cur);
+    }
+    const v = el.getAttribute(key);
+    return v === "" ? null : v;
+  }
+  const setOrDrop = (el, name, v) => { if (v === null || v === undefined) el.removeAttribute(name); else el.setAttribute(name, String(v)); };
+  const layerOf = (el) => {
+    for (let n = el; n && n.getAttribute; n = n.parentNode) { const l = n.getAttribute("data-layer"); if (l) return l; }
+    return "";
+  };
+
+  /**
+   * Restyle an SVG in place from a style object {preset, title, xLabel, yLabel, palette, transparent}.
+   * Every change is computed from the values first seen on each element, so applying twice gives the
+   * same figure and the standard style restores the original. `forExport` makes the background clear
+   * when `transparent` is set. Needs only querySelectorAll, get/setAttribute and textContent.
+   */
+  function applyStyle(svg, st, forExport) {
+    const preset = PRESETS[st.preset] || PRESETS.standard;
+    const all = Array.from(svg.querySelectorAll("*"));
+    // Size: the journal preset fixes the width at 85 mm (321 px at 96 dpi); the viewBox keeps the drawing whole.
+    const w0 = parseFloat(origAttr(svg, "width")), h0 = parseFloat(origAttr(svg, "height"));
+    const vbW = svg.getAttribute("viewBox") ? parseFloat(svg.getAttribute("viewBox").split(/[\s,]+/)[2]) : w0;
+    let scale = 1;
+    if (isFinite(w0) && isFinite(h0)) {
+      const w = preset.width || w0;
+      svg.setAttribute("width", String(w)); svg.setAttribute("height", String(+(h0 * w / w0).toFixed(2)));
+      scale = (vbW || w0) / w; // viewBox units per CSS pixel
+    }
+    const texts = all.filter((e) => e.tagName === "text" || e.localName === "text");
+    const sizeOf = (t) => parseFloat(origAttr(t, "font-size"));
+    const sizes = texts.map(sizeOf).filter(isFinite);
+    const base = sizes.length ? Math.min(...sizes) : 0;
+    const maxMult = 1.45;
+    for (const t of texts) {
+      const fs = sizeOf(t);
+      if (!isFinite(fs) || !base) continue;
+      // Journal text is sized for the printed column: the smallest label lands near 7 pt.
+      const mult = preset.targetPx ? Math.min(maxMult, preset.targetPx * scale / base) : (preset.text || 1);
+      t.setAttribute("font-size", String(+(fs * mult).toFixed(2)));
+    }
+    for (const e of all) {
+      const layer = layerOf(e);
+      if (e.getAttribute("data-layer") === "grid") setOrDrop(e, "display", preset.grid ? null : "none");
+      const sw = origAttr(e, "stroke-width");
+      if (sw !== null && isFinite(parseFloat(sw))) {
+        const k = layer === "axes" ? preset.axis : layer === "data" ? preset.data : 1;
+        e.setAttribute("stroke-width", String(+(parseFloat(sw) * k).toFixed(2)));
+      }
+    }
+    // Labels: a typed text replaces the default; empty restores it.
+    for (const [role, key] of [["title", "title"], ["xlabel", "xLabel"], ["ylabel", "yLabel"]]) {
+      for (const t of texts) {
+        if (t.getAttribute("data-role") !== role) continue;
+        const was = t.getAttribute("data-xk0-text") === null ? (t.setAttribute("data-xk0-text", t.textContent), t.textContent) : t.getAttribute("data-xk0-text");
+        t.textContent = st[key] ? st[key] : was;
+      }
+    }
+    // Palette: swap the colours of the source palette for the chosen one, position by position.
+    const src = XK.plot.PALETTES[svg.getAttribute("data-palette") || "bright"] || XK.plot.PALETTES.bright;
+    const dst = STYLE_PALETTES[st.palette];
+    const index = {};
+    src.forEach((c, i) => { if (!(c.toLowerCase() in index)) index[c.toLowerCase()] = i; });
+    for (const e of all) {
+      for (const a of ["fill", "stroke"]) {
+        const o = origAttr(e, a);
+        if (o === null) continue;
+        const i = index[o.toLowerCase()];
+        e.setAttribute(a, dst && i !== undefined ? dst[i % dst.length] : o);
+      }
+    }
+    // Background: clear only for an export.
+    for (const e of all) if (e.getAttribute("data-role") === "bg") {
+      const o = origAttr(e, "fill");
+      if (forExport && st.transparent) e.setAttribute("fill-opacity", "0"); else e.removeAttribute("fill-opacity");
+      if (o !== null) e.setAttribute("fill", o);
+    }
+    return svg;
+  }
+
+  /** What the export buttons pass to savePNG for a style. */
+  const pngOptions = (st) => ({ transparent: !!st.transparent });
+
+  /**
+   * Download buttons with a collapsed Style drawer. getSVG() returns the current <svg> element.
+   * The style is applied to the figure on screen as it is changed (and again when the tool redraws
+   * it) and to a copy for each download. Returns a div; its `.fig-actions` row holds the buttons.
+   */
   function exportBar(getSVG, basename, extraButtons) {
+    const st = defaultStyle();
     const btn = (label, fn, cls) => {
       const b = h("button", { type: "button", class: "btn " + (cls || "") }, label);
       b.addEventListener("click", fn);
       return b;
     };
-    return h("div", { class: "fig-actions" },
-      btn("Download SVG", () => XK.plot.saveSVG(getSVG(), basename + ".svg"), "btn-primary"),
-      btn("PNG (300 dpi)", () => XK.plot.savePNG(getSVG(), basename + ".png", 3)),
-      btn("PNG (screen)", () => XK.plot.savePNG(getSVG(), basename + "@1x.png", 1)),
-      ...(extraButtons || []));
+    // The figure to download: the live one when the style is plain, else a styled copy.
+    const prepared = () => {
+      const live = getSVG();
+      if (!live || (isPlainStyle(st) && !st.transparent)) return live;
+      const copy = applyStyle(live.cloneNode(true), st, true);
+      // The bookkeeping that lets the style be undone has no place in a downloaded file.
+      for (const e of [copy, ...Array.from(copy.querySelectorAll("*"))]) {
+        for (const a of Array.from(e.attributes || [])) if (a.name.indexOf("data-xk0-") === 0) e.removeAttribute(a.name);
+      }
+      return copy;
+    };
+    let watched = null;
+    const observer = typeof MutationObserver === "function" ? new MutationObserver(() => refresh(false)) : null;
+    function refresh(rewatch) {
+      const svg = getSVG();
+      if (!svg || !svg.querySelectorAll) return;
+      if (!isPlainStyle(st) || svg.getAttribute("data-xk0-width") !== null) applyStyle(svg, st, false);
+      // A tool that redraws replaces the svg in its stage; style the new one as it arrives.
+      if (observer && svg.parentNode && (rewatch || watched !== svg.parentNode)) {
+        observer.disconnect(); observer.observe(svg.parentNode, { childList: true }); watched = svg.parentNode;
+      }
+    }
+    const update = () => refresh(true);
+    const drawer = h("details", { class: "fig-style" }, h("summary", null, "Style"),
+      h("div", { class: "fig-opts" },
+        field("Preset", noRemember(select(st.preset, Object.keys(PRESETS).map((k) => ({ value: k, label: PRESETS[k].label })),
+          (e) => { st.preset = e.target.value; update(); }))),
+        field("Palette", noRemember(select(st.palette, STYLE_PALETTE_LABELS.map(([value, label]) => ({ value, label })),
+          (e) => { st.palette = e.target.value; update(); }))),
+        field("Plot Title", noRemember(textInput("", "default", (e) => { st.title = e.target.value; update(); }))),
+        field("X Label", noRemember(textInput("", "default", (e) => { st.xLabel = e.target.value; update(); }))),
+        field("Y Label", noRemember(textInput("", "default", (e) => { st.yLabel = e.target.value; update(); })))),
+      h("div", { class: "fig-checks" },
+        noRemember(checkbox("Transparent background", st.transparent, (e) => { st.transparent = e.target.checked; }))),
+      h("p", { class: "note" }, "Style changes the figure and its downloads. Titles and labels replace the ones the tool drew; leave a box empty to keep the default. The transparent background applies to downloads only."));
+    return h("div", { class: "fig-bar" },
+      h("div", { class: "fig-actions" },
+        btn("Download SVG", () => XK.plot.saveSVG(prepared(), basename + ".svg"), "btn-primary"),
+        btn("PNG (300 dpi)", () => XK.plot.savePNG(prepared(), basename + ".png", 3, pngOptions(st))),
+        btn("PNG (screen)", () => XK.plot.savePNG(prepared(), basename + "@1x.png", 1, pngOptions(st))),
+        ...(extraButtons || [])),
+      drawer);
+  }
+  /** Keep a control out of the Share link and the remembered form values. */
+  function noRemember(el) {
+    const input = el.querySelector ? (el.matches && el.matches("input,select") ? el : el.querySelector("input,select")) : el;
+    if (input) input.setAttribute("data-no-remember", "");
+    return el;
   }
 
   /** The standard two-column frame: controls on the left, figure on the right. */
@@ -164,5 +317,5 @@
     return wrap;
   }
 
-  XK.figui = { parseGrid, columnGroups, xyPairs, num, appearance, figureOpts, dims, exportBar, frame, field, select, textInput, checkbox, slider, SIZES };
+  XK.figui = { parseGrid, columnGroups, xyPairs, num, appearance, figureOpts, dims, exportBar, applyStyle, pngOptions, defaultStyle, PRESETS, STYLE_PALETTES, frame, field, select, textInput, checkbox, slider, SIZES };
 })(typeof globalThis !== "undefined" ? globalThis : this);

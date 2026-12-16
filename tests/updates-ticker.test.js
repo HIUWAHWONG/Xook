@@ -85,7 +85,7 @@ test("the generated version script and the committed js/version.js carry XK.rece
   vm.runInContext(fs.readFileSync(path.join(root, "js", "version.js"), "utf8"), real);
   const expected = parseRecentTools(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8"));
   assert.ok(expected.includes("enrichment-plot"), "the newest changelog bullet links the data table tools");
-  assert.ok(expected.includes("cloning-sim"));
+  assert.ok(expected.includes("pca"), "the newest changelog bullet links PCA");
   assert.deepStrictEqual(Array.from(real.XK.recentTools), expected, "run npm run build");
   for (const id of expected) assert.ok(fs.existsSync(path.join(root, "js", "tools", id + ".js")), id + " is a real tool");
 });

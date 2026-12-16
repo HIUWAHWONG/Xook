@@ -157,14 +157,9 @@ const template = read("scripts/page-template.html");
 function allToolsList(locale, exceptId) {
   const cats = [];
   for (const t of tools) if (!cats.includes(t.category)) cats.push(t.category);
-  const HPDF = '<a href="https://github.com/HIUWAHWONG/HPDFTool" target="_blank" rel="noopener" '
-    + 'class="index-out">HPDFTool &#8599;</a>';
   return '<div class="tool-index">\n' + cats.map((c) => `<h3>${esc(c)}</h3>\n<p>`
     + tools.filter((t) => t.category === c && t.id !== exceptId)
       .map((t) => `<a href="${t.id}-calculator">${esc(toolText(locale, t).title)}</a>`).join(" &middot; ")
-    // The PDF toolkit is a companion rather than a tool on this site, so it sits at the end of the
-    // list it belongs to instead of taking a card in the grid.
-    + (c === "Lab management" ? " &middot; " + HPDF : "")
     + "</p>").join("\n") + "\n</div>";
 }
 

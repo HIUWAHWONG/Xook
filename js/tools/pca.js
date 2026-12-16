@@ -39,15 +39,19 @@
         h("option", { value: "log2" }, "Apply log2(x + 1) transform first"),
         h("option", { value: "raw" }, "Use raw / already log-transformed values")
       ]);
+      // Label mode: Smart repels labels with thin leader lines, Hover shows a name on pointing, Off hides them.
+      let labelMode = "smart", labelUserSet = false, lastN = 0;
+      const modeSel = h("select", { "data-no-remember": "", "aria-label": "Labels", onchange: () => { labelMode = modeSel.value; labelUserSet = true; runPCA(); } },
+        [["smart", "Smart"], ["hover", "Hover"], ["off", "Off"]].map(([v, t]) => h("option", { value: v }, t)));
       const err = h("div", { class: "fig-error" }, "");
       const stage = h("div", { class: "fig-stage" });
       const outCard = h("div", { class: "card", style: "display:none" }, [
         h("div", { class: "tk-r", style: "justify-content:space-between" }, [
           h("strong", {}, "PCA Scatter Plot (PC1 vs PC2)"),
-          h("button", { class: "btn", type: "button", onclick: () => XK.plot.saveSVG(stage.firstChild, "pca.svg") }, "Download SVG"),
-          h("button", { class: "btn", type: "button", onclick: () => XK.plot.savePNG(stage.firstChild, "pca.png", 3) }, "Download PNG")
+          h("label", { class: "pca-labels" }, "Labels:", modeSel)
         ]),
-        h("div", { style: "overflow-x:auto;text-align:center" }, [stage])
+        h("div", { style: "overflow-x:auto;text-align:center" }, [stage]),
+        XK.figui.exportBar(() => stage.querySelector("svg"), "pca")
       ]);
       function runPCA() {
         err.textContent = "";
@@ -90,23 +94,42 @@
         stage.innerHTML = "";
         const maxX = Math.max(1e-3, ...pc1.map(Math.abs)) * 1.25;
         const maxY = Math.max(1e-3, ...pc2.map(Math.abs)) * 1.25;
-        const fig = XK.plot.figure({ width: 640, height: 440,
+        const fig = XK.plot.figure({ width: 640, height: 440, title: "PCA (PC1 vs PC2)",
           xLabel: `PC1 (${var1}% of variance)`, yLabel: `PC2 (${var2}%)` });
         fig.xAxis(-maxX, maxX); fig.yAxis(-maxY, maxY); fig.axes();
         // The origin, so a reader can see which side of the mean each sample falls.
         fig.line([[-maxX, 0], [maxX, 0]], { color: T.line, width: 1, dash: "4 4" });
         fig.line([[0, -maxY], [0, maxY]], { color: T.line, width: 1, dash: "4 4" });
         const palette = fig.colors;
+        // More than 25 samples crowd the plot, so names go to hover unless the user chose a mode.
+        if (!labelUserSet && nS !== lastN) { labelMode = nS > 25 ? "hover" : "smart"; modeSel.value = labelMode; }
+        lastN = nS;
+        const fs = 11, NSV = "http://www.w3.org/2000/svg";
+        const pts = samples.map((name, i) => ({ x: fig.X(pc1[i]), y: fig.Y(pc2[i]), text: name, fontSize: fs, r: 6 }));
         samples.forEach((name, i) => {
-          const col = palette[i % palette.length];
-          const node = fig.point(pc1[i], pc2[i], { size: 6, fill: col, stroke: "#fff", strokeWidth: 1.5 });
-          if (node && node.appendChild) {
-            const t = document.createElementNS("http://www.w3.org/2000/svg", "title");
-            t.textContent = `${name} — PC1 ${pc1[i].toFixed(2)}, PC2 ${pc2[i].toFixed(2)}`;
-            node.appendChild(t);
+          fig.point(pc1[i], pc2[i], { size: 6, fill: palette[i % palette.length], stroke: "#fff", strokeWidth: 1.5 });
+          const dot = fig.layers.data.lastChild;
+          const tip = document.createElementNS(NSV, "title");
+          tip.textContent = `${name}: PC1 ${pc1[i].toFixed(2)}, PC2 ${pc2[i].toFixed(2)}`;
+          dot.appendChild(tip);
+          if (labelMode === "hover") {
+            // A halo-backed label that appears while the pointer is on its point; hidden in exports.
+            const t = fig.text(`${name} (${pc1[i].toFixed(2)}, ${pc2[i].toFixed(2)})`, { x: pts[i].x + 9, y: pts[i].y - 9, "font-size": fs + 1,
+              "font-weight": 600, fill: T.ink, stroke: "#fff", "stroke-width": 3, "paint-order": "stroke", visibility: "hidden", "pointer-events": "none" });
+            if (pts[i].x > fig.opts.width * 0.7) { t.setAttribute("text-anchor", "end"); t.setAttribute("x", pts[i].x - 9); }
+            dot.addEventListener("mouseenter", () => { t.setAttribute("visibility", "visible"); dot.setAttribute("r", 8); });
+            dot.addEventListener("mouseleave", () => { t.setAttribute("visibility", "hidden"); dot.setAttribute("r", 6); });
           }
-          fig.text(name, { x: fig.X(pc1[i]) + 8, y: fig.Y(pc2[i]) + 4, "font-size": 11, fill: T.ink });
         });
+        if (labelMode === "smart") {
+          const L = fig.pad.left, Tp = fig.pad.top;
+          const laid = XK.plot.repelLabels(pts, { left: L, top: Tp, right: L + fig.plotWidth, bottom: Tp + fig.plotHeight });
+          laid.forEach((b, i) => {
+            if (b.leader) fig.add("line", { x1: b.leader.x1, y1: b.leader.y1, x2: b.leader.x2, y2: b.leader.y2,
+              stroke: T.muted || "#8a8f98", "stroke-width": 0.6 }, "labels");
+            fig.text(samples[i], { x: b.tx, y: b.ty, "font-size": fs, fill: T.ink });
+          });
+        }
         stage.appendChild(fig.svg);
         const warn = [];
         if (skipped) warn.push(skipped + " row" + (skipped === 1 ? " was" : "s were") + " skipped because a value was missing or not a number.");
