@@ -34,10 +34,15 @@ test("offline, a bad status or bad JSON never throws and leaves counts empty", a
     null,
   ]) {
     const store = memStore();
-    const c = S.create({ storage: store, fetchFn: fetchFn || undefined });
-    if (!fetchFn) { /* no fetch in this runtime path is simulated below */ }
-    await c.load();
-    assert.strictEqual(await c.report("qpcr", true), false);
+    // With no injected fetch the client falls back to the global one; hide it so the test never hits the network.
+    const realFetch = globalThis.fetch;
+    if (!fetchFn) globalThis.fetch = undefined;
+    let c;
+    try {
+      c = S.create({ storage: store, fetchFn: fetchFn || undefined });
+      await c.load();
+      assert.strictEqual(await c.report("qpcr", true), false);
+    } finally { globalThis.fetch = realFetch; }
     assert.strictEqual(c.count("qpcr"), 0);
     assert.deepStrictEqual(c.reported(), {}, "a failed report is not remembered as sent");
   }

@@ -26,7 +26,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=c26ca20c4a">
+  <link rel="stylesheet" href="css/app.css?v=061e6f5c2d">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"DE analysis & volcano (Xook)","url":"https://xook.uk/de-analysis-calculator","inLanguage":"en","keywords":"differential expression rna-seq volcano plot log2fc fdr p-value t-test deseq2 galaxy gprofiler enrichr degs bioinformatics","description":"Run differential expression (log2FC, Welch's t-test, BH FDR) and generate interactive Volcano plots locally.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I publish these p-values?","acceptedAnswer":{"@type":"Answer","text":"No. Use DESeq2 or edgeR for published results. With three replicates a t-test has low power and no sharing of information between genes."}},{"@type":"Question","name":"What format does the matrix need?","acceptedAnswer":{"@type":"Answer","text":"CSV or TSV: first column gene names, remaining columns samples, first row a header. Then list which column numbers are control and which are treated."}},{"@type":"Question","name":"Where do I take the significant genes next?","acceptedAnswer":{"@type":"Answer","text":"Use \u003cb>Copy DEGs &amp; open g:Profiler\u003c/b> under the volcano plot: it copies the significant gene symbols, one per line, and opens g:Profiler (g:GOSt), where you paste them as the query. Enrichr and DAVID take the same list. Then draw the result with the \u003ca href=\"#/enrichment-plot\">enrichment plot\u003c/a> tool."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -77,40 +77,40 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=c26ca20c4a"></script>
-  <script src="js/lib/units.js?v=c26ca20c4a"></script>
-  <script src="js/lib/legacy-keys.js?v=c26ca20c4a"></script>
-  <script src="js/lib/bench-log.js?v=c26ca20c4a"></script>
-  <script src="js/lib/bench-mode.js?v=c26ca20c4a"></script>
-  <script src="js/lib/bench.js?v=c26ca20c4a"></script>
-  <script src="js/lib/command-palette.js?v=c26ca20c4a"></script>
-  <script src="js/lib/labdata.js?v=c26ca20c4a"></script>
-  <script src="js/lib/methods-cite.js?v=c26ca20c4a"></script>
-  <script src="js/lib/nucleic.js?v=c26ca20c4a"></script>
-  <script src="js/lib/onboarding.js?v=c26ca20c4a"></script>
-  <script src="js/lib/pipe-payloads.js?v=c26ca20c4a"></script>
-  <script src="js/lib/pipe.js?v=c26ca20c4a"></script>
-  <script src="js/lib/plate.js?v=c26ca20c4a"></script>
-  <script src="js/lib/qr.js?v=c26ca20c4a"></script>
-  <script src="js/lib/seq.js?v=c26ca20c4a"></script>
-  <script src="js/lib/share.js?v=c26ca20c4a"></script>
-  <script src="js/lib/solutions.js?v=c26ca20c4a"></script>
-  <script src="js/lib/star-counts.js?v=c26ca20c4a"></script>
-  <script src="js/lib/tubes.js?v=c26ca20c4a"></script>
-  <script src="js/ui.js?v=c26ca20c4a"></script>
-  <script src="js/icons.js?v=c26ca20c4a"></script>
-  <script src="js/ads.js?v=c26ca20c4a"></script>
-  <script src="js/store.js?v=c26ca20c4a"></script>
-  <script src="js/tools-manifest.js?v=c26ca20c4a"></script>
+  <script src="js/version.js?v=061e6f5c2d"></script>
+  <script src="js/lib/units.js?v=061e6f5c2d"></script>
+  <script src="js/lib/legacy-keys.js?v=061e6f5c2d"></script>
+  <script src="js/lib/bench-log.js?v=061e6f5c2d"></script>
+  <script src="js/lib/bench-mode.js?v=061e6f5c2d"></script>
+  <script src="js/lib/bench.js?v=061e6f5c2d"></script>
+  <script src="js/lib/command-palette.js?v=061e6f5c2d"></script>
+  <script src="js/lib/labdata.js?v=061e6f5c2d"></script>
+  <script src="js/lib/methods-cite.js?v=061e6f5c2d"></script>
+  <script src="js/lib/nucleic.js?v=061e6f5c2d"></script>
+  <script src="js/lib/onboarding.js?v=061e6f5c2d"></script>
+  <script src="js/lib/pipe-payloads.js?v=061e6f5c2d"></script>
+  <script src="js/lib/pipe.js?v=061e6f5c2d"></script>
+  <script src="js/lib/plate.js?v=061e6f5c2d"></script>
+  <script src="js/lib/qr.js?v=061e6f5c2d"></script>
+  <script src="js/lib/seq.js?v=061e6f5c2d"></script>
+  <script src="js/lib/share.js?v=061e6f5c2d"></script>
+  <script src="js/lib/solutions.js?v=061e6f5c2d"></script>
+  <script src="js/lib/star-counts.js?v=061e6f5c2d"></script>
+  <script src="js/lib/tubes.js?v=061e6f5c2d"></script>
+  <script src="js/ui.js?v=061e6f5c2d"></script>
+  <script src="js/icons.js?v=061e6f5c2d"></script>
+  <script src="js/ads.js?v=061e6f5c2d"></script>
+  <script src="js/store.js?v=061e6f5c2d"></script>
+  <script src="js/tools-manifest.js?v=061e6f5c2d"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/grid.js?v=c26ca20c4a"></script>
-  <script src="js/lib/datatable.js?v=c26ca20c4a"></script>
-  <script src="js/lib/stats.js?v=c26ca20c4a"></script>
-  <script src="js/lib/plot.js?v=c26ca20c4a"></script>
-  <script src="js/lib/figui.js?v=c26ca20c4a"></script>
-  <script src="js/tools/de-analysis.js?v=c26ca20c4a"></script>
+  <script src="js/lib/grid.js?v=061e6f5c2d"></script>
+  <script src="js/lib/datatable.js?v=061e6f5c2d"></script>
+  <script src="js/lib/stats.js?v=061e6f5c2d"></script>
+  <script src="js/lib/plot.js?v=061e6f5c2d"></script>
+  <script src="js/lib/figui.js?v=061e6f5c2d"></script>
+  <script src="js/tools/de-analysis.js?v=061e6f5c2d"></script>
 
-  <script src="js/app.js?v=c26ca20c4a"></script>
+  <script src="js/app.js?v=061e6f5c2d"></script>
 </body>
 </html>
