@@ -1360,3 +1360,27 @@ a.back > * { pointer-events: none; }
 @media (max-width: 900px) {
   .sidebar .palette-trigger-side { height: 36px; margin-top: 8px; }
 }
+
+/* ---------- 4.0.5: one tidy phone top bar, one drawer search row ---------- */
+/* Never let stray wide content widen the layout viewport (iOS Safari then zooms out and pushes fixed controls off screen). */
+html, body { overflow-x: clip; max-width: 100%; }
+.palette-trigger-inline { display: none; }
+@media (max-width: 900px) {
+  /* The dock is a normal flex child of the top bar: [menu] [Xook] ........ [search] [Tubes] [Log]. */
+  .topbar { padding-right: max(12px, env(safe-area-inset-right)); padding-left: max(12px, env(safe-area-inset-left)); min-width: 0; }
+  .topbar .tubes-dock { position: static; top: auto; right: auto; flex: none; margin: 0; gap: 8px; }
+  .topbar .palette-trigger { margin-left: auto; }
+  /* Panels open under the bar, inset from both edges. */
+  .tubes-panel, .log-panel { position: fixed; top: 56px; left: 8px; right: 8px; width: auto; max-width: 420px; margin-left: auto; }
+  /* Drawer: the separate Jump to row goes; the search field carries a small button that opens the full palette. */
+  .sidebar .palette-trigger-side { display: none; }
+  .search-box .search-kbd { display: none; }
+  .search-box input { padding-right: 68px; }
+  .search-box .palette-trigger-inline { display: inline-flex; position: absolute; right: 4px; top: 4px; width: 28px; height: 28px; margin: 0; padding: 0;
+    align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+  .search-box .search-clear { right: 34px; top: 6px; }
+}
+@media (max-width: 480px) {
+  .topbar { gap: 6px; }
+  .topbar a.brand-name { padding: 0 4px; }
+}

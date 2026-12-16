@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.5 (2026-12-16)
+
+- [Phone top bar is one row](#/molarity) with search, Tubes and Log sitting inside the bar so Log can no longer be clipped at the screen edge, and the drawer now has a single search row instead of two.
+
 ## 4.0.4 (2026-12-16)
 
 - [Cleaner phone top bar](#/molarity) with evenly sized menu, search, Tubes and Log controls that no longer run past the screen edge, and no keyboard-shortcut badges on touch screens.

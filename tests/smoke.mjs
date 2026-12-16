@@ -20,7 +20,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
   ".svg": "image/svg+xml", ".png": "image/png", ".xml": "application/xml", ".webmanifest": "application/manifest+json" };
 
 // Ad and analytics requests go nowhere in CI; a page is not broken because they failed.
-const IGNORE = /googlesyndication|doubleclick|adsbygoogle|\/api\/hits|xook-stars\./;
+const IGNORE = /googlesyndication|adtrafficquality|doubleclick|adsbygoogle|\/api\/hits|xook-stars\./;
 const ERROR_TEXT = ["Cannot read propert", "is not a function", "is not defined", "undefined is not",
   "NaN undefined", "[object Object]"];
 
