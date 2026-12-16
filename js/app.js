@@ -28,7 +28,23 @@
   };
   XK.prefs = prefs;
   // The tool a cross-tool packet (XK.sendTo) is sent from; set once routing knows the current tool.
-  XK.pipeSource = () => { const t = current && byId(current); return t ? { id: t.id, title: t.title } : {}; };
+  // It also carries a one-line summary of the result on screen and the packed inputs, so the workflow
+  // breadcrumb of the next tool can name this step and take the person back to it with its parameters.
+  XK.currentTool = () => current || "";   // read by the Pin baseline button to key its snapshot
+  XK.pipeSource = () => {
+    const t = current && byId(current);
+    if (!t) return {};
+    const out = { id: t.id, title: t.title };
+    try {
+      if (activeBody && activeTool && activeTool.id === t.id) {
+        const last = XK.lastResult;
+        const head = last && activeBody.contains(last.el) && last.r && last.r.primary;
+        out.summary = head ? String(head.label).trim() + ": " + String(head.value instanceof Node ? head.value.textContent : head.value).trim() : resultSummary(activeBody);
+        out.state = XK.share.pack(shareValues(activeBody), ((XK.grid && XK.grid.live) || []).map((g) => g.value)).s;
+      }
+    } catch (e) { /* the breadcrumb then names the tool without a summary or a way to restore it */ }
+    return out;
+  };
 
   // The manifest lists every tool without its code, so the shell can show them all
   // while only the tool being opened is downloaded (see loadTool).
@@ -603,6 +619,9 @@
     // A tool that draws its own page can still state its formula and scope: t.method is trusted static HTML.
     if (t.method) body.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"), h("div", { class: "method-body", html: t.method })));
     renderTubes();
+    // The workflow breadcrumb: only when this tool was reached through Send to, and it survives a refresh.
+    const crumb = XK.pipe && XK.pipe.breadcrumb(t.id, t.title);
+    if (crumb) body.insertBefore(crumb, body.firstChild);
     const fields = fieldsOf(body);
     const shared = link && link.state;
     // The packed form of this release is keyed by label; an older link was positional.
@@ -1154,6 +1173,8 @@
     }
     const t = byId(id);
     current = t ? t.id : null;
+    // A chain of Send to hops belongs to the tool it ended on; any other page ends it.
+    if (XK.pipe) XK.pipe.settleChain(t ? t.id : "");
     if (t) markSeen(t.id);
     activeTool = null; activeBody = null;
     // A tool that carries more state than its fields - a graph, a layout - reads its own parameter

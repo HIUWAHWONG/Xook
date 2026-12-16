@@ -27,7 +27,7 @@
     keywords: "heatmap z-score gene expression rna-seq clustering visualization png",
     render(root) {
       const T = XK.ui.theme();
-      let headers = [], rows = [];
+      let headers = [], rows = [], totalRows = 0, omitted = 0;
       // Gene plus one numeric column per sample ("+ Add sample"); the same text goes in and out through box.value.
       const box = XK.dataTable.create({ name: "heatmap", label: "Expression matrix (genes by samples)", minRows: 6,
         columns: [{ key: "Gene", label: "Gene", type: "text", required: true, placeholder: "GAPDH", aliases: ["genesymbol", "symbol", "geneid", "genename", "id", "feature", "name"], example: ["GAPDH", "ACTB"] }],
@@ -43,6 +43,7 @@
         h("option", { value: "byg" }, "Blue - Yellow - Red (Viridis-like)")
       ]);
       const err = h("div", { class: "fig-error" }, "");
+      const note = XK.dataTable.cleanNote();
       const stage = h("div", { class: "fig-stage" });
       const outCard = h("div", { class: "card", style: "display:none" }, [
         h("div", { class: "tk-r", style: "justify-content:space-between" }, [
@@ -50,6 +51,7 @@
           h("button", { class: "btn", type: "button", onclick: () => XK.plot.saveSVG(stage.firstChild, "heatmap.svg") }, "Download SVG"),
           h("button", { class: "btn", type: "button", onclick: () => XK.plot.savePNG(stage.firstChild, "heatmap.png", 3) }, "Download PNG")
         ]),
+        note.el,
         h("div", { style: "overflow-x:auto;text-align:center" }, [stage])
       ]);
       function getColor(t, pal) {
@@ -74,12 +76,16 @@
         err.textContent = "";
         const raw = box.value.trim();
         if (!raw) { err.textContent = "Upload a matrix or click Load Demo Data first."; return; }
-        const ls = raw.split(/\r?\n/).filter(Boolean);
-        if (ls.length < 2) { err.textContent = "Matrix needs header + at least 1 gene row."; return; }
-        const sep = ls[0].includes("\t") ? "\t" : ",";
-        headers = ls[0].split(sep).map(s => s.trim());
-        rows = ls.slice(1, 51).map(l => l.split(sep).map(s => s.trim())).filter(r => r.length >= 3);
-        if (!rows.length) { err.textContent = "Invalid matrix format."; return; }
+        const parsed = XK.dataTable.parse(raw);
+        if (parsed.length < 2) { note.set(""); err.textContent = "Matrix needs header + at least 1 gene row."; return; }
+        // Drop NA rows, all-zero rows and repeated gene names before any log or z-score is taken.
+        const cleaned = XK.dataTable.cleanMatrix(parsed, { missing: "row" });
+        note.set(cleaned.summary);
+        headers = cleaned.header;
+        totalRows = cleaned.rows.length;
+        omitted = cleaned.report.missingRows + cleaned.report.allZero + cleaned.report.unnamed;
+        rows = cleaned.rows.slice(0, 50).filter(r => r.length >= 3);
+        if (!rows.length) { err.textContent = headers.length < 3 ? "Invalid matrix format." : "No valid numeric rows found."; return; }
 
         const samples = headers.slice(1);
         const mode = scaleSel.value, pal = palSel.value;
@@ -149,10 +155,9 @@
         ctx.fillText(((gMax + gMin) / 2).toFixed(1), legX + 18, legY + legH / 2 + 3);
         ctx.fillText(gMin.toFixed(1), legX + 18, legY + legH);
 
-        const total = ls.length - 1, skipped = rows.length - mat.length;
+        const total = totalRows, skipped = omitted;
         const warn = [];
         if (total > 50) warn.push("Only the first 50 of " + total + " rows are drawn. Filter to the genes of interest (for example the top differentially expressed ones) before plotting.");
-        if (skipped > 0) warn.push(skipped + " row" + (skipped === 1 ? " was" : "s were") + " skipped because a value was missing or not a number.");
         if (samples.length < 2) warn.push("A single sample column gives a heatmap with nothing to compare across.");
         if (mode === "zscore" && samples.length < 3) warn.push("Row z-scores from fewer than 3 samples are very unstable: a row can only be +1 or -1.");
         const aEl = XK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
@@ -161,7 +166,7 @@
           + (mode === "zscore" ? "standardised per row to z scores, z = (x \u2212 row mean) / row SD (sample SD, n \u2212 1), clipped to \u00b12.5 and drawn on a fixed \u22122 to +2 colour scale"
             : "log2(x + 1)-transformed and drawn on a single colour scale spanning the observed range")
           + ". Rows are shown in the order of the input table (no clustering was applied)"
-          + (total > 50 ? ", and only the first 50 of " + total + " rows were drawn" : "") + (skipped > 0 ? "; " + skipped + " row" + (skipped === 1 ? "" : "s") + " with missing values were omitted" : "") + "."]));
+          + (total > 50 ? ", and only the first 50 of " + total + " rows were drawn" : "") + (skipped > 0 ? "; " + skipped + " row" + (skipped === 1 ? "" : "s") + " with missing values or all zeros were omitted" : "") + "."]));
         stage.appendChild(mRow.el);
         const fBar = XK.formulaBar(mat.length + " genes x " + samples.length + " samples; " + (mode === "zscore"
           ? "row z-score = (x - row mean) / row SD, clipped to +/-2.5" : "log2(x + 1)") + "; palette " + pal); if (fBar) stage.appendChild(fBar);

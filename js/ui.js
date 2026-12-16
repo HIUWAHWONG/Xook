@@ -115,7 +115,57 @@
     }));
   }
 
-  function formulaBar(formula) {
+  // ---- Pin baseline: lock the headline numbers of a result and show how later runs differ from them ----
+  const BASE_KEY = "xk.baseline.";
+  const baseMemory = {};
+  const toolKey = () => { try { return (typeof XK.currentTool === "function" && XK.currentTool()) || ""; } catch (e) { return ""; } };
+  function baseStore() { try { return root.sessionStorage || null; } catch (e) { return null; } }
+  function baseGet(tool) {
+    let raw = baseMemory[tool] || null;
+    const st = baseStore();
+    if (st) { try { raw = st.getItem(BASE_KEY + tool) || raw; } catch (e) { /* memory copy */ } }
+    try { const v = raw ? JSON.parse(raw) : null; return Array.isArray(v) ? v : null; } catch (e) { return null; }
+  }
+  function baseSet(tool, metrics) {
+    if (!metrics) { delete baseMemory[tool]; const st = baseStore(); if (st) { try { st.removeItem(BASE_KEY + tool); } catch (e) { /* ignore */ } } return; }
+    const raw = JSON.stringify(metrics);
+    baseMemory[tool] = raw;
+    const st = baseStore();
+    if (st) { try { st.setItem(BASE_KEY + tool, raw); } catch (e) { /* memory copy */ } }
+  }
+  /** "142 DEGs" -> {num: 142, unit: "DEGs"}; null when the text holds no number. */
+  function metricOf(label, value) {
+    const text = String(value instanceof Node ? value.textContent : value == null ? "" : value).replace(/\u2212/g, "-").trim();
+    const m = /^([-+]?\d[\d,]*\.?\d*(?:e[-+]?\d+)?|[-+]?\.\d+)\s*(.*)$/i.exec(text);
+    if (!m) return null;
+    const num = Number(m[1].replace(/,/g, ""));
+    return isFinite(num) ? { label: String(label), num, unit: m[2].trim().slice(0, 14) } : null;
+  }
+  /** The headline numbers of a result {primary, rows}: the primary value first, then the first rows, at most two to keep the line short. */
+  function resultMetrics(r) {
+    const out = [];
+    if (r && r.primary) { const m = metricOf(r.primary.label, r.primary.value); if (m) out.push(m); }
+    for (const row of (r && r.rows) || []) { const m = metricOf(row[0], row[1]); if (m) out.push(m); }
+    return out.slice(0, 2);
+  }
+  const fmtNum = (n) => (Number.isInteger(n) ? String(n) : String(parseFloat(n.toPrecision(4))));
+  const withUnit = (m) => fmtNum(m.num) + (m.unit ? " " + m.unit : "");
+  /** One compact line: "Baseline: 142 DEGs | Current: 68 DEGs (-74)". Metrics are paired by label. */
+  function baselineLine(base, cur) {
+    const pairs = [];
+    for (const b of base || []) { const c = (cur || []).find((x) => x.label === b.label); if (c) pairs.push([b, c]); }
+    if (!pairs.length) return "";
+    const many = pairs.length > 1;
+    const delta = (b, c) => { const d = c.num - b.num; return Math.abs(d) < 1e-12 ? "no change" : (d > 0 ? "+" : "-") + fmtNum(Math.abs(d)); };
+    // A metric whose unit repeats its label ("142 DEGs") needs no second label.
+    const lab = (m) => (many && m.unit !== m.label ? m.label + " " : "");
+    const name = (m) => lab(m) + withUnit(m);
+    return "Baseline: " + pairs.map(([b]) => name(b)).join(", ") + " | Current: " + pairs.map(([, c]) => name(c)).join(", ")
+      + " (" + pairs.map(([b, c]) => lab(b) + delta(b, c)).join(", ") + ")";
+  }
+
+  /** formula: the text; metrics (optional): [{label, num, unit}] to pin as the baseline, or none for no Pin button. */
+  function formulaBar(formula, metrics) {
     if (!formula) return null;
     const btn = h("button", { type: "button", class: "formula-copy", title: "Copy formula for lab notebook" }, "Copy");
     btn.addEventListener("click", async () => {
@@ -137,6 +187,25 @@
       bar.appendChild(log);
     }
     bar.appendChild(btn);
+    const tool = toolKey();
+    if (tool && metrics && metrics.length) {
+      const pinned = baseGet(tool);
+      const diff = h("div", { class: "baseline-diff", role: "status" });
+      const pin = h("button", { type: "button", class: "formula-copy formula-pin", title: "Lock these numbers as a baseline and compare later changes with them" }, "Pin baseline");
+      const show = (base) => {
+        const line = base ? baselineLine(base, metrics) : "";
+        diff.textContent = line; diff.hidden = !line;
+        pin.textContent = base ? "Unpin" : "Pin baseline";
+        pin.title = base ? "Remove the baseline" : "Lock these numbers as a baseline and compare later changes with them";
+      };
+      pin.addEventListener("click", () => {
+        const now = baseGet(tool);
+        if (now) { baseSet(tool, null); show(null); } else { baseSet(tool, metrics); show(metrics); }
+      });
+      show(pinned);
+      bar.insertBefore(pin, bar.querySelector(".formula-log") || btn);
+      bar.appendChild(diff);
+    }
     return bar;
   }
 
@@ -266,7 +335,7 @@
     }
     if (r.steps) el.appendChild(h("ol", { class: "steps" }, r.steps.map((s) => h("li", null, s))));
     const aEl = benchAlerts(r.alerts); if (aEl) el.appendChild(aEl);
-    const fEl = formulaBar(r.formula); if (fEl) { el.appendChild(fEl); lines.push("Formula: " + r.formula); }
+    const fEl = formulaBar(r.formula, resultMetrics(r)); if (fEl) { el.appendChild(fEl); lines.push("Formula: " + r.formula); }
     if (r.note) el.appendChild(h("p", { class: "note" }, r.note));    
     const actions = h("div", { class: "result-actions" }, copyButton(() => lines.concat(r.steps || []).join("\n")));
     // Anything else that acts on a finished result - saving it to the rack, sharing the inputs that
@@ -334,6 +403,7 @@
     formulaBar, benchAlerts, seqClean };
   // Also on XK itself: tools reach for these by name, and they are not only part of a result.
   XK.formulaBar = formulaBar;
+  XK.baseline = { metricOf, resultMetrics, baselineLine, get: baseGet, set: baseSet };
   XK.benchAlerts = benchAlerts;
   XK.seqClean = seqClean;
   // Builders for the buttons under a result; the shell fills this in (see showResult).

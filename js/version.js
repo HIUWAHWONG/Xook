@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.17.0";
+  root.XK.version = "3.18.0";
   root.XK.updates = [
+    {
+      "version": "3.18.0",
+      "date": "2026-12-16",
+      "title": "Dirty-data tolerance, workflow breadcrumb & Pin baseline",
+      "text": "makes the matrix tools (differential expression, heatmap, PCA, enrichment plot) skip NA, NaN, null, blank and all-zero rows and keep one…",
+      "href": "#/de-analysis"
+    },
     {
       "version": "3.17.0",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "Sample size & power",
       "text": "and every other tool's header now has Copy Result & Link, which copies two plain lines for a lab notebook or message, &ldquo;Result…",
       "href": "#/power"
-    },
-    {
-      "version": "3.10.0",
-      "date": "2026-12-15",
-      "title": "Bar & dot plot",
-      "text": "and the other publication tools now have a quiet Share button that copies a link carrying your inputs and pasted tables (opening it refills…",
-      "href": "#/barplot"
     }
   ];
-  root.XK.recentTools = ["liquid-handler","crispr"];
+  root.XK.recentTools = ["de-analysis","liquid-handler"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

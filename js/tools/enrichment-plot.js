@@ -72,6 +72,7 @@
 
       const stage = h("div", { class: "fig-stage" });
       const alertsBox = h("div");
+      const note = XK.dataTable.cleanNote();
       const notes = h("div");
       const errorEl = h("p", { class: "fig-error" });
       let current = null;
@@ -123,7 +124,7 @@
           h("details", { class: "card fig-appearance", open: "" }, h("summary", null, "Plot"),
             h("div", { class: "fig-opts" }, mode.el, style.el, xAxis.el, sortBy.el, topN.el, maxP.el, scale.el, labelChars.el, longNames.el)),
         ],
-        stage: [alertsBox, stage, F.exportBar(() => stage.querySelector("svg"), "enrichment"), errorEl, notes],
+        stage: [note.el, alertsBox, stage, F.exportBar(() => stage.querySelector("svg"), "enrichment"), errorEl, notes],
       });
 
       // ---------- drawing ----------
@@ -228,11 +229,24 @@
       function run() {
         errorEl.textContent = ""; stage.innerHTML = ""; alertsBox.innerHTML = ""; notes.innerHTML = ""; current = null;
         style.el.style.display = st.mode === "bar" ? "" : "none";
+        note.set("");
         if (!st.text.trim()) { errorEl.textContent = "Paste an enrichment table, or load the worked example to see what this draws."; return; }
         const parsed = E.parseTable(st.text);
         if (!parsed.rows.length) { errorEl.textContent = parsed.warnings[0] || "No rows could be read."; return; }
+        // Terms with an NA significance are skipped when the others have one; repeated terms keep their best P value.
+        let usable = parsed.rows;
+        const parts = [];
+        if (usable.some((r) => r.nlp != null)) {
+          const withP = usable.filter((r) => r.nlp != null);
+          if (withP.length < usable.length) parts.push((usable.length - withP.length) + " row" + (usable.length - withP.length === 1 ? "" : "s") + " with NA P value skipped");
+          usable = withP;
+        }
+        const dd = XK.dataTable.dedupe(usable, (r) => r.term.toLowerCase(), (r) => (r.nlp == null ? -Infinity : r.nlp));
+        if (dd.removed) parts.unshift(dd.removed + " duplicate term row" + (dd.removed === 1 ? "" : "s") + " deduplicated");
+        usable = dd.items;
+        note.set(parts.length ? "Auto-cleaned: " + parts.join(", ") : "");
         const maxPv = parseFloat(st.maxP);
-        const res = E.select(parsed.rows, { maxP: isFinite(maxPv) && maxPv > 0 ? maxPv : null, by: st.sortBy, n: parseInt(st.topN, 10) || 12 });
+        const res = E.select(usable, { maxP: isFinite(maxPv) && maxPv > 0 ? maxPv : null, by: st.sortBy, n: parseInt(st.topN, 10) || 12 });
         if (!res.rows.length) { errorEl.textContent = "No term passes FDR < " + st.maxP + ". Raise the threshold or clear it."; return; }
         current = res;
         const out = draw(res);
@@ -245,7 +259,8 @@
         const a = XK.benchAlerts(warn); if (a) alertsBox.appendChild(a);
         const f = XK.formulaBar("Enrichment plot (" + (st.mode === "dot" ? "dot" : st.style === "bar" ? "bar" : "lollipop") + "): top " + res.rows.length + " of " + res.passing
           + " terms" + (isFinite(maxPv) && maxPv > 0 ? " at FDR < " + maxPv : "") + ", sorted by " + (AXES[st.sortBy] || AXES.nlp).label + "; top term: " + res.rows[0].term
-          + (res.rows[0].nlp != null ? " (−log10 FDR " + XK.plot.fmtVal(res.rows[0].nlp, 3) + ")" : ""));
+          + (res.rows[0].nlp != null ? " (−log10 FDR " + XK.plot.fmtVal(res.rows[0].nlp, 3) + ")" : ""),
+          [{ label: "Terms passing", num: res.passing, unit: "terms" }, { label: "Terms drawn", num: res.rows.length, unit: "terms" }]);
         if (f) notes.appendChild(f);
         // Copy Methods: this tool plots a table; the enrichment test itself is the user's own software.
         const mRow = XK.methodsCite.row();

@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=b9d946181f">
+  <link rel="stylesheet" href="css/app.css?v=ea1601c7fc">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Sanger CRISPR editing analyzer (Xook)","url":"https://xook.uk/crispr-edit-calculator","description":"Estimate CRISPR editing efficiency and frameshift rate from a control and an edited Sanger .ab1 read, locally in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this the same as TIDE or ICE?","acceptedAnswer":{"@type":"Answer","text":"No. It uses the same idea, fitting shifted copies of the control trace to the edited trace, but with a much simpler peak model (heights at the base-call positions), no insertion-sequence model and no statistical test. Use TIDE (tide.nki.nl) or ICE (Synthego) for a result you intend to publish, and confirm key edits by amplicon next-generation sequencing."}},{"@type":"Question","name":"How accurate is the worked example?","acceptedAnswer":{"@type":"Answer","text":"The demo is a synthetic edited read built from 40% wild type, 35% &minus;1 bp and 25% +1 bp, and the page prints the true and recovered values side by side. The synthetic peaks are much cleaner than a real read, so real accuracy will be lower."}},{"@type":"Question","name":"What is the smallest editing level it can detect?","acceptedAnswer":{"@type":"Answer","text":"Around 5%. Below that the difference between edited and control traces is within sequencing noise, and the tool says so instead of reporting a number."}},{"@type":"Question","name":"Why do I get a baseline warning?","acceptedAnswer":{"@type":"Answer","text":"Upstream of the cut the two reads should be identical. If less than 80% of the peak composition agrees, the control and the sample are probably from different amplicons or primers, or one read is noisy."}},{"@type":"Question","name":"Is any file uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The .ab1 files are read and analysed in your browser."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -76,37 +76,37 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=b9d946181f"></script>
-  <script src="js/lib/units.js?v=b9d946181f"></script>
-  <script src="js/lib/legacy-keys.js?v=b9d946181f"></script>
-  <script src="js/lib/bench-log.js?v=b9d946181f"></script>
-  <script src="js/lib/bench-mode.js?v=b9d946181f"></script>
-  <script src="js/lib/bench.js?v=b9d946181f"></script>
-  <script src="js/lib/command-palette.js?v=b9d946181f"></script>
-  <script src="js/lib/labdata.js?v=b9d946181f"></script>
-  <script src="js/lib/methods-cite.js?v=b9d946181f"></script>
-  <script src="js/lib/nucleic.js?v=b9d946181f"></script>
-  <script src="js/lib/onboarding.js?v=b9d946181f"></script>
-  <script src="js/lib/pipe-payloads.js?v=b9d946181f"></script>
-  <script src="js/lib/pipe.js?v=b9d946181f"></script>
-  <script src="js/lib/plate.js?v=b9d946181f"></script>
-  <script src="js/lib/qr.js?v=b9d946181f"></script>
-  <script src="js/lib/share.js?v=b9d946181f"></script>
-  <script src="js/lib/solutions.js?v=b9d946181f"></script>
-  <script src="js/lib/tubes.js?v=b9d946181f"></script>
-  <script src="js/ui.js?v=b9d946181f"></script>
-  <script src="js/icons.js?v=b9d946181f"></script>
-  <script src="js/ads.js?v=b9d946181f"></script>
-  <script src="js/store.js?v=b9d946181f"></script>
-  <script src="js/tools-manifest.js?v=b9d946181f"></script>
+  <script src="js/version.js?v=ea1601c7fc"></script>
+  <script src="js/lib/units.js?v=ea1601c7fc"></script>
+  <script src="js/lib/legacy-keys.js?v=ea1601c7fc"></script>
+  <script src="js/lib/bench-log.js?v=ea1601c7fc"></script>
+  <script src="js/lib/bench-mode.js?v=ea1601c7fc"></script>
+  <script src="js/lib/bench.js?v=ea1601c7fc"></script>
+  <script src="js/lib/command-palette.js?v=ea1601c7fc"></script>
+  <script src="js/lib/labdata.js?v=ea1601c7fc"></script>
+  <script src="js/lib/methods-cite.js?v=ea1601c7fc"></script>
+  <script src="js/lib/nucleic.js?v=ea1601c7fc"></script>
+  <script src="js/lib/onboarding.js?v=ea1601c7fc"></script>
+  <script src="js/lib/pipe-payloads.js?v=ea1601c7fc"></script>
+  <script src="js/lib/pipe.js?v=ea1601c7fc"></script>
+  <script src="js/lib/plate.js?v=ea1601c7fc"></script>
+  <script src="js/lib/qr.js?v=ea1601c7fc"></script>
+  <script src="js/lib/share.js?v=ea1601c7fc"></script>
+  <script src="js/lib/solutions.js?v=ea1601c7fc"></script>
+  <script src="js/lib/tubes.js?v=ea1601c7fc"></script>
+  <script src="js/ui.js?v=ea1601c7fc"></script>
+  <script src="js/icons.js?v=ea1601c7fc"></script>
+  <script src="js/ads.js?v=ea1601c7fc"></script>
+  <script src="js/store.js?v=ea1601c7fc"></script>
+  <script src="js/tools-manifest.js?v=ea1601c7fc"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/abif.js?v=b9d946181f"></script>
-  <script src="js/lib/plot.js?v=b9d946181f"></script>
-  <script src="js/lib/figui.js?v=b9d946181f"></script>
-  <script src="js/lib/crispr-edit.js?v=b9d946181f"></script>
-  <script src="js/tools/crispr-edit.js?v=b9d946181f"></script>
+  <script src="js/lib/abif.js?v=ea1601c7fc"></script>
+  <script src="js/lib/plot.js?v=ea1601c7fc"></script>
+  <script src="js/lib/figui.js?v=ea1601c7fc"></script>
+  <script src="js/lib/crispr-edit.js?v=ea1601c7fc"></script>
+  <script src="js/tools/crispr-edit.js?v=ea1601c7fc"></script>
 
-  <script src="js/app.js?v=b9d946181f"></script>
+  <script src="js/app.js?v=ea1601c7fc"></script>
 </body>
 </html>

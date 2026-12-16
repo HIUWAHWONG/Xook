@@ -66,6 +66,82 @@
   const cleanCell = (v) => String(v == null ? "" : v).replace(/[\t\r\n]+/g, " ").trim();
   const isBlankRow = (r) => r.every((c) => cleanCell(c) === "");
 
+  // ---------- dirty-data cleaning (pure) ----------
+
+  const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+
+  /** A finite number, or null for "NA", "NaN", "null", "-", blanks and any other text. */
+  function numOrNull(v) {
+    const s = String(v == null ? "" : v).trim();
+    if (!NUM.test(s)) return null;
+    const n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  /**
+   * Keep one entry per key. The entry with the higher score wins (the first one on a tie or when no
+   * score is given); it holds the position of the first occurrence. Returns {items, removed}.
+   */
+  function dedupe(items, keyFn, scoreFn) {
+    const at = new Map(), out = [];
+    let removed = 0;
+    for (const it of items) {
+      const k = keyFn(it);
+      if (!at.has(k)) { at.set(k, out.length); out.push(it); continue; }
+      removed++;
+      const i = at.get(k);
+      if (scoreFn && scoreFn(it) > scoreFn(out[i])) out[i] = it;
+    }
+    return { items: out, removed };
+  }
+
+  /**
+   * Make a pasted matrix (header row first, identifier in column 0) safe for log2 and PCA maths.
+   * Skips unnamed rows, rows that are all zero or all NA, and, when missing is "row", rows with any
+   * NA, NaN, null or blank value; with missing "cell" those cells are kept as they are for the tool
+   * to ignore and only counted. Rows that share an identifier are reduced to the one with the highest
+   * mean of its valid values. Nothing is changed in the text itself: the returned rows are a copy.
+   * Returns {header, rows, report, summary}; summary is "" when nothing needed cleaning.
+   */
+  function cleanMatrix(matrix, opts) {
+    const o = Object.assign({ missing: "row", noun: "gene", maxRows: Infinity }, opts || {});
+    const header = (matrix[0] || []).map(cleanCell);
+    const width = header.length;
+    const report = { duplicates: 0, allZero: 0, missingRows: 0, missingCells: 0, unnamed: 0 };
+    const kept = [];
+    for (const raw of matrix.slice(1)) {
+      if (isBlankRow(raw)) continue;
+      const name = cleanCell(raw[0]);
+      const vals = [];
+      for (let i = 1; i < width; i++) vals.push(numOrNull(raw[i]));
+      if (!name) { report.unnamed++; continue; }
+      const valid = vals.filter((v) => v != null);
+      if (!valid.length || valid.every((v) => v === 0)) { report.allZero++; continue; }
+      const bad = vals.length - valid.length;
+      if (bad && o.missing === "row") { report.missingRows++; continue; }
+      kept.push({ name, cells: [name].concat(vals.map((v, i) => (v == null ? cleanCell(raw[i + 1]) : String(v)))), bad,
+        mean: valid.reduce((a, b) => a + b, 0) / valid.length });
+    }
+    const d = dedupe(kept, (r) => r.name, (r) => r.mean);
+    report.duplicates = d.removed;
+    d.items.forEach((r) => { report.missingCells += r.bad; });
+    const rows = d.items.slice(0, o.maxRows).map((r) => r.cells);
+    const parts = [];
+    if (report.duplicates) parts.push(plural(report.duplicates, "duplicate " + o.noun + " row", "duplicate " + o.noun + " rows") + " deduplicated");
+    if (report.allZero) parts.push(plural(report.allZero, "all-zero/NA row", "all-zero/NA rows") + " skipped");
+    if (report.missingRows) parts.push(plural(report.missingRows, "row", "rows") + " with NA values skipped");
+    if (report.unnamed) parts.push(plural(report.unnamed, "row", "rows") + " without an ID skipped");
+    if (report.missingCells) parts.push(plural(report.missingCells, "NA cell", "NA cells") + " ignored");
+    return { header, rows, report, summary: parts.length ? "Auto-cleaned: " + parts.join(", ") : "" };
+  }
+
+  /** The quiet line above a figure: hidden until set() gets a summary, so clean data adds no noise. */
+  function cleanNote() {
+    const el = XK.ui.h("p", { class: "clean-note", role: "status" });
+    el.hidden = true;
+    return { el, set(summary) { el.textContent = summary || ""; el.hidden = !summary; } };
+  }
+
   /**
    * A matrix back to text, as TSV: a tab never appears in a term name, a comma often does, and
    * every tool's parser reads tabs. Blank rows are dropped; a table with nothing in it but the
@@ -362,6 +438,7 @@
     return api;
   }
 
-  XK.dataTable = { create, normalize, parse, serialize, bind, layout, validate, checkValue, template, emptyMatrix, defaultHeader, AUTO_TEXT_ROWS };
+  XK.dataTable = { create, normalize, parse, serialize, bind, layout, validate, checkValue, template, emptyMatrix, defaultHeader, AUTO_TEXT_ROWS,
+    cleanMatrix, dedupe, numOrNull, cleanNote };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.dataTable;
 })(typeof globalThis !== "undefined" ? globalThis : this);

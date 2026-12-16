@@ -387,7 +387,7 @@ test("the tool is registered, lazy-loads its library and has an icon, SEO text a
   for (const id of ["plate", "serial-dilution", "lab-flow", "plate-reader-parser"]) {
     assert.ok(seo["liquid-handler"].related.includes(id) && seo[id].related.includes("liquid-handler"), "two-way link with " + id);
   }
-  assert.match(read("CHANGELOG.md").split("\n").slice(0, 6).join("\n"), /\[Automated liquid handler simulator\]\(#\/liquid-handler\)/);
+  assert.match(read("CHANGELOG.md").split("\n").slice(0, 12).join("\n"), /\[Automated liquid handler simulator\]\(#\/liquid-handler\)/);
   assert.doesNotMatch(tool + read("js/lib/liquid-handler.js"), /innerHTML\s*\+=/);
   assert.doesNotMatch(tool + read("js/lib/liquid-handler.js"), /[^\x00-\x7f]/.source.length ? /[一-鿿]/ : /$^/, "no Chinese text in the code");
 });

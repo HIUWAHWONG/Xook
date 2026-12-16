@@ -21,7 +21,7 @@
   XK.registerTool({
     id: "pca",
     method: "<p>Each feature (row) is centred across samples (after optional log<sub>2</sub>(x + 1)), the sample covariance of the centred rows is built, and its eigenvectors are found with the Jacobi method; PC scores are the projections and % variance = eigenvalue / sum of eigenvalues.</p><p class=\"note\">Scope: unsupervised and unscaled, so high-variance features dominate; with few samples a pattern can come from one sample.</p>",
-    needs: ["grid", "stats", "plot", "figui"],
+    needs: ["grid", "datatable", "stats", "plot", "figui"],
     title: "PCA analysis",
     symbol: "PC",
     category: "Data & plots",
@@ -44,12 +44,14 @@
       const modeSel = h("select", { "data-no-remember": "", "aria-label": "Labels", onchange: () => { labelMode = modeSel.value; labelUserSet = true; runPCA(); } },
         [["smart", "Smart"], ["hover", "Hover"], ["off", "Off"]].map(([v, t]) => h("option", { value: v }, t)));
       const err = h("div", { class: "fig-error" }, "");
+      const note = XK.dataTable.cleanNote();
       const stage = h("div", { class: "fig-stage" });
       const outCard = h("div", { class: "card", style: "display:none" }, [
         h("div", { class: "tk-r", style: "justify-content:space-between" }, [
           h("strong", {}, "PCA Scatter Plot (PC1 vs PC2)"),
           h("label", { class: "pca-labels" }, "Labels:", modeSel)
         ]),
+        note.el,
         h("div", { style: "overflow-x:auto;text-align:center" }, [stage]),
         XK.figui.exportBar(() => stage.querySelector("svg"), "pca")
       ]);
@@ -57,25 +59,26 @@
         err.textContent = "";
         const raw = box.value.trim();
         if (!raw) { err.textContent = "Upload a CSV/TSV file or click Load Demo Data first."; return; }
-        const ls = raw.split(/\r?\n/).filter(Boolean);
-        if (ls.length < 4) { err.textContent = "Need header + at least 3 feature rows."; return; }
-        const sep = ls[0].includes("\t") ? "\t" : ",";
-        const samples = ls[0].split(sep).slice(1).map(s => s.trim());
+        const parsed = XK.dataTable.parse(raw);
+        if (parsed.length < 4) { note.set(""); err.textContent = "Need header + at least 3 feature rows."; return; }
+        const samples = parsed[0].slice(1).map(s => String(s).trim());
         const nS = samples.length;
-        if (nS < 3) { err.textContent = "PCA requires at least 3 sample columns."; return; }
+        if (nS < 3) { note.set(""); err.textContent = "PCA requires at least 3 sample columns."; return; }
 
         const useLog = logSel.value === "log2";
+        // NA rows, all-zero rows and repeated feature names are removed first, so log2 and the covariance stay finite.
+        const cleaned = XK.dataTable.cleanMatrix(parsed, { missing: "row", noun: "feature" });
         const features = [];
-        let skipped = 0, negatives = 0;
-        for (let i = 1; i < ls.length; i++) {
-          const parts = ls[i].split(sep).slice(1).map(s => parseFloat(s.trim()));
-          if (parts.length < nS || parts.some(isNaN)) { skipped++; continue; }
+        let negatives = 0;
+        for (const r of cleaned.rows) {
+          const parts = r.slice(1).map(Number);
           if (parts.some(v => v < 0)) negatives++;
           const row = useLog ? parts.map(v => Math.log2(Math.max(0, v) + 1)) : parts;
           const mean = row.reduce((a, b) => a + b, 0) / nS;
           const centered = row.map(v => v - mean);
-          if (centered.some(v => Math.abs(v) > 1e-9)) features.push(centered);
+          if (centered.some(v => Math.abs(v) > 1e-9)) features.push(centered);;
         }
+        note.set(cleaned.summary);
         if (features.length < 2) { err.textContent = "Not enough variable features for PCA."; return; }
 
         // The decomposition is XK.stats.pca, checked against numpy.linalg.eigh: it centres each
@@ -132,7 +135,6 @@
         }
         stage.appendChild(fig.svg);
         const warn = [];
-        if (skipped) warn.push(skipped + " row" + (skipped === 1 ? " was" : "s were") + " skipped because a value was missing or not a number.");
         if (nS < 6) warn.push("Only " + nS + " samples: a PCA on so few points can be driven by one sample, so confirm any pattern with more replicates.");
         if (res.components[0].explained + res.components[1].explained < 40) warn.push("PC1 and PC2 together explain only " + (res.components[0].explained + res.components[1].explained).toFixed(1) + "% of the variance: the plot hides most of the structure in the data.");
         if (useLog && negatives) warn.push(negatives + " row" + (negatives === 1 ? " has" : "s have") + " negative values, which log2(x+1) clips to 0. Choose 'no transform' if the data are already log-scaled.");

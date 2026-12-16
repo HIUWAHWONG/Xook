@@ -59,6 +59,8 @@
       const fdrIn = h("input", { type: "number", step: "0.01", value: "0.05", oninput: () => renderOut() });
       const hint = h("div", { style: "font-size:.76rem;opacity:.75;margin-bottom:.5rem" }, "Columns: none");
       const err = h("div", { class: "fig-error" }, "");
+      const note = XK.dataTable.cleanNote();
+      let cleanSummary = "";
       const stats = h("div", { class: "tk-grid" }), tbl = h("div", { class: "table-wrap" });
       const stage = h("div", { class: "fig-stage" });
       const sendHost = h("div");
@@ -71,14 +73,15 @@
             h("button", { class: "btn", type: "button", onclick: () => exportCsv() }, "Export CSV")
           ])
         ]),
-        stats, stage, sendHost, tbl
+        note.el, stats, stage, sendHost, tbl
       ]);
       function parse(guess) {
         const raw = box.value.trim(); if (!raw) { headers = []; rows = []; return; }
-        const ls = raw.split(/\r?\n/).filter(Boolean); if (ls.length < 2) return;
-        const sep = ls[0].includes("\t") ? "\t" : ",";
-        headers = ls[0].split(sep).map(s => s.trim());
-        rows = ls.slice(1).map(l => l.split(sep).map(s => s.trim()));
+        const parsed = XK.dataTable.parse(raw); if (parsed.length < 2) return;
+        // A missing cell stays a missing cell here (a group needs only 2 numbers), but all-zero/NA rows and repeated gene names go.
+        const cleaned = XK.dataTable.cleanMatrix(parsed, { missing: "cell" });
+        headers = cleaned.header; rows = cleaned.rows; cleanSummary = cleaned.summary;
+        note.set(cleanSummary);
         hint.textContent = "Columns: " + headers.map((n, i) => `[${i + 1}] ${n}`).join(" |");
         if (guess && headers.length >= 5) {
           const half = Math.floor((headers.length - 1) / 2);
@@ -153,7 +156,9 @@
         if (up + dn === 0) warn.push("Nothing passes FDR " + fdr + " and |log2FC| " + fc + ". Loosen a threshold only if it was not chosen in advance.");
         const aEl = XK.benchAlerts(warn); if (aEl) stage.appendChild(aEl);
         const fBar = XK.formulaBar("Welch t test per gene on " + (m.lin ? "log2(x + 1)" : "log-scale") + " values, " + m.n1 + " vs " + m.n2
-          + " replicates, Benjamini-Hochberg FDR; thresholds FDR <= " + fdr + ", |log2FC| >= " + fc + ": " + up + " up, " + dn + " down of " + results.length);
+          + " replicates, Benjamini-Hochberg FDR; thresholds FDR <= " + fdr + ", |log2FC| >= " + fc + ": " + up + " up, " + dn + " down of " + results.length,
+          // The numbers Pin baseline compares when a cutoff is changed.
+          [{ label: "DEGs", num: up + dn, unit: "DEGs" }, { label: "Up", num: up, unit: "" }, { label: "Down", num: dn, unit: "" }]);
         if (fBar) stage.appendChild(fBar);
         // Copy Methods: the per-gene Welch test and BH step that run() applied, with the cutoffs now set.
         const mRow = XK.methodsCite.row();

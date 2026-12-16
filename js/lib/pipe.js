@@ -42,6 +42,92 @@
   }
   const alive = (p) => Date.now() >= p.ts && Date.now() - p.ts < TTL_MS;
 
+  // ---- workflow chain: the tools a person came through, kept for the tab so a refresh keeps the breadcrumb ----
+  const CHAIN_KEY = "xk.chain", MAX_CHAIN = 6, MAX_STATE = 20000, MAX_SUMMARY = 80;
+  let chainMemory = null;
+  function readChain() {
+    const s = store();
+    let raw = chainMemory;
+    if (s) { try { raw = s.getItem(CHAIN_KEY); } catch (e) { raw = chainMemory; } }
+    try {
+      const c = raw ? JSON.parse(raw) : null;
+      return c && Array.isArray(c.nodes) && typeof c.target === "string" ? c : { nodes: [], target: "" };
+    } catch (e) { return { nodes: [], target: "" }; }
+  }
+  function writeChain(c) {
+    if (!c.nodes.length) { clearChain(); return; }
+    const raw = JSON.stringify(c);
+    chainMemory = raw;
+    const s = store();
+    if (s) { try { s.setItem(CHAIN_KEY, raw); } catch (e) { /* the memory copy still works */ } }
+  }
+  function clearChain() {
+    chainMemory = null;
+    const s = store();
+    if (s) { try { s.removeItem(CHAIN_KEY); } catch (e) { /* ignore */ } }
+  }
+  const squash = (v, n) => { const t = String(v == null ? "" : v).replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "\u2026" : t; };
+
+  /** Add the sending tool as the newest upstream node; a chain that does not end at the sender starts over. */
+  function pushChain(src, target) {
+    let c = readChain();
+    if (c.target !== src.id) c = { nodes: [], target: "" };
+    const at = c.nodes.findIndex((n) => n.id === src.id);
+    if (at >= 0) c.nodes = c.nodes.slice(0, at);   // going round again: the earlier visit is replaced
+    const state = typeof src.state === "string" && src.state.length <= MAX_STATE ? src.state : "";
+    c.nodes.push({ id: String(src.id || ""), title: String(src.title || src.id || ""), summary: squash(src.summary, MAX_SUMMARY), state });
+    if (c.nodes.length > MAX_CHAIN) c.nodes = c.nodes.slice(-MAX_CHAIN);
+    c.target = target;
+    writeChain(c);
+  }
+  /** The upstream nodes for a tool: only when the chain ends at it. */
+  function chainFor(toolId) {
+    const c = readChain();
+    return c.target === toolId ? c.nodes : [];
+  }
+  /** Leaving the tool a chain ends at (and not arriving through a new hand-over) ends the chain. */
+  function settleChain(toolId) {
+    const c = readChain();
+    if (c.nodes.length && c.target !== toolId && !hasPipe(toolId)) clearChain();
+  }
+  /** "Upstream: A (summary) \u2192 B \u2192 Current: C", the plain text of the breadcrumb. */
+  function chainText(nodes, currentTitle) {
+    if (!nodes.length) return "";
+    const named = nodes.map((n) => n.title + (n.summary ? " (" + n.summary + ")" : ""));
+    return "Upstream: " + named.join(" \u2192 ") + " \u2192 Current: " + currentTitle;
+  }
+  /** Step back to an upstream node: the chain is cut before it. Returns the hash that reopens it with its inputs. */
+  function rewind(index) {
+    const c = readChain();
+    const node = c.nodes[index];
+    if (!node) return null;
+    c.nodes = c.nodes.slice(0, index);
+    c.target = node.id;
+    writeChain(c);
+    return "#/" + node.id + (node.state ? "?s=" + node.state : "");
+  }
+  /** The breadcrumb bar for a tool, or null when it was not reached through Send to. */
+  function breadcrumb(toolId, currentTitle) {
+    const nodes = chainFor(toolId);
+    if (!nodes.length || !root.document || !XK.ui || !XK.ui.h) return null;
+    const h = XK.ui.h;
+    const bar = h("nav", { class: "crumb-bar", "aria-label": "Workflow" });
+    nodes.forEach((n, i) => {
+      if (i === 0) bar.appendChild(h("span", { class: "crumb-label" }, "Upstream:"));
+      const btn = h("button", { type: "button", class: "crumb-node", title: "Back to " + n.title + (n.state ? " with its inputs" : "") },
+        n.title + (n.summary ? " (" + n.summary + ")" : ""));
+      btn.addEventListener("click", () => {
+        const hash = rewind(i);
+        if (hash && root.location) root.location.hash = hash;
+      });
+      bar.appendChild(btn);
+      bar.appendChild(h("span", { class: "crumb-arrow", "aria-hidden": "true" }, "\u2192"));
+    });
+    bar.appendChild(h("span", { class: "crumb-label" }, "Current:"));
+    bar.appendChild(h("span", { class: "crumb-here" }, currentTitle));
+    return bar;
+  }
+
   /** The tool the user is on, so a packet can say where it came from. app.js sets XK.pipeSource. */
   function currentSource() {
     try { return (typeof XK.pipeSource === "function" && XK.pipeSource()) || {}; } catch (e) { return {}; }
@@ -55,6 +141,7 @@
     const packet = { target, sourceId: String(src.id || ""), sourceTitle: String(src.title || src.id || ""),
       payload: payload === undefined ? null : payload, ts: Date.now() };
     try { write(packet); } catch (e) { return null; }   // a payload that cannot be serialised
+    if (src.id) pushChain(src, target);
     if (root.location) root.location.hash = "#/" + target;
     return packet;
   }
@@ -90,7 +177,7 @@
     return bar;
   }
 
-  XK.pipe = { KEY, TTL_MS, sendTo, consumePipe, hasPipe, clear };
+  XK.pipe = { KEY, TTL_MS, sendTo, consumePipe, hasPipe, clear, chainFor, chainText, settleChain, rewind, breadcrumb, clearChain };
   XK.sendTo = sendTo;
   XK.consumePipe = consumePipe;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipe;

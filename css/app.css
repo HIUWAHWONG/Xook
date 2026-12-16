@@ -857,7 +857,7 @@ button, a, .chip, .tool-card, summary, label { touch-action: manipulation; }
 .bench-alert-dot { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-top: 1px;
   border-radius: 50%; font-size: 11px; font-weight: 700; background: var(--warn); color: #fff; }
   border-radius: 50%; font-size: 11px; font-weight: 700; background: currentColor; color: var(--panel); }
-.formula-bar { display: flex; align-items: flex-start; min-width: 0; justify-content: space-between; gap: 8px; margin-top: 12px;
+.formula-bar { display: flex; flex-wrap: wrap; align-items: flex-start; min-width: 0; justify-content: space-between; gap: 8px; margin-top: 12px;
   padding: 7px 10px; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); }
 .formula-text { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
   color: var(--muted); white-space: normal; overflow-wrap: anywhere; flex: 1 1 0; min-width: 0; }
@@ -1229,3 +1229,18 @@ body.bench-open { overflow: hidden; }
 .news-item span { color: var(--muted); }
 .news-all { padding: 6px 10px; font-size: 12px; color: var(--accent); text-decoration: none; }
 @media print { .result-hint, .news-pop { display: none; } }
+
+/* One faint line above a figure, only when the input had to be cleaned. */
+.clean-note { margin: 0 0 6px; font-size: .74rem; color: var(--muted, #6e6e73); opacity: .85; }
+.clean-note[hidden] { display: none; }
+
+/* Workflow breadcrumb under the tool title, shown after a Send to hop. */
+.crumb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+.crumb-label { font-weight: 600; }
+.crumb-node { min-height: 0 !important; padding: 2px 8px; font: inherit; color: var(--text); background: var(--accent-soft); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.crumb-node:hover { border-color: var(--accent); }
+.crumb-here { color: var(--text); font-weight: 600; }
+
+/* The baseline comparison sits on its own row under the formula. */
+.baseline-diff { flex: 1 1 100%; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.baseline-diff[hidden] { display: none; }

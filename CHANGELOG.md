@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.18.0 (2026-12-16)
+
+- [Dirty-data tolerance, workflow breadcrumb &amp; Pin baseline](#/de-analysis) makes the matrix tools (differential expression, heatmap, PCA, enrichment plot) skip NA, NaN, null, blank and all-zero rows and keep one row per repeated gene or term, with a faint &ldquo;Auto-cleaned&rdquo; line above the figure only when something was cleaned. After a Send to hop the next tool shows an Upstream &rarr; Current path that survives a refresh and takes you back with the upstream inputs, and the formula bar gains a Pin baseline button that shows how later changes compare with the pinned numbers.
+
 ## 3.17.0 (2026-12-16)
 
 - [Automated liquid handler simulator](#/liquid-handler) dry-runs a pipetting protocol on a virtual deck before a robot touches it: it blocks any step that would draw a tube below its dead volume (and says how much more to load), changes the tip only when a different reagent or a high-to-low concentration step requires it, and rings in red every well above the DMSO limit with the adjustment. A clean run exports an Opentrons OT-2 or Flex Python protocol or a CSV worklist, and the serial dilution, plate layout and PCR master mix tools can send their results to it. It never puts a tip that has touched a plate well back into a stock tube, refuses to export a script in which every transfer is blocked, supports Aqueous, Viscous and Volatile liquid classes, auto-mixes wells that receive several liquids or feed later steps, offers a multi-dispense mode, estimates runtime and tip racks, and previews the Python script before download. It checks protocol logic only (volumes are additive; flow rates, pauses and the runtime are generic estimates), so confirm the script in the Opentrons simulator and with a water test.
