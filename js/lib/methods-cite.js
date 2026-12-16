@@ -45,6 +45,8 @@
       full: "Nelder, J. A. & Mead, R. A simplex method for function minimization. Comput. J. 7, 308–313 (1965)." },
     tide: { short: "Brinkman et al., 2014",
       full: "Brinkman, E. K., Chen, T., Amendola, M. & van Steensel, B. Easy quantitative assessment of genome editing by sequence trace decomposition. Nucleic Acids Res. 42, e168 (2014). doi:10.1093/nar/gku936", doi: "10.1093/nar/gku936" },
+    gibson: { short: "Gibson et al., 2009",
+      full: "Gibson, D. G. et al. Enzymatic assembly of DNA molecules up to several hundred kilobases. Nat. Methods 6, 343–345 (2009). doi:10.1038/nmeth.1318", doi: "10.1038/nmeth.1318" },
     ice: { short: "Conant et al., 2022",
       full: "Conant, D. et al. Inference of CRISPR edits from Sanger trace data. CRISPR J. 5, 123–130 (2022). doi:10.1089/crispr.2021.0113", doi: "10.1089/crispr.2021.0113" },
   };

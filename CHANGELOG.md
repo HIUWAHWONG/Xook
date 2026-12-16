@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.12.0 (2026-12-16)
+
+- [In-silico cloning simulator](#/cloning-sim) assembles a vector and up to three inserts by Gibson-style overlaps or two-enzyme restriction ligation, draws the plasmid map and a diagnostic digest or colony PCR gel, checks overlaps, orientation and reading frame, and exports FASTA. It rehearses ideal sequence only; confirm real constructs by sequencing the junctions.
+
 ## 3.11.0 (2026-12-15)
 
 - [Sample size &amp; power](#/power) and every other tool&#39;s header now has **Copy Result &amp; Link**, which copies two plain lines for a lab notebook or message, &ldquo;Result: &hellip;&rdquo; and &ldquo;Reproduce: https://xook.uk/#/&hellip;?s=&hellip;&rdquo;, and says &ldquo;Result &amp; link copied&rdquo; (before a result exists it copies the link alone and says so). All eleven references behind Copy Methods were re-checked against PubMed or the publisher and now carry their DOI, and Sample size, Standard curve, PCA, Enzyme kinetics, Protein MW, Dose-response, qPCR, Heatmap and Bar plot gained a &ldquo;How it&#39;s calculated&rdquo; fold with the formula, its source where one was verified, and where it stops being valid.

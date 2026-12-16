@@ -73,6 +73,8 @@
           + "Forward " + fwdPrimer.length + " nt, annealing Tm " + fwdTm.toFixed(1) + " C; "
           + "reverse " + revPrimer.length + " nt, annealing Tm " + revTm.toFixed(1) + " C.");
         if (fEl) outBox.appendChild(fEl);
+        outBox.appendChild(XK.pipeSendRow([{ target: "cloning-sim", label: "In-silico cloning simulator",
+          build: () => XK.pipeData.fromGibson(up, ins, dn, ol) }]));
       }
 
       root.append(h("div", { class: "tk-w" }, [

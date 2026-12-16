@@ -81,6 +81,10 @@
   I["crispr-edit"] = '<path d="M3 15c1.5 0 1.5-6 3-6s1.5 6 3 6" /><path d="M12 3v18" stroke-dasharray="2 2"/>'
     + '<path d="M13 15c1.5 0 1.5-7 3-7s1.5 7 3 7M14.5 15c1.5 0 1.5-3.5 3-3.5s1.5 3.5 3 3.5"/><path d="M3 19h18"/>';
 
+  // A plasmid ring with a fragment arc inserted and a junction tick: assembly at a glance.
+  I["cloning-sim"] = '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 6.9 4" stroke-width="3.2"/>'
+    + '<path d="M19.4 5.4v3.4h-3.4"/><path d="M12 2v3M12 19v3M3 12h2"/>';
+
   root.XK.icons = I;
   if (typeof module !== "undefined" && module.exports) module.exports = I;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -94,6 +94,10 @@
         const fBar = XK.formulaBar(seq.length + " bp " + (isCirc ? "circular" : "linear") + " sequence; single cutters: "
           + (singles.length ? singles.join(", ") : "none among the listed enzymes"));
         if (fBar) formulaHost.appendChild(fBar);
+        // Hand the sequence on as a vector, with the first two single cutters as its cloning enzymes.
+        const cloneable = singles.filter((n) => n !== "BsaI")   /* the simulator has no Type IIS model */;
+        formulaHost.appendChild(XK.pipeSendRow([{ target: "cloning-sim", label: "In-silico cloning simulator",
+          build: () => XK.pipeData.fromRestriction(seq, cloneable) }]));
       }
 
       root.append(h("div", { class: "tk-w" }, [

@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "3.11.0";
+  root.XK.version = "3.12.0";
   root.XK.updates = [
+    {
+      "version": "3.12.0",
+      "date": "2026-12-16",
+      "title": "In-silico cloning simulator",
+      "text": "assembles a vector and up to three inserts by Gibson-style overlaps or two-enzyme restriction ligation, draws the plasmid map and a…",
+      "href": "#/cloning-sim"
+    },
     {
       "version": "3.11.0",
       "date": "2026-12-15",
@@ -53,14 +60,7 @@
       "title": "Flow cytometry panel & compensation",
       "text": "now models the long red tail of PE emission, so PE into PerCP-Cy5.5 reads about 18% instead of near zero.",
       "href": "#/flow-panel"
-    },
-    {
-      "version": "3.4.0",
-      "date": "2026-12-15",
-      "title": "Flow cytometry panel & compensation",
-      "text": "matches fluorophores to your antigens, draws an estimated spillover heat map, warns about dim-dye and tandem-dye traps and writes the…",
-      "href": "#/flow-panel"
     }
   ];
-  root.XK.recentTools = ["power","barplot"];
+  root.XK.recentTools = ["cloning-sim","power"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

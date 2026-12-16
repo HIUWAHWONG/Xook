@@ -160,8 +160,8 @@
   "date": "2026-12-14"
  },
  "recipes.html": {
-  "hash": "c921a1ed6c994e4b",
-  "date": "2026-12-15"
+  "hash": "10c468c56565b094",
+  "date": "2026-12-16"
  },
  "1-kb-plus-dna-ladder-reference.html": {
   "hash": "f3372fd3772db382",
@@ -244,20 +244,20 @@
   "date": "2026-12-15"
  },
  "reference.html": {
-  "hash": "6f1f463d164bbdef",
-  "date": "2026-12-15"
+  "hash": "089c322ed72c7338",
+  "date": "2026-12-16"
  },
  "index.html": {
-  "hash": "8cdb1568d06bd32f",
-  "date": "2026-12-15"
+  "hash": "49aeab81e53ea5bf",
+  "date": "2026-12-16"
  },
  "acid-base-molarity-calculator.html": {
   "hash": "641bff4cdd5b4f98",
   "date": "2026-12-15"
  },
  "gel-sim-calculator.html": {
-  "hash": "b71b1e1ced5749e1",
-  "date": "2026-12-15"
+  "hash": "8a3667fdc8fdea2d",
+  "date": "2026-12-16"
  },
  "antibiotics-calculator.html": {
   "hash": "9b39e93efc42cd2a",
@@ -280,8 +280,8 @@
   "date": "2026-12-15"
  },
  "biochem-sim-calculator.html": {
-  "hash": "363e290f4142120d",
-  "date": "2026-12-15"
+  "hash": "8ed7739c4c958d2e",
+  "date": "2026-12-16"
  },
  "buffer-ph-calculator.html": {
   "hash": "6d9860c6a9bd072b",
@@ -380,8 +380,12 @@
   "date": "2026-12-15"
  },
  "gibson-calculator.html": {
-  "hash": "f48aa17566ec5541",
-  "date": "2026-12-15"
+  "hash": "98976927d6e6bac4",
+  "date": "2026-12-16"
+ },
+ "cloning-sim-calculator.html": {
+  "hash": "e6bd726057449596",
+  "date": "2026-12-16"
  },
  "molarity-calculator.html": {
   "hash": "0a78da9f5039431d",
@@ -412,8 +416,8 @@
   "date": "2026-12-15"
  },
  "plasmid-map-calculator.html": {
-  "hash": "fc5dbc896f849db5",
-  "date": "2026-12-15"
+  "hash": "e653449f9d4825f3",
+  "date": "2026-12-16"
  },
  "plate-calculator.html": {
   "hash": "abb84657c8c1eb77",
@@ -448,8 +452,8 @@
   "date": "2026-12-15"
  },
  "restriction-calculator.html": {
-  "hash": "4faf65f57539408a",
-  "date": "2026-12-15"
+  "hash": "53653b3618dd8fe0",
+  "date": "2026-12-16"
  },
  "rotor-k-calculator.html": {
   "hash": "1ae06ac646327283",
@@ -460,8 +464,8 @@
   "date": "2026-12-15"
  },
  "crispr-edit-calculator.html": {
-  "hash": "d3790386cb0f6603",
-  "date": "2026-12-15"
+  "hash": "1aa4d31d13346a43",
+  "date": "2026-12-16"
  },
  "msa-viewer-calculator.html": {
   "hash": "8402c1cac14bb58d",
@@ -504,8 +508,8 @@
   "date": "2026-12-15"
  },
  "lab-flow-calculator.html": {
-  "hash": "cf7056af9c169330",
-  "date": "2026-12-15"
+  "hash": "6d3092a34ad6c3a9",
+  "date": "2026-12-16"
  },
  "about.html": {
   "hash": "ffa42a2f81b9ae35",

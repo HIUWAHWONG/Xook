@@ -132,6 +132,33 @@
     return { data: lines.join("\n"), yLabel: "Viability (% of " + clean(p.control) + ")", note: p.rows.length + " doses, normalized to " + clean(p.control) + "." };
   }
 
+
+  // ---- gibson / restriction -> cloning-sim ----
+  const dna = (v) => String(v == null ? "" : v).toUpperCase().replace(/[^ACGT]/g, "");
+  /** Gibson primer inputs: the opened vector (downstream flank first, upstream flank last) and the arm-flanked insert. */
+  function fromGibson(up, ins, dn, ol) {
+    up = dna(up); ins = dna(ins); dn = dna(dn);
+    const k = Math.max(0, Math.min(ol | 0, up.length, dn.length));
+    if (!ins || k < 12) return null;
+    return { kind: "seamless", vector: dn + up, fragments: [{ name: "Insert (Gibson primers)", seq: up.slice(-k) + ins + dn.slice(0, k) }],
+      note: "Only the flanks of the vector were known, so paste your full linearised backbone to replace them." };
+  }
+  /** A plasmid sequence and the first two enzymes that cut it once, to use as the vector. */
+  function fromRestriction(seq, enzymes) {
+    seq = dna(seq);
+    if (seq.length < 20) return null;
+    return { kind: "restriction", vector: seq, enzymes: (enzymes || []).slice(0, 2).map(String), note: "Add the insert carrying the same two sites." };
+  }
+  /** What cloning-sim needs, or null: {kind, vector, fragments[], enzymes[], note}. */
+  function cloningFill(p) {
+    if (!p || typeof p !== "object") return null;
+    const vector = dna(p.vector);
+    if (!vector || (p.kind !== "seamless" && p.kind !== "restriction")) return null;
+    const fragments = (Array.isArray(p.fragments) ? p.fragments : []).slice(0, 3)
+      .map((f, i) => ({ name: clean(f && f.name) || "Insert " + (i + 1), seq: dna(f && f.seq) })).filter((f) => f.seq);
+    return { kind: p.kind, vector, fragments, enzymes: Array.isArray(p.enzymes) ? p.enzymes.slice(0, 2).map(String) : [], note: clean(p.note) };
+  }
+
   /** A restrained "Send to" row. items: [{target, label, build}]; build() returns a payload or null. */
   function sendRow(items) {
     const h = XK.ui.h;
@@ -144,7 +171,7 @@
     return row;
   }
 
-  XK.pipeData = { fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill };
+  XK.pipeData = { fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill };
   XK.pipeSendRow = sendRow;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipeData;
 })(typeof globalThis !== "undefined" ? globalThis : this);

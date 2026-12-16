@@ -19,6 +19,7 @@
 
 - [Agarose & SDS-PAGE gel simulator](https://xook.uk/gel-sim): Run an agarose or SDS-PAGE gel on screen: ladder, voltage and time, before you pour one.
 - [Biochem equation visualizer](https://xook.uk/biochem-sim): Hill, PCR, titration, FRET and peak resolution, each as a curve you can move.
+- [In-silico cloning simulator](https://xook.uk/cloning-sim): Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything.
 - [Sanger CRISPR editing analyzer](https://xook.uk/crispr-edit): Estimate CRISPR editing efficiency and frameshift rate from a control and an edited Sanger .ab1 read, locally in your browser.
 - [Wet-lab flow simulator](https://xook.uk/lab-flow): Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.
 

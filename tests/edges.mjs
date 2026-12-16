@@ -463,6 +463,34 @@ for (const id of ["lab-flow", "biochem-sim", "ab1-viewer", "upset-plot", "molecu
 }
 await p.close();
 
+// ---- the in-silico cloning simulator ----
+p = await open("cloning-sim");
+check("cloning-sim", "the demo assembles and reports the frame", await body(p), /Assembled length 977 bp circular[\s\S]*in frame from position \d+, 96 aa/);
+check("cloning-sim", "the scope is stated once, plainly", await body(p), /Scope: an idealised rehearsal on exact sequence matches/);
+const frag1 = p.getByLabel("Fragment 1");
+const fragText = await frag1.inputValue();
+await frag1.fill(fragText.replace("GTGAGC", "GTGTAGC"));
+await p.waitForTimeout(300);
+check("cloning-sim", "a shifted insert is reported", await body(p), /(Frameshift|Premature stop codon)/);
+await frag1.fill(fragText.slice(14, -14));
+await p.waitForTimeout(300);
+check("cloning-sim", "a fragment with no usable overlap is explained", await body(p), /No 12\+ bp end overlap/);
+await frag1.fill(fragText);
+await p.getByLabel("Verification gel").selectOption("pcr");
+await p.waitForTimeout(300);
+check("cloning-sim", "colony PCR sizes are listed", await body(p), /empty vector 2\d\d bp; positive clone [\d,]+ bp/);
+const cloneBands = await p.locator(".cl-gel rect[fill-opacity]").count();
+if (cloneBands < 20) { console.log(`  !! cloning-sim / only ${cloneBands} bands drawn`); bad++; }
+else console.log(`  ok cloning-sim / ${cloneBands} bands on the verification gel`);
+await p.getByLabel("Cloning mode").selectOption("restriction");
+await p.getByRole("button", { name: "Load demo construct" }).click();
+await p.waitForTimeout(300);
+check("cloning-sim", "restriction demo ligates", await body(p), /EcoRI \/ BamHI, \d+ bp stuffer removed/);
+await p.locator(`.fig-field:has(span:text-is("Enzyme 2")) select`).selectOption("EcoRI");
+await p.waitForTimeout(300);
+check("cloning-sim", "one enzyme twice warns about orientation", await body(p), /compatible/);
+await p.close();
+
 // ---- the gel simulator ----
 p = await open("gel-sim");
 await p.waitForTimeout(400);
