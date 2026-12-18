@@ -1653,7 +1653,7 @@ Pitfalls:
 
 URL: https://xook.uk/ripa-lysis-buffer-recipe
 
-How to make RIPA buffer: Tris, NaCl, NP-40, deoxycholate and SDS for 100 mL, 500 mL and 1 L, and when to add protease and phosphatase inhibitors.
+Complete 1X RIPA lysis buffer formulation plus instant 100X protease/phosphatase inhibitor dilution calculator.
 
 Quantities (100 mL | 500 mL | 1 L):
 - 1M Tris-HCl pH 8.0 | 5 mL | 25 mL | 50 mL
