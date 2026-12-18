@@ -418,6 +418,24 @@
         h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, c.title), h("span", { class: "tool-card-sum" }, c.text))))));
   }
 
+  /**
+   * "New here?" row: three short lab stories, each with a one-click start that opens the first tool
+   * with example values or example data already in place.
+   */
+  function walkthroughCards() {
+    const O = XK.onboarding;
+    if (!O || !O.WALKTHROUGHS) return null;
+    const names = (w) => w.tools.map((id) => (byId(id) || {}).title).filter(Boolean).join(" \u2192 ");
+    return h("section", { class: "home-group home-walk" },
+      h("div", { class: "group-head" }, h("h2", { class: "group-title" }, "New here? Start with a real lab walkthrough"),
+        h("span", { class: "group-note" }, "Three short stories from the bench, with example data ready to go")),
+      h("div", { class: "walk-grid" }, O.WALKTHROUGHS.map((w) => h("article", { class: "walk-card", "data-walkthrough": w.id },
+        h("h3", { class: "walk-title" }, w.title),
+        h("p", { class: "walk-text" }, w.text),
+        h("p", { class: "walk-tools" }, names(w)),
+        h("a", { class: "btn btn-primary walk-go", href: w.href }, "Try this workflow \u2192")))));
+  }
+
   function card(t) {
     return h("a", { class: "tool-card", href: "#/" + t.id },
       tile(t), h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, t.title), h("span", { class: "tool-card-sum" }, t.summary)),
@@ -547,6 +565,8 @@
         .map(byId).filter(Boolean).slice(0, 9);
       section(own.length ? "Quick access" : "Most used", picks,
         own.length ? "Your pinned and recent tools" : null, "quick");
+      const walk = walkthroughCards();
+      if (walk) sections.push(walk);
       const chains = chainCards();
       if (chains) sections.push(chains);
       for (const c of categories()) section(c, tools.filter((t) => t.category === c), catInfo(c).blurb);
@@ -1177,6 +1197,22 @@
     try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
   }
 
+  /**
+   * A walkthrough link ends in ?try=1: press the tool's own "Load example/demo" button once it exists.
+   * A tool loaded on demand renders a moment after the route, so look for the button for a few seconds.
+   */
+  function loadSampleWhenReady(toolId) {
+    const O = XK.onboarding;
+    let tries = 0;
+    const look = () => {
+      if (current !== toolId) return;
+      const btn = [...main.querySelectorAll("button")].find((b) => O && O.SAMPLE_BUTTON.test(b.textContent.trim()));
+      if (btn) { btn.click(); return; }
+      if (++tries < 30) setTimeout(look, 100);
+    };
+    setTimeout(look, 0);
+  }
+
   function route() {
     const { id, shared, values } = parseHash();
     // Only a change of page scrolls; a same-page update (Share link restore, query-only hash) stays put.
@@ -1221,6 +1257,7 @@
       if (shared || values) history.replaceState(null, "", "#/" + t.id);
     }
     renderTubes();
+    if (t && values && values.get("try")) loadSampleWhenReady(t.id);
     if (pageChanged && !wantLog) jumpToTop();
     if (wantLog) { history.replaceState(null, "", "#/"); openLog(true); }
   }
