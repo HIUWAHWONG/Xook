@@ -97,7 +97,7 @@ Xook has 66 free browser-based calculators and tools, 40 lab recipes and 20 refe
 ## Recipes
 
 - [10X PBS Buffer Recipe](https://xook.uk/10x-pbs-recipe): How to make 10X PBS: exact grams of NaCl, KCl, Na2HPO4 and KH2PO4 for 100 mL, 500 mL and 1 L, with the pH and the precipitation problem explained.
-- [1X TBS-T Wash Buffer Recipe](https://xook.uk/1x-tbst-recipe): How to make TBS-T wash buffer for western blots: 10X TBS stock, Tween 20 at 0.1%, with volumes for 100 mL, 500 mL and 1 L and why TBS beats PBS for phospho blots.
+- [1X TBS & 1X TBST (TBS + 0.1% Tween 20) Recipe](https://xook.uk/1x-tbst-recipe): 1X TBS recipe (20 mM Tris, 137 mM NaCl, pH 7.6) and 1X TBST, which is 1X TBS plus 0.1% Tween 20, with volumes for 100 mL, 500 mL and 1 L.
 - [1M Tris-HCl pH 8.0 Recipe](https://xook.uk/1m-tris-hcl-ph-8-recipe): How to make 1M Tris-HCl at pH 8.0: grams of Tris base for 100 mL, 500 mL and 1 L, how much HCl it takes, and why the pH moves with temperature.
 - [0.5M EDTA pH 8.0 Recipe](https://xook.uk/0-5m-edta-ph-8-recipe): How to make 0.5M EDTA pH 8.0: grams of disodium EDTA for 100 mL, 500 mL and 1 L, and why it stays cloudy until the pH reaches 8.
 - [10% SDS Solution Recipe](https://xook.uk/10-percent-sds-recipe): How to make a 10% w/v SDS stock: grams for 100 mL, 500 mL and 1 L, why it must not be autoclaved, and what to do when it precipitates in the cold.
@@ -135,7 +135,7 @@ Xook has 66 free browser-based calculators and tools, 40 lab recipes and 20 refe
 - [M9 Minimal Salts Medium Recipe](https://xook.uk/m9-minimal-medium-recipe): How to make M9 minimal medium: 5X salts, glucose, magnesium and calcium for 100 mL, 500 mL and 1 L, with the order of addition that stops it precipitating.
 - [34 mg/mL Chloramphenicol Stock Recipe](https://xook.uk/34mg-ml-chloramphenicol-recipe): How to make a 1000X chloramphenicol stock in ethanol: quantities for 100 mL, 500 mL and 1 L, working concentrations, and why it is not made in water.
 - [10 mg/mL Tetracycline Stock Recipe](https://xook.uk/10mg-ml-tetracycline-recipe): How to make a 1000X tetracycline stock: quantities for 100 mL, 500 mL and 1 L, which solvent, and why the plates go in foil.
-- [1M IPTG Stock Solution Recipe](https://xook.uk/iptg-1m-stock-recipe): How to make a 1M IPTG stock: grams for 100 mL, 500 mL and 1 L, the induction concentrations that matter, and why more is not better.
+- [1M IPTG Recipe (Stock Solution)](https://xook.uk/iptg-1m-stock-recipe): How to make a 1M IPTG stock: grams for 100 mL, 500 mL and 1 L, the induction concentrations that matter, and why more is not better.
 - [All recipes](https://xook.uk/recipes)
 
 ## Reference tables

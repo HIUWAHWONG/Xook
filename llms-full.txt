@@ -194,6 +194,9 @@ How it is calculated: Each timer stores the clock time it should finish rather t
 
 Used for: timer countdown stopwatch incubation alarm multiple parallel bench reminder minutes
 
+Q: Is there a free online lab bench timer with several countdowns?
+A: Yes. This online lab bench timer runs several named countdowns at once for incubations, washes and blocking steps, free and without sign-in.
+
 Q: Do the timers survive a reload?
 A: Yes. The finish time is stored, so reloading the page or switching to another tool does not disturb a running timer. Closing the tab altogether does stop the beep, because nothing is left running to fire it.
 
@@ -307,6 +310,9 @@ Viable count from colony counts, the dilution plated and the volume spread.
 How it is calculated: CFU/mL = colonies ÷ (dilution × volume plated in mL). With several plates the mean count is used. Counts outside the 30–300 range are flagged because they are statistically weak or crowded.
 
 Used for: cfu colony forming units viable count spread plate dilution bacteria titre titer tntc
+
+Q: How do I calculate CFU/mL?
+A: CFU/mL = colonies ÷ (dilution × volume plated in mL). For example, 150 colonies from 100 µL (0.1 mL) of a 10^−5 dilution is 150 ÷ (10^−5 × 0.1) = 1.5 × 10^8 CFU/mL.
 
 Q: What if no plate falls between 30 and 300 colonies?
 A: Report the closest dilution as an estimate and say so, or repeat the plating with a better chosen series.
@@ -785,6 +791,12 @@ Used for: molar mass weigh grams solution make stock mw formula weight
 
 Q: Should I use the hydrated or anhydrous formula weight?
 A: Use the formula weight printed on the bottle you are weighing from, including any water of hydration (CaCl_2·2H_2O is 147.01 g/mol, not 110.98).
+
+Q: Is this an alternative to the Sigma-Aldrich molarity calculator?
+A: Yes. It does the same mass, volume and molar concentration arithmetic, runs entirely in your browser, works offline once the page has loaded, and needs no sign-in. It is not affiliated with Sigma-Aldrich; take the molecular weight from the label of the bottle in front of you.
+
+Q: How do I convert a percentage solution (% w/v or wt%) to molarity?
+A: Molarity (M) = percent × 10 ÷ MW for % w/v, and percent × 10 × density ÷ MW for % w/w (wt%). Example, 37% w/w HCl (MW 36.46, 1.18 g/mL): 37 × 10 × 1.18 ÷ 36.46 = 12.0 M, or 12.0 mol per litre. Example, 3.5% w/w HCl (density about 1.016 g/mL): 3.5 × 10 × 1.016 ÷ 36.46 = 0.98 M. Read as % w/v, 3.5% is 0.96 M. The percent to molar converter does this with the density presets.
 
 How to prepare a molar solution: Mass (g) = concentration (mol/L) × volume (L) × molecular weight (g/mol). Check the hydration state first. Use the molecular weight printed on the bottle in front of you, not the one in the protocol. MgCl_2·6H_2O is 203.3 g/mol against 95.2 for the anhydrous salt — weighing by the wrong one puts the solution 2.1× out. The molecular weight calculator gives both. Dissolve in about 80% of the final volume. The solute takes up space of its own, so powder added to a full volume of solvent gives a solution more dilute than intended — noticeably so above about 1 M. Adjust the pH before topping up. Titrating adds volume. For Tris and HEPES also mind the temperature: a buffer titrated on a warm bench is a different pH in a cold room, which the buffer pH calculator works out. Bring to the mark in a volumetric flask or cylinder, not in the beaker you dissolved it in. For a solution made by diluting a stock rather than from powder, use the dilution calculator; for a reagent labelled as a percentage, the percent ↔ molarity converter.
 
@@ -1490,28 +1502,41 @@ Pitfalls:
 - Check the hydration state of the phosphate. Na_2HPO_4·7H_2O is 268.1 g/mol against 141.96 anhydrous — weighing by the wrong one puts the buffer nearly twofold out.
 - Do not autoclave with calcium or magnesium. PBS with Ca^2+/Mg^2+ precipitates on autoclaving; filter it instead.
 
-## 1X TBS-T Wash Buffer Recipe
+## 1X TBS & 1X TBST (TBS + 0.1% Tween 20) Recipe
 
 URL: https://xook.uk/1x-tbst-recipe
 
-How to make TBS-T wash buffer for western blots: 10X TBS stock, Tween 20 at 0.1%, with volumes for 100 mL, 500 mL and 1 L and why TBS beats PBS for phospho blots.
+1X TBS recipe (20 mM Tris, 137 mM NaCl, pH 7.6) and 1X TBST, which is 1X TBS plus 0.1% Tween 20, with volumes for 100 mL, 500 mL and 1 L.
 
 Quantities (100 mL | 500 mL | 1 L):
 - Tris base | 2.42 g | 12.1 g | 24.2 g
 - NaCl | 8.0 g | 40 g | 80 g
-- Tween 20 (add at 1×) | 0.1 mL | 0.5 mL | 1.0 mL
 - Water, to | 100 mL | 500 mL | 1 L
+- Tween 20 — TBST only, 0.1% | 0.1 mL | 0.5 mL | 1.0 mL
 
 Steps:
 1. Dissolve the Tris and NaCl in about 80% of the final volume.
 2. Adjust to pH 7.6 with concentrated HCl.
-3. Make up to volume, then add the Tween 20 last — it foams, so stir slowly.
-4. Store at 4 °C for a few weeks, or at room temperature for a day or two.
+3. Make up to volume. This is 1X TBS — stop here for blocking in BSA, antibody dilution or a detergent-free rinse.
+4. For 1X TBST, add the Tween 20 last (0.1%, 1 mL per litre) — it foams, so stir slowly.
+5. Store at 4 °C for a few weeks, or at room temperature for a day or two.
 
 Pitfalls:
 - Add Tween to the 1× solution, not the 10× stock. It is viscous enough that pipetting 10 mL into a concentrate mixes badly and the concentration drifts between batches.
 - Use TBS, not PBS, for phospho-specific antibodies. Phosphate competes with phospho-epitopes and raises background noticeably.
 - Weigh Tween rather than pipetting it for accuracy: 1 mL weighs about 1.1 g.
+
+Q: What is the 1X TBS recipe?
+A: 20 mM Tris and 137 mM NaCl in water, adjusted to pH 7.6 with HCl: 2.42 g Tris base and 8.0 g NaCl per litre (0.242 g and 0.8 g per 100 mL). It contains no Tween 20.
+
+Q: How do I make 1X TBS plus 0.1% Tween 20 (TBST)?
+A: Make 1X TBS as above, then add Tween 20 to 0.1% v/v: 1 mL per litre, or 0.1 mL per 100 mL. Stir slowly, because it foams.
+
+Q: What is the difference between TBS and TBST?
+A: TBST is TBS with Tween 20 added. The detergent lowers background in washes; use plain TBS where a detergent is unwanted, for example some blocking and antibody-dilution steps.
+
+Q: How do I make 1X TBST from 10X TBS?
+A: Dilute 100 mL of 10X TBS to 1 L with water (check pH 7.6), then add 1 mL Tween 20.
 
 ## 1M Tris-HCl pH 8.0 Recipe
 
@@ -2339,7 +2364,7 @@ Pitfalls:
 - Magnesium chelates it. Tetracycline is inactivated by divalent cations, so it works poorly in magnesium-rich media such as SOC or TB.
 - A yellow-brown stock has degraded. Fresh tetracycline solution is pale yellow; a dark one should be discarded.
 
-## 1M IPTG Stock Solution Recipe
+## 1M IPTG Recipe (Stock Solution)
 
 URL: https://xook.uk/iptg-1m-stock-recipe
 
@@ -2359,6 +2384,12 @@ Pitfalls:
 - More IPTG is not more protein. 1 mM at 37 °C drives expression so fast that much of the product goes into inclusion bodies. 0.1–0.4 mM at 16–18 °C overnight gives far more soluble protein from the same culture.
 - Induce in mid-log, around OD_600 0.4–0.8. Inducing a stationary culture gives very little.
 - It is not consumed. Unlike lactose, IPTG is not metabolised, so the induction does not fade — which is also why an overdose cannot be grown out of.
+
+Q: What is the 1M IPTG recipe?
+A: Dissolve 238.3 g IPTG (238.30 g/mol) in water to 1 L, or 2.38 g to 10 mL. Filter through 0.22 µm, aliquot and store at −20 °C; do not autoclave.
+
+Q: How much 1M IPTG do I add to a culture?
+A: For 0.5 mM induction add 0.5 mL of 1M IPTG per litre; for 1 mM add 1 mL per litre (1:1000 dilution).
 
 # Reference tables
 
