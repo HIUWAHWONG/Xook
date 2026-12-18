@@ -834,7 +834,7 @@
     "url": "https://www.thermofisher.com/order/catalog/product/26620"
    }
   ],
-  "title": "PageRuler Plus Prestained Protein Ladder Band Sizes, 10 to 250 kDa | Xook"
+  "title": "PageRuler Plus Prestained Protein Ladder Band Sizes | Xook"
  },
  "pageruler-unstained-protein-ladder": {
   "name": "PageRuler Unstained Protein Ladder",
@@ -925,7 +925,7 @@
     "url": "https://www.thermofisher.com/order/catalog/product/26614"
    }
   ],
-  "title": "PageRuler Unstained Protein Ladder Band Sizes, 10 to 200 kDa | Xook"
+  "title": "PageRuler Unstained Protein Ladder Band Sizes (kDa) | Xook"
  },
  "precision-plus-dual-color": {
   "name": "Precision Plus Protein Dual Color Standards",
@@ -1011,7 +1011,7 @@
     "url": "https://www.bio-rad.com/webroot/web/pdf/lsr/literature/Bulletin_4110025.pdf"
    }
   ],
-  "title": "Precision Plus Protein Dual Color Standards Band Sizes, 10 to 250 kDa | Xook"
+  "title": "Precision Plus Protein Dual Color Standards Band Sizes | Xook"
  },
  "seeblue-plus2-protein-standard": {
   "name": "SeeBlue Plus2 Pre-Stained Protein Standard",
@@ -1178,7 +1178,7 @@
     "url": "https://www.environmental-expert.com/products/prestained-protein-marker-1177502"
    }
   ],
-  "title": "BlueStar Prestained Protein Marker Band Sizes, 10 to 180 kDa | Xook"
+  "title": "BlueStar Prestained Protein Marker Band Sizes (kDa) | Xook"
  },
  "ecori-restriction-enzyme": {
   "name": "EcoRI",
@@ -1273,7 +1273,7 @@
     "url": "https://www.neb.com/en-us/products/r3101-ecori-hf"
    }
   ],
-  "title": "EcoRI: Recognition Site, Overhang, Buffer & Heat Inactivation | Xook"
+  "title": "EcoRI: Recognition Site, Overhang, Buffer & Heat Kill | Xook"
  },
  "bamhi-restriction-enzyme": {
   "name": "BamHI",
@@ -1369,7 +1369,7 @@
     "url": "https://www.neb.com/en-us/products/r0136-bamhi"
    }
   ],
-  "title": "BamHI: Recognition Site, Star Activity & Reaction Conditions | Xook"
+  "title": "BamHI: Recognition Site, Star Activity & Buffer | Xook"
  },
  "hindiii-restriction-enzyme": {
   "name": "HindIII",
@@ -1559,7 +1559,7 @@
     "url": "https://www.neb.com/en-us/products/r0146-xhoi"
    }
   ],
-  "title": "XhoI: Recognition Site, CpG Methylation Sensitivity & Buffer | Xook"
+  "title": "XhoI: Recognition Site, CpG Methylation & Buffer | Xook"
  },
  "noti-restriction-enzyme": {
   "name": "NotI",
@@ -1654,7 +1654,7 @@
     "url": "https://www.neb.com/en-us/products/r0189-noti"
    }
   ],
-  "title": "NotI: 8-bp Rare Cutter Site, Overhang & Reaction Conditions | Xook"
+  "title": "NotI: 8-bp Rare Cutter Site, Overhang & Buffer | Xook"
  },
  "ndei-restriction-enzyme": {
   "name": "NdeI",
