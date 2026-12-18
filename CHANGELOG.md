@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.1 (2026-12-18)
+
+- [Bench Log is now named in full](#/log) in the top bar, and both the Bench Log and Tubes panels open with a friendly &quot;? Quick Guide&quot; card on first use that you can bring back any time.
+
 ## 4.1.0 (2026-12-18)
 
 - [Guided lab walkthroughs on the home page](#/serial-dilution) walk a new visitor through three bench stories (stock tube to 96-well dosing, plate and qPCR readings to figures, Sanger CRISPR and RNA-seq without code), each with a one-click &quot;Try this workflow&quot; start. Tool pages also gained a short bench scenario, and eight tools gained a method note and FAQ.

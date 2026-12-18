@@ -904,6 +904,38 @@
     pulseTimer = setTimeout(() => tubesBtn.classList.remove("is-pulse"), 700);
   }
 
+  // ---------- Quick Guide card (shared by the Tubes and Bench Log panels) ----------
+  const guideOpen = { tube: false, benchlog: false };
+  const guideFirst = { tube: true, benchlog: true }; // the first open of a panel in this page load decides auto-show
+
+  /** Decide whether the guide shows when a panel opens: automatically only if never seen on this device. */
+  function guideOnOpen(id) {
+    if (guideFirst[id]) { guideFirst[id] = false; guideOpen[id] = !XK.quickGuide.seen(id); }
+  }
+  function closeGuide(id, rerender) {
+    if (!guideOpen[id]) return false;
+    guideOpen[id] = false; XK.quickGuide.markSeen(id); rerender();
+    return true;
+  }
+  function guideButton(id, rerender) {
+    const b = h("button", { type: "button", class: "guide-pill", "aria-expanded": guideOpen[id] ? "true" : "false",
+      "aria-controls": "guide-" + id, title: "Show or hide the quick guide" }, "? Quick Guide");
+    b.addEventListener("click", (e) => { e.stopPropagation(); if (guideOpen[id]) closeGuide(id, rerender); else { guideOpen[id] = true; rerender(); } });
+    return b;
+  }
+  function guideCard(id, rerender) {
+    if (!guideOpen[id]) return null;
+    const g = XK.quickGuide.GUIDES[id];
+    const bits = (t) => XK.quickGuide.segments(t).map((s) => (s.b ? h("b", null, s.t) : s.t));
+    const ok = h("button", { type: "button", class: "guide-ok" }, "Got it");
+    ok.addEventListener("click", (e) => { e.stopPropagation(); closeGuide(id, rerender); }); // the card is re-rendered, so the outside-click check must not see a detached target
+    return h("div", { class: "guide-card", id: "guide-" + id, role: "region", "aria-label": "Quick Guide" },
+      h("h3", { class: "guide-title" }, g.heading),
+      h("p", { class: "guide-intro" }, g.intro),
+      h("ol", { class: "guide-steps" }, g.steps.map((s) => h("li", null, h("b", { class: "guide-step" }, s.title + ": "), bits(s.text)))),
+      h("div", { class: "guide-foot" }, ok));
+  }
+
   function tubeRow(tube, units) {
     const canFill = !!activeBody && TUBES.matches(tube, units);
     const name = h("button", { type: "button", class: "tube-name", title: "Rename" }, tube.name);
@@ -953,8 +985,9 @@
     const clearAll = h("button", { type: "button", class: "tube-clear" }, "Clear all");
     clearAll.addEventListener("click", () => { TUBES.clear(); renderTubes(); });
     tubesPanel.append(
-      h("div", { class: "tubes-head" }, h("b", null, "Active Tubes"),
+      h("div", { class: "tubes-head" }, h("b", null, "Active Tubes"), guideButton("tube", renderTubes),
         h("span", { class: "tubes-cap" }, list.length + " / " + TUBES.MAX)),
+      guideCard("tube", renderTubes),
       tubesList,
       h("div", { class: "tubes-foot" },
         h("span", { class: "hint" }, activeBody ? "Highlighted tubes fit a field on this page." : "Open a tool to fill a tube into it."),
@@ -963,22 +996,26 @@
 
   function openTubes(on) {
     const show = on === undefined ? tubesPanel.hasAttribute("hidden") : on;
-    if (show) renderTubes();
+    if (show) { guideOnOpen("tube"); renderTubes(); }
     if (show) tubesPanel.removeAttribute("hidden"); else tubesPanel.setAttribute("hidden", "");
     tubesBtn.setAttribute("aria-expanded", show ? "true" : "false");
     tubesDock.classList.toggle("is-open", show);
   }
   tubesBtn.addEventListener("click", (e) => { e.stopPropagation(); openTubes(); });
   document.addEventListener("click", (e) => { if (!tubesDock.contains(e.target)) openTubes(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") openTubes(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || tubesPanel.hasAttribute("hidden")) return;
+    // Escape closes the guide first; a second press closes the panel.
+    if (!closeGuide("tube", renderTubes)) openTubes(false);
+  });
   TUBES.onChange(() => { if (!tubesPanel.hasAttribute("hidden")) renderTubes(); });
 
   // ---------- Today's Bench Log ----------
   const BLOG = XK.benchLog;
   let logDate = BLOG.dateKey();
-  const logLabel = h("span", { class: "log-count" }, "Log");
+  const logLabel = h("span", { class: "log-count" }, "Bench Log");
   const logBtn = h("button", { type: "button", class: "log-btn", "aria-expanded": "false", "aria-controls": "log-panel",
-    title: "Calculations you logged today" }, logLabel);
+    title: "Open your 7-day Bench Log", "aria-label": "Open your 7-day Bench Log" }, logLabel);
   const logList = h("div", { class: "tubes-list log-list" });
   const logPanel = h("div", { class: "log-panel", id: "log-panel", hidden: true });
   tubesBtn.after(logBtn);
@@ -1052,21 +1089,21 @@
   function renderLog() {
     const today = BLOG.dateKey();
     const n = BLOG.count(today);
-    logLabel.textContent = n ? "Log (" + n + ")" : "Log";
+    logLabel.textContent = n ? "Bench Log (" + n + ")" : "Bench Log";
     logBtn.classList.toggle("has-tubes", n > 0);
     if (logPanel.hasAttribute("hidden")) return;
     const days = BLOG.dates();
     if (days.indexOf(today) < 0) days.unshift(today);
     if (days.indexOf(logDate) < 0) logDate = today;
     const entries = BLOG.get(logDate);
-    const pick = h("select", { class: "log-date", "aria-label": "Log date" }, days.map((d) =>
+    const pick = h("select", { class: "log-date", "aria-label": "Bench Log date" }, days.map((d) =>
       h("option", { value: d }, d === today ? d + " (today)" : d)));
     pick.value = logDate;
     pick.addEventListener("change", () => { logDate = pick.value; renderLog(); });
     logList.innerHTML = "";
     if (!entries.length) {
       logList.appendChild(h("p", { class: "tubes-empty" },
-        "Nothing logged for this day. Press ", h("b", null, "+ Log"), " on a formula bar to keep a calculation here."));
+        "Your Bench Log is empty for today. Click ", h("b", null, "+ Log"), " next to any calculation result to save it automatically\u2014no more numbers scribbled on gloves or paper towels!"));
     } else {
       entries.slice().reverse().forEach((e) => logList.appendChild(logRow(e, logDate)));
     }
@@ -1082,8 +1119,9 @@
     clear.addEventListener("click", () => { BLOG.clearDay(logDate); });
     logPanel.innerHTML = "";
     logPanel.append(
-      h("div", { class: "tubes-head" }, h("b", null, "Bench Log"), pick,
+      h("div", { class: "tubes-head" }, h("b", null, "Bench Log"), guideButton("benchlog", renderLog), pick,
         h("span", { class: "tubes-cap" }, entries.length + " / " + BLOG.MAX_PER_DAY)),
+      guideCard("benchlog", renderLog),
       logList,
       h("div", { class: "tubes-foot log-foot" }, copy, entries.length ? clear : null));
   }
@@ -1092,11 +1130,14 @@
     const show = on === undefined ? logPanel.hasAttribute("hidden") : on;
     if (show) { openTubes(false); logPanel.removeAttribute("hidden"); } else logPanel.setAttribute("hidden", "");
     logBtn.setAttribute("aria-expanded", show ? "true" : "false");
-    if (show) renderLog();
+    if (show) { guideOnOpen("benchlog"); renderLog(); }
   }
   logBtn.addEventListener("click", (e) => { e.stopPropagation(); openLog(); });
   document.addEventListener("click", (e) => { if (!tubesDock.contains(e.target)) openLog(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") openLog(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || logPanel.hasAttribute("hidden")) return;
+    if (!closeGuide("benchlog", renderLog)) openLog(false);
+  });
   BLOG.onChange(renderLog);
   tubesBtn.addEventListener("click", () => openLog(false));
   renderLog();
