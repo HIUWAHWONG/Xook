@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.1.0";
+  root.XK.version = "4.1.1";
   root.XK.updates = [
+    {
+      "version": "4.1.1",
+      "date": "2026-12-18",
+      "title": "Bench Log is now named in full",
+      "text": "in the top bar, and both the Bench Log and Tubes panels open with a friendly \"?",
+      "href": "#/log"
+    },
     {
       "version": "4.1.0",
       "date": "2026-12-18",
@@ -53,14 +60,7 @@
       "title": "A View result / Edit inputs button for phones",
       "text": "adds a small floating button at the bottom of long two-column tools on narrow screens.",
       "href": "#/cloning-sim"
-    },
-    {
-      "version": "4.0.0",
-      "date": "2026-12-16",
-      "title": "A steadier touch, an in-silico cloning layout that starts with the inputs & global star counts",
-      "text": "makes every button, link and card answer a tap at once with a small press effect and no accidental text selection.",
-      "href": "#/cloning-sim"
     }
   ];
-  root.XK.recentTools = ["serial-dilution","molarity"];
+  root.XK.recentTools = ["serial-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

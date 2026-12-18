@@ -838,7 +838,7 @@ await rf.close();
   await lp.waitForTimeout(300);
   await lp.locator(".formula-log").click();
   check("bench-log", "the button confirms with Logged", await lp.locator(".formula-log").textContent(), /Logged/);
-  check("bench-log", "the dock counts the entry", await lp.locator(".log-btn").textContent(), /Log \(1\)/);
+  check("bench-log", "the dock counts the entry", await lp.locator(".log-btn").textContent(), /Bench Log \(1\)/);
   await lp.locator(".log-btn").click();
   await lp.waitForTimeout(200);
   const drawer = await lp.locator(".log-panel").innerText();
@@ -846,9 +846,19 @@ await rf.close();
   const md = await lp.evaluate(() => window.XK.benchLog.toMarkdown());
   check("bench-log", "the Markdown carries the inputs block", md, /\*\*Inputs\*\*[\s\S]*Final volume \(V2\): 250 µL/);
   if (await lp.locator(".log-eln").isDisabled()) { console.log("  !! bench-log / Copy for ELN must be enabled with an entry"); bad++; }
+  // Quick Guide: shown on the first open, Escape closes it before the panel, the pill brings it back, Got it remembers.
+  check("bench-log", "the guide opens by itself on the first visit", String(await lp.locator(".log-panel .guide-card").count()), /^1$/);
+  check("bench-log", "the pill reports expanded", await lp.locator(".log-panel .guide-pill").getAttribute("aria-expanded"), /true/);
+  await lp.keyboard.press("Escape");
+  await lp.waitForTimeout(100);
+  check("bench-log", "Escape closes the guide first", String(await lp.locator(".log-panel .guide-card").count()) + (await lp.locator(".log-panel").isVisible()), /^0true$/);
+  await lp.locator(".log-panel .guide-pill").click();
+  check("bench-log", "the pill reopens the guide", await lp.locator(".log-panel .guide-card .guide-title").textContent(), /Welcome to Bench Log/);
+  await lp.locator(".log-panel .guide-ok").click();
+  check("bench-log", "Got it is remembered", await lp.evaluate(() => localStorage.getItem("xk.help.benchlog")), /^1$/);
   await lp.locator(".log-panel .log-del").click();
   await lp.waitForTimeout(200);
-  check("bench-log", "deleting the entry resets the count", await lp.locator(".log-btn").textContent(), /^\s*Log\s*$/);
+  check("bench-log", "deleting the entry resets the count", await lp.locator(".log-btn").textContent(), /^\s*Bench Log\s*$/);
   await lp.close();
 }
 
