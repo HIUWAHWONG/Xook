@@ -57,10 +57,10 @@
   "group": "Buffers & stocks"
  },
  "1x-tbst": {
-  "h1": "1X TBS-T Wash Buffer Recipe",
-  "title": "1X TBS-T Recipe (Tris-Buffered Saline with Tween 20) | Xook",
-  "description": "How to make TBS-T wash buffer for western blots: 10X TBS stock, Tween 20 at 0.1%, with volumes for 100 mL, 500 mL and 1 L and why TBS beats PBS for phospho blots.",
-  "intro": "<p>The standard western blot wash. Make a 10&times; TBS stock, then add Tween 20 at the working dilution.</p>",
+  "h1": "1X TBS & 1X TBST (TBS + 0.1% Tween 20) Recipe",
+  "title": "1X TBS & 1X TBST Recipe (TBS + 0.1% Tween 20) | Xook",
+  "description": "1X TBS recipe (20 mM Tris, 137 mM NaCl, pH 7.6) and 1X TBST, which is 1X TBS plus 0.1% Tween 20, with volumes for 100 mL, 500 mL and 1 L.",
+  "intro": "<p><b>1X TBS</b> is 20 mM Tris and 137 mM NaCl at pH 7.6. <b>1X TBST</b> (also written TBS-T) is 1X TBS plus 0.1% Tween 20, the standard western blot wash. Make a 10&times; TBS stock, then add Tween 20 at the working dilution.</p>",
   "rows": [
    [
     "Tris base",
@@ -75,23 +75,24 @@
     "80 g"
    ],
    [
-    "Tween 20 (add at 1&times;)",
-    "0.1 mL",
-    "0.5 mL",
-    "1.0 mL"
-   ],
-   [
     "Water, to",
     "100 mL",
     "500 mL",
     "1 L"
+   ],
+   [
+    "Tween 20 &mdash; TBST only, 0.1%",
+    "0.1 mL",
+    "0.5 mL",
+    "1.0 mL"
    ]
   ],
-  "noteCols": "Grams are for a 1&times; solution: 20 mM Tris, 137 mM NaCl, 0.1% Tween 20, pH 7.6.",
+  "noteCols": "1X TBS: the first three rows only (no Tween 20). 1X TBST: all four rows, 20 mM Tris, 137 mM NaCl, 0.1% Tween 20, pH 7.6.",
   "steps": [
    "Dissolve the Tris and NaCl in about 80% of the final volume.",
    "Adjust to <b>pH 7.6</b> with concentrated HCl.",
-   "Make up to volume, then add the Tween 20 last &mdash; it foams, so stir slowly.",
+   "Make up to volume. This is <b>1X TBS</b> &mdash; stop here for blocking in BSA, antibody dilution or a detergent-free rinse.",
+   "For <b>1X TBST</b>, add the Tween 20 last (0.1%, 1 mL per litre) &mdash; it foams, so stir slowly.",
    "Store at 4&nbsp;&deg;C for a few weeks, or at room temperature for a day or two."
   ],
   "pitfalls": [
@@ -104,8 +105,26 @@
    "antibody",
    "protein-wb"
   ],
-  "keywords": "tbst recipe tbs tween 20 wash buffer western blot 10x tbs tris buffered saline ph 7.6",
-  "group": "Buffers & stocks"
+  "keywords": "1x tbs recipe 1x tbst recipe 1x tbs plus 0.1% tween 20 tbs-t tris buffered saline tween wash buffer western blot 10x tbs ph 7.6",
+  "group": "Buffers & stocks",
+  "faq": [
+   [
+    "What is the 1X TBS recipe?",
+    "20 mM Tris and 137 mM NaCl in water, adjusted to pH 7.6 with HCl: 2.42 g Tris base and 8.0 g NaCl per litre (0.242 g and 0.8 g per 100 mL). It contains no Tween 20."
+   ],
+   [
+    "How do I make 1X TBS plus 0.1% Tween 20 (TBST)?",
+    "Make 1X TBS as above, then add Tween 20 to 0.1% v/v: 1 mL per litre, or 0.1 mL per 100 mL. Stir slowly, because it foams."
+   ],
+   [
+    "What is the difference between TBS and TBST?",
+    "TBST is TBS with Tween 20 added. The detergent lowers background in washes; use plain TBS where a detergent is unwanted, for example some blocking and antibody-dilution steps."
+   ],
+   [
+    "How do I make 1X TBST from 10X TBS?",
+    "Dilute 100 mL of 10X TBS to 1 L with water (check pH 7.6), then add 1 mL Tween 20."
+   ]
+  ]
  },
  "1m-tris-hcl-ph-8": {
   "h1": "1M Tris-HCl pH 8.0 Recipe",
@@ -1880,8 +1899,8 @@
   "group": "Antibiotics & enzymes"
  },
  "iptg-1m-stock": {
-  "h1": "1M IPTG Stock Solution Recipe",
-  "title": "1M IPTG Stock Recipe (Induction, Storage & Concentrations) | Xook",
+  "h1": "1M IPTG Recipe (Stock Solution)",
+  "title": "1M IPTG Recipe: Stock Solution for 100 mL to 1 L | Xook",
   "description": "How to make a 1M IPTG stock: grams for 100 mL, 500 mL and 1 L, the induction concentrations that matter, and why more is not better.",
   "intro": "<p>The inducer for lac-based expression systems. A 1M stock covers every working concentration in use.</p>",
   "rows": [
@@ -1915,7 +1934,17 @@
    "molecular-weight",
    "doubling"
   ],
-  "keywords": "1m iptg stock recipe induction concentration blue white screening lac operon inclusion bodies",
-  "group": "Antibiotics & enzymes"
+  "keywords": "1m iptg recipe 1m iptg stock solution induction concentration blue white screening lac operon inclusion bodies",
+  "group": "Antibiotics & enzymes",
+  "faq": [
+   [
+    "What is the 1M IPTG recipe?",
+    "Dissolve 238.3 g IPTG (238.30 g/mol) in water to 1 L, or 2.38 g to 10 mL. Filter through 0.22 &micro;m, aliquot and store at &minus;20&nbsp;&deg;C; do not autoclave."
+   ],
+   [
+    "How much 1M IPTG do I add to a culture?",
+    "For 0.5 mM induction add 0.5 mL of 1M IPTG per litre; for 1 mM add 1 mL per litre (1:1000 dilution)."
+   ]
+  ]
  }
 }

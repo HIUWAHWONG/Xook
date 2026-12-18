@@ -116,6 +116,14 @@
    [
     "Should I use the hydrated or anhydrous formula weight?",
     "Use the formula weight printed on the bottle you are weighing from, including any water of hydration (CaCl<sub>2</sub>&middot;2H<sub>2</sub>O is 147.01 g/mol, not 110.98)."
+   ],
+   [
+    "Is this an alternative to the Sigma-Aldrich molarity calculator?",
+    "Yes. It does the same mass, volume and molar concentration arithmetic, runs entirely in your browser, works offline once the page has loaded, and needs no sign-in. It is not affiliated with Sigma-Aldrich; take the molecular weight from the label of the bottle in front of you."
+   ],
+   [
+    "How do I convert a percentage solution (% w/v or wt%) to molarity?",
+    "Molarity (M) = percent &times; 10 &divide; MW for % w/v, and percent &times; 10 &times; density &divide; MW for % w/w (wt%). Example, 37% w/w HCl (MW 36.46, 1.18 g/mL): 37 &times; 10 &times; 1.18 &divide; 36.46 = 12.0 M, or 12.0 mol per litre. Example, 3.5% w/w HCl (density about 1.016 g/mL): 3.5 &times; 10 &times; 1.016 &divide; 36.46 = 0.98 M. Read as % w/v, 3.5% is 0.96 M. The <a href=\"percent-molarity-calculator\">percent to molar converter</a> does this with the density presets."
    ]
   ],
   "h1": "Molarity &amp; Solution Mass Calculator",
@@ -124,7 +132,7 @@
    "buffer-ph",
    "molecular-weight"
   ],
-  "title": "Molarity Calculator (Mass, Volume & Concentration) | Xook",
+  "title": "Molarity Calculator: Mass, Volume & Concentration | Xook",
   "description": "Free molarity calculator: find mass (g, mg), volume (mL, µL) or molar concentration (M, mM, µM) from molecular weight. Runs entirely in your browser.",
   "guideTitle": "How to prepare a molar solution",
   "guide": "<p><b>Mass (g) = concentration (mol/L) &times; volume (L) &times; molecular weight (g/mol).</b></p><ol><li><b>Check the hydration state first.</b> Use the molecular weight printed on the bottle in front of you, not the one in the protocol. MgCl<sub>2</sub>&middot;6H<sub>2</sub>O is 203.3 g/mol against 95.2 for the anhydrous salt &mdash; weighing by the wrong one puts the solution 2.1&times; out. The <a href=\"molecular-weight-calculator\">molecular weight calculator</a> gives both.</li><li><b>Dissolve in about 80% of the final volume.</b> The solute takes up space of its own, so powder added to a full volume of solvent gives a solution more dilute than intended &mdash; noticeably so above about 1 M.</li><li><b>Adjust the pH before topping up.</b> Titrating adds volume. For Tris and HEPES also mind the temperature: a buffer titrated on a warm bench is a different pH in a cold room, which the <a href=\"buffer-ph-calculator\">buffer pH calculator</a> works out.</li><li><b>Bring to the mark in a volumetric flask or cylinder</b>, not in the beaker you dissolved it in.</li></ol><p>For a solution made by diluting a stock rather than from powder, use the <a href=\"dilution-calculator\">dilution calculator</a>; for a reagent labelled as a percentage, the <a href=\"percent-molarity-calculator\">percent &harr; molarity converter</a>.</p>"
@@ -733,6 +741,10 @@
   "method": "<p>Each timer stores the clock time it should finish rather than counting down inside the page, so timers survive a reload and keep running while you use another tool. Pick the step &mdash; spin, incubate, wash, block &mdash; and the length from the two rows of chips, and a named countdown starts in two taps.</p><p>When a timer ends it beeps, and shows a system notification as well if you allow notifications.</p>",
   "faq": [
    [
+    "Is there a free online lab bench timer with several countdowns?",
+    "Yes. This online lab bench timer runs several named countdowns at once for incubations, washes and blocking steps, free and without sign-in."
+   ],
+   [
     "Do the timers survive a reload?",
     "Yes. The finish time is stored, so reloading the page or switching to another tool does not disturb a running timer. Closing the tab altogether does stop the beep, because nothing is left running to fire it."
    ],
@@ -741,8 +753,8 @@
     "Browsers throttle hidden background tabs, so a timer in a buried tab can fire a little behind. For a step where seconds matter keep the tab visible, or use a hardware timer."
    ]
   ],
-  "h1": "Bench Timers",
-  "title": "Multiple Lab Bench Timers in One Tab (Named, Parallel) | Xook",
+  "h1": "Online Lab Bench Timer",
+  "title": "Online Lab Bench Timer: Multiple Named Countdowns | Xook",
   "description": "Several named countdown timers running at once, for incubations, washes and blocking steps, so one tab replaces a drawer of kitchen timers.",
   "guideTitle": "Running several incubations at once",
   "guide": "<h3>Name every timer</h3>\n<p>Three unnamed countdowns are worse than none: when two go off together, nobody knows which is the blocking step and\nwhich is the wash. Name them for the step and the sample, and the tab becomes a record of what is running.</p>\n<ul>\n<li><b>Start the timer when the step starts</b>, not when you remember. The commonest error in a long protocol is a\nblock that ran 90 minutes instead of 60 because the timer went on after the bench was tidied.</li>\n<li><b>Browser tabs can be throttled.</b> A background tab may fire late in some browsers, so for anything where a\nminute matters &mdash; a short enzymatic step, a stop reaction &mdash; keep the tab visible or use a hardware\ntimer.</li>\n<li><b>Build in the handling time.</b> A five-minute wash across twelve blots is not five minutes; stagger the starts\nrather than hoping.</li>\n<li><b>Write the actual times in the record afterwards</b>, not the intended ones.</li>\n</ul>\n<p>For the steps themselves, <a href=\"maintenance-calculator\">equipment maintenance</a> keeps the recurring ones on a\nschedule, and <a href=\"plate-calculator\">plate layout</a> covers what is incubating.</p>"
@@ -1202,12 +1214,16 @@
  },
  "cfu": {
   "h1": "CFU/mL Viable Count Calculator",
-  "title": "CFU/mL Calculator (Plate Count & Dilution) | Xook",
+  "title": "CFU/mL Calculator: Plate Count & Dilution | Xook",
   "description": "Viable count from colony counts, the dilution plated and the volume spread, with the 30-300 countable range flagged. Accepts a pasted column of replicates.",
   "guideTitle": "Counting a plate properly",
   "guide": "<h3>The 30 to 300 window</h3>\n<p>Below about 30 colonies the Poisson error on the count itself is large &mdash; at 10 colonies it is roughly\n&plusmn;30% before any pipetting error. Above about 300 they merge and compete for nutrients, so the plate reads low.\nNeither can be corrected for: the right answer is the plate from the next dilution in the series, which is why you\nplate two or three dilutions in the first place.</p>\n<ul>\n<li><b>Write the dilution the way it is on the tube</b> &mdash; 10<sup>&minus;5</sup>, 1e-5 and 1:100000 are the same\nplate. Forgetting the volume plated is the other common slip: 100 &micro;L is a tenfold correction on its own.</li>\n<li><b>Count at least two plates per dilution</b> and report the mean. A single plate gives no idea of the spread.</li>\n<li><b>Dry the plates before spreading.</b> Liquid left on the surface runs colonies together along the edge, which\nreads as a lower count.</li>\n<li><b>Mind the incubation.</b> Slow growers counted at 18 hours and again at 36 give different answers; fix the time.</li>\n</ul>\n<p>For the dilution series itself, see <a href=\"serial-dilution-calculator\">serial dilution</a>; for the transformation\nversion of the same arithmetic, <a href=\"transformation-efficiency-calculator\">transformation efficiency</a>.</p>",
   "method": "<p><b>CFU/mL = colonies &divide; (dilution &times; volume plated in mL)</b>. With several plates the mean count is used. Counts outside the 30&ndash;300 range are flagged because they are statistically weak or crowded.</p>",
   "faq": [
+   [
+    "How do I calculate CFU/mL?",
+    "CFU/mL = colonies &divide; (dilution &times; volume plated in mL). For example, 150 colonies from 100 &micro;L (0.1 mL) of a 10<sup>&minus;5</sup> dilution is 150 &divide; (10<sup>&minus;5</sup> &times; 0.1) = 1.5 &times; 10<sup>8</sup> CFU/mL."
+   ],
    [
     "What if no plate falls between 30 and 300 colonies?",
     "Report the closest dilution as an estimate and say so, or repeat the plating with a better chosen series."
