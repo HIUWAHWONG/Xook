@@ -486,7 +486,7 @@
  },
  "100mg-ml-ampicillin": {
   "h1": "100 mg/mL Ampicillin Stock Recipe",
-  "title": "100 mg/mL Ampicillin Stock Recipe (1000X, Satellite Colonies) | Xook",
+  "title": "100 mg/mL Ampicillin Stock Recipe (1000X, 50 mL) | Xook",
   "description": "How to make a 1000X ampicillin stock: 100 mg/mL in water, filter-sterilised, with working concentrations and why satellite colonies appear.",
   "intro": "<p>A 1000&times; stock for a 100 &micro;g/mL working concentration.</p>",
   "rows": [
@@ -1843,7 +1843,7 @@
  },
  "10mg-ml-tetracycline": {
   "h1": "10 mg/mL Tetracycline Stock Recipe",
-  "title": "10 mg/mL Tetracycline Stock Recipe (1000X, Light Sensitive) | Xook",
+  "title": "10 mg/mL Tetracycline Stock Recipe (1000X, Light-Safe) | Xook",
   "description": "How to make a 1000X tetracycline stock: quantities for 100 mL, 500 mL and 1 L, which solvent, and why the plates go in foil.",
   "intro": "<p>A 1000&times; stock for a 10 &micro;g/mL working concentration, in 70% ethanol.</p>",
   "rows": [
