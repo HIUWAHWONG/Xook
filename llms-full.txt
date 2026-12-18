@@ -13,7 +13,20 @@ Category: Solutions & buffers
 
 What the concentrated bottle actually is in mol/L, and the volume to take for a target.
 
+How it is calculated: M = (10 × % w/w × density) ÷ molecular weight, then V_stock = (C_target × V_final) ÷ M. Defaults are typical supplier assays; use the percentage and density printed on your own bottle.
+
 Used for: concentrated acid base molarity hcl sulfuric nitric phosphoric acetic ammonia naoh w/w density stock
+
+Q: Why is my concentrated acid not exactly 12 M?
+A: Typical assays vary by supplier and lot, so the nominal figure is only approximate. Read % w/w and density from the label or certificate.
+
+Q: How should I dilute concentrated acid?
+A: Add the acid slowly to part of the water, in a fume hood, with eye protection, then bring to volume.
+
+Q: What about the C1V1 step afterwards?
+A: Use the dilution calculator once you know the molarity.
+
+At the bench: A protocol asks for 500 mL of 1 M HCl and the only bottle on the shelf is concentrated. Select HCl, enter the assay and density from the label, and the tool tells you how many millilitres to add to a part-filled flask before topping up, so you do not have to recall the molarity from memory.
 
 Diluting from a concentrated bottle: Read the three numbers off the bottle, not the protocol Assay and density differ between suppliers and grades, so the molarity of "concentrated HCl" is not a constant. M = (10 × % w/w × density) ÷ molecular weight, and the 10 converts g/mL and a percentage into grams per litre. A bottle that has been open a while is weaker than its label for HCl and ammonia, both of which gas off. Ammonia is assayed as NH_3, 17.03 g/mol, not as NH_4OH. Using 35.04 is the standard way to end up with half the real molarity. Add acid to water, never the reverse. Diluting concentrated sulfuric acid releases enough heat to boil the water it lands in; the volume given here is for a flask already part-filled. Glacial acetic acid freezes at 16 °C. A cold room bottle is solid, and warming it changes the volume you draw. Work in a fume hood for HCl, nitric and ammonia, and add slowly: the first few millilitres into water fume hardest. Once you have the stock molarity, the C_1V_1 calculator handles the dilution, and buffer pH the titration that follows.
 
@@ -115,6 +128,8 @@ A: The Opentrons OT-2 (API 2.15) and the Flex (API 2.19), chosen by the pipette 
 Q: Can I use the CSV with another liquid handler?
 A: The CSV is a plain list of instructions with slots, wells, volumes and the DMSO percent, so it can be mapped to a Hamilton, Tecan or Integra worklist, or followed by hand with a multichannel pipette. It is not a vendor file format.
 
+At the bench: A dilution series becomes a robot script only after every transfer has been checked. Load the tubes and transfers, run the virtual rehearsal, and look for empty-tube aspirations, volumes that exceed the tube and solvent carried into the well above a tolerated percentage, such as DMSO above 0.1%. Fix the plan on screen, then export the script.
+
 Checking a liquid-handler protocol before it runs: A liquid handler does exactly what the script says, including the things a person at the bench would have noticed: a tube that is about to run dry, a tip that has just been in 10 µM drug and is about to enter the 0.1 µM tube, a well that will not hold the volume it has been given. Running the protocol here first turns those into a message before they cost reagent, tips or a plate. What the dry run enforces Dead volume. Every tube has a volume the pipette cannot reach without taking air: about 15 µL in the cone of a 1.5 mL tube and 100 µL in a 15 mL tube. The simulator subtracts each aspiration from the tube in order, and a step that would cross the dead volume is blocked. The message gives the volume to load: everything the protocol takes from the tube plus its dead volume. Add recommended dead-volume overage writes that fill into the table, which is your confirmation that you will load that much. Tips. A tip may be reused while the liquid it picks up next carries at least as much of every reagent, and of DMSO, as the tip has already touched: medium first, then vehicle, then the drug from the lowest to the highest concentration. A different reagent, or a step from a high concentration to a lower one, drops the tip and picks up a new one. The summary counts the tips used and says why each change was forced. Order your transfers from low to high concentration and the count falls. DMSO. After the last transfer every well gets its DMSO fraction: the DMSO volume added divided by the total volume. Wells above the limit (0.1% v/v by default, a common ceiling for cell work) are ringed in red on the plate with the adjustment that would bring them under: pre-dilute the DMSO-containing source, or top the well up with DMSO-free medium if the well can hold it. Entering a protocol List the source tubes once (ID, reagent, tube type, fill volume, concentration, DMSO %), then list the transfers. A destination can be one well or a range such as A1:H3; each well gets its own aspirate and dispense. A source written as plate:A1 takes liquid from a well of the plate, which is how a serial dilution is made in the plate itself. Leave Conc blank for a diluent such as medium, which never forces a tip change. Load the worked example to see an eight-point drug series with a DMSO vehicle control and a positive control. What you can export When the dry run has no fatal error, the Opentrons Python button writes a protocol for an OT-2 or a Flex, depending on the pipette you chose, with the labware loaded and every pick_up_tip(), aspirate(), dispense() and drop_tip() in order. The CSV worklist has one row per instruction (Step, Action, Source_Slot, Source_Well, Dest_Well, Volume_uL, Tip_Change, DMSO_Pct) and doubles as a step list for a multichannel pipette at the bench. Where it stops The model adds volumes, assumes the tip dispenses above the liquid, and does not mix, model a liquid class, evaporation or the calibration of a particular robot. It checks the logic of the protocol, not the robot. Open the script in the Opentrons app simulator and run a water test before any reagent goes on the deck.
 
 ## Bar & dot plot
@@ -140,6 +155,8 @@ A: With three groups you run three tests, so some chance of a false positive. Th
 Q: Can I use this for repeated measures?
 A: Tick the paired option if the same subject or dish appears in each group in the same row order. If the design is more complicated than that — several factors, or repeated measures over time — use a statistics package.
 
+At the bench: You have three or more replicates per group and need a clean figure for a manuscript. Paste one column per group, choose the test that fits the design, and export a vector SVG with every point shown, so readers see the data as well as the mean.
+
 Plotting a small number of measurements: Show the points A bar with an error bar hides what a reader most needs: how many measurements there are and how they fall. Two groups with identical means and error bars can be three tight replicates or one outlier pulling two others along. With n ≤ 10, plot every point over the bar — it costs nothing and answers the question before it is asked. Say which error bar it is. SD describes the spread of the data; SEM is SD ÷ √n and describes the precision of the mean, so it is always smaller and is not a measure of variability. A 95% confidence interval is more honest than either for a comparison. Bars start at zero. A truncated axis makes a 3% difference look like a doubling. If the interesting variation really is small, use points without bars and mark the axis break clearly. n is biological replicates. Three wells from one culture are one measurement with three technical repeats; quoting n = 3 for them overstates the evidence. For grouped designs normalised to a control, gel densitometry produces the same style of figure from band intensities.
 
 ## Batch DNA/RNA QC
@@ -149,7 +166,20 @@ Category: DNA, RNA & protein
 
 Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration.
 
+How it is calculated: For each sample the worksheet reports the 260/280 and 260/230 ratios against the usual purity ranges, then computes the sample volume that brings every tube to one target concentration: V_sample = (C_target × V_final) ÷ C_sample, with the diluent making up the rest. A sample more dilute than the target is flagged, since dilution cannot raise a concentration.
+
 Used for: nanodrop qubit batch purity 260/280 260/230 normalise normalize dilution worksheet plate ng/ul quality control
+
+Q: What purity ratios should I expect?
+A: Pure DNA is usually near 1.8 for 260/280 and pure RNA near 2.0; 260/230 is normally 2.0–2.2. Low values point to protein, phenol, guanidine or carbohydrate carry-over.
+
+Q: Can I paste results straight from a spectrophotometer?
+A: Yes. Paste the exported columns into the table, or type them in the grid. Check that the units match what your instrument reported.
+
+Q: What happens to samples below the target?
+A: They are marked as not reachable by dilution. Either lower the target for the whole plate or concentrate those samples first.
+
+At the bench: After a miniprep or RNA extraction run you have 24 tubes at concentrations anywhere between 40 and 900 ng/µL, and a downstream step that wants every sample at the same input. Paste the readings, choose a target such as 100 ng/µL, and the sheet gives the µL of sample and diluent for each tube, with any poorly purified sample marked before it can spoil a ligation, digest or reverse transcription.
 
 Normalising a plate of samples: Decide the target from the worst sample, not the best Pick a target concentration the most dilute tube can actually reach. A sample already below the target cannot be brought up to it by dilution, and the worksheet will say so rather than quietly handing you an impossible volume. If one or two tubes hold the whole plate back, concentrate those rather than dropping the target for everything. Keep every transfer above 1 µL. A 0.4 µL addition carries more error than the concentration difference you are correcting for; make an intermediate dilution of that stock instead. Normalise in a plate, not tube by tube. Adding diluent to all wells first, then sample, is faster and more reproducible than making each tube up individually. Re-read a few after normalising. Pipetting error, adsorption to plastic and incomplete mixing all show up here, and a 20% spread after normalisation is common on a first attempt. Purity flags are about what comes next A 260/230 below 1.8 means guanidine, phenol or carbohydrate, all of which inhibit ligation, digestion and reverse transcription at levels invisible any other way. Fix the extraction rather than the number. For a single reading and what the linear range allows, see DNA & RNA quantity; for the dilutions themselves, serial dilution.
 
@@ -274,7 +304,20 @@ Category: Cell culture & bench
 
 Viable count from colony counts, the dilution plated and the volume spread.
 
+How it is calculated: CFU/mL = colonies ÷ (dilution × volume plated in mL). With several plates the mean count is used. Counts outside the 30–300 range are flagged because they are statistically weak or crowded.
+
 Used for: cfu colony forming units viable count spread plate dilution bacteria titre titer tntc
+
+Q: What if no plate falls between 30 and 300 colonies?
+A: Report the closest dilution as an estimate and say so, or repeat the plating with a better chosen series.
+
+Q: Do I count colonies or CFU?
+A: Count colonies, report CFU. One colony can come from more than one cell, for example from chains or clumps, so the value is a lower bound on cells.
+
+Q: How do I plan the dilutions?
+A: Use the serial dilution tool to lay out the tubes.
+
+At the bench: You grew an overnight culture, diluted it tenfold six times and plated 100 µL from the last three tubes. Enter the dilution and colony counts of the plate that landed in the countable window and you get the viable titre of the culture in CFU/mL, ready for a growth curve or an inoculation calculation.
 
 Counting a plate properly: The 30 to 300 window Below about 30 colonies the Poisson error on the count itself is large — at 10 colonies it is roughly ±30% before any pipetting error. Above about 300 they merge and compete for nutrients, so the plate reads low. Neither can be corrected for: the right answer is the plate from the next dilution in the series, which is why you plate two or three dilutions in the first place. Write the dilution the way it is on the tube — 10^−5, 1e-5 and 1:100000 are the same plate. Forgetting the volume plated is the other common slip: 100 µL is a tenfold correction on its own. Count at least two plates per dilution and report the mean. A single plate gives no idea of the spread. Dry the plates before spreading. Liquid left on the surface runs colonies together along the edge, which reads as a lower count. Mind the incubation. Slow growers counted at 18 hours and again at 36 give different answers; fix the time. For the dilution series itself, see serial dilution; for the transformation version of the same arithmetic, transformation efficiency.
 
@@ -285,7 +328,20 @@ Category: Sequences
 
 Open an .ab1 trace in the browser: peaks, base calls, quality, and mixed positions.
 
+How it is calculated: The viewer reads the ABIF container that the sequencer writes: the base calls, the per-base Phred quality values, the peak positions and the four raw dye traces. Nothing is re-called; what you see are the instrument's own calls drawn over its own signal. A position is flagged as mixed when a second peak reaches a set fraction of the primary peak height.
+
 Used for: ab1 abif sanger chromatogram trace viewer sequencing base call quality phred heterozygous double peak secondary peak
+
+Q: Which file types does it open?
+A: Applied Biosystems .ab1 trace files, the format returned by most Sanger sequencing services. Everything is read in your browser and the file is never uploaded.
+
+Q: Why does the start of my read look messy?
+A: The first 20–40 bases are dominated by primer and unincorporated dye terminators. Quality normally recovers after that and falls away again toward the end of a long read.
+
+Q: Is this the same as TIDE or ICE?
+A: No. This tool only displays a single trace. To estimate editing from a control and an edited trace, use the Sanger editing analyzer.
+
+At the bench: You pick a colony after cloning, send it for Sanger sequencing and get back a .ab1 file the next morning. Drop it here before trusting the text sequence: scan the trace for clean single peaks across the insert junction, check that quality stays above Q20 where it matters, and look at any position flagged as mixed. If the trace falls into overlapping peaks after a homopolymer run, you are looking at a slipped read or a mixed colony, and the sensible next step is to re-streak and re-pick rather than interpret the sequence.
 
 Reading a Sanger trace: Where a read is actually good The first 20–40 bases are unreliable — primer and unincorporated dye dominate — and quality falls away after roughly 700–900 bases. Q20 is 1 error in 100, Q30 is 1 in 1,000; trim to the stretch where the bars stay above Q20 and treat anything outside it as unconfirmed, however clean the peaks look. Double peaks: four causes, one shape A real heterozygous site — two peaks of similar height at one position, clean single peaks either side. A mixed template — two colonies picked together, or a contaminated prep. Double peaks appear at many positions at once, not one. A slipped homopolymer or indel — the trace reads cleanly to a point, then every base after it is doubled. That is two sequences out of register, not a hundred heterozygous sites. Dye blobs — broad, usually around 60–80 bases, one colour, with the calls recovering after. A second peak at 25% of the first is the usual threshold for calling a position mixed: lower it and you flag noise, raise it and you miss real heterozygotes. Confirm anything that matters on the reverse strand. To check the primer that produced the read, see primer & oligo; to plan the reaction, PCR master mix.
 
@@ -346,6 +402,8 @@ A: CSV or TSV: first column gene names, remaining columns samples, first row a h
 
 Q: Where do I take the significant genes next?
 A: Use Copy DEGs & open g:Profiler under the volcano plot: it copies the significant gene symbols, one per line, and opens g:Profiler (g:GOSt), where you paste them as the query. Enrichr and DAVID take the same list. Then draw the result with the enrichment plot tool.
+
+At the bench: A bulk RNA-seq or microarray experiment ends as a matrix of expression values. Paste or drop the matrix, assign samples to two groups, and the tool runs a gene-by-gene test and draws a volcano plot and a list of changed genes, without any R or Python code. Send the gene lists to the Venn or enrichment tools to continue.
 
 Reading a differential expression table: Three columns, read together A gene is interesting when the adjusted p-value is small, and the fold change is big enough to matter, and expression is high enough to measure. Any one alone will mislead you. Use the adjusted p-value. Twenty thousand genes at p < 0.05 gives a thousand false positives before any biology. Benjamini–Hochberg at FDR 0.05 is the usual cut; the raw column is for diagnostics. Set a fold-change floor. |log_2FC| ≥ 1 is conventional. With enough replicates a 1.05-fold change is significant and still invisible in any downstream assay. Filter low counts first. Genes with a handful of reads give huge apparent fold changes and fill the wings of a volcano plot. Rank on a shrunken log fold change where your pipeline offers one. Before you believe the list Three biological replicates is the practical minimum; technical replicates do not count. Check the PCA plot first — if replicates do not group, or the first component separates batches rather than conditions, the gene list is describing the batch. A heatmap of the top genes should block by condition, not by sample order. Worked example Known: five genes, three control and three treated replicates each, already log_2 scaled. GENE_A reads 5.0, 5.2, 4.8 in control and 7.1, 7.0, 6.9 treated.Step 1: log_2FC = mean treated − mean control = 7.0 − 5.0 = 2.0, above the |log_2FC| ≥ 1 cutoff.Step 2: Welch's t test gives p = 6.5 × 10^−4, and Benjamini–Hochberg over five genes multiplies by 5 ÷ rank 1, so FDR = 0.0033, below 0.05. GENE_A is called up and GENE_C (log_2FC −1.0) down. Load this example into the calculator →
 
@@ -438,6 +496,8 @@ A: The curve has no real plateau at one end, so the midpoint is poorly determine
 
 Q: Hill slope far from 1?
 A: A slope much steeper than 1 can mean cooperativity, or just too few doses through the transition. A shallow slope often means a mixed population or a solubility limit. Either way it is a signal to look at the curve, not only the IC50.
+
+At the bench: After a viability plate, you have percentage viability at a series of doses. Enter the doses and responses, fit a four-parameter logistic curve and read the IC50 with its confidence interval, together with a figure ready for submission.
 
 Fitting an IC50 you can defend: The curve needs both plateaus A four-parameter fit has a top, a bottom, a midpoint and a slope. If your highest dose has not flattened out, the top plateau is being guessed and the IC50 moves with it — often by several fold. Span at least three orders of magnitude, with points clustered around the midpoint rather than spread evenly. Fit on a log dose axis. Fitting against linear concentration puts nearly all the leverage on the top two points. IC50 is not K_i. IC50 depends on substrate concentration; converting needs the Cheng–Prusoff relation and a known K_m. Quoting one as the other is a common slip in a methods section. A Hill slope far from 1 means cooperativity, a mixed population, or a compound coming out of solution at the top dose. Check the wells before you report the number. Constrain the bottom to zero only if you have a true zero control, and say that you did. Normalise to vehicle and a positive control on the same plate, not to another plate. For what the Hill slope does to a curve, see the equation visualizer; for enzyme assays specifically, enzyme kinetics. Worked example Known: Compound A on nine doses from 0.01 to 100 µM, response 99, 97, 91, 74, 49, 24, 10, 4, 3% of control.Step 1: the four-parameter fit is Y = Y_high + (Y_low − Y_high) ÷ (1 + (X ÷ IC_50)^Hill), where Y_low and Y_high are the plateaus at the lowest and highest dose. It returns 100.4 and 1.6, Hill 0.99 and IC_50 0.888 µM (95% CI 0.811–0.974).Step 2: check by substituting X = 1 µM: 1.6 + 98.8 ÷ (1 + (1 ÷ 0.888)^0.99) = 48.1%, close to the 49% measured. The calculator opens with this data set. Load this example into the calculator →
 
@@ -561,7 +621,20 @@ Category: Cell culture & bench
 
 Staining index, MFI fold change, and cells/µL from counting beads.
 
+How it is calculated: Staining index = (MFI_pos − MFI_neg) ÷ (2 × SD_neg). Fold change is MFI_pos ÷ MFI_neg. With counting beads, cells/µL = (cell events ÷ bead events) × (beads added ÷ sample volume). This is arithmetic on values you read from your analysis software, not a substitute for compensation or gating.
+
 Used for: flow cytometry mfi staining index stain index facs counting beads absolute count cells per microlitre fold change unstained fmo
+
+Q: Which MFI should I use, median or geometric mean?
+A: Use the same statistic throughout. The median is robust to a tail; the geometric mean is common for log-scaled data. Do not mix them in one comparison.
+
+Q: Does this compensate my data?
+A: No. Compensate and gate in your flow software first, then enter the resulting MFI and SD.
+
+Q: How do I plan a multi-colour panel?
+A: See the flow panel spillover estimator.
+
+At the bench: You stained a cell line for a surface marker with a matched negative control and exported the median fluorescence of both populations from FlowJo. Entering the two medians and the SD of the negative gives a staining index, which lets you compare the stain between experiments run on different days or with different antibody lots.
 
 Comparing stains across experiments: Why staining index and not fold change A bare MFI ratio depends on the PMT voltage, the laser and the day. The staining index divides the separation by the negative population's own spread, (MFI_pos − MFI_neg) ÷ (2 × SD_neg), which is why it travels between instruments and settings in a way a fold change does not. Index under 1 means the populations overlap and the marker is not resolvable as set up; 1 to 3 is weak but usable for a bright population and marginal for a rare one; above 3 separates cleanly. Use the same negative control throughout. Unstained, isotype and FMO give three different numbers, and only FMO accounts for spillover from the other channels. Use a robust SD if your software offers one. A long tail from debris inflates the ordinary SD and makes a good stain look mediocre. Counting beads Absolute counts rest on the bead events, so their Poisson error goes straight into the concentration: at 100 beads that is 10% before anything else. Collect at least 1,000, and vortex the bead stock thoroughly — they settle, and a lot-specific concentration from the datasheet is not optional. For the tube's own cell density see cell count & seeding.
 
@@ -619,7 +692,20 @@ Category: DNA, RNA & protein
 
 Normalise band intensities to a loading control and to the control group, with SD and a figure.
 
+How it is calculated: Each band is first divided by the loading control in the same lane, then each ratio is divided by the mean ratio of the control group, so the control group centres on 1. Replicates give a mean and SD per group. The tool works on intensity values you provide; it does not segment bands from an image.
+
 Used for: western blot densitometry imagej fiji image lab normalise normalize loading control gapdh actin fold change band intensity
+
+Q: Where do the intensity values come from?
+A: From an image analysis program such as ImageJ or the instrument software: measure each band and the loading control with the same box size and subtract local background.
+
+Q: Can I compare across different blots?
+A: Only with care. Exposure and transfer differ between membranes, so normalise within each blot and compare the fold changes, not the raw values.
+
+Q: Does it test significance?
+A: It reports normalised values with SD. Send the table to the bar plot tool if you want a figure with a statistical test.
+
+At the bench: You ran a western blot of control and treated lysates in triplicate, imaged it, and measured the target and GAPDH bands in ImageJ. Enter the two columns of intensities, mark which lanes belong to the control, and read off the relative expression of each lane. That gives you the numbers for a figure without a spreadsheet detour.
 
 Quantifying a blot without fooling yourself: Saturation is the failure you cannot see in the numbers A band at the top of the detector's range reads lower than it is, so the ratio moves the wrong way and nothing in the arithmetic looks odd. Check the raw intensities against the bit depth: anything within a couple of percent of 255 (8-bit) or 65,535 (16-bit) is saturated. Re-image with a shorter exposure; no correction recovers it. Both signals must be in the linear range. A loading control exposed to saturation flattens the very differences you are normalising to, which usually makes a real effect disappear. Subtract a local background, from an equal-area box beside the band on the same lane, not a global value. Normalise to total protein where you can. Stain-free or Ponceau beats GAPDH or actin, both of which change with confluence, hypoxia and most treatments. Express against the control group, not against lane 1. With n = 3 the control mean is the sensible denominator; a single lane carries its own error into every other value. For the loading that produced the blot see BCA / Bradford & WB loading, and for plotting groups with their points, bar plots. To plan the gel before you run it, use the agarose & SDS-PAGE gel simulator.
 
@@ -752,6 +838,8 @@ A: When a standard curve gives a slope away from -3.32, so that an assay does no
 
 Q: Is anything uploaded?
 A: No. The table is parsed and calculated in your browser and is only kept in this browser's local storage.
+
+At the bench: The cycler gives you a table of Ct values for every well. Paste it, mark the reference gene and calibrator sample, exclude wells flagged for high SD or Undetermined calls, and read the 2^−&Delta;&Delta;Ct fold changes. The table can go straight to the bar plot for the figure.
 
 Analysing a multi-gene qPCR plate: Clean the replicates before you normalise Every downstream number rests on the technical-replicate mean, so look at the replicates first. Triplicates of the same cDNA should agree within about 0.3 Ct; a spread beyond that usually means one pipetting error rather than biology. Drop the single bad well, not the whole group, and keep a note of what you removed — the flagged-well table shows exactly which wells are out. Undetermined means the well never crossed the threshold in the cycles run. In a positive sample that is a failed well; in a no-template control it is the answer you want. Ct above 35 sits at the limit of detection, where one or two template molecules decide the result. A fold change built on such a Ct is not a measurement — add template or accept that the gene is not expressed. Technical replicates are not n. Three wells from one cDNA are one measurement. Report n as the number of independent biological samples, and analyse them as separate samples here. Choosing reference genes Pick genes whose expression does not change with your treatment, and tick two or three of them. Their geometric mean is a steadier yardstick than any one, and a drifting gene shows up as a spread between the reference Ct values of the samples. Do not use a gene you are also reporting as a target. Reading the result The calibrator, normally the untreated sample, is 1 by definition. A value of 2 means twice the normalised expression, 0.5 half. For a figure with statistics across biological replicates, export the results CSV and plot it with the bar & dot plot tool or a clustered view in the heatmap; to design the plate layout first, see the plate map.
 
@@ -888,7 +976,20 @@ Category: Data & plots
 
 Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.
 
+How it is calculated: The mean of the wells labelled B is subtracted from every other well. Wells sharing a label are replicates and are summarised as mean, SD and %CV on the blanked values. Standards (labelled with a number) feed a quick calibration line, and with a control group chosen every group is also shown as a percentage of the control mean.
+
 Used for: plate reader 96 well biotek tecan spectramax absorbance fluorescence blank subtract replicate cv matrix parse elisa cck-8 cck8 mtt celltiter-glo cell viability elisa od450 normalize control ic50
+
+Q: How do I paste data from my plate reader?
+A: Copy the 8×12 block of readings from the export or from Excel and paste it into the readings box; paste a same-shaped map of labels into the second box.
+
+Q: What does the CCK-8 example show?
+A: A viability plate with a blank column, a vehicle control and seven drug doses, ready to send on to the IC50 fit.
+
+Q: Can it handle a half-used plate?
+A: Yes. Leave unused wells empty in the map; they are ignored.
+
+At the bench: You read a 96-well CCK-8 plate at 450 nm and the instrument saves an 8×12 table. Paste it next to a map of blanks, controls and doses, and the tool subtracts the blank, averages replicates and flags noisy ones, then hands the percentage viability on to the dose-response fit for an IC50.
 
 Turning a raw plate export into numbers: Blank with the right wells The blank is medium or buffer treated exactly like the samples, in the same plate, not a well of water and not a value from last week. Subtract the mean of several blank wells; a single blank carries its own noise into every sample. A high CV near the blank is usually the blank's own noise, not pipetting. A coefficient of variation is a poor measure of scatter when the mean is close to zero, which is why the absolute SD is worth looking at beside it. Over 10% CV on replicates is worth investigating before anything downstream: a bubble, a missed well, or a tip touching the meniscus of the previous one. Do not drop an outlier because it is inconvenient. Which well to discard is a judgement about that plate, and it belongs in the record. Read the plate the same way every time. Shake duration, settle time and read height all shift absolute values; only comparisons within a plate are safe. Layout matters more than the parsing Edge wells evaporate faster; keep the perimeter out of the analysis. See plate layout for the arrangement, and standard curve once the blanked standards are ready.
 
@@ -1113,6 +1214,8 @@ A: Upstream of the cut the two reads should be identical. If less than 80% of th
 Q: Is any file uploaded?
 A: No. The .ab1 files are read and analysed in your browser.
 
+At the bench: You transfected cells with a guide and sequenced the target region from both a wild-type control and the edited pool. Drop in the two .ab1 files with the guide sequence to get an estimate of the indel spectrum and total editing, with the limits of a Sanger-based estimate stated alongside it.
+
 Getting a trustworthy Sanger editing estimate: What to sequence Amplify the target from the edited pool and from an unedited control with the same primer pair, ideally a 500–800 bp product with the cut site at least 150 bp from the sequencing primer, and sequence both with the same primer. Edited pools give a clean read up to the cut and a superposition of shifted reads after it. Check the control first in the chromatogram viewer: if it is already messy at the target, no decomposition can rescue it. Reading the results Total editing is everything that is not the control sequence. Frameshift score counts only indels that are not a multiple of three, the ones likely to knock out a coding gene. R² says how much of the downstream signal the −10 to +10 bp model explains. A low value points to larger deletions, knock-in products or a mixed template, none of which are modelled. The discordance trace should sit near zero upstream and rise sharply at the cut. A rise before the cut means the reads do not match; no rise means little editing. Limits This is a simplified estimate in the style of TIDE and ICE, not a copy of either. It cannot see inserted sequence, cannot separate indels in repetitive sequence and is not reliable below about 5% editing. Sanger-based methods have been shown to agree with deep sequencing only roughly, so confirm any edit that matters by amplicon sequencing. References Brinkman EK, Chen T, Amendola M, van Steensel B. Easy quantitative assessment of genome editing by sequence trace decomposition. Nucleic Acids Res. 2014;42(22):e168 (TIDE). Conant D, et al. Inference of CRISPR edits from Sanger trace data. CRISPR J. 2022;5(1):123–130 (ICE). Lawson CL, Hanson RJ. Solving Least Squares Problems. Prentice-Hall, 1974 (non-negative least squares). To choose the guide first, use the sgRNA finder; for the amplicon and primers, sequence tools.
 
 ## Sequence alignment plot
@@ -1147,6 +1250,8 @@ Used for: series standard curve log titration fold 1:10 1:2
 
 Q: How much should I put in each tube?
 A: Enough that the transfer volume is comfortable to pipette: with a 1:10 series and 1 mL per tube you move 100 µL each step.
+
+At the bench: You have one tube of drug stock and need a dose series for a 96-well assay. Enter the starting concentration, the dilution factor and the number of steps, then follow the volumes tube by tube. When you are happy, send the series to the liquid handler simulator to rehearse the pipetting before any reagent is used.
 
 Making a dilution series that holds: Each step multiplies the error of the one before it, so a series is only as good as its worst transfer. Keep every transfer above 10 µL A tenfold step as 10 µL into 90 µL is the usual compromise: large enough to pipette accurately, small enough not to waste sample. Below about 5 µL the tip's own retention becomes a few percent per step, and over six steps a 2% error compounds to 13%. The three habits that fix most series Change tips between every step. Carry-over on the outside of a tip is the single largest source of error in a series, and it biases every point in the same direction. Vortex, then wait. Mixing by pipetting up and down leaves a concentration gradient in a viscous sample; glycerol stocks and lysates need a proper vortex and a few seconds to settle. Pre-wet the tip for anything viscous or detergent-containing, or the first draw is short by a measurable amount. Large dilutions Anything past about 1:1000 should be two steps rather than one: 1 µL into 999 µL is both inaccurate and unmixable. For a single-step dilution of a stock, the C_1V_1 calculator is simpler; for the plate counts at the end of the series, see CFU/mL. Worked example Known: 1 mg/mL stock, tenfold steps, six tubes, 1 mL in each tube.Step 1: the transfer is total volume ÷ factor = 1 mL ÷ 10 = 100 µL, so each tube holds 900 µL of diluent.Step 2: every tube is a tenth of the last, C_n = 1 mg/mL ÷ 10^n. Tube 3 is 0.001 mg/mL (1 µg/mL) and tube 6 is 10^−6 mg/mL (1 ng/mL), a 1 : 1,000,000 dilution. Mix by pipetting before each transfer and change the tip between tubes. Load this example into the calculator →
 
@@ -1198,7 +1303,20 @@ Category: Cell culture & bench
 
 Two-channel click counter for cells or colonies, with viability and an undo.
 
+How it is calculated: Two integer counters with a shared undo history. Viability is live ÷ (live + dead) × 100. Nothing else is computed or stored beyond your browser.
+
 Used for: tally counter clicker hand count colonies live dead viability haemocytometer hemocytometer
+
+Q: Does it work offline?
+A: Yes. After the first visit the page is cached by the browser, so a bench tablet without Wi-Fi still counts.
+
+Q: Can I use it for colonies?
+A: Yes. Use one channel per colony type, or one channel per plate.
+
+Q: Where do the counts go next?
+A: Send them to cell count & seeding or CFU/mL.
+
+At the bench: You are counting trypan-blue-stained cells in a haemocytometer. Press one key for each live cell and another for each dead cell, undo a slip without losing the rest, and read the viability and totals when the squares are done, so there is no pencil tally to retype.
 
 Counting by hand without losing the count: Keyboard, not mouse Counting down a microscope means eyes on the eyepiece, not on a screen. Space or 1 for the first channel, 2 for the second, U to undo a slip and R to reset — so you can count a chamber without looking up. Turn the click sound on if you need confirmation that a press registered; it is off by default because a shared lab does not want it. Two channels, one decision. Live and dead, or two colony morphologies: counting both at once gives the proportion directly, and the undo removes the last click whichever channel it went to. 20–200 per field is the useful window, the same as a haemocytometer square. Below about 20 the proportion is dominated by its own scatter. Count the same squares every time — the four corners, including cells touching the top and left lines and excluding bottom and right — or the counts are not comparable between operators. Mix before loading. Cells settle in a tube within a minute. Counts pipe straight into cell count & seeding and CFU/mL.
 

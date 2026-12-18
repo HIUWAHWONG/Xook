@@ -26,9 +26,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=2825e1cf8e">
+  <link rel="stylesheet" href="css/app.css?v=52509328f1">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Acid & base molarity (Xook)","url":"https://xook.uk/acid-base-molarity-calculator","inLanguage":"en","keywords":"concentrated acid base molarity hcl sulfuric nitric phosphoric acetic ammonia naoh w/w density stock","description":"What the concentrated bottle actually is in mol/L, and the volume to take for a target.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Acid & base molarity (Xook)","url":"https://xook.uk/acid-base-molarity-calculator","inLanguage":"en","keywords":"concentrated acid base molarity hcl sulfuric nitric phosphoric acetic ammonia naoh w/w density stock","description":"What the concentrated bottle actually is in mol/L, and the volume to take for a target.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is my concentrated acid not exactly 12 M?","acceptedAnswer":{"@type":"Answer","text":"Typical assays vary by supplier and lot, so the nominal figure is only approximate. Read % w/w and density from the label or certificate."}},{"@type":"Question","name":"How should I dilute concentrated acid?","acceptedAnswer":{"@type":"Answer","text":"Add the acid slowly to part of the water, in a fume hood, with eye protection, then bring to volume."}},{"@type":"Question","name":"What about the C1V1 step afterwards?","acceptedAnswer":{"@type":"Answer","text":"Use the \u003ca href=\"dilution-calculator\">dilution calculator\u003c/a> once you know the molarity."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/acid-base-molarity");</script>
 </head>
@@ -41,6 +41,16 @@
     <h1 class="seo-h1">Concentrated Acid &amp; Base Molarity Calculator</h1>
     <h2>About the Acid &amp; base molarity tool</h2>
     <p>What the concentrated bottle actually is in mol/L, and the volume to take for a target.</p>
+    <h3>How it's calculated</h3>
+    <p><b>M = (10 &times; % w/w &times; density) &divide; molecular weight</b>, then V<sub>stock</sub> = (C<sub>target</sub> &times; V<sub>final</sub>) &divide; M. Defaults are typical supplier assays; use the percentage and density printed on your own bottle.</p>
+    <h3>Why is my concentrated acid not exactly 12 M?</h3>
+    <p>Typical assays vary by supplier and lot, so the nominal figure is only approximate. Read % w/w and density from the label or certificate.</p>
+    <h3>How should I dilute concentrated acid?</h3>
+    <p>Add the acid slowly to part of the water, in a fume hood, with eye protection, then bring to volume.</p>
+    <h3>What about the C1V1 step afterwards?</h3>
+    <p>Use the <a href="dilution-calculator">dilution calculator</a> once you know the molarity.</p>
+    <h2>A typical bench scenario</h2>
+    <p>A protocol asks for 500 mL of 1 M HCl and the only bottle on the shelf is concentrated. Select HCl, enter the assay and density from the label, and the tool tells you how many millilitres to add to a part-filled flask before topping up, so you do not have to recall the molarity from memory.</p>
     <h2>Diluting from a concentrated bottle</h2>
     <h3>Read the three numbers off the bottle, not the protocol</h3>
     <p>Assay and density differ between suppliers and grades, so the molarity of "concentrated HCl" is not a constant.
@@ -65,35 +75,35 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=2825e1cf8e"></script>
-  <script src="js/lib/units.js?v=2825e1cf8e"></script>
-  <script src="js/lib/legacy-keys.js?v=2825e1cf8e"></script>
-  <script src="js/lib/bench-log.js?v=2825e1cf8e"></script>
-  <script src="js/lib/bench-mode.js?v=2825e1cf8e"></script>
-  <script src="js/lib/bench.js?v=2825e1cf8e"></script>
-  <script src="js/lib/command-palette.js?v=2825e1cf8e"></script>
-  <script src="js/lib/labdata.js?v=2825e1cf8e"></script>
-  <script src="js/lib/methods-cite.js?v=2825e1cf8e"></script>
-  <script src="js/lib/nucleic.js?v=2825e1cf8e"></script>
-  <script src="js/lib/onboarding.js?v=2825e1cf8e"></script>
-  <script src="js/lib/pipe-payloads.js?v=2825e1cf8e"></script>
-  <script src="js/lib/pipe.js?v=2825e1cf8e"></script>
-  <script src="js/lib/plate.js?v=2825e1cf8e"></script>
-  <script src="js/lib/qr.js?v=2825e1cf8e"></script>
-  <script src="js/lib/seq.js?v=2825e1cf8e"></script>
-  <script src="js/lib/share.js?v=2825e1cf8e"></script>
-  <script src="js/lib/solutions.js?v=2825e1cf8e"></script>
-  <script src="js/lib/star-counts.js?v=2825e1cf8e"></script>
-  <script src="js/lib/tubes.js?v=2825e1cf8e"></script>
-  <script src="js/ui.js?v=2825e1cf8e"></script>
-  <script src="js/icons.js?v=2825e1cf8e"></script>
-  <script src="js/ads.js?v=2825e1cf8e"></script>
-  <script src="js/store.js?v=2825e1cf8e"></script>
-  <script src="js/tools-manifest.js?v=2825e1cf8e"></script>
+  <script src="js/version.js?v=52509328f1"></script>
+  <script src="js/lib/units.js?v=52509328f1"></script>
+  <script src="js/lib/legacy-keys.js?v=52509328f1"></script>
+  <script src="js/lib/bench-log.js?v=52509328f1"></script>
+  <script src="js/lib/bench-mode.js?v=52509328f1"></script>
+  <script src="js/lib/bench.js?v=52509328f1"></script>
+  <script src="js/lib/command-palette.js?v=52509328f1"></script>
+  <script src="js/lib/labdata.js?v=52509328f1"></script>
+  <script src="js/lib/methods-cite.js?v=52509328f1"></script>
+  <script src="js/lib/nucleic.js?v=52509328f1"></script>
+  <script src="js/lib/onboarding.js?v=52509328f1"></script>
+  <script src="js/lib/pipe-payloads.js?v=52509328f1"></script>
+  <script src="js/lib/pipe.js?v=52509328f1"></script>
+  <script src="js/lib/plate.js?v=52509328f1"></script>
+  <script src="js/lib/qr.js?v=52509328f1"></script>
+  <script src="js/lib/seq.js?v=52509328f1"></script>
+  <script src="js/lib/share.js?v=52509328f1"></script>
+  <script src="js/lib/solutions.js?v=52509328f1"></script>
+  <script src="js/lib/star-counts.js?v=52509328f1"></script>
+  <script src="js/lib/tubes.js?v=52509328f1"></script>
+  <script src="js/ui.js?v=52509328f1"></script>
+  <script src="js/icons.js?v=52509328f1"></script>
+  <script src="js/ads.js?v=52509328f1"></script>
+  <script src="js/store.js?v=52509328f1"></script>
+  <script src="js/tools-manifest.js?v=52509328f1"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/acid-base-molarity.js?v=2825e1cf8e"></script>
+  <script src="js/tools/acid-base-molarity.js?v=52509328f1"></script>
 
-  <script src="js/app.js?v=2825e1cf8e"></script>
+  <script src="js/app.js?v=52509328f1"></script>
 </body>
 </html>

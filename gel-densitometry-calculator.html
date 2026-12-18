@@ -26,9 +26,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=2825e1cf8e">
+  <link rel="stylesheet" href="css/app.css?v=52509328f1">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Gel densitometry (Xook)","url":"https://xook.uk/gel-densitometry-calculator","inLanguage":"en","keywords":"western blot densitometry imagej fiji image lab normalise normalize loading control gapdh actin fold change band intensity","description":"Normalise band intensities to a loading control and to the control group, with SD and a figure.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Gel densitometry (Xook)","url":"https://xook.uk/gel-densitometry-calculator","inLanguage":"en","keywords":"western blot densitometry imagej fiji image lab normalise normalize loading control gapdh actin fold change band intensity","description":"Normalise band intensities to a loading control and to the control group, with SD and a figure.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where do the intensity values come from?","acceptedAnswer":{"@type":"Answer","text":"From an image analysis program such as ImageJ or the instrument software: measure each band and the loading control with the same box size and subtract local background."}},{"@type":"Question","name":"Can I compare across different blots?","acceptedAnswer":{"@type":"Answer","text":"Only with care. Exposure and transfer differ between membranes, so normalise within each blot and compare the fold changes, not the raw values."}},{"@type":"Question","name":"Does it test significance?","acceptedAnswer":{"@type":"Answer","text":"It reports normalised values with SD. Send the table to the \u003ca href=\"barplot-calculator\">bar plot\u003c/a> tool if you want a figure with a statistical test."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/gel-densitometry");</script>
 </head>
@@ -41,6 +41,16 @@
     <h1 class="seo-h1">Western Blot Densitometry Normalisation Calculator</h1>
     <h2>About the Gel densitometry tool</h2>
     <p>Normalise band intensities to a loading control and to the control group, with SD and a figure.</p>
+    <h3>How it's calculated</h3>
+    <p>Each band is first divided by the loading control in the same lane, then each ratio is divided by the mean ratio of the control group, so the control group centres on 1. Replicates give a mean and SD per group. The tool works on intensity values you provide; it does not segment bands from an image.</p>
+    <h3>Where do the intensity values come from?</h3>
+    <p>From an image analysis program such as ImageJ or the instrument software: measure each band and the loading control with the same box size and subtract local background.</p>
+    <h3>Can I compare across different blots?</h3>
+    <p>Only with care. Exposure and transfer differ between membranes, so normalise within each blot and compare the fold changes, not the raw values.</p>
+    <h3>Does it test significance?</h3>
+    <p>It reports normalised values with SD. Send the table to the <a href="barplot-calculator">bar plot</a> tool if you want a figure with a statistical test.</p>
+    <h2>A typical bench scenario</h2>
+    <p>You ran a western blot of control and treated lysates in triplicate, imaged it, and measured the target and GAPDH bands in ImageJ. Enter the two columns of intensities, mark which lanes belong to the control, and read off the relative expression of each lane. That gives you the numbers for a figure without a spreadsheet detour.</p>
     <h2>Quantifying a blot without fooling yourself</h2>
     <h3>Saturation is the failure you cannot see in the numbers</h3>
     <p>A band at the top of the detector's range reads <b>lower</b> than it is, so the ratio moves the wrong way and
@@ -72,39 +82,39 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=2825e1cf8e"></script>
-  <script src="js/lib/units.js?v=2825e1cf8e"></script>
-  <script src="js/lib/legacy-keys.js?v=2825e1cf8e"></script>
-  <script src="js/lib/bench-log.js?v=2825e1cf8e"></script>
-  <script src="js/lib/bench-mode.js?v=2825e1cf8e"></script>
-  <script src="js/lib/bench.js?v=2825e1cf8e"></script>
-  <script src="js/lib/command-palette.js?v=2825e1cf8e"></script>
-  <script src="js/lib/labdata.js?v=2825e1cf8e"></script>
-  <script src="js/lib/methods-cite.js?v=2825e1cf8e"></script>
-  <script src="js/lib/nucleic.js?v=2825e1cf8e"></script>
-  <script src="js/lib/onboarding.js?v=2825e1cf8e"></script>
-  <script src="js/lib/pipe-payloads.js?v=2825e1cf8e"></script>
-  <script src="js/lib/pipe.js?v=2825e1cf8e"></script>
-  <script src="js/lib/plate.js?v=2825e1cf8e"></script>
-  <script src="js/lib/qr.js?v=2825e1cf8e"></script>
-  <script src="js/lib/seq.js?v=2825e1cf8e"></script>
-  <script src="js/lib/share.js?v=2825e1cf8e"></script>
-  <script src="js/lib/solutions.js?v=2825e1cf8e"></script>
-  <script src="js/lib/star-counts.js?v=2825e1cf8e"></script>
-  <script src="js/lib/tubes.js?v=2825e1cf8e"></script>
-  <script src="js/ui.js?v=2825e1cf8e"></script>
-  <script src="js/icons.js?v=2825e1cf8e"></script>
-  <script src="js/ads.js?v=2825e1cf8e"></script>
-  <script src="js/store.js?v=2825e1cf8e"></script>
-  <script src="js/tools-manifest.js?v=2825e1cf8e"></script>
+  <script src="js/version.js?v=52509328f1"></script>
+  <script src="js/lib/units.js?v=52509328f1"></script>
+  <script src="js/lib/legacy-keys.js?v=52509328f1"></script>
+  <script src="js/lib/bench-log.js?v=52509328f1"></script>
+  <script src="js/lib/bench-mode.js?v=52509328f1"></script>
+  <script src="js/lib/bench.js?v=52509328f1"></script>
+  <script src="js/lib/command-palette.js?v=52509328f1"></script>
+  <script src="js/lib/labdata.js?v=52509328f1"></script>
+  <script src="js/lib/methods-cite.js?v=52509328f1"></script>
+  <script src="js/lib/nucleic.js?v=52509328f1"></script>
+  <script src="js/lib/onboarding.js?v=52509328f1"></script>
+  <script src="js/lib/pipe-payloads.js?v=52509328f1"></script>
+  <script src="js/lib/pipe.js?v=52509328f1"></script>
+  <script src="js/lib/plate.js?v=52509328f1"></script>
+  <script src="js/lib/qr.js?v=52509328f1"></script>
+  <script src="js/lib/seq.js?v=52509328f1"></script>
+  <script src="js/lib/share.js?v=52509328f1"></script>
+  <script src="js/lib/solutions.js?v=52509328f1"></script>
+  <script src="js/lib/star-counts.js?v=52509328f1"></script>
+  <script src="js/lib/tubes.js?v=52509328f1"></script>
+  <script src="js/ui.js?v=52509328f1"></script>
+  <script src="js/icons.js?v=52509328f1"></script>
+  <script src="js/ads.js?v=52509328f1"></script>
+  <script src="js/store.js?v=52509328f1"></script>
+  <script src="js/tools-manifest.js?v=52509328f1"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=2825e1cf8e"></script>
-  <script src="js/lib/figui.js?v=2825e1cf8e"></script>
-  <script src="js/lib/grid.js?v=2825e1cf8e"></script>
-  <script src="js/lib/datatable.js?v=2825e1cf8e"></script>
-  <script src="js/tools/gel-densitometry.js?v=2825e1cf8e"></script>
+  <script src="js/lib/plot.js?v=52509328f1"></script>
+  <script src="js/lib/figui.js?v=52509328f1"></script>
+  <script src="js/lib/grid.js?v=52509328f1"></script>
+  <script src="js/lib/datatable.js?v=52509328f1"></script>
+  <script src="js/tools/gel-densitometry.js?v=52509328f1"></script>
 
-  <script src="js/app.js?v=2825e1cf8e"></script>
+  <script src="js/app.js?v=52509328f1"></script>
 </body>
 </html>

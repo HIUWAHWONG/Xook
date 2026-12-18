@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.0 (2026-12-18)
+
+- [Guided lab walkthroughs on the home page](#/serial-dilution) walk a new visitor through three bench stories (stock tube to 96-well dosing, plate and qPCR readings to figures, Sanger CRISPR and RNA-seq without code), each with a one-click &quot;Try this workflow&quot; start. Tool pages also gained a short bench scenario, and eight tools gained a method note and FAQ.
+
 ## 4.0.6 (2026-12-16)
 
 - [One search box in the sidebar](#/molarity) now doubles as the command-palette trigger: type to filter tools, or click the Ctrl K keycap inside the box. The separate Jump to row is gone.

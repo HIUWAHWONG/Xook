@@ -341,6 +341,8 @@ for (const locale of LOCALES) {
     // labels) have no formula to show, so they name their own heading instead.
     if (extra.method) info.push(`<h3>${esc(extra.methodTitle || S(locale, "tool.method"))}</h3>`, extra.method);
     for (const [q, a] of extra.faq || []) info.push(`<h3>${esc(q)}</h3>`, `<p>${a}</p>`);
+    // A short, concrete bench scenario: who opens this tool, with what in hand, and what they leave with.
+    if (extra.scenario) info.push(`<h2>${esc(S(locale, "tool.scenario"))}</h2>`, extra.scenario);
     // The bench guide: how the calculation is actually used, which is what somebody searching for
     // the protocol rather than the number has come for.
     if (extra.guide) info.push(`<h2>${esc(extra.guideTitle || "Protocol & bench guide")}</h2>`, extra.guide);
@@ -714,6 +716,7 @@ out["robots.txt"] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
     if (method) full.push(`How it is calculated: ${method}`, "");
     if (t0.keywords) full.push(`Used for: ${plain(t0.keywords)}`, "");
     for (const [q, a] of x.faq || []) full.push(`Q: ${text(q)}`, `A: ${text(a)}`, "");
+    if (x.scenario) full.push(`At the bench: ${text(x.scenario)}`, "");
     if (x.guide) full.push(`${text(x.guideTitle || "Bench guide")}: ${text(x.guide)}`, "");
   }
   full.push("# Recipes", "");

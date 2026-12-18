@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.0.6";
+  root.XK.version = "4.1.0";
   root.XK.updates = [
+    {
+      "version": "4.1.0",
+      "date": "2026-12-18",
+      "title": "Guided lab walkthroughs on the home page",
+      "text": "walk a new visitor through three bench stories (stock tube to 96-well dosing, plate and qPCR readings to figures, Sanger CRISPR and RNA-seq…",
+      "href": "#/serial-dilution"
+    },
     {
       "version": "4.0.6",
       "date": "2026-12-16",
@@ -53,14 +60,7 @@
       "title": "A steadier touch, an in-silico cloning layout that starts with the inputs & global star counts",
       "text": "makes every button, link and card answer a tap at once with a small press effect and no accidental text selection.",
       "href": "#/cloning-sim"
-    },
-    {
-      "version": "3.20.0",
-      "date": "2026-12-16",
-      "title": "BLAST and g:Profiler hand-offs, tidier sequence input & a one-sheet print layout",
-      "text": "adds a Check on NCBI BLAST button to the primer & oligo tool, the PCR primer designer (both primers of the top pair as one query) and the…",
-      "href": "#/oligo"
     }
   ];
-  root.XK.recentTools = ["molarity"];
+  root.XK.recentTools = ["serial-dilution","molarity"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

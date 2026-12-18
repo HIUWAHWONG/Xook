@@ -26,9 +26,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=2825e1cf8e">
+  <link rel="stylesheet" href="css/app.css?v=52509328f1">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Batch DNA/RNA QC (Xook)","url":"https://xook.uk/batch-nucleic-acid-qc-calculator","inLanguage":"en","keywords":"nanodrop qubit batch purity 260/280 260/230 normalise normalize dilution worksheet plate ng/ul quality control","description":"Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Batch DNA/RNA QC (Xook)","url":"https://xook.uk/batch-nucleic-acid-qc-calculator","inLanguage":"en","keywords":"nanodrop qubit batch purity 260/280 260/230 normalise normalize dilution worksheet plate ng/ul quality control","description":"Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What purity ratios should I expect?","acceptedAnswer":{"@type":"Answer","text":"Pure DNA is usually near 1.8 for 260/280 and pure RNA near 2.0; 260/230 is normally 2.0&ndash;2.2. Low values point to protein, phenol, guanidine or carbohydrate carry-over."}},{"@type":"Question","name":"Can I paste results straight from a spectrophotometer?","acceptedAnswer":{"@type":"Answer","text":"Yes. Paste the exported columns into the table, or type them in the grid. Check that the units match what your instrument reported."}},{"@type":"Question","name":"What happens to samples below the target?","acceptedAnswer":{"@type":"Answer","text":"They are marked as not reachable by dilution. Either lower the target for the whole plate or concentrate those samples first."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/batch-nucleic-acid-qc");</script>
 </head>
@@ -41,6 +41,16 @@
     <h1 class="seo-h1">Batch DNA &amp; RNA QC and Normalisation Worksheet</h1>
     <h2>About the Batch DNA/RNA QC tool</h2>
     <p>Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration.</p>
+    <h3>How it's calculated</h3>
+    <p>For each sample the worksheet reports the 260/280 and 260/230 ratios against the usual purity ranges, then computes the sample volume that brings every tube to one target concentration: <b>V<sub>sample</sub> = (C<sub>target</sub> &times; V<sub>final</sub>) &divide; C<sub>sample</sub></b>, with the diluent making up the rest. A sample more dilute than the target is flagged, since dilution cannot raise a concentration.</p>
+    <h3>What purity ratios should I expect?</h3>
+    <p>Pure DNA is usually near 1.8 for 260/280 and pure RNA near 2.0; 260/230 is normally 2.0&ndash;2.2. Low values point to protein, phenol, guanidine or carbohydrate carry-over.</p>
+    <h3>Can I paste results straight from a spectrophotometer?</h3>
+    <p>Yes. Paste the exported columns into the table, or type them in the grid. Check that the units match what your instrument reported.</p>
+    <h3>What happens to samples below the target?</h3>
+    <p>They are marked as not reachable by dilution. Either lower the target for the whole plate or concentrate those samples first.</p>
+    <h2>A typical bench scenario</h2>
+    <p>After a miniprep or RNA extraction run you have 24 tubes at concentrations anywhere between 40 and 900 ng/&micro;L, and a downstream step that wants every sample at the same input. Paste the readings, choose a target such as 100 ng/&micro;L, and the sheet gives the &micro;L of sample and diluent for each tube, with any poorly purified sample marked before it can spoil a ligation, digest or reverse transcription.</p>
     <h2>Normalising a plate of samples</h2>
     <h3>Decide the target from the worst sample, not the best</h3>
     <p>Pick a target concentration the most dilute tube can actually reach. A sample already below the target cannot be
@@ -65,38 +75,38 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=2825e1cf8e"></script>
-  <script src="js/lib/units.js?v=2825e1cf8e"></script>
-  <script src="js/lib/legacy-keys.js?v=2825e1cf8e"></script>
-  <script src="js/lib/bench-log.js?v=2825e1cf8e"></script>
-  <script src="js/lib/bench-mode.js?v=2825e1cf8e"></script>
-  <script src="js/lib/bench.js?v=2825e1cf8e"></script>
-  <script src="js/lib/command-palette.js?v=2825e1cf8e"></script>
-  <script src="js/lib/labdata.js?v=2825e1cf8e"></script>
-  <script src="js/lib/methods-cite.js?v=2825e1cf8e"></script>
-  <script src="js/lib/nucleic.js?v=2825e1cf8e"></script>
-  <script src="js/lib/onboarding.js?v=2825e1cf8e"></script>
-  <script src="js/lib/pipe-payloads.js?v=2825e1cf8e"></script>
-  <script src="js/lib/pipe.js?v=2825e1cf8e"></script>
-  <script src="js/lib/plate.js?v=2825e1cf8e"></script>
-  <script src="js/lib/qr.js?v=2825e1cf8e"></script>
-  <script src="js/lib/seq.js?v=2825e1cf8e"></script>
-  <script src="js/lib/share.js?v=2825e1cf8e"></script>
-  <script src="js/lib/solutions.js?v=2825e1cf8e"></script>
-  <script src="js/lib/star-counts.js?v=2825e1cf8e"></script>
-  <script src="js/lib/tubes.js?v=2825e1cf8e"></script>
-  <script src="js/ui.js?v=2825e1cf8e"></script>
-  <script src="js/icons.js?v=2825e1cf8e"></script>
-  <script src="js/ads.js?v=2825e1cf8e"></script>
-  <script src="js/store.js?v=2825e1cf8e"></script>
-  <script src="js/tools-manifest.js?v=2825e1cf8e"></script>
+  <script src="js/version.js?v=52509328f1"></script>
+  <script src="js/lib/units.js?v=52509328f1"></script>
+  <script src="js/lib/legacy-keys.js?v=52509328f1"></script>
+  <script src="js/lib/bench-log.js?v=52509328f1"></script>
+  <script src="js/lib/bench-mode.js?v=52509328f1"></script>
+  <script src="js/lib/bench.js?v=52509328f1"></script>
+  <script src="js/lib/command-palette.js?v=52509328f1"></script>
+  <script src="js/lib/labdata.js?v=52509328f1"></script>
+  <script src="js/lib/methods-cite.js?v=52509328f1"></script>
+  <script src="js/lib/nucleic.js?v=52509328f1"></script>
+  <script src="js/lib/onboarding.js?v=52509328f1"></script>
+  <script src="js/lib/pipe-payloads.js?v=52509328f1"></script>
+  <script src="js/lib/pipe.js?v=52509328f1"></script>
+  <script src="js/lib/plate.js?v=52509328f1"></script>
+  <script src="js/lib/qr.js?v=52509328f1"></script>
+  <script src="js/lib/seq.js?v=52509328f1"></script>
+  <script src="js/lib/share.js?v=52509328f1"></script>
+  <script src="js/lib/solutions.js?v=52509328f1"></script>
+  <script src="js/lib/star-counts.js?v=52509328f1"></script>
+  <script src="js/lib/tubes.js?v=52509328f1"></script>
+  <script src="js/ui.js?v=52509328f1"></script>
+  <script src="js/icons.js?v=52509328f1"></script>
+  <script src="js/ads.js?v=52509328f1"></script>
+  <script src="js/store.js?v=52509328f1"></script>
+  <script src="js/tools-manifest.js?v=52509328f1"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/figui.js?v=2825e1cf8e"></script>
-  <script src="js/lib/grid.js?v=2825e1cf8e"></script>
-  <script src="js/lib/datatable.js?v=2825e1cf8e"></script>
-  <script src="js/tools/batch-nucleic-acid-qc.js?v=2825e1cf8e"></script>
+  <script src="js/lib/figui.js?v=52509328f1"></script>
+  <script src="js/lib/grid.js?v=52509328f1"></script>
+  <script src="js/lib/datatable.js?v=52509328f1"></script>
+  <script src="js/tools/batch-nucleic-acid-qc.js?v=52509328f1"></script>
 
-  <script src="js/app.js?v=2825e1cf8e"></script>
+  <script src="js/app.js?v=52509328f1"></script>
 </body>
 </html>

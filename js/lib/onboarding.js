@@ -20,6 +20,29 @@
     { title: "qPCR Plate → Bar & Dot Plot", href: "#/qpcr-plate", text: "Fold changes arrive in the bar plot as a ready table." },
   ];
 
+  /**
+   * Three guided lab walkthroughs for the home page. Each `href` opens its first tool; a link with
+   * `?try=1` asks the page to press that tool's own "Load example/demo" button once it has rendered,
+   * and a link with named values (`?label-slug=value`) pre-fills the fields exactly like a Share link.
+   * `tools` lists every tool the story passes through so the card can name them.
+   */
+  const WALKTHROUGHS = [
+    { id: "dosing", title: "From One Stock Tube to Safe 96-Well Dosing",
+      text: "You have a single tube of drug stock and a plate of cells waiting. Work out a two-fold dose ladder in the serial dilution tool, then send it to the liquid handler simulator for a virtual run-through. The rehearsal catches pipetting from an empty tube and warns when the DMSO in a well climbs above the 0.1% most cell lines tolerate, before any reagent is spent.",
+      tools: ["serial-dilution", "liquid-handler"],
+      href: "#/serial-dilution?starting-concentration=10&dilution-factor-per-step=2&number-of-dilutions=8&volume-in-each-tube=0.2" },
+    { id: "figures", title: "Turn Raw Plate & qPCR Readings into Publication Figures",
+      text: "Paste the raw numbers that come off a plate reader or a qPCR cycler. The parser blanks and averages the wells and the qPCR sheet flags unreliable Ct values, so nothing dirty travels on. Then send the clean result to the bar plot or the IC50 fit and download a vector figure that is ready for a journal.",
+      tools: ["plate-reader-parser", "qpcr-plate", "barplot", "doseresponse"],
+      href: "#/qpcr-plate?try=1" },
+    { id: "nocode", title: "Zero-Code Sanger CRISPR & Transcriptome Visualization",
+      text: "No R, no Python. Drop in two Sanger .ab1 traces to estimate how much of your pool was edited and which indels it carries, or drop in a gene expression matrix to get a volcano plot and a list of changed genes. Each result comes with a one-click Methods paragraph for your manuscript.",
+      tools: ["crispr-edit", "de-analysis"],
+      href: "#/crispr-edit?try=1" },
+  ];
+  /** Text of the buttons a tool uses to fill itself with its own worked example. */
+  const SAMPLE_BUTTON = /^load (worked example|example data|demo)/i;
+
   const isDone = (store) => { try { return store.getItem(HINT_KEY) === "1"; } catch (e) { return false; } };
   /** True while the tip should still be offered. */
   const hintVisible = (store) => !isDone(store);
@@ -42,6 +65,6 @@
     return (Array.isArray(list) ? list : []).filter((u) => u && u.title && u.href).slice(0, n == null ? 3 : n);
   }
 
-  XK.onboarding = { HINT_KEY, HINT_TEXT, CHAINS, hintVisible, dismissHint, isFeatureControl, shortcutLabel, recentUpdates };
+  XK.onboarding = { HINT_KEY, HINT_TEXT, CHAINS, WALKTHROUGHS, SAMPLE_BUTTON, hintVisible, dismissHint, isFeatureControl, shortcutLabel, recentUpdates };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.onboarding;
 })(typeof globalThis !== "undefined" ? globalThis : this);
