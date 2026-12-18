@@ -432,6 +432,7 @@ function recipeBody(slug) {
     "<ol>\n" + r.steps.map((x) => `  <li>${x}</li>`).join("\n") + "\n</ol>",
     "<h2>What goes wrong</h2>",
     "<ul>\n" + r.pitfalls.map((x) => `  <li>${x}</li>`).join("\n") + "\n</ul>",
+    r.faq && r.faq.length ? "<h2>FAQ</h2>\n" + r.faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${a}</p>`).join("\n") : "",
     related.length > 1 ? "<h2>Calculators for this</h2>\n<div class=\"tool-index\"><p>"
       + related.map((id) => `<a href="${id}-calculator">${esc(toolText(EN, tools.find((t) => t.id === id)).title)}</a>`).join(" &middot; ")
       + "</p></div>" : "",
@@ -451,6 +452,8 @@ for (const slug of recipeSlugs) {
     step: r.steps.map((x, i) => ({ "@type": "HowToStep", position: i + 1, text: x.replace(/<[^>]+>/g, "") })),
     isPartOf: { "@type": "WebSite", name: "Xook", url: SITE + "/" },
   };
+  const faqLd = r.faq && r.faq.length ? `\n<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: r.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) })}</script>\n` : "";
   out[recipeFile(slug)] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")
@@ -460,7 +463,7 @@ for (const slug of recipeSlugs) {
     .replace(/{{CANONICAL}}/g, recipeUrl(slug))
     .replace(/{{SITE}}/g, SITE)
     .replace(/{{SOURCE}}/g, "recipes.json")
-    .replace("{{CONTENT}}", `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n`
+    .replace("{{CONTENT}}", `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n` + faqLd
       + ldScript(crumbList([["Home", SITE + "/"], ["Lab recipes", SITE + "/recipes"], [r.h1, recipeUrl(slug)]]))
       + recipeBody(slug).split("\n").map((l) => "      " + l).join("\n")), EN);
 }
@@ -744,6 +747,7 @@ out["robots.txt"] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
     full.push("", "Steps:");
     r.steps.forEach((st, i) => full.push(`${i + 1}. ${text(st)}`));
     if (r.pitfalls && r.pitfalls.length) { full.push("", "Pitfalls:"); for (const pf of r.pitfalls) full.push("- " + text(pf)); }
+    for (const [q, a] of r.faq || []) full.push("", `Q: ${text(q)}`, `A: ${text(a)}`);
     full.push("");
   }
   full.push("# Reference tables", "");

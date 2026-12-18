@@ -1,22 +1,22 @@
 {
  "10x-pbs-recipe.html": {
-  "hash": "d30d86aa6b542390",
+  "hash": "ef71e9b656169fd2",
   "date": "2026-12-18"
  },
  "1x-tbst-recipe.html": {
-  "hash": "269d826c4b090339",
+  "hash": "0b33be05a20c6bb1",
   "date": "2026-12-18"
  },
  "1m-tris-hcl-ph-8-recipe.html": {
-  "hash": "71419fa7884479d7",
+  "hash": "bf40bd2e941856f2",
   "date": "2026-12-18"
  },
  "0-5m-edta-ph-8-recipe.html": {
-  "hash": "8fbfceffdc4919a1",
+  "hash": "eaeb9ad61f120995",
   "date": "2026-12-18"
  },
  "10-percent-sds-recipe.html": {
-  "hash": "4b088e61984845ac",
+  "hash": "8b952309b44f2320",
   "date": "2026-12-18"
  },
  "50x-tae-recipe.html": {
@@ -28,31 +28,31 @@
   "date": "2026-12-18"
  },
  "ripa-lysis-buffer-recipe.html": {
-  "hash": "416cde51680f2948",
+  "hash": "f81a18534ea124e2",
   "date": "2026-12-18"
  },
  "70-percent-ethanol-recipe.html": {
-  "hash": "7fa498e306062750",
+  "hash": "bf7fea3853e3e26e",
   "date": "2026-12-18"
  },
  "50mg-ml-kanamycin-recipe.html": {
-  "hash": "c33085c3cab46b3c",
+  "hash": "0b0fb212a6657409",
   "date": "2026-12-18"
  },
  "100mg-ml-ampicillin-recipe.html": {
-  "hash": "310fe7b711ab49a3",
+  "hash": "94383f9d6772f2d5",
   "date": "2026-12-18"
  },
  "1m-mgcl2-recipe.html": {
-  "hash": "bc599d2eb29f9218",
+  "hash": "7d19d7fccc2878fd",
   "date": "2026-12-18"
  },
  "5m-nacl-recipe.html": {
-  "hash": "c3460128b4e4f585",
+  "hash": "e29cdead7221d45d",
   "date": "2026-12-18"
  },
  "4-percent-pfa-recipe.html": {
-  "hash": "4f50f224e1b094c4",
+  "hash": "41aad2ced7d99195",
   "date": "2026-12-18"
  },
  "lb-broth-agar-recipe.html": {
@@ -72,7 +72,7 @@
   "date": "2026-12-18"
  },
  "hepes-1m-buffer-recipe.html": {
-  "hash": "b3b8c85dd18ff7d3",
+  "hash": "64bfe24742c2a291",
   "date": "2026-12-18"
  },
  "poly-d-lysine-coating-recipe.html": {
@@ -104,7 +104,7 @@
   "date": "2026-12-18"
  },
  "1m-dtt-stock-recipe.html": {
-  "hash": "ed527e268d8776f9",
+  "hash": "201563e4966c433e",
   "date": "2026-12-18"
  },
  "10-percent-aps-recipe.html": {
@@ -112,27 +112,27 @@
   "date": "2026-12-18"
  },
  "ctab-extraction-buffer-recipe.html": {
-  "hash": "d779d93ad565ccee",
+  "hash": "1832822ce5deed49",
   "date": "2026-12-18"
  },
  "te-buffer-1x-recipe.html": {
-  "hash": "26ac0f636368f947",
+  "hash": "83515fffb21a75d8",
   "date": "2026-12-18"
  },
  "ssc-buffer-20x-recipe.html": {
-  "hash": "9c4996ae34be52ea",
+  "hash": "b1b2d964a5733e0b",
   "date": "2026-12-18"
  },
  "3m-sodium-acetate-ph-5-2-recipe.html": {
-  "hash": "bc8469f97f0b919f",
+  "hash": "98190b056c10bd0d",
   "date": "2026-12-18"
  },
  "10mg-ml-rnase-a-recipe.html": {
-  "hash": "1385da3bc7b5a2d8",
+  "hash": "f234ad441cb93eae",
   "date": "2026-12-18"
  },
  "20mg-ml-proteinase-k-recipe.html": {
-  "hash": "3707de58211ec8d0",
+  "hash": "61f377ecf3a08d08",
   "date": "2026-12-18"
  },
  "soc-medium-recipe.html": {
@@ -148,19 +148,19 @@
   "date": "2026-12-18"
  },
  "34mg-ml-chloramphenicol-recipe.html": {
-  "hash": "30115bddbf0b30e2",
+  "hash": "e0298d12d0ba1089",
   "date": "2026-12-18"
  },
  "10mg-ml-tetracycline-recipe.html": {
-  "hash": "e42738aec5d67c46",
+  "hash": "e8cc45965594da15",
   "date": "2026-12-18"
  },
  "iptg-1m-stock-recipe.html": {
-  "hash": "5ebb26ab42cdf926",
+  "hash": "9d04603dcf0c77a2",
   "date": "2026-12-18"
  },
  "recipes.html": {
-  "hash": "a965ed6c6f8a3ddc",
+  "hash": "a72b6f2a1d83de53",
   "date": "2026-12-18"
  },
  "1-kb-plus-dna-ladder-reference.html": {
@@ -280,7 +280,7 @@
   "date": "2026-12-18"
  },
  "timers-calculator.html": {
-  "hash": "f39ec16bfd6be649",
+  "hash": "7a59e03b6ba71906",
   "date": "2026-12-18"
  },
  "biochem-sim-calculator.html": {
@@ -292,7 +292,7 @@
   "date": "2026-12-18"
  },
  "buffers-calculator.html": {
-  "hash": "9d23bf7ebe71dada",
+  "hash": "c32691228a028237",
   "date": "2026-12-18"
  },
  "cells-calculator.html": {
@@ -304,7 +304,7 @@
   "date": "2026-12-18"
  },
  "cfu-calculator.html": {
-  "hash": "3e7891e73fe781f0",
+  "hash": "cbec331d7650b99b",
   "date": "2026-12-18"
  },
  "ab1-viewer-calculator.html": {
@@ -392,7 +392,7 @@
   "date": "2026-12-18"
  },
  "molarity-calculator.html": {
-  "hash": "44e03ee773f52141",
+  "hash": "7d1dba0dfee49b24",
   "date": "2026-12-18"
  },
  "molecular-weight-calculator.html": {
@@ -484,7 +484,7 @@
   "date": "2026-12-18"
  },
  "dilution-calculator.html": {
-  "hash": "83d255518b99444a",
+  "hash": "39bc8aa9e4936e3a",
   "date": "2026-12-18"
  },
  "tally-counter-calculator.html": {
