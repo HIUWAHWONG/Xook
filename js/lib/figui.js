@@ -130,6 +130,16 @@
       h("div", { class: "fig-opts" }, rows), checks) };
   }
 
+  /** A size menu for tools that lay out their own figure: "auto" keeps the tool's own pixel size. */
+  function sizePicker(value, onChange) {
+    const opts = [{ value: "auto", label: "Default (screen)" }].concat(Object.keys(JOURNAL).map((k) => ({ value: k, label: JOURNAL[k].label })));
+    return noRemember(select(value || "auto", opts, (e) => onChange(e.target.value)));
+  }
+  /** Base figure options with a journal size applied when `key` names one; otherwise the base unchanged. */
+  function withSize(base, key) {
+    const j = isJournal(key) ? journalOpts(key) : null;
+    return j ? Object.assign({}, base, { width: j.width, height: j.height, font: j.font, fontSize: j.fontSize, lineWidth: j.lineWidth, tickLength: j.tickLength, print: j.print }) : base;
+  }
   /** Options of the Figure size menu: the screen sizes, then the journal and slide presets. */
   function sizeOptions() {
     const screen = [{ value: "s", label: "Small" }, { value: "m", label: "Medium" }, { value: "l", label: "Large" },
@@ -777,5 +787,5 @@
     schedule();
   }
 
-  XK.figui = { JOURNAL, journalOpts, journalHeightMm, isJournal, panelLetter, bakeToMm, scaleLength, scalePathData, scalePoints, scaleTransform, resolveCssColors, stateMetadata, readSvgState, embedState, printSVGString, preflight, contrastRatio, reEdit, importSVGFile, sizeOptions, parseGrid, columnGroups, xyPairs, num, appearance, figureOpts, dims, exportBar, applyStyle, pngOptions, defaultStyle, PRESETS, STYLE_PALETTES, frame, jumpState, field, select, textInput, checkbox, slider, SIZES };
+  XK.figui = { sizePicker, withSize, JOURNAL, journalOpts, journalHeightMm, isJournal, panelLetter, bakeToMm, scaleLength, scalePathData, scalePoints, scaleTransform, resolveCssColors, stateMetadata, readSvgState, embedState, printSVGString, preflight, contrastRatio, reEdit, importSVGFile, sizeOptions, parseGrid, columnGroups, xyPairs, num, appearance, figureOpts, dims, exportBar, applyStyle, pngOptions, defaultStyle, PRESETS, STYLE_PALETTES, frame, jumpState, field, select, textInput, checkbox, slider, SIZES };
 })(typeof globalThis !== "undefined" ? globalThis : this);

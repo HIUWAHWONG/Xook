@@ -47,13 +47,16 @@
       let labelMode = "smart", labelUserSet = false, lastN = 0;
       const modeSel = h("select", { "data-no-remember": "", "aria-label": "Labels", onchange: () => { labelMode = modeSel.value; labelUserSet = true; runPCA(); } },
         [["smart", "Smart"], ["hover", "Hover"], ["off", "Off"]].map(([v, t]) => h("option", { value: v }, t)));
+      let figSize = "auto";
+      const sizeSel = XK.figui.sizePicker(figSize, (v) => { figSize = v; runPCA(); });
       const err = h("div", { class: "fig-error" }, "");
       const note = XK.dataTable.cleanNote();
       const stage = h("div", { class: "fig-stage" });
       const outCard = h("div", { class: "card", style: "display:none" }, [
         h("div", { class: "tk-r", style: "justify-content:space-between" }, [
           h("strong", {}, "PCA Scatter Plot (PC1 vs PC2)"),
-          h("label", { class: "pca-labels" }, "Labels:", modeSel)
+          h("label", { class: "pca-labels" }, "Labels:", modeSel),
+          h("label", { class: "pca-labels" }, "Figure size:", sizeSel)
         ]),
         note.el,
         h("div", { style: "overflow-x:auto;text-align:center" }, [stage]),
@@ -101,8 +104,10 @@
         stage.innerHTML = "";
         const maxX = Math.max(1e-3, ...pc1.map(Math.abs)) * 1.25;
         const maxY = Math.max(1e-3, ...pc2.map(Math.abs)) * 1.25;
-        const fig = XK.plot.figure({ width: 640, height: 440, title: "PCA (PC1 vs PC2)",
-          xLabel: `PC1 (${var1}% of variance)`, yLabel: `PC2 (${var2}%)` });
+        const fig = XK.plot.figure(XK.figui.withSize({ width: 640, height: 440, title: "PCA (PC1 vs PC2)",
+          xLabel: `PC1 (${var1}% of variance)`, yLabel: `PC2 (${var2}%)` }, figSize));
+        // Many samples (single-cell, large cohorts): density-aware markers instead of a solid blob.
+        const cloud = nS > 60 ? fig.cloudStyle(nS) : null;
         fig.xAxis(-maxX, maxX); fig.yAxis(-maxY, maxY); fig.axes();
         // The origin, so a reader can see which side of the mean each sample falls.
         fig.line([[-maxX, 0], [maxX, 0]], { color: T.line, width: 1, dash: "4 4" });
@@ -111,10 +116,10 @@
         // More than 25 samples crowd the plot, so names go to hover unless the user chose a mode.
         if (!labelUserSet && nS !== lastN) { labelMode = nS > 25 ? "hover" : "smart"; modeSel.value = labelMode; }
         lastN = nS;
-        const fs = 11, NSV = "http://www.w3.org/2000/svg";
+        const fs = Math.min(11, fig.fontSize), NSV = "http://www.w3.org/2000/svg";
         const pts = samples.map((name, i) => ({ x: fig.X(pc1[i]), y: fig.Y(pc2[i]), text: name, fontSize: fs, r: 6 }));
         samples.forEach((name, i) => {
-          fig.point(pc1[i], pc2[i], { size: 6, fill: palette[i % palette.length], stroke: "#fff", strokeWidth: 1.5 });
+          fig.point(pc1[i], pc2[i], { size: cloud ? cloud.size : 6, fill: palette[i % palette.length], stroke: cloud ? "none" : "#fff", strokeWidth: 1.5, opacity: cloud ? cloud.opacity : 1 });
           const dot = fig.layers.data.lastChild;
           const tip = document.createElementNS(NSV, "title");
           tip.textContent = `${name}: PC1 ${pc1[i].toFixed(2)}, PC2 ${pc2[i].toFixed(2)}`;

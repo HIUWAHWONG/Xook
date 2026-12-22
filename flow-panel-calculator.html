@@ -26,7 +26,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=2390724d4e">
+  <link rel="stylesheet" href="css/app.css?v=7117787af2">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Flow cytometry panel & compensation (Xook)","url":"https://xook.uk/flow-panel-calculator","inLanguage":"en","keywords":"flow cytometry facs panel design fluorophore spillover spreading compensation matrix fmo single stain beads tandem dye bv421 fitc pe apc pecy7 percp brightness antigen density multicolor","description":"Match fluorophores to antigens, see an estimated spillover heat map, get brightness and tandem dye alerts and a checklist of unstained, single-stain and FMO controls. Runs in your browser.","softwareVersion":"4.9.1","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Pick fluorophores for 2-8 antigens, see estimated spillover as a heat map, get bench alerts and a compensation controls checklist.","Cell culture & bench","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Cell culture & bench","item":"https://xook.uk/#cat-cell-culture-bench"},{"@type":"ListItem","position":3,"name":"Flow cytometry panel & compensation","item":"https://xook.uk/flow-panel-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How accurate are the spillover percentages?","acceptedAnswer":{"@type":"Answer","text":"They are estimates from a simplified spectral model, good for ranking risky pairs such as FITC into PE, not for entering into your acquisition software. Always record single-stain controls on your own instrument and let the software calculate the compensation matrix."}},{"@type":"Question","name":"What does the abundance setting do?","acceptedAnswer":{"@type":"Answer","text":"It tells the tool how sensitive each channel is to spillover. A low or tertiary (rarest or dimmest) antigen sits close to the noise, so spillover into its detector and a dim dye on it are flagged, and its FMO control is marked essential."}},{"@type":"Question","name":"Which controls does the checklist list?","acceptedAnswer":{"@type":"Answer","text":"An unstained tube, one single-stain tube per fluorophore with a cells or compensation beads suggestion, and a fluorescence minus one (FMO) tube for each channel, ranked as essential, recommended or optional."}},{"@type":"Question","name":"Why are tandem dyes flagged?","acceptedAnswer":{"@type":"Answer","text":"PE-Cy7, APC-Cy7, PerCP-Cy5.5 and PE-Texas Red are tandems that can uncouple with light, heat or harsh fixation and permeabilisation. The free donor then reads as a false positive in the PE, APC or PerCP detector, and that error is not corrected by compensation made on a good tube."}},{"@type":"Question","name":"Does the tool upload my panel?","acceptedAnswer":{"@type":"Answer","text":"No. Everything is calculated in your browser, and the panel is only kept in this browser's local storage."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -73,43 +73,43 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=2390724d4e"></script>
-  <script src="js/lib/units.js?v=2390724d4e"></script>
-  <script src="js/lib/legacy-keys.js?v=2390724d4e"></script>
-  <script src="js/lib/bench-log.js?v=2390724d4e"></script>
-  <script src="js/lib/bench-mode.js?v=2390724d4e"></script>
-  <script src="js/lib/bench.js?v=2390724d4e"></script>
-  <script src="js/lib/command-palette.js?v=2390724d4e"></script>
-  <script src="js/lib/feedback.js?v=2390724d4e"></script>
-  <script src="js/lib/guardrails.js?v=2390724d4e"></script>
-  <script src="js/lib/labdata.js?v=2390724d4e"></script>
-  <script src="js/lib/methods-cite.js?v=2390724d4e"></script>
-  <script src="js/lib/nucleic.js?v=2390724d4e"></script>
-  <script src="js/lib/onboarding.js?v=2390724d4e"></script>
-  <script src="js/lib/pipe-payloads.js?v=2390724d4e"></script>
-  <script src="js/lib/pipe-units.js?v=2390724d4e"></script>
-  <script src="js/lib/pipe.js?v=2390724d4e"></script>
-  <script src="js/lib/plate.js?v=2390724d4e"></script>
-  <script src="js/lib/qr.js?v=2390724d4e"></script>
-  <script src="js/lib/quick-guide.js?v=2390724d4e"></script>
-  <script src="js/lib/seq.js?v=2390724d4e"></script>
-  <script src="js/lib/share.js?v=2390724d4e"></script>
-  <script src="js/lib/solutions.js?v=2390724d4e"></script>
-  <script src="js/lib/star-counts.js?v=2390724d4e"></script>
-  <script src="js/lib/testimonials.js?v=2390724d4e"></script>
-  <script src="js/lib/tubes.js?v=2390724d4e"></script>
-  <script src="js/ui.js?v=2390724d4e"></script>
-  <script src="js/icons.js?v=2390724d4e"></script>
-  <script src="js/ads.js?v=2390724d4e"></script>
-  <script src="js/store.js?v=2390724d4e"></script>
-  <script src="js/tools-manifest.js?v=2390724d4e"></script>
+  <script src="js/version.js?v=7117787af2"></script>
+  <script src="js/lib/units.js?v=7117787af2"></script>
+  <script src="js/lib/legacy-keys.js?v=7117787af2"></script>
+  <script src="js/lib/bench-log.js?v=7117787af2"></script>
+  <script src="js/lib/bench-mode.js?v=7117787af2"></script>
+  <script src="js/lib/bench.js?v=7117787af2"></script>
+  <script src="js/lib/command-palette.js?v=7117787af2"></script>
+  <script src="js/lib/feedback.js?v=7117787af2"></script>
+  <script src="js/lib/guardrails.js?v=7117787af2"></script>
+  <script src="js/lib/labdata.js?v=7117787af2"></script>
+  <script src="js/lib/methods-cite.js?v=7117787af2"></script>
+  <script src="js/lib/nucleic.js?v=7117787af2"></script>
+  <script src="js/lib/onboarding.js?v=7117787af2"></script>
+  <script src="js/lib/pipe-payloads.js?v=7117787af2"></script>
+  <script src="js/lib/pipe-units.js?v=7117787af2"></script>
+  <script src="js/lib/pipe.js?v=7117787af2"></script>
+  <script src="js/lib/plate.js?v=7117787af2"></script>
+  <script src="js/lib/qr.js?v=7117787af2"></script>
+  <script src="js/lib/quick-guide.js?v=7117787af2"></script>
+  <script src="js/lib/seq.js?v=7117787af2"></script>
+  <script src="js/lib/share.js?v=7117787af2"></script>
+  <script src="js/lib/solutions.js?v=7117787af2"></script>
+  <script src="js/lib/star-counts.js?v=7117787af2"></script>
+  <script src="js/lib/testimonials.js?v=7117787af2"></script>
+  <script src="js/lib/tubes.js?v=7117787af2"></script>
+  <script src="js/ui.js?v=7117787af2"></script>
+  <script src="js/icons.js?v=7117787af2"></script>
+  <script src="js/ads.js?v=7117787af2"></script>
+  <script src="js/store.js?v=7117787af2"></script>
+  <script src="js/tools-manifest.js?v=7117787af2"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=2390724d4e"></script>
-  <script src="js/lib/figui.js?v=2390724d4e"></script>
-  <script src="js/lib/flowpanel.js?v=2390724d4e"></script>
-  <script src="js/tools/flow-panel.js?v=2390724d4e"></script>
+  <script src="js/lib/plot.js?v=7117787af2"></script>
+  <script src="js/lib/figui.js?v=7117787af2"></script>
+  <script src="js/lib/flowpanel.js?v=7117787af2"></script>
+  <script src="js/tools/flow-panel.js?v=7117787af2"></script>
 
-  <script src="js/app.js?v=2390724d4e"></script>
+  <script src="js/app.js?v=7117787af2"></script>
 </body>
 </html>

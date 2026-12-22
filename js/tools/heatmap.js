@@ -19,7 +19,7 @@
   XK.registerTool({
     id: "heatmap",
     method: "<p>Z-score mode: z = (x &minus; row mean)/row SD (sample SD, n &minus; 1), clipped to &plusmn;2.5. Log mode: log<sub>2</sub>(x + 1). Rows keep the input order; no clustering is applied.</p><p class=\"note\">Scope: a display of what you pasted, not a test; z-scores from fewer than 3 samples are unstable.</p>",
-    needs: ["grid", "datatable", "plot"],
+    needs: ["grid", "datatable", "plot", "figui"],
     title: "Expression heatmap",
     symbol: "Hm",
     category: "Data & plots",
@@ -47,12 +47,11 @@
       const stage = h("div", { class: "fig-stage" });
       const outCard = h("div", { class: "card", style: "display:none" }, [
         h("div", { class: "tk-r", style: "justify-content:space-between" }, [
-          h("strong", {}, "Gene Expression Heatmap"),
-          h("button", { class: "btn", type: "button", onclick: () => XK.plot.saveSVG(stage.firstChild, "heatmap.svg") }, "Download SVG"),
-          h("button", { class: "btn", type: "button", onclick: () => XK.plot.savePNG(stage.firstChild, "heatmap.png", 3) }, "Download PNG")
+          h("strong", {}, "Gene Expression Heatmap")
         ]),
         note.el,
-        h("div", { style: "overflow-x:auto;text-align:center" }, [stage])
+        h("div", { style: "overflow-x:auto;text-align:center" }, [stage]),
+        XK.figui.exportBar(() => stage.querySelector("svg"), "heatmap")
       ]);
       function getColor(t, pal) {
         t = Math.max(0, Math.min(1, t));

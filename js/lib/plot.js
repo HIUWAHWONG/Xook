@@ -610,6 +610,15 @@
     fig.shapes = SHAPES;
 
     /**
+     * Marker size (px, as fig.point takes it) and opacity for a cloud of n points on this figure: the
+     * denser the cloud, the smaller and more transparent the markers, so the core shows its density.
+     */
+    fig.cloudStyle = (n) => {
+      const r = mmToPx(densityRadiusMm(n, o.width / PX_PER_MM));
+      return { size: T ? r / T.rScale : r, opacity: densityAlpha(n) };
+    };
+
+    /**
      * Horizontal offsets (px) that keep replicate markers of one category from overlapping, for
      * fig.point(i, y, {offset}). The whole swarm stays inside `frac` of the bar width (default 60%).
      */
