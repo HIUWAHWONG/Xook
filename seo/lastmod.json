@@ -28,7 +28,7 @@
   "date": "2026-12-22"
  },
  "ripa-lysis-buffer-recipe.html": {
-  "hash": "f81a18534ea124e2",
+  "hash": "9a9bb1d5e90d213b",
   "date": "2026-12-22"
  },
  "70-percent-ethanol-recipe.html": {
@@ -160,7 +160,7 @@
   "date": "2026-12-22"
  },
  "recipes.html": {
-  "hash": "7fcb2768abeaf833",
+  "hash": "6e2bb6d1e42f4160",
   "date": "2026-12-22"
  },
  "1-kb-plus-dna-ladder-reference.html": {
@@ -264,7 +264,7 @@
   "date": "2026-12-22"
  },
  "antibody-calculator.html": {
-  "hash": "af7abca5f4745c65",
+  "hash": "fea3d9724d8e482d",
   "date": "2026-12-22"
  },
  "liquid-handler-calculator.html": {
@@ -316,7 +316,7 @@
   "date": "2026-12-22"
  },
  "codon-opt-calculator.html": {
-  "hash": "88f7d7ed0c465ada",
+  "hash": "711672559bfe5b35",
   "date": "2026-12-22"
  },
  "crispr-calculator.html": {
@@ -412,7 +412,7 @@
   "date": "2026-12-22"
  },
  "primer-designer-calculator.html": {
-  "hash": "d9b70a557fed329e",
+  "hash": "e072aab0c04a38bd",
   "date": "2026-12-22"
  },
  "pcr-mix-calculator.html": {
@@ -440,7 +440,7 @@
   "date": "2026-12-22"
  },
  "oligo-calculator.html": {
-  "hash": "09162a2eb059fca2",
+  "hash": "261bc0f72e15b75b",
   "date": "2026-12-22"
  },
  "dimer-calculator.html": {

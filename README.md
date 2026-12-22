@@ -140,6 +140,16 @@ All 40 recipes are at [xook.uk/recipes](https://xook.uk/recipes), and the refere
 
 Chrome and Edge show an **Install** button in the sidebar; on iPhone and iPad use **Share → Add to Home Screen**. You can also download the repository (**Code → Download ZIP**), unzip it and open `index.html` in any browser.
 
+## Vision & Roadmap
+
+Xook is growing from a zero-login wet-lab calculator suite into a browser-based protocol compiler for physical lab automation. It aims to bridge everyday bench calculations, in-silico protocol simulation and liquid-handling hardware, with a human in the loop for safety checks and everything running locally in your browser ([xook.uk](https://xook.uk)). Nothing is uploaded at any step.
+
+| Phase | Status | What it covers |
+| --- | --- | --- |
+| **1. Bench-side calculator & simulation suite** | Live | 66 zero-login tools for molecular biology, cloning, buffer recipes and statistical plotting. Offline PWA, a 7-day `Bench Log` with one-click ELN Markdown export, and a `Tube` rack & QR label generator. |
+| **2. Plate mapping & standardized worklist middleware** | In progress / next | Interactive 96/384-well plate layout designer with guided human pipetting mode. SPRI magnetic bead cleanup and fragment size-selection simulator. Vendor-neutral transfer worklist export (`CSV` and structured `JSON`). |
+| **3. Physical lab automation & robot protocol compiler** | Planned | Interactive SBS deck layout designer and visual dry-run simulator (pipette volume-bound and tip-count validation). One-click compilation to executable **Opentrons Python Protocol API** and hardware-agnostic **PyLabRobot** scripts. Structured protocol schema export (`LabOP` / `MCP`-compatible JSON) for reproducible self-driving lab workflows. |
+
 ## Local development & contributing
 
 No framework and no runtime dependencies. With Node.js 18 or newer:
