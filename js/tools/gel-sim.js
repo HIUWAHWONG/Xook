@@ -32,6 +32,10 @@
         lanes: [{ sizes: "5400, 1200", load: "40" }, { sizes: "3400, 2000", load: "40" }],
       };
 
+      // An expected amplicon sent from the primer designer (XK.sendTo) is loaded as the first lane, consumed once.
+      const piped = XK.consumePipe("gel-sim", root), amp = piped && XK.pipeData.ampliconFill(piped.payload);
+      if (amp) state.lanes[0] = { sizes: String(amp.bp), load: "40" };
+
       const stage = h("div", { class: "gel-stage" });
       const alerts = h("div", { class: "gel-alerts" });
       let svg = null;

@@ -247,6 +247,8 @@
       function renderReadouts(res, limit) {
         const alerts = res.errors.map((e) => ({ level: "err", text: e.message }));
         res.warnings.forEach((w) => alerts.push(w.message));
+        // Boundary guardrail: transfers under 0.5 uL, unless the pipette-minimum warning already says so.
+        if (XK.guard && !res.warnings.some((w) => w.code === "low-volume")) { const g = XK.guard.smallTransfers(res.transfers.map((t) => t.volumeUl)); if (g) alerts.push(g.text); }
         res.risks.slice(0, 3).forEach((r) => alerts.push({ level: "err", text: r.message }));
         if (res.risks.length > 3) alerts.push({ level: "err", text: (res.risks.length - 3) + " more well" + (res.risks.length - 3 === 1 ? "" : "s") + " above the DMSO limit (red rings on the plate)." });
         alertHost.textContent = "";

@@ -83,6 +83,9 @@
               + "; suspension = " + U.fmt(r.totalCells, 4) + " / " + U.fmt(c, 4) + " cells/mL = " + U.fmt(r.suspension, 4)
               + " mL, made up to " + U.fmt(r.totalVolume, 4) + " mL with medium",
             alerts: alerts.filter(Boolean),
+            // Hand the seeding plan to the plate map designer, which takes over the well volume and checks the well count.
+            note: XK.pipeSendRow && wells.value() >= 1 && wells.value() <= 384 ? XK.pipeSendRow([{ target: "plate-map-designer", label: "Plate map designer",
+              build: () => XK.pipeData.fromSeeding({ cellsPerWell: perWell.value(), wells: wells.value(), volumeUl: vol.base(), cellsPerMl: r.targetPerMl }) }]) : null,
           };
         });
       }

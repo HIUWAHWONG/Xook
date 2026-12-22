@@ -428,7 +428,28 @@
     };
   }
 
-  XK.ui = { theme, h, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton,
+  /** A 1.5px stroke monochrome icon (inherits the text colour), built with DOM nodes; unknown names give an empty span. */
+  const GLYPHS = {
+    check: "M3.5 8.5l3 3 6-7",
+    arrow: "M3 8h10M9 4l4 4-4 4",
+    back: "M13 8H3M7 4L3 8l4 4",
+    close: "M4 4l8 8M12 4l-8 8",
+    external: "M6 3.5H3.5v9h9V10M9 3h4v4M13 3L7.5 8.5",
+  };
+  function glyph(name, size) {
+    const d = GLYPHS[name];
+    if (!d || typeof document === "undefined" || !document.createElementNS) return h("span", { "aria-hidden": "true" });
+    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    const px = String(size || 16);
+    [["viewBox", "0 0 16 16"], ["width", px], ["height", px], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "1.5"],
+      ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"], ["class", "glyph"]].forEach(([k, v]) => svg.setAttribute(k, v));
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  XK.ui = { theme, h, glyph, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton,
     formulaBar, metricsFromFormula, benchAlerts, seqClean };
   // Also on XK itself: tools reach for these by name, and they are not only part of a result.
   XK.formulaBar = formulaBar;

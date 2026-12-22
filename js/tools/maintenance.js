@@ -77,7 +77,7 @@
           row.appendChild(h("span", { class: "badge " + s.tone }, s.label));
           const actions = h("div", { class: "row-inline tight" },
             h("button", { type: "button", class: "btn-icon", title: "Mark done today", "aria-label": "Mark done today",
-              onclick: () => { it.last = new Date().toISOString().slice(0, 10); store.touch(); render(); XK.toast("Marked done today"); } }, "✓"),
+              onclick: () => { it.last = new Date().toISOString().slice(0, 10); store.touch(); render(); XK.toast("Marked done today"); } }, XK.ui.glyph("check")),
             h("button", { type: "button", class: "btn-icon", title: "Remove", "aria-label": "Remove",
               onclick: () => { st.items.splice(st.items.indexOf(it), 1); store.touch(); render(); } }, "×"));
           row.appendChild(actions);
@@ -124,7 +124,7 @@
       root.appendChild(h("details", { class: "card method" }, h("summary", null, "How it works"),
         h("div", { class: "method-body", html:
           "<p>Next due = last done + the interval in days. An item is <b>overdue</b> past that date and <b>due soon</b> within 14 days of it. " +
-          "The ✓ button marks a task done today and moves the next date forward.</p>" +
+          "The check button marks a task done today and moves the next date forward.</p>" +
           "<p><b>Add to calendar</b> downloads an .ics file with one all-day event per item and a reminder a week before. " +
           "Open it to add the events to Outlook, Google Calendar or Apple Calendar. Export again after you change dates to refresh them.</p>" +
           "<p>Common intervals: pipette calibration and biosafety cabinet certification yearly, spore tests monthly, nitrogen levels weekly or monthly. " +

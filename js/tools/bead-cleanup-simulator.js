@@ -193,7 +193,8 @@
         // Hand the step list to the robot compiler as the same JSON the export button writes.
         sendHost.textContent = "";
         if (XK.pipeSendRow) sendHost.appendChild(XK.pipeSendRow([{ target: "robot-protocol-compiler", label: "Robot Compiler",
-          build: () => ({ kind: "bead-cleanup-steps", json: JSON.parse(B.toJson(p, stepList, t, { version: XK.version })) }) }]));
+          build: () => ({ kind: "bead-cleanup-steps", json: JSON.parse(B.toJson(p, stepList, t, { version: XK.version })), sampleUl: p.sampleUl, ratioX: p.ratios[0],
+          units: { sampleUl: { dim: "volume", unit: "\u00b5L" } } }) }]));
 
         stepsHost.appendChild(h("details", { class: "card method" }, h("summary", null, "Step-by-step protocol (" + stepList.length + " steps)"),
           h("div", { class: "method-body" }, h("ol", { class: "steps" }, stepList.map((s) => h("li", null, s.text))))));

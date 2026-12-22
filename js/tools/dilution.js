@@ -37,8 +37,12 @@
           const c2Text = showConc(r.c2, c2.unit());
           const value = { c1: c1Text, v1: v1Text, c2: c2Text, v2: v2Text }[r.solved];
           const alerts = [];
-          if (r.v1 > 0 && r.v1 < 1e-6) alerts.push("Stock volume V1 is under 1 µL (" + v1Text + "), hard to pipette accurately. Consider an intermediate 10× serial dilution.");
-          if (r.diluent > 0 && r.diluent < 1e-6) alerts.push("Diluent volume is under 1 µL (" + dilText + "); increase final volume V2 for better accuracy.");
+          const g = XK.guard && XK.guard.pipetteVolume(r.v1 * 1e6), gd = XK.guard && XK.guard.pipetteVolume(r.diluent * 1e6), gs = XK.guard && XK.guard.stockVsTarget(r.c1, r.c2, "");
+          if (g) alerts.push(g.text);
+          if (gd && (!g || gd.text !== g.text)) alerts.push(gd.text);
+          if (gs) alerts.push("The stock (" + c1Text + ") is not above the final concentration (" + c2Text + "), so it cannot be diluted to it.");
+          if (!g && r.v1 > 0 && r.v1 < 1e-6) alerts.push("Stock volume V1 is under 1 µL (" + v1Text + "), hard to pipette accurately. Consider an intermediate 10× serial dilution.");
+          if (!gd && r.diluent > 0 && r.diluent < 1e-6) alerts.push("Diluent volume is under 1 µL (" + dilText + "); increase final volume V2 for better accuracy.");
           const formula = `${c1Text} × ${v1Text} = ${c2Text} × ${v2Text} (1 : ${U.fmt(r.factor)})`;
           return { primary: { label, value }, alerts, formula,
             rows: [["Stock", v1Text], ["Diluent", dilText], ["Final volume", v2Text], ["Dilution", "1 : " + U.fmt(r.factor)]] };

@@ -381,8 +381,9 @@
         });
         const dl = btn("Download .py", () => XK.data.download(fmtId === "pylabrobot" ? "xook-pylabrobot-protocol.py" : "xook-opentrons-protocol.py", g.text, "text/x-python;charset=utf-8"));
         const wl = btn("Worklist (.csv)", () => XK.data.download("xook-robot-worklist.csv", R.rowsToCsv(R.parseWorklistText(table.value).rows), "text/csv;charset=utf-8"));
-        const bridge = btn("Send to Hardware Bridge \u2192", () => XK.sendTo("hardware-bridge", { kind: "robot-script", language: "python", format: fmtId,
-          title: protoTitle || "Xook robot protocol", filename: fmtId === "pylabrobot" ? "xook-pylabrobot-protocol.py" : "xook-opentrons-protocol.py", text: g.text }), "btn-primary",
+        const bridge = btn("Send to Hardware Bridge", () => XK.sendTo("hardware-bridge", { kind: "robot-script", language: "python", format: fmtId,
+          title: protoTitle || "Xook robot protocol", filename: fmtId === "pylabrobot" ? "xook-pylabrobot-protocol.py" : "xook-opentrons-protocol.py", text: g.text,
+          totalUl: res && res.summary ? res.summary.totalUl : null, units: { totalUl: { dim: "volume", unit: "\u00b5L" } } }), "btn-primary btn-arrow",
           "Open the Hardware Bridge with this script, ready for a dry-run preview and a send to a local companion");
         const wj = btn("Worklist (.json)", () => XK.data.download("xook-robot-worklist.json", R.worklistJson(R.parseWorklistText(table.value).rows, st.deckText, { version: XK.version, deck: st.deck }), "application/json;charset=utf-8"));
         if (g.error) { pre.textContent = g.error; copy.disabled = dl.disabled = bridge.disabled = true; } else pre.textContent = g.text;
@@ -422,6 +423,11 @@
         alertHost.textContent = "";
         if (!res) return;
         const items = res.errors.map((e) => ({ level: "err", text: e.text })).concat(res.warnings.map((w) => w.text));
+        // Boundary guardrail: transfers under 0.5 uL, unless the pipette-minimum warning above already says so.
+        if (XK.guard && !items.some((t) => typeof t === "string" && /minimum of the/.test(t))) {
+          const g = XK.guard.smallTransfers(R.parseWorklistText(table.value).rows.filter((r) => /^transfer$/i.test(r.Action || "transfer")).map((r) => parseFloat(r.Volume_uL)));
+          if (g) items.push(g.text);
+        }
         const shownItems = items.slice(0, 14);
         if (items.length > 14) shownItems.push("\u2026and " + (items.length - 14) + " more.");
         const box = XK.benchAlerts(shownItems);
@@ -474,7 +480,10 @@
 
       // ---- a hand-over from the plate map designer or the bead cleanup simulator ----
       const piped = XK.consumePipe("robot-protocol-compiler", root);
-      if (piped) {
+      // A tuned liquid class is already saved in storage and picked up by the compiler; the packet only explains where it came from.
+      const liquidOnly = !!(piped && piped.payload && piped.payload.kind === "liquid-class");
+      if (liquidOnly) XK.toast("Liquid class \u201c" + piped.payload.name + "\u201d is the default profile.");
+      if (piped && !liquidOnly) {
         const p = R.fromPipe(piped.payload);
         if (p.error || !p.rows.length) XK.toast(p.error || "That hand-over held no worklist rows.");
         else {
