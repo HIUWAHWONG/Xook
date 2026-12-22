@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.8.0 (2026-12-22)
+
+- [Primer designer](#/primer-designer) hand-overs now arrive with a provenance pill (&ldquo;Imported from Primer designer &middot; Ta 61.5 &deg;C, 840 bp&rdquo;) and unit-safe values, amber boundary notes warn about Ta far from Tm and SPRI ratios outside 0.4X&ndash;2.5X, numbers no longer jitter, and every copy shows an inline Copied pill.
+
 ## 4.6.0 (2026-12-22)
 
 - [Thermocycler profile builder](#/thermocycler-builder) designs PCR, touchdown, fast qPCR, Gibson and digest programs, draws the temperature curve with the exact run time in hh:mm:ss, takes Ta and extension time from the primer designer, and exports Opentrons Thermocycler Gen2 and PyLabRobot code.

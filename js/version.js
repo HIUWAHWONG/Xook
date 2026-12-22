@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.6.0";
+  root.XK.version = "4.8.0";
   root.XK.updates = [
+    {
+      "version": "4.8.0",
+      "date": "2026-12-22",
+      "title": "Primer designer",
+      "text": "hand-overs now arrive with a provenance pill (&ldquo;Imported from Primer designer &middot; Ta 61.5 °C, 840 bp&rdquo;) and unit-safe…",
+      "href": "#/primer-designer"
+    },
     {
       "version": "4.6.0",
       "date": "2026-12-22",
@@ -53,14 +60,7 @@
       "title": "Bead cleanup simulator",
       "text": "works out SPRI bead volumes for single and double-sided size selection, previews the modelled size profile and exports automation steps.",
       "href": "#/bead-cleanup-simulator"
-    },
-    {
-      "version": "4.2.1",
-      "date": "2026-12-22",
-      "title": "Bench Log is now named in full",
-      "text": "in the top bar, and both the Bench Log and Tubes panels open with a friendly \"?",
-      "href": "#/log"
     }
   ];
-  root.XK.recentTools = ["thermocycler-builder","hardware-bridge","liquid-class-tuner","plate-reader-analyzer"];
+  root.XK.recentTools = ["primer-designer","thermocycler-builder","hardware-bridge"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

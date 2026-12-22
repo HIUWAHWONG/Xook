@@ -5,7 +5,7 @@
 **73 browser-based tools for the bench: cloning, qPCR, plots, buffers and plates. No sign-up, no upload.**
 
 [![Live App](https://img.shields.io/badge/Live%20App-xook.uk-1f6feb)](https://xook.uk)
-[![Release](https://img.shields.io/badge/release-v4.6.0-2da44e)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v4.8.0-2da44e)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Client-side](https://img.shields.io/badge/100%25-client--side-8250df)](#your-data-stays-yours)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25019876.svg)](https://doi.org/10.5281/zenodo.25019876)

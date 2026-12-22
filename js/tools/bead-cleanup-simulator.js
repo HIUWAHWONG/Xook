@@ -161,7 +161,8 @@
         const stepList = B.steps(p, t);
         cur = { plan: p, steps: stepList, timing: t };
 
-        const box = XK.benchAlerts(p.warnings);
+        const spriNotes = XK.guard ? (single ? [val(ratio)] : [val(rightRatio), val(leftRatio)]).map((x) => XK.guard.spriRatio(x)).filter(Boolean).map((g) => g.text) : [];
+        const box = XK.benchAlerts(p.warnings.concat(spriNotes));
         if (box) alertHost.appendChild(box);
         if (!(val(peak) >= 50 && val(peak) <= 10000)) { const b2 = XK.benchAlerts(["The library peak size is outside 50\u201310,000 bp and was clamped for the preview."]); if (b2) alertHost.appendChild(b2); }
 
