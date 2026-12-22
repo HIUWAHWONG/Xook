@@ -70,7 +70,7 @@ function localeExists(locale, file) {
 // ---------- load tool definitions without a browser ----------
 // Libraries only the figure tools need. They are fetched with the tool, not on every page.
 const LAZY_LIBS = { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
-  grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js", abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js" };
+  grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js", abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", biostats: "js/lib/biostats.js" };
 const lazyLibFiles = new Set(Object.values(LAZY_LIBS));
 // units.js holds the unit tables that solutions.js reads as it loads, so it has to be first:
 // alphabetical order put it after solutions.js, which then captured undefined and made every
@@ -705,7 +705,7 @@ for (const slug of refSlugs) {
 
 /* ---------------- methodology guides ----------------
  *
- * Nine long-form guides (seo/guides/<slug>.html, metadata in seo/guides.json) and the hub that lists
+ * Ten long-form guides (seo/guides/<slug>.html, metadata in seo/guides.json) and the hub that lists
  * them. A guide is a TechArticle: a byline, a reading time, a table of contents built from its
  * headings, its own references, and links both ways to the calculators it explains. The text is
  * written in the source file; the page only adds the frame, so a number is never typed twice.
@@ -793,8 +793,8 @@ for (const slug of guideSlugs) {
       itemListElement: guideSlugs.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: GUIDES[s].h1, url: guideUrl(s) })) },
   };
   const body = `<h1>Protocols &amp; Guides</h1>\n`
-    + `<p class="lead">Nine long-form methodology guides for the wet lab and the analysis that follows it: experimental design, `
-    + `normalisation, cloning, sequencing library clean-up, figures, automation, buffers, cell-based assays and flow cytometry. Each gives concrete `
+    + `<p class="lead">Ten long-form methodology guides for the wet lab and the analysis that follows it: experimental design, `
+    + `normalisation, cloning, sequencing library clean-up, figures, automation, buffers, cell-based assays, flow cytometry and choosing a statistical test. Each gives concrete `
     + `concentrations and equations, worked examples with real numbers, a troubleshooting table and a list of published references, `
     + `and links to the Xook calculators that do the arithmetic.</p>\n`
     + `<p class="hint">Guides are compiled by the Xook Maintainer and are not themselves peer reviewed. `
@@ -821,7 +821,7 @@ for (const slug of guideSlugs) {
     .replace("{{HREFLANG}}\n", "")
     .replace(/{{HTML_LANG}}/g, EN.htmlLang)
     .replace(/{{TITLE}}/g, esc("Protocols & Guides: Wet-Lab Methods | Xook"))
-    .replace(/{{DESCRIPTION}}/g, esc(`${guideSlugs.length} long-form methodology guides: qPCR design, Western blot normalisation, cloning, SPRI bead selection, journal figures, lab automation, buffers and IC50 analysis.`))
+    .replace(/{{DESCRIPTION}}/g, esc(`${guideSlugs.length} long-form methodology guides: qPCR design, Western blot normalisation, cloning, SPRI bead selection, journal figures, lab automation, buffers, IC50 analysis, flow cytometry and statistics.`))
     .replace(/{{CANONICAL}}/g, SITE + "/guides")
     .replace(/{{SITE}}/g, SITE)
     .replace(/{{SOURCE}}/g, "guides.json")
@@ -949,7 +949,7 @@ out["robots.txt"] = `User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\
   const plain = (x) => String(x).replace(/\s+/g, " ").trim();
   // HTML from the seo files to plain text: tags dropped, the few entities in use decoded.
   const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " ", times: "\u00d7", minus: "\u2212", deg: "\u00b0", micro: "\u00b5",
-    ndash: "\u2013", mdash: "\u2014", ldquo: "\u201c", rdquo: "\u201d", lsquo: "\u2018", rsquo: "\u2019", hellip: "\u2026",
+    ndash: "\u2013", aacute: "\u00e1", iacute: "\u00ed", Scaron: "\u0160", mdash: "\u2014", ldquo: "\u201c", rdquo: "\u201d", lsquo: "\u2018", rsquo: "\u2019", hellip: "\u2026",
     rarr: "\u2192", larr: "\u2190", plusmn: "\u00b1", divide: "\u00f7", middot: "\u00b7", le: "\u2264", ge: "\u2265", asymp: "\u2248", alpha: "\u03b1", beta: "\u03b2", sigma: "\u03c3", epsilon: "\u03b5", bull: "\u2022", harr: "\u2194", prime: "\u2032", prop: "\u221d", radic: "\u221a", sup1: "\u00b9", sup2: "\u00b2", sup3: "\u00b3", theta: "\u03b8", frac12: "\u00bd", Omega: "\u03a9", Sigma: "\u03a3", Delta: "\u0394" };
   const text = (html) => plain(String(html == null ? "" : html)
     .replace(/<sup>(.*?)<\/sup>/g, "^$1").replace(/<sub>(.*?)<\/sub>/g, "_$1")

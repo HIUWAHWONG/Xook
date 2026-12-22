@@ -121,5 +121,19 @@
    "flow-panel",
    "barplot"
   ]
+ },
+ "guide-biostatistics-test-selection": {
+  "h1": "Choosing a Statistical Test: Normality, Welch vs Student t Test & Multiple Comparisons",
+  "title": "Choosing a Statistical Test for Lab Data | Xook",
+  "description": "How to pick a t test, ANOVA or rank test: checking normality and variance, Welch vs Student, small-sample limits and Tukey, Dunnett or Dunn corrections.",
+  "topic": "Statistics",
+  "tools": [
+   "stat-test",
+   "barplot",
+   "doseresponse",
+   "qpcr-plate",
+   "fcs-viewer",
+   "gel-densitometry"
+  ]
  }
 }

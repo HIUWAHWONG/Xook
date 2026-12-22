@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.3.0 (2026-12-22)
+
+- [Stat Test analyzer](#/stat-test) checks normality (Shapiro&ndash;Wilk) and equal variance (Brown&ndash;Forsythe), recommends a test, and runs Student&#39;s, Welch&#39;s and paired t tests, Mann&ndash;Whitney, Wilcoxon, one-way, Welch and Brown&ndash;Forsythe ANOVA, Kruskal&ndash;Wallis and a two-way ANOVA, with Tukey, Games&ndash;Howell, Dunnett, Dunn and simple-effect comparisons. It draws a scatter, bar, box or violin figure with exact P value or asterisk brackets, writes a Statistical Analysis paragraph, and takes data from the FCS analyzer, the qPCR plate analyzer, the plate reader analyzer and gel densitometry. A new guide covers choosing a test. The engine is checked against SciPy and statsmodels.
+
 ## 5.2.0 (2026-12-22)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) opens .fcs files (FCS 2.0, 3.0 and 3.1) in the browser, gates them across tubes on one canvas (rectangle, polygon, quadrant, interval and Time QC gates), compensates from $SPILLOVER or from single-stain controls, draws Linear, Log10 or asinh axes with an FMO reference line, and reports counts, % parent, % total, MFI and CV for every tube. It adds a Raw Instrument Data Parsers group and a methods guide, &ldquo;Flow Cytometry Gating, Compensation &amp; MFI&rdquo;. The demo datasets are simulated.

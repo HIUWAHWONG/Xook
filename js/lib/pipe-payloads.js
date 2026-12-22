@@ -87,6 +87,88 @@
       yLabel: key === "pctTotal" ? "% of total events" : "% of parent gate", units: { fold: "%" } };
   }
 
+
+  // ---- replicate values -> stat-test ----
+  // A trailing number marks a replicate: "Ctrl_1", "Ctrl 2", "Ctrl-3", "Ctrl4" and "Ctrl rep 5" all belong to group "Ctrl".
+  const REP_SUFFIX = /^(.*?[^\s_\-.\d])[\s_\-.]*(?:rep(?:licate)?[\s_\-.]*)?\d+$/i;
+  /** The group name of a sample name: its trailing replicate number removed. A name without one is its own group. */
+  function groupNameOf(name) {
+    const n = clean(name), m = REP_SUFFIX.exec(n);
+    return m ? m[1].trim() : n;
+  }
+  /**
+   * items: [{name, value}] with one value per sample. Samples whose names differ only by a trailing number are
+   * pooled into one group. Returns {groups:[{name, values, samples}], pooled} or null when fewer than two groups
+   * result or no group has two values (a test needs replicates).
+   */
+  function groupReplicates(items) {
+    const groups = [], at = {};
+    for (const it of items || []) {
+      if (!it || !isFinite(it.value)) continue;
+      const g = groupNameOf(it.name);
+      if (at[g] === undefined) { at[g] = groups.length; groups.push({ name: g, values: [], samples: [] }); }
+      groups[at[g]].values.push(it.value);
+      groups[at[g]].samples.push(clean(it.name));
+    }
+    if (groups.length < 2 || !groups.some((g) => g.values.length >= 2)) return null;
+    return { groups, pooled: groups.some((g) => g.samples.some((x) => x !== g.name)) };
+  }
+  /** Wrap datasets [{label, yLabel, unit, groups:[{name, values}], note}] as one group-values payload; datasets that cannot be tested are dropped. */
+  function fromGroupDatasets(datasets, meta) {
+    const ds = (datasets || []).map((d) => ({ label: clean(d.label), yLabel: clean(d.yLabel), unit: clean(d.unit), note: clean(d.note),
+      groups: (d.groups || []).map((g) => ({ name: clean(g.name), values: (g.values || []).filter((v) => isFinite(v)) })).filter((g) => g.values.length) }))
+      .filter((d) => d.groups.length >= 2 && d.groups.some((g) => g.values.length >= 2));
+    return ds.length ? { kind: "group-values", datasets: ds, pooled: !!(meta && meta.pooled), note: clean(meta && meta.note) } : null;
+  }
+  /** Matrix for a data table: a header row of group names, then one row per replicate position. */
+  function groupsMatrix(dataset) {
+    if (!dataset || !dataset.groups || !dataset.groups.length) return null;
+    const rows = Math.max.apply(null, dataset.groups.map((g) => g.values.length));
+    const out = [dataset.groups.map((g) => clean(g.name))];
+    for (let i = 0; i < rows; i++) out.push(dataset.groups.map((g) => (i < g.values.length ? fmt(g.values[i]) : "")));
+    return out;
+  }
+  /** Gate statistics as test datasets: one per gate and value. rows: FCS batch rows; metric choices: pctParent, median, mean. */
+  function fromGateGroups(rows, opts) {
+    opts = opts || {};
+    const gates = [];
+    for (const r of rows || []) if (r && r.gate !== "All events" && r.ok !== false && !gates.includes(r.gate)) gates.push(r.gate);
+    const defs = [["pctParent", "% of parent", "%"], ["median", "Median " + (opts.channel || "MFI"), "a.u."], ["mean", "Mean " + (opts.channel || "MFI"), "a.u."]];
+    const datasets = [], pooledAny = [];
+    for (const gate of gates) for (const [key, label, unit] of defs) {
+      if (key !== "pctParent" && !opts.channel) continue;
+      const g = groupReplicates(rows.filter((r) => r.gate === gate && r.ok !== false).map((r) => ({ name: r.sample, value: r[key] })));
+      if (!g) continue;
+      if (g.pooled) pooledAny.push(1);
+      datasets.push({ label: gate + " \u2013 " + label, yLabel: gate + ", " + label.toLowerCase().replace(/^median /, "median ") + (unit === "%" ? "" : " (a.u.)"), unit, groups: g.groups });
+    }
+    return fromGroupDatasets(datasets, { pooled: pooledAny.length > 0, note: "Each tube is one replicate; tubes whose names end in a number are pooled into one group." });
+  }
+  /** Per-sample dCt of each target gene as test datasets (not the fold change, which depends on the calibrator sample). */
+  function fromQpcrGroups(rows) {
+    const genes = [];
+    for (const r of rows || []) if (r && isFinite(r.dCt) && !genes.includes(r.gene)) genes.push(r.gene);
+    const datasets = [];
+    let pooled = false;
+    for (const gene of genes) {
+      const g = groupReplicates(rows.filter((r) => r.gene === gene && isFinite(r.dCt)).map((r) => ({ name: r.sample, value: r.dCt })));
+      if (!g) continue;
+      pooled = pooled || g.pooled;
+      datasets.push({ label: gene + " \u2013 \u0394Ct", yLabel: "\u0394Ct (" + gene + ", lower = higher expression)", unit: "cycles", groups: g.groups });
+    }
+    return fromGroupDatasets(datasets, { pooled, note: "Tested on \u0394Ct, which does not depend on the calibrator sample. Each sample name is one biological replicate; names ending in a number are pooled into one group. Technical replicate wells were already averaged." });
+  }
+  /** Replicate wells that share a name on a plate: one group per name. wells: [{label, signal, conc}]. */
+  function fromWellGroups(wells, unit) {
+    const order = [], by = {};
+    for (const w of wells || []) { if (!w || !w.label) continue; if (!by[w.label]) { by[w.label] = { name: w.label, signal: [], conc: [] }; order.push(w.label); }
+      if (isFinite(w.signal)) by[w.label].signal.push(w.signal); if (isFinite(w.conc)) by[w.label].conc.push(w.conc); }
+    const datasets = [{ label: "Blank-subtracted signal", yLabel: "Signal (blank-subtracted)", unit: "a.u.", groups: order.map((k) => ({ name: k, values: by[k].signal })) }];
+    if (order.some((k) => by[k].conc.length)) datasets.push({ label: "Concentration" + (unit ? " (" + unit + ")" : ""), yLabel: "Concentration" + (unit ? " (" + unit + ")" : ""),
+      unit: clean(unit), groups: order.map((k) => ({ name: k, values: by[k].conc })) });
+    return fromGroupDatasets(datasets, { pooled: false, note: "Replicate wells that share a name are one group." });
+  }
+
   // ---- de-analysis -> venn / upset-plot ----
   /** results: [{gene, st}] with st "Up" | "Down" | "NS"; which: "up" | "down" | "both". */
   function fromDE(results, which, cutoffs) {
@@ -400,7 +482,7 @@
     const row = h("div", { class: "pipe-send" }, h("span", { class: "pipe-send-label" }, "Send to", XK.ui.glyph("arrow", 14)));
     for (const it of items) {
       const b = h("button", { type: "button", class: "btn", title: "Open " + it.label + " with this result" }, it.label);
-      b.addEventListener("click", () => { const p = it.build(); if (p) XK.sendTo(it.target, p); });
+      b.addEventListener("click", () => { const p = it.build(); if (p) XK.sendTo(it.target, p); else if (it.hint && XK.toast) XK.toast(it.hint); });
       row.appendChild(b);
     }
     return row;
@@ -462,13 +544,18 @@
     if (p.kind === "pcr-mix") out.push(p.reactions + " reactions" + (num(p.rxnVolumeUl) !== null ? " of " + sp(p.rxnVolumeUl, "\u00b5L") : ""));
     if (p.kind === "serial-dilution") out.push(sp(p.stock, p.unit || "") + " stock, " + fmt(p.factor) + "-fold \u00d7 " + p.steps);
     if (p.lanes && p.lanes.length) out.push(p.lanes.length + " lanes" + (num(p.ug) !== null ? ", " + sp(p.ug, "\u00b5g") + " per lane" : ""));
+    if (p.kind === "group-values" && Array.isArray(p.datasets)) {
+      const d = p.datasets[0], n = d.groups.reduce((a, g) => a + g.values.length, 0);
+      out.push(p.datasets.length + " dataset" + (p.datasets.length === 1 ? "" : "s"), d.groups.length + " groups, n = " + n + (d.unit ? " (" + d.unit + ")" : ""));
+      return out.join(", ");
+    }
     if (p.kind === "gate-stats") { out.push(p.samples.length + " samples \u00d7 " + p.genes.length + " gates", p.metric === "pctTotal" ? "% of total events" : "% of parent"); return out.join(", "); }
     if (p.samples && p.genes) out.push(p.samples.length + " samples \u00d7 " + p.genes.length + " genes");
     if (p.rows && p.control) out.push(p.rows.length + " doses");
     return out.join(", ");
   }
 
-  XK.pipeData = { summarize, withUnits, pairTa, fromPcrConditions, pcrFill, fromPlateSamples, ampliconFill, fromSeeding, seedingFill, fromPlateDoses, doseSeriesFill,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, fromGateStats, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
+  XK.pipeData = { summarize, groupNameOf, groupReplicates, fromGroupDatasets, groupsMatrix, fromGateGroups, fromQpcrGroups, fromWellGroups, withUnits, pairTa, fromPcrConditions, pcrFill, fromPlateSamples, ampliconFill, fromSeeding, seedingFill, fromPlateDoses, doseSeriesFill,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, fromGateStats, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
   XK.pipeSendRow = sendRow;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipeData;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -698,9 +698,15 @@
           if (!payload) { errorEl.textContent = "Draw at least one gate on a sample tube first."; return; }
           XK.sendTo("barplot", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
         }, "btn-primary btn-arrow", "Open the bar plot with one bar per sample and gate; the unit (%) travels with the numbers");
+        const testBtn = btn("Send to Stat Test", () => {
+          const samples = new Set(state.tubes.filter((q) => q.role === "sample").map((q) => q.name));
+          const payload = XK.pipeData.fromGateGroups(lastRows.filter((r) => samples.has(r.sample)), { channel: mfiC ? mfiC.label : "" });
+          if (!payload) { errorEl.textContent = "A test needs at least two groups with replicates: load several sample tubes whose names end in a number (Ctrl_1, Ctrl_2, Treated_1, Treated_2) and draw a gate."; return; }
+          XK.sendTo("stat-test", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
+        }, "btn-arrow", "Open the Stat Test analyzer with % of parent and MFI per gate; tubes whose names end in a number are pooled into one group");
         statsHost.appendChild(h("div", { class: "result-actions" },
           btn("Batch Stats (.csv)", () => XK.data.download("fcs-batch-stats.csv", G.batchCSV(lastRows, mfiC && mfiC.label), "text/csv;charset=utf-8")),
-          F.field("Barplot value", metric), sendBtn));
+          F.field("Barplot value", metric), sendBtn, testBtn));
         const last = state.gates.length ? state.gates.find((g) => g.id === state.activeGate) || state.gates[state.gates.length - 1] : null;
         if (t && last) {
           const r = rows.find((q) => q.sample === t.name && q.id === last.id);

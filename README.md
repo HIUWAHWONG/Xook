@@ -42,6 +42,7 @@ Every link opens the tool on its own page at xook.uk.
 |---|---|
 | [Agarose & SDS-PAGE gel simulator](https://xook.uk/gel-sim-calculator) | Run an agarose or SDS-PAGE gel on screen: ladder, voltage and time, before you pour one. |
 | [Batch DNA/RNA QC](https://xook.uk/batch-nucleic-acid-qc-calculator) | Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration. |
+| [Stat Test analyzer](https://xook.uk/stat-test-calculator) | Normality and variance checks, a test advisor, t tests, Mann-Whitney, Wilcoxon, ANOVA, Kruskal-Wallis, Tukey, Dunnett, Dunn and two-way ANOVA, with a figure and a methods paragraph. |
 | [FCS flow cytometry analyzer](https://xook.uk/fcs-viewer-calculator) | Open .fcs files in the browser: multi-tube gating, compensation, asinh axes, FMO overlay, counts, % parent and MFI. |
 | [Chromatogram viewer](https://xook.uk/ab1-viewer-calculator) | Open an .ab1 trace in the browser: peaks, base calls, quality, and mixed positions. |
 | [Codon optimizer](https://xook.uk/codon-opt-calculator) | Reverse-translate amino acid sequences using optimal high-frequency codons for E. coli or Human expression. |
