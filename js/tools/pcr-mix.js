@@ -52,7 +52,7 @@
                 .concat([["Total", U.fmt(r.mixPerRxn) + " µL", U.fmt(r.mixTotal) + " µL"]]) },
             note: h("span", null, "Master mix volumes are for " + U.fmt(r.reactionsWithExtra) + " reactions (" + n.value() + " + " + (extra.value() || 0) + "% extra). ",
               n.value() <= 96 ? XK.pipeSendRow([{ target: "liquid-handler", label: "Liquid handler simulator", build: () => XK.pipeData.fromMasterMix({
-                components: r.rows, reactions: n.value(), extraPct: extra.value() }) }]) : null),
+                components: r.rows, reactions: n.value(), extraPct: extra.value(), rxnVolume: rxn.value() }) }]) : null),
             // Per reaction, not per master mix: the master mix volume is usually fine while the
             // component that makes it up is not pipettable on its own.
             formula: "Mix per tube = " + components.filter((c) => c.perRxn > 0).map((c) => U.fmt(c.perRxn)).join(" + ")

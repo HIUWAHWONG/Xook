@@ -17,6 +17,14 @@
     return ul > 0 && ul < LIMITS.minPipetteUl
       ? note("pipette-min", f(ul) + " \u00b5L is below " + LIMITS.minPipetteUl + " \u00b5L, the range of a standard micropipette. Dilute the stock or scale the batch up.") : null;
   }
+  /** Many transfers at once (uL): one note that counts those below the micropipette limit and names the smallest. */
+  function smallTransfers(volumes) {
+    const small = (volumes || []).filter((v) => v > 0 && v < LIMITS.minPipetteUl);
+    if (!small.length) return null;
+    const lo = Math.min.apply(null, small);
+    return note("pipette-min", small.length + " transfer" + (small.length === 1 ? " is" : "s are") + " below " + LIMITS.minPipetteUl + " \u00b5L (smallest " + f(lo)
+      + " \u00b5L), under the range of a standard micropipette. Dilute the stock or scale the batch up.");
+  }
   /** An annealing temperature further than 8 degC from either primer Tm (the lower Tm is the usual reference). */
   function annealing(ta, tmF, tmR) {
     if (!(isFinite(ta) && isFinite(tmF))) return null;
@@ -41,6 +49,6 @@
     return [pipetteVolume(o.volumeUl), annealing(o.ta, o.tmF, o.tmR), spriRatio(o.spriX), stockVsTarget(o.stock, o.target, o.unit)].filter(Boolean);
   }
 
-  XK.guard = { LIMITS, pipetteVolume, annealing, spriRatio, stockVsTarget, check };
+  XK.guard = { LIMITS, pipetteVolume, smallTransfers, annealing, spriRatio, stockVsTarget, check };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.guard;
 })(typeof globalThis !== "undefined" ? globalThis : this);

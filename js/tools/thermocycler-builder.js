@@ -179,7 +179,8 @@
         const copy = btn("Copy script", async () => { try { await navigator.clipboard.writeText(g.text); XK.toast("Script copied"); } catch (e) { XK.toast("Copy blocked by the browser: select the script and copy it by hand"); } });
         const dl = btn("Download .py", () => XK.data.download(pyl ? "xook-thermocycler-pylabrobot.py" : "xook-thermocycler-opentrons.py", g.text, "text/x-python;charset=utf-8"));
         const js = btn("Profile (.json)", () => XK.data.download("xook-thermal-profile.json", T.toJson(P(), { version: XK.version }), "application/json;charset=utf-8"));
-        const bridge = btn("Send to Hardware Bridge \u2192", () => XK.sendTo("hardware-bridge", { kind: "robot-script", language: "python", format: st.format, title: P().name || "Thermal profile", filename: pyl ? "xook-thermocycler-pylabrobot.py" : "xook-thermocycler-opentrons.py", text: g.text }), "btn-primary", "Open the Hardware Bridge with this script");
+        const bridge = btn("Send to Hardware Bridge", () => XK.sendTo("hardware-bridge", { kind: "robot-script", language: "python", format: st.format, title: P().name || "Thermal profile", filename: pyl ? "xook-thermocycler-pylabrobot.py" : "xook-thermocycler-opentrons.py", text: g.text,
+          durationS: (() => { try { return T.timeline(P()).totalSec; } catch (e) { return null; } })(), units: { durationS: { dim: "time", unit: "s" } } }), "btn-primary btn-arrow", "Open the Hardware Bridge with this script");
         if (g.error) copy.disabled = dl.disabled = bridge.disabled = true;
         const lines = g.text ? g.text.split("\n").length - 1 : 0;
         exportHost.appendChild(h("section", { class: "card" }, h("h2", { class: "card-title" }, "Robot and instrument export"),

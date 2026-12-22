@@ -25,6 +25,8 @@
   }
   /** Ligation takes the concentration as the insert stock and the length as the insert length. */
   function ligationFill(p) {
+    // A primer pair from the primer designer carries the amplicon length only: that is the insert length.
+    if (p && p.kind === "primer-pair" && p.bp > 0) return { insConc: "", insLen: fmt(p.bp) };
     if (!p || !(p.conc > 0)) return null;
     return { insConc: fmt(p.conc), insLen: p.length > 0 ? fmt(p.length) : "" };
   }
@@ -162,6 +164,59 @@
     return { kind: p.kind, vector, fragments, enzymes: Array.isArray(p.enzymes) ? p.enzymes.slice(0, 2).map(String) : [], note: clean(p.note) };
   }
 
+  // ---- primer-designer -> gel simulator: the expected amplicon as one band ----
+  /** The amplicon length (bp) of a primer-pair payload, or null. */
+  function ampliconFill(p) {
+    return p && p.kind === "primer-pair" && p.bp > 0 ? { bp: Math.round(p.bp), note: "expected amplicon " + fmt(p.bp) + " bp" } : null;
+  }
+
+  // ---- cell count & seeding -> plate map designer ----
+  /** A seeding plan: cells per well, number of wells, volume per well (uL) and the suspension density (cells/mL). */
+  function fromSeeding(o) {
+    if (!o || !(o.cellsPerWell > 0) || !(o.wells >= 1)) return null;
+    const out = { kind: "cell-seeding", cellsPerWell: o.cellsPerWell, wells: Math.floor(o.wells),
+      volumeUl: num(o.volumeUl) > 0 ? o.volumeUl : null, cellsPerMl: num(o.cellsPerMl) > 0 ? o.cellsPerMl : null,
+      units: { volumeUl: { dim: "volume", unit: "\u00b5L" } } };
+    return out;
+  }
+  /** What the plate map shows for a seeding plan: wells to fill and a one-line description. */
+  function seedingFill(p) {
+    if (!p || p.kind !== "cell-seeding" || !(p.wells >= 1)) return null;
+    return { wells: p.wells, note: fmt(p.cellsPerWell) + " cells per well in " + p.wells + " well" + (p.wells === 1 ? "" : "s")
+      + (p.volumeUl > 0 ? ", " + fmt(p.volumeUl) + " \u00b5L each" : "") };
+  }
+
+  // ---- plate map designer -> dose-response ----
+  /** The distinct doses of the sample and positive-control wells, in uM, ascending. Wells with no or an unknown unit are skipped. */
+  function fromPlateDoses(plate, fallbackUnit) {
+    const seen = {}, doses = [];
+    const wells = plate && plate.wells ? plate.wells : {};
+    for (const k of Object.keys(wells)) {
+      const w = wells[k];
+      if (!w || !(w.conc > 0) || w.kind === "blank" || w.kind === "negative") continue;
+      const uM = XK.pipeUnits ? XK.pipeUnits.toCanonical("molar", w.conc, w.unit || fallbackUnit || "\u00b5M") : null;
+      if (uM === null || !(uM > 0)) continue;
+      const key = String(+uM.toPrecision(6));
+      if (!seen[key]) { seen[key] = true; doses.push(+key); }
+    }
+    doses.sort((a, b) => a - b);
+    return doses.length >= 3 ? { kind: "dose-series", doses, units: { doses: "\u00b5M" } } : null;
+  }
+  /** Dose-response grid text with the doses filled in and the response column left for the plate reader numbers. */
+  function doseSeriesFill(p) {
+    if (!p || p.kind !== "dose-series" || !Array.isArray(p.doses) || p.doses.length < 3) return null;
+    const lines = ["Dose\tResponse (% of control)"].concat(p.doses.map((d) => fmt(d) + "\t"));
+    return { data: lines.join("\n"), note: p.doses.length + " doses from the plate map. Enter the responses." };
+  }
+
+  /** Attach unit declarations to a payload so XK.sendTo can normalise it: specs maps a field to {dim, unit}. Fields that are absent are dropped. */
+  function withUnits(payload, specs) {
+    if (!payload || typeof payload !== "object") return payload;
+    const units = Object.assign({}, payload.units);
+    for (const k of Object.keys(specs || {})) if (payload[k] !== undefined && payload[k] !== null) units[k] = specs[k];
+    return Object.assign({}, payload, { units });
+  }
+
   // ---- serial-dilution / plate / pcr-mix -> liquid-handler ----
   // The liquid handler reads two tables; these are their headers (the lib keeps the same two lists).
   const LH_SOURCES = ["ID", "Reagent", "Tube", "Position", "Volume_uL", "Conc", "DMSO_pct", "Liquid_Class"];
@@ -192,7 +247,8 @@
   /** A series made in the first row of a plate: stock concentration, unit label, fold per step, steps, well volume in uL. */
   function fromSerialDilution(o) {
     if (!o || !(o.stock > 0) || !(o.factor > 1) || !(o.steps >= 1 && o.steps <= 12) || !(o.volumeUl > 0)) return null;
-    return { kind: "serial-dilution", stock: o.stock, unit: clean(o.unit) || "", factor: o.factor, steps: Math.floor(o.steps), volumeUl: o.volumeUl };
+    return { kind: "serial-dilution", stock: o.stock, unit: clean(o.unit) || "", factor: o.factor, steps: Math.floor(o.steps), volumeUl: o.volumeUl,
+      units: { volumeUl: { dim: "volume", unit: "\u00b5L" } } };
   }
   /** A layout of a 96-well plate: every named group becomes one source tube. Other formats are not carried across. */
   function fromPlateLayout(layout, format) {
@@ -213,7 +269,8 @@
   function fromMasterMix(o) {
     const comps = ((o && o.components) || []).filter((c) => c && num(c.perRxn) > 0).map((c) => ({ name: clean(c.name) || "Component", perRxn: c.perRxn }));
     if (!comps.length || !(o.reactions >= 1 && o.reactions <= 96)) return null;
-    return { kind: "pcr-mix", reactions: Math.floor(o.reactions), extraPct: num(o.extraPct) > 0 ? o.extraPct : 0, components: comps };
+    return { kind: "pcr-mix", reactions: Math.floor(o.reactions), extraPct: num(o.extraPct) > 0 ? o.extraPct : 0, components: comps,
+      rxnVolumeUl: num(o.rxnVolume) > 0 ? o.rxnVolume : null, units: { rxnVolumeUl: { dim: "volume", unit: "\u00b5L" } } };
   }
 
   /** Turn any of the three payloads into the two tables of the liquid handler, or null. */
@@ -274,7 +331,7 @@
   /** A restrained "Send to" row. items: [{target, label, build}]; build() returns a payload or null. */
   function sendRow(items) {
     const h = XK.ui.h;
-    const row = h("div", { class: "pipe-send" }, h("span", { class: "pipe-send-label" }, "Send to →"));
+    const row = h("div", { class: "pipe-send" }, h("span", { class: "pipe-send-label" }, "Send to", XK.ui.glyph("arrow", 14)));
     for (const it of items) {
       const b = h("button", { type: "button", class: "btn", title: "Open " + it.label + " with this result" }, it.label);
       b.addEventListener("click", () => { const p = it.build(); if (p) XK.sendTo(it.target, p); });
@@ -297,7 +354,25 @@
     if (num(p.conc) !== null) out.push(sp(p.conc, "ng/\u00b5L"));
     if (num(p.length) !== null) out.push(sp(p.length, "bp"));
     if (p.kind === "robot-script" && p.language) out.push(String(p.language) + " script");
-    if (p.kind === "pcr-mix") out.push(p.reactions + " reactions");
+    if ((p.kind === "robot-script" || p.kind === "cherry-pick-worklist") && num(p.totalUl) !== null) out.push(sp(Math.round(p.totalUl * 10) / 10, "\u00b5L") + " moved");
+    if (p.kind === "robot-script" && num(p.durationS) !== null) out.push(sp(Math.round(p.durationS), "s") + " run");
+    if (p.kind === "plate-map-worklist" || p.kind === "plate-map") {
+      if (num(p.wells) !== null) out.push(p.wells + " wells");
+      if (num(p.totalUl) !== null) out.push(sp(Math.round(p.totalUl * 10) / 10, "\u00b5L") + " dispensed");
+    }
+    if (p.kind === "bead-cleanup-steps" && num(p.sampleUl) !== null) out.push(sp(p.sampleUl, "\u00b5L") + " sample" + (num(p.ratioX) !== null ? " at " + fmt(p.ratioX) + "X" : ""));
+    if (p.kind === "cherry-pick-worklist" && num(p.transfers) !== null) out.push(p.transfers + " transfers");
+    if (p.kind === "liquid-class") {
+      out.push(String(p.name || "profile"));
+      if (num(p.airGapUl) !== null) out.push("air gap " + sp(p.airGapUl, "\u00b5L"));
+      if (num(p.aspirateUlS) !== null) out.push("aspirate " + sp(p.aspirateUlS, "\u00b5L/s"));
+    }
+    if (p.kind === "cell-seeding") {
+      out.push(fmt(p.cellsPerWell) + " cells per well", p.wells + " wells");
+      if (num(p.volumeUl) !== null) out.push(sp(p.volumeUl, "\u00b5L") + " per well");
+    }
+    if (p.kind === "dose-series" && p.doses) out.push(p.doses.length + " doses, " + sp(p.doses[0], "\u00b5M") + " to " + sp(p.doses[p.doses.length - 1], "\u00b5M"));
+    if (p.kind === "pcr-mix") out.push(p.reactions + " reactions" + (num(p.rxnVolumeUl) !== null ? " of " + sp(p.rxnVolumeUl, "\u00b5L") : ""));
     if (p.kind === "serial-dilution") out.push(sp(p.stock, p.unit || "") + " stock, " + fmt(p.factor) + "-fold \u00d7 " + p.steps);
     if (p.lanes && p.lanes.length) out.push(p.lanes.length + " lanes" + (num(p.ug) !== null ? ", " + sp(p.ug, "\u00b5g") + " per lane" : ""));
     if (p.samples && p.genes) out.push(p.samples.length + " samples \u00d7 " + p.genes.length + " genes");
@@ -305,7 +380,7 @@
     return out.join(", ");
   }
 
-  XK.pipeData = { summarize,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
+  XK.pipeData = { summarize, withUnits, ampliconFill, fromSeeding, seedingFill, fromPlateDoses, doseSeriesFill,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
   XK.pipeSendRow = sendRow;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipeData;
 })(typeof globalThis !== "undefined" ? globalThis : this);

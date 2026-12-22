@@ -44,6 +44,9 @@
       unitIn.id = unitIn.name = "pm-unit";
       const volIn = F.textInput("100", "100", () => {});
       volIn.id = volIn.name = "pm-vol"; volIn.inputMode = "decimal";
+      // A seeding plan sent from Cell count & seeding (XK.sendTo): the well volume is taken over and the well count is checked.
+      const piped = XK.consumePipe("plate-map-designer", root), seed = piped && XK.pipeData.seedingFill(piped.payload);
+      if (seed && piped.payload.volumeUl > 0) volIn.value = String(+piped.payload.volumeUl.toPrecision(6));
       const dirSel = F.select("across", [{ value: "across", label: "Across (each column is a step)" }, { value: "down", label: "Down (each row is a step)" }], () => {});
       dirSel.id = dirSel.name = "pm-dir";
       const foldIn = F.textInput("2", "2", () => {}); foldIn.id = foldIn.name = "pm-fold"; foldIn.inputMode = "decimal";
@@ -291,7 +294,7 @@
         stepIdx = Math.max(0, Math.min(steps.length - 1, stepIdx));
         const s = steps[stepIdx];
         const go = (d) => { stepIdx = Math.max(0, Math.min(steps.length - 1, stepIdx + d)); renderStepper(); paintSel(); };
-        const prev = btn("\u2190 Back", () => go(-1)), next = btn(stepIdx === steps.length - 1 ? "Done" : "Next \u2192", () => go(1), "btn-primary");
+        const prev = btn("Back", () => go(-1), "btn-arrow-back"), next = btn(stepIdx === steps.length - 1 ? "Done" : "Next", () => go(1), "btn-primary" + (stepIdx === steps.length - 1 ? "" : " btn-arrow"));
         prev.disabled = stepIdx === 0;
         stepHost.appendChild(h("div", { class: "pm-step-count" }, "Step " + (stepIdx + 1) + " of " + steps.length));
         stepHost.appendChild(h("p", { class: "pm-step-text", style: "font-size:18px;line-height:1.4;margin:6px 0 10px" }, s.text));
@@ -351,6 +354,7 @@
         csvBtn.disabled = jsonBtn.disabled = copyBtn.disabled = printBtn.disabled = empty;
 
         const alerts = [];
+        if (seed && sum.wellsUsed && sum.wellsUsed !== seed.wells) alerts.push("The seeding plan fills " + seed.wells + " well" + (seed.wells === 1 ? "" : "s") + " (" + seed.note + "), but this plate map uses " + sum.wellsUsed + ".");
         if (sum.overfull.length) alerts.push({ level: "err", text: sum.overfull.length + " well" + (sum.overfull.length === 1 ? "" : "s") + " hold more than the " + sum.maxUl + " \u00b5L a " + plate.format + "-well plate takes (red rings): " + P.compressWells(sum.overfull, plate.format) + "." });
         const small = Object.keys(plate.wells).filter((n) => plate.wells[n].volUl > 0 && plate.wells[n].volUl < 1);
         if (small.length) alerts.push("Volumes under 1 \u00b5L in " + P.compressWells(small, plate.format) + " are below what most pipettes deliver accurately.");
@@ -385,12 +389,15 @@
           if (bar) formulaHost.appendChild(bar);
           const items = [];
           if (plate.format === 96 && sum.sources.length <= 24) {
-            items.push({ target: "liquid-handler", label: "Liquid handler simulator", build: () => ({ kind: "plate-map", unit: unitIn.value,
+            items.push({ target: "liquid-handler", label: "Liquid handler simulator", build: () => ({ kind: "plate-map", unit: unitIn.value, wells: sum.wellsUsed, totalUl: sum.totalUl, units: { totalUl: { dim: "volume", unit: "\u00b5L" } },
               sources: sum.sources.map((s) => ({ id: s.id, reagent: s.reagent, conc: s.conc, kind: s.kind, loadUl: s.loadUl,
                 transfers: groupByVolume(s) })) }) });
           }
           // The robot compiler reads the same worklist JSON the download button writes.
-          items.push({ target: "robot-protocol-compiler", label: "Robot Compiler", build: () => ({ kind: "plate-map-worklist", json: JSON.parse(P.toJson(plate, wl(), { version: XK.version })) }) });
+          items.push({ target: "robot-protocol-compiler", label: "Robot Compiler", build: () => ({ kind: "plate-map-worklist", json: JSON.parse(P.toJson(plate, wl(), { version: XK.version })), wells: sum.wellsUsed, totalUl: sum.totalUl,
+            units: { totalUl: { dim: "volume", unit: "\u00b5L" } } }) });
+          // Doses of the sample wells, ready for a dose-response fit (the responses come from the plate reader).
+          if (XK.pipeData.fromPlateDoses(plate, unitIn.value)) items.push({ target: "doseresponse", label: "Dose-response & IC50", build: () => XK.pipeData.fromPlateDoses(plate, unitIn.value) });
           // The analyzer takes the layout as its well map: blanks, controls and labelled standards.
           items.push({ target: "plate-reader-analyzer", label: "Plate Reader Analyzer", build: () => ({ kind: "plate-map-layout", plate: { format: plate.format, wells: plate.wells } }) });
           if (items.length && XK.pipeSendRow) sendHost.appendChild(XK.pipeSendRow(items));

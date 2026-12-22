@@ -84,7 +84,7 @@ test("the generated version script and the committed js/version.js carry XK.rece
   const real = {}; real.globalThis = real; vm.createContext(real);
   vm.runInContext(fs.readFileSync(path.join(root, "js", "version.js"), "utf8"), real);
   const expected = parseRecentTools(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8"));
-  assert.ok(expected.includes("thermocycler-builder") && expected.includes("hardware-bridge"), "the newest changelog bullets link the thermocycler builder and the hardware bridge");
+  assert.ok(expected.includes("primer-designer"), "the newest changelog bullet links the primer designer");
   assert.deepStrictEqual(Array.from(real.XK.recentTools), expected, "run npm run build");
   for (const id of expected) assert.ok(fs.existsSync(path.join(root, "js", "tools", id + ".js")), id + " is a real tool");
 });

@@ -16,6 +16,7 @@
     massconc: { canon: "ng/\u00b5L", f: { "g/l": 1e3, "mg/ml": 1e3, "ug/ul": 1e3, "ng/ul": 1, "ug/ml": 1, "ng/ml": 1e-3, "pg/ul": 1e-3 } },
     mass: { canon: "ng", f: { g: 1e9, mg: 1e6, ug: 1e3, ng: 1, pg: 1e-3 } },
     length: { canon: "bp", f: { bp: 1, nt: 1, kb: 1e3, mb: 1e6 } },
+    flow: { canon: "\u00b5L/s", f: { "ul/s": 1, "ml/s": 1e3 } },
     time: { canon: "s", f: { s: 1, min: 60, h: 3600, ms: 1e-3 } },
   };
 
@@ -64,6 +65,7 @@
       const spec = payload.units[key];
       if (typeof spec === "string") { canonUnits[key] = spec; continue; }   // already normalised
       if (!spec || !spec.dim) continue;
+      if (payload[key] === null || payload[key] === undefined) continue;   // an empty field has nothing to convert
       const c = toCanonical(spec.dim, payload[key], spec.unit);
       if (c === null) { problems.push(key + ": unknown unit \"" + spec.unit + "\""); continue; }
       out[key] = Math.round(c * 1e9) / 1e9;

@@ -246,7 +246,7 @@
           h("div", { class: "result-actions" },
             btn("Download CSV", () => XK.data.download("cherry-pick-worklist.csv", A.toCsv(cp), "text/csv;charset=utf-8")),
             btn("Download JSON", () => XK.data.download("cherry-pick-worklist.json", A.toJson(cp, { version: XK.version, format: matrix.format }), "application/json;charset=utf-8")),
-            btn("Send Cherry-Pick to Robot Compiler \u2192", () => XK.sendTo("robot-protocol-compiler", A.toPipe(cp, { version: XK.version, format: matrix.format })), "btn-primary", "Open the robot protocol compiler with this worklist")),
+            btn("Send Cherry-Pick to Robot Compiler", () => XK.sendTo("robot-protocol-compiler", A.toPipe(cp, { version: XK.version, format: matrix.format })), "btn-primary btn-arrow", "Open the robot protocol compiler with this worklist")),
           h("p", { class: "fig-hint" }, "Source labware is named Plate_1 and the destination Plate_2. Put the same names on the deck in the compiler (Auto-layout does).")));
         if (ok) {
           const bar = XK.formulaBar("Cherry-pick (" + cp.criterion + "): " + cp.transfers.length + " wells, " + st.volume + " \u00b5L each, plate " + matrix.format + "-well \u2192 " + st.dest + "-well");

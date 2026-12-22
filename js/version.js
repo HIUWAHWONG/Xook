@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.8.0";
+  root.XK.version = "4.9.0";
   root.XK.updates = [
+    {
+      "version": "4.9.0",
+      "date": "2026-12-22",
+      "title": "Primer designer",
+      "text": "now hands its amplicon to the gel simulator and the ligation calculator as well as the thermocycler, Cell count & seeding sends its plan to…",
+      "href": "#/primer-designer"
+    },
     {
       "version": "4.8.0",
       "date": "2026-12-22",
@@ -53,14 +60,7 @@
       "title": "Plate map designer",
       "text": "lays out a 96 or 384-well plate with serial dilutions, replicates and controls, steps through it at the bench, and exports a CSV or JSON…",
       "href": "#/plate-map-designer"
-    },
-    {
-      "version": "4.3.0",
-      "date": "2026-12-22",
-      "title": "Bead cleanup simulator",
-      "text": "works out SPRI bead volumes for single and double-sided size selection, previews the modelled size profile and exports automation steps.",
-      "href": "#/bead-cleanup-simulator"
     }
   ];
-  root.XK.recentTools = ["primer-designer","thermocycler-builder","hardware-bridge"];
+  root.XK.recentTools = ["primer-designer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

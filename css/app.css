@@ -1513,3 +1513,12 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
   pointer-events: none; animation: copied-pop 1.3s ease-out forwards; }
 @keyframes copied-pop { 0% { opacity: 0; transform: translateY(4px); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .copied-pill { animation: none; } }
+
+/* ---- 4.9.0: monochrome 1.5px stroke icons for hand-over buttons (inherit the text colour) ---- */
+.glyph { display: inline-block; vertical-align: -3px; flex: none; }
+.pipe-send-label .glyph { margin-left: 4px; vertical-align: -2px; }
+.btn-arrow::after, .btn-arrow-back::before { content: ""; display: inline-block; width: 14px; height: 14px; margin: 0 0 -2px 6px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat; }
+.btn-arrow-back::before { margin: 0 6px -2px 0; transform: scaleX(-1); }
+.btn-icon .glyph { vertical-align: middle; }

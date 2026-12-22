@@ -76,7 +76,7 @@
           h("div", { class: "fig-opts" }, F.field("Profile name", nameIn)),
           h("p", { class: "fig-hint" }, "The profile is saved in this browser. The robot protocol compiler applies it to every worklist row without a Liquid_Class; put \u201c" + name + "\u201d in a row to use it on that row only."),
           h("div", { class: "result-actions" },
-            btn("Apply to Robot Compiler \u2192", applyAndOpen, "btn-primary", "Save this profile and open the robot protocol compiler"),
+            btn("Apply to Robot Compiler", applyAndOpen, "btn-primary btn-arrow", "Save this profile and open the robot protocol compiler"),
             btn("Copy robot JSON", copyJson),
             btn("Copy Liquid_Class name", () => copy(name, "Copied " + name)))));
         const text = C.logLine(params(), res, name);
@@ -91,7 +91,10 @@
         const saved = C.saveProfile(res, profile());
         if (!saved) { XK.toast("This browser blocked storage, so the profile could not be saved"); return; }
         XK.toast("Saved \u201c" + saved + "\u201d for the robot compiler");
-        window.location.hash = "#/robot-protocol-compiler";
+        // The profile itself is in storage; the packet carries its headline numbers so the compiler can show where they came from.
+        const r = res.robot;
+        XK.sendTo("robot-protocol-compiler", { kind: "liquid-class", name: saved, airGapUl: r.air_gap, aspirateUlS: r.aspirate_flow_rate, dispenseUlS: r.dispense_flow_rate,
+          units: { airGapUl: { dim: "volume", unit: "\u00b5L" }, aspirateUlS: { dim: "flow", unit: "\u00b5L/s" }, dispenseUlS: { dim: "flow", unit: "\u00b5L/s" } } });
       }
       function run() { renderOut(); }
 

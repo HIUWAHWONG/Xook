@@ -362,7 +362,7 @@
       transfers: cp.transfers }, null, 2) + "\n";
   }
   /** The payload the robot protocol compiler reads from a hand-over. */
-  function toPipe(cp, meta) { return { kind: "cherry-pick-worklist", json: JSON.parse(toJson(cp, meta)) }; }
+  function toPipe(cp, meta) { return { kind: "cherry-pick-worklist", json: JSON.parse(toJson(cp, meta)), transfers: cp.transfers.length, totalUl: cp.transfers.reduce((a, t) => a + (+t.volume_uL || 0), 0), units: { totalUl: { dim: "volume", unit: "\u00b5L" } } }; }
 
   // ---------------------------------------------------------------- demo datasets (deterministic, simulated)
   function rng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }

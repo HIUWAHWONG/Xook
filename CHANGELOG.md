@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.9.0 (2026-12-22)
+
+- [Primer designer](#/primer-designer) now hands its amplicon to the gel simulator and the ligation calculator as well as the thermocycler, Cell count &amp; seeding sends its plan to the plate map designer, the plate map sends its doses to dose-response, every hand-over declares its units, a tuned liquid class arrives in the robot compiler with a provenance pill, amber notes flag transfers under 0.5 &micro;L and a stock no stronger than its target, and the last glyph buttons are now line icons.
+
 ## 4.8.0 (2026-12-22)
 
 - [Primer designer](#/primer-designer) hand-overs now arrive with a provenance pill (&ldquo;Imported from Primer designer &middot; Ta 61.5 &deg;C, 840 bp&rdquo;) and unit-safe values, amber boundary notes warn about Ta far from Tm and SPRI ratios outside 0.4X&ndash;2.5X, numbers no longer jitter, and every copy shows an inline Copied pill.
