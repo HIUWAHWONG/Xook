@@ -181,11 +181,13 @@
         const js = btn("Profile (.json)", () => XK.data.download("xook-thermal-profile.json", T.toJson(P(), { version: XK.version }), "application/json;charset=utf-8"));
         const bridge = btn("Send to Hardware Bridge", () => XK.sendTo("hardware-bridge", { kind: "robot-script", language: "python", format: st.format, title: P().name || "Thermal profile", filename: pyl ? "xook-thermocycler-pylabrobot.py" : "xook-thermocycler-opentrons.py", text: g.text,
           durationS: (() => { try { return T.timeline(P()).totalSec; } catch (e) { return null; } })(), units: { durationS: { dim: "time", unit: "s" } } }), "btn-primary btn-arrow", "Open the Hardware Bridge with this script");
-        if (g.error) copy.disabled = dl.disabled = bridge.disabled = true;
+        const rc = btn("Send to Robot Protocol Compiler", () => { const pl = T.toPipe(P()); if (pl) XK.sendTo("robot-protocol-compiler", pl); else XK.toast("Fix the profile errors first"); }, "btn-arrow",
+          "Add this thermal profile to a robot protocol as a Thermocycler Module step");
+        if (g.error) copy.disabled = dl.disabled = bridge.disabled = rc.disabled = true;
         const lines = g.text ? g.text.split("\n").length - 1 : 0;
         exportHost.appendChild(h("section", { class: "card" }, h("h2", { class: "card-title" }, "Robot and instrument export"),
           h("div", { class: "fig-opts" }, F.field("Format", fmtSel), pyl ? null : F.field("Robot", robotSel)), commentsBox,
-          h("p", { class: "tally-actions" }, copy, dl, js, bridge),
+          h("p", { class: "tally-actions" }, copy, dl, js, bridge, rc),
           h("p", { class: "hint" }, g.error ? g.error : pyl
             ? lines + " lines. Runs in dry-run mode until you set DRY_RUN = False and fill in the robot's IP and the module id. Written for PyLabRobot 0.2 and an Opentrons Thermocycler Gen2."
             : lines + " lines for the Thermocycler Module Gen2 on an " + (st.robot === "flex" ? "Opentrons Flex" : "OT-2") + ", apiLevel " + T.API_LEVEL + ". It pauses for you to load the plate. Check it with opentrons_simulate before the robot runs it."),
@@ -199,6 +201,17 @@
         tmF.value = st.tmF = p.tmF !== undefined ? String(Math.round(p.tmF * 10) / 10) : ""; tmR.value = st.tmR = p.tmR !== undefined ? String(Math.round(p.tmR * 10) / 10) : ""; bp.value = st.bp = p.bp !== undefined ? String(p.bp) : "";
         if (!/pcr/i.test(st.preset) && st.preset !== "pcr3" && st.preset !== "touchdown") { st.preset = "pcr3"; st.profile = T.preset("pcr3"); presetSel.value = "pcr3"; }
         st.profile = T.applyPcr(st.profile, suggestion());
+        save();
+      }
+
+      // ---- PCR conditions sent from the PCR master mix: Ta and amplicon size ----
+      const pcr = piped && XK.pipeData.pcrFill(piped.payload);
+      if (piped && piped.payload && piped.payload.kind === "pcr-conditions" && pcr) {
+        if (pcr.bp !== null) bp.value = st.bp = String(pcr.bp);
+        if (pcr.rxnVolume !== null && pcr.rxnVolume <= T.LIMITS.volMax) P().volume = pcr.rxnVolume;
+        if (!/pcr/i.test(st.preset) && st.preset !== "pcr3" && st.preset !== "touchdown") { st.preset = "pcr3"; st.profile = T.preset("pcr3"); presetSel.value = "pcr3"; }
+        // Ta comes straight from the master mix; the extension time still follows the amplicon length and the polymerase.
+        st.profile = T.applyPcr(st.profile, { ta: pcr.ta === null ? NaN : pcr.ta, extSec: pcr.bp === null ? NaN : T.fromPrimers({ bp: pcr.bp, polymerase: st.polymerase }).extSec });
         save();
       }
 

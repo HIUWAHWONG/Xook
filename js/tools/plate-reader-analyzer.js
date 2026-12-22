@@ -214,7 +214,9 @@
               rows.slice(0, 200).map((s) => ({ cls: s.highCV || s.outOfRange ? "pa-flag" : null,
                 cells: [s.label, String(s.n), A.fmt(s.signal), A.fmt(s.sd), s.cv === null ? "\u2013" : s.cv.toFixed(1)].concat(f ? [s.type === "sample" ? (s.outOfRange && s.conc === null ? "out of range" : fmtc(s.conc)) : "\u2013"] : [])
                   .concat([[s.highCV ? "high CV" + (s.outlier ? " (" + s.outlier + ")" : "") : "", s.outOfRange ? "out of range" : ""].filter(Boolean).join("; ")]) }))),
-            rows.length > 200 ? h("p", { class: "fig-hint" }, "The first 200 of " + rows.length + " groups are shown.") : null));
+            rows.length > 200 ? h("p", { class: "fig-hint" }, "The first 200 of " + rows.length + " groups are shown.") : null,
+            f ? h("div", { class: "result-actions" }, btn("Send to Protein assay & Western loading", sendToWestern, "btn-arrow",
+              "Open the Western loading calculator with these sample concentrations (needs a mass concentration unit such as \u00b5g/mL)")) : null));
         }
         const text = "Plate reader (" + matrix.format + "-well): blank " + A.fmt(result.blank) + ", " + (f ? (f.model === "linear" ? "linear" : "4PL") + " curve R\u00b2 " + f.r2.toFixed(4) : "no curve") + ", "
           + result.samples.length + " sample group" + (result.samples.length === 1 ? "" : "s") + ", " + result.qc.flagged + " above " + result.qc.cvLimit + "% CV";
@@ -227,6 +229,17 @@
             + "Sample concentrations were read from the curve and wells outside the signal range of the standards were not extrapolated. " : "No standard curve was fitted. ")
           + "Replicates are the wells that share a name; their CV is SD / mean \u00d7 100%, flagged above " + result.qc.cvLimit + "%. The 4PL and linear fits are not weighted and no outlier was removed automatically.",
         ]));
+      }
+
+      // ---- sample concentrations -> Protein assay & Western loading ----
+      function sendToWestern() {
+        if (!result) return;
+        const payload = XK.pipeData.fromPlateSamples(result, unit());
+        if (!payload) {
+          XK.toast(unit() ? "Cannot send: \u201c" + unit() + "\u201d is not a mass concentration unit Xook can convert, or no sample has a concentration in range" : "Set the concentration unit (for example \u00b5g/mL) first, so the Western loading calculator gets \u00b5g/\u00b5L");
+          return;
+        }
+        XK.sendTo("protein-wb", payload);
       }
 
       // ---- cherry-pick ----

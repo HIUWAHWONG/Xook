@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.9.1 (2026-12-22)
+
+- The last three hand-overs are connected: [PCR master mix](#/pcr-mix) takes an optional Ta and amplicon size (pre-filled from the primer designer) and sends them to the [thermocycler builder](#/thermocycler-builder), which sends its thermal profile (lid temperature and steps) on to the [robot protocol compiler](#/robot-protocol-compiler) as a Thermocycler Module block in the Opentrons and PyLabRobot scripts, and the [plate reader analyzer](#/plate-reader-analyzer) sends its interpolated sample concentrations to [Protein assay &amp; Western loading](#/protein-wb), where imported rows are marked and skip the OD curve.
+
 ## 4.9.0 (2026-12-22)
 
 - [Primer designer](#/primer-designer) now hands its amplicon to the gel simulator and the ligation calculator as well as the thermocycler, Cell count &amp; seeding sends its plan to the plate map designer, the plate map sends its doses to dose-response, every hand-over declares its units, a tuned liquid class arrives in the robot compiler with a provenance pill, amber notes flag transfers under 0.5 &micro;L and a stock no stronger than its target, and the last glyph buttons are now line icons.

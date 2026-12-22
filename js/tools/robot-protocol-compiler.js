@@ -15,7 +15,7 @@
 
   XK.registerTool({
     id: "robot-protocol-compiler", title: "Robot protocol compiler", symbol: "Rb", category: "Simulations & workflows",
-    needs: ["plot", "figui", "grid", "datatable", "robot", "beadcleanup"],
+    needs: ["plot", "figui", "grid", "datatable", "robot", "beadcleanup", "thermocycler"],
     summary: "Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.",
     keywords: "opentrons ot-2 flex pylabrobot python protocol api deck layout worklist compiler robot automation liquid handler dry run tip rack "
       + "tube rack reservoir magnetic module heater shaker plate map bead cleanup serial dilution master mix cherry pick apiLevel 2.16",
@@ -24,6 +24,9 @@
       const store = XK.store("robot-protocol-compiler", { worklist: "", deckText: "", deck: "ot2", left: "p300", right: "p20", tipMode: "source", format: "opentrons", comments: true, title: "" });
       const st = store.data;
       if (!R.DECKS[st.deck]) st.deck = "ot2";
+      // A thermal profile handed over by the thermocycler builder (normalised); the script gets a Thermocycler Module block when it is set.
+      const reserved = () => (st.thermo ? R.THERMO_SLOTS[st.deck] || [] : []);   // slots the Thermocycler Module covers, kept free by Auto-layout
+      const thermoOf = () => (st.thermo && XK.thermo ? XK.thermo.normalize(st.thermo) : null);
       let res = null, selSlot = "", timer = null, shown = 0, layoutInfo = null, protoTitle = st.title || "";
       const dyn = { used: new Set(), filled: new Set() };
       const wellEls = {}, pos = {};                       // wellEls[slot][well] = node, pos[slot|well] = {x, y}
@@ -262,7 +265,7 @@
         if (!p.rows.length) { if (!quiet) XK.toast("Add worklist rows first."); store.touch(); run(); return; }
         const hasMagnet = p.rows.some((r) => /magnet/i.test(r.Action || ""));
         const magnetRole = hasMagnet ? String(p.rows.filter((r) => /magnet/i.test(r.Action || ""))[0].Source_Labware || "").trim() : "";
-        const a = R.autoDeck(p.rows, { deck: st.deck, magnetRole });
+        const a = R.autoDeck(p.rows, { deck: st.deck, magnetRole, reserve: reserved() });
         setDeckText(a.deckText); st.left = a.left; st.right = a.right; syncPipettes(); leftSel.value = st.left; rightSel.value = st.right; st.left = leftSel.value; st.right = rightSel.value;
         layoutInfo = a.notes.join(" "); selSlot = ""; store.touch(); run(); drawInspector();
       }
@@ -277,7 +280,7 @@
         else if (imp.meta && imp.meta.loads === undefined && imp.meta.sources) {
           // A plate map: tubes are named by their rack position, so give the layout the reagent names and volumes.
           const mag = "";
-          const a = R.autoDeck(imp.rows, { deck: st.deck, magnetRole: mag, loads: imp.meta.sources.map((s) => ({ labware: s.labware, well: s.well, label: s.reagent, volUl: s.loadUl })) });
+          const a = R.autoDeck(imp.rows, { deck: st.deck, magnetRole: mag, reserve: reserved(), loads: imp.meta.sources.map((s) => ({ labware: s.labware, well: s.well, label: s.reagent, volUl: s.loadUl })) });
           setDeckText(a.deckText); st.left = a.left; st.right = a.right; syncPipettes(); leftSel.value = st.left; rightSel.value = st.right; st.left = leftSel.value; st.right = rightSel.value;
           layoutInfo = a.notes.join(" "); store.touch(); run();
         } else {
@@ -374,7 +377,10 @@
         scriptHost.textContent = "";
         if (!res) return;
         const fmtId = st.format === "pylabrobot" ? "pylabrobot" : "opentrons";
-        const g = R.generate(res, fmtId, { comments: st.comments !== false, title: protoTitle || "Xook robot protocol" });
+        const tp = thermoOf();
+        const g = R.generate(res, fmtId, { comments: st.comments !== false, title: protoTitle || "Xook robot protocol", thermo: tp });
+        const tcRow = tp ? h("p", { class: "fig-hint rc-thermo" }, "Thermocycler Module step: lid " + tp.lid + " \u00b0C, " + tp.stages.length + " stage" + (tp.stages.length === 1 ? "" : "s") + ", run time " + XK.thermo.hms(XK.thermo.timeline(tp).totalSec) + ". The module covers " + (st.deck === "flex" ? "slots A1 and B1" : "slots 7, 8, 10 and 11") + ", so Auto-layout keeps them free. ",
+          btn("Remove thermocycler step", () => { st.thermo = null; store.touch(); renderScript(); }, "btn-ghost", "Leave the thermal profile out of the script")) : null;
         const pre = h("pre", { class: "lh-script rc-script", tabindex: "0" });
         const copy = btn("Copy script", async () => {
           try { await navigator.clipboard.writeText(pre.textContent); XK.toast("Script copied"); } catch (e) { XK.toast("Copy blocked by the browser: select the script and copy it by hand"); }
@@ -389,7 +395,7 @@
         if (g.error) { pre.textContent = g.error; copy.disabled = dl.disabled = bridge.disabled = true; } else pre.textContent = g.text;
         const lines = g.text ? g.text.split("\n").length - 1 : 0;
         scriptHost.appendChild(h("section", { class: "card" }, h("h2", { class: "card-title" }, "Script"),
-          h("div", { class: "fig-opts" }, F.field("Format", fmtSel), commentsBox),
+          h("div", { class: "fig-opts" }, F.field("Format", fmtSel), commentsBox), tcRow,
           h("p", { class: "tally-actions" }, copy, dl, wl, wj, bridge),
           h("p", { class: "hint" }, g.error ? g.error : (fmtId === "pylabrobot"
             ? lines + " lines. Replace OT_ROBOT_IP with your robot's address; the script is written for PyLabRobot 0.2 and an OT-2. Magnet and pause steps wait for you to press Enter."
@@ -483,7 +489,13 @@
       // A tuned liquid class is already saved in storage and picked up by the compiler; the packet only explains where it came from.
       const liquidOnly = !!(piped && piped.payload && piped.payload.kind === "liquid-class");
       if (liquidOnly) XK.toast("Liquid class \u201c" + piped.payload.name + "\u201d is the default profile.");
-      if (piped && !liquidOnly) {
+      // A thermal profile adds a Thermocycler Module block to the script and leaves the worklist alone.
+      const thermoOnly = !!(piped && piped.payload && piped.payload.kind === "thermal-profile");
+      if (thermoOnly) {
+        const prof = XK.thermo.fromPipe(piped.payload);
+        if (prof) { st.thermo = prof; store.touch(); } else XK.toast("That thermal profile could not be read.");
+      }
+      if (piped && !liquidOnly && !thermoOnly) {
         const p = R.fromPipe(piped.payload);
         if (p.error || !p.rows.length) XK.toast(p.error || "That hand-over held no worklist rows.");
         else {
@@ -492,7 +504,7 @@
           const f = j && j.schema === "xook.bead-cleanup-steps/1" ? R.fromBeadCleanupDeck(j, st.deck) : null;
           if (f) { setDeckText(f.deckText); st.left = f.left; st.right = f.right; layoutInfo = f.notes.join(" "); }
           else {
-            const a = R.autoDeck(p.rows, { deck: st.deck, loads: (p.meta && p.meta.sources || []).map((s) => ({ labware: s.labware, well: s.well, label: s.reagent, volUl: s.loadUl })) });
+            const a = R.autoDeck(p.rows, { deck: st.deck, reserve: reserved(), loads: (p.meta && p.meta.sources || []).map((s) => ({ labware: s.labware, well: s.well, label: s.reagent, volUl: s.loadUl })) });
             setDeckText(a.deckText); st.left = a.left; st.right = a.right; layoutInfo = a.notes.join(" ");
           }
           syncPipettes(); leftSel.value = st.left; rightSel.value = st.right; st.left = leftSel.value; st.right = rightSel.value; store.touch();

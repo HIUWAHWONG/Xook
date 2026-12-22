@@ -209,6 +209,52 @@
     return { data: lines.join("\n"), note: p.doses.length + " doses from the plate map. Enter the responses." };
   }
 
+  // ---- primer designer -> PCR mix -> thermocycler builder: annealing temperature and amplicon size ----
+  /** Suggested annealing temperature of a primer pair (lower Tm minus 5 \u00b0C, kept between 40 and 72, the rule the thermocycler builder uses), or null. */
+  function pairTa(p) {
+    const tms = p ? [num(p.tmF), num(p.tmR)].filter((x) => x !== null) : [];
+    return tms.length ? Math.min(Math.max(Math.round((Math.min.apply(null, tms) - 5) * 10) / 10, 40), 72) : null;
+  }
+  /** The PCR conditions of a PCR mix: Ta (\u00b0C), amplicon size (bp) and the reaction volume (\u00b5L). Null when neither Ta nor the size is a positive number. */
+  function fromPcrConditions(o) {
+    const ta = num(o && o.ta), bp = num(o && o.bp), vol = num(o && o.rxnVolume);
+    if (!(ta > 0) && !(bp > 0)) return null;
+    const out = { kind: "pcr-conditions", ta_c: ta > 0 ? ta : null, bp: bp > 0 ? Math.round(bp) : null, rxn_volume_ul: vol > 0 ? vol : null, units: {} };
+    if (out.ta_c !== null) out.units.ta_c = { dim: "temp", unit: "\u00b0C" };
+    if (out.bp !== null) out.units.bp = { dim: "length", unit: "bp" };
+    if (out.rxn_volume_ul !== null) out.units.rxn_volume_ul = { dim: "volume", unit: "\u00b5L" };
+    return out;
+  }
+  /** What a receiving tool takes from a primer-pair or pcr-conditions packet: {ta, bp, rxnVolume} (each null when absent), or null for any other packet. */
+  function pcrFill(p) {
+    if (!p || typeof p !== "object") return null;
+    if (p.kind === "primer-pair") { const ta = pairTa(p); return ta === null && !(num(p.bp) > 0) ? null : { ta, bp: num(p.bp) > 0 ? Math.round(p.bp) : null, rxnVolume: null }; }
+    if (p.kind === "pcr-conditions") return { ta: num(p.ta_c) > 0 ? num(p.ta_c) : null, bp: num(p.bp) > 0 ? Math.round(p.bp) : null, rxnVolume: num(p.rxn_volume_ul) > 0 ? num(p.rxn_volume_ul) : null };
+    return null;
+  }
+
+  // ---- plate reader analyzer -> protein assay & Western loading ----
+  /**
+   * The interpolated sample concentrations of a plate reader result as {sample_name, conc_ug_ul}. `unit` is the analyzer's concentration
+   * unit; it must be a mass concentration Xook can convert (ug/mL, mg/mL, ng/uL ...), or nothing is sent. Wells outside the standard
+   * curve (no concentration) are left out and counted in `skipped`. Returns null when no sample has a concentration or the unit is unknown.
+   */
+  function fromPlateSamples(result, unit) {
+    const U = XK.pipeUnits;
+    if (!result || !Array.isArray(result.samples) || !U) return null;
+    const conv = (c) => { const ng = U.toCanonical("massconc", c, unit); return ng === null ? null : ng / 1000; };   // ng/uL -> ug/uL
+    const samples = [];
+    let skipped = 0;
+    for (const s of result.samples) {
+      const c = s && num(s.conc);
+      if (c === null || c === undefined) { skipped++; continue; }
+      const v = conv(c);
+      if (v === null) return null;
+      samples.push({ sample_name: clean(s.label) || "Sample " + (samples.length + 1), conc_ug_ul: Math.round(v * 1e9) / 1e9, n: s.n || 1 });
+    }
+    return samples.length ? { kind: "protein-samples", samples, skipped, source_unit: String(unit || ""), units: { conc_ug_ul: "\u00b5g/\u00b5L" } } : null;
+  }
+
   /** Attach unit declarations to a payload so XK.sendTo can normalise it: specs maps a field to {dim, unit}. Fields that are absent are dropped. */
   function withUnits(payload, specs) {
     if (!payload || typeof payload !== "object") return payload;
@@ -347,12 +393,33 @@
     if (!p || typeof p !== "object") return "";
     const out = [];
     if (p.kind === "primer-pair") {
-      if (num(p.tmF) !== null && num(p.tmR) !== null) out.push("Ta " + sp(Math.round((Math.min(p.tmF, p.tmR) - 5) * 10) / 10, "\u00b0C"));
+      if (num(p.tmF) !== null && num(p.tmR) !== null) out.push("Ta " + sp(pairTa(p), "\u00b0C"));
       if (num(p.bp) !== null) out.push(sp(p.bp, "bp"));
       return out.join(", ");
     }
     if (num(p.conc) !== null) out.push(sp(p.conc, "ng/\u00b5L"));
     if (num(p.length) !== null) out.push(sp(p.length, "bp"));
+    if (p.kind === "pcr-conditions") {
+      if (num(p.ta_c) !== null) out.push("Ta " + sp(p.ta_c, "\u00b0C"));
+      if (num(p.bp) !== null) out.push(sp(p.bp, "bp"));
+      if (num(p.rxn_volume_ul) !== null) out.push(sp(p.rxn_volume_ul, "\u00b5L") + " reactions");
+      return out.join(", ");
+    }
+    if (p.kind === "thermal-profile") {
+      out.push("lid " + sp(p.lid_temp_c, "\u00b0C"));
+      const stages = new Set((p.steps || []).map((x) => x.stage));
+      out.push(stages.size + " stage" + (stages.size === 1 ? "" : "s") + ", " + (p.steps || []).length + " steps");
+      if (num(p.total_s) !== null) out.push(sp(Math.round(p.total_s / 60 * 10) / 10, "min") + " run");
+      return out.join(", ");
+    }
+    if (p.kind === "protein-samples" && Array.isArray(p.samples)) {
+      const names = p.samples.slice(0, 3).map((x) => x.sample_name).join(", ") + (p.samples.length > 3 ? ", \u2026" : "");
+      const cs = p.samples.map((x) => x.conc_ug_ul).filter((x) => num(x) !== null);
+      out.push(p.samples.length + " sample" + (p.samples.length === 1 ? "" : "s") + " (" + names + ")");
+      if (cs.length) out.push("conc. " + fmt(Math.min.apply(null, cs)) + (cs.length > 1 ? "\u2013" + fmt(Math.max.apply(null, cs)) : "") + " \u00b5g/\u00b5L");
+      out.push("read from the plate reader curve, not from OD");
+      return out.join(", ");
+    }
     if (p.kind === "robot-script" && p.language) out.push(String(p.language) + " script");
     if ((p.kind === "robot-script" || p.kind === "cherry-pick-worklist") && num(p.totalUl) !== null) out.push(sp(Math.round(p.totalUl * 10) / 10, "\u00b5L") + " moved");
     if (p.kind === "robot-script" && num(p.durationS) !== null) out.push(sp(Math.round(p.durationS), "s") + " run");
@@ -380,7 +447,7 @@
     return out.join(", ");
   }
 
-  XK.pipeData = { summarize, withUnits, ampliconFill, fromSeeding, seedingFill, fromPlateDoses, doseSeriesFill,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
+  XK.pipeData = { summarize, withUnits, pairTa, fromPcrConditions, pcrFill, fromPlateSamples, ampliconFill, fromSeeding, seedingFill, fromPlateDoses, doseSeriesFill,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
   XK.pipeSendRow = sendRow;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipeData;
 })(typeof globalThis !== "undefined" ? globalThis : this);

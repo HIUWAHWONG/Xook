@@ -714,7 +714,7 @@ check("dilution", "the dock counts the tube", await p.locator(".tubes-btn").text
 await p.goto(`${base}/index.html#/pcr-mix`, { waitUntil: "domcontentloaded" });
 await p.waitForTimeout(1200);
 // A second tube in a unit no field here offers: with both on the rack, the highlight has to choose.
-await p.evaluate(() => window.XK.tubes.add({ value: "5400", unit: "bp", name: "Vector" }));
+await p.evaluate(() => window.XK.tubes.add({ value: "5400", unit: "mM", name: "Vector" }));
 await p.locator(".tubes-btn").click();
 await p.waitForTimeout(250);
 const rows = await p.locator(".tube-row").count();

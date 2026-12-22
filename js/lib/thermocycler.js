@@ -207,6 +207,37 @@
   // ---------------------------------------------------------------- exports
   const stepsLiteral = (steps, indent) => "[\n" + steps.map((x) => indent + "    " + x + ",").join("\n") + "\n" + indent + "]";
 
+  /**
+   * The Opentrons lines that run a validated profile once the module is loaded and the lid is closed at temperature:
+   * every stage, the final hold and the shut-down. opt: {comments, tcVar}. The module variable is "tc" unless tcVar says otherwise.
+   */
+  function otRunLines(p, opt) {
+    const L = [], vol = p.volume, T = (opt && opt.tcVar) || "tc", c = (t) => { if (!opt || opt.comments !== false) L.push(t); };
+    p.stages.forEach((s, i) => {
+      c("    # Stage " + (i + 1) + (s.name ? ": " + s.name : "") + (s.cycles > 1 ? " (" + s.cycles + " cycles)" : ""));
+      const hasDelta = s.steps.some((x) => x.delta), hasRamp = s.steps.some((x) => x.ramp);
+      const prof = (ind, tempOf) => s.steps.map((x) => "{\"temperature\": " + tempOf(x) + ", \"hold_time_seconds\": " + fmt(x.sec) + "}");
+      const block = (x, temp, ind) => ind + "" + T + ".set_block_temperature(" + temp + ", hold_time_seconds=" + fmt(x.sec) + ", block_max_volume=" + fmt(vol) + (x.ramp ? ", ramp_rate=" + fmt(x.ramp) : "") + ")";
+      if (s.cycles === 1) {
+        s.steps.forEach((x) => L.push(block(x, fmt(x.temp), "    ")));
+      } else if (hasDelta) {
+        L.push("    for cycle in range(" + s.cycles + "):");
+        if (hasRamp) s.steps.forEach((x) => L.push(block(x, x.delta ? "round(" + fmt(x.temp) + " + (" + fmt(x.delta) + ") * cycle, 2)" : fmt(x.temp), "        ")));
+        else L.push("        " + T + ".execute_profile(", "            steps=" + stepsLiteral(prof("", (x) => (x.delta ? "round(" + fmt(x.temp) + " + (" + fmt(x.delta) + ") * cycle, 2)" : fmt(x.temp))), "            ") + ",", "            repetitions=1,", "            block_max_volume=" + fmt(vol) + ",", "        )");
+      } else if (hasRamp) {
+        L.push("    for cycle in range(" + s.cycles + "):");
+        s.steps.forEach((x) => L.push(block(x, fmt(x.temp), "        ")));
+      } else {
+        L.push("    " + T + ".execute_profile(", "        steps=" + stepsLiteral(prof("", (x) => fmt(x.temp)), "        ") + ",", "        repetitions=" + s.cycles + ",", "        block_max_volume=" + fmt(vol) + ",", "    )");
+      }
+      L.push("");
+    });
+    if (p.holdTemp !== null) { c("    # Hold until someone removes the plate. The block stays at this temperature after the protocol ends."); L.push("    " + T + ".set_block_temperature(" + fmt(p.holdTemp) + ")"); }
+    else L.push("    " + T + ".deactivate_block()");
+    L.push("    " + T + ".deactivate_lid()", "    protocol.comment(\"Profile finished. Open the lid and collect the plate.\")");
+    return L;
+  }
+
   /** An Opentrons Python protocol for the Thermocycler Module Gen2 (OT-2 or Flex). */
   function toOpentrons(raw, o) {
     const v = validate(raw);
@@ -219,29 +250,32 @@
     c("    # Thermocycler Module Gen2. On an OT-2 it takes slots 7, 8, 10 and 11; on a Flex, B1 and A1.");
     L.push("    tc = protocol.load_module(\"thermocyclerModuleV2\")", "    plate = tc.load_labware(\"nest_96_wellplate_100ul_pcr_full_skirt\")", "");
     L.push("    tc.open_lid()", "    protocol.pause(\"Load the plate into the thermocycler, then press Resume.\")", "    tc.close_lid()", "    tc.set_lid_temperature(" + fmt(p.lid) + ")", "");
-    p.stages.forEach((s, i) => {
-      c("    # Stage " + (i + 1) + (s.name ? ": " + s.name : "") + (s.cycles > 1 ? " (" + s.cycles + " cycles)" : ""));
-      const hasDelta = s.steps.some((x) => x.delta), hasRamp = s.steps.some((x) => x.ramp);
-      const prof = (ind, tempOf) => s.steps.map((x) => "{\"temperature\": " + tempOf(x) + ", \"hold_time_seconds\": " + fmt(x.sec) + "}");
-      const block = (x, temp, ind) => ind + "tc.set_block_temperature(" + temp + ", hold_time_seconds=" + fmt(x.sec) + ", block_max_volume=" + fmt(vol) + (x.ramp ? ", ramp_rate=" + fmt(x.ramp) : "") + ")";
-      if (s.cycles === 1) {
-        s.steps.forEach((x) => L.push(block(x, fmt(x.temp), "    ")));
-      } else if (hasDelta) {
-        L.push("    for cycle in range(" + s.cycles + "):");
-        if (hasRamp) s.steps.forEach((x) => L.push(block(x, x.delta ? "round(" + fmt(x.temp) + " + (" + fmt(x.delta) + ") * cycle, 2)" : fmt(x.temp), "        ")));
-        else L.push("        tc.execute_profile(", "            steps=" + stepsLiteral(prof("", (x) => (x.delta ? "round(" + fmt(x.temp) + " + (" + fmt(x.delta) + ") * cycle, 2)" : fmt(x.temp))), "            ") + ",", "            repetitions=1,", "            block_max_volume=" + fmt(vol) + ",", "        )");
-      } else if (hasRamp) {
-        L.push("    for cycle in range(" + s.cycles + "):");
-        s.steps.forEach((x) => L.push(block(x, fmt(x.temp), "        ")));
-      } else {
-        L.push("    tc.execute_profile(", "        steps=" + stepsLiteral(prof("", (x) => fmt(x.temp)), "        ") + ",", "        repetitions=" + s.cycles + ",", "        block_max_volume=" + fmt(vol) + ",", "    )");
-      }
-      L.push("");
-    });
-    if (p.holdTemp !== null) { c("    # Hold until someone removes the plate. The block stays at this temperature after the protocol ends."); L.push("    tc.set_block_temperature(" + fmt(p.holdTemp) + ")"); }
-    else L.push("    tc.deactivate_block()");
-    L.push("    tc.deactivate_lid()", "    protocol.comment(\"Profile finished. Open the lid and collect the plate.\")");
+    L.push(...otRunLines(p, opt));
     return { text: L.join("\n") + "\n", error: "" };
+  }
+
+  /**
+   * The PyLabRobot lines that run a validated profile on a set-up thermocycler: the stages, lid, run, hold and shut-down.
+   * opt: {comments, tcVar, profileVar}. The module variable is "tc" and the protocol variable "profile" unless set.
+   */
+  function plrRunLines(p, opt) {
+    const L = [], T = (opt && opt.tcVar) || "tc", c = (t) => { if (!opt || opt.comments !== false) L.push(t); };
+    const hasDelta = p.stages.some((s) => s.cycles > 1 && s.steps.some((x) => x.delta));
+    const rate = (x) => (x.ramp ? ", rate=" + fmt(x.ramp) : "");
+    const stageLines = [], PV = (opt && opt.profileVar) || "profile";
+    p.stages.forEach((s) => {
+      if (!opt || opt.comments !== false) stageLines.push("        # " + (s.name || "Stage"));
+      if (s.steps.some((x) => x.delta) && s.cycles > 1) {
+        // PyLabRobot repeats a stage unchanged, so a stage whose temperature moves each cycle is written out one cycle at a time.
+        for (let k = 0; k < s.cycles; k++) stageLines.push("        Stage(steps=[" + s.steps.map((x) => "Step(temperature=[" + fmt(Math.round((x.temp + (x.delta || 0) * k) * 100) / 100) + "], hold_seconds=" + fmt(x.sec) + rate(x) + ")").join(", ") + "], repeats=1),");
+      } else stageLines.push("        Stage(steps=[" + s.steps.map((x) => "Step(temperature=[" + fmt(x.temp) + "], hold_seconds=" + fmt(x.sec) + rate(x) + ")").join(", ") + "], repeats=" + s.cycles + "),");
+    });
+    if (hasDelta) c("    # Touchdown: each cycle is its own stage because PyLabRobot repeats a stage at one temperature.");
+    L.push("    " + PV + " = Protocol(stages=[", ...stageLines, "    ])", "", "    await " + T + ".close_lid()", "    await " + T + ".set_lid_temperature([" + fmt(p.lid) + "])", "    await " + T + ".wait_for_lid()",
+      "    await " + T + ".run_protocol(" + PV + ", block_max_volume=" + fmt(p.volume) + ")", "    await " + T + ".wait_for_profile_completion()");
+    if (p.holdTemp !== null) L.push("    await " + T + ".set_block_temperature([" + fmt(p.holdTemp) + "])"); else L.push("    await " + T + ".deactivate_block()");
+    L.push("    await " + T + ".deactivate_lid()", "    await " + T + ".open_lid()");
+    return L;
   }
 
   /** A PyLabRobot script. DRY_RUN prints the profile with the chatterbox backend and touches no hardware. */
@@ -257,22 +291,40 @@
     L.push("DRY_RUN = True", "OT_ROBOT_IP = \"OT_ROBOT_IP\"", "OT_MODULE_ID = \"THERMOCYCLER_MODULE_ID\"  # the \"id\" of the module in GET http://<robot>:31950/modules", "", "", "async def main():");
     L.push("    if DRY_RUN:", "        backend = ThermocyclerChatterboxBackend()", "    else:", "        import ot_api  # pip install pylabrobot[opentrons]", "", "        ot_api.set_host(OT_ROBOT_IP)", "        ot_api.set_port(31950)", "        backend = OpentronsThermocyclerBackend(opentrons_id=OT_MODULE_ID)",
       "    tc = OpentronsThermocyclerModuleV2(name=\"tc\", opentrons_id=OT_MODULE_ID, backend=backend)", "    await tc.setup()", "");
-    const hasDelta = p.stages.some((s) => s.cycles > 1 && s.steps.some((x) => x.delta));
-    const rate = (x) => (x.ramp ? ", rate=" + fmt(x.ramp) : "");
-    const stageLines = [];
-    p.stages.forEach((s) => {
-      if (opt.comments !== false) stageLines.push("        # " + (s.name || "Stage"));
-      if (s.steps.some((x) => x.delta) && s.cycles > 1) {
-        // PyLabRobot repeats a stage unchanged, so a stage whose temperature moves each cycle is written out one cycle at a time.
-        for (let k = 0; k < s.cycles; k++) stageLines.push("        Stage(steps=[" + s.steps.map((x) => "Step(temperature=[" + fmt(Math.round((x.temp + (x.delta || 0) * k) * 100) / 100) + "], hold_seconds=" + fmt(x.sec) + rate(x) + ")").join(", ") + "], repeats=1),");
-      } else stageLines.push("        Stage(steps=[" + s.steps.map((x) => "Step(temperature=[" + fmt(x.temp) + "], hold_seconds=" + fmt(x.sec) + rate(x) + ")").join(", ") + "], repeats=" + s.cycles + "),");
-    });
-    if (hasDelta) c("    # Touchdown: each cycle is its own stage because PyLabRobot repeats a stage at one temperature.");
-    L.push("    profile = Protocol(stages=[", ...stageLines, "    ])", "", "    await tc.close_lid()", "    await tc.set_lid_temperature([" + fmt(p.lid) + "])", "    await tc.wait_for_lid()",
-      "    await tc.run_protocol(profile, block_max_volume=" + fmt(p.volume) + ")", "    await tc.wait_for_profile_completion()");
-    if (p.holdTemp !== null) L.push("    await tc.set_block_temperature([" + fmt(p.holdTemp) + "])"); else L.push("    await tc.deactivate_block()");
-    L.push("    await tc.deactivate_lid()", "    await tc.open_lid()", "", "", "asyncio.run(main())");
+    L.push(...plrRunLines(p, opt));
+    L.push("", "", "asyncio.run(main())");
     return { text: L.join("\n") + "\n", error: "" };
+  }
+
+  // ---------------------------------------------------------------- hand-over to other tools
+  /**
+   * The profile as a pipe packet: lid_temp_c plus a flat steps[] (one entry per step, with its stage number, cycles and
+   * the per-cycle change), and the units it is in. The robot protocol compiler rebuilds the profile from exactly this.
+   */
+  function toPipe(raw) {
+    const v = validate(raw);
+    if (v.errors.length) return null;
+    const p = v.profile, steps = [];
+    p.stages.forEach((s, si) => s.steps.forEach((x) => steps.push({ stage: si + 1, stage_name: s.name, temp_c: x.temp, duration_s: x.sec, cycles: s.cycles,
+      delta_c: x.delta || 0, ramp_c_s: x.ramp, role: x.role || "" })));
+    return { kind: "thermal-profile", name: p.name || "", lid_temp_c: p.lid, block_volume_ul: p.volume, final_hold_c: p.holdTemp, total_s: Math.round(timeline(p).totalSec), steps,
+      units: { lid_temp_c: { dim: "temp", unit: "\u00b0C" }, final_hold_c: { dim: "temp", unit: "\u00b0C" }, block_volume_ul: { dim: "volume", unit: "\u00b5L" }, total_s: { dim: "time", unit: "s" } } };
+  }
+
+  /** A profile (the shape the builder edits) from a thermal-profile packet, or null when it is not one or does not validate. */
+  function fromPipe(payload) {
+    if (!payload || payload.kind !== "thermal-profile" || !Array.isArray(payload.steps) || !payload.steps.length) return null;
+    const stages = [];
+    payload.steps.forEach((x) => {
+      const n = Math.max(1, Math.floor(num(x.stage)) || 1);
+      let s = stages.find((q) => q.n === n);
+      if (!s) { s = { n, name: x.stage_name || "", cycles: x.cycles, steps: [] }; stages.push(s); }
+      s.steps.push({ temp: x.temp_c, sec: x.duration_s, ramp: x.ramp_c_s === undefined ? null : x.ramp_c_s, delta: x.delta_c || 0, role: x.role || "" });
+    });
+    stages.sort((a, b) => a.n - b.n);
+    const raw = { name: payload.name || "", lid: payload.lid_temp_c, volume: payload.block_volume_ul, holdTemp: payload.final_hold_c === undefined ? null : payload.final_hold_c,
+      rates: Object.assign({}, DEFAULT_RATES), stages: stages.map((s) => ({ name: s.name, cycles: s.cycles, steps: s.steps })) };
+    return validate(raw).errors.length ? null : normalize(raw);
   }
 
   /** The profile as the JSON the bridge and other tools can read. */
@@ -289,6 +341,6 @@
     return "Thermal profile \"" + (p.name || "custom") + "\": lid " + fmt(p.lid) + " \u00b0C, " + fmt(p.volume) + " \u00b5L; " + st + (p.holdTemp !== null ? "; hold " + fmt(p.holdTemp) + " \u00b0C" : "") + "; run time " + hms(tl.totalSec);
   }
 
-  XK.thermo = { LIMITS, DEFAULT_RATES, POLYMERASES, PRESETS, PROTOCOL_SCHEMA, API_LEVEL, hms, parseDuration, preset, normalize, validate, unroll, timeline, fromPrimers, applyPcr, toOpentrons, toPyLabRobot, toJson, logLine };
+  XK.thermo = { LIMITS, DEFAULT_RATES, POLYMERASES, PRESETS, PROTOCOL_SCHEMA, API_LEVEL, hms, parseDuration, preset, normalize, validate, unroll, timeline, fromPrimers, applyPcr, otRunLines, plrRunLines, toOpentrons, toPyLabRobot, toPipe, fromPipe, toJson, logLine };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.thermo;
 })(typeof globalThis !== "undefined" ? globalThis : this);
