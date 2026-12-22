@@ -15,7 +15,7 @@
     needs: ["plot", "stats", "figui", "grid", "datatable"],
     remember: false,
     summary: "Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export.",
-    keywords: "bar chart graph error bars sem sd 95 ci dot plot scatter box plot column significance asterisk p value t test anova mann whitney holm prism alternative figure svg",
+    keywords: "bar chart graph error bars sem sd 95 ci dot plot scatter box plot column significance asterisk p value t test anova mann whitney holm figure svg",
     render(root) {
       const F = XK.figui, S = XK.stats, P = XK.plot;
       const store = XK.store("barplot", {
@@ -50,7 +50,7 @@
       if (matrix) {
         dataField.setMatrix(matrix);
         Object.assign(st, { data: dataField.value, style: "bar", error: "none", test: "none", brackets: "none", points: false, paired: false });
-        st.look = Object.assign({}, st.look, { yLabel: "Relative expression (fold change)", legend: false });
+        st.look = Object.assign({}, st.look, { yLabel: piped.payload.yLabel || "Relative expression (fold change)", legend: false });
         styleSel.value = st.style; errSel.value = st.error; testSel.value = st.test; brSel.value = st.brackets;
         store.touch();
       }

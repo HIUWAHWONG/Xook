@@ -106,7 +106,10 @@ if (stray.length) note("index.html", `a status-pill child is positioned, so it c
 const chains = await page.locator(".chain-card").count();
 const quick = await page.locator(".cards-quick .tool-card:not(.chain-card)").count();
 if (quick !== 9) note("index.html", `the quick-access grid holds ${quick} cards, expected 9`);
-if (cards - chains !== ids.length + quick) note("index.html", `${ids.length} tools + ${quick} quick cards, but ${cards - chains} cards on the page`);
+// The Raw Instrument Data Parsers group lists four tools a second time, as a curated shelf.
+const parserShelf = await page.locator(".home-group:has(h2:text-is('Raw Instrument Data Parsers')) .tool-card").count();
+if (parserShelf !== 4) note("index.html", `the parser group holds ${parserShelf} cards, expected 4`);
+if (cards - chains !== ids.length + quick + parserShelf) note("index.html", `${ids.length} tools + ${quick} quick cards + ${parserShelf} parser cards, but ${cards - chains} cards on the page`);
 if (toolFiles.length) note("index.html", `downloaded ${toolFiles.length} tool files before any tool was opened`);
 await page.fill("#search", "freezer");
 await page.waitForTimeout(150);

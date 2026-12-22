@@ -4,55 +4,122 @@
   "title": "qPCR Experimental Design & MIQE Guide | Xook",
   "description": "A methods guide to qPCR: RNA quality, primer validation, standard-curve efficiency, reference genes, ddCt and Pfaffl calculations, replicates and a MIQE checklist.",
   "topic": "Gene expression",
-  "tools": ["qpcr", "qpcr-plate", "stdcurve", "primer-designer", "dimer", "plate-map-designer"]
+  "tools": [
+   "qpcr",
+   "qpcr-plate",
+   "stdcurve",
+   "primer-designer",
+   "dimer",
+   "plate-map-designer"
+  ]
  },
  "guide-western-blot-troubleshooting-normalization": {
   "h1": "Western Blot Normalization, RIPA Lysis & Uncropped Membrane Best Practices",
   "title": "Western Blot Normalization & Troubleshooting Guide | Xook",
   "description": "From RIPA lysis and protein loading to linear-range normalisation, total-protein stains, densitometry, troubleshooting and uncropped blot presentation.",
   "topic": "Protein analysis",
-  "tools": ["protein-wb", "gel-densitometry", "blot-composer", "antibody", "gel-sim", "protein-mw", "centrifuge"]
+  "tools": [
+   "protein-wb",
+   "gel-densitometry",
+   "blot-composer",
+   "antibody",
+   "gel-sim",
+   "protein-mw",
+   "centrifuge"
+  ]
  },
  "guide-molecular-cloning-gibson-vs-ligation": {
   "h1": "Modern Molecular Cloning: Gibson Assembly, Golden Gate & T4 Ligation Ratios",
   "title": "Gibson vs Golden Gate vs Ligation Cloning Guide | Xook",
   "description": "How to choose between T4 ligation, Gibson assembly and Golden Gate cloning, with molar-ratio and picomole calculations, controls and troubleshooting.",
   "topic": "Cloning",
-  "tools": ["ligation", "gibson", "cloning-sim", "restriction", "transformation-efficiency", "plasmid-map", "thermocycler-builder"]
+  "tools": [
+   "ligation",
+   "gibson",
+   "cloning-sim",
+   "restriction",
+   "transformation-efficiency",
+   "plasmid-map",
+   "thermocycler-builder"
+  ]
  },
  "guide-spri-magnetic-bead-size-selection": {
   "h1": "How SPRI Magnetic Bead Ratios Work: Left/Right Size Selection for NGS Libraries",
   "title": "SPRI Bead Ratios & Size Selection for NGS | Xook",
   "description": "How SPRI bead-to-sample ratios select DNA by size: single and double-sided cleanups, worked volumes, adapter dimer removal and troubleshooting.",
   "topic": "Sequencing libraries",
-  "tools": ["bead-cleanup-simulator", "nucleic-acid", "batch-nucleic-acid-qc", "liquid-handler"]
+  "tools": [
+   "bead-cleanup-simulator",
+   "nucleic-acid",
+   "batch-nucleic-acid-qc",
+   "liquid-handler"
+  ]
  },
  "guide-publication-figure-formatting-nature-cell": {
   "h1": "Preparing Publication-Ready Scientific Figures for Nature, Cell & Science",
   "title": "Publication-Ready Figures for Nature, Cell & Science | Xook",
   "description": "Column widths, type sizes, colour-blind-safe palettes, showing the data, file formats and a pre-submission checklist for journal figures.",
   "topic": "Figures and data presentation",
-  "tools": ["figure-assembler", "barplot", "heatmap", "blot-composer", "power"]
+  "tools": [
+   "figure-assembler",
+   "barplot",
+   "heatmap",
+   "blot-composer",
+   "power"
+  ]
  },
  "guide-lab-automation-worklists-opentrons": {
   "h1": "Transitioning from Manual 96-Well Pipetting to Automated Liquid Handlers (Opentrons & PyLabRobot)",
   "title": "Manual to Automated Pipetting: Opentrons Guide | Xook",
   "description": "How to turn a manual plate protocol into a robot worklist: pipette range, liquid classes, tip policy, dead volume, dry runs and verification.",
   "topic": "Laboratory automation",
-  "tools": ["robot-protocol-compiler", "liquid-handler", "liquid-class-tuner", "plate-map-designer", "pcr-mix", "hardware-bridge"]
+  "tools": [
+   "robot-protocol-compiler",
+   "liquid-handler",
+   "liquid-class-tuner",
+   "plate-map-designer",
+   "pcr-mix",
+   "hardware-bridge"
+  ]
  },
  "guide-buffer-preparation-ph-ionic-strength": {
   "h1": "Laboratory Buffer Preparation: Henderson-Hasselbalch, Temperature Drift & Ionic Strength",
   "title": "Buffer Preparation: pH, Temperature & Ionic Strength | Xook",
   "description": "Henderson-Hasselbalch calculations with worked phosphate and Tris examples, the temperature drift of pH, ionic strength and bench practice for buffers.",
   "topic": "Solutions and buffers",
-  "tools": ["buffer-ph", "buffers", "molarity", "dilution", "percent-molarity", "molecular-weight"]
+  "tools": [
+   "buffer-ph",
+   "buffers",
+   "molarity",
+   "dilution",
+   "percent-molarity",
+   "molecular-weight"
+  ]
  },
  "guide-cell-culture-seeding-viability-ic50": {
   "h1": "Cell Culture Seeding Density, Hemocytometer Viability & 4PL Dose-Response IC50 Analysis",
   "title": "Cell Seeding, Viability & 4PL IC50 Analysis Guide | Xook",
   "description": "Haemocytometer counts, trypan blue viability, seeding volumes, doubling time, dose series design and four-parameter logistic IC50 fitting.",
   "topic": "Cell culture",
-  "tools": ["cells", "doubling", "doseresponse", "serial-dilution", "tally-counter", "plate-map-designer"]
+  "tools": [
+   "cells",
+   "doubling",
+   "doseresponse",
+   "serial-dilution",
+   "tally-counter",
+   "plate-map-designer"
+  ]
+ },
+ "guide-flow-cytometry-gating-mfi": {
+  "h1": "Flow Cytometry Gating, Compensation & MFI: A Methods Guide",
+  "title": "Flow Cytometry Gating & MFI Guide | Xook",
+  "description": "A methods guide to flow cytometry analysis: Time QC, doublet exclusion, compensation maths, asinh scaling, FMO controls, gating templates and how to report MFI.",
+  "topic": "Flow cytometry",
+  "tools": [
+   "fcs-viewer",
+   "flow-cytometry-mfi",
+   "flow-panel",
+   "barplot"
+  ]
  }
 }

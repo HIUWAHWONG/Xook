@@ -58,7 +58,7 @@ test("the committed js/version.js matches the real changelog", () => {
   const expected = parseChangelog(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8"));
   assert.ok(expected.length >= 5, "the changelog has linked update bullets");
   assert.deepStrictEqual(JSON.parse(JSON.stringify(sandbox.XK.updates)), expected, "run npm run build");
-  for (const id of ["thermocycler-builder", "hardware-bridge"]) {
+  for (const id of ["fcs-viewer"]) {
     assert.ok(expected.some((x) => x.href === "#/" + id), `${id} is announced`);
   }
   for (const u of expected) {

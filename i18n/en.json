@@ -9,6 +9,7 @@
     "home.description": "{count} free, private lab tools: molarity and dilutions, primer Tm, DNA/RNA quantity, qPCR ΔΔCt, cloning, cell seeding, plate layouts, freezer boxes and more. Runs entirely in your browser.",
     "home.h1": "Xook &middot; Free lab calculators and tools for biology and chemistry",
     "home.mostUsed": "Most used",
+    "home.parsers": "Raw Instrument Data Parsers",
     "home.allTools": "All tools",
     "tool.title": "{title} – free online tool | Xook",
     "tool.description": "{summary} Free, no sign-up, runs in your browser.",

@@ -20,7 +20,7 @@
       steps: [
         { title: "Save in one click", text: "See a **+ Log** button next to any calculation result? Click it to save the formula, inputs, and result with a timestamp." },
         { title: "Browse 7 days of work", text: "Switch date tabs at the top to review up to **7 days** of recent records (up to 50 entries per day)." },
-        { title: "Copy straight to your ELN", text: "Done for the day? Click **Copy for ELN** to copy clean Markdown ready to paste into Benchling or any electronic lab notebook." },
+        { title: "Copy straight to your ELN", text: "Done for the day? Click **Copy for ELN** to copy clean Markdown ready to paste into any electronic lab notebook." },
         { title: "Pair with Tube", text: "Keep your calculated recipes in **Bench Log** while organizing and labeling the physical tubes in **Tube** \u2014 everything stays locally on your device." },
       ],
     },

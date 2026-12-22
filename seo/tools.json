@@ -241,7 +241,7 @@
   "description": "Optimize DNA sequences for E. coli, human, yeast, or mouse expression with CAI and GC% balancing. Runs 100% locally in your browser."
  },
  "crispr": {
-  "method": "<p>Both strands of your sequence are scanned for 23 bp windows that end in an SpCas9 PAM (5'-NGG-3'). The first 20 bases of each window become the candidate spacer (sgRNA) and the position, strand, PAM and GC content are listed.</p><p>The score is a simple quality heuristic, not a published efficiency model: it starts at 50, rewards GC between 40% and 70%, rewards a G at position 20 (next to the PAM), penalises a T there, and heavily penalises a TTTT stretch, which can terminate U6 transcription.</p><p>It does <b>not</b> check off-targets. Before ordering, run your guides through a genome-wide off-target tool such as CRISPOR, CHOPCHOP or Benchling.</p>",
+  "method": "<p>Both strands of your sequence are scanned for 23 bp windows that end in an SpCas9 PAM (5'-NGG-3'). The first 20 bases of each window become the candidate spacer (sgRNA) and the position, strand, PAM and GC content are listed.</p><p>The score is a simple quality heuristic, not a published efficiency model: it starts at 50, rewards GC between 40% and 70%, rewards a G at position 20 (next to the PAM), penalises a T there, and heavily penalises a TTTT stretch, which can terminate U6 transcription.</p><p>It does <b>not</b> check off-targets. Before ordering, run your guides through a genome-wide off-target tool such as CRISPOR or CHOPCHOP.</p>",
   "faq": [
    [
     "Which Cas enzyme does this cover?",
@@ -333,7 +333,7 @@
   "faq": [
    [
     "Does this align my sequences?",
-    "No. Align them first (MAFFT, MUSCLE, Clustal Omega or Benchling) and paste the aligned FASTA here to view and share it."
+    "No. Align them first (MAFFT, MUSCLE, Clustal Omega) and paste the aligned FASTA here to view and share it."
    ],
    [
     "Can I use it for Sanger traces?",
@@ -363,7 +363,7 @@
   "method": "<p>Your plasmid is drawn as a circle of the length you give. Each feature is placed by its start and end position in base pairs, drawn as an arc with an arrowhead showing the strand, and labelled. Scale ticks mark positions around the backbone.</p><p>Enter one feature per line: name, start, end, strand (+ or &minus;) and an optional hex colour. The map is drawn in your browser and downloads as a PNG for notebooks, posters and plasmid records.</p>",
   "faq": [
    [
-    "Can it read a GenBank or SnapGene file?",
+    "Can it read a GenBank or a proprietary plasmid-map file?",
     "Not yet. Paste the feature positions as lines of text. Tell us on GitHub if GenBank import would help you."
    ],
    [
@@ -564,7 +564,7 @@
   "scenario": "<p>You have three or more replicates per group and need a clean figure for a manuscript. Paste one column per group, choose the test that fits the design, and export a vector SVG with every point shown, so readers see the data as well as the mean.</p>"
  },
  "doseresponse": {
-  "method": "<p>Each curve is fitted with the <b>four-parameter logistic</b> used by GraphPad and R's drc: y = bottom + (top − bottom) / (1 + (IC50/x)<sup>hill</sup>), by Nelder–Mead least squares on a log dose axis. The confidence interval on the IC50 comes from the asymptotic standard error of log<sub>10</sub>(IC50), from a numerical Jacobian of the fit.</p><p>IC50 and EC50 here are the <i>relative</i> ones: the dose half way between the fitted plateaus, which is the parameter the model estimates. A dose of zero is kept out of the fit, since a log axis has no place for it.</p>",
+  "method": "<p>Each curve is fitted with the <b>four-parameter logistic</b> used by R's drc package: y = bottom + (top − bottom) / (1 + (IC50/x)<sup>hill</sup>), by Nelder–Mead least squares on a log dose axis. The confidence interval on the IC50 comes from the asymptotic standard error of log<sub>10</sub>(IC50), from a numerical Jacobian of the fit.</p><p>IC50 and EC50 here are the <i>relative</i> ones: the dose half way between the fitted plateaus, which is the parameter the model estimates. A dose of zero is kept out of the fit, since a log axis has no place for it.</p>",
   "faq": [
    [
     "IC50 or EC50?",
@@ -1163,7 +1163,8 @@
   "guide": "<h3>Where a read is actually good</h3>\n<p>The first 20&ndash;40 bases are unreliable &mdash; primer and unincorporated dye dominate &mdash; and quality falls\naway after roughly 700&ndash;900 bases. <b>Q20 is 1 error in 100, Q30 is 1 in 1,000</b>; trim to the stretch where the\nbars stay above Q20 and treat anything outside it as unconfirmed, however clean the peaks look.</p>\n<h3>Double peaks: four causes, one shape</h3>\n<ul>\n<li><b>A real heterozygous site</b> &mdash; two peaks of similar height at one position, clean single peaks either\nside.</li>\n<li><b>A mixed template</b> &mdash; two colonies picked together, or a contaminated prep. Double peaks appear at many\npositions at once, not one.</li>\n<li><b>A slipped homopolymer or indel</b> &mdash; the trace reads cleanly to a point, then every base after it is\ndoubled. That is two sequences out of register, not a hundred heterozygous sites.</li>\n<li><b>Dye blobs</b> &mdash; broad, usually around 60&ndash;80 bases, one colour, with the calls recovering after.</li>\n</ul>\n<p>A second peak at 25% of the first is the usual threshold for calling a position mixed: lower it and you flag noise,\nraise it and you miss real heterozygotes. Confirm anything that matters on the reverse strand. To check the primer that\nproduced the read, see <a href=\"oligo-calculator\">primer &amp; oligo</a>; to plan the reaction,\n<a href=\"pcr-mix-calculator\">PCR master mix</a>.</p>",
   "related": [
    "crispr-edit",
-   "crispr"
+   "crispr",
+   "fcs-viewer"
   ],
   "method": "<p>The viewer reads the ABIF container that the sequencer writes: the base calls, the per-base Phred quality values, the peak positions and the four raw dye traces. Nothing is re-called; what you see are the instrument&#39;s own calls drawn over its own signal. A position is flagged as mixed when a second peak reaches a set fraction of the primary peak height.</p>",
   "faq": [
@@ -1266,7 +1267,8 @@
   "guideTitle": "Comparing stains across experiments",
   "guide": "<h3>Why staining index and not fold change</h3>\n<p>A bare MFI ratio depends on the PMT voltage, the laser and the day. The staining index divides the separation by the\nnegative population's own spread, <b>(MFI<sub>pos</sub> &minus; MFI<sub>neg</sub>) &divide; (2 &times;\nSD<sub>neg</sub>)</b>, which is why it travels between instruments and settings in a way a fold change does not.</p>\n<ul>\n<li><b>Index under 1</b> means the populations overlap and the marker is not resolvable as set up; <b>1 to 3</b> is\nweak but usable for a bright population and marginal for a rare one; <b>above 3</b> separates cleanly.</li>\n<li><b>Use the same negative control throughout.</b> Unstained, isotype and FMO give three different numbers, and only\nFMO accounts for spillover from the other channels.</li>\n<li><b>Use a robust SD</b> if your software offers one. A long tail from debris inflates the ordinary SD and makes a\ngood stain look mediocre.</li>\n</ul>\n<h3>Counting beads</h3>\n<p>Absolute counts rest on the bead events, so their Poisson error goes straight into the concentration: at 100 beads\nthat is 10% before anything else. Collect at least 1,000, and vortex the bead stock thoroughly &mdash; they settle, and\na lot-specific concentration from the datasheet is not optional.</p>\n<p>For the tube's own cell density see <a href=\"cells-calculator\">cell count &amp; seeding</a>.</p>",
   "related": [
-   "flow-panel"
+   "flow-panel",
+   "fcs-viewer"
   ],
   "method": "<p><b>Staining index = (MFI<sub>pos</sub> &minus; MFI<sub>neg</sub>) &divide; (2 &times; SD<sub>neg</sub>)</b>. Fold change is MFI<sub>pos</sub> &divide; MFI<sub>neg</sub>. With counting beads, <b>cells/&micro;L = (cell events &divide; bead events) &times; (beads added &divide; sample volume)</b>. This is arithmetic on values you read from your analysis software, not a substitute for compensation or gating.</p>",
   "faq": [
@@ -1283,7 +1285,7 @@
     "See the <a href=\"flow-panel-calculator\">flow panel spillover estimator</a>."
    ]
   ],
-  "scenario": "<p>You stained a cell line for a surface marker with a matched negative control and exported the median fluorescence of both populations from FlowJo. Entering the two medians and the SD of the negative gives a staining index, which lets you compare the stain between experiments run on different days or with different antibody lots.</p>"
+  "scenario": "<p>You stained a cell line for a surface marker with a matched negative control and exported the median fluorescence of both populations from your flow cytometry analysis software. Entering the two medians and the SD of the negative gives a staining index, which lets you compare the stain between experiments run on different days or with different antibody lots.</p>"
  },
  "acid-base-molarity": {
   "h1": "Concentrated Acid &amp; Base Molarity Calculator",
@@ -1508,7 +1510,8 @@
   ],
   "related": [
    "flow-cytometry-mfi",
-   "cells"
+   "cells",
+   "fcs-viewer"
   ],
   "guideTitle": "Designing a multicolour flow panel",
   "guide": "<h3>Match brightness to abundance</h3>\n<p>Put the brightest fluorophores on the weakest or rarest antigens and the dim ones on abundant markers such as lineage antigens. A low-abundance cytokine on a dim dye may never separate from the negative population, however well it is compensated.</p>\n<ul>\n<li><b>Mind the neighbours.</b> A very bright dye on a strong antigen spreads into adjacent detectors. If a neighbour carries a weak marker, that spread can hide it; move one of them.</li>\n<li><b>One dye per detector.</b> FITC and Alexa Fluor 488, APC and Alexa Fluor 647, or BV421 and Pacific Blue are read in the same detector on a typical setup and cannot be used together in one panel.</li>\n<li><b>Use the laser lines you have.</b> A 561 nm laser moves PE and its tandems off the blue laser, which removes most of the FITC into PE overlap. Tick the option in the tool to see the change.</li>\n</ul>\n<h3>Tandem dyes</h3>\n<p>PE-Cy7, APC-Cy7, PerCP-Cy5.5 and PE-Texas Red lose their acceptor with light, heat and time, and with long fixation or permeabilisation. Store them dark and cold, stain, fix and acquire promptly, and prepare the single-stain control from the same vial.</p>\n<h3>Controls</h3>\n<p>Run an unstained tube and a single-stain tube for every fluorophore, each at least as bright as the sample. Compensation beads give a clean positive for most antibody conjugates, while cells suit abundant antigens. Add an FMO control for every channel where the gate boundary matters, above all for dim markers and channels that receive spillover. Counting and seeding the cells for the run is covered by <a href=\"cells-calculator\">cell count &amp; seeding</a>, and the staining index of a finished stain by the <a href=\"flow-cytometry-mfi-calculator\">flow cytometry MFI</a> tool.</p>"
@@ -1595,7 +1598,7 @@
   "method": "<p><b>Seamless assembly.</b> Each fragment is joined to the growing construct where its start exactly matches the end of the construct over 12&ndash;80 bp, the longest match winning, and tried both as written and reverse-complemented. The last fragment must overlap the start of the vector to close the circle. Overlap T<sub>m</sub> uses the nearest-neighbour model at 50&nbsp;mM Na<sup>+</sup> and 250&nbsp;nM.</p><p><b>Restriction ligation.</b> Both enzymes cut the vector once and the larger piece is the backbone. The insert is cut between the same two sites, reverse-complemented if its sites run the other way, and joined where the sticky ends are complementary.</p><p><b>Reading frame.</b> Translation runs from the start codon you give, or from the nearest upstream ATG that reads into the insert, to its first stop codon.</p><p>This is a rehearsal on exact matches and theoretical cut sites. It does not model secondary structure, methylation, star activity or kit efficiency, so confirm real constructs by sequencing the junctions.</p>",
   "faq": [
    [
-    "Is this a replacement for SnapGene or Benchling?",
+    "Is this a replacement for a full plasmid-design suite?",
     "No. It rehearses one assembly of a vector and up to three inserts and shows the map, frame and expected gel. It does not hold a feature library, design primers for a whole project or save files."
    ],
    [
@@ -1867,7 +1870,8 @@
    "plate-reader-parser",
    "stdcurve",
    "plate-map-designer",
-   "robot-protocol-compiler"
+   "robot-protocol-compiler",
+   "fcs-viewer"
   ],
   "guideTitle": "From plate reader export to the next robot step",
   "guide": "<p>A plate reader gives a grid of numbers. What you need is the blanked signal, a standard curve you can trust and a list of the wells to act on.</p>\n<h3>Before you fit</h3>\n<ul>\n<li><b>Map every well.</b> Blanks, standards (with their concentrations), controls and named samples; replicates share a name.</li>\n<li><b>Run standards in duplicate or triplicate</b> and spread them across the range you need to measure.</li>\n</ul>\n<h3>After you fit</h3>\n<ul>\n<li><b>Look at R&sup2; and at the recovery of each standard.</b> A high R&sup2; can hide a standard that is 30% off.</li>\n<li><b>Check the flagged wells on the plate view</b> before you trust a mean.</li>\n<li><b>Dilute and re-read</b> samples outside the range of the standards.</li>\n</ul>\n<h3>Closing the loop</h3>\n<p>Pick the wells you want (a hit threshold, a minimum concentration, or the outliers to re-measure) and send the worklist to the robot protocol compiler.</p>",
@@ -1995,5 +1999,59 @@
   "guideTitle": "Planning a multi-panel figure",
   "guide": "<p>A journal figure is judged at its printed size, so plan the panels before drawing them.</p>\n<h3>Draw each panel at the cell width</h3>\n<ul>\n<li>Pick the journal width first (for example Nature double column, 183&nbsp;mm) and a layout. A 2 &times; 2 grid gives cells of about 90&nbsp;mm.</li>\n<li>Draw each panel with the matching Figure size (Nature single column, 89&nbsp;mm), so its type is already 6&ndash;7&nbsp;pt and is not rescaled.</li>\n</ul>\n<h3>Letters, order and alignment</h3>\n<ul>\n<li>Panels fill the grid left to right, then down; reorder by dragging or with the arrow buttons.</li>\n<li>Stacked panels share one y-axis position, so a tall tick label in one panel does not push its axis out of line with the next.</li>\n<li>Check the preflight pill: type of at least 5&nbsp;pt, lines of at least 0.25&nbsp;pt, colourblind-safe colour.</li>\n</ul>",
   "scenario": "<p>You have a bar plot and a dose&ndash;response curve, both drawn at Nature single column (89&nbsp;mm). Press <i>+ Pin to Figure</i> on each, open the assembler, choose Nature Double and the 1 &times; 2 layout: the two panels sit side by side, lettered a and b, and export as one 183&nbsp;mm SVG.</p>"
+ },
+ "fcs-viewer": {
+  "h1": "FCS Flow Cytometry Analyzer: Open .fcs Files, Gate and Report MFI",
+  "title": "FCS Flow Cytometry Analyzer & Gating | Xook",
+  "description": "Open .fcs files in your browser: multi-tube gating, compensation from $SPILLOVER or single stains, asinh scaling, FMO overlay and batch counts, % parent and MFI. Nothing is uploaded.",
+  "methodTitle": "How the .fcs file is read and gated",
+  "method": "<p><b>Reading the file.</b> The reader follows the open ISAC FCS 2.0, 3.0 and 3.1 layout: a 58-byte ASCII header, a TEXT segment of keyword and value pairs, and a DATA segment of events. When the header&rsquo;s DATA offsets read 0, which writers use for files above 100&nbsp;MB, the true offsets come from <code>$BEGINDATA</code> and <code>$ENDDATA</code>. The TEXT delimiter is the first byte of the segment, whatever it is, and a doubled delimiter inside a name (such as <code>CD4//CD8</code>) is read as one literal character without shifting later pairs. Both byte orders, 32-bit float, 64-bit double, integer (with bit-masking from <code>$PnR</code>) and ASCII data are handled. A header that says FCS 3.2 is read as far as it matches 3.1, and the page lists anything it had to work around.</p><p><b>Channel names.</b> Each channel is shown as detector &middot; marker, for example <code>B530-A &middot; FITC-CD3</code>, from <code>$PnN</code> and <code>$PnS</code>.</p><p><b>Compensation.</b> The spillover matrix S from <code>$SPILLOVER</code> (or the older <code>$SPILL</code>) is inverted by Gauss-Jordan elimination and applied as E<sub>comp</sub> = E<sub>raw</sub> &times; S<sup>&minus;1</sup> to the linear values. Without an embedded matrix, tag tubes as unstained and single-stain controls: for each stain the matrix row is the median of the positive events minus the median of the negative events in every channel, divided by the same difference in the stained channel. The matrix can be exported and imported as open <code>.json</code>.</p><p><b>Axes.</b> Linear, Log10, or asinh(x / cofactor) with a default cofactor of 150 that can be set globally or for each channel. The transform changes only how events are drawn and where gates are tested; MFI is always reported on the linear values.</p><p><b>Gates and statistics.</b> Rectangle, polygon, quadrant, 1D interval and Time QC gates form a hierarchy. A gate drawn on the active tube is applied to every loaded tube that has the same detectors. Counts, % parent, % total, mean and median MFI and CV (standard deviation divided by the mean) use every event. Plots draw at most 25,000 events, chosen by a fixed stratified subsample.</p>",
+  "faq": [
+   [
+    "Which file formats does it open and export?",
+    "It opens FCS 2.0, 3.0 and 3.1 files (.fcs). It exports open formats only: .csv for the batch table and source data, .json for gating templates and compensation matrices, and .svg or .png for figures. Proprietary workspace formats are not read or written."
+   ],
+   [
+    "Is my data uploaded anywhere?",
+    "No. The file is read with the browser&rsquo;s own file API and every calculation runs on your computer. Closing the tab discards the data."
+   ],
+   [
+    "How large a file can it handle?",
+    "Files with 100,000 events or more load in a moment because the events are held in typed arrays. The ceiling is your browser&rsquo;s memory rather than a fixed limit. Offsets above 99,999,999 bytes are resolved from the TEXT segment."
+   ],
+   [
+    "Why does the plot show fewer events than the table counts?",
+    "Drawing every event of a large file would be slow and would not make the picture clearer, so the plot shows an even subsample of up to 25,000 events. The table never uses the subsample: counts, percentages and MFI come from all events."
+   ],
+   [
+    "What is the asinh cofactor?",
+    "asinh(x / cofactor) is linear close to zero and logarithmic for large values, so negative and near-zero events stay visible after compensation. A cofactor of 150 is a common starting point for conventional fluorescence, and mass cytometry data are often drawn with a cofactor near 5. Raise it to flatten the region around zero; lower it to spread the dim events."
+   ],
+   [
+    "How do I use the FMO control?",
+    "Tag the fluorescence-minus-one tube as FMO / isotype control. On a sample plot the tool draws a dashed line at the 99th percentile of the FMO tube, inside the same gate path, plus a faint reference contour. It is a guide for placing the positive gate, not a gate in itself."
+   ],
+   [
+    "How is the single-stain spillover matrix estimated?",
+    "Each single-stain tube is split into positive and negative events on its own channel, using the 99.5th percentile of the unstained tube when one is tagged and an automatic split otherwise. The difference of medians in every channel, divided by the difference in the stained channel, fills one row of the matrix. It is an estimate: it assumes linear detectors and a clear positive population, and it should be compared with the matrix stored by the instrument."
+   ],
+   [
+    "Can I send the results to a figure?",
+    "Yes. Send Gate Stats to Barplot opens the bar plot with one bar per sample and gate, with the unit (% of parent or % of total) declared. The plot itself exports as SVG or PNG with the Nature, Cell and Science presets, plus a source data CSV."
+   ],
+   [
+    "Is this suitable for clinical reporting?",
+    "No. It is a lightweight workbench for checking files, drawing gates and reporting a handful of tubes. It has not been validated as a clinical or regulated analysis system."
+   ]
+  ],
+  "related": [
+   "flow-cytometry-mfi",
+   "flow-panel",
+   "ab1-viewer",
+   "plate-reader-analyzer"
+  ],
+  "guideTitle": "From a raw .fcs file to a reportable gate",
+  "guide": "<h3>Order of operations</h3><p>Start by checking the acquisition itself: a Time QC gate removes stretches where the event rate collapsed because of a clog or a bubble. Then isolate cells from debris on forward and side scatter, remove doublets on forward scatter area against height, and only then gate on the markers. Each step works on the population that the one before it kept, which is why the breadcrumb trail above the plot reads from All events through to the last gate with the percentage of its parent.</p><h3>Controls decide where positive starts</h3><p>A positive gate is only as good as the control behind it. A fluorescence-minus-one tube carries every stain except the one being set, so its 99th percentile shows how far spread from the other fluorochromes pushes background. Single-stain tubes give the compensation matrix. Without them, an event that looks double-positive may only be spillover.</p><h3>Reporting</h3><p>Report the population as a percentage of its named parent, the number of events behind it, the MFI channel and statistic, and whether the data were compensated. Median is less sensitive than the mean to a few extreme events. The batch table is built for exactly that list and exports to CSV. The full methodology is in the <a href=\"guide-flow-cytometry-gating-mfi.html\">flow cytometry gating and MFI guide</a>.</p>",
+  "scenario": "<p>Load the simulated PBMC demo and click Quick-Suggest Starter Gates to scaffold Cells and Singlets. Choose CD3 against CD4 on an asinh axis, draw a quadrant or a rectangle on the CD3 positive cells, and watch the same gate appear in the table for the second donor and for the FMO tube. The Time QC button on the second donor trims the stretch where its event rate drops. Then send the gate percentages to the bar plot. The demo events are generated by the page and are not real patient data.</p>"
  }
 }

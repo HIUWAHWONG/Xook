@@ -18,7 +18,7 @@
     category: "Simulations & workflows",
     needs: ["plot", "figui", "gel", "cloning"],
     summary: "Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything.",
-    keywords: "gibson assembly simulator in-silico cloning snapgene alternative restriction ligation simulator colony pcr gel "
+    keywords: "gibson assembly simulator in-silico cloning restriction ligation simulator colony pcr gel "
       + "hifi in-fusion seamless cloning virtual cloning plasmid map reading frame frameshift junction overlap",
     render(root) {
       const F = XK.figui, C = XK.cloning, G = XK.gelPhysics;
