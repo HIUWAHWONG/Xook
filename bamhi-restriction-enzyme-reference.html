@@ -6,7 +6,7 @@
   <title>BamHI: Recognition Site, Star Activity &amp; Reaction Conditions | Xook</title>
   <meta name="description" content="BamHI reaction parameters: G^GATCC site, 5' GATC overhang, 37 C, NEBuffer r3.1, no heat inactivation, star activity in r1.1, r2.1 and rCutSmart, and methylation sensitivity.">
   <link rel="canonical" href="https://xook.uk/bamhi-restriction-enzyme-reference">
-  <!--robots-->
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="article">
@@ -74,6 +74,17 @@
         <li><b>Keep glycerol low.</b> Enzyme stocks contain glycerol; NEB warns that more than 5% in the reaction can cause star activity, so keep the enzyme to a tenth of the reaction volume or less.</li>
         <li><b>Check for the site in the vector first.</b> The restriction calculator on this site lists where an enzyme cuts.</li>
       </ul>
+      <h2>How to read and use these values</h2>
+      <p>BamHI is the standard example of why the buffer column matters. The activity table shows 100% in r2.1, r3.1 and rCutSmart and 75% in r1.1, so activity alone would let you use almost any of them, but NEB records that star activity may occur in r1.1, r2.1 and rCutSmart, and when glycerol exceeds 5%. The recommended buffer, r3.1, is the one in which BamHI behaves most precisely. The recognition site GGATCC has no sensitivity to dam, dcm or CpG methylation, so the enzyme cuts plasmid from standard E. coli strains and genomic DNA from mammalian cells alike.</p>
+      <h2>Worked example</h2>
+      <p>In pUC19 (2,686 bp), BamHI cuts once at position 417 and SalI cuts once at 429, only 12 bp apart. Both enzymes are 100% active in NEBuffer r3.1, so a BamHI + SalI double digest in r3.1 releases a tiny 12 bp piece and leaves a 2,674 bp backbone, with a BamHI end (5&prime;-GATC) at one end and a SalI end (5&prime;-TCGA) at the other. A fragment with the same pair of ends will insert in only one orientation, a directional cloning. Use 1 &micro;g of DNA, 10 units of each enzyme, 5 &micro;L of 10&times; r3.1, water to 50 &micro;L, and 1 hour at 37&nbsp;&deg;C.</p>
+      <h2>At the bench</h2>
+      <p>NEB lists no heat inactivation for BamHI, so a digest that must be stopped before ligation needs to be cleaned up with a spin column or by gel purification; do not rely on 65&nbsp;&deg;C. Because the enzyme is not blocked by dam or dcm methylation, a digest that fails usually means that the DNA contains inhibitors (salt, ethanol or EDTA carried over from a prep), the buffer lacks magnesium, or the site is missing, which the <a href="restriction-calculator">restriction calculator</a> can check. Dilute DNA in water or low-EDTA TE, not in a buffer that contains EDTA at 1 mM or more.</p>
+      <h2>Common questions</h2>
+      <h3>Is BamHI-HF necessary?</h3>
+      <p>Not usually. If you need a buffer such as rCutSmart for a double digest and want to avoid star activity, BamHI-HF is the safer choice; for a single digest in r3.1 the standard enzyme is fine.</p>
+      <h3>Why did my BamHI digest give extra bands?</h3>
+      <p>Common causes are star activity (too much enzyme, too long, too much glycerol, or the wrong buffer), partial digestion of a large DNA, or a second site in the sequence. Re-run with fewer units in r3.1 for an hour.</p>
       <h2>Where the numbers come from</h2>
       <p><a href="https://www.neb.com/en-us/products/r0136-bamhi" target="_blank" rel="noopener">NEB BamHI (R0136) &#8599;</a></p>
       <p class="hint">Vendors revise products and lots. Treat these tables as a quick reference and confirm against the datasheet that shipped with your own lot before you rely on a value.</p>

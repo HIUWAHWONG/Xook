@@ -1,0 +1,174 @@
+{
+ "10x-pbs": {
+  "why": "<p>NaCl (137 mM at 1&times;) and KCl (2.7 mM) set the osmolarity to roughly 280&ndash;300 mOsm/kg, close to that of mammalian cells and tissue, so cells and sections neither swell nor shrink. The two phosphate salts do the buffering. In the 10&times; stock Na<sub>2</sub>HPO<sub>4</sub> is 101 mM and KH<sub>2</sub>PO<sub>4</sub> 17.6 mM, so the working solution has about 10 mM of the dibasic salt and 1.8 mM of the monobasic one. A ratio of about 5.7:1 would give pH near 8 if the textbook pK<sub>a2</sub> of 7.21 applied; the measured pH is 7.4 because ionic strength at about 0.16 M lowers the apparent pK<sub>a2</sub> to roughly 6.8. This is why you check the pH of a finished batch instead of trusting the calculation.</p>",
+  "example": "<p>A lab needs 2 L of 1&times; PBS for washing coverslips. Rather than weighing four salts for 2 L, make 200 mL of 10&times; (use the 500 mL column and scale by 0.4: 16 g NaCl, 0.4 g KCl, 2.88 g Na<sub>2</sub>HPO<sub>4</sub>, 0.48 g KH<sub>2</sub>PO<sub>4</sub>) and dilute 100 mL of concentrate into 900 mL of water, twice. A reading of pH 7.35&ndash;7.45 at room temperature confirms the batch. If you only have Na<sub>2</sub>HPO<sub>4</sub>&middot;7H<sub>2</sub>O (268.07 g/mol), weigh 2.88 &times; 268.07/141.96 = 5.44 g instead of 2.88 g.</p>",
+  "storage": "<p>Store the 1&times; solution at room temperature for up to about a month, and discard it when it turns cloudy: bacteria and fungi grow readily in phosphate buffers. The 10&times; stock keeps for months at room temperature if sterile (autoclave or 0.22 &micro;m filter), but it crystallises in the cold, so do not keep it at 4&nbsp;&deg;C. Dilute only what you will use that week, with deionised water, and label the bottle with the date and the pH.</p>",
+  "use": "<p>PBS is the default rinse for adherent cells before fixing or trypsinising (use the calcium- and magnesium-free version), the diluent for antibodies and the base for fixative (4% paraformaldehyde in PBS). It is the wrong buffer when phosphate interferes: phospho-specific antibody work is better done in TBS, alkaline phosphatase detection is inhibited by phosphate, and phosphate precipitates calcium, so do not use it for buffers that carry Ca<sup>2+</sup> or Mg<sup>2+</sup> at millimolar levels.</p>",
+  "faq": [
+   [
+    "Why is my PBS cloudy after autoclaving?",
+    "Almost always because calcium or magnesium was present, or because a concentrate was cold when it was bottled. Calcium phosphate and magnesium phosphate precipitate on heating. Make PBS without divalent cations, autoclave it, and add sterile calcium and magnesium afterwards if the application needs them."
+   ],
+   [
+    "Can I adjust the pH of PBS with HCl or NaOH?",
+    "You can, but a batch made from correctly weighed salts should land at 7.4 within 0.05 units. A reading far from that usually means the wrong hydrate of Na<sub>2</sub>HPO<sub>4</sub> or a miscalibrated meter, so correct those instead of titrating, which changes the ionic strength."
+   ]
+  ]
+ },
+ "1x-tbst": {
+  "why": "<p>Tris-HCl at 20 mM holds the pH near 7.6 and, unlike phosphate, does not compete with phosphorylated epitopes or inhibit alkaline phosphatase. NaCl at 137 mM keeps the solution isotonic and suppresses weak ionic interactions that cause background. Tween 20 at 0.1% is a mild non-ionic detergent: it lifts loosely bound antibody off the membrane and keeps hydrophobic proteins in solution, but at much higher concentrations it strips specific signal. TBS without Tween is used where a detergent would interfere, for example when diluting some antibodies or washing membranes before certain fluorescent scans.</p>",
+  "example": "<p>For three membranes in a tray you need about 150 mL per wash, five washes over a day: roughly 750 mL, so prepare 1 L. From a 10&times; TBS stock (24.2 g Tris and 80 g NaCl per litre, titrated to pH 7.6), take 100 mL, add 899 mL of water and 1 mL of Tween 20. Weigh the Tween instead of pipetting it: 1 mL is about 1.1 g, and a wide-bore tip or cut tip helps with the viscosity. The pH of 1&times; TBS made this way is 7.6 at 25&nbsp;&deg;C, drifting to about 8.2 in a cold room because of the Tris temperature coefficient.</p>",
+  "storage": "<p>Keep 10&times; TBS at room temperature for months. Add the Tween to the 1&times; solution on the day, or at most store 1&times; TBST for a week at room temperature or in the fridge; Tween 20 oxidises slowly and microbes grow in a dilute Tris solution. A faint film or flocculent material on the surface means it is time to discard it.</p>",
+  "use": "<p>Typical use: three washes of 5&ndash;10 minutes after the primary antibody and three after the secondary, each in a volume large enough to cover the membrane with room to move. Blocking solutions (5% milk or 5% BSA) are made up in TBST, as are the antibody dilutions. Reduce the number and length of washes if the signal is weak, and lengthen them if background is high before changing antibody concentrations.</p>",
+  "faq": [
+   [
+    "Should I use PBST or TBST for my Western blot?",
+    "TBST is the safer default, and the right choice for phospho-specific antibodies and alkaline phosphatase detection, because phosphate competes with the phosphorylated epitope and inhibits the enzyme. PBST works for most routine antibodies with HRP detection."
+   ],
+   [
+    "Why does my TBST pH differ between the bench and the cold room?",
+    "Tris is unusually temperature-sensitive: its pK<sub>a</sub> falls about 0.028 units per degree Celsius, so a buffer at pH 7.6 at 25&nbsp;&deg;C reads near 8.2 at 4&nbsp;&deg;C. For a wash step the difference is harmless; for a buffer that must be at an exact pH, adjust it at the temperature you will use it."
+   ]
+  ]
+ },
+ "1m-tris-hcl-ph-8": {
+  "why": "<p>Tris (tris(hydroxymethyl)aminomethane) is a primary amine with a pK<sub>a</sub> of 8.07 at 25&nbsp;&deg;C, so it buffers well between pH 7.0 and 9.0, the range of most molecular biology reactions. In this recipe the free base is dissolved first and hydrochloric acid then protonates part of it until the ratio of protonated to unprotonated forms gives pH 8.0. Weighing Tris base and titrating is more accurate than weighing both the base and the hydrochloride, because the titration absorbs any error in the purity or hydration of the powder.</p>",
+  "example": "<p>You need 250 mL of 1 M Tris-HCl pH 8.0. Weigh 0.25 &times; 121.14 = 30.3 g of Tris base, dissolve in about 200 mL of water, and add concentrated HCl while stirring and monitoring the pH meter. Expect roughly 10.5 mL (a quarter of the 42 mL for a litre). Near pH 8.3 add the acid dropwise, then bring the volume to 250 mL. For a pH 7.5 stock, a litre needs about 7 mL more acid, and for pH 9.0 considerably less, which is why the pH of this stock must be set on the meter and not by volume alone.</p>",
+  "storage": "<p>Autoclave, or filter through 0.22 &micro;m, and store at room temperature for up to a year. The pH of a Tris stock creeps downwards as CO<sub>2</sub> dissolves, and a cloudy or yellow stock should be thrown away. Record the temperature at which you set the pH on the label (&ldquo;pH 8.0 at 25&nbsp;&deg;C&rdquo;), since a cold-room user will read a different value.</p>",
+  "use": "<p>1 M Tris-HCl is almost never used undiluted. It is the starting point for TE buffer (10 mM), RIPA and other lysis buffers (50 mM), DNase and restriction enzyme buffers, SDS-PAGE gel buffers (pH 8.8 and 6.8 versions are separate stocks) and elution buffers for column purification. When you dilute it to 10&ndash;50 mM the pH shifts slightly, by 0.1 unit or less for a tenfold to hundredfold dilution, so check the pH after dilution when an enzyme is sensitive.</p>",
+  "faq": [
+   [
+    "Can I make Tris-HCl by mixing Tris base and Tris hydrochloride instead of titrating?",
+    "Yes, and it is a good way to avoid handling concentrated acid. Mix them in the ratio that gives the pH you need (for pH 8.0 at 25&nbsp;&deg;C, close to 46% base and 54% hydrochloride on a molar basis), then confirm with a pH meter, since the ratio shifts with concentration and temperature."
+   ],
+   [
+    "Why does my Tris buffer read a different pH at 37&nbsp;&deg;C?",
+    "Because the pK<sub>a</sub> of Tris falls by about 0.028 per degree Celsius. A buffer set to 8.0 at 25&nbsp;&deg;C reads about 7.7 at 37&nbsp;&deg;C. That is why protocols for enzymes or cell lysates say at which temperature the pH was set."
+   ]
+  ]
+ },
+ "0-5m-edta-ph-8": {
+  "why": "<p>EDTA (ethylenediaminetetraacetic acid) binds divalent metal ions, notably Mg<sup>2+</sup> and Ca<sup>2+</sup>, with very high affinity. DNases and many other nucleases need magnesium to work, so a millimolar amount of EDTA in TE buffer or a lysis buffer protects nucleic acids during storage. The free acid is nearly insoluble in water; as sodium hydroxide neutralises its carboxyl groups, the compound dissolves, which is why the solution stays cloudy until about pH 8.0 and clears as it reaches the target.</p>",
+  "example": "<p>For 100 mL of 0.5 M EDTA pH 8.0 weigh 18.6 g of disodium EDTA dihydrate (0.05 mol &times; 372.24 g/mol), add about 70 mL of water and a stir bar, and start adding NaOH pellets (about 2 g) or a concentrated NaOH solution. The suspension looks like milk for several minutes, and then clears abruptly near pH 7.5&ndash;8. Stop at 8.0 and make up to 100 mL. If you use 10 M NaOH instead of pellets, about 50 mL is needed per litre, so a hundred-millilitre batch uses roughly 5 mL.</p>",
+  "storage": "<p>Autoclave or filter-sterilise and store at room temperature; it keeps for years. A small amount of white sediment after cold storage is the free acid or disodium salt coming out of a nearly saturated solution; warm and mix before use. Label the pH clearly, since a 0.5 M stock at the wrong pH is a frequent hidden error in a lysis buffer.</p>",
+  "use": "<p>Dilute to 1&ndash;20 mM in TE buffer (1 mM), TAE and TBE gel buffers, SDS-PAGE sample treatment, bacterial lysis solutions and plant DNA extraction buffers such as CTAB. Because EDTA also inhibits enzymes that need magnesium, remove it or add excess magnesium before restriction digests, PCR or ligation; for DNA stored in TE at 1 mM EDTA, the carry-over into a 20 &micro;L reaction is usually negligible, but not for a large volume.</p>",
+  "faq": [
+   [
+    "Why won&rsquo;t my EDTA dissolve?",
+    "The free acid and even the disodium salt dissolve slowly at neutral pH. Keep stirring, keep adding NaOH, and check the pH; the solution only clears as the pH approaches 8.0. Do not add extra EDTA at that stage, because it makes the final stock stronger than 0.5 M."
+   ],
+   [
+    "Does EDTA affect PCR?",
+    "Yes, in higher amounts: it chelates the magnesium that DNA polymerases need. DNA in TE (1 mM EDTA) is fine if only 1&ndash;2 &micro;L is added to a 25 &micro;L reaction, but a large volume of such template may need extra MgCl<sub>2</sub> or a switch to 0.1 mM EDTA (low-TE)."
+   ]
+  ]
+ },
+ "10-percent-sds": {
+  "why": "<p>Sodium dodecyl sulfate is an anionic detergent. It denatures proteins and coats them with negative charge in proportion to their mass, which is the basis of SDS-PAGE and why it is part of Laemmli sample buffer, running buffer and gel recipes. At 0.1&ndash;1% it also lyses cells and solubilises membranes in RIPA and other lysis buffers, and at 0.1&ndash;0.5% it is used in DNA extraction and in stringent hybridisation washes. A 10% (w/v) stock is concentrated enough to dilute accurately yet still dissolves at room temperature.</p>",
+  "example": "<p>To make 50 mL of 10% SDS weigh 5 g of electrophoresis-grade SDS, add about 35 mL of warm (about 40&nbsp;&deg;C) water, stir gently until clear and bring to 50 mL. For a 0.1% concentration in 100 mL of lysis buffer take 1 mL of the stock; for a 2% SDS sample buffer in 10 mL take 2 mL. A 10 mL running buffer batch at 0.1% from this stock would need 0.1 mL, but in practice SDS is included in the 10&times; running buffer recipe (10 g per litre) rather than added later.</p>",
+  "storage": "<p>Keep the stock at room temperature in a tightly closed bottle; it is stable for a year or more, and does not need sterilising if made with clean water. If it precipitates in a cool room, warm it in a water bath at 37&ndash;40&nbsp;&deg;C and mix before pipetting; do not use the supernatant of a stock that has partially crystallised, because its concentration is lower than labelled.</p>",
+  "use": "<p>Weigh SDS powder in a fume hood or with a dust mask: the fine powder is a respiratory irritant. Pipette concentrated SDS slowly with a cut tip, since it is viscous and foams when blown out. In buffers that contain both SDS and potassium (such as some wash buffers), potassium dodecyl sulfate is insoluble and forms a white precipitate, so use sodium salts where possible and let precipitated samples clear before loading.</p>",
+  "faq": [
+   [
+    "Why did my SDS stock turn solid in the cold room?",
+    "SDS has limited solubility below about 15&nbsp;&deg;C, so a concentrated solution crystallises when cold. It is harmless: warm to 37&nbsp;&deg;C and mix until clear before use."
+   ],
+   [
+    "Can I sterilise SDS by autoclaving?",
+    "No. It foams and boils over, and heat can hydrolyse the detergent. Filter through 0.22 &micro;m if you must, or make it with sterile water and accept that a detergent solution is largely self-sterilising."
+   ]
+  ]
+ },
+ "50x-tae": {
+  "why": "<p>Tris and acetic acid form the buffer (the pH is set by the ratio of Tris base to acetic acid, so the recipe needs no pH titration), and EDTA binds divalent cations that DNases would need. At 1&times; the solution is 40 mM Tris-acetate and 1 mM EDTA at about pH 8.3. TAE has low ionic strength compared with TBE, which makes large DNA fragments migrate faster and more predictably, so it is preferred for fragments above about 12 kb and for DNA that will later be recovered from the gel.</p>",
+  "example": "<p>To pour a 100 mL agarose gel and fill a tank holding 400 mL of buffer you need 500 mL of 1&times; TAE: take 10 mL of the 50&times; stock and add 490 mL of water. For a half-litre batch of concentrate, use the 500 mL column: 121 g Tris base, 28.6 mL glacial acetic acid and 50 mL of 0.5 M EDTA pH 8.0. Run time at 5 V/cm over 8 cm is about 45&ndash;60 minutes; a 1% gel in TAE resolves 0.5&ndash;10 kb well, and the 1 kb ladder fragments are widely separated.</p>",
+  "storage": "<p>The 50&times; stock is stable at room temperature for months and does not crystallise easily, unlike TBE. The 1&times; running buffer is best made fresh or used no more than two or three times: its buffering capacity is modest, and after several hours at high voltage it becomes acidic at the anode and basic at the cathode, which distorts bands and degrades DNA.</p>",
+  "use": "<p>Use the same batch of 1&times; TAE in the gel and the tank, since a mismatch in ionic strength changes the migration. For long runs, circulate the buffer or change it, and use a lower voltage to limit heating. TAE is the better choice when you will purify DNA from the gel for ligation, because borate in TBE inhibits some enzymes. For small fragments (under about 1 kb) or polyacrylamide gels, TBE gives sharper bands.</p>",
+  "faq": [
+   [
+    "Can I use TAE and TBE interchangeably?",
+    "Not without consequences. TAE gives faster migration of large DNA and is compatible with enzymatic steps afterwards; TBE has more buffering capacity for long runs and sharper small bands but inhibits enzymes. Use the same buffer in gel and tank."
+   ],
+   [
+    "Why does acetic acid look solid when I need to measure it?",
+    "Glacial acetic acid freezes at about 16.6&nbsp;&deg;C. Warm the bottle in your hands or a water bath until it is liquid, and measure it in a fume hood."
+   ]
+  ]
+ },
+ "10x-tbe": {
+  "why": "<p>Tris and boric acid form a buffer around pH 8.3, and EDTA chelates divalent cations. The borate ion complexes with cis-diols and adds buffering capacity at pH 8&ndash;9, so TBE maintains its pH over long runs and at higher voltages than TAE. At 1&times; it is 89 mM Tris, 89 mM borate and 2 mM EDTA. That higher ionic strength slows DNA migration a little but gives sharper bands for fragments below roughly 2 kb and is the standard buffer for polyacrylamide gels and native PAGE of nucleic acids.</p>",
+  "example": "<p>A 10% polyacrylamide (19:1) TBE gel for oligonucleotide analysis, 10 mL: 3.33 mL of 30% acrylamide, 1 mL of 10&times; TBE, 5.6 mL of water, 50 &micro;L of 10% APS and 5 &micro;L of TEMED. The running buffer is 1&times; TBE, made by mixing 100 mL of 10&times; with 900 mL of water. For 500 mL of concentrate weigh 54 g Tris, 27.5 g boric acid and 4.65 g disodium EDTA dihydrate, which is exactly half the litre column.</p>",
+  "storage": "<p>Store at room temperature. Concentrates of 10&times; and above tend to deposit crystals of boric acid or Tris-borate on standing; a 5&times; stock is more stable, and the recipe can be made at 5&times; with half the quantities. Warm and shake to redissolve any crystals and never pour from the clear supernatant. Dilute to 1&times; with deionised water on the day you need it.</p>",
+  "use": "<p>Because borate inhibits ligase, restriction enzymes and other enzymes, and because it co-purifies with DNA in a gel slice, avoid TBE when you plan to recover DNA for cloning; TAE is the better buffer there. For analytical gels, TBE is a good choice, especially for resolving small fragments, for acrylamide gels and for long overnight runs at low voltage. Add ethidium bromide or a safer stain to gel and buffer at the same concentration if you stain during the run.</p>",
+  "faq": [
+   [
+    "Why does my TBE concentrate have crystals?",
+    "At 10&times; the solution is close to saturation for boric acid at room temperature and crystallises when cool. Warm and stir to redissolve, or switch to a 5&times; stock."
+   ],
+   [
+    "Is boric acid hazardous?",
+    "Boric acid is classed as a reproductive toxicant in several jurisdictions. Weigh it carefully, avoid creating dust, and dispose of used buffer according to your institution&rsquo;s rules for borate-containing waste."
+   ]
+  ]
+ },
+ "ripa-lysis-buffer": {
+  "why": "<p>Each component has a job. Tris-HCl at pH 8.0 buffers the lysate. NaCl at 150 mM mimics physiological ionic strength and reduces non-specific ionic binding. NP-40 (or Triton X-100) at 1% is a non-ionic detergent that dissolves lipid membranes and solubilises most membrane proteins. Sodium deoxycholate at 0.5% is an ionic bile-salt detergent that disrupts nuclear membranes and protein&ndash;protein interactions. SDS at 0.1% is a strongly denaturing detergent that completes solubilisation of stubborn complexes. This combination extracts cytoplasmic, membrane and many nuclear proteins from whole cells in one step.</p>",
+  "example": "<p>You are lysing a 10 cm dish of HEK293 cells that yields about 1 &times; 10<sup>7</sup> cells. Scrape the cells in 500 &micro;L of RIPA with protease and phosphatase inhibitors added. Make 10 mL of complete buffer: 9.9 mL of RIPA, 100 &micro;L of a 100&times; protease-inhibitor cocktail, and 100 &micro;L each of 100 mM sodium orthovanadate and 1 M NaF if probing phosphorylation. After 20 minutes on ice and a 15-minute spin at 14,000 &times; g, a typical supernatant holds 2&ndash;6 mg/mL of protein; 25 &micro;g is therefore 4&ndash;12 &micro;L of lysate.</p>",
+  "storage": "<p>The base buffer (without inhibitors) is stable at 4&nbsp;&deg;C for several months. Add protease and phosphatase inhibitors from fresh stock immediately before use, since PMSF is hydrolysed within about half an hour in water and the others lose activity over days. Lysates themselves should be aliquoted and stored at &minus;80&nbsp;&deg;C and not repeatedly freeze-thawed.</p>",
+  "use": "<p>Use roughly 100&ndash;200 &micro;L of RIPA per million cells or per 10 mg of tissue, keep everything cold, vortex briefly and clear the lysate by centrifugation. The buffer is compatible with BCA protein assays (up to 1% SDS) but not with Bradford assays at this detergent level. For immunoprecipitation of interacting proteins use a milder lysis buffer without SDS and deoxycholate, because RIPA disrupts many complexes; for nuclear proteins add sonication or a nuclease to release chromatin-bound material.</p>",
+  "faq": [
+   [
+    "Can I omit SDS from RIPA?",
+    "Yes. A &ldquo;modified RIPA&rdquo; without SDS is gentler and sometimes used for immunoprecipitation, at the cost of somewhat lower extraction of nuclear and cytoskeletal proteins. State which variant you used in your methods."
+   ],
+   [
+    "Why is my RIPA cloudy?",
+    "Sodium deoxycholate comes out of solution below pH 7.5 and in the cold; check the pH and warm the buffer to room temperature. A cloudy lysate after centrifugation can also reflect lipid or high DNA content, which a short sonication clears."
+   ]
+  ]
+ },
+ "70-percent-ethanol": {
+  "why": "<p>Alcohol kills microbes by denaturing proteins and dissolving membrane lipids, and it needs water to do so: a 60&ndash;80% solution penetrates cell walls and denatures proteins effectively, whereas absolute ethanol dehydrates the surface so quickly that it forms a protective coat. This is why 70% is the standard for disinfecting benches, gloves and instruments. In nucleic acid work the same strength washes salts from a pellet without redissolving the DNA or RNA, which is insoluble in 70% ethanol.</p>",
+  "example": "<p>To make 500 mL of 70% ethanol from 95% stock, you need 0.70 &times; 500 / 0.95 = 368.4 mL of the 95% ethanol, made up to 500 mL with water. From 100% ethanol, 350 mL up to 500 mL. For a 70% wash for DNA precipitation, prepare 50 mL in a tube from 35 mL of absolute ethanol and top up with nuclease-free water to the 50 mL mark. The mixture warms and loses about 3&ndash;4% of its volume when ethanol and water are combined, so add water to the final mark.</p>",
+  "storage": "<p>Keep it tightly closed in a labelled bottle: ethanol evaporates preferentially, and the strength of an open bottle drifts down over weeks. Store away from heat, sparks and oxidisers, in a flammables cabinet when the volume is large. Replace spray bottles regularly; a bottle used on bench surfaces for months can be contaminated.</p>",
+  "use": "<p>Spray surfaces and let them air-dry, since the killing action needs a contact time of at least 30 seconds to a minute; do not wipe it off immediately. It is not a sporicide and will not sterilise equipment, and it damages some plastics and rubbers on repeated use. Use freshly made, nuclease-free 70% ethanol (made with molecular-biology-grade ethanol and water) for DNA and RNA pellet washes, not the bench bottle.</p>",
+  "faq": [
+   [
+    "Is 70% ethanol better than 95% for disinfection?",
+    "Yes. The water in a 60&ndash;80% mixture is needed for ethanol to penetrate microbial cells and denature their proteins; absolute ethanol evaporates too fast and fixes the outer layer only."
+   ],
+   [
+    "Why do I need to add water to the final volume?",
+    "Ethanol and water contract when mixed, so 70 mL of ethanol plus 30 mL of water is about 96 mL. Making up to the mark in a cylinder gives the intended strength."
+   ],
+   [
+    "How long can I keep a bottle of 70% ethanol?",
+    "Indefinitely if the cap is tight, but an open or frequently opened bottle loses ethanol by evaporation and its strength falls below the effective range. Check an old bottle with a hydrometer or make a fresh bottle every month or two for disinfection, and label it with the date and the strength."
+   ],
+   [
+    "Can I use denatured or isopropanol-based alcohol instead for a bench spray?",
+    "Denatured ethanol and 70% isopropanol both work as surface disinfectants. Do not use denatured ethanol for nucleic acid precipitation or for washing pellets, since the denaturants (methanol, isopropanol, or others) can leave residues that carry over into enzymatic reactions."
+   ]
+  ]
+ },
+ "50mg-ml-kanamycin": {
+  "why": "<p>Kanamycin is an aminoglycoside that binds the 30S ribosomal subunit and causes mistranslation and cell death in bacteria. Plasmids with the <em>nptII</em> (or <em>aph(3&prime;)-Ia</em>) gene encode an enzyme that phosphorylates the drug and makes cells resistant, so kanamycin selects for transformants. A 50 mg/mL stock is a 1000&times; concentrate for the usual working strength of 50 &micro;g/mL; some low-copy plasmids and some strains need 25 &micro;g/mL, and many protocols use 30 &micro;g/mL.</p>",
+  "example": "<p>For ten LB agar plates of 25 mL each, you need 250 mL of medium. At 50 &micro;g/mL that is 12.5 mg of kanamycin, i.e. 250 &micro;L of the 50 mg/mL stock. To make 10 mL of stock, dissolve 0.5 g of kanamycin sulfate in about 8 mL of water, bring to 10 mL, filter through a 0.22 &micro;m syringe filter, and dispense into 1 mL aliquots. A potency correction applies if the powder is not 100% active: a batch labelled at 750 &micro;g/mg needs 0.5 g / 0.75 = 0.67 g.</p>",
+  "storage": "<p>Store aliquots at &minus;20&nbsp;&deg;C for a year or more; a working aliquot at 4&nbsp;&deg;C lasts a few weeks. Plates wrapped and stored in the dark at 4&nbsp;&deg;C keep for 4&ndash;6 weeks; kanamycin is more stable than ampicillin, but plates that are old, dry or cracked should not be used. A stock that has turned yellow or brown should be discarded.</p>",
+  "use": "<p>Add the antibiotic after the agar has cooled to about 50&ndash;55&nbsp;&deg;C and swirl without making bubbles. For liquid culture add the stock to the medium directly before inoculation. Kanamycin is bacteriostatic rather than rapidly lytic, so an overnight culture should be grown with antibiotic throughout; and it should not be combined with plasmids that carry other aminoglycoside resistance genes unless you intend cross-resistance. In plants and mammalian cells the related drugs G418 and hygromycin have their own protocols.</p>",
+  "faq": [
+   [
+    "Is kanamycin better than ampicillin for selection?",
+    "Often yes: kanamycin is not degraded by secreted enzymes, so it produces fewer satellite colonies, and plates last longer. Its resistance is by modification of the drug inside cells rather than by degradation in the medium."
+   ],
+   [
+    "How do I know whether my kanamycin plates still work?",
+    "Streak a known sensitive strain (without the plasmid) on a plate from the batch. It should not grow. If a few colonies appear, the antibiotic has degraded or was added to over-hot agar."
+   ],
+   [
+    "How do I check the potency of a new bottle of kanamycin?",
+    "Make a plate series at 0, 10, 25 and 50 &micro;g/mL, streak a sensitive strain and a strain carrying a kanamycin-resistance plasmid, and confirm that the sensitive strain grows only on the plate without antibiotic and the resistant strain grows on all of them. A new lot with a lower stated potency needs proportionally more powder."
+   ]
+  ]
+ }
+}

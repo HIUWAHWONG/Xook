@@ -6,7 +6,7 @@
   <title>NotI: 8-bp Rare Cutter Site, Overhang &amp; Reaction Conditions | Xook</title>
   <meta name="description" content="NotI reaction parameters: 8-bp GC^GGCCGC site, 5' GGCC overhang, 37 C, NEBuffer r3.1, 65 C heat inactivation, CpG methylation blocked, and low activity in r1.1 and rCutSmart.">
   <link rel="canonical" href="https://xook.uk/noti-restriction-enzyme-reference">
-  <!--robots-->
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="article">
@@ -73,6 +73,17 @@
         <li><b>A CpG-methylated site will not cut.</b> The NotI site contains CpG, so in methylated mammalian DNA and in some genomic preparations the site stays closed. Plasmid DNA from E. coli is not CpG-methylated.</li>
         <li><b>Eight bases means few sites.</b> Expect about one in 65,000 bp in random sequence (4<sup>8</sup> = 65,536), which is why it is used to linearise a plasmid without chopping the insert.</li>
       </ul>
+      <h2>How to read and use these values</h2>
+      <p>NotI recognises eight bases, GCGGCCGC, so it cuts rarely: in random sequence you would expect one site per 4<sup>8</sup> = 65,536 bp. That is why it is used to linearise a plasmid without cutting the insert, to release a large insert from a vector, and in genomic mapping. The activity table is the key to reading this page: NotI is 100% active only in r3.1, 50% in r2.1, 25% in rCutSmart and below 10% in r1.1. A digest in the wrong buffer looks like a dead enzyme. The site contains CpG, and methylation of that CpG blocks cutting.</p>
+      <h2>Worked example</h2>
+      <p>In a 100 kb bacterial artificial chromosome, random sequence would predict 100,000 / 65,536 = 1.5 NotI sites, so one or two cuts are typical, which makes the enzyme useful for releasing a cloned insert whole. In the human genome of about 3.1 billion bp a random-sequence count would be roughly 47,000 sites, but sites that contain CG are depleted and many are methylated, so the practical number is much smaller, and NotI digests of mammalian DNA are used to cut at CpG islands. For a plasmid with one NotI site, a 1 &micro;g digest in 50 &micro;L of r3.1, with 10 units of enzyme for 1 hour at 37&nbsp;&deg;C, gives a single linear band.</p>
+      <h2>At the bench</h2>
+      <p>NotI is sold in a high-fidelity version, NotI-HF, which works in rCutSmart and has reduced star activity; use that if you need to double-digest in rCutSmart with another enzyme, or if you have seen extra bands with the plain enzyme. Because the overhang (5&prime;-GGCC) is only four bases, but the site is long, ligation of NotI ends is efficient. E. coli does not methylate the CpG in this site, so plasmid DNA cuts readily, whereas DNA from a mammalian source may not; test on a plasmid control first to separate enzyme problems from substrate problems.</p>
+      <h2>Common questions</h2>
+      <h3>Why doesn&amp;rsquo;t NotI cut my genomic DNA?</h3>
+      <p>The site contains CpG, which is methylated in much mammalian and plant DNA, and the methylation blocks NotI. This also makes NotI sites a marker of unmethylated regions.</p>
+      <h3>Can I run a NotI digest in rCutSmart with another enzyme?</h3>
+      <p>Only with NotI-HF, which is fully active in rCutSmart. The standard NotI has just 25% activity there, which would need four times the enzyme and a long incubation.</p>
       <h2>Where the numbers come from</h2>
       <p><a href="https://www.neb.com/en-us/products/r0189-noti" target="_blank" rel="noopener">NEB NotI (R0189) &#8599;</a></p>
       <p class="hint">Vendors revise products and lots. Treat these tables as a quick reference and confirm against the datasheet that shipped with your own lot before you rely on a value.</p>

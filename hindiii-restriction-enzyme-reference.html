@@ -6,7 +6,7 @@
   <title>HindIII: Recognition Site, Overhang &amp; Heat Inactivation | Xook</title>
   <meta name="description" content="HindIII reaction parameters: A^AGCTT site, 5' AGCT overhang, 37 C, NEBuffer r2.1, 80 C heat inactivation, activity in other buffers, and methylation sensitivity.">
   <link rel="canonical" href="https://xook.uk/hindiii-restriction-enzyme-reference">
-  <!--robots-->
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="article">
@@ -73,6 +73,17 @@
         <li><b>Do not digest overnight.</b> NEB links star activity to extended digestion; one hour with enough enzyme is better than one night with a little.</li>
         <li><b>Double digests need a compromise buffer.</b> In rCutSmart HindIII works at only half speed, so give it more units or more time, or use NEB&rsquo;s double-digest chart.</li>
       </ul>
+      <h2>How to read and use these values</h2>
+      <p>HindIII is the enzyme on this page where a casual change of buffer costs the most: the activity table gives 100% in r2.1, 50% in r3.1 and rCutSmart, and only 25% in r1.1. NEB recommends r2.1. A half-speed digest still goes to completion if you give it more units or more time, but doing so increases the chance of star activity, which NEB links to extended digestion with this enzyme. Heat inactivation requires 80&nbsp;&deg;C for 20 minutes, not the 65&nbsp;&deg;C that works for EcoRI, XhoI and several others.</p>
+      <h2>Worked example</h2>
+      <p>You want to cut a plasmid with HindIII and EcoRI-HF together. Both are active in rCutSmart, EcoRI-HF at 100% and HindIII at 50%, so double the HindIII: use 10 units of EcoRI-HF and 20 units of HindIII per microgram of plasmid, in a 50 &micro;L reaction with 5 &micro;L of 10&times; rCutSmart, for 1 hour at 37&nbsp;&deg;C. In pUC19 the EcoRI and HindIII sites are 51 bp apart (positions 396 and 447), which releases a fragment too small to see on a gel, so for that vector confirm the digest from the shift of the supercoiled plasmid to a single linear 2.6 kb band, or use the insert-bearing clone to see the released insert.</p>
+      <h2>At the bench</h2>
+      <p>Do not leave a HindIII digest overnight: one hour with a sufficient amount of enzyme is better than an overnight reaction with less. Enzyme stocks are stored in glycerol, so keep the volume of enzyme below 10% of the reaction, preferably 5%. Large DNA such as lambda (used as a size marker after HindIII digestion) needs thorough mixing and a slightly longer digestion; for that DNA warm to 60&nbsp;&deg;C for 5 minutes and cool on ice before loading to separate the cohesive ends that re-anneal and produce a ghost band.</p>
+      <h2>Common questions</h2>
+      <h3>Why does HindIII not die at 65&amp;nbsp;&amp;deg;C?</h3>
+      <p>Different enzymes have different thermal stability. NEB states that HindIII is inactivated by 80&nbsp;&deg;C for 20 minutes; a 65&nbsp;&deg;C step leaves residual activity that can re-cut the DNA after ligation set-up.</p>
+      <h3>Is HindIII sensitive to methylation?</h3>
+      <p>NEB lists it as not sensitive to dam, dcm or CpG methylation, so it cuts plasmids and genomic DNA from most sources.</p>
       <h2>Where the numbers come from</h2>
       <p><a href="https://www.neb.com/en-us/products/r0104-hindiii" target="_blank" rel="noopener">NEB HindIII (R0104) &#8599;</a></p>
       <p class="hint">Vendors revise products and lots. Treat these tables as a quick reference and confirm against the datasheet that shipped with your own lot before you rely on a value.</p>

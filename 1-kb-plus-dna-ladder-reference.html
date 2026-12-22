@@ -6,7 +6,7 @@
   <title>1 kb Plus DNA Ladder Band Sizes (NEB &amp; Thermo) | Xook</title>
   <meta name="description" content="1 kb Plus DNA Ladder band sizes: NEB N3200 (100 bp to 10,002 bp, 19 bands with ng per band) and Thermo GeneRuler 1 kb Plus (75 bp to 20,000 bp, 15 bands), with loading advice.">
   <link rel="canonical" href="https://xook.uk/1-kb-plus-dna-ladder-reference">
-  <!--robots-->
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="article">
@@ -97,6 +97,17 @@
         <li><b>Ladder mass is not product mass.</b> Use the ng column to estimate how much DNA a band holds, but compare bands of similar size and exposure; a strongly saturated ladder band is not a valid standard.</li>
         <li><b>Keep the gel and the buffer matched.</b> Band spacing shifts a little between TAE and TBE and between gel percentages, so run the ladder on the same gel as the samples.</li>
       </ul>
+      <h2>How to read and use these values</h2>
+      <p>A DNA ladder is a set of fragments of known length that you run next to your samples, so that the distance each band travels can be turned into a size. Between roughly 10% and 90% of the usable range of a gel, the distance travelled is close to a straight line against the logarithm of the fragment size, which is why the interpolation below uses logarithms. The two ladders on this page cover different ranges: the NEB product spans 100 to 10,002 bp with a bright 3,001 bp and 1,000 bp band and a 500 / 517 bp doublet, while the Thermo product spans 75 to 20,000 bp with reference bands at 5,000, 1,500 and 500 bp. Which one you have decides how you read the gel, so check the label on the tube.</p>
+      <h2>Worked example</h2>
+      <p>Suppose a 1% agarose gel was imaged and you measure the distance from the well. The NEB 3,001 bp band is at 20 mm and the 2,017 bp band at 25 mm, and your sample band sits at 22 mm. On a log scale: log<sub>10</sub>(3,001) = 3.477 and log<sub>10</sub>(2,017) = 3.305. The sample is 2/5 of the way from the first band to the second, so its log size is 3.477 &minus; 0.4 &times; 0.172 = 3.408, giving about 2,560 bp. For quantity, if 0.5 &micro;g of the NEB ladder is loaded, the 1,000 bp band carries 61 ng, which is 61 / (0.66 &times; 1,000) = 0.092 pmol; a sample band of 1,000 bp that is equally bright holds about 61 ng.</p>
+      <h2>At the bench</h2>
+      <p>Run the gel until the smallest band you need is well separated; a 1% gel resolves about 0.5&ndash;10 kb well and a 2% gel about 0.1&ndash;2 kb, so a ladder that spans 100&ndash;10,000 bp cannot be fully resolved on one gel, and the extremes bunch together. Load the ladder in the same buffer and the same volume of loading dye as the samples, because salt and dye change mobility. Keep the ladder away from heat, aliquot it if it is used a lot, and discard it if the bands blur: degraded ladders produce smears and a faint bright 3 kb band. Mass percentages in the table apply only to the stated load, and brightness depends on the stain and the imaging settings.</p>
+      <h2>Common questions</h2>
+      <h3>Can I use the NEB band masses with the Thermo ladder?</h3>
+      <p>No. The masses in the first table belong to the NEB ladder at the stated load. The Thermo table lists sizes only, so quantify against a ladder whose per-band masses are published, or against a standard of your own.</p>
+      <h3>Why do the 500 bp and 517 bp bands appear as one?</h3>
+      <p>They are only 3% apart in size, so at normal gel concentrations they run as a single band. The page lists them together because the ladder carries both fragments.</p>
       <h2>Where the numbers come from</h2>
       <p><a href="https://www.neb.com/en-us/products/n3200-1-kb-plus-dna-ladder" target="_blank" rel="noopener">NEB N3200 product page &#8599;</a> &middot; <a href="https://documents.thermofisher.com/TFS-Assets/LSG/manuals/MAN0013047_GeneRuler_1kb_Plus_DNALadder_250ug_UG.pdf" target="_blank" rel="noopener">Thermo GeneRuler 1 kb Plus user guide (MAN0013047) &#8599;</a></p>
       <p class="hint">Vendors revise products and lots. Treat these tables as a quick reference and confirm against the datasheet that shipped with your own lot before you rely on a value.</p>

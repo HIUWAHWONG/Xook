@@ -6,7 +6,7 @@
   <title>50 bp DNA Ladder Band Sizes, 50 to 1,350 bp | Xook</title>
   <meta name="description" content="NEB 50 bp DNA Ladder (N3236) band sizes: 17 fragments from 50 bp to 1,350 bp, with the ng per band for a 1 ug load and loading advice.">
   <link rel="canonical" href="https://xook.uk/50-bp-dna-ladder-reference">
-  <!--robots-->
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="article">
@@ -73,6 +73,17 @@
         <li><b>The smallest bands fade first.</b> The 50 and 100&nbsp;bp bands diffuse and stain weakly if the gel runs too long, so stop before the dye reaches the end.</li>
         <li><b>Primer dimers sit near 50&ndash;100 bp.</b> This ladder is the right one for deciding whether a faint low band is primer-dimer or a short product.</li>
       </ul>
+      <h2>How to read and use these values</h2>
+      <p>The NEB 50 bp ladder has 17 fragments from 50 to 1,350 bp, with 50 bp spacing between 100 and 700 bp. That close spacing makes it the right ladder for telling apart products that differ by 50&ndash;100 bp, such as the wild-type and deletion alleles of a genotyping PCR or the products of a multiplex reaction. The brightest bands are 200 bp (about 11% of the load) and 1,350 bp (10%), which help to orient the pattern. NEB gives its masses for a 1 &micro;g load, which differs from the 0.5 &micro;g used for most other ladders.</p>
+      <h2>Worked example</h2>
+      <p>A deletion allele is expected at 275 bp and the wild type at 330 bp. The 300 bp band of the ladder is at 22 mm and the 250 bp band at 25 mm; a sample band at 23 mm is 1/3 of the way down. On a log scale log<sub>10</sub>(300) = 2.477, log<sub>10</sub>(250) = 2.398, so the size is 10<sup>(2.477 &minus; 0.333 &times; 0.079)</sup> = 10<sup>2.451</sup> = 282 bp, consistent with the deletion allele rather than the wild type. In the same gel, the 200 bp band at a 1 &micro;g load holds 107 ng, which equals 107 / (0.66 &times; 200) = 0.81 pmol.</p>
+      <h2>At the bench</h2>
+      <p>Resolving 50 bp steps needs a high-percentage gel: 2.5&ndash;3% agarose (preferably a high-resolution grade) or 8&ndash;10% polyacrylamide, with a slow run and a short distance in the middle of the gel. Fine agarose melts at lower temperatures and is more fragile, so cast thin gels and handle them gently. Stain with a sensitive dye, because bands below 100 bp carry little DNA and fade quickly with diffusion; image soon after the run. Fragments with strong secondary structure, or very AT-rich ones, can migrate abnormally, so confirm unexpected sizes by sequencing or restriction.</p>
+      <h2>Common questions</h2>
+      <h3>Is the 50 bp ladder enough to size a 1.5 kb product?</h3>
+      <p>No. Its top band is 1,350 bp, so larger products compress beyond the range of the ladder. Run a 1 kb ladder alongside, or on a second gel with lower percentage.</p>
+      <h3>Why are band masses given at 1 &amp;micro;g rather than 0.5 &amp;micro;g?</h3>
+      <p>NEB specifies a recommended load for each ladder, and for this one it is 1 &micro;g. If you load a different amount, scale the band masses proportionally.</p>
       <h2>Where the numbers come from</h2>
       <p><a href="https://www.neb.com/en-us/products/n3236-50-bp-dna-ladder" target="_blank" rel="noopener">NEB N3236 product page &#8599;</a></p>
       <p class="hint">Vendors revise products and lots. Treat these tables as a quick reference and confirm against the datasheet that shipped with your own lot before you rely on a value.</p>

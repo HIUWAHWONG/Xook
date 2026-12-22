@@ -6,7 +6,7 @@
   <title>BsmBI: Golden Gate Type IIS Cut Site &amp; 55 °C Incubation | Xook</title>
   <meta name="description" content="BsmBI-v2 parameters for Golden Gate: CGTCTC(1/5) cut site, 4-nt 5' overhang, 55 C incubation, NEBuffer r3.1, 80 C heat inactivation, only 10% activity at 37 C, and CpG methylation blocked.">
   <link rel="canonical" href="https://xook.uk/bsmbi-type-iis-enzyme-reference">
-  <!--robots-->
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="article">
@@ -73,6 +73,17 @@
         <li><b>Use r3.1 or the kit buffer, not rCutSmart.</b> Activity in rCutSmart is only 25%.</li>
         <li><b>Remove internal CGTCTC sites</b> from every part, as with BsaI, and keep the four-base overhangs unique.</li>
       </ul>
+      <h2>How to read and use these values</h2>
+      <p>BsmBI recognises CGTCTC and cuts at (1/5), exactly like BsaI but with a different site, so the two enzymes can be used in the same Golden Gate scheme: parts are flanked by BsaI sites and the final vectors by BsmBI sites, or vice versa, and each cycle of assembly uses one enzyme without cutting the other&rsquo;s sites. The big difference on this page is temperature: BsmBI works best at 55&nbsp;&deg;C and keeps only about 10% activity at 37&nbsp;&deg;C, which is a trap for protocols written for other enzymes. Its isoschizomer, Esp3I, cuts the same site and is sold by other suppliers.</p>
+      <h2>Worked example</h2>
+      <p>To see what a BsmBI cut leaves behind, take the sequence 5&prime;-CGTCTC A GGAG TTT-3&prime;. The enzyme binds CGTCTC, skips one base (the A), and cuts the top strand after it; on the bottom strand it cuts five bases beyond the site. The four bases between the two cuts, GGAG, become the single-stranded 5&prime; overhang on the downstream fragment, and a partner with the complementary overhang (CTCC on the opposite strand) will ligate to it. A typical digest-only reaction of a plasmid with BsmBI-v2: 1 &micro;g DNA, 5 &micro;L of 10&times; r3.1 (or the recommended buffer), 10 units of enzyme, 1 hour at 55&nbsp;&deg;C.</p>
+      <h2>At the bench</h2>
+      <p>The reaction is more demanding than most at 37&nbsp;&deg;C because the enzyme is slow, but a Golden Gate with BsmBI at 37&nbsp;&deg;C can still work if the cycle includes a hotter digestion step, which the BsmBI-v2 kit protocol provides; follow its programme instead of improvising. Use NEBuffer r3.1 for digests, not rCutSmart, where activity is only 25%. Methylation matters: NEB lists CpG methylation as blocking, so use PCR products or plasmids, not genomic DNA. Keep a record of the sequences of all four-base overhangs in the assembly so that no pair repeats; the enzyme does not check this for you.</p>
+      <h2>Common questions</h2>
+      <h3>Can I use BsmBI for the second round of a hierarchical Golden Gate with BsaI?</h3>
+      <p>Yes. The two sites are different, so a construct assembled with BsaI can contain BsmBI sites for the next level, and the reverse, as long as neither site occurs inside the parts themselves.</p>
+      <h3>What is Esp3I?</h3>
+      <p>An isoschizomer of BsmBI: it recognises the same CGTCTC site and cuts at the same positions, so a protocol for one works with the other, with that supplier&rsquo;s buffer and temperature.</p>
       <h2>Where the numbers come from</h2>
       <p><a href="https://www.neb.com/en-us/products/r0739-bsmbi-v2" target="_blank" rel="noopener">NEB BsmBI-v2 (R0739) &#8599;</a> &middot; <a href="https://www.neb.com/en-us/products/e1602-nebridge-golden-gate-assembly-kit-bsmbi-v2" target="_blank" rel="noopener">NEB Golden Gate Assembly Kit (BsmBI-v2) &#8599;</a></p>
       <p class="hint">Vendors revise products and lots. Treat these tables as a quick reference and confirm against the datasheet that shipped with your own lot before you rely on a value.</p>

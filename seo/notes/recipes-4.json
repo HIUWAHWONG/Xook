@@ -1,0 +1,174 @@
+{
+ "ssc-buffer-20x": {
+  "why": "<p>SSC (saline-sodium citrate) controls the ionic strength during nucleic acid hybridisation and the washes that follow. Sodium ions screen the negative charge on the phosphate backbones, so that two strands can approach and base-pair; the more sodium, the more stable the duplex and the lower the stringency of the wash, because mismatched hybrids also survive. Sodium citrate acts as a weak buffer at about pH 7.0 and chelates some divalent cations. In 20&times; SSC the NaCl is 3 M and citrate 0.3 M; 1&times; SSC is therefore 150 mM NaCl and 15 mM sodium citrate.</p>",
+  "example": "<p>A Southern blot wash series might read: 2&times; SSC with 0.1% SDS at room temperature (low stringency), then 0.5&times; SSC with 0.1% SDS at 55&nbsp;&deg;C, then 0.1&times; SSC with 0.1% SDS at 65&nbsp;&deg;C (high stringency). For 500 mL of 0.1&times; SSC take 2.5 mL of the 20&times; stock (500 &divide; 200); for 500 mL of 2&times; take 50 mL; for 1 L of 10&times; SSC for capillary transfer take 500 mL. Add SDS from a 10% stock at 1 mL per 100 mL for 0.1%. To make the stock itself, dissolve 175.3 g of NaCl and 88.2 g of trisodium citrate dihydrate in 800 mL of water, adjust the pH to 7.0 with a few drops of concentrated HCl, and bring the volume to 1 L.</p>",
+  "storage": "<p>Store at room temperature, where it keeps for a year or more. It can be autoclaved. If crystals appear at low temperature, warm to dissolve them fully before dilution. Use RNase-free water and glassware if the buffer will be used for RNA hybridisation, and treat with diethyl pyrocarbonate where your protocol requires it.</p>",
+  "use": "<p>SSC is used in Southern and Northern blot hybridisation, in the capillary transfer of DNA and RNA to membranes, in <em>in situ</em> hybridisation and in microarray washes. Stringency is raised by lowering the salt, raising the temperature, or adding formamide. A rough guide is that each tenfold reduction in sodium concentration lowers the melting temperature of a duplex by about 16&nbsp;&deg;C. Always prepare washes from the stock on the day, and pre-warm them to the temperature at which the wash will be done.</p>",
+  "faq": [
+   [
+    "What does a lower SSC concentration do?",
+    "It increases stringency: with less salt, only well-matched duplexes stay annealed, so mismatched or partial hybrids wash off. Use 0.1&times; to 0.5&times; for the final wash when you need to remove cross-hybridising signal."
+   ],
+   [
+    "Can I make SSC without adjusting the pH?",
+    "Trisodium citrate and NaCl give a solution at about pH 8; a few drops of concentrated HCl bring it to 7.0. Many protocols are tolerant, but hybridisation of RNA and formamide-containing solutions is more consistent at pH 7.0."
+   ]
+  ]
+ },
+ "3m-sodium-acetate-ph-5-2": {
+  "why": "<p>Nucleic acids dissolve in water because their phosphate backbones are charged. Ethanol lowers the dielectric constant of the solution, which makes it easier for sodium ions to neutralise those charges, and once the charges are neutralised the DNA or RNA aggregates and precipitates. Sodium acetate provides the monovalent cations (0.3 M after the usual one-tenth dilution) and the acetate buffers the solution around pH 5.2, which keeps the nucleic acid protonated enough to precipitate and avoids the carbonate and phosphate ions that co-precipitate with it.</p>",
+  "example": "<p>To precipitate DNA from 100 &micro;L of solution, add 10 &micro;L of 3 M sodium acetate pH 5.2 and mix; add 275 &micro;L of ice-cold 100% ethanol (2.5 volumes of the 110 &micro;L mixture), mix by inversion, and incubate at &minus;20&nbsp;&deg;C for at least 30 minutes (overnight for small amounts). Centrifuge at 12,000&ndash;16,000 &times; g for 15&ndash;30 minutes at 4&nbsp;&deg;C, discard the supernatant, wash the pellet with 500 &micro;L of 70% ethanol, spin again for 5 minutes, air-dry briefly and dissolve in TE or water. To make 100 mL of 3 M stock use 40.8 g of sodium acetate trihydrate, dissolved in 70 mL of water, adjusted to pH 5.2 with glacial acetic acid, and made up to 100 mL.</p>",
+  "storage": "<p>Autoclave or filter-sterilise and store at room temperature indefinitely. Make sure the bottle is tightly closed, since the pH shifts if acetic acid evaporates. Keep a dedicated nuclease-free bottle for molecular work and do not dip pipettes directly into the stock. A cloudy solution or visible growth means it should be replaced.</p>",
+  "use": "<p>Very dilute DNA (below about 10 ng/&micro;L) precipitates poorly, so add a carrier such as 20 &micro;g of glycogen or linear polyacrylamide, which is inert and invisible in most downstream reactions. For RNA, 3 M sodium acetate pH 5.2 is also the standard; for samples with SDS use NaCl or sodium acetate at pH 5.2 only if the detergent is below 0.1%, since SDS precipitates with potassium and in the cold. Isopropanol (0.7&ndash;1 volume) can be used instead of ethanol for large volumes but carries over more salt, so the pellet needs a thorough 70% ethanol wash.</p>",
+  "faq": [
+   [
+    "Why pH 5.2 and not neutral?",
+    "It is the convention for the buffer: acetate buffers well near its pK<sub>a</sub> of 4.76 (pH 4&ndash;5.5), and the mildly acidic condition suppresses precipitation of contaminating proteins and carbohydrates while leaving DNA and RNA intact for the short time they are in it."
+   ],
+   [
+    "Can I use ammonium acetate instead?",
+    "Yes for some uses: 2&ndash;2.5 M ammonium acetate removes dNTPs and oligonucleotides better, but ammonium inhibits T4 polynucleotide kinase and should not be used before kinase reactions."
+   ]
+  ]
+ },
+ "10mg-ml-rnase-a": {
+  "why": "<p>RNase A is a very stable endoribonuclease from bovine pancreas that cleaves single-stranded RNA after pyrimidines. It removes RNA from plasmid and genomic DNA preparations, so that the A<sub>260</sub> and gels reflect DNA only. Commercial preparations may contain traces of DNase, so the stock is heated to destroy it: RNase A refolds after boiling, whereas DNases do not, which is why a 100&nbsp;&deg;C step is part of the standard recipe. The Tris and salt in the buffer provide the pH of 7.5 at which the enzyme is most active.</p>",
+  "example": "<p>For 1 mL of stock dissolve 10 mg of RNase A in 1 mL of 10 mM Tris-HCl pH 7.5, 15 mM NaCl, heat in a boiling water bath for 15 minutes, cool slowly to room temperature, and dispense into 50&ndash;100 &micro;L aliquots. To add RNase A to 10 mL of resuspension buffer at 100 &micro;g/mL, use 100 &micro;L of the stock. To clean up 500 &micro;L of a genomic DNA preparation, add 1 &micro;L (10 &micro;g, 20 &micro;g/mL) and incubate at 37&nbsp;&deg;C for 30 minutes, then purify again if you want to remove the enzyme.</p>",
+  "storage": "<p>The stock is stable for years at &minus;20&nbsp;&deg;C, and solutions at 4&nbsp;&deg;C keep for months. Aliquot to avoid repeated freeze&ndash;thaw and contamination. RNase A is extraordinarily stable and sticks to surfaces, so reserve a set of pipettes and tips for DNA work, label the stock clearly and keep it well away from RNA work, where a trace is enough to ruin an experiment. Autoclaving does not inactivate it; surfaces are decontaminated with RNase-destroying reagents.</p>",
+  "use": "<p>Typical uses: 100 &micro;g/mL in plasmid miniprep resuspension buffer (P1), 20&ndash;100 &micro;g/mL for 30&ndash;60 minutes at 37&nbsp;&deg;C for genomic DNA cleanup, and removal of RNA in ChIP and in some library preparations. In high salt (0.3 M NaCl or more) RNase A also cleaves double-stranded RNA and RNA&ndash;DNA hybrids poorly or not at all, which is exploited in RNase protection assays: digestion conditions then determine what survives.</p>",
+  "faq": [
+   [
+    "How do I know my RNase A stock is free of DNase?",
+    "Incubate a sample of plasmid DNA with the working concentration for an hour at 37&nbsp;&deg;C and run it on a gel next to an untreated sample. The supercoiled band should be unchanged; a smear or relaxed forms indicate DNase activity."
+   ],
+   [
+    "Does RNase A work in the presence of SDS or EDTA?",
+    "It tolerates EDTA and moderate SDS, and works over a wide pH range (6&ndash;9), which is why it can be added directly to many lysis steps."
+   ]
+  ]
+ },
+ "20mg-ml-proteinase-k": {
+  "why": "<p>Proteinase K is a broad-spectrum serine protease from the fungus <em>Tritirachium album</em>. It remains active in the presence of SDS, EDTA and urea, which inactivate most proteases, so it is added to lysis buffers to digest histones, nucleases and other proteins that would otherwise co-purify with DNA and RNA. Calcium ions stabilise the enzyme against autolysis, and the glycerol (50%) keeps the stock liquid at &minus;20&nbsp;&deg;C and stabilises the protein. Tris at pH 7.5 holds the stock close to the enzyme&rsquo;s preferred range of pH 7.5&ndash;12.</p>",
+  "example": "<p>To digest a 500 &micro;L tissue lysate at 100 &micro;g/mL, add 2.5 &micro;L of the 20 mg/mL stock (500 &micro;L &times; 100 &micro;g/mL = 50 &micro;g; 50 &micro;g / 20 &micro;g/&micro;L = 2.5 &micro;L). Incubate at 55&nbsp;&deg;C for 1&ndash;3 hours (overnight for fibrous tissue, with mixing). For FFPE tissue, use up to 200 &micro;g/mL in a lysis buffer containing 1% SDS. A 1 mL stock needs 20 mg of enzyme powder, 10 &micro;L of 1 M Tris pH 7.5, 20 &micro;L of 1 M CaCl<sub>2</sub> and 500 &micro;L of glycerol, in water to 1 mL.</p>",
+  "storage": "<p>Store at &minus;20&nbsp;&deg;C, where the glycerol stock stays liquid, and at 4&nbsp;&deg;C for short-term use. Do not subject it to repeated freeze&ndash;thaw. Lyophilised powder should be kept at &minus;20&nbsp;&deg;C and desiccated. Wear gloves and a mask when handling the powder, since proteases are respiratory sensitisers, and clean spills with a protease-compatible disinfectant.</p>",
+  "use": "<p>Proteinase K digests proteins best at 50&ndash;65&nbsp;&deg;C and in 0.5&ndash;1% SDS, which partly denatures the substrates. It is inactivated by PMSF (a serine protease inhibitor) or removed by phenol&ndash;chloroform extraction or column purification; heating at 95&nbsp;&deg;C for 10 minutes reduces but does not always fully abolish activity, so do not rely on it before a downstream enzymatic step. For RNA work use molecular-biology grade enzyme certified free of RNase and DNase.</p>",
+  "faq": [
+   [
+    "Why does the buffer contain calcium?",
+    "Calcium binds the enzyme and protects it from autolysis, increasing its stability and activity, though it does not change the catalytic mechanism. EDTA in the lysis buffer reduces the effect but the enzyme remains active."
+   ],
+   [
+    "Can I use proteinase K to remove nucleases from an RNA sample?",
+    "Yes, it is a standard step in some RNA protocols, followed by thorough removal of the enzyme by phenol extraction; use RNase-free reagents throughout."
+   ]
+  ]
+ },
+ "soc-medium": {
+  "why": "<p>SOC (Hanahan, 1983) is the recovery medium that follows heat shock or electroporation. After a transformation, cells need time to repair their membranes and begin expressing the antibiotic resistance gene before they meet the drug on the plate. Tryptone and yeast extract give a rich supply of amino acids and growth factors; KCl and NaCl set the osmolarity; magnesium (as chloride and sulfate) is needed by ribosomes and membrane repair and improves transformation efficiency; glucose provides a rapid carbon source. Because magnesium precipitates with phosphate on autoclaving and glucose caramelises, those three components are added after sterilisation.</p>",
+  "example": "<p>For 20 mL, sufficient for about twenty transformations at 950 &micro;L each, dissolve 0.4 g of tryptone, 0.1 g of yeast extract, 0.01 g of NaCl and 3.7 mg of KCl in 19 mL of water, autoclave, cool, and add 0.2 mL of 1 M MgCl<sub>2</sub>, 0.2 mL of 1 M MgSO<sub>4</sub> and 0.4 mL of sterile 20% glucose. After heat-shocking competent cells (42&nbsp;&deg;C for 30&ndash;45 seconds and 2 minutes on ice), add 950 &micro;L of room-temperature SOC to 50 &micro;L of cells, shake at 225&ndash;250 rpm at 37&nbsp;&deg;C for 1 hour, and spread 50&ndash;200 &micro;L on selective plates.</p>",
+  "storage": "<p>Prepare the base medium and autoclave it; make the supplements as sterile stocks and add them aseptically on the day or when you aliquot. Dispense into sterile 1&ndash;15 mL tubes and keep at &minus;20&nbsp;&deg;C (it freezes well) or at 4&nbsp;&deg;C for a few weeks. Discard a tube if it is cloudy before use, since a contaminated recovery medium gives lawns on every plate. Never reuse a leftover aliquot.</p>",
+  "use": "<p>Do not add antibiotics to SOC during recovery for ampicillin selection; for kanamycin, chloramphenicol and other bacteriostatic drugs, some protocols recover for longer (up to 90 minutes), since expression of the resistance gene takes longer. SOB is the same medium without glucose, used for preparing competent cells. A recovery in LB works too but gives somewhat lower efficiency, especially with electroporation. For difficult constructs (large plasmids, ligations), extend the recovery to 90&ndash;120 minutes.</p>",
+  "faq": [
+   [
+    "Is SOC really better than LB for recovery?",
+    "Typically it gives two- to ten-fold more colonies, mainly because of the magnesium and glucose. The difference matters most with low-efficiency ligations and electroporation."
+   ],
+   [
+    "Why must magnesium and glucose be added after autoclaving?",
+    "Autoclaving magnesium with phosphates from yeast extract forms precipitates, and glucose reacts with amino acids (Maillard reaction) and caramelises, giving a brown, less effective medium."
+   ]
+  ]
+ },
+ "terrific-broth": {
+  "why": "<p>Terrific broth (TB) is a richer medium than LB: it contains twice as much tryptone and nearly five times as much yeast extract, and it uses glycerol as an additional carbon source that is oxidised slowly and does not lead to the acetate build-up caused by glucose. A potassium phosphate buffer (17 mM KH<sub>2</sub>PO<sub>4</sub> and 72 mM K<sub>2</sub>HPO<sub>4</sub> at 1&times;) holds the pH as the culture acidifies. Together these let E. coli grow to much higher densities, typically an OD<sub>600</sub> of 10&ndash;20 in a well-aerated shake flask, compared with 2&ndash;4 in LB.</p>",
+  "example": "<p>For 500 mL: dissolve 6 g of tryptone and 12 g of yeast extract in 450 mL of water with 2 mL of glycerol, and autoclave. Separately autoclave 50 mL of 10&times; phosphate buffer (2.31 g of KH<sub>2</sub>PO<sub>4</sub> and 12.54 g of K<sub>2</sub>HPO<sub>4</sub> in 100 mL; use half of it for this batch). Combine the cooled solutions aseptically. The final phosphate concentrations are 17 mM and 72 mM. Grow in a baffled flask filled to no more than 20% of its volume, at 250 rpm.</p>",
+  "storage": "<p>Keep the base medium and the phosphate solution separate until use: autoclaved together they form a brown precipitate. The combined medium stores for a few weeks at room temperature if sterile; check for turbidity. Add antibiotics from stock at the usual concentration immediately before inoculation, and do not add to hot medium. Glycerol stocks of strains do not need TB; use LB.</p>",
+  "use": "<p>TB is used for plasmid preparation (higher yield per millilitre of culture) and for recombinant protein expression, where its high density and buffering increase yield. Because cell density is higher, scale down culture volumes for plasmid kits to avoid overloading the lysis step, which is designed for LB-density cultures. For protein induction, induce at a lower density (OD<sub>600</sub> 1&ndash;2) and reduce the temperature to 18&ndash;25&nbsp;&deg;C for better solubility.</p>",
+  "faq": [
+   [
+    "Why do the phosphate and the nutrient broth have to be separate?",
+    "Phosphate precipitates with metal ions in yeast extract and tryptone when autoclaved together, and the mixture can brown. Sterilising them separately and combining afterwards avoids this."
+   ],
+   [
+    "Is TB suitable for blue&ndash;white screening or plates?",
+    "TB agar is rarely used. For plates and screening use LB agar; TB is a liquid growth medium for high-yield cultures."
+   ]
+  ]
+ },
+ "m9-minimal-medium": {
+  "why": "<p>M9 is a defined minimal medium: every component is known, and the only carbon source is the glucose you add, so growth depends on the cell making all its own amino acids, nucleotides and vitamins. The 5&times; salts supply phosphate buffering (Na<sub>2</sub>HPO<sub>4</sub> and KH<sub>2</sub>PO<sub>4</sub>), sodium and chloride, and ammonium chloride as the sole nitrogen source. Magnesium sulfate and calcium chloride are added separately, sterile, because they precipitate with phosphate during autoclaving. Because it is defined, M9 is the basis for isotope labelling, for auxotroph tests and for growth-rate studies.</p>",
+  "example": "<p>To make 1 L: start with 778 mL of sterile water and add, in this order and aseptically, 200 mL of 5&times; M9 salts (33.9 g Na<sub>2</sub>HPO<sub>4</sub>, 15 g KH<sub>2</sub>PO<sub>4</sub>, 2.5 g NaCl and 5 g NH<sub>4</sub>Cl per litre, autoclaved), 20 mL of sterile 20% glucose (0.4% final, 22 mM), 2 mL of sterile 1 M MgSO<sub>4</sub> (2 mM) and 0.1 mL of sterile 1 M CaCl<sub>2</sub> (0.1 mM). For <sup>15</sup>N labelling of proteins, replace NH<sub>4</sub>Cl with 1 g of <sup>15</sup>NH<sub>4</sub>Cl per litre, and use <sup>13</sup>C-glucose for <sup>13</sup>C labelling.</p>",
+  "storage": "<p>Store the 5&times; salts at room temperature for months; the sterile stocks of glucose and the divalent salts are kept at room temperature too. Assemble the complete medium on the day, and use it within a week if stored at 4&nbsp;&deg;C. Add thiamine (1 &micro;g/mL) for strains that require vitamin B<sub>1</sub>, and amino acids (about 40 &micro;g/mL) for auxotrophs. For plates, autoclave 15 g/L of agar separately in 800 mL of water and combine with the warm salts and supplements.</p>",
+  "use": "<p>In M9 with glucose, wild-type E. coli K-12 doubles in about 60&ndash;90 minutes, compared with 20&ndash;30 minutes in LB, and reaches an OD<sub>600</sub> of about 1&ndash;2, so cultures need longer and small inocula from a pre-culture in M9 (not LB) to avoid a long lag. Use M9 to test auxotrophy (growth only when a nutrient is added), to select for prototrophs, and for NMR or mass spectrometry work where background from rich media would interfere. Other carbon sources (glycerol, lactose, acetate) can replace glucose at 0.2&ndash;0.4%.</p>",
+  "faq": [
+   [
+    "Why does my M9 culture grow so slowly?",
+    "Minimal medium is slower than rich medium by design. Check that the inoculum came from a culture adapted to M9, that glucose and magnesium were added, and that the flask is well aerated."
+   ],
+   [
+    "Why add MgSO<sub>4</sub> and CaCl<sub>2</sub> after autoclaving?",
+    "They form insoluble phosphate salts at high temperature. Sterile stocks added to the cooled medium stay in solution."
+   ]
+  ]
+ },
+ "34mg-ml-chloramphenicol": {
+  "why": "<p>Chloramphenicol binds the 50S ribosomal subunit and blocks the peptidyl transferase step, stopping protein synthesis. It is bacteriostatic rather than lytic. Resistance is conferred by chloramphenicol acetyltransferase (the <em>cat</em> gene), which acetylates the drug. Its solubility in water is only about 2.5 mg/mL, so a 34 mg/mL stock has to be made in ethanol. Used at 25&ndash;34 &micro;g/mL it selects plasmids with a <em>cat</em> marker, which are common as compatible partners of ampicillin or kanamycin plasmids in co-transformations.</p>",
+  "example": "<p>For 1 L of LB at 34 &micro;g/mL add 1 mL of stock; for 25 &micro;g/mL add 0.735 mL. For 10 mL of stock weigh 0.34 g of chloramphenicol, dissolve in 10 mL of 100% ethanol and store without filtering (the ethanol sterilises it). For ten plates of 25 mL agar, you need 250 &micro;L of stock at 34 &micro;g/mL. In a classical plasmid amplification of ColE1-type plasmids, cultures grown to an OD<sub>600</sub> of 0.4&ndash;0.6 can be treated with chloramphenicol at about 170 &micro;g/mL to stop host chromosome replication while plasmid replication continues, increasing the plasmid yield.</p>",
+  "storage": "<p>Store at &minus;20&nbsp;&deg;C in a tightly closed tube to prevent evaporation of the ethanol, which would raise the concentration. It is stable for a year or more. Chloramphenicol plates are more stable than ampicillin plates and last for a month or more at 4&nbsp;&deg;C. Wear gloves and avoid skin contact and inhalation of the powder: chloramphenicol can cause serious blood disorders on exposure, and waste should be collected as chemical waste.</p>",
+  "use": "<p>Add the stock to media cooled to about 50&nbsp;&deg;C, so ethanol does not boil off and the drug is not degraded. The final ethanol concentration (0.1%) is harmless to bacteria. Pair chloramphenicol with ampicillin or kanamycin for two-plasmid systems, with each at its own working concentration, and re-streak colonies on the double-antibiotic plate. Do not use it with <em>cat</em>-containing strains unless you intend to select for resistance; some commonly used cloning strains and BACs carry <em>cat</em>.</p>",
+  "faq": [
+   [
+    "Why is chloramphenicol dissolved in ethanol and not water?",
+    "Its water solubility (about 2.5 mg/mL) is much lower than the 34 mg/mL needed for a 1000&times; stock; it dissolves easily in ethanol."
+   ],
+   [
+    "Is chloramphenicol cidal or static?",
+    "Static in most bacteria: it stops growth rather than killing the cells. Cells can resume growth when the drug is removed, which is why it is also used for plasmid amplification."
+   ],
+   [
+    "How long do chloramphenicol plates last?",
+    "Longer than most. Wrapped and kept at 4&nbsp;&deg;C in the dark, they remain selective for a month or more. As with any antibiotic plate, streak a sensitive control strain on a plate from the batch from time to time and discard the batch if colonies grow."
+   ]
+  ]
+ },
+ "10mg-ml-tetracycline": {
+  "why": "<p>Tetracycline binds the 30S ribosomal subunit and blocks the entry of aminoacyl-tRNA into the A site, inhibiting protein synthesis; it is bacteriostatic. The common resistance genes (such as <em>tetA</em> in pBR322) code for an efflux pump that removes the drug from the cell. The hydrochloride salt is soluble in water but unstable in solution, so the stock is made in 70% ethanol, which both dissolves and preserves it. Tetracycline chelates divalent cations, and its activity is reduced by magnesium and calcium in the medium.</p>",
+  "example": "<p>For 15 &micro;g/mL in 500 mL of LB add 0.75 mL of the 10 mg/mL stock; for 10 &micro;g/mL add 0.5 mL. To make 10 mL of stock dissolve 100 mg of tetracycline hydrochloride in 10 mL of 70% ethanol, mix until clear and store in a foil-wrapped tube. For ten plates (250 mL of agar) at 12.5 &micro;g/mL, add 312 &micro;L. Cool the agar to about 50&nbsp;&deg;C before adding, and pour plates in subdued light.</p>",
+  "storage": "<p>Tetracycline is light-sensitive and degrades into brown, inactive and toxic products, especially in aqueous solution; keep the stock at &minus;20&nbsp;&deg;C in an amber tube or wrapped in foil. Plates should be stored in the dark at 4&nbsp;&deg;C and used within about two to three weeks. Discard stocks or plates that have turned brown or in which a sensitive control strain starts to grow.</p>",
+  "use": "<p>Because magnesium antagonises tetracycline, selective media with high Mg<sup>2+</sup> (such as SOC or some rich media) reduce its activity; use LB for plates. Tetracycline selection requires a longer incubation than ampicillin, as colonies on tetracycline appear a little more slowly. In molecular genetics it is also used at low concentrations for inducible promoters (Tet-On and Tet-Off, which use doxycycline, a related compound) and for selecting loss of tetracycline-resistance plasmids by fusaric acid. Handle powder with gloves; avoid contact with skin and eyes.</p>",
+  "faq": [
+   [
+    "Why are my tetracycline plates brown?",
+    "Tetracycline degrades with light and time into a brown product. Make fresh plates, store them in the dark, and discard any with colour change."
+   ],
+   [
+    "Can I make a water stock of tetracycline?",
+    "A water stock is unstable and should be made fresh, filter-sterilised and used within a day or two. The 70% ethanol stock is the practical choice."
+   ],
+   [
+    "How should I choose between tetracycline and ampicillin for a plasmid with both markers?",
+    "Use whichever gives clearer selection in your strain: tetracycline avoids satellite colonies because resistance acts inside the cell rather than by degrading the drug in the plate, whereas ampicillin gives faster, larger colonies. Check that the strain does not carry a chromosomal tetracycline resistance gene, and keep the plates dark. When a construct carries both markers, select with one and confirm with the other by replica streaking."
+   ],
+   [
+    "What concentration of tetracycline kills a sensitive E. coli strain?",
+    "Most sensitive laboratory strains stop growing at 1&ndash;2 &micro;g/mL, but plasmid-borne efflux resistance needs 10&ndash;15 &micro;g/mL to separate resistant from sensitive cells reliably in plates. Test your own sensitive control on every new batch to confirm the plates are selective."
+   ]
+  ]
+ },
+ "iptg-1m-stock": {
+  "why": "<p>Isopropyl &beta;-D-1-thiogalactopyranoside (IPTG) is a molecular mimic of allolactose, the natural inducer of the <em>lac</em> operon. It binds the LacI repressor and releases it from the operator, so that transcription from <em>lac</em>, <em>tac</em>, <em>trc</em> and T7<em>lac</em> promoters starts. Unlike lactose, IPTG is not metabolised by &beta;-galactosidase, so its concentration stays constant during the culture. A 1 M stock is a 1000&times; concentrate for a final 1 mM and is easily diluted to lower concentrations, including 0.1 mM for gentle induction.</p>",
+  "example": "<p>For 1 L of culture induced at 0.5 mM add 500 &micro;L of the 1 M stock; for 0.1 mM, 100 &micro;L. To make 10 mL, dissolve 2.383 g of IPTG in 8 mL of water, make up to 10 mL and filter through 0.22 &micro;m. For blue&ndash;white screening spread 100 &micro;L of 100 mM IPTG (a 1:10 dilution of the stock) and 20 &micro;L of 50 mg/mL X-gal on a 90 mm plate and let it absorb before plating cells. A typical expression experiment: grow at 37&nbsp;&deg;C to OD<sub>600</sub> 0.5&ndash;0.8, cool to 18&ndash;25&nbsp;&deg;C, add 0.1&ndash;0.5 mM IPTG and shake overnight.</p>",
+  "storage": "<p>Filter-sterilise (do not autoclave) and store in 1 mL aliquots at &minus;20&nbsp;&deg;C, where it keeps for a year or more. At 4&nbsp;&deg;C a solution is stable for a month or two, if sterile. The powder is hygroscopic; keep it tightly closed. IPTG is of low toxicity, but avoid inhaling the powder, and dispose of used cultures and plates with biological waste.</p>",
+  "use": "<p>Optimal induction needs trial: high IPTG (1 mM) and high temperature give fast, high expression, often as insoluble inclusion bodies, while 0.05&ndash;0.2 mM at 16&ndash;25&nbsp;&deg;C gives slower expression and more soluble protein. With T7 systems in BL21(DE3), basal expression can be reduced with glucose (0.5&ndash;1%) or pLysS. Leaky expression of toxic genes is a common reason for poor growth before induction, and not an IPTG problem. Always include an uninduced control sample to compare on a gel.</p>",
+  "faq": [
+   [
+    "How much IPTG should I use?",
+    "For most expression strains 0.1&ndash;1 mM is the working range. Lower concentrations are gentler, and a pilot with 0.1, 0.5 and 1 mM, each at two temperatures, is a quick way to find the best condition."
+   ],
+   [
+    "Why do I need IPTG for blue&ndash;white screening?",
+    "It induces expression of the <em>lacZ</em> alpha fragment from the vector, so that colonies without an insert make functional &beta;-galactosidase and turn blue on X-gal, while those with an insert, which disrupts the gene, stay white."
+   ]
+  ]
+ }
+}
