@@ -132,8 +132,9 @@
             fig.errorBar(i, d[i].mean - e, d[i].mean + e, { color: st.style === "dot" ? c : "#1a1a1a", cap: fig.bandWidth() * 0.18, upperOnly: false });
           }
           if (st.style !== "box" && (st.style === "dot" || st.points)) {
-            const w = fig.bandWidth() * 0.3;
-            g.forEach((y, k) => fig.point(i, y, { offset: P.jitter(k, i) * w, size: 3.6,
+            // Beeswarm: replicates that would overlap move sideways, within 60% of the bar's width.
+            const offs = fig.swarm(g, { size: 3.6, frac: 0.6 });
+            g.forEach((y, k) => fig.point(i, y, { offset: offs[k], size: 3.6,
               fill: st.style === "dot" ? c : "#1a1a1a", opacity: st.style === "dot" ? 0.85 : 0.55 }));
           }
           if (st.style === "dot") fig.hline(i, d[i].mean, { color: "#1a1a1a", width: 2, frac: 0.55 });
