@@ -3,8 +3,22 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.5.0";
+  root.XK.version = "4.6.0";
   root.XK.updates = [
+    {
+      "version": "4.6.0",
+      "date": "2026-12-22",
+      "title": "Thermocycler profile builder",
+      "text": "designs PCR, touchdown, fast qPCR, Gibson and digest programs, draws the temperature curve with the exact run time in hh:mm:ss, takes Ta…",
+      "href": "#/thermocycler-builder"
+    },
+    {
+      "version": "4.6.0",
+      "date": "2026-12-22",
+      "title": "Hardware bridge console",
+      "text": "sends commands to a serial lab device with WebSerial, hands a protocol to a local robot companion on localhost:8765, or rehearses on a…",
+      "href": "#/hardware-bridge"
+    },
     {
       "version": "4.5.0",
       "date": "2026-12-22",
@@ -46,21 +60,7 @@
       "title": "Bench Log is now named in full",
       "text": "in the top bar, and both the Bench Log and Tubes panels open with a friendly \"?",
       "href": "#/log"
-    },
-    {
-      "version": "4.2.0",
-      "date": "2026-12-22",
-      "title": "Researcher feedback and testimonials",
-      "text": "add a quiet rotating quote banner above the home page footer and a Feedback button at the bottom of the sidebar that opens a short…",
-      "href": "#/molarity"
-    },
-    {
-      "version": "4.1.0",
-      "date": "2026-12-18",
-      "title": "Guided lab walkthroughs on the home page",
-      "text": "walk a new visitor through three bench stories (stock tube to 96-well dosing, plate and qPCR readings to figures, Sanger CRISPR and RNA-seq…",
-      "href": "#/serial-dilution"
     }
   ];
-  root.XK.recentTools = ["liquid-class-tuner","plate-reader-analyzer","robot-protocol-compiler"];
+  root.XK.recentTools = ["thermocycler-builder","hardware-bridge","liquid-class-tuner","plate-reader-analyzer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

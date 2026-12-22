@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hardware Bridge: WebSerial Lab Device Console | Xook</title>
+  <meta name="description" content="Send G-code or serial commands to lab hardware from the browser with WebSerial, hand a protocol to a local robot, or rehearse on a virtual device, with STOP and a dry-run guard.">
+  <link rel="canonical" href="https://xook.uk/hardware-bridge-calculator">
+  <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
+  <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xook">
+  <meta property="og:title" content="Hardware Bridge: WebSerial Lab Device Console | Xook">
+  <meta property="og:description" content="Send G-code or serial commands to lab hardware from the browser with WebSerial, hand a protocol to a local robot, or rehearse on a virtual device, with STOP and a dry-run guard.">
+  <meta property="og:url" content="https://xook.uk/hardware-bridge-calculator">
+  <meta property="og:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hardware Bridge: WebSerial Lab Device Console | Xook">
+  <meta name="twitter:description" content="Send G-code or serial commands to lab hardware from the browser with WebSerial, hand a protocol to a local robot, or rehearse on a virtual device, with STOP and a dry-run guard.">
+  <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xook">
+  <link rel="stylesheet" href="css/app.css?v=63105730b4">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Hardware bridge console (Xook)","url":"https://xook.uk/hardware-bridge-calculator","inLanguage":"en","keywords":"hardware bridge webserial web serial usb serial arduino syringe pump peristaltic pump shaker balance g-code gcode command sender serial terminal baud 9600 115200 local companion localhost 8765 pylabrobot opentrons websocket virtual device simulator emergency stop interlock dry run lab automation closed loop","description":"Send G-code or serial commands to lab hardware from the browser with WebSerial, hand a protocol to a local robot, or rehearse on a virtual device, with STOP and a dry-run guard.","softwareVersion":"4.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Send commands to a serial lab device from the browser, hand a protocol to a local robot companion, or rehearse on a virtual device, with a dry-run guard and STOP.","Simulations & workflows","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Simulations & workflows","item":"https://xook.uk/#cat-simulations-workflows"},{"@type":"ListItem","position":3,"name":"Hardware bridge console","item":"https://xook.uk/hardware-bridge-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I connect an Arduino or lab device to the browser?","acceptedAnswer":{"@type":"Answer","text":"Open this page in Chrome or Edge on a computer, choose WebSerial, pick 9600 or 115200 baud to match your firmware, and press Connect. The browser asks you to choose the port. Commands are sent one line at a time and the terminal shows everything sent and received. Firefox and Safari do not support WebSerial."}},{"@type":"Question","name":"What is the local companion?","acceptedAnswer":{"@type":"Answer","text":"A short Python receiver (14 lines) that listens on 127.0.0.1:8765 on your own computer. Xook posts a protocol to it with one click and the receiver saves the file for you to read and run, so nothing is uploaded to a cloud service. Only localhost addresses are accepted."}},{"@type":"Question","name":"Can I try it without any hardware?","acceptedAnswer":{"@type":"Answer","text":"Yes. The virtual hardware simulator answers G-code style commands (moves, homing, a heater, a dwell and status requests) and reports telemetry, so you can test a command list, the dry-run preview and the STOP button with nothing plugged in."}},{"@type":"Question","name":"Does the STOP button work as an emergency stop?","acceptedAnswer":{"@type":"Answer","text":"No. STOP stops Xook sending further commands and sends your stop command (M112 by default) to the device. A device that can move or heat needs a hardware emergency stop within reach as well."}},{"@type":"Question","name":"How does it connect to the Robot protocol compiler?","acceptedAnswer":{"@type":"Answer","text":"Press Send to Hardware Bridge in the compiler or the thermocycler builder. The script arrives in the companion tab; run the preview, confirm, and press Send Protocol to Local Robot. Your receiver saves the file and nothing runs until you run it."}},{"@type":"Question","name":"Where are hardware runs recorded?","acceptedAnswer":{"@type":"Answer","text":"Every serial or companion run is written to the Bench Log with the mode, how many commands were sent, whether it was stopped, and a fingerprint of the commands, so the record shows exactly what was run."}}]}]</script>
+  <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
+  <script>if(!location.hash)history.replaceState(null,"","#/hardware-bridge");</script>
+</head>
+<body>
+  <!-- GENERATED by scripts/build-pages.mjs from scripts/page-template.html. Edit the template, not this file. -->
+  <div id="app"></div>
+  <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
+
+  <article id="page-info" class="page-info" data-tool="hardware-bridge">
+    <h1 class="seo-h1">Hardware Bridge: WebSerial Console for Lab Devices & Local Robots</h1>
+    <h2>About the Hardware bridge console tool</h2>
+    <p>Send commands to a serial lab device from the browser, hand a protocol to a local robot companion, or rehearse on a virtual device, with a dry-run guard and STOP.</p>
+    <h3>How the bridge keeps a run safe</h3>
+    <p><b>Dry-run guard:</b> a real device is written to only after the exact command text has been through the preview, which replays it on a virtual device and lists duration, end position and heater targets. Editing a command afterwards cancels the preview.</p><p><b>Human in the loop:</b> you confirm that you are at the instrument before each send. An emergency-stop line typed into the list is refused, and after STOP nothing is sent until you reset the latch.</p><p><b>Streaming:</b> commands go one line at a time and the next waits for the device&rsquo;s <code>ok</code>, or a short delay if the device does not answer. An error reply or a timeout ends the run.</p><p>Scope: the virtual device and the guard are tested. The WebSerial and local companion paths have not been tried on physical hardware by the authors, and a software STOP is not an emergency stop.</p>
+    <h3>How do I connect an Arduino or lab device to the browser?</h3>
+    <p>Open this page in Chrome or Edge on a computer, choose WebSerial, pick 9600 or 115200 baud to match your firmware, and press Connect. The browser asks you to choose the port. Commands are sent one line at a time and the terminal shows everything sent and received. Firefox and Safari do not support WebSerial.</p>
+    <h3>What is the local companion?</h3>
+    <p>A short Python receiver (14 lines) that listens on 127.0.0.1:8765 on your own computer. Xook posts a protocol to it with one click and the receiver saves the file for you to read and run, so nothing is uploaded to a cloud service. Only localhost addresses are accepted.</p>
+    <h3>Can I try it without any hardware?</h3>
+    <p>Yes. The virtual hardware simulator answers G-code style commands (moves, homing, a heater, a dwell and status requests) and reports telemetry, so you can test a command list, the dry-run preview and the STOP button with nothing plugged in.</p>
+    <h3>Does the STOP button work as an emergency stop?</h3>
+    <p>No. STOP stops Xook sending further commands and sends your stop command (M112 by default) to the device. A device that can move or heat needs a hardware emergency stop within reach as well.</p>
+    <h3>How does it connect to the Robot protocol compiler?</h3>
+    <p>Press Send to Hardware Bridge in the compiler or the thermocycler builder. The script arrives in the companion tab; run the preview, confirm, and press Send Protocol to Local Robot. Your receiver saves the file and nothing runs until you run it.</p>
+    <h3>Where are hardware runs recorded?</h3>
+    <p>Every serial or companion run is written to the Bench Log with the mode, how many commands were sent, whether it was stopped, and a fingerprint of the commands, so the record shows exactly what was run.</p>
+    <h2>A typical bench scenario</h2>
+    <p>You compiled a plate-filling protocol for an OT-2. Press <i>Send to Hardware Bridge</i>, start the 14-line receiver on the lab computer, run the preview, tick the confirmation and press <i>Send Protocol to Local Robot</i>. The file appears in ./received, you read it, and you run it with opentrons_simulate before the robot does.</p>
+    <h2>Driving lab hardware from the browser, safely</h2>
+    <p>The browser can talk to a USB device directly, which turns a home-built pump, shaker or balance into something a protocol can drive. The risk is the same as with any machine: it does what it is told.</p>
+    <h3>Before you connect</h3>
+    <ul>
+    <li><b>Match the baud rate</b> and line ending to the firmware. 115200 is common for G-code controllers, 9600 for simple sketches.</li>
+    <li><b>Try a dummy load first.</b> Water instead of reagent, an empty plate, the heater off.</li>
+    <li><b>Keep a hardware stop within reach.</b> A software STOP depends on the computer, the cable and the firmware all working.</li>
+    </ul>
+    <h3>Preview, confirm, send</h3>
+    <p>The preview shows how long the commands take, where they end and which ones heat or home an axis. Confirming that you are at the instrument is a deliberate step, not a formality.</p>
+    <h3>Handing a protocol to a robot</h3>
+    <p>A robot protocol is code. The companion saves it and never runs it, so you read it first. Compile it in the <a href="robot-protocol-compiler-calculator">robot protocol compiler</a> or design a thermal program in the <a href="thermocycler-builder-calculator">thermocycler profile builder</a>, send it here, and run it with the vendor&rsquo;s own tools.</p>
+    <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
+    <h2>More simulations &amp; workflows tools</h2>
+    <p><a href="gel-sim-calculator">Agarose &amp; SDS-PAGE gel simulator</a> · <a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="biochem-sim-calculator">Biochem equation visualizer</a> · <a href="cloning-sim-calculator">In-silico cloning simulator</a> · <a href="liquid-class-tuner-calculator">Liquid class tuner</a> · <a href="plate-map-designer-calculator">Plate map designer</a> · <a href="plate-reader-analyzer-calculator">Plate reader analyzer</a> · <a href="robot-protocol-compiler-calculator">Robot protocol compiler</a> · <a href="crispr-edit-calculator">Sanger CRISPR editing analyzer</a> · <a href="thermocycler-builder-calculator">Thermocycler profile builder</a> · <a href="lab-flow-calculator">Wet-lab flow simulator</a></p>
+    <h2>Often used with</h2>
+    <p><a href="robot-protocol-compiler-calculator">Robot protocol compiler</a> · <a href="thermocycler-builder-calculator">Thermocycler profile builder</a> · <a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="liquid-class-tuner-calculator">Liquid class tuner</a></p>
+  </article>
+
+  <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
+  <script src="js/version.js?v=63105730b4"></script>
+  <script src="js/lib/units.js?v=63105730b4"></script>
+  <script src="js/lib/legacy-keys.js?v=63105730b4"></script>
+  <script src="js/lib/bench-log.js?v=63105730b4"></script>
+  <script src="js/lib/bench-mode.js?v=63105730b4"></script>
+  <script src="js/lib/bench.js?v=63105730b4"></script>
+  <script src="js/lib/command-palette.js?v=63105730b4"></script>
+  <script src="js/lib/feedback.js?v=63105730b4"></script>
+  <script src="js/lib/labdata.js?v=63105730b4"></script>
+  <script src="js/lib/methods-cite.js?v=63105730b4"></script>
+  <script src="js/lib/nucleic.js?v=63105730b4"></script>
+  <script src="js/lib/onboarding.js?v=63105730b4"></script>
+  <script src="js/lib/pipe-payloads.js?v=63105730b4"></script>
+  <script src="js/lib/pipe.js?v=63105730b4"></script>
+  <script src="js/lib/plate.js?v=63105730b4"></script>
+  <script src="js/lib/qr.js?v=63105730b4"></script>
+  <script src="js/lib/quick-guide.js?v=63105730b4"></script>
+  <script src="js/lib/seq.js?v=63105730b4"></script>
+  <script src="js/lib/share.js?v=63105730b4"></script>
+  <script src="js/lib/solutions.js?v=63105730b4"></script>
+  <script src="js/lib/star-counts.js?v=63105730b4"></script>
+  <script src="js/lib/testimonials.js?v=63105730b4"></script>
+  <script src="js/lib/tubes.js?v=63105730b4"></script>
+  <script src="js/ui.js?v=63105730b4"></script>
+  <script src="js/icons.js?v=63105730b4"></script>
+  <script src="js/ads.js?v=63105730b4"></script>
+  <script src="js/store.js?v=63105730b4"></script>
+  <script src="js/tools-manifest.js?v=63105730b4"></script>
+
+  <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
+  <script src="js/lib/figui.js?v=63105730b4"></script>
+  <script src="js/lib/hardware-bridge.js?v=63105730b4"></script>
+  <script src="js/tools/hardware-bridge.js?v=63105730b4"></script>
+
+  <script src="js/app.js?v=63105730b4"></script>
+</body>
+</html>

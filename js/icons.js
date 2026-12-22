@@ -101,6 +101,12 @@
   // A plate with a rising curve: the plate reader analyzer.
   I["plate-reader-analyzer"] = '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 16c3 0 3-8 6-8s2 0 6-1"/><circle cx="7" cy="16" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/>';
 
+  // A temperature curve with a step profile over a block: the thermocycler profile builder.
+  I["thermocycler-builder"] = '<path d="M3 18h4V8h4v6h4V6h6"/><path d="M3 21h18"/>';
+
+  // A plug and a signal line: the hardware bridge console.
+  I["hardware-bridge"] = '<rect x="4" y="9" width="9" height="6" rx="1.500"/><path d="M13 12h3M2 12h2"/><path d="M16 9v6M19 7.500c1.500 2.500 1.500 6.500 0 9"/>';
+
   // A Sanger trace whose peaks turn into a double trace after the cut mark (dashed line).
   I["crispr-edit"] = '<path d="M3 15c1.5 0 1.5-6 3-6s1.5 6 3 6" /><path d="M12 3v18" stroke-dasharray="2 2"/>'
     + '<path d="M13 15c1.5 0 1.5-7 3-7s1.5 7 3 7M14.5 15c1.5 0 1.5-3.5 3-3.5s1.5 3.5 3 3.5"/><path d="M3 19h18"/>';

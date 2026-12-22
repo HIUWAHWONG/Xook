@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-71 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
+73 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
 
 # Tools
 
@@ -795,6 +795,39 @@ A: Yes. All of these seamless cloning kits join fragments through terminal homol
 
 Designing Gibson overlaps: The overlap, not the primer, is what matters 20–40 bp of homology, with the overlap itself at T_m ≥ 48 °C, is the usual target. Shorter overlaps anneal too weakly during the 50 °C incubation; much longer ones make expensive primers without improving the join. GC-rich overlaps can be shorter; AT-rich regions need the full 40. What makes an assembly fail Repeats and homology elsewhere. Two fragments sharing a terminator or a promoter sequence will assemble in the wrong order. Check every junction against the whole construct, not just its neighbour. Uncut or singly cut vector. Run a vector-only control through the assembly and transformation. If that plate has colonies, your background is the vector, not the assembly. Too much DNA. 0.02–0.5 pmol of fragments in total, with equimolar inserts and a 2–3 fold molar excess of insert over vector for a two-piece assembly. More DNA gives more concatemer, not more clones. Hairpins at the junction. The exonuclease chews back 5′ ends; a hairpin at the new end stalls the anneal. Check the annealing regions of each primer in the primer & oligo tool, and linearise the vector cleanly with help from restriction digest. Worked example Known: the upstream vector ends ...GGTACCGAGCTCGGATCC, the insert starts ATGGTGAGCAAGGGCGAGGAGCTG, and you want a 20 bp overlap plus a 24 bp annealing region.Step 1: the forward primer is the last 20 bp of vector (ttggtaccgagctcggatcc) joined to the first 24 bp of insert, so 20 + 24 = 44 nt.Step 2: the reverse primer is the reverse complement of the first 20 bp downstream plus the reverse complement of the insert's last 24 bp, also 44 nt. Both annealing regions come out at T_m ≈ 62.5 °C, inside the 5 °C window. Press Design Gibson Primers after loading. Load this example into the calculator →
 
+## Hardware bridge console
+
+URL: https://xook.uk/hardware-bridge
+Category: Simulations & workflows
+
+Send commands to a serial lab device from the browser, hand a protocol to a local robot companion, or rehearse on a virtual device, with a dry-run guard and STOP.
+
+How it is calculated: Dry-run guard: a real device is written to only after the exact command text has been through the preview, which replays it on a virtual device and lists duration, end position and heater targets. Editing a command afterwards cancels the preview. Human in the loop: you confirm that you are at the instrument before each send. An emergency-stop line typed into the list is refused, and after STOP nothing is sent until you reset the latch. Streaming: commands go one line at a time and the next waits for the device’s ok, or a short delay if the device does not answer. An error reply or a timeout ends the run. Scope: the virtual device and the guard are tested. The WebSerial and local companion paths have not been tried on physical hardware by the authors, and a software STOP is not an emergency stop.
+
+Used for: hardware bridge webserial web serial usb serial arduino syringe pump peristaltic pump shaker balance g-code gcode command sender serial terminal baud 9600 115200 local companion localhost 8765 pylabrobot opentrons websocket virtual device simulator emergency stop interlock dry run lab automation closed loop
+
+Q: How do I connect an Arduino or lab device to the browser?
+A: Open this page in Chrome or Edge on a computer, choose WebSerial, pick 9600 or 115200 baud to match your firmware, and press Connect. The browser asks you to choose the port. Commands are sent one line at a time and the terminal shows everything sent and received. Firefox and Safari do not support WebSerial.
+
+Q: What is the local companion?
+A: A short Python receiver (14 lines) that listens on 127.0.0.1:8765 on your own computer. Xook posts a protocol to it with one click and the receiver saves the file for you to read and run, so nothing is uploaded to a cloud service. Only localhost addresses are accepted.
+
+Q: Can I try it without any hardware?
+A: Yes. The virtual hardware simulator answers G-code style commands (moves, homing, a heater, a dwell and status requests) and reports telemetry, so you can test a command list, the dry-run preview and the STOP button with nothing plugged in.
+
+Q: Does the STOP button work as an emergency stop?
+A: No. STOP stops Xook sending further commands and sends your stop command (M112 by default) to the device. A device that can move or heat needs a hardware emergency stop within reach as well.
+
+Q: How does it connect to the Robot protocol compiler?
+A: Press Send to Hardware Bridge in the compiler or the thermocycler builder. The script arrives in the companion tab; run the preview, confirm, and press Send Protocol to Local Robot. Your receiver saves the file and nothing runs until you run it.
+
+Q: Where are hardware runs recorded?
+A: Every serial or companion run is written to the Bench Log with the mode, how many commands were sent, whether it was stopped, and a fingerprint of the commands, so the record shows exactly what was run.
+
+At the bench: You compiled a plate-filling protocol for an OT-2. Press Send to Hardware Bridge, start the 14-line receiver on the lab computer, run the preview, tick the confirmation and press Send Protocol to Local Robot. The file appears in ./received, you read it, and you run it with opentrons_simulate before the robot does.
+
+Driving lab hardware from the browser, safely: The browser can talk to a USB device directly, which turns a home-built pump, shaker or balance into something a protocol can drive. The risk is the same as with any machine: it does what it is told. Before you connect Match the baud rate and line ending to the firmware. 115200 is common for G-code controllers, 9600 for simple sketches. Try a dummy load first. Water instead of reagent, an empty plate, the heater off. Keep a hardware stop within reach. A software STOP depends on the computer, the cable and the firmware all working. Preview, confirm, send The preview shows how long the commands take, where they end and which ones heat or home an axis. Confirming that you are at the instrument is a deliberate step, not a formality. Handing a protocol to a robot A robot protocol is code. The companion saves it and never runs it, so you read it first. Compile it in the robot protocol compiler or design a thermal program in the thermocycler profile builder, send it here, and run it with the vendor’s own tools.
+
 ## In-silico cloning simulator
 
 URL: https://xook.uk/cloning-sim
@@ -1505,6 +1538,39 @@ A: Send them to cell count & seeding or CFU/mL.
 At the bench: You are counting trypan-blue-stained cells in a haemocytometer. Press one key for each live cell and another for each dead cell, undo a slip without losing the rest, and read the viability and totals when the squares are done, so there is no pencil tally to retype.
 
 Counting by hand without losing the count: Keyboard, not mouse Counting down a microscope means eyes on the eyepiece, not on a screen. Space or 1 for the first channel, 2 for the second, U to undo a slip and R to reset — so you can count a chamber without looking up. Turn the click sound on if you need confirmation that a press registered; it is off by default because a shared lab does not want it. Two channels, one decision. Live and dead, or two colony morphologies: counting both at once gives the proportion directly, and the undo removes the last click whichever channel it went to. 20–200 per field is the useful window, the same as a haemocytometer square. Below about 20 the proportion is dominated by its own scatter. Count the same squares every time — the four corners, including cells touching the top and left lines and excluding bottom and right — or the counts are not comparable between operators. Mix before loading. Cells settle in a tube within a minute. Counts pipe straight into cell count & seeding and CFU/mL.
+
+## Thermocycler profile builder
+
+URL: https://xook.uk/thermocycler-builder
+Category: Simulations & workflows
+
+Design a PCR, touchdown, qPCR, Gibson or digest profile, see the temperature curve and exact run time, and export Opentrons or PyLabRobot code.
+
+How it is calculated: Run time: every step is held for its set time, so the hold total is exact. Between two steps the block moves at the heating rate (default 4 °C/s) or the cooling rate (2 °C/s), or at the step’s own ramp rate: time = |&Delta;T| ÷ rate. The lid warm-up and the first approach from room temperature are not counted. Annealing and extension: Ta is the lower primer Tm minus 5 °C, kept between 40 and 72 °C. Extension is the amplicon length in kb times the polymerase speed (Taq 60 s/kb, Phusion or Q5 30 s/kb, Pfu 120 s/kb), at least 10 s. Touchdown: a step with a per-cycle change moves by that many degrees every cycle. Scope: the exported scripts were run in the Opentrons and PyLabRobot simulators, not on an instrument, and the Opentrons Thermocycler records no fluorescence.
+
+Used for: thermocycler pcr program touchdown pcr qpcr cycling annealing temperature ta extension time ramp rate heated lid gibson assembly restriction digest heat inactivation run time hh:mm:ss opentrons thermocycler module gen2 execute_profile set_lid_temperature pylabrobot incubator profile simulator
+
+Q: How long will my PCR program take?
+A: Enter the steps and the tool adds every hold exactly, then adds the time the block takes to move between temperatures at the instrument’s heating and cooling rate. A standard 30-cycle 3-step PCR with a 3 minute start and a 5 minute final extension comes to about 1 hour 22 minutes. The lid warm-up is not included, so book about five extra minutes.
+
+Q: How do I choose the annealing temperature and extension time?
+A: Paste or send the primer Tm values and the amplicon length. The tool sets Ta to the lower primer Tm minus 5 °C and the extension time to the amplicon length in kb times the polymerase speed (60 s/kb for Taq, 30 s/kb for Phusion or Q5). High-fidelity polymerases publish their own Ta rules, and the manufacturer’s calculator wins when they differ.
+
+Q: What is a touchdown PCR?
+A: A touchdown PCR starts with an annealing temperature a few degrees above the expected Ta and lowers it by about 1 °C every cycle until it reaches Ta, then continues at Ta. The first cycles are the most specific, so the correct product gets a head start. Set a negative &Delta; °C/cycle on the annealing step to build one.
+
+Q: Can I run this on an Opentrons Thermocycler?
+A: Yes. Export the Opentrons Python API script for the Thermocycler Module Gen2 on an OT-2 or Flex. It sets the lid temperature, runs the profile with execute_profile, and pauses so you can load the plate. Check it with opentrons_simulate first. A PyLabRobot script is available for the same profile and starts in dry-run mode.
+
+Q: Does a 2-step fast qPCR profile record fluorescence?
+A: The profile runs, but the Opentrons Thermocycler has no optical module, so it cannot read fluorescence. Use the program for a block that does, or for an end-point PCR.
+
+Q: What lid temperature should I use?
+A: 105 °C is the usual lid for PCR so that no condensation forms on the cap. For a 37 °C digest or a 50 °C Gibson assembly 75 °C is enough; the lid should stay at least 5 °C above the hottest block step.
+
+At the bench: You designed a 1.2 kb amplicon with primers at Tm 62 and 60 °C and will use Taq. Press Send to Thermocycler Builder in the primer designer: Ta becomes 55 °C and the extension 72 s. The 30-cycle program takes just under 1 h 30 min.
+
+Planning a thermal program and instrument time: A thermocycler program is a list of temperatures and times. Most of the time is spent in the cycling stage, so a few seconds saved per step is minutes saved per run. Annealing and extension Annealing usually sits 3–5 °C below the lower primer Tm. Too low gives extra bands, too high gives no product. A gradient run is the honest way to settle it. Extension follows the polymerase: about 1 minute per kb for Taq, 15–30 seconds per kb for Phusion or Q5. Use the manufacturer’s table for anything else. Touchdown trades a few extra cycles for specificity: start high, drop 1 °C per cycle, then finish at the real Ta. Not only PCR A Gibson assembly is one hour at 50 °C. A restriction digest is an hour at 37 °C and a heat step to inactivate the enzyme (check the enzyme’s datasheet: not every enzyme can be heat-inactivated). Both fit the same editor. From design to robot Design the primers in the primer designer, send the pair here, then export the script and open it in the hardware bridge to hand it to a local robot. Plan the mix in the PCR master mix calculator.
 
 ## Transfection mix
 

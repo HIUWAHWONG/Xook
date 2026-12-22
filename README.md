@@ -2,10 +2,10 @@
 
 # Xook — Free, Offline-Capable Molecular Biology & Lab Workbench
 
-**71 browser-based tools for the bench: cloning, qPCR, plots, buffers and plates. No sign-up, no upload.**
+**73 browser-based tools for the bench: cloning, qPCR, plots, buffers and plates. No sign-up, no upload.**
 
 [![Live App](https://img.shields.io/badge/Live%20App-xook.uk-1f6feb)](https://xook.uk)
-[![Release](https://img.shields.io/badge/release-v4.2.0-2da44e)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v4.6.0-2da44e)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Client-side](https://img.shields.io/badge/100%25-client--side-8250df)](#your-data-stays-yours)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25019876.svg)](https://doi.org/10.5281/zenodo.25019876)
@@ -25,7 +25,7 @@
 
 ## Why researchers use Xook
 
-- **71 interactive tools** across cloning, sequence analysis, plotting and statistics, cell culture and solution prep, plus 40 buffer recipes and 20 reference tables.
+- **73 interactive tools** across cloning, sequence analysis, plotting and statistics, cell culture and solution prep, plus 40 buffer recipes and 20 reference tables.
 - **Client-side privacy.** Calculations run in your browser; sequences and data are never uploaded.
 - **Offline PWA.** Install it from Chrome or Edge (or Add to Home Screen on iOS) and it keeps working without a connection.
 - **Bench Log.** Your calculations from the last seven days, copied as Markdown for any electronic lab notebook in one click.
@@ -96,6 +96,8 @@ Every link opens the tool on its own page at xook.uk.
 | [Automated liquid handler simulator](https://xook.uk/liquid-handler-calculator) | Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist. |
 | [Robot protocol compiler](https://xook.uk/robot-protocol-compiler-calculator) | Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first. |
 | [Liquid class tuner](https://xook.uk/liquid-class-tuner-calculator) | Pipetting technique and robot flow rates, air gap and delays for viscous, volatile and foaming liquids; apply them to the robot compiler. |
+| [Thermocycler profile builder](https://xook.uk/thermocycler-builder-calculator) | Design a PCR, touchdown, fast qPCR, Gibson or digest program, see the curve and exact run time, and export Opentrons or PyLabRobot code. |
+| [Hardware bridge console](https://xook.uk/hardware-bridge-calculator) | Send commands to a serial lab device with WebSerial, hand a protocol to a local robot companion, or rehearse on a virtual device, with STOP and a dry-run guard. |
 | [Bead cleanup simulator](https://xook.uk/bead-cleanup-simulator-calculator) | SPRI bead volumes for single and double-sided size selection, a modelled size profile and exportable automation steps. |
 | [Bench timers](https://xook.uk/timers-calculator) | Run several named countdowns at once for incubations, spins and washes. |
 | [Buffer pH & recipe](https://xook.uk/buffer-ph-calculator) | Work out what to weigh for a buffer at a given pH, and what that pH becomes at the temperature you use it. |
@@ -152,7 +154,8 @@ Xook is growing from a zero-login wet-lab calculator suite into a browser-based 
 | **1. Bench-side calculator & simulation suite** | Live | 66 zero-login tools for molecular biology, cloning, buffer recipes and statistical plotting. Offline PWA, a 7-day `Bench Log` with one-click ELN Markdown export, and a `Tube` rack & QR label generator. |
 | **2. Plate mapping & standardized worklist middleware** | Live | Interactive 96/384-well plate layout designer with guided human pipetting mode. SPRI magnetic bead cleanup and fragment size-selection simulator. Vendor-neutral transfer worklist export (`CSV` and structured `JSON`). |
 | **3. Physical lab automation & robot protocol compiler** | Live (4.4) | Interactive SBS deck layout designer and visual dry-run simulator (pipette volume-bound and tip-count validation). One-click compilation to executable **Opentrons Python Protocol API** and hardware-agnostic **PyLabRobot** scripts. Structured protocol schema export (`LabOP` / `MCP`-compatible JSON) for reproducible self-driving lab workflows. The schema export is still planned. |
-| **4. Closed-loop lab automation** | Live (4.5) | Design (plate map) → liquid tuning (`Liquid class tuner`) → robot execution (compiler) → plate reader QC (`Plate reader analyzer`, linear and 4PL standard curves, replicate CV flags) → cherry-pick worklist back to the compiler. Hardware control from the browser is planned. |
+| **4. Closed-loop lab automation** | Live (4.5) | Design (plate map) → liquid tuning (`Liquid class tuner`) → robot execution (compiler) → plate reader QC (`Plate reader analyzer`, linear and 4PL standard curves, replicate CV flags) → cherry-pick worklist back to the compiler. Thermal profiles (`Thermocycler profile builder`) feed the same robots. |
+| **5. Hardware execution layer** | Live (4.6) | `Hardware bridge console`: WebSerial for open-source lab hardware, a local companion on `localhost:8765` that receives a protocol from the compiler, a virtual device for rehearsal, a dry-run guard, STOP and Bench Log records. The WebSerial and companion paths are not yet tested on physical instruments. |
 
 ## Local development & contributing
 

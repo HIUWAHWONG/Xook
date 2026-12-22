@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.6.0 (2026-12-22)
+
+- [Thermocycler profile builder](#/thermocycler-builder) designs PCR, touchdown, fast qPCR, Gibson and digest programs, draws the temperature curve with the exact run time in hh:mm:ss, takes Ta and extension time from the primer designer, and exports Opentrons Thermocycler Gen2 and PyLabRobot code.
+- [Hardware bridge console](#/hardware-bridge) sends commands to a serial lab device with WebSerial, hands a protocol to a local robot companion on localhost:8765, or rehearses on a virtual device, with a dry-run guard, STOP and automatic Bench Log records. The robot protocol compiler gets a Send to Hardware Bridge button.
+
 ## 4.5.0 (2026-12-22)
 
 - [Liquid class tuner](#/liquid-class-tuner) turns a liquid, tip size, volume and temperature into a bench technique card and robot flow rates, air gap, blow-out and delays; Apply to Robot Compiler makes the robot protocol compiler use them in its Opentrons and PyLabRobot scripts.
