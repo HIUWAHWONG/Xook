@@ -381,12 +381,15 @@
         });
         const dl = btn("Download .py", () => XK.data.download(fmtId === "pylabrobot" ? "xook-pylabrobot-protocol.py" : "xook-opentrons-protocol.py", g.text, "text/x-python;charset=utf-8"));
         const wl = btn("Worklist (.csv)", () => XK.data.download("xook-robot-worklist.csv", R.rowsToCsv(R.parseWorklistText(table.value).rows), "text/csv;charset=utf-8"));
+        const bridge = btn("Send to Hardware Bridge \u2192", () => XK.sendTo("hardware-bridge", { kind: "robot-script", language: "python", format: fmtId,
+          title: protoTitle || "Xook robot protocol", filename: fmtId === "pylabrobot" ? "xook-pylabrobot-protocol.py" : "xook-opentrons-protocol.py", text: g.text }), "btn-primary",
+          "Open the Hardware Bridge with this script, ready for a dry-run preview and a send to a local companion");
         const wj = btn("Worklist (.json)", () => XK.data.download("xook-robot-worklist.json", R.worklistJson(R.parseWorklistText(table.value).rows, st.deckText, { version: XK.version, deck: st.deck }), "application/json;charset=utf-8"));
-        if (g.error) { pre.textContent = g.error; copy.disabled = dl.disabled = true; } else pre.textContent = g.text;
+        if (g.error) { pre.textContent = g.error; copy.disabled = dl.disabled = bridge.disabled = true; } else pre.textContent = g.text;
         const lines = g.text ? g.text.split("\n").length - 1 : 0;
         scriptHost.appendChild(h("section", { class: "card" }, h("h2", { class: "card-title" }, "Script"),
           h("div", { class: "fig-opts" }, F.field("Format", fmtSel), commentsBox),
-          h("p", { class: "tally-actions" }, copy, dl, wl, wj),
+          h("p", { class: "tally-actions" }, copy, dl, wl, wj, bridge),
           h("p", { class: "hint" }, g.error ? g.error : (fmtId === "pylabrobot"
             ? lines + " lines. Replace OT_ROBOT_IP with your robot's address; the script is written for PyLabRobot 0.2 and an OT-2. Magnet and pause steps wait for you to press Enter."
             : lines + " lines for " + R.DECKS[st.deck].robotType + ", apiLevel " + R.API_LEVEL + ". Check it with opentrons_simulate before the robot runs it.")),

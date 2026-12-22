@@ -194,7 +194,8 @@
   "guide": "<h3>Overage is pipetting, not biology</h3>\n<p>Six reactions drawn from exactly six reactions' worth leaves the last tube short, because some mix stays on the\nwalls and in the tip. 10% covers a handful of tubes; 15&ndash;20% is more honest across a plate, and a strip of eight\nneeds more than a single tube of the same volume.</p>\n<h3>What belongs in the mix and what does not</h3>\n<ul>\n<li><b>Everything except the template</b> goes in the master mix. Template added separately is what makes the\nno-template control meaningful.</li>\n<li><b>Keep any single component above 1 &micro;L per reaction.</b> Below that, make an intermediate dilution: a\n0.2 &micro;L addition of primer carries more error than the primer concentration itself.</li>\n<li><b>Polymerase last, and keep it cold.</b> It is in glycerol, so it sinks; add it to the assembled mix and invert\nrather than vortex.</li>\n</ul>\n<h3>Typical 25 &micro;L reaction</h3>\n<p>2.5 &micro;L 10&times; buffer, 0.5 &micro;L dNTPs (10 mM each), 0.5 &micro;L of each primer at 10 &micro;M\n(0.2 &micro;M final), 0.125 &micro;L Taq, 1&ndash;2 &micro;L template, water to volume. Mg<sup>2+</sup> between 1.5 and\n2.5 mM is the first thing to titrate when a reaction is dirty or empty.</p>\n<p>Design the primers with the <a href=\"oligo-calculator\">primer &amp; oligo tool</a>, and work out template copies per\nreaction with <a href=\"copy-number-calculator\">copy number</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: 12 reactions plus 10% extra, 25 &micro;L each, 2 &micro;L template added separately, 12.5 &micro;L 2&times; master mix and 1 &micro;L of each primer.<br>Step 1: reactions to prepare = 12 &times; 1.10 = 13.2, and mix per tube = 25 &minus; 2 = 23 &micro;L, so water = 23 &minus; 14.5 = 8.5 &micro;L.<br>Step 2: scale each line by 13.2: master mix 12.5 &times; 13.2 = 165 &micro;L, each primer 13.2 &micro;L, water 112.2 &micro;L, total 303.6 &micro;L. Dispense 23 &micro;L per tube, then add template.</p>\n<p><a href=\"#/pcr-mix?reactions=12&amp;extra=10&amp;reaction-volume=25&amp;template-per-reaction=2&amp;component=2X%20master%20mix&amp;l-per-reaction=12.5&amp;component-2=Forward%20primer&amp;l-per-reaction-2=1&amp;component-3=Reverse%20primer&amp;l-per-reaction-3=1\">Load this example into the calculator &rarr;</a></p>",
   "related": [
    "liquid-handler",
-   "bead-cleanup-simulator"
+   "bead-cleanup-simulator",
+   "thermocycler-builder"
   ]
  },
  "serial-dilution": {
@@ -302,7 +303,8 @@
   "h1": "Gibson Assembly Primer Designer",
   "related": [
    "transformation-efficiency",
-   "cloning-sim"
+   "cloning-sim",
+   "thermocycler-builder"
   ],
   "guideTitle": "Designing Gibson overlaps",
   "guide": "<h3>The overlap, not the primer, is what matters</h3>\n<p><b>20&ndash;40 bp of homology</b>, with the overlap itself at <b>T<sub>m</sub> &ge; 48&nbsp;&deg;C</b>, is the usual\ntarget. Shorter overlaps anneal too weakly during the 50&nbsp;&deg;C incubation; much longer ones make expensive\nprimers without improving the join. GC-rich overlaps can be shorter; AT-rich regions need the full 40.</p>\n<h3>What makes an assembly fail</h3>\n<ul>\n<li><b>Repeats and homology elsewhere.</b> Two fragments sharing a terminator or a promoter sequence will assemble in\nthe wrong order. Check every junction against the whole construct, not just its neighbour.</li>\n<li><b>Uncut or singly cut vector.</b> Run a vector-only control through the assembly and transformation. If that plate\nhas colonies, your background is the vector, not the assembly.</li>\n<li><b>Too much DNA.</b> 0.02&ndash;0.5 pmol of fragments in total, with equimolar inserts and a 2&ndash;3 fold molar\nexcess of insert over vector for a two-piece assembly. More DNA gives more concatemer, not more clones.</li>\n<li><b>Hairpins at the junction.</b> The exonuclease chews back 5&prime; ends; a hairpin at the new end stalls the\nanneal.</li>\n</ul>\n<p>Check the annealing regions of each primer in the <a href=\"oligo-calculator\">primer &amp; oligo tool</a>, and linearise\nthe vector cleanly with help from <a href=\"restriction-calculator\">restriction digest</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: the upstream vector ends ...GGTACCGAGCTCGGATCC, the insert starts ATGGTGAGCAAGGGCGAGGAGCTG, and you want a 20 bp overlap plus a 24 bp annealing region.<br>Step 1: the forward primer is the last 20 bp of vector (ttggtaccgagctcggatcc) joined to the first 24 bp of insert, so 20 + 24 = 44 nt.<br>Step 2: the reverse primer is the reverse complement of the first 20 bp downstream plus the reverse complement of the insert's last 24 bp, also 44 nt. Both annealing regions come out at T<sub>m</sub> &asymp; 62.5&nbsp;&deg;C, inside the 5&nbsp;&deg;C window. Press Design Gibson Primers after loading.</p>\n<p><a href=\"#/gibson?1-upstream-vector-sequence=GCTAGCGTTTAAACTTAAGCTTGGTACCGAGCTCGGATCC&amp;1-upstream-vector-sequence-2=ATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAG&amp;1-upstream-vector-sequence-3=CTCGAGTCTAGAGGGCCCGTTTAAACCCGCTGATCAGCCT&amp;bp=20&amp;bp-2=24\">Load this example into the calculator &rarr;</a></p>"
@@ -831,7 +833,8 @@
    ]
   ],
   "related": [
-   "qpcr"
+   "qpcr",
+   "thermocycler-builder"
   ],
   "title": "Free PCR & qPCR Primer Designer Calculator (Tm, GC% & Dimer Check) | Xook",
   "description": "Design PCR and qPCR primers with nearest-neighbor Tm, GC content, and hairpin/dimer checks. Free browser-based lab tool—no login required.",
@@ -1650,7 +1653,8 @@
    "plate-map-designer",
    "bead-cleanup-simulator",
    "robot-protocol-compiler",
-   "liquid-class-tuner"
+   "liquid-class-tuner",
+   "hardware-bridge"
   ],
   "guideTitle": "Checking a liquid-handler protocol before it runs",
   "guide": "<p>A liquid handler does exactly what the script says, including the things a person at the bench would have noticed: a tube that is about to run dry, a tip that has just been in 10 &micro;M drug and is about to enter the 0.1 &micro;M tube, a well that will not hold the volume it has been given. Running the protocol here first turns those into a message before they cost reagent, tips or a plate.</p>\n<h3>What the dry run enforces</h3>\n<p><b>Dead volume.</b> Every tube has a volume the pipette cannot reach without taking air: about 15 &micro;L in the cone of a 1.5 mL tube and 100 &micro;L in a 15 mL tube. The simulator subtracts each aspiration from the tube in order, and a step that would cross the dead volume is blocked. The message gives the volume to load: everything the protocol takes from the tube plus its dead volume. <b>Add recommended dead-volume overage</b> writes that fill into the table, which is your confirmation that you will load that much.</p>\n<p><b>Tips.</b> A tip may be reused while the liquid it picks up next carries at least as much of every reagent, and of DMSO, as the tip has already touched: medium first, then vehicle, then the drug from the lowest to the highest concentration. A different reagent, or a step from a high concentration to a lower one, drops the tip and picks up a new one. The summary counts the tips used and says why each change was forced. Order your transfers from low to high concentration and the count falls.</p>\n<p><b>DMSO.</b> After the last transfer every well gets its DMSO fraction: the DMSO volume added divided by the total volume. Wells above the limit (0.1% v/v by default, a common ceiling for cell work) are ringed in red on the plate with the adjustment that would bring them under: pre-dilute the DMSO-containing source, or top the well up with DMSO-free medium if the well can hold it.</p>\n<h3>Entering a protocol</h3>\n<p>List the source tubes once (ID, reagent, tube type, fill volume, concentration, DMSO %), then list the transfers. A destination can be one well or a range such as <b>A1:H3</b>; each well gets its own aspirate and dispense. A source written as <b>plate:A1</b> takes liquid from a well of the plate, which is how a serial dilution is made in the plate itself. Leave Conc blank for a diluent such as medium, which never forces a tip change. Load the worked example to see an eight-point drug series with a DMSO vehicle control and a positive control.</p>\n<h3>What you can export</h3>\n<p>When the dry run has no fatal error, the <b>Opentrons Python</b> button writes a protocol for an OT-2 or a Flex, depending on the pipette you chose, with the labware loaded and every <code>pick_up_tip()</code>, <code>aspirate()</code>, <code>dispense()</code> and <code>drop_tip()</code> in order. The <b>CSV worklist</b> has one row per instruction (Step, Action, Source_Slot, Source_Well, Dest_Well, Volume_uL, Tip_Change, DMSO_Pct) and doubles as a step list for a multichannel pipette at the bench.</p>\n<h3>Where it stops</h3>\n<p>The model adds volumes, assumes the tip dispenses above the liquid, and does not mix, model a liquid class, evaporation or the calibration of a particular robot. It checks the logic of the protocol, not the robot. Open the script in the Opentrons app simulator and run a water test before any reagent goes on the deck.</p>",
@@ -1781,7 +1785,9 @@
    "liquid-handler",
    "serial-dilution",
    "liquid-class-tuner",
-   "plate-reader-analyzer"
+   "plate-reader-analyzer",
+   "thermocycler-builder",
+   "hardware-bridge"
   ],
   "guideTitle": "Checking a robot protocol before it moves",
   "guide": "<p>A robot repeats a mistake faithfully, so most of the work is in the checks that come before the first tip is picked up.</p>\n<h3>Before you export</h3>\n<ul>\n<li><b>Name the labware once.</b> The worklist refers to labware by the name written on its deck slot (<code>tuberack_1</code>, <code>Plate_1</code>), so a typo is an error here rather than a crash on the robot.</li>\n<li><b>Match pipette and volume.</b> A P300 is not specified below 20 &micro;L. Mount a P20 as well, or accept the warning knowingly.</li>\n<li><b>Count the tips.</b> The summary shows tips used per rack size. Mixing and per-sample steps use one tip per sample.</li>\n<li><b>Load the reagents with dead volume.</b> The advice column adds 10% and 20 &micro;L to what the worklist draws.</li>\n</ul>\n<h3>Before real reagents</h3>\n<p>Run the Opentrons script with <code>opentrons_simulate</code>, then a run with water and the same labware. Check labware offsets with Labware Position Check. For an <a href=\"bead-cleanup-simulator-calculator\">SPRI bead cleanup</a>, confirm the magnet engage time and the bead ratio on your own library, and plan the plates from the <a href=\"plate-map-designer-calculator\">plate map designer</a> before you compile.</p>",
@@ -1818,7 +1824,8 @@
   "related": [
    "robot-protocol-compiler",
    "liquid-handler",
-   "plate-map-designer"
+   "plate-map-designer",
+   "hardware-bridge"
   ],
   "guideTitle": "Pipetting thick, volatile and foaming liquids",
   "guide": "<p>Water-based buffers behave well at the pipette&rsquo;s default settings. Everything else needs a different technique, and a robot will repeat a poor one exactly.</p>\n<h3>Thick liquids</h3>\n<ul>\n<li><b>Slow down and wait.</b> A viscous liquid needs time to follow the plunger; pause for a second or two before lifting the tip out.</li>\n<li><b>Use reverse pipetting</b> and touch the tip to the vessel wall to remove the drop that clings to it.</li>\n<li><b>Warm it if you can.</b> On ice a glycerol mix is about twice as thick as at 22&nbsp;&deg;C.</li>\n</ul>\n<h3>Volatile liquids</h3>\n<ul>\n<li><b>Pre-wet</b> the tip three times, then use an air gap so the liquid stays in the tip while you move.</li>\n</ul>\n<h3>Foaming liquids</h3>\n<ul>\n<li><b>Keep the tip just under the surface</b>, dispense slowly and do not blow out.</li>\n</ul>\n<h3>Genomic DNA</h3>\n<ul>\n<li><b>Use wide-bore tips</b> and slow, even movements so that long strands are not sheared.</li>\n</ul>",
@@ -1861,5 +1868,90 @@
   "guideTitle": "From plate reader export to the next robot step",
   "guide": "<p>A plate reader gives a grid of numbers. What you need is the blanked signal, a standard curve you can trust and a list of the wells to act on.</p>\n<h3>Before you fit</h3>\n<ul>\n<li><b>Map every well.</b> Blanks, standards (with their concentrations), controls and named samples; replicates share a name.</li>\n<li><b>Run standards in duplicate or triplicate</b> and spread them across the range you need to measure.</li>\n</ul>\n<h3>After you fit</h3>\n<ul>\n<li><b>Look at R&sup2; and at the recovery of each standard.</b> A high R&sup2; can hide a standard that is 30% off.</li>\n<li><b>Check the flagged wells on the plate view</b> before you trust a mean.</li>\n<li><b>Dilute and re-read</b> samples outside the range of the standards.</li>\n</ul>\n<h3>Closing the loop</h3>\n<p>Pick the wells you want (a hit threshold, a minimum concentration, or the outliers to re-measure) and send the worklist to the robot protocol compiler.</p>",
   "scenario": "<p>You have read a BCA assay in a 96-well plate. Paste the readings, mark the duplicate standards with their concentrations in the well map, and choose the linear fit. Every lysate is read off the curve; pick the ones above 1000&nbsp;&micro;g/mL and send the cherry-pick worklist to the <a href=\"robot-protocol-compiler-calculator\">robot protocol compiler</a>.</p>"
+ },
+ "thermocycler-builder": {
+  "h1": "Thermocycler Profile Builder: PCR Program, Curve & Run Time",
+  "title": "Thermocycler Profile Builder: PCR Run Time & Curve | Xook",
+  "description": "Design a PCR, touchdown, fast qPCR, Gibson or digest program, see the temperature curve and total run time in hh:mm:ss, and export Opentrons or PyLabRobot code.",
+  "methodTitle": "How the run time and the program are worked out",
+  "method": "<p><b>Run time:</b> every step is held for its set time, so the hold total is exact. Between two steps the block moves at the heating rate (default 4&nbsp;&deg;C/s) or the cooling rate (2&nbsp;&deg;C/s), or at the step&rsquo;s own ramp rate: time = |&Delta;T| &divide; rate. The lid warm-up and the first approach from room temperature are not counted.</p><p><b>Annealing and extension:</b> Ta is the lower primer Tm minus 5&nbsp;&deg;C, kept between 40 and 72&nbsp;&deg;C. Extension is the amplicon length in kb times the polymerase speed (Taq 60&nbsp;s/kb, Phusion or Q5 30&nbsp;s/kb, Pfu 120&nbsp;s/kb), at least 10&nbsp;s.</p><p><b>Touchdown:</b> a step with a per-cycle change moves by that many degrees every cycle.</p><p>Scope: the exported scripts were run in the Opentrons and PyLabRobot simulators, not on an instrument, and the Opentrons Thermocycler records no fluorescence.</p>",
+  "faq": [
+   [
+    "How long will my PCR program take?",
+    "Enter the steps and the tool adds every hold exactly, then adds the time the block takes to move between temperatures at the instrument&rsquo;s heating and cooling rate. A standard 30-cycle 3-step PCR with a 3 minute start and a 5 minute final extension comes to about 1 hour 22 minutes. The lid warm-up is not included, so book about five extra minutes."
+   ],
+   [
+    "How do I choose the annealing temperature and extension time?",
+    "Paste or send the primer Tm values and the amplicon length. The tool sets Ta to the lower primer Tm minus 5&nbsp;&deg;C and the extension time to the amplicon length in kb times the polymerase speed (60&nbsp;s/kb for Taq, 30&nbsp;s/kb for Phusion or Q5). High-fidelity polymerases publish their own Ta rules, and the manufacturer&rsquo;s calculator wins when they differ."
+   ],
+   [
+    "What is a touchdown PCR?",
+    "A touchdown PCR starts with an annealing temperature a few degrees above the expected Ta and lowers it by about 1&nbsp;&deg;C every cycle until it reaches Ta, then continues at Ta. The first cycles are the most specific, so the correct product gets a head start. Set a negative &Delta; &deg;C/cycle on the annealing step to build one."
+   ],
+   [
+    "Can I run this on an Opentrons Thermocycler?",
+    "Yes. Export the Opentrons Python API script for the Thermocycler Module Gen2 on an OT-2 or Flex. It sets the lid temperature, runs the profile with execute_profile, and pauses so you can load the plate. Check it with opentrons_simulate first. A PyLabRobot script is available for the same profile and starts in dry-run mode."
+   ],
+   [
+    "Does a 2-step fast qPCR profile record fluorescence?",
+    "The profile runs, but the Opentrons Thermocycler has no optical module, so it cannot read fluorescence. Use the program for a block that does, or for an end-point PCR."
+   ],
+   [
+    "What lid temperature should I use?",
+    "105&nbsp;&deg;C is the usual lid for PCR so that no condensation forms on the cap. For a 37&nbsp;&deg;C digest or a 50&nbsp;&deg;C Gibson assembly 75&nbsp;&deg;C is enough; the lid should stay at least 5&nbsp;&deg;C above the hottest block step."
+   ]
+  ],
+  "related": [
+   "primer-designer",
+   "pcr-mix",
+   "gibson",
+   "robot-protocol-compiler",
+   "hardware-bridge"
+  ],
+  "guideTitle": "Planning a thermal program and instrument time",
+  "guide": "<p>A thermocycler program is a list of temperatures and times. Most of the time is spent in the cycling stage, so a few seconds saved per step is minutes saved per run.</p>\n<h3>Annealing and extension</h3>\n<ul>\n<li><b>Annealing</b> usually sits 3&ndash;5&nbsp;&deg;C below the lower primer Tm. Too low gives extra bands, too high gives no product. A gradient run is the honest way to settle it.</li>\n<li><b>Extension</b> follows the polymerase: about 1 minute per kb for Taq, 15&ndash;30 seconds per kb for Phusion or Q5. Use the manufacturer&rsquo;s table for anything else.</li>\n<li><b>Touchdown</b> trades a few extra cycles for specificity: start high, drop 1&nbsp;&deg;C per cycle, then finish at the real Ta.</li>\n</ul>\n<h3>Not only PCR</h3>\n<p>A Gibson assembly is one hour at 50&nbsp;&deg;C. A restriction digest is an hour at 37&nbsp;&deg;C and a heat step to inactivate the enzyme (check the enzyme&rsquo;s datasheet: not every enzyme can be heat-inactivated). Both fit the same editor.</p>\n<h3>From design to robot</h3>\n<p>Design the primers in the <a href=\"primer-designer-calculator\">primer designer</a>, send the pair here, then export the script and open it in the <a href=\"hardware-bridge-calculator\">hardware bridge</a> to hand it to a local robot. Plan the mix in the <a href=\"pcr-mix-calculator\">PCR master mix calculator</a>.</p>",
+  "scenario": "<p>You designed a 1.2&nbsp;kb amplicon with primers at Tm 62 and 60&nbsp;&deg;C and will use Taq. Press <i>Send to Thermocycler Builder</i> in the primer designer: Ta becomes 55&nbsp;&deg;C and the extension 72&nbsp;s. The 30-cycle program takes just under 1&nbsp;h 30&nbsp;min.</p>"
+ },
+ "hardware-bridge": {
+  "h1": "Hardware Bridge: WebSerial Console for Lab Devices & Local Robots",
+  "title": "Hardware Bridge: WebSerial Lab Device Console | Xook",
+  "description": "Send G-code or serial commands to lab hardware from the browser with WebSerial, hand a protocol to a local robot, or rehearse on a virtual device, with STOP and a dry-run guard.",
+  "methodTitle": "How the bridge keeps a run safe",
+  "method": "<p><b>Dry-run guard:</b> a real device is written to only after the exact command text has been through the preview, which replays it on a virtual device and lists duration, end position and heater targets. Editing a command afterwards cancels the preview.</p><p><b>Human in the loop:</b> you confirm that you are at the instrument before each send. An emergency-stop line typed into the list is refused, and after STOP nothing is sent until you reset the latch.</p><p><b>Streaming:</b> commands go one line at a time and the next waits for the device&rsquo;s <code>ok</code>, or a short delay if the device does not answer. An error reply or a timeout ends the run.</p><p>Scope: the virtual device and the guard are tested. The WebSerial and local companion paths have not been tried on physical hardware by the authors, and a software STOP is not an emergency stop.</p>",
+  "faq": [
+   [
+    "How do I connect an Arduino or lab device to the browser?",
+    "Open this page in Chrome or Edge on a computer, choose WebSerial, pick 9600 or 115200 baud to match your firmware, and press Connect. The browser asks you to choose the port. Commands are sent one line at a time and the terminal shows everything sent and received. Firefox and Safari do not support WebSerial."
+   ],
+   [
+    "What is the local companion?",
+    "A short Python receiver (14 lines) that listens on 127.0.0.1:8765 on your own computer. Xook posts a protocol to it with one click and the receiver saves the file for you to read and run, so nothing is uploaded to a cloud service. Only localhost addresses are accepted."
+   ],
+   [
+    "Can I try it without any hardware?",
+    "Yes. The virtual hardware simulator answers G-code style commands (moves, homing, a heater, a dwell and status requests) and reports telemetry, so you can test a command list, the dry-run preview and the STOP button with nothing plugged in."
+   ],
+   [
+    "Does the STOP button work as an emergency stop?",
+    "No. STOP stops Xook sending further commands and sends your stop command (M112 by default) to the device. A device that can move or heat needs a hardware emergency stop within reach as well."
+   ],
+   [
+    "How does it connect to the Robot protocol compiler?",
+    "Press Send to Hardware Bridge in the compiler or the thermocycler builder. The script arrives in the companion tab; run the preview, confirm, and press Send Protocol to Local Robot. Your receiver saves the file and nothing runs until you run it."
+   ],
+   [
+    "Where are hardware runs recorded?",
+    "Every serial or companion run is written to the Bench Log with the mode, how many commands were sent, whether it was stopped, and a fingerprint of the commands, so the record shows exactly what was run."
+   ]
+  ],
+  "related": [
+   "robot-protocol-compiler",
+   "thermocycler-builder",
+   "liquid-handler",
+   "liquid-class-tuner"
+  ],
+  "guideTitle": "Driving lab hardware from the browser, safely",
+  "guide": "<p>The browser can talk to a USB device directly, which turns a home-built pump, shaker or balance into something a protocol can drive. The risk is the same as with any machine: it does what it is told.</p>\n<h3>Before you connect</h3>\n<ul>\n<li><b>Match the baud rate</b> and line ending to the firmware. 115200 is common for G-code controllers, 9600 for simple sketches.</li>\n<li><b>Try a dummy load first.</b> Water instead of reagent, an empty plate, the heater off.</li>\n<li><b>Keep a hardware stop within reach.</b> A software STOP depends on the computer, the cable and the firmware all working.</li>\n</ul>\n<h3>Preview, confirm, send</h3>\n<p>The preview shows how long the commands take, where they end and which ones heat or home an axis. Confirming that you are at the instrument is a deliberate step, not a formality.</p>\n<h3>Handing a protocol to a robot</h3>\n<p>A robot protocol is code. The companion saves it and never runs it, so you read it first. Compile it in the <a href=\"robot-protocol-compiler-calculator\">robot protocol compiler</a> or design a thermal program in the <a href=\"thermocycler-builder-calculator\">thermocycler profile builder</a>, send it here, and run it with the vendor&rsquo;s own tools.</p>",
+  "scenario": "<p>You compiled a plate-filling protocol for an OT-2. Press <i>Send to Hardware Bridge</i>, start the 14-line receiver on the lab computer, run the preview, tick the confirmation and press <i>Send Protocol to Local Robot</i>. The file appears in ./received, you read it, and you run it with opentrons_simulate before the robot does.</p>"
  }
 }

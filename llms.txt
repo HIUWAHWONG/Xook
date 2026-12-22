@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-Xook has 71 free browser-based calculators and tools, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+Xook has 73 free browser-based calculators and tools, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
 
 ## Solutions & buffers
 
@@ -22,12 +22,14 @@ Xook has 71 free browser-based calculators and tools, 40 lab recipes and 20 refe
 - [Agarose & SDS-PAGE gel simulator](https://xook.uk/gel-sim): Run an agarose or SDS-PAGE gel on screen: ladder, voltage and time, before you pour one.
 - [Automated liquid handler simulator](https://xook.uk/liquid-handler): Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist.
 - [Biochem equation visualizer](https://xook.uk/biochem-sim): Hill, PCR, titration, FRET and peak resolution, each as a curve you can move.
+- [Hardware bridge console](https://xook.uk/hardware-bridge): Send commands to a serial lab device from the browser, hand a protocol to a local robot companion, or rehearse on a virtual device, with a dry-run guard and STOP.
 - [In-silico cloning simulator](https://xook.uk/cloning-sim): Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything.
 - [Liquid class tuner](https://xook.uk/liquid-class-tuner): Tune pipetting for viscous, volatile or foaming liquids: a bench technique card and robot flow rates, air gap and delays.
 - [Plate map designer](https://xook.uk/plate-map-designer): Design a 96 or 384-well plate map, step through it at the bench and export a robot-ready pipetting worklist.
 - [Plate reader analyzer](https://xook.uk/plate-reader-analyzer): Fit a linear or 4PL standard curve to a 96 or 384-well plate, read samples, flag noisy replicates and cherry-pick wells for the robot.
 - [Robot protocol compiler](https://xook.uk/robot-protocol-compiler): Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.
 - [Sanger CRISPR editing analyzer](https://xook.uk/crispr-edit): Estimate CRISPR editing efficiency and frameshift rate from a control and an edited Sanger .ab1 read, locally in your browser.
+- [Thermocycler profile builder](https://xook.uk/thermocycler-builder): Design a PCR, touchdown, qPCR, Gibson or digest profile, see the temperature curve and exact run time, and export Opentrons or PyLabRobot code.
 - [Wet-lab flow simulator](https://xook.uk/lab-flow): Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.
 
 ## Data & plots
