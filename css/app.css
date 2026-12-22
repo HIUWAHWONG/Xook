@@ -1496,3 +1496,20 @@ html, body { overflow-x: clip; max-width: 100%; }
 .rc-deck-text { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
 .rc-script { max-height: 26em; overflow: auto; font-size: 12px; white-space: pre; margin: 8px 0 0; }
 @media (prefers-reduced-motion: reduce) { .rc-head { transition: none; } }
+
+/* ---------- 4.8.0: instrument-grade refinement (appended; later rules win) ---------- */
+:root { --side: #f9f9f8; }
+@media (prefers-color-scheme: dark) { :root { --side: #16171a; } }
+/* Zero-jitter numbers: inputs, readouts and result tables keep their digit width while values update. */
+input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric, .readout, .primary-value, .mono { font-variant-numeric: tabular-nums; }
+/* De-boxing: a card nested in a card loses its own border and shadow and keeps a hairline divider. */
+.card .card { border: 0; box-shadow: none; border-radius: 0; background: transparent; padding-left: 0; padding-right: 0; border-top: 1px solid var(--line); }
+/* Provenance pill (XK.consumePipe): quiet, one line, with a text Clear button. */
+.pipe-bar { gap: 8px; padding: 4px 8px 4px 12px; font-size: 12px; font-variant-numeric: tabular-nums; border-left-width: 2px; }
+.pipe-bar .pipe-text::before { content: "\2190\00a0"; color: var(--muted); }
+.pipe-x { width: auto; padding: 0 8px; font-size: 12px; border-radius: 999px; }
+/* Inline "Copied" feedback pill. */
+.copied-pill { position: fixed; z-index: 2000; padding: 3px 10px; border-radius: 999px; background: var(--text); color: var(--panel); font-size: 12px; font-weight: 600;
+  pointer-events: none; animation: copied-pop 1.3s ease-out forwards; }
+@keyframes copied-pop { 0% { opacity: 0; transform: translateY(4px); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .copied-pill { animation: none; } }

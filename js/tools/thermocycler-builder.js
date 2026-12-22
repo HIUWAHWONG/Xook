@@ -138,6 +138,13 @@
         const v = T.validate(P());
         res = v;
         const items = v.errors.map((t) => ({ level: "err", text: t })).concat(v.warnings.map((t) => ({ level: "warn", text: t })));
+        // Boundary guardrail: the cycling annealing step against the primer Tm values (advice only).
+        if (!v.errors.length && XK.guard) {
+          const an = [];
+          v.profile.stages.forEach((s) => { if (+s.cycles > 1) s.steps.forEach((x) => { if (x.role === "anneal") an.push(+x.temp); }); });
+          const g = an.length ? XK.guard.annealing(an[an.length - 1], parseFloat(st.tmF), parseFloat(st.tmR)) : null;
+          if (g) items.push(g.text);
+        }
         const box = XK.benchAlerts(items); if (box) alertHost.appendChild(box);
         if (v.errors.length) { curveSvg = null; return; }
         const tl = T.timeline(v.profile);

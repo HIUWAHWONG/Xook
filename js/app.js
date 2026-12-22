@@ -1352,6 +1352,29 @@
   document.addEventListener("click", (e) => {
     if (XK.onboarding && XK.onboarding.isFeatureControl(e.target)) XK.onboarding.dismissHint(localStorage);
   }, true);
+  // A small inline "Copied" pill next to whatever was clicked, for every successful clipboard write (tables, values, scripts).
+  (function copiedPill() {
+    const cb = navigator.clipboard;
+    if (!cb || typeof cb.writeText !== "function" || cb.__xkPill) return;
+    let last = null;
+    document.addEventListener("click", (e) => { last = e.target && e.target.closest ? e.target.closest("button, a, [role=button], td, output, code, pre") : null; }, true);
+    const orig = cb.writeText.bind(cb);
+    cb.writeText = function (text) {
+      const done = orig(text);
+      const anchor = last;
+      Promise.resolve(done).then(() => {
+        if (!anchor || !anchor.getBoundingClientRect) return;
+        const r = anchor.getBoundingClientRect();
+        const pill = h("span", { class: "copied-pill", role: "status" }, "Copied");
+        pill.style.left = Math.max(8, Math.min(window.innerWidth - 80, r.left + r.width / 2 - 28)) + "px";
+        pill.style.top = Math.max(8, r.top - 30) + "px";
+        document.body.appendChild(pill);
+        setTimeout(() => pill.remove(), 1300);
+      }, () => {});
+      return done;
+    };
+    cb.__xkPill = true;
+  })();
   // One delegated listener serves every element carrying the palette-trigger class.
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".palette-trigger")) palette.open(); });
   const topbar = h("header", { class: "topbar" }, menuBtn, h("a", { class: "brand-name", href: "#/" }, "Xook"), paletteBtn);

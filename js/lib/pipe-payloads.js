@@ -15,10 +15,13 @@
   // ---- nucleic-acid -> ligation / copy-number ----
   /** A measured concentration (ng/uL) and, when known, the fragment length (bp). */
   function fromNucleicAcid(o) {
-    const conc = num(o && o.conc);
+    let conc = num(o && o.conc);
+    // A concentration given in another unit (\u00b5g/\u00b5L, ng/mL...) is converted to ng/\u00b5L here, never passed on as is.
+    if (conc !== null && o.concUnit && XK.pipeUnits) conc = XK.pipeUnits.toCanonical("massconc", conc, o.concUnit);
     if (!(conc > 0)) return null;
     const length = num(o.length);
-    return { conc, length: length > 0 ? length : null, kind: ["dsDNA", "ssDNA", "RNA"].includes(o.kind) ? o.kind : "dsDNA" };
+    return { conc, length: length > 0 ? length : null, kind: ["dsDNA", "ssDNA", "RNA"].includes(o.kind) ? o.kind : "dsDNA",
+      units: { conc: "ng/\u00b5L", length: "bp" } };
   }
   /** Ligation takes the concentration as the insert stock and the length as the insert length. */
   function ligationFill(p) {
@@ -280,7 +283,29 @@
     return row;
   }
 
-  XK.pipeData = { fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
+  // ---- provenance: a short, unit-explicit line for the "Imported from" pill ----
+  const sp = (v, u) => fmt(v) + (/^[\u00b0%]/.test(u) ? "\u202f" : " ") + u;
+  /** What a payload carries, in words with units: "Ta 61.5 \u00b0C, 840 bp". Empty when nothing is worth saying. */
+  function summarize(p) {
+    if (!p || typeof p !== "object") return "";
+    const out = [];
+    if (p.kind === "primer-pair") {
+      if (num(p.tmF) !== null && num(p.tmR) !== null) out.push("Ta " + sp(Math.round((Math.min(p.tmF, p.tmR) - 5) * 10) / 10, "\u00b0C"));
+      if (num(p.bp) !== null) out.push(sp(p.bp, "bp"));
+      return out.join(", ");
+    }
+    if (num(p.conc) !== null) out.push(sp(p.conc, "ng/\u00b5L"));
+    if (num(p.length) !== null) out.push(sp(p.length, "bp"));
+    if (p.kind === "robot-script" && p.language) out.push(String(p.language) + " script");
+    if (p.kind === "pcr-mix") out.push(p.reactions + " reactions");
+    if (p.kind === "serial-dilution") out.push(sp(p.stock, p.unit || "") + " stock, " + fmt(p.factor) + "-fold \u00d7 " + p.steps);
+    if (p.lanes && p.lanes.length) out.push(p.lanes.length + " lanes" + (num(p.ug) !== null ? ", " + sp(p.ug, "\u00b5g") + " per lane" : ""));
+    if (p.samples && p.genes) out.push(p.samples.length + " samples \u00d7 " + p.genes.length + " genes");
+    if (p.rows && p.control) out.push(p.rows.length + " doses");
+    return out.join(", ");
+  }
+
+  XK.pipeData = { summarize,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
   XK.pipeSendRow = sendRow;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipeData;
 })(typeof globalThis !== "undefined" ? globalThis : this);

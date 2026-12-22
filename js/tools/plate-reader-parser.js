@@ -152,7 +152,7 @@
             if (cv !== null && isFinite(limit) && cv > limit) flagged.push(g.label);
             body.push([g.label, g.wells.join(" "), String(s.n), U.fmt(s.mean, 4),
               s.sd === null ? "—" : U.fmt(s.sd, 4),
-              cv === null ? "—" : U.fmt(cv, 3) + (cv > limit ? " ⚠" : "")]
+              cv === null ? "—" : U.fmt(cv, 3) + (cv > limit ? "" : "")]
               .concat(norm ? [U.fmt(normOf.get(g.label).mean, 4), normOf.get(g.label).sd === null ? "—" : U.fmt(normOf.get(g.label).sd, 3)] : []));
             g.stat = s;
           }
@@ -187,7 +187,7 @@
           if (payload) bits.push(XK.pipeSendRow([{ target: "doseresponse", label: "Dose-response & IC50", build: () => payload }]));
           else bits.push(h("span", null, "Label three or more wells with a dose to send viability to Dose-response. "));
         }
-        if (flagged.length) bits.push(h("span", null, "⚠ above " + U.fmt(limit) + "% CV: " + flagged.join(", ") + ". "));
+        if (flagged.length) bits.push(h("span", null, "above " + U.fmt(limit) + "% CV: " + flagged.join(", ") + ". "));
         if (standards.length >= 2) {
           const link = h("a", { class: "chain-link", href: "#/stdcurve" }, "→ Use in Standard Curve");
           link.addEventListener("click", (e) => {

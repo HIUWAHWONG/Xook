@@ -54,8 +54,8 @@
 
           // The thresholds people actually use when deciding whether a marker is worth reporting.
           const note = pos < neg
-            ? "⚠ The stained MFI is below the control, so the index is negative: check the two are the right way round."
-            : si < 1 ? "⚠ A staining index below 1 means the two populations overlap: this is not a resolvable marker as set up."
+            ? "The stained MFI is below the control, so the index is negative: check the two are the right way round."
+            : si < 1 ? "A staining index below 1 means the two populations overlap: this is not a resolvable marker as set up."
               : si < 3 ? "An index between 1 and 3 is a weak but real separation — usable for a bright population, marginal for a rare one."
                 : "An index above 3 separates cleanly.";
           const alerts = [];

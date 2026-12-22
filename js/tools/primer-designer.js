@@ -263,7 +263,7 @@
           h("a", { href: "#/dimer" }, "Primer dimer & hairpin"), " to see where a pair sticks together.");
         readout.appendChild(links);
         if (XK.pipeSendRow) {
-          readout.appendChild(XK.pipeSendRow([{ target: "thermocycler-builder", label: "Thermocycler Builder", build: () => ({ kind: "primer-pair", tmF: top.forward.tm, tmR: top.reverse.tm, bp: top.product }) }]));
+          readout.appendChild(XK.pipeSendRow([{ target: "thermocycler-builder", label: "Thermocycler Builder", build: () => ({ kind: "primer-pair", tmF: top.forward.tm, tmR: top.reverse.tm, bp: top.product, units: { tmF: { dim: "temp", unit: "\u00b0C" }, tmR: { dim: "temp", unit: "\u00b0C" }, bp: { dim: "length", unit: "bp" } } }) }]));
         }
       }
 
