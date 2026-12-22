@@ -1569,3 +1569,31 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .contact-form input[type="text"], .contact-form input[type="email"], .contact-form select, .contact-form textarea {
   width: 100%; max-width: 520px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--bg, #fff); color: var(--text); }
 .contact-form label { font-weight: 600; font-size: 14px; }
+
+/* FCS workbench: tube strip, gating breadcrumb, drawing toolbar, gate list, batch table. */
+.fcs-strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 8px; margin-bottom: 4px; }
+.fcs-tube { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: center; min-width: 190px; text-align: left; padding: 8px 12px;
+  border: 1px solid var(--field-line); border-radius: 12px; background: var(--panel); color: var(--text); cursor: pointer; font: inherit; }
+.fcs-tube.is-active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.fcs-tube-dot { width: 10px; height: 10px; border-radius: 50%; grid-row: span 2; }
+.fcs-tube-name { font-weight: 600; font-size: 13px; white-space: nowrap; }
+.fcs-tube-meta { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.fcs-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+.fcs-crumb { border: 1px solid var(--field-line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.fcs-crumb.is-current { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.fcs-crumb-sep { color: var(--muted); }
+.fcs-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
+.fcs-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.fcs-toolbar .btn.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.fcs-plot { width: 100%; height: auto; max-width: 720px; touch-action: none; }
+.fcs-empty { padding: 28px 8px; text-align: center; color: var(--muted); }
+.fcs-gates { display: grid; gap: 6px; margin-bottom: 8px; }
+.fcs-gate { display: flex; align-items: center; gap: 6px; }
+.fcs-gate input { flex: 1; min-width: 0; }
+.fcs-gate.is-active input { border-color: var(--accent); }
+.fcs-gate-type { color: var(--muted); font-size: 11.5px; min-width: 52px; }
+.fcs-gate .btn { padding: 2px 9px; }
+.fcs-table td, .fcs-table th { white-space: nowrap; }
+.fcs-table tr.is-missing td { color: var(--muted); }
+.fcs-matrix td, .fcs-matrix th { font-size: 12px; padding: 3px 8px; }
+.fcs-notes ul { margin: 6px 0 0 18px; font-size: 12.5px; }

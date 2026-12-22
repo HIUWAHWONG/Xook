@@ -395,7 +395,7 @@
     return A.map((row) => row.slice(n));
   }
 
-  /** The standard four-parameter logistic, in the form used by GraphPad and R's drc:
+  /** The standard four-parameter logistic (the standard form, as in R's drc package):
       y = bottom + (top - bottom) / (1 + (mid / x)^hill)
       bottom is the plateau at low dose, top the plateau at high dose, mid the EC50/IC50
       (the dose half way between them) and hill the slope. Fitted to the points with x > 0. */

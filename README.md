@@ -42,6 +42,7 @@ Every link opens the tool on its own page at xook.uk.
 |---|---|
 | [Agarose & SDS-PAGE gel simulator](https://xook.uk/gel-sim-calculator) | Run an agarose or SDS-PAGE gel on screen: ladder, voltage and time, before you pour one. |
 | [Batch DNA/RNA QC](https://xook.uk/batch-nucleic-acid-qc-calculator) | Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration. |
+| [FCS flow cytometry analyzer](https://xook.uk/fcs-viewer-calculator) | Open .fcs files in the browser: multi-tube gating, compensation, asinh axes, FMO overlay, counts, % parent and MFI. |
 | [Chromatogram viewer](https://xook.uk/ab1-viewer-calculator) | Open an .ab1 trace in the browser: peaks, base calls, quality, and mixed positions. |
 | [Codon optimizer](https://xook.uk/codon-opt-calculator) | Reverse-translate amino acid sequences using optimal high-frequency codons for E. coli or Human expression. |
 | [CRISPR sgRNA finder](https://xook.uk/crispr-calculator) | Scan DNA sequences for SpCas9 (5'-NGG) sgRNA targets on both strands with GC% and efficiency heuristics. |

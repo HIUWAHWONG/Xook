@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-Xook has 74 free browser-based calculators and tools, 8 methodology guides, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+Xook has 75 free browser-based calculators and tools, 9 methodology guides, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
 
 ## Solutions & buffers
 
@@ -40,6 +40,7 @@ Xook has 74 free browser-based calculators and tools, 8 methodology guides, 40 l
 - [Enrichment dot & bar plot](https://xook.uk/enrichment-plot): Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.
 - [Enzyme kinetics & inhibitors](https://xook.uk/enzyme-kinetics): See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings.
 - [Expression heatmap](https://xook.uk/heatmap): Generate row-scaled Z-score expression heatmaps from CSV/TSV matrices locally in your browser.
+- [FCS flow cytometry analyzer](https://xook.uk/fcs-viewer): Open .fcs files in your browser, gate them across tubes, compensate and report counts, % parent and MFI.
 - [Gene Venn diagram](https://xook.uk/venn): Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams.
 - [Multi-panel figure assembler](https://xook.uk/figure-assembler): Place up to eight pinned figures on a Nature, Cell, Science or PNAS grid with y-axis spines aligned, then export an Illustrator SVG or a 600 dpi PNG.
 - [PCA analysis](https://xook.uk/pca): Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering.
@@ -112,6 +113,7 @@ Xook has 74 free browser-based calculators and tools, 8 methodology guides, 40 l
 - [Transitioning from Manual 96-Well Pipetting to Automated Liquid Handlers (Opentrons & PyLabRobot)](https://xook.uk/guide-lab-automation-worklists-opentrons): How to turn a manual plate protocol into a robot worklist: pipette range, liquid classes, tip policy, dead volume, dry runs and verification.
 - [Laboratory Buffer Preparation: Henderson-Hasselbalch, Temperature Drift & Ionic Strength](https://xook.uk/guide-buffer-preparation-ph-ionic-strength): Henderson-Hasselbalch calculations with worked phosphate and Tris examples, the temperature drift of pH, ionic strength and bench practice for buffers.
 - [Cell Culture Seeding Density, Hemocytometer Viability & 4PL Dose-Response IC50 Analysis](https://xook.uk/guide-cell-culture-seeding-viability-ic50): Haemocytometer counts, trypan blue viability, seeding volumes, doubling time, dose series design and four-parameter logistic IC50 fitting.
+- [Flow Cytometry Gating, Compensation & MFI: A Methods Guide](https://xook.uk/guide-flow-cytometry-gating-mfi): A methods guide to flow cytometry analysis: Time QC, doublet exclusion, compensation maths, asinh scaling, FMO controls, gating templates and how to report MFI.
 - [All guides](https://xook.uk/guides)
 
 ## About and policies

@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.2.0 (2026-12-22)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) opens .fcs files (FCS 2.0, 3.0 and 3.1) in the browser, gates them across tubes on one canvas (rectangle, polygon, quadrant, interval and Time QC gates), compensates from $SPILLOVER or from single-stain controls, draws Linear, Log10 or asinh axes with an FMO reference line, and reports counts, % parent, % total, MFI and CV for every tube. It adds a Raw Instrument Data Parsers group and a methods guide, &ldquo;Flow Cytometry Gating, Compensation &amp; MFI&rdquo;. The demo datasets are simulated.
+- The bar plot now accepts gate statistics from the FCS analyzer with the unit (%) declared, and every product name that was not Xook&#39;s own was removed from site text and metadata.
+
 ## 5.1.1 (2026-12-22)
 
 - The [Gene Venn diagram](#/venn) page no longer crashes on load (no longer crashes on load from rendering (&ldquo;Cannot read properties of null&rdquo;); the export bar nowldquo;Cannot read properties of nullno longer crashes on load from rendering (&ldquo;Cannot read properties of null&rdquo;); the export bar nowrdquo;); the export bar now copes with the figure not being drawn yet.

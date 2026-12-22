@@ -67,6 +67,26 @@
     return head.length ? [head, row] : null;
   }
 
+  // ---- fcs-viewer -> barplot ----
+  /**
+   * Gate statistics for the bar plot. rows: [{sample, gate, pctParent, pctTotal}] as the FCS workbench reports them;
+   * metric "pctParent" | "pctTotal"; gates: the gate names to send. The unit (%) is declared, never implied.
+   */
+  function fromGateStats(rows, metric, gates) {
+    const key = metric === "pctTotal" ? "pctTotal" : "pctParent";
+    const samples = [], genes = [], fold = {};
+    for (const r of rows || []) {
+      if (!r || r.gate === "All events" || !isFinite(r[key])) continue;
+      if (gates && gates.length && !gates.includes(r.gate)) continue;
+      if (!samples.includes(r.sample)) samples.push(r.sample);
+      if (!genes.includes(r.gate)) genes.push(r.gate);
+      (fold[r.gate] = fold[r.gate] || {})[r.sample] = r[key];
+    }
+    if (!samples.length || !genes.length) return null;
+    return { kind: "gate-stats", samples, genes, fold, metric: key, calibrator: "",
+      yLabel: key === "pctTotal" ? "% of total events" : "% of parent gate", units: { fold: "%" } };
+  }
+
   // ---- de-analysis -> venn / upset-plot ----
   /** results: [{gene, st}] with st "Up" | "Down" | "NS"; which: "up" | "down" | "both". */
   function fromDE(results, which, cutoffs) {
@@ -442,12 +462,13 @@
     if (p.kind === "pcr-mix") out.push(p.reactions + " reactions" + (num(p.rxnVolumeUl) !== null ? " of " + sp(p.rxnVolumeUl, "\u00b5L") : ""));
     if (p.kind === "serial-dilution") out.push(sp(p.stock, p.unit || "") + " stock, " + fmt(p.factor) + "-fold \u00d7 " + p.steps);
     if (p.lanes && p.lanes.length) out.push(p.lanes.length + " lanes" + (num(p.ug) !== null ? ", " + sp(p.ug, "\u00b5g") + " per lane" : ""));
+    if (p.kind === "gate-stats") { out.push(p.samples.length + " samples \u00d7 " + p.genes.length + " gates", p.metric === "pctTotal" ? "% of total events" : "% of parent"); return out.join(", "); }
     if (p.samples && p.genes) out.push(p.samples.length + " samples \u00d7 " + p.genes.length + " genes");
     if (p.rows && p.control) out.push(p.rows.length + " doses");
     return out.join(", ");
   }
 
-  XK.pipeData = { summarize, withUnits, pairTa, fromPcrConditions, pcrFill, fromPlateSamples, ampliconFill, fromSeeding, seedingFill, fromPlateDoses, doseSeriesFill,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
+  XK.pipeData = { summarize, withUnits, pairTa, fromPcrConditions, pcrFill, fromPlateSamples, ampliconFill, fromSeeding, seedingFill, fromPlateDoses, doseSeriesFill,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, fromGateStats, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
   XK.pipeSendRow = sendRow;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipeData;
 })(typeof globalThis !== "undefined" ? globalThis : this);

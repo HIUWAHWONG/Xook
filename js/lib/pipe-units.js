@@ -18,6 +18,7 @@
     length: { canon: "bp", f: { bp: 1, nt: 1, kb: 1e3, mb: 1e6 } },
     flow: { canon: "\u00b5L/s", f: { "ul/s": 1, "ml/s": 1e3 } },
     time: { canon: "s", f: { s: 1, min: 60, h: 3600, ms: 1e-3 } },
+    percent: { canon: "%", f: { "%": 1, "percent": 1, "fraction": 100 } },
   };
 
   /** Fold a unit label to a lookup key: micro signs and "u" agree, case and spaces are ignored. */

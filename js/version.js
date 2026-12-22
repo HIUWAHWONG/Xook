@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.1.1";
+  root.XK.version = "5.2.0";
   root.XK.updates = [
+    {
+      "version": "5.2.0",
+      "date": "2026-12-22",
+      "title": "FCS flow cytometry analyzer",
+      "text": "opens .fcs files (FCS 2.0, 3.0 and 3.1) in the browser, gates them across tubes on one canvas (rectangle, polygon, quadrant, interval and…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "5.1.1",
       "date": "2026-12-22",
@@ -53,14 +60,7 @@
       "title": "Thermocycler profile builder",
       "text": "designs PCR, touchdown, fast qPCR, Gibson and digest programs, draws the temperature curve with the exact run time in hh:mm:ss, takes Ta…",
       "href": "#/thermocycler-builder"
-    },
-    {
-      "version": "4.6.0",
-      "date": "2026-12-22",
-      "title": "Hardware bridge console",
-      "text": "sends commands to a serial lab device with WebSerial, hands a protocol to a local robot companion on localhost:8765, or rehearses on a…",
-      "href": "#/hardware-bridge"
     }
   ];
-  root.XK.recentTools = ["venn","molarity"];
+  root.XK.recentTools = ["fcs-viewer","venn"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
