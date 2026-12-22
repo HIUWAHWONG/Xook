@@ -103,7 +103,7 @@ Xook has 66 free browser-based calculators and tools, 40 lab recipes and 20 refe
 - [10% SDS Solution Recipe](https://xook.uk/10-percent-sds-recipe): How to make a 10% w/v SDS stock: grams for 100 mL, 500 mL and 1 L, why it must not be autoclaved, and what to do when it precipitates in the cold.
 - [50X TAE Buffer Recipe](https://xook.uk/50x-tae-recipe): How to make 50X TAE: Tris base, glacial acetic acid and 0.5M EDTA for 100 mL, 500 mL and 1 L, and when to use TAE rather than TBE.
 - [10X TBE Buffer Recipe](https://xook.uk/10x-tbe-recipe): How to make 10X TBE: Tris base, boric acid and EDTA for 100 mL, 500 mL and 1 L, and why the concentrate crystallises on the shelf.
-- [RIPA Lysis Buffer Recipe](https://xook.uk/ripa-lysis-buffer-recipe): How to make RIPA buffer: Tris, NaCl, NP-40, deoxycholate and SDS for 100 mL, 500 mL and 1 L, and when to add protease and phosphatase inhibitors.
+- [RIPA Lysis Buffer Recipe](https://xook.uk/ripa-lysis-buffer-recipe): Complete 1X RIPA lysis buffer formulation plus instant 100X protease/phosphatase inhibitor dilution calculator.
 - [70% Ethanol Recipe](https://xook.uk/70-percent-ethanol-recipe): How to make 70% ethanol from 95% or absolute stock: exact volumes for 100 mL, 500 mL and 1 L, and why 70% disinfects better than 100%.
 - [50 mg/mL Kanamycin Stock Recipe](https://xook.uk/50mg-ml-kanamycin-recipe): How to make a 1000X kanamycin stock: 50 mg/mL in water, filter-sterilised, with working concentrations for broth and plates and how long it keeps.
 - [100 mg/mL Ampicillin Stock Recipe](https://xook.uk/100mg-ml-ampicillin-recipe): How to make a 1000X ampicillin stock: 100 mg/mL in water, filter-sterilised, with working concentrations and why satellite colonies appear.
