@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-69 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
+71 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
 
 # Tools
 
@@ -820,6 +820,36 @@ A: No. Everything runs in your browser and nothing leaves the page.
 
 Checking a clone before you build it: What a simulation can and cannot catch Most failed clonings fail on something visible in the sequence: an overlap too short to anneal, an insert that goes in backwards, a site that cuts twice, or a fusion shifted out of frame by one base. A simulation finds those in a minute. It cannot see secondary structure at a junction or a poor competent-cell batch, so it narrows the problem rather than guaranteeing the clone. Overlaps. Keep 20–40 bp with a T_m of about 48 °C or more. Under 15 bp is flagged as likely to fail. Orientation. Seamless fragments are placed by their ends, so a fragment that fits only reverse-complemented means your arms are on the wrong sides. With two different, incompatible enzymes the insert can only go in one way. Frame. A tag or fusion partner needs the junction to be a multiple of three bases. Count the bases of any enzyme site between the two coding parts. Conflicting sites. An enzyme that also cuts the insert or elsewhere in the backbone cuts the construct apart. Pick one that cuts once, with the restriction digest tool. Choosing the verification A colony PCR across the cloning site is quick: the positive clone gives a larger band than the empty vector. A diagnostic digest tells more, because the fragment pattern also reports orientation. Pick an enzyme that cuts once in the insert and once in the backbone, so the two orientations give different sizes. Sequencing across each junction is still the final check; see the gel simulator for how well two bands will separate. Design the overlap primers with Gibson cloning primers and draw a finished map with the plasmid map maker. Worked example Known: a 716 bp linearised vector ending in a Kozak, ATG and His-tag, and an EGFP-like insert of 261 bp carrying 25 bp arms that match the vector ends.Step 1: the arms overlap the vector, so they are counted once: 716 + 261 = 977 bp.Step 2: the tag reads ATG to the insert in 30 bases, which is 10 codons, so the insert is in frame and the fusion is 96 amino acids to the stop codon. Press Load demo construct to see this on the map.
 
+## Liquid class tuner
+
+URL: https://xook.uk/liquid-class-tuner
+Category: Simulations & workflows
+
+Tune pipetting for viscous, volatile or foaming liquids: a bench technique card and robot flow rates, air gap and delays.
+
+How it is calculated: Viscosity: each liquid has a viscosity at 22 °C (water 1, 50% glycerol about 6, concentrated genomic DNA about 12 mPa·s) that rises as it gets colder, so a glycerol master mix on ice is about twice as thick as at room temperature. Flow rate: the pipette’s default rate (OT-2: 7.56, 92.86 and 274.7 µL/s for P20, P300 and P1000) is multiplied by 1 / (1 + 0.35 × (viscosity − 1)), never below 12%. Foaming liquids are slowed further, mostly on dispensing. Air gap, blow-out, touch tip: volatile or low-surface-tension liquids get an air gap of 10% of the tip so they do not drip; thick liquids get a blow-out, a touch-tip and a pause after aspiration; foaming liquids get neither blow-out nor touch-tip. These are rules of thumb on typical liquid properties, not measurements of your pipette. Weigh ten dispenses of your own liquid before relying on them.
+
+Used for: liquid class pipetting parameters viscous glycerol ethanol tween foaming genomic dna reverse pipetting pre-wet air gap blow out touch tip flow rate aspirate dispense delay opentrons pylabrobot robot liquid handler tip size master mix viscosity temperature
+
+Q: What is a liquid class?
+A: A liquid class is a named set of pipetting parameters for one kind of liquid: aspirate and dispense flow rate, air gap, blow-out, touch-tip and delays. Liquid handlers such as Hamilton and Tecan ship them for water, serum and DMSO; for Opentrons you set the same values by hand in the protocol.
+
+Q: When should I use reverse pipetting?
+A: Use reverse pipetting for thick liquids (50% glycerol, enzyme master mixes, genomic DNA) and for foaming liquids (Tween-20, SDS). You draw more than you need and dispense only to the first stop, which avoids the film and bubbles that forward pipetting leaves behind.
+
+Q: How do I pipette 80% ethanol without dripping?
+A: Pre-wet the tip three times so the air inside is saturated with vapour, then draw a small air gap after the liquid and move quickly. The tuner gives an air gap of about 10% of the tip and a blow-out for the last drop.
+
+Q: How does the Apply to Robot Compiler button work?
+A: It saves the profile in your browser under the name shown and marks it as the one to apply. The robot protocol compiler then uses it for every worklist row with an empty Liquid_Class, writing the flow rates, delays and air gap into both the Opentrons and the PyLabRobot script. A row that names another profile keeps its own.
+
+Q: Can I trust the numbers for a new liquid?
+A: Treat them as a starting point. Weigh ten dispenses on a balance, compare with the target volume and adjust the flow rate or the delay; a custom liquid lets you enter your own viscosity, surface tension, volatility and foaming.
+
+At the bench: You are adding a 50% glycerol enzyme master mix to a plate with an Opentrons P20 from an ice block. Choose the 50% glycerol class, 20 µL tip, 4 °C and 10 µL, press Apply to Robot Compiler, and the compiler slows the flow rates, adds the pauses and uses a touch-tip for every row of the worklist.
+
+Pipetting thick, volatile and foaming liquids: Water-based buffers behave well at the pipette’s default settings. Everything else needs a different technique, and a robot will repeat a poor one exactly. Thick liquids Slow down and wait. A viscous liquid needs time to follow the plunger; pause for a second or two before lifting the tip out. Use reverse pipetting and touch the tip to the vessel wall to remove the drop that clings to it. Warm it if you can. On ice a glycerol mix is about twice as thick as at 22 °C. Volatile liquids Pre-wet the tip three times, then use an air gap so the liquid stays in the tip while you move. Foaming liquids Keep the tip just under the surface, dispense slowly and do not blow out. Genomic DNA Use wide-bore tips and slow, even movements so that long strands are not sheared.
+
 ## Molarity
 
 URL: https://xook.uk/molarity
@@ -1058,6 +1088,36 @@ A: Yes. The layout is kept as text under Edit layout as text, so the Share butto
 At the bench: You are setting up a 12-point dose response in triplicate with a blank and a vehicle control on one 96-well plate. Select A1:C12, enter the top concentration and the fold factor, and fill the series; mark H1:H3 as blanks and G1:G3 as the negative control. Step through the map at the bench, or export the worklist and send it to the liquid handler simulator.
 
 Designing a plate map that survives analysis: A plate map is the record that lets a reading be turned back into an experiment, so it is worth five minutes before the first pipette goes in. Controls and blanks first Place at least two blanks (medium or buffer treated exactly like the samples), a negative (vehicle only) and a positive control on every plate, not one plate per experiment. The blank is subtracted from every well, the negative defines baseline, and the positive tells you the assay worked at all. Replicates and the edge Triplicates beat duplicates. Two wells cannot tell you which one is the outlier. Edge wells evaporate faster and sit at a different temperature. Fill the outer ring of a long incubation with buffer, or keep controls out of it, rather than letting a dose-response curve run into it. Do not run a dilution series in plate order only. A gradient from left to right is confounded with any drift across the plate, so put replicates of one series in different rows, or reverse the direction on a repeat plate. Volumes Check the volume against the well: about 200 µL for a standard 96-well plate and about 100 µL in practice for a 384-well plate. Below 1–2 µL most pipettes are not accurate, so make an intermediate dilution rather than pipetting a tiny volume. Prepare each solution with 10% extra, as the summary shows. From map to robot The CSV and JSON worklists list every transfer. For the dilutions themselves use the serial dilution calculator, then rehearse the run in the liquid handler simulator; when the plate comes back from the reader, the plate reader parser reads it into the same layout.
+
+## Plate reader analyzer
+
+URL: https://xook.uk/plate-reader-analyzer
+Category: Simulations & workflows
+
+Fit a linear or 4PL standard curve to a 96 or 384-well plate, read samples, flag noisy replicates and cherry-pick wells for the robot.
+
+How it is calculated: Blank: the mean of the wells mapped as B is subtracted from every well. Standard curve: a linear fit is ordinary least squares of blanked signal on concentration. The four-parameter logistic is y = d + (a − d) / (1 + (x/c)^b), fitted by Levenberg–Marquardt least squares from several starting points without weighting, and needs 5 or more standard wells over 4 concentrations above zero. R² is calculated on the blanked signal. Samples: concentrations come from inverting the curve; a signal outside the range of the standards is marked out of range, not extrapolated. Wells with the same name are replicates, with CV = SD / mean × 100% flagged above your limit. Cherry-pick: wells passing a filter (concentration, blanked signal or flagged) are listed in plate order and assigned to the next free destination wells. The demo plates are simulated.
+
+Used for: plate reader analyzer 96 well 384 well absorbance fluorescence standard curve 4pl four parameter logistic linear regression r2 blank subtraction replicate cv bca protein assay elisa od600 growth curve interpolation cherry pick worklist threshold hit picking opentrons robot closed loop
+
+Q: Can it analyse a 384-well plate?
+A: Yes. Paste a 16 × 24 grid and the tool switches to the 384-well layout. A partly filled plate is padded, and a header row of column numbers or a first column of row letters is removed automatically.
+
+Q: Should I use a linear or a 4PL standard curve?
+A: Use the model your assay specifies. A BCA protein assay over a short range is usually linear or quadratic; an ELISA is usually a 4PL curve. The tool shows R² for both so you can compare, and does not extrapolate samples beyond the highest and lowest standard.
+
+Q: How are high-CV wells flagged?
+A: Wells sharing a name are replicates. If their CV is above the limit (15% by default) the group is flagged. With three or more replicates the well furthest from the median is named as the outlier; with two replicates both are flagged, because there is no telling which one is wrong. Nothing is removed automatically.
+
+Q: How does the cherry-pick worklist reach my robot?
+A: Choose a filter such as concentration above 1000 or OD600 above 0.6, then press Send Cherry-Pick to Robot Compiler. The compiler opens with one transfer per well from Plate_1 into Plate_2, and exports an Opentrons or PyLabRobot script. The worklist can also be downloaded as CSV or JSON.
+
+Q: Can I use the layout from the plate map designer?
+A: Yes. The plate map designer has a Plate Reader Analyzer button that sends the layout, with blanks, controls and standard concentrations, as the well map. Then paste the readings from the reader.
+
+At the bench: You have read a BCA assay in a 96-well plate. Paste the readings, mark the duplicate standards with their concentrations in the well map, and choose the linear fit. Every lysate is read off the curve; pick the ones above 1000 µg/mL and send the cherry-pick worklist to the robot protocol compiler.
+
+From plate reader export to the next robot step: A plate reader gives a grid of numbers. What you need is the blanked signal, a standard curve you can trust and a list of the wells to act on. Before you fit Map every well. Blanks, standards (with their concentrations), controls and named samples; replicates share a name. Run standards in duplicate or triplicate and spread them across the range you need to measure. After you fit Look at R² and at the recovery of each standard. A high R² can hide a standard that is 30% off. Check the flagged wells on the plate view before you trust a mean. Dilute and re-read samples outside the range of the standards. Closing the loop Pick the wells you want (a hit threshold, a minimum concentration, or the outliers to re-measure) and send the worklist to the robot protocol compiler.
 
 ## Plate reader parser
 

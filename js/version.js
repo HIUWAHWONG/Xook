@@ -3,8 +3,22 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.4.0";
+  root.XK.version = "4.5.0";
   root.XK.updates = [
+    {
+      "version": "4.5.0",
+      "date": "2026-12-22",
+      "title": "Liquid class tuner",
+      "text": "turns a liquid, tip size, volume and temperature into a bench technique card and robot flow rates, air gap, blow-out and delays; Apply to…",
+      "href": "#/liquid-class-tuner"
+    },
+    {
+      "version": "4.5.0",
+      "date": "2026-12-22",
+      "title": "Plate reader analyzer",
+      "text": "blanks a 96 or 384-well plate, fits linear and 4PL standard curves, flags high-CV replicates, and sends a cherry-pick worklist to the robot…",
+      "href": "#/plate-reader-analyzer"
+    },
     {
       "version": "4.4.0",
       "date": "2026-12-22",
@@ -46,21 +60,7 @@
       "title": "Guided lab walkthroughs on the home page",
       "text": "walk a new visitor through three bench stories (stock tube to 96-well dosing, plate and qPCR readings to figures, Sanger CRISPR and RNA-seq…",
       "href": "#/serial-dilution"
-    },
-    {
-      "version": "4.0.6",
-      "date": "2026-12-16",
-      "title": "One search box in the sidebar",
-      "text": "now doubles as the command-palette trigger: type to filter tools, or click the Ctrl K keycap inside the box.",
-      "href": "#/molarity"
-    },
-    {
-      "version": "4.0.5",
-      "date": "2026-12-16",
-      "title": "Phone top bar is one row",
-      "text": "with search, Tubes and Log sitting inside the bar so Log can no longer be clipped at the screen edge, and the drawer now has a single…",
-      "href": "#/molarity"
     }
   ];
-  root.XK.recentTools = ["robot-protocol-compiler","plate-map-designer","bead-cleanup-simulator"];
+  root.XK.recentTools = ["liquid-class-tuner","plate-reader-analyzer","robot-protocol-compiler"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

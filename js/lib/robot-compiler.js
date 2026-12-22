@@ -12,7 +12,8 @@
  *
  * Storage keys (a liquid class profile and a cherry-pick worklist can be consumed later without a schema change):
  *   xk.robot.settings        the last deck, pipettes and options (JSON)
- *   xk.robot.liquidClasses   {name: {aspirate_ul_s, dispense_ul_s, aspirate_delay_s, dispense_delay_s, blow_out, touch_tip}}
+ *   xk.robot.liquidClasses   {name: {aspirate_ul_s, dispense_ul_s, aspirate_delay_s, dispense_delay_s, air_gap_ul, blow_out, touch_tip}}
+ *   xk.robot.liquidDefault   the profile name the Liquid class tuner applied; rows with an empty Liquid_Class use it
  *
  * No DOM here: everything is plain data in, plain data out, and tested in Node.
  */
@@ -24,6 +25,8 @@
   const WORKLIST_SCHEMA = "xook.robot-worklist/1";
   const SETTINGS_KEY = "xk.robot.settings";
   const LIQUID_KEY = "xk.robot.liquidClasses";
+  const LIQUID_DEFAULT_KEY = "xk.robot.liquidDefault";
+  const CHERRY_SCHEMA = "xook.cherry-pick-worklist/1";
   const ROW_LETTERS = "ABCDEFGHIJKLMNOP";
   const MAX_ROWS = 2000;
 
@@ -353,10 +356,11 @@
     if (!j || typeof j !== "object") return { rows: [], error: "Nothing to read." };
     if (j.schema === "xook.plate-map-worklist/1") return fromPlateMap(j);
     if (j.schema === "xook.bead-cleanup-steps/1") return fromBeadCleanup(j);
+    if (j.schema === CHERRY_SCHEMA) return fromCherryPick(j);
     if (j.schema === WORKLIST_SCHEMA) return { rows: (j.rows || []).slice(0, MAX_ROWS), meta: { deckText: j.deck_layout || "", deck: j.deck }, title: "Worklist" };
     if (Array.isArray(j.transfers)) return fromPlateMap({ transfers: j.transfers.map((t) => ({ reagent: t.reagent, source_labware: t.source_labware || t.source || t.src, source_well: t.source_well || t.src_well,
       dest_plate: t.dest_plate || t.dest_labware || t.dest, dest_well: t.dest_well || t.dst_well, volume_uL: t.volume_uL != null ? t.volume_uL : t.volume, mix_cycles: t.mix_cycles })) });
-    return { rows: [], error: "Unrecognised JSON: expected an xook.plate-map-worklist/1, xook.bead-cleanup-steps/1 or xook.robot-worklist/1 file." };
+    return { rows: [], error: "Unrecognised JSON: expected an xook.plate-map-worklist/1, xook.cherry-pick-worklist/1, xook.bead-cleanup-steps/1 or xook.robot-worklist/1 file." };
   }
 
   // ---------------------------------------------------------------- liquid classes (optional profile read from localStorage)
@@ -367,6 +371,9 @@
       return o && typeof o === "object" && !Array.isArray(o) ? o : {};
     } catch (e) { return {}; }
   }
+  function readLiquidDefault() {
+    try { return String((typeof localStorage !== "undefined" && localStorage.getItem(LIQUID_DEFAULT_KEY)) || ""); } catch (e) { return ""; }
+  }
   const liquidKey = (name) => String(name || "").trim().toLowerCase();
   function pickLiquid(map, name) {
     if (!name || !map) return null;
@@ -374,7 +381,7 @@
     const hit = Object.keys(map).filter((x) => liquidKey(x) === k)[0];
     if (!hit) return null;
     const c = map[hit], out = {};
-    ["aspirate_ul_s", "dispense_ul_s", "aspirate_delay_s", "dispense_delay_s"].forEach((f) => { const v = num(c[f]); if (v > 0 || (v === 0 && /delay/.test(f))) out[f] = v; });
+    ["aspirate_ul_s", "dispense_ul_s", "aspirate_delay_s", "dispense_delay_s", "air_gap_ul"].forEach((f) => { const v = num(c[f]); if (v > 0 || (v === 0 && /delay/.test(f))) out[f] = v; });
     out.blow_out = !!c.blow_out; out.touch_tip = !!c.touch_tip; out.name = hit;
     return out;
   }
@@ -515,7 +522,8 @@
       const pick = poolFor(it.vol);
       const p = pick.p;
       const sd = LABWARE[it.se.lw], dd = LABWARE[it.de.lw];
-      const cls = pickLiquid(liquid, it.lc);
+      const lcName = it.lc || cfg.liquidDefault || "";
+      const cls = pickLiquid(liquid, lcName);
       if (it.lc && !cls && cfg.liquidWarn !== false) addWarn(it.n, "Row " + it.n + ": liquid class \"" + it.lc + "\" is not in your saved profile, so default settings are used.");
       const parts = Math.max(1, Math.ceil(it.vol / p.max - 1e-9));
       const chunk = it.vol / parts;
@@ -542,7 +550,14 @@
       tipState[p.id].row = it.n;
       const label = it.reagent || labelOf(it.se, it.sw) || it.se.role + " " + it.sw;
       const desc = "Row " + it.n + ": " + fmt(+it.vol.toFixed(3)) + " \u00b5L " + label + ", " + it.se.role + " " + it.sw + " \u2192 " + it.de.role + " " + it.dw + (it.mix ? ", mix " + it.mix + "\u00d7" : "");
-      const lcFields = cls ? { rateA: cls.aspirate_ul_s, rateD: cls.dispense_ul_s, delayA: cls.aspirate_delay_s, delayD: cls.dispense_delay_s, blow: cls.blow_out, touch: cls.touch_tip, cls: cls.name } : {};
+      // An air gap rides in the tip after the liquid, so it must fit under the pipette maximum together with the pass volume.
+      let gap = cls && cls.air_gap_ul ? cls.air_gap_ul : 0;
+      if (gap && chunk + gap > p.max + 1e-9) {
+        const fit = Math.max(0, +(p.max - chunk).toFixed(2));
+        addWarn(it.n, "Row " + it.n + ": the " + fmt(gap) + " \u00b5L air gap of \"" + cls.name + "\" does not fit with " + fmt(+chunk.toFixed(3)) + " \u00b5L in the " + p.id.toUpperCase() + "; " + (fit ? "it is cut to " + fmt(fit) + " \u00b5L." : "it is left out."));
+        gap = fit;
+      }
+      const lcFields = cls ? { rateA: cls.aspirate_ul_s, rateD: cls.dispense_ul_s, delayA: cls.aspirate_delay_s, delayD: cls.dispense_delay_s, airGap: gap || undefined, blow: cls.blow_out, touch: cls.touch_tip, cls: cls.name } : {};
       for (let q = 0; q < parts; q++) {
         push(Object.assign({ type: "aspirate", pipette: p.id, vol: chunk, role: it.se.role, slot: it.se.slot, well: it.sw, row: it.n, desc,
           text: "Aspirate " + fmt(+chunk.toFixed(3)) + " \u00b5L of " + label + " from " + it.se.role + " " + it.sw + " (" + perSlotName(it.se.slot) + ")" }, lcFields));
@@ -809,9 +824,11 @@
           if (usesRate) setFlow(x.pipette, x.rateA, x.rateD);
           L.push("    " + p + ".aspirate(" + secs(x.vol) + ", " + varOf(x.role, x.slot) + "[" + py(x.well) + "])");
           if (x.delayA) L.push("    protocol.delay(seconds=" + secs(x.delayA) + ")");
+          if (x.airGap) L.push("    " + p + ".air_gap(" + secs(x.airGap) + ")");
           break;
         case "dispense":
-          L.push("    " + p + ".dispense(" + secs(x.vol) + ", " + varOf(x.role, x.slot) + "[" + py(x.well) + "])");
+          // The air gap sits under the liquid in the tip, so it is pushed out with the dose.
+          L.push("    " + p + ".dispense(" + secs(x.vol + (x.airGap || 0)) + ", " + varOf(x.role, x.slot) + "[" + py(x.well) + "])");
           if (x.delayD) L.push("    protocol.delay(seconds=" + secs(x.delayD) + ")");
           if (x.blow) L.push("    " + p + ".blow_out(" + varOf(x.role, x.slot) + "[" + py(x.well) + "].top())");
           if (x.touch) L.push("    " + p + ".touch_tip()");
@@ -877,13 +894,22 @@
     res.tipRacks && Object.keys(res.tipRacks).forEach((k) => res.tipRacks[k].forEach((r) => { rackVarFor[r.slot] = pyId(r.name); }));
     let lastRow = -1;
     const rowDesc = rowDescriptions(res.commands);
+    // Liquid class: PyLabRobot takes a flow rate per call and an air volume as blow_out_air_volume.
+    const plrRates = (rate, gap) => (rate ? ", flow_rates=[" + secs(rate) + "]" : "") + (gap ? ", blow_out_air_volume=[" + secs(gap) + "]" : "");
     res.commands.forEach((x) => {
       if (cm && x.row && x.row !== lastRow) { lastRow = x.row; L.push("    # " + (rowDesc[x.row] || x.text).replace(/[\r\n]+/g, " ").slice(0, 110)); }
       switch (x.type) {
         case "pickup": L.push("    await lh.pick_up_tips(" + rackVarFor[x.slot] + "[" + py(x.well) + "]" + uc(x.pipette) + ")"); break;
         case "drop": L.push("    await lh.discard_tips(" + (two ? "use_channels=[" + chan[x.pipette] + "]" : "") + ")"); break;
-        case "aspirate": L.push("    await lh.aspirate(" + wellRef(x.role, x.slot, x.well) + ", vols=[" + secs(x.vol) + "]" + uc(x.pipette) + ")"); break;
-        case "dispense": L.push("    await lh.dispense(" + wellRef(x.role, x.slot, x.well) + ", vols=[" + secs(x.vol) + "]" + uc(x.pipette) + ")"); break;
+        case "aspirate":
+          L.push("    await lh.aspirate(" + wellRef(x.role, x.slot, x.well) + ", vols=[" + secs(x.vol) + "]" + uc(x.pipette) + plrRates(x.rateA, x.airGap) + ")");
+          if (x.delayA) L.push("    await asyncio.sleep(" + secs(x.delayA) + ")");
+          break;
+        case "dispense":
+          L.push("    await lh.dispense(" + wellRef(x.role, x.slot, x.well) + ", vols=[" + secs(x.vol) + "]" + uc(x.pipette) + plrRates(x.rateD, x.airGap) + ")");
+          if (x.delayD) L.push("    await asyncio.sleep(" + secs(x.delayD) + ")");
+          if (x.touch) c("    # Touch tip is not available in PyLabRobot: touch the tip by hand or leave it out.");
+          break;
         case "mix":
           L.push("    for _ in range(" + x.cycles + "):", "        await lh.aspirate(" + wellRef(x.role, x.slot, x.well) + ", vols=[" + secs(x.vol) + "]" + uc(x.pipette) + ")",
             "        await lh.dispense(" + wellRef(x.role, x.slot, x.well) + ", vols=[" + secs(x.vol) + "]" + uc(x.pipette) + ")");
@@ -917,10 +943,20 @@
   }
 
   // ---------------------------------------------------------------- hand-over payloads and settings
+  /** Rows from a cherry-pick worklist (schema xook.cherry-pick-worklist/1) written by the plate reader analyzer. */
+  function fromCherryPick(j) {
+    const rows = [];
+    (j.transfers || []).forEach((t) => {
+      rows.push({ Action: "transfer", Reagent: t.reagent || t.sample || "", Source_Labware: t.source_labware || "Plate_1", Source_Well: t.source_well,
+        Dest_Labware: t.dest_labware || "Plate_2", Dest_Well: t.dest_well, Volume_uL: t.volume_uL, Mix_Cycles: t.mix_cycles || 0, Liquid_Class: t.liquid_class || "", Note: t.note || "" });
+    });
+    return { rows, meta: { sources: [], cherry: j.criterion || "" }, title: "Cherry-pick worklist" };
+  }
+
   /** A pipe packet from another tool: {kind: "robot-worklist", json}. Returns what importWorklist returns. */
   function fromPipe(payload) {
     if (!payload) return { rows: [], error: "Empty hand-over." };
-    if (payload.kind === "robot-worklist" || payload.kind === "plate-map-worklist" || payload.kind === "bead-cleanup-steps") return importWorklist(payload.json);
+    if (payload.kind === "robot-worklist" || payload.kind === "plate-map-worklist" || payload.kind === "bead-cleanup-steps" || payload.kind === "cherry-pick-worklist") return importWorklist(payload.json);
     return { rows: [], error: "That hand-over is not a worklist." };
   }
   function readSettings() {
@@ -937,9 +973,9 @@
       + (t || "no tips") + (reag ? "; reagents: " + reag : "") + (o && o.title ? " [" + o.title + "]" : "");
   }
 
-  XK.robot = { API_LEVEL, WORKLIST_SCHEMA, SETTINGS_KEY, LIQUID_KEY, COLUMNS, DECKS, LABWARE, PIPETTES, DEFAULT_PIPETTES, TIP_MODES, TEMPLATES, ROW_LETTERS,
+  XK.robot = { API_LEVEL, WORKLIST_SCHEMA, CHERRY_SCHEMA, SETTINGS_KEY, LIQUID_KEY, LIQUID_DEFAULT_KEY, COLUMNS, DECKS, LABWARE, PIPETTES, DEFAULT_PIPETTES, TIP_MODES, TEMPLATES, ROW_LETTERS,
     labwareFor, pipettesFor, wellNames, wellsColumnWise, wellExists, expandWells, normWell, wellsOfLabware, parseDeck, serializeDeck, parseWorklistText, rowsToText, rowsToCsv, worklistJson,
-    importWorklist, fromPlateMap, fromBeadCleanup, fromBeadCleanupDeck, fromPipe, compile, autoDeck, opentronsScript, pylabrobotScript, generate, scriptBlockers, readLiquidClasses, pickLiquid,
+    importWorklist, fromPlateMap, fromBeadCleanup, fromBeadCleanupDeck, fromCherryPick, fromPipe, compile, autoDeck, opentronsScript, pylabrobotScript, generate, scriptBlockers, readLiquidClasses, readLiquidDefault, pickLiquid,
     readSettings, writeSettings, logLine, fmt };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.robot;
 })(typeof globalThis !== "undefined" ? globalThis : this);

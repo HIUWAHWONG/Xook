@@ -526,7 +526,8 @@
    ]
   ],
   "related": [
-   "protein-wb"
+   "protein-wb",
+   "plate-reader-analyzer"
   ],
   "guideTitle": "Fitting a standard curve",
   "guide": "<h3>Linear or four-parameter?</h3>\n<p>ELISA and most immunoassays are sigmoidal across their full range, so <b>4PL</b> is the correct model and a straight\nline is valid only in the middle. Fitting a line through everything underestimates high samples and overestimates low\nones &mdash; the two ends where it matters most.</p>\n<ul>\n<li><b>Only read samples inside the standards.</b> Above the top standard is extrapolation, not measurement: dilute\nand re-run. The same below the bottom one.</li>\n<li><b>Weight the fit</b> (1/y or 1/y<sup>2</sup>) when standards span orders of magnitude, or the top points dominate\nand the low end is read off a line never fitted to it.</li>\n<li><b>R<sup>2</sup> is nearly useless here.</b> A clearly curved dataset still gives R<sup>2</sup> above 0.99 on a\nlinear fit. Look at the residuals: a systematic arc means the wrong model, not noise.</li>\n<li><b>Standards in duplicate on every plate.</b> A curve carried over from last week assumes nothing changed about\nthe reagents or the reader.</li>\n</ul>\n<p>For the dilutions behind the standards see <a href=\"serial-dilution-calculator\">serial dilution</a>; for the\nprotein-assay version of the same problem, <a href=\"protein-wb-calculator\">BCA / Bradford &amp; WB loading</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: standards of 0, 200, 400 and 800 &micro;g/mL read A<sub>562</sub> 0.05, 0.25, 0.45 and 0.85, and a lysate diluted 1:2 reads 0.35.<br>Step 1: the straight-line fit gives slope = 0.001 per &micro;g/mL and intercept = 0.05, so y = 0.001x + 0.05 with r<sup>2</sup> = 1.<br>Step 2: x = (0.35 &minus; 0.05) &divide; 0.001 = 300 &micro;g/mL in the diluted sample, and 300 &times; 2 = 600 &micro;g/mL in the original lysate. The reading sits inside the standards, so it is interpolated, not extrapolated.</p>\n<p><a href=\"#/stdcurve?standards=Conc%09A562%0A0%090.05%0A200%090.25%0A400%090.45%0A800%090.85&amp;unknowns=Lysate%090.35&amp;fit=linear&amp;dilution=2\">Load this example into the calculator &rarr;</a></p>"
@@ -1309,7 +1310,8 @@
   "guide": "<h3>Blank with the right wells</h3>\n<p>The blank is medium or buffer treated exactly like the samples, in the same plate, not a well of water and not a\nvalue from last week. Subtract the <b>mean</b> of several blank wells; a single blank carries its own noise into every\nsample.</p>\n<ul>\n<li><b>A high CV near the blank is usually the blank's own noise</b>, not pipetting. A coefficient of variation is a\npoor measure of scatter when the mean is close to zero, which is why the absolute SD is worth looking at beside\nit.</li>\n<li><b>Over 10% CV on replicates</b> is worth investigating before anything downstream: a bubble, a missed well, or a\ntip touching the meniscus of the previous one.</li>\n<li><b>Do not drop an outlier because it is inconvenient.</b> Which well to discard is a judgement about that plate,\nand it belongs in the record.</li>\n<li><b>Read the plate the same way every time.</b> Shake duration, settle time and read height all shift absolute\nvalues; only comparisons within a plate are safe.</li>\n</ul>\n<h3>Layout matters more than the parsing</h3>\n<p>Edge wells evaporate faster; keep the perimeter out of the analysis. See <a href=\"plate-calculator\">plate\nlayout</a> for the arrangement, and <a href=\"stdcurve-calculator\">standard curve</a> once the blanked standards are\nready.</p>",
   "related": [
    "liquid-handler",
-   "plate-map-designer"
+   "plate-map-designer",
+   "plate-reader-analyzer"
   ],
   "method": "<p>The mean of the wells labelled B is subtracted from every other well. Wells sharing a label are replicates and are summarised as mean, SD and %CV on the blanked values. Standards (labelled with a number) feed a quick calibration line, and with a control group chosen every group is also shown as a percentage of the control mean.</p>",
   "faq": [
@@ -1647,7 +1649,8 @@
    "pcr-mix",
    "plate-map-designer",
    "bead-cleanup-simulator",
-   "robot-protocol-compiler"
+   "robot-protocol-compiler",
+   "liquid-class-tuner"
   ],
   "guideTitle": "Checking a liquid-handler protocol before it runs",
   "guide": "<p>A liquid handler does exactly what the script says, including the things a person at the bench would have noticed: a tube that is about to run dry, a tip that has just been in 10 &micro;M drug and is about to enter the 0.1 &micro;M tube, a well that will not hold the volume it has been given. Running the protocol here first turns those into a message before they cost reagent, tips or a plate.</p>\n<h3>What the dry run enforces</h3>\n<p><b>Dead volume.</b> Every tube has a volume the pipette cannot reach without taking air: about 15 &micro;L in the cone of a 1.5 mL tube and 100 &micro;L in a 15 mL tube. The simulator subtracts each aspiration from the tube in order, and a step that would cross the dead volume is blocked. The message gives the volume to load: everything the protocol takes from the tube plus its dead volume. <b>Add recommended dead-volume overage</b> writes that fill into the table, which is your confirmation that you will load that much.</p>\n<p><b>Tips.</b> A tip may be reused while the liquid it picks up next carries at least as much of every reagent, and of DMSO, as the tip has already touched: medium first, then vehicle, then the drug from the lowest to the highest concentration. A different reagent, or a step from a high concentration to a lower one, drops the tip and picks up a new one. The summary counts the tips used and says why each change was forced. Order your transfers from low to high concentration and the count falls.</p>\n<p><b>DMSO.</b> After the last transfer every well gets its DMSO fraction: the DMSO volume added divided by the total volume. Wells above the limit (0.1% v/v by default, a common ceiling for cell work) are ringed in red on the plate with the adjustment that would bring them under: pre-dilute the DMSO-containing source, or top the well up with DMSO-free medium if the well can hold it.</p>\n<h3>Entering a protocol</h3>\n<p>List the source tubes once (ID, reagent, tube type, fill volume, concentration, DMSO %), then list the transfers. A destination can be one well or a range such as <b>A1:H3</b>; each well gets its own aspirate and dispense. A source written as <b>plate:A1</b> takes liquid from a well of the plate, which is how a serial dilution is made in the plate itself. Leave Conc blank for a diluent such as medium, which never forces a tip change. Load the worked example to see an eight-point drug series with a DMSO vehicle control and a positive control.</p>\n<h3>What you can export</h3>\n<p>When the dry run has no fatal error, the <b>Opentrons Python</b> button writes a protocol for an OT-2 or a Flex, depending on the pipette you chose, with the labware loaded and every <code>pick_up_tip()</code>, <code>aspirate()</code>, <code>dispense()</code> and <code>drop_tip()</code> in order. The <b>CSV worklist</b> has one row per instruction (Step, Action, Source_Slot, Source_Well, Dest_Well, Volume_uL, Tip_Change, DMSO_Pct) and doubles as a step list for a multichannel pipette at the bench.</p>\n<h3>Where it stops</h3>\n<p>The model adds volumes, assumes the tip dispenses above the liquid, and does not mix, model a liquid class, evaporation or the calibration of a particular robot. It checks the logic of the protocol, not the robot. Open the script in the Opentrons app simulator and run a water test before any reagent goes on the deck.</p>",
@@ -1690,7 +1693,9 @@
    "serial-dilution",
    "plate",
    "plate-reader-parser",
-   "robot-protocol-compiler"
+   "robot-protocol-compiler",
+   "liquid-class-tuner",
+   "plate-reader-analyzer"
   ],
   "guideTitle": "Designing a plate map that survives analysis",
   "guide": "<p>A plate map is the record that lets a reading be turned back into an experiment, so it is worth five minutes before the first pipette goes in.</p>\n<h3>Controls and blanks first</h3>\n<p>Place at least <b>two blanks</b> (medium or buffer treated exactly like the samples), a <b>negative</b> (vehicle only) and a <b>positive</b> control on every plate, not one plate per experiment. The blank is subtracted from every well, the negative defines baseline, and the positive tells you the assay worked at all.</p>\n<h3>Replicates and the edge</h3>\n<ul>\n<li><b>Triplicates beat duplicates.</b> Two wells cannot tell you which one is the outlier.</li>\n<li><b>Edge wells evaporate faster</b> and sit at a different temperature. Fill the outer ring of a long incubation with buffer, or keep controls out of it, rather than letting a dose-response curve run into it.</li>\n<li><b>Do not run a dilution series in plate order only.</b> A gradient from left to right is confounded with any drift across the plate, so put replicates of one series in different rows, or reverse the direction on a repeat plate.</li>\n</ul>\n<h3>Volumes</h3>\n<p>Check the volume against the well: about 200 &micro;L for a standard 96-well plate and about 100 &micro;L in practice for a 384-well plate. Below 1&ndash;2 &micro;L most pipettes are not accurate, so make an intermediate dilution rather than pipetting a tiny volume. Prepare each solution with 10% extra, as the summary shows.</p>\n<h3>From map to robot</h3>\n<p>The CSV and JSON worklists list every transfer. For the dilutions themselves use the <a href=\"serial-dilution-calculator\">serial dilution calculator</a>, then rehearse the run in the <a href=\"liquid-handler-calculator\">liquid handler simulator</a>; when the plate comes back from the reader, the <a href=\"plate-reader-parser-calculator\">plate reader parser</a> reads it into the same layout.</p>",
@@ -1774,10 +1779,87 @@
    "plate-map-designer",
    "bead-cleanup-simulator",
    "liquid-handler",
-   "serial-dilution"
+   "serial-dilution",
+   "liquid-class-tuner",
+   "plate-reader-analyzer"
   ],
   "guideTitle": "Checking a robot protocol before it moves",
   "guide": "<p>A robot repeats a mistake faithfully, so most of the work is in the checks that come before the first tip is picked up.</p>\n<h3>Before you export</h3>\n<ul>\n<li><b>Name the labware once.</b> The worklist refers to labware by the name written on its deck slot (<code>tuberack_1</code>, <code>Plate_1</code>), so a typo is an error here rather than a crash on the robot.</li>\n<li><b>Match pipette and volume.</b> A P300 is not specified below 20 &micro;L. Mount a P20 as well, or accept the warning knowingly.</li>\n<li><b>Count the tips.</b> The summary shows tips used per rack size. Mixing and per-sample steps use one tip per sample.</li>\n<li><b>Load the reagents with dead volume.</b> The advice column adds 10% and 20 &micro;L to what the worklist draws.</li>\n</ul>\n<h3>Before real reagents</h3>\n<p>Run the Opentrons script with <code>opentrons_simulate</code>, then a run with water and the same labware. Check labware offsets with Labware Position Check. For an <a href=\"bead-cleanup-simulator-calculator\">SPRI bead cleanup</a>, confirm the magnet engage time and the bead ratio on your own library, and plan the plates from the <a href=\"plate-map-designer-calculator\">plate map designer</a> before you compile.</p>",
   "scenario": "<p>You have an 8-sample SPRI cleanup to run on an OT-2 with a Magnetic Module. Open the bead cleanup simulator, set 0.8X, and press <i>Send to Robot Compiler</i>. The deck is laid out for you: reagent trough, sample plate on the magnet, a clean plate for the eluate and tip racks. Step through the dry run, fix the two warnings about the reservoir volumes, copy the Opentrons script and run it in the simulator before the real plate goes on.</p>"
+ },
+ "liquid-class-tuner": {
+  "h1": "Liquid Class Tuner: Pipetting Settings for Viscous, Volatile & Foaming Liquids",
+  "title": "Liquid Class Tuner for Viscous & Volatile Pipetting | Xook",
+  "description": "Get a bench technique card and robot flow rates, air gap, blow-out and delays for glycerol, ethanol, Tween or genomic DNA, then apply them to your Opentrons script.",
+  "methodTitle": "How the pipetting parameters are chosen",
+  "method": "<p><b>Viscosity:</b> each liquid has a viscosity at 22&nbsp;&deg;C (water 1, 50% glycerol about 6, concentrated genomic DNA about 12&nbsp;mPa&middot;s) that rises as it gets colder, so a glycerol master mix on ice is about twice as thick as at room temperature.</p><p><b>Flow rate:</b> the pipette&rsquo;s default rate (OT-2: 7.56, 92.86 and 274.7&nbsp;&micro;L/s for P20, P300 and P1000) is multiplied by 1 / (1 + 0.35 &times; (viscosity &minus; 1)), never below 12%. Foaming liquids are slowed further, mostly on dispensing.</p><p><b>Air gap, blow-out, touch tip:</b> volatile or low-surface-tension liquids get an air gap of 10% of the tip so they do not drip; thick liquids get a blow-out, a touch-tip and a pause after aspiration; foaming liquids get neither blow-out nor touch-tip.</p><p>These are rules of thumb on typical liquid properties, not measurements of your pipette. Weigh ten dispenses of your own liquid before relying on them.</p>",
+  "faq": [
+   [
+    "What is a liquid class?",
+    "A liquid class is a named set of pipetting parameters for one kind of liquid: aspirate and dispense flow rate, air gap, blow-out, touch-tip and delays. Liquid handlers such as Hamilton and Tecan ship them for water, serum and DMSO; for Opentrons you set the same values by hand in the protocol."
+   ],
+   [
+    "When should I use reverse pipetting?",
+    "Use reverse pipetting for thick liquids (50% glycerol, enzyme master mixes, genomic DNA) and for foaming liquids (Tween-20, SDS). You draw more than you need and dispense only to the first stop, which avoids the film and bubbles that forward pipetting leaves behind."
+   ],
+   [
+    "How do I pipette 80% ethanol without dripping?",
+    "Pre-wet the tip three times so the air inside is saturated with vapour, then draw a small air gap after the liquid and move quickly. The tuner gives an air gap of about 10% of the tip and a blow-out for the last drop."
+   ],
+   [
+    "How does the Apply to Robot Compiler button work?",
+    "It saves the profile in your browser under the name shown and marks it as the one to apply. The robot protocol compiler then uses it for every worklist row with an empty Liquid_Class, writing the flow rates, delays and air gap into both the Opentrons and the PyLabRobot script. A row that names another profile keeps its own."
+   ],
+   [
+    "Can I trust the numbers for a new liquid?",
+    "Treat them as a starting point. Weigh ten dispenses on a balance, compare with the target volume and adjust the flow rate or the delay; a custom liquid lets you enter your own viscosity, surface tension, volatility and foaming."
+   ]
+  ],
+  "related": [
+   "robot-protocol-compiler",
+   "liquid-handler",
+   "plate-map-designer"
+  ],
+  "guideTitle": "Pipetting thick, volatile and foaming liquids",
+  "guide": "<p>Water-based buffers behave well at the pipette&rsquo;s default settings. Everything else needs a different technique, and a robot will repeat a poor one exactly.</p>\n<h3>Thick liquids</h3>\n<ul>\n<li><b>Slow down and wait.</b> A viscous liquid needs time to follow the plunger; pause for a second or two before lifting the tip out.</li>\n<li><b>Use reverse pipetting</b> and touch the tip to the vessel wall to remove the drop that clings to it.</li>\n<li><b>Warm it if you can.</b> On ice a glycerol mix is about twice as thick as at 22&nbsp;&deg;C.</li>\n</ul>\n<h3>Volatile liquids</h3>\n<ul>\n<li><b>Pre-wet</b> the tip three times, then use an air gap so the liquid stays in the tip while you move.</li>\n</ul>\n<h3>Foaming liquids</h3>\n<ul>\n<li><b>Keep the tip just under the surface</b>, dispense slowly and do not blow out.</li>\n</ul>\n<h3>Genomic DNA</h3>\n<ul>\n<li><b>Use wide-bore tips</b> and slow, even movements so that long strands are not sheared.</li>\n</ul>",
+  "scenario": "<p>You are adding a 50% glycerol enzyme master mix to a plate with an Opentrons P20 from an ice block. Choose the 50% glycerol class, 20&nbsp;&micro;L tip, 4&nbsp;&deg;C and 10&nbsp;&micro;L, press <i>Apply to Robot Compiler</i>, and the compiler slows the flow rates, adds the pauses and uses a touch-tip for every row of the worklist.</p>"
+ },
+ "plate-reader-analyzer": {
+  "h1": "Plate Reader Analyzer: Standard Curve, 4PL Fit & Cherry-Pick Worklist",
+  "title": "Plate Reader Analyzer: 4PL Curve & Cherry-Pick | Xook",
+  "description": "Paste a 96 or 384-well plate, subtract blanks, fit a linear or 4PL standard curve, flag high-CV replicates and export a cherry-pick worklist for your robot.",
+  "methodTitle": "How the plate is analysed",
+  "method": "<p><b>Blank:</b> the mean of the wells mapped as B is subtracted from every well.</p><p><b>Standard curve:</b> a linear fit is ordinary least squares of blanked signal on concentration. The four-parameter logistic is y = d + (a &minus; d) / (1 + (x/c)<sup>b</sup>), fitted by Levenberg&ndash;Marquardt least squares from several starting points without weighting, and needs 5 or more standard wells over 4 concentrations above zero. R&sup2; is calculated on the blanked signal.</p><p><b>Samples:</b> concentrations come from inverting the curve; a signal outside the range of the standards is marked out of range, not extrapolated. Wells with the same name are replicates, with CV = SD / mean &times; 100% flagged above your limit.</p><p><b>Cherry-pick:</b> wells passing a filter (concentration, blanked signal or flagged) are listed in plate order and assigned to the next free destination wells. The demo plates are simulated.</p>",
+  "faq": [
+   [
+    "Can it analyse a 384-well plate?",
+    "Yes. Paste a 16 &times; 24 grid and the tool switches to the 384-well layout. A partly filled plate is padded, and a header row of column numbers or a first column of row letters is removed automatically."
+   ],
+   [
+    "Should I use a linear or a 4PL standard curve?",
+    "Use the model your assay specifies. A BCA protein assay over a short range is usually linear or quadratic; an ELISA is usually a 4PL curve. The tool shows R&sup2; for both so you can compare, and does not extrapolate samples beyond the highest and lowest standard."
+   ],
+   [
+    "How are high-CV wells flagged?",
+    "Wells sharing a name are replicates. If their CV is above the limit (15% by default) the group is flagged. With three or more replicates the well furthest from the median is named as the outlier; with two replicates both are flagged, because there is no telling which one is wrong. Nothing is removed automatically."
+   ],
+   [
+    "How does the cherry-pick worklist reach my robot?",
+    "Choose a filter such as concentration above 1000 or OD600 above 0.6, then press Send Cherry-Pick to Robot Compiler. The compiler opens with one transfer per well from Plate_1 into Plate_2, and exports an Opentrons or PyLabRobot script. The worklist can also be downloaded as CSV or JSON."
+   ],
+   [
+    "Can I use the layout from the plate map designer?",
+    "Yes. The plate map designer has a Plate Reader Analyzer button that sends the layout, with blanks, controls and standard concentrations, as the well map. Then paste the readings from the reader."
+   ]
+  ],
+  "related": [
+   "plate-reader-parser",
+   "stdcurve",
+   "plate-map-designer",
+   "robot-protocol-compiler"
+  ],
+  "guideTitle": "From plate reader export to the next robot step",
+  "guide": "<p>A plate reader gives a grid of numbers. What you need is the blanked signal, a standard curve you can trust and a list of the wells to act on.</p>\n<h3>Before you fit</h3>\n<ul>\n<li><b>Map every well.</b> Blanks, standards (with their concentrations), controls and named samples; replicates share a name.</li>\n<li><b>Run standards in duplicate or triplicate</b> and spread them across the range you need to measure.</li>\n</ul>\n<h3>After you fit</h3>\n<ul>\n<li><b>Look at R&sup2; and at the recovery of each standard.</b> A high R&sup2; can hide a standard that is 30% off.</li>\n<li><b>Check the flagged wells on the plate view</b> before you trust a mean.</li>\n<li><b>Dilute and re-read</b> samples outside the range of the standards.</li>\n</ul>\n<h3>Closing the loop</h3>\n<p>Pick the wells you want (a hit threshold, a minimum concentration, or the outliers to re-measure) and send the worklist to the robot protocol compiler.</p>",
+  "scenario": "<p>You have read a BCA assay in a 96-well plate. Paste the readings, mark the duplicate standards with their concentrations in the well map, and choose the linear fit. Every lysate is read off the curve; pick the ones above 1000&nbsp;&micro;g/mL and send the cherry-pick worklist to the <a href=\"robot-protocol-compiler-calculator\">robot protocol compiler</a>.</p>"
  }
 }

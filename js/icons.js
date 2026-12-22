@@ -95,6 +95,12 @@
   I["robot-protocol-compiler"] = '<path d="M3 4h18"/><path d="M12 4v8"/><path d="M10.5 12h3l-1.500 4z"/>'
     + '<rect x="3" y="18" width="18" height="3" rx="1"/><circle cx="7" cy="14.500" r="1" fill="currentColor" stroke="none"/><circle cx="17" cy="14.500" r="1" fill="currentColor" stroke="none"/>';
 
+  // A pipette tip with a drop and an air gap: the liquid class tuner.
+  I["liquid-class-tuner"] = '<path d="M9 3h6v7l-2 6v2.500a1 1 0 0 1-2 0V16L9 10z"/><path d="M12 20.500v.5"/><path d="M5 7h2M17 7h2M5 11h2"/>';
+
+  // A plate with a rising curve: the plate reader analyzer.
+  I["plate-reader-analyzer"] = '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 16c3 0 3-8 6-8s2 0 6-1"/><circle cx="7" cy="16" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/>';
+
   // A Sanger trace whose peaks turn into a double trace after the cut mark (dashed line).
   I["crispr-edit"] = '<path d="M3 15c1.5 0 1.5-6 3-6s1.5 6 3 6" /><path d="M12 3v18" stroke-dasharray="2 2"/>'
     + '<path d="M13 15c1.5 0 1.5-7 3-7s1.5 7 3 7M14.5 15c1.5 0 1.5-3.5 3-3.5s1.5 3.5 3 3.5"/><path d="M3 19h18"/>';
