@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.1 (2026-12-22)
+
+- The [Gene Venn diagram](#/venn) page no longer crashes on load (no longer crashes on load from rendering (&ldquo;Cannot read properties of null&rdquo;); the export bar nowldquo;Cannot read properties of nullno longer crashes on load from rendering (&ldquo;Cannot read properties of null&rdquo;); the export bar nowrdquo;); the export bar now copes with the figure not being drawn yet.
+
 ## 5.1.0 (2026-12-22)
 
 - [Protocols &amp; Guides](#/molarity) adds eight long methodology guides (qPCR design and MIQE, Western blot normalisation, Gibson vs Golden Gate vs ligation, SPRI bead size selection, journal figures, lab automation, buffer chemistry, cell seeding and IC50 fitting), each linked to the calculators it uses, plus new Terms of Use and Contact pages and a full footer on every page. Every calculator, recipe and reference page now carries a worked example, notes on limits and extra FAQ entries (600+ words of static text), and the build refuses to index any page under 600 words.
