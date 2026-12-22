@@ -74,7 +74,7 @@
             h("button", { class: "btn", type: "button", onclick: () => exportCsv() }, "Export CSV")
           ])
         ]),
-        note.el, stats, stage, XK.figui.exportBar(() => stage.querySelector("svg"), "volcano"), sendHost, tbl
+        note.el, stats, stage, XK.figui.exportBar(() => stage.querySelector("svg"), "volcano", [], { source: () => buildSource() }), sendHost, tbl
       ]);
       function parse(guess) {
         const raw = box.value.trim(); if (!raw) { headers = []; rows = []; return; }
@@ -103,20 +103,46 @@
           const a = i1.map(i => parseFloat(r[i])).filter(v => !isNaN(v)), b = i2.map(i => parseFloat(r[i])).filter(v => !isNaN(v));
           if (a.length < 2 || b.length < 2) { dropped++; continue; }
           const st = welchTTest(lin ? a.map(v => Math.log2(Math.max(0, v) + 1)) : a, lin ? b.map(v => Math.log2(Math.max(0, v) + 1)) : b);
-          tmp.push({ gene: r[0] || "NA", log2FC: st.log2FC, pValue: st.pValue, fdr: 1 });
+          tmp.push({ gene: r[0] || "NA", log2FC: st.log2FC, pValue: st.pValue, fdr: 1, a, b });
         }
         if (!tmp.length) { err.textContent = "No valid numeric rows found."; return; }
         const fdrs = XK.stats.benjaminiHochberg(tmp.map(d => d.pValue));
         tmp.forEach((d, i) => d.fdr = fdrs[i]);
         results = tmp.sort((a, b) => a.fdr - b.fdr);
-        results.meta = { dropped, n1: i1.length, n2: i2.length, lin };
+        results.meta = { dropped, n1: i1.length, n2: i2.length, lin, names1: i1.map(i => headers[i]), names2: i2.map(i => headers[i]) };
         resCard.style.display = ""; renderOut();
+      }
+      let cut = { fc: 1, fdr: 0.05, up: 0, dn: 0 };
+      /** Source Data and legend for the volcano on screen: raw values per gene and group, then the per-gene test. */
+      function buildSource() {
+        if (!results.length) return null;
+        const m = results.meta || {}, S = XK.stats;
+        const tf = (v) => (m.lin ? Math.log2(Math.max(0, v) + 1) : v);
+        const groups = [], tests = [];
+        for (const d of results) {
+          for (const [label, raw, ids] of [["Group 1", d.a, m.names1], ["Group 2", d.b, m.names2]]) {
+            const x = S.describe(raw.map(tf));
+            groups.push({ name: d.gene + " | " + label, values: raw, ids, mean: x.mean, sd: x.sd, sem: x.sem, n: x.n });
+          }
+          tests.push({ label: d.gene + ": Group 2 vs Group 1", test: "Welch's t test", p: d.pValue, padj: d.fdr, n: d.a.length + d.b.length });
+        }
+        return {
+          what: "Volcano plot of " + results.length + " genes: x is the log2 fold change (Group 2 minus Group 1, difference of group means on the "
+            + (m.lin ? "log2(x + 1)" : "log2") + " scale), y is \u2212log10 of the Benjamini\u2013Hochberg FDR.",
+          comments: ["Raw_Value is the value as entered; Mean, SD and SEM are on the " + (m.lin ? "log2(x + 1)" : "log2") + " scale the tests used.",
+            "Adjusted_P_Value is the Benjamini-Hochberg FDR across all " + results.length + " genes."],
+          groups, tests, errorBar: "none",
+          nText: "n = " + m.n1 + " (Group 1) and " + m.n2 + " (Group 2) samples per gene.",
+          testText: "Each gene was tested with a two-sided Welch\u2019s t test and P values were adjusted across genes by the Benjamini\u2013Hochberg procedure.",
+          starKey: "Genes with FDR \u2264 " + cut.fdr + " and |log2 fold change| \u2265 " + cut.fc + " are coloured (" + cut.up + " up, " + cut.dn + " down).",
+        };
       }
       function renderOut() {
         if (!results.length) return;
         const fc = Math.max(0, parseFloat(fcIn.value) || 0), fdr = Math.min(1, Math.max(1e-10, parseFloat(fdrIn.value) || 0.05));
         let up = 0, dn = 0;
         results.forEach(d => { d.st = d.fdr <= fdr && d.log2FC >= fc ? (up++, "Up") : d.fdr <= fdr && d.log2FC <= -fc ? (dn++, "Down") : "NS"; });
+        cut = { fc, fdr, up, dn };
         stats.innerHTML = [["Tested", results.length, "inherit"], ["Up", up, T.bad], ["Down", dn, T.accent], ["NS", results.length - up - dn, "inherit"]]
           .map(([l, n, c]) => `<div class="tk-box"><div style="font-size:1.2rem;font-weight:700;color:${c}">${n}</div><div style="font-size:.75rem;opacity:.75">${l}</div></div>`).join("");
         // Drawn with js/lib/plot.js like every other figure on the site, so it exports as SVG and
