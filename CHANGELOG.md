@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.5.0 (2026-12-22)
+
+- [Liquid class tuner](#/liquid-class-tuner) turns a liquid, tip size, volume and temperature into a bench technique card and robot flow rates, air gap, blow-out and delays; Apply to Robot Compiler makes the robot protocol compiler use them in its Opentrons and PyLabRobot scripts.
+- [Plate reader analyzer](#/plate-reader-analyzer) blanks a 96 or 384-well plate, fits linear and 4PL standard curves, flags high-CV replicates, and sends a cherry-pick worklist to the robot protocol compiler.
+
 ## 4.4.0 (2026-12-22)
 
 - [Robot protocol compiler](#/robot-protocol-compiler) lays out an Opentrons OT-2 or Flex deck, compiles a plate map or bead cleanup worklist into an Opentrons or PyLabRobot Python script, checks pipette ranges and tips, and dry-runs every move on the deck before the robot does. The plate map designer and bead cleanup simulator now have a Robot Compiler hand-over button.

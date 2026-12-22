@@ -39,6 +39,13 @@
       leftSel.setAttribute("aria-label", "Left pipette"); rightSel.setAttribute("aria-label", "Right pipette");
       const tipSel = F.select(R.TIP_MODES[st.tipMode] ? st.tipMode : "source", Object.keys(R.TIP_MODES).map((k) => ({ value: k, label: R.TIP_MODES[k] })), () => { st.tipMode = tipSel.value; store.touch(); run(); });
       tipSel.id = tipSel.name = "rc-tipmode"; tipSel.setAttribute("aria-label", "Tip handling");
+      // Liquid class profiles saved by the Liquid class tuner: "auto" follows the profile it applied last.
+      const lcNames = Object.keys(R.readLiquidClasses());
+      const lcSel = F.select(st.liquidMode && (st.liquidMode === "auto" || st.liquidMode === "none" || lcNames.indexOf(st.liquidMode) >= 0) ? st.liquidMode : "auto",
+        [{ value: "auto", label: R.readLiquidDefault() ? "Applied profile: " + R.readLiquidDefault() : "None applied yet" }, { value: "none", label: "None (robot defaults)" }].concat(lcNames.map((n) => ({ value: n, label: n }))),
+        () => { st.liquidMode = lcSel.value; store.touch(); run(); });
+      lcSel.id = lcSel.name = "rc-liquid"; lcSel.setAttribute("aria-label", "Liquid class for rows without one");
+      const liquidDefault = () => (lcSel.value === "none" ? "" : lcSel.value === "auto" ? R.readLiquidDefault() : lcSel.value);
       const fmtSel = F.select(st.format === "pylabrobot" ? "pylabrobot" : "opentrons",
         [{ value: "opentrons", label: "Opentrons Python API v2 (apiLevel " + R.API_LEVEL + ")" }, { value: "pylabrobot", label: "PyLabRobot (async LiquidHandler)" }], () => { st.format = fmtSel.value; store.touch(); renderScript(); });
       fmtSel.id = fmtSel.name = "rc-format"; fmtSel.setAttribute("aria-label", "Script format");
@@ -421,7 +428,7 @@
       function run() {
         stop();
         const parsedRows = R.parseWorklistText(table.value);
-        res = R.compile(parsedRows.rows, { deck: st.deck, deckText: st.deckText, left: st.left, right: st.right, tipMode: st.tipMode, liquid: R.readLiquidClasses() });
+        res = R.compile(parsedRows.rows, { deck: st.deck, deckText: st.deckText, left: st.left, right: st.right, tipMode: st.tipMode, liquid: R.readLiquidClasses(), liquidDefault: liquidDefault() });
         parsedRows.errors.forEach((t) => res.errors.push({ row: 0, text: t }));
         shown = 0; scrub.max = String(res.commands.length); scrub.value = "0";
         dyn.used.clear(); dyn.filled.clear(); lastActive = [];
@@ -442,11 +449,13 @@
           h("section", { class: "card fig-data" },
             h("h2", { class: "card-title" }, "Robot and pipettes"),
             row(F.field("Robot deck", deckSel), F.field("Tip handling", tipSel)),
-            row(F.field("Left pipette", leftSel), F.field("Right pipette", rightSel))),
+            row(F.field("Left pipette", leftSel), F.field("Right pipette", rightSel)),
+            row(F.field("Liquid class for rows without one", lcSel)),
+            h("p", { class: "fig-hint" }, "Tuned flow rates, air gaps and delays come from the Liquid class tuner (Apply to Robot Compiler). A Liquid_Class value in the worklist overrides this.")),
           h("section", { class: "card fig-data" },
             h("h2", { class: "card-title" }, "Worklist"),
             h("p", { class: "tally-actions" }, btn("Serial dilution", () => template("serial-dilution"), null, "96-well 2-fold serial dilution"), btn("PCR master mix", () => template("pcr-mastermix"), null, "Master mix and template into 24 wells"),
-              btn("SPRI bead cleanup", () => template("spri-cleanup"), null, "0.8X cleanup of 8 samples on a Magnetic Module"), btn("Open file\u2026", () => fileIn.click(), null, "A plate map or bead cleanup JSON, or a worklist CSV"), fileIn),
+              btn("SPRI bead cleanup", () => template("spri-cleanup"), null, "0.8X cleanup of 8 samples on a Magnetic Module"), btn("Open file\u2026", () => fileIn.click(), null, "A plate map, cherry-pick or bead cleanup JSON, or a worklist CSV"), fileIn),
             h("p", { class: "fig-hint" }, "One row per action. Transfer rows move liquid; Action can also be delay (with Seconds), magnet_on, magnet_off, pause or comment. Labware is named by the name on its deck slot."),
             table.el,
             h("p", { class: "tally-actions" }, btn("Clear worklist", () => { table.value = ""; st.worklist = ""; protoTitle = ""; st.title = ""; layoutInfo = ""; store.touch(); run(); }))),

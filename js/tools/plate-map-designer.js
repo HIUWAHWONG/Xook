@@ -391,6 +391,8 @@
           }
           // The robot compiler reads the same worklist JSON the download button writes.
           items.push({ target: "robot-protocol-compiler", label: "Robot Compiler", build: () => ({ kind: "plate-map-worklist", json: JSON.parse(P.toJson(plate, wl(), { version: XK.version })) }) });
+          // The analyzer takes the layout as its well map: blanks, controls and labelled standards.
+          items.push({ target: "plate-reader-analyzer", label: "Plate Reader Analyzer", build: () => ({ kind: "plate-map-layout", plate: { format: plate.format, wells: plate.wells } }) });
           if (items.length && XK.pipeSendRow) sendHost.appendChild(XK.pipeSendRow(items));
         }
         renderStepper();

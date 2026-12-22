@@ -2,7 +2,7 @@
 
 # Xook — Free, Offline-Capable Molecular Biology & Lab Workbench
 
-**68 browser-based tools for the bench: cloning, qPCR, plots, buffers and plates. No sign-up, no upload.**
+**71 browser-based tools for the bench: cloning, qPCR, plots, buffers and plates. No sign-up, no upload.**
 
 [![Live App](https://img.shields.io/badge/Live%20App-xook.uk-1f6feb)](https://xook.uk)
 [![Release](https://img.shields.io/badge/release-v4.2.0-2da44e)](CHANGELOG.md)
@@ -25,7 +25,7 @@
 
 ## Why researchers use Xook
 
-- **68 interactive tools** across cloning, sequence analysis, plotting and statistics, cell culture and solution prep, plus 40 buffer recipes and 20 reference tables.
+- **71 interactive tools** across cloning, sequence analysis, plotting and statistics, cell culture and solution prep, plus 40 buffer recipes and 20 reference tables.
 - **Client-side privacy.** Calculations run in your browser; sequences and data are never uploaded.
 - **Offline PWA.** Install it from Chrome or Edge (or Add to Home Screen on iOS) and it keeps working without a connection.
 - **Bench Log.** Your calculations from the last seven days, copied as Markdown for any electronic lab notebook in one click.
@@ -77,6 +77,7 @@ Every link opens the tool on its own page at xook.uk.
 | [Gene Venn diagram](https://xook.uk/venn-calculator) | Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams. |
 | [Multi-gene qPCR plate analyzer](https://xook.uk/qpcr-plate-calculator) | Paste a raw Ct table, flag bad replicates, normalise to one or more reference genes and get 2^(-ΔΔCt) for every gene. |
 | [PCA analysis](https://xook.uk/pca-calculator) | Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering. |
+| [Plate reader analyzer](https://xook.uk/plate-reader-analyzer-calculator) | Fit a linear or 4PL standard curve to a 96 or 384-well plate, flag high-CV replicates and export a cherry-pick worklist for the robot compiler. |
 | [Plate reader parser](https://xook.uk/plate-reader-parser-calculator) | Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs. |
 | [Protein assay & Western loading](https://xook.uk/protein-wb-calculator) | Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot. |
 | [qPCR fold change & efficiency](https://xook.uk/qpcr-calculator) | Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope. |
@@ -94,6 +95,7 @@ Every link opens the tool on its own page at xook.uk.
 | [Antibody dilution](https://xook.uk/antibody-calculator) | Calculate antibody stock and blocking buffer volumes by dilution ratio (1:X) or working concentration. |
 | [Automated liquid handler simulator](https://xook.uk/liquid-handler-calculator) | Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist. |
 | [Robot protocol compiler](https://xook.uk/robot-protocol-compiler-calculator) | Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first. |
+| [Liquid class tuner](https://xook.uk/liquid-class-tuner-calculator) | Pipetting technique and robot flow rates, air gap and delays for viscous, volatile and foaming liquids; apply them to the robot compiler. |
 | [Bead cleanup simulator](https://xook.uk/bead-cleanup-simulator-calculator) | SPRI bead volumes for single and double-sided size selection, a modelled size profile and exportable automation steps. |
 | [Bench timers](https://xook.uk/timers-calculator) | Run several named countdowns at once for incubations, spins and washes. |
 | [Buffer pH & recipe](https://xook.uk/buffer-ph-calculator) | Work out what to weigh for a buffer at a given pH, and what that pH becomes at the temperature you use it. |
@@ -148,8 +150,9 @@ Xook is growing from a zero-login wet-lab calculator suite into a browser-based 
 | Phase | Status | What it covers |
 | --- | --- | --- |
 | **1. Bench-side calculator & simulation suite** | Live | 66 zero-login tools for molecular biology, cloning, buffer recipes and statistical plotting. Offline PWA, a 7-day `Bench Log` with one-click ELN Markdown export, and a `Tube` rack & QR label generator. |
-| **2. Plate mapping & standardized worklist middleware** | In progress / next | Interactive 96/384-well plate layout designer with guided human pipetting mode. SPRI magnetic bead cleanup and fragment size-selection simulator. Vendor-neutral transfer worklist export (`CSV` and structured `JSON`). |
-| **3. Physical lab automation & robot protocol compiler** | Planned | Interactive SBS deck layout designer and visual dry-run simulator (pipette volume-bound and tip-count validation). One-click compilation to executable **Opentrons Python Protocol API** and hardware-agnostic **PyLabRobot** scripts. Structured protocol schema export (`LabOP` / `MCP`-compatible JSON) for reproducible self-driving lab workflows. |
+| **2. Plate mapping & standardized worklist middleware** | Live | Interactive 96/384-well plate layout designer with guided human pipetting mode. SPRI magnetic bead cleanup and fragment size-selection simulator. Vendor-neutral transfer worklist export (`CSV` and structured `JSON`). |
+| **3. Physical lab automation & robot protocol compiler** | Live (4.4) | Interactive SBS deck layout designer and visual dry-run simulator (pipette volume-bound and tip-count validation). One-click compilation to executable **Opentrons Python Protocol API** and hardware-agnostic **PyLabRobot** scripts. Structured protocol schema export (`LabOP` / `MCP`-compatible JSON) for reproducible self-driving lab workflows. The schema export is still planned. |
+| **4. Closed-loop lab automation** | Live (4.5) | Design (plate map) → liquid tuning (`Liquid class tuner`) → robot execution (compiler) → plate reader QC (`Plate reader analyzer`, linear and 4PL standard curves, replicate CV flags) → cherry-pick worklist back to the compiler. Hardware control from the browser is planned. |
 
 ## Local development & contributing
 
