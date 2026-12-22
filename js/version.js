@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.9.0";
+  root.XK.version = "4.9.1";
   root.XK.updates = [
+    {
+      "version": "4.9.1",
+      "date": "2026-12-22",
+      "title": "PCR master mix",
+      "text": "The last three hand-overs are connected: takes an optional Ta and amplicon size (pre-filled from the primer designer) and sends them to the…",
+      "href": "#/pcr-mix"
+    },
     {
       "version": "4.9.0",
       "date": "2026-12-22",
@@ -53,14 +60,7 @@
       "title": "Robot protocol compiler",
       "text": "lays out an Opentrons OT-2 or Flex deck, compiles a plate map or bead cleanup worklist into an Opentrons or PyLabRobot Python script…",
       "href": "#/robot-protocol-compiler"
-    },
-    {
-      "version": "4.3.0",
-      "date": "2026-12-22",
-      "title": "Plate map designer",
-      "text": "lays out a 96 or 384-well plate with serial dilutions, replicates and controls, steps through it at the bench, and exports a CSV or JSON…",
-      "href": "#/plate-map-designer"
     }
   ];
-  root.XK.recentTools = ["primer-designer"];
+  root.XK.recentTools = ["pcr-mix","thermocycler-builder","robot-protocol-compiler","plate-reader-analyzer","protein-wb","primer-designer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

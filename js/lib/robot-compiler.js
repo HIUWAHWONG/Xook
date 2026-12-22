@@ -664,7 +664,7 @@
     const left = mount[0].id, right = mount[1] ? mount[1].id : "none";
     const cnt = {};
     vols.forEach((v) => { const p = pair.filter((x) => v >= x.min && v <= x.max)[0] || (v < pair[0].min ? pair[0] : pair[pair.length - 1]); cnt[p.id] = (cnt[p.id] || 0) + 1; });
-    const slots = deckDef.order.slice(), lines = [], notes = [];
+    const slots = deckDef.order.filter((x) => (hints.reserve || []).indexOf(x) < 0), lines = [], notes = [];
     const take = (fromEnd) => (fromEnd ? slots.pop() : slots.shift());
     const place = (slot, lw, role, contents) => lines.push(slot + ": " + lw + (role ? " " + role : "") + (contents || ""));
     const loadsByRole = {};
@@ -845,6 +845,15 @@
       }
     });
     if (!res.commands.length) L.push("    protocol.comment(\"The worklist has no steps.\")");
+    if (o.thermo && XK.thermo) {
+      // Thermal profile handed over by the thermocycler builder: load the module and run it once the liquid handling is done.
+      const tcv = tcVar(res);
+      c("");
+      c("    # Thermocycler Module Gen2 (thermal profile from the Xook thermocycler builder; it takes " + (flex ? "Flex slots B1 and A1" : "OT-2 slots 7, 8, 10 and 11") + ")");
+      L.push("    " + tcv + " = protocol.load_module(\"thermocyclerModuleV2\")", "    " + tcv + ".load_labware(\"nest_96_wellplate_100ul_pcr_full_skirt\")", "    " + tcv + ".open_lid()",
+        "    protocol.pause(\"Move the plate into the thermocycler, then press Resume.\")", "    " + tcv + ".close_lid()", "    " + tcv + ".set_lid_temperature(" + fmt(o.thermo.lid) + ")", "");
+      L.push(...XK.thermo.otRunLines(o.thermo, { comments: cm, tcVar: tcv }));
+    }
     return L.join("\n") + "\n";
   }
 
@@ -861,6 +870,7 @@
       "from pylabrobot.resources.opentrons import OTDeck");
     if (hasTubes) imports["pylabrobot.resources"] = Object.assign(imports["pylabrobot.resources"] || {}, { Tube: 1 });
     Object.keys(imports).sort().forEach((m) => { L.push("from " + m + " import " + Object.keys(imports[m]).sort().join(", ")); });
+    if (o.thermo && XK.thermo) L.push("from pylabrobot.thermocycling import OpentronsThermocyclerBackend, OpentronsThermocyclerModuleV2", "from pylabrobot.thermocycling.standard import Protocol, Stage, Step");
     L.push("", "", "async def main():");
     c("    # Replace the address with your robot's IP address (OT-2 HTTP API, port 31950).");
     L.push("    backend = OpentronsOT2Backend(host=" + py(o.host || "OT_ROBOT_IP") + ", port=31950)", "    lh = LiquidHandler(backend=backend, deck=OTDeck())", "    await lh.setup()", "");
@@ -921,13 +931,36 @@
         default:
       }
     });
+    if (o.thermo && XK.thermo) {
+      const tcv = tcVar(res);
+      L.push("");
+      c("    # Thermocycler Module (thermal profile from the Xook thermocycler builder). Fill in the module id from GET http://<robot>:31950/modules.");
+      L.push("    " + tcv + " = OpentronsThermocyclerModuleV2(name=\"" + tcv + "\", opentrons_id=\"THERMOCYCLER_MODULE_ID\", backend=OpentronsThermocyclerBackend(opentrons_id=\"THERMOCYCLER_MODULE_ID\"))",
+        "    await " + tcv + ".setup()", "    await " + tcv + ".open_lid()", "    input(\"Move the plate into the thermocycler. Press Enter to continue.\")");
+      L.push(...XK.thermo.plrRunLines(o.thermo, { comments: cm, tcVar: tcv, profileVar: tcv + "_profile" }));
+    }
     L.push("", "    await lh.stop()", "", "", "asyncio.run(main())");
     return L.join("\n") + "\n";
   }
 
   /** Why a script cannot be generated for a format (or "" when it can). */
-  function scriptBlockers(res, format) {
+  /** Variable name for the thermocycler module: "tc" unless a labware already took it. */
+  function tcVar(res) {
+    const taken = new Set(usedLabware(res).map((e) => pyId(e.role).toLowerCase()).concat((res.pipettes || []).map((p) => String(p.v).toLowerCase())));
+    let v = "tc";
+    while (taken.has(v)) v += "_";
+    return v;
+  }
+  /** The deck slots a Thermocycler Module Gen2 takes, per robot. */
+  const THERMO_SLOTS = { ot2: ["7", "8", "10", "11"], flex: ["A1", "B1"] };
+
+  function scriptBlockers(res, format, o) {
     if (res.errors.length) return "Fix the errors above before exporting.";
+    if (o && o.thermo) {
+      if (!XK.thermo) return "The thermocycler library is not loaded.";
+      const clash = usedLabware(res).filter((e) => (THERMO_SLOTS[res.deckId] || []).includes(String(e.slot)));
+      if (clash.length) return "The Thermocycler Module takes " + (res.deckId === "flex" ? "slots A1 and B1" : "slots 7, 8, 10 and 11") + ", but " + (clash[0].role || LABWARE[clash[0].lw].label) + " sits in slot " + clash[0].slot + ". Press Auto-layout from worklist (it keeps them free), move the labware, or remove the thermocycler step.";
+    }
     if (!res.commands.length) return "The worklist has no steps.";
     if (format === "pylabrobot") {
       if (res.deckId !== "ot2") return "PyLabRobot export in Xook targets the OT-2 deck; switch the deck or export for Opentrons.";
@@ -937,7 +970,7 @@
     return "";
   }
   function generate(res, format, o) {
-    const b = scriptBlockers(res, format);
+    const b = scriptBlockers(res, format, o);
     if (b) return { error: b, text: "" };
     return { error: "", text: format === "pylabrobot" ? pylabrobotScript(res, o) : opentronsScript(res, o) };
   }
@@ -973,7 +1006,7 @@
       + (t || "no tips") + (reag ? "; reagents: " + reag : "") + (o && o.title ? " [" + o.title + "]" : "");
   }
 
-  XK.robot = { API_LEVEL, WORKLIST_SCHEMA, CHERRY_SCHEMA, SETTINGS_KEY, LIQUID_KEY, LIQUID_DEFAULT_KEY, COLUMNS, DECKS, LABWARE, PIPETTES, DEFAULT_PIPETTES, TIP_MODES, TEMPLATES, ROW_LETTERS,
+  XK.robot = { THERMO_SLOTS, API_LEVEL, WORKLIST_SCHEMA, CHERRY_SCHEMA, SETTINGS_KEY, LIQUID_KEY, LIQUID_DEFAULT_KEY, COLUMNS, DECKS, LABWARE, PIPETTES, DEFAULT_PIPETTES, TIP_MODES, TEMPLATES, ROW_LETTERS,
     labwareFor, pipettesFor, wellNames, wellsColumnWise, wellExists, expandWells, normWell, wellsOfLabware, parseDeck, serializeDeck, parseWorklistText, rowsToText, rowsToCsv, worklistJson,
     importWorklist, fromPlateMap, fromBeadCleanup, fromBeadCleanupDeck, fromCherryPick, fromPipe, compile, autoDeck, opentronsScript, pylabrobotScript, generate, scriptBlockers, readLiquidClasses, readLiquidDefault, pickLiquid,
     readSettings, writeSettings, logLine, fmt };
