@@ -277,6 +277,10 @@
       const st = el.getAttribute("style");
       if (st && /font-size/.test(st)) el.setAttribute("style", st.replace(/font-size:\s*([\d.]+)px/g, (m, n) => "font-size:" + fmtNum(parseFloat(n) * k)));
     }
+    for (const a of ["data-plot-left", "data-plot-top"]) {
+      const v = svg.getAttribute(a);
+      if (v !== null) svg.setAttribute(a, scaleLength(v, k));
+    }
     svg.setAttribute("width", widthMm + "mm");
     svg.setAttribute("height", heightMm + "mm");
     svg.setAttribute("viewBox", "0 0 " + widthMm + " " + heightMm);
@@ -385,7 +389,16 @@
     const u = widthMm / vbW;                                           // millimetres per user unit
     const all = Array.from(svg.querySelectorAll("*"));
     const texts = all.filter((e) => (e.localName || e.tagName) === "text" && String(e.textContent || "").trim() !== "");
-    const pts = texts.map((t) => parseFloat(t.getAttribute("font-size")) * u / MM_PER_PT).filter(isFinite);
+    // A panel placed with transform="scale(s)" (the figure assembler) shrinks or grows its type by s.
+    const effScale = (e) => {
+      let k = 1;
+      for (let n = e; n && n.getAttribute; n = n.parentNode) {
+        const m = /scale\(\s*([\d.]+)/.exec(n.getAttribute("transform") || "");
+        if (m) k *= parseFloat(m[1]);
+      }
+      return k;
+    };
+    const pts = texts.map((t) => parseFloat(t.getAttribute("font-size")) * u * effScale(t) / MM_PER_PT).filter(isFinite);
     const small = pts.filter((p) => p < 4.995).length, minPt = pts.length ? Math.min(...pts) : null;
     const strokes = [];
     for (const e of all) {
@@ -393,7 +406,7 @@
       if (!s || s === "none" || s === "transparent" || e.getAttribute("display") === "none") continue;
       if (e.getAttribute("stroke-opacity") === "0") continue;
       const w = e.getAttribute("stroke-width");
-      strokes.push((w === null ? 1 : parseFloat(w)) * u / MM_PER_PT);
+      strokes.push((w === null ? 1 : parseFloat(w)) * u * effScale(e) / MM_PER_PT);
     }
     const thin = strokes.filter((p) => p < 0.2495).length, minStroke = strokes.length ? Math.min(...strokes) : null;
     const font = small ? { ok: false, text: small + " text" + (small > 1 ? "s" : "") + " under 5 pt (min " + pt1(minPt) + " pt)" }
@@ -594,6 +607,89 @@
     return out.join(" ");
   }
 
+  /** The four-rule status pill for whatever figure getSVG() returns; refresh() redraws it. */
+  function preflightPill(getSVG, getOpts) {
+    const el = h("div", { class: "fig-preflight", role: "status", "aria-label": "Journal preflight", hidden: "" });
+    function refresh() {
+      const svg = getSVG();
+      if (!svg || !svg.querySelectorAll || !svg.getAttribute("width")) { el.hidden = true; return; }
+      const r = preflight(svg, getOpts());
+      el.hidden = false;
+      el.textContent = "";
+      [r.font, r.stroke, r.colour, r.output].forEach((it, i) => {
+        el.appendChild(h("span", { class: "pf-item " + (i === 3 ? "pf-out" : it.ok ? "pf-ok" : "pf-warn") },
+          i === 3 ? "" : h("b", { "aria-hidden": "true" }, it.ok ? "\u2713" : "!"), it.text));
+      });
+    }
+    return { el, refresh };
+  }
+
+  // ---------- the figure basket: figures pinned for the multi-panel assembler ----------
+  const BASKET_KEY = "xook_figure_basket", BASKET_MAX = 8;
+  const basket = {
+    KEY: BASKET_KEY, MAX: BASKET_MAX,
+    /** The pinned figures, oldest first; an unreadable or foreign value counts as empty. */
+    read() {
+      try {
+        const v = JSON.parse(localStorage.getItem(BASKET_KEY) || "[]");
+        return Array.isArray(v) ? v.filter((x) => x && typeof x.svg === "string" && x.id).slice(0, BASKET_MAX) : [];
+      } catch (e) { return []; }
+    },
+    /** Save the list; false when the browser's storage is full (a figure with big embedded images can be). */
+    write(list) {
+      try { localStorage.setItem(BASKET_KEY, JSON.stringify(list.slice(0, BASKET_MAX))); }
+      catch (e) { return false; }
+      if (typeof window !== "undefined" && window.dispatchEvent && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("xk-basket"));
+      return true;
+    },
+    count() { return basket.read().length; },
+    /** Width, height and spine position (all mm) of a print-ready SVG text, read from its root tag. */
+    measure(svgText) {
+      const tag = /<svg\b[^>]*>/.exec(String(svgText));
+      const num = (name) => { const m = new RegExp("\\b" + name + '="([\\d.]+)(?:mm)?"').exec(tag ? tag[0] : ""); return m ? parseFloat(m[1]) : 0; };
+      return { widthMm: num("width"), heightMm: num("height"), spineMm: num("data-plot-left") };
+    },
+    /** Pin a print-ready SVG (from printSVGString). Returns {ok, count, reason}. */
+    add(svgText, info) {
+      const list = basket.read();
+      if (list.length >= BASKET_MAX) return { ok: false, count: list.length, reason: "The figure basket holds " + BASKET_MAX + " figures: remove one in the figure assembler first." };
+      const m = basket.measure(svgText);
+      if (!(m.widthMm > 0)) return { ok: false, count: list.length, reason: "That figure has no size to place." };
+      const item = Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), svg: svgText, added: new Date().toISOString(), trimMm: 0 }, info || {}, m);
+      if (!basket.write(list.concat(item))) return { ok: false, count: list.length, reason: "Browser storage is full: this figure is too large to pin (embedded images are the usual cause)." };
+      return { ok: true, count: list.length + 1 };
+    },
+    remove(id) { basket.write(basket.read().filter((x) => x.id !== id)); },
+    /** Move one place left (-1) or right (+1). */
+    move(id, dir) {
+      const list = basket.read(), i = list.findIndex((x) => x.id === id), j = i + dir;
+      if (i < 0 || j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      basket.write(list);
+    },
+    clear() { basket.write([]); },
+    /** The "+ Pin to Figure" button with a live count badge. getSVG() gives the figure, getState() its state. */
+    pinButton(getSVG, getState, basename) {
+      const badge = h("span", { class: "fig-badge", "aria-label": "Figures pinned" }, String(basket.count()));
+      const b = h("button", { type: "button", class: "btn fig-pin" }, "+ Pin to Figure", badge);
+      const sync = () => { badge.textContent = String(basket.count()); badge.hidden = false; };
+      if (typeof window !== "undefined" && window.addEventListener) {
+        window.addEventListener("xk-basket", () => { if (b.isConnected) sync(); });
+        window.addEventListener("storage", (e) => { if (e.key === BASKET_KEY && b.isConnected) sync(); });
+      }
+      b.addEventListener("click", () => {
+        const svg = getSVG();
+        if (!svg) { if (XK.toast) XK.toast("Draw a figure first"); return; }
+        const state = getState();
+        const src = XK.pipeSource ? XK.pipeSource() : {};
+        const r = basket.add(printSVGString(svg, state), { tool: state.tool, title: src.title || basename, basename });
+        sync();
+        if (XK.toast) XK.toast(r.ok ? "Pinned to the figure basket (" + r.count + " of " + BASKET_MAX + ")" : r.reason);
+      });
+      return b;
+    },
+  };
+
   // ---------- re-editing a figure from its exported SVG ----------
   let lastLook = null;     // the appearance object of the figure tool on screen, kept for the embedded state
   const pending = { tool: "", look: null, style: null };
@@ -661,18 +757,8 @@
     const pngBtn = btn("PNG (" + st.dpi + " dpi)", () => XK.plot.savePNG(prepared(), basename + "_" + st.dpi + "dpi.png", st.dpi / 96, pngOptions(st)));
 
     // ----- preflight pill -----
-    const pill = h("div", { class: "fig-preflight", role: "status", "aria-label": "Journal preflight", hidden: "" });
-    function renderPreflight() {
-      const svg = getSVG();
-      if (!svg || !svg.querySelectorAll || !svg.getAttribute("width")) { pill.hidden = true; return; }
-      const r = preflight(svg, { dpi: st.dpi, palette: st.palette });
-      pill.hidden = false;
-      pill.textContent = "";
-      [r.font, r.stroke, r.colour, r.output].forEach((it, i) => {
-        pill.appendChild(h("span", { class: "pf-item " + (i === 3 ? "pf-out" : it.ok ? "pf-ok" : "pf-warn") },
-          i === 3 ? "" : h("b", { "aria-hidden": "true" }, it.ok ? "\u2713" : "!"), it.text));
-      });
-    }
+    const pf = preflightPill(getSVG, () => ({ dpi: st.dpi, palette: st.palette }));
+    const pill = pf.el, renderPreflight = pf.refresh;
 
     let watched = null, queued = false;
     const observer = typeof MutationObserver === "function" ? new MutationObserver((recs) => {
@@ -850,5 +936,6 @@
     schedule();
   }
 
-  XK.figui = { perText, sourceDataCSV, legendText, SOURCE_COLUMNS, sizePicker, withSize, JOURNAL, journalOpts, journalHeightMm, isJournal, panelLetter, bakeToMm, scaleLength, scalePathData, scalePoints, scaleTransform, resolveCssColors, stateMetadata, readSvgState, embedState, printSVGString, preflight, contrastRatio, reEdit, importSVGFile, sizeOptions, parseGrid, columnGroups, xyPairs, num, appearance, figureOpts, dims, exportBar, applyStyle, pngOptions, defaultStyle, PRESETS, STYLE_PALETTES, frame, jumpState, field, select, textInput, checkbox, slider, SIZES };
+  XK.figbasket = basket;
+  XK.figui = { preflightPill, perText, sourceDataCSV, legendText, SOURCE_COLUMNS, sizePicker, withSize, JOURNAL, journalOpts, journalHeightMm, isJournal, panelLetter, bakeToMm, scaleLength, scalePathData, scalePoints, scaleTransform, resolveCssColors, stateMetadata, readSvgState, embedState, printSVGString, preflight, contrastRatio, reEdit, importSVGFile, sizeOptions, parseGrid, columnGroups, xyPairs, num, appearance, figureOpts, dims, exportBar, applyStyle, pngOptions, defaultStyle, PRESETS, STYLE_PALETTES, frame, jumpState, field, select, textInput, checkbox, slider, SIZES };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -102,6 +102,7 @@
   I["plate-reader-analyzer"] = '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 16c3 0 3-8 6-8s2 0 6-1"/><circle cx="7" cy="16" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/>';
 
   // A temperature curve with a step profile over a block: the thermocycler profile builder.
+  I["figure-assembler"] = '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><path d="M13 14v7M13 21h8"/>';
   I["thermocycler-builder"] = '<path d="M3 18h4V8h4v6h4V6h6"/><path d="M3 21h18"/>';
 
   // A plug and a signal line: the hardware bridge console.

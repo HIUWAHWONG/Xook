@@ -500,6 +500,9 @@
           if (x >= L && x <= R) layers.axes.appendChild(node("line", Object.assign({ x1: x, x2: x, y1: baseY, y2: baseY + tickLen * 0.6 }, stroke)));
         }
       }
+      // Where the y-axis spine sits, for the figure assembler to align stacked panels on it.
+      svg.setAttribute("data-plot-left", +pad.left.toFixed(3));
+      svg.setAttribute("data-plot-top", +pad.top.toFixed(3));
       // Titles. In print mode a title is kept inside the figure even when it is wider than the plot.
       const within = (cx, str, size, weight) => {
         if (!T) return cx;

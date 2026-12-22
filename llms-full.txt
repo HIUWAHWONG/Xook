@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-73 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
+74 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
 
 # Tools
 
@@ -959,6 +959,36 @@ A: No. The table is parsed and calculated in your browser and is only kept in th
 At the bench: The cycler gives you a table of Ct values for every well. Paste it, mark the reference gene and calibrator sample, exclude wells flagged for high SD or Undetermined calls, and read the 2^−&Delta;&Delta;Ct fold changes. The table can go straight to the bar plot for the figure.
 
 Analysing a multi-gene qPCR plate: Clean the replicates before you normalise Every downstream number rests on the technical-replicate mean, so look at the replicates first. Triplicates of the same cDNA should agree within about 0.3 Ct; a spread beyond that usually means one pipetting error rather than biology. Drop the single bad well, not the whole group, and keep a note of what you removed — the flagged-well table shows exactly which wells are out. Undetermined means the well never crossed the threshold in the cycles run. In a positive sample that is a failed well; in a no-template control it is the answer you want. Ct above 35 sits at the limit of detection, where one or two template molecules decide the result. A fold change built on such a Ct is not a measurement — add template or accept that the gene is not expressed. Technical replicates are not n. Three wells from one cDNA are one measurement. Report n as the number of independent biological samples, and analyse them as separate samples here. Choosing reference genes Pick genes whose expression does not change with your treatment, and tick two or three of them. Their geometric mean is a steadier yardstick than any one, and a drifting gene shows up as a spread between the reference Ct values of the samples. Do not use a gene you are also reporting as a target. Reading the result The calibrator, normally the untreated sample, is 1 by definition. A value of 2 means twice the normalised expression, 0.5 half. For a figure with statistics across biological replicates, export the results CSV and plot it with the bar & dot plot tool or a clustered view in the heatmap; to design the plate layout first, see the plate map.
+
+## Multi-panel figure assembler
+
+URL: https://xook.uk/figure-assembler
+Category: Data & plots
+
+Place up to eight pinned figures on a Nature, Cell, Science or PNAS grid with y-axis spines aligned, then export an Illustrator SVG or a 600 dpi PNG.
+
+How it is calculated: Each pinned figure is an SVG in millimetres that knows its width, height and where its y axis sits (its spine). In a column of stacked panels the largest scaled left margin becomes the spine, and every narrower panel is moved right by the difference, so all the spines share one x. One scale is used for every panel, the largest at which they fit their cells (at most 125%), so type size stays consistent; the page reports the scale and the smallest type that results. Corner letters are bold at the frame’s size on a 2 mm gutter grid. Scope: panels without an axis (heatmaps, blots, diagrams) are placed without spine alignment, and a panel scaled far from 100% no longer matches the type sizes it was drawn with.
+
+Used for: figure assembler multi panel figure composer layout nature cell science pnas panel letters a b c d spine alignment illustrator svg 600 dpi publication figure
+
+Q: How do I put several Xook figures into one figure?
+A: Press + Pin to Figure in the toolbar of each figure tool (up to eight figures are kept in your browser), then open the figure assembler, choose a journal width and a layout, and export. Everything stays in your browser; nothing is uploaded.
+
+Q: What does spine alignment do?
+A: When panels sit above each other, their y axes would normally start at different x positions because tick labels differ in width. The assembler finds the widest left margin in the column and shifts the narrower panels so every y-axis line sits at exactly the same x.
+
+Q: Which journal widths are built in?
+A: Nature double column (183 mm), Cell double column (174 mm), Science full width (184 mm), PNAS (178 mm) and a custom width in millimetres. Panel letters follow the frame: lower case for Nature, upper case for the others.
+
+Q: Can I edit the result in Illustrator or Inkscape?
+A: Yes. The SVG opens at its true size in millimetres, text stays live text, and colours are plain RGB values. The file also carries the pinned panels, so dropping it back into the assembler restores the project.
+
+Q: Why do my panels look smaller than I drew them?
+A: Panels are scaled to fit their cell. If a panel was drawn at a very different width from its cell, its type is scaled with it. Draw each panel at about the cell width, using the journal sizes in the Figure size menu, to keep type at exact point sizes.
+
+At the bench: You have a bar plot and a dose–response curve, both drawn at Nature single column (89 mm). Press + Pin to Figure on each, open the assembler, choose Nature Double and the 1 × 2 layout: the two panels sit side by side, lettered a and b, and export as one 183 mm SVG.
+
+Planning a multi-panel figure: A journal figure is judged at its printed size, so plan the panels before drawing them. Draw each panel at the cell width Pick the journal width first (for example Nature double column, 183 mm) and a layout. A 2 × 2 grid gives cells of about 90 mm. Draw each panel with the matching Figure size (Nature single column, 89 mm), so its type is already 6–7 pt and is not rescaled. Letters, order and alignment Panels fill the grid left to right, then down; reorder by dragging or with the arrow buttons. Stacked panels share one y-axis position, so a tall tick label in one panel does not push its axis out of line with the next. Check the preflight pill: type of at least 5 pt, lines of at least 0.25 pt, colourblind-safe colour.
 
 ## PCA analysis
 
