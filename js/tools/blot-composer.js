@@ -55,6 +55,12 @@
       clearBtn.addEventListener("click", () => { strips.length = 0; renderCards(); refresh(); });
       const srcBtn = h("button", { type: "button", class: "btn" }, "Un-cropped source blots (PNG)");
       srcBtn.addEventListener("click", exportSource);
+      // Compliance pair: a physically sized panel plus the annotated raw membrane, for journals that ask for both.
+      const presetSel = F.select("nature_single", Object.keys(F.JOURNAL).map((k) => ({ value: k, label: F.JOURNAL[k].label })), () => {});
+      presetSel.setAttribute("data-no-remember", "");
+      const letterIn = F.textInput("a", "a", () => {});
+      const pairBtn = h("button", { type: "button", class: "btn btn-primary" }, "Export Compliance Pair");
+      pairBtn.addEventListener("click", exportPair);
 
       const controls = [
         h("div", { class: "card" },
@@ -65,6 +71,11 @@
           h("p", { class: "fig-hint" }, "Comma separated, left to right. Every strip shares these lanes." + (sentNote ? " " + sentNote : "")),
           F.field("Lane width", laneSize),
           F.field("Splice divider style", spliceStyle)),
+        h("div", { class: "card" },
+          h("strong", null, "Compliance pair"),
+          h("p", { class: "fig-hint" }, "A clean panel at the journal's real size (SVG and 600 dpi PNG) and the raw, un-cropped membrane at 600 dpi with the crop marked by a dashed red box, lane numbers and the kDa ladder."),
+          F.field("Journal size", presetSel), F.field("Panel letter", letterIn),
+          h("div", { class: "fig-actions" }, pairBtn)),
         stripBox,
       ];
 
@@ -338,6 +349,64 @@
           }
         });
         return cv;
+      }
+
+      // ---------- compliance pair ----------
+      const safe = (t) => String(t || "").replace(/[^\w.-]+/g, "_").replace(/^_+|_+$/g, "");
+      /** The whole source image scaled down to at most `targetW` pixels wide, as a PNG data URL. */
+      function rawURL(s, targetW) {
+        const w = Math.max(1, Math.min(s.W, Math.round(targetW))), hh = Math.max(1, Math.round(w * s.H / s.W));
+        const cv = h("canvas");
+        cv.width = w; cv.height = hh;
+        const ctx = cv.getContext("2d");
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(s.src, 0, 0, s.W, s.H, 0, 0, w, hh);
+        return cv.toDataURL("image/png");
+      }
+      /** An SVG text drawn onto a white canvas at `dpi` (the SVG's own size is in CSS pixels) and written as a PNG tagged with that dpi. */
+      async function rasterize(svgText, wPx, hPx, dpi) {
+        const url = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml;charset=utf-8" }));
+        try {
+          const img = new Image();
+          await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("The figure could not be rendered")); img.src = url; });
+          const cv = h("canvas"), k = dpi / 96;
+          cv.width = Math.round(wPx * k); cv.height = Math.round(hPx * k);
+          const ctx = cv.getContext("2d");
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+          ctx.drawImage(img, 0, 0, cv.width, cv.height);
+          const blob = await new Promise((res) => cv.toBlob(res, "image/png"));
+          const bytes = G.pngWithDpi(new Uint8Array(await blob.arrayBuffer()), dpi);
+          return new Blob([bytes], { type: "image/png" });
+        } finally { URL.revokeObjectURL(url); }
+      }
+      async function exportPair() {
+        if (!strips.length) { XK.toast("Load or add blot images first"); return; }
+        const preset = F.JOURNAL[presetSel.value] || F.JOURNAL.nature_single, labels = lanes(), n = Math.max(1, labels.length);
+        const base = safe(strips[0].name) || "blot";
+        const splices = (s) => (s.splice ? G.parseSplices(s.spliceAt, n) : []);
+        const measure = (t, pt, wgt) => XK.plot.measureTextMm(t, pt, wgt, preset.font);
+        const dpi = 600;
+        pairBtn.disabled = true;
+        try {
+          // 1. The clean panel: SVG in millimetres, and the same drawing at 600 dpi.
+          const pxWidth = Math.round(preset.width_mm / 25.4 * dpi);
+          const mk = (px) => G.panelSVG({ preset, widthMm: preset.width_mm, lanes: labels, letter: letterIn.value.trim().slice(0, 2), spliceStyle: spliceStyle.value, measure, px,
+            strips: strips.map((s) => ({ name: s.name || "", cw: s.crop.w, ch: s.crop.h, markers: G.markersInCrop(G.parseMarkers(s.markers), s.crop), splices: splices(s),
+              href: bake(s, Math.round(pxWidth)) })) });
+          const panel = mk(false), panelPx = mk(true);
+          XK.data.download(base + "_Panel.svg", '<?xml version="1.0" encoding="UTF-8"?>\n' + panel.svg, "image/svg+xml;charset=utf-8");
+          const png = await rasterize(panelPx.svg, panelPx.widthMm * 96 / 25.4, panelPx.heightMm * 96 / 25.4, dpi);
+          XK.data.download(base + "_Panel_600dpi.png", png);
+          // 2. The raw membrane with the crop marked, at 600 dpi on a sheet at least 120 mm wide.
+          const sheetMm = Math.max(120, preset.width_mm);
+          const imgPx = Math.round((sheetMm / 25.4 * dpi) * 0.85);
+          const sheetPx = G.complianceSheetSVG({ sheetWidthMm: sheetMm, lanes: labels, font: preset.font, px: true,
+            strips: strips.map((s) => ({ name: s.name || "", file: s.file, W: s.W, H: s.H, crop: s.crop, markers: G.parseMarkers(s.markers), splices: splices(s), href: rawURL(s, imgPx) })) });
+          const raw = await rasterize(sheetPx.svg, sheetPx.widthPt * 96 / 72, sheetPx.heightPt * 96 / 72, dpi);
+          XK.data.download(base + "_Raw_Uncropped_Compliance.png", raw);
+          XK.toast("Exported the panel (SVG and 600 dpi PNG) and the raw un-cropped sheet");
+        } catch (e) { XK.toast(e.message || "The compliance pair could not be exported"); }
+        finally { pairBtn.disabled = false; }
       }
 
       function exportSource() {
