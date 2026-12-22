@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-Xook has 73 free browser-based calculators and tools, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+Xook has 74 free browser-based calculators and tools, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
 
 ## Solutions & buffers
 
@@ -41,6 +41,7 @@ Xook has 73 free browser-based calculators and tools, 40 lab recipes and 20 refe
 - [Enzyme kinetics & inhibitors](https://xook.uk/enzyme-kinetics): See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings.
 - [Expression heatmap](https://xook.uk/heatmap): Generate row-scaled Z-score expression heatmaps from CSV/TSV matrices locally in your browser.
 - [Gene Venn diagram](https://xook.uk/venn): Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams.
+- [Multi-panel figure assembler](https://xook.uk/figure-assembler): Place up to eight pinned figures on a Nature, Cell, Science or PNAS grid with y-axis spines aligned, then export an Illustrator SVG or a 600 dpi PNG.
 - [PCA analysis](https://xook.uk/pca): Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering.
 - [Plate reader parser](https://xook.uk/plate-reader-parser): Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.
 - [Sample size & power](https://xook.uk/power): How many samples per group you need, or the power of the n you have — for two means or two proportions.
