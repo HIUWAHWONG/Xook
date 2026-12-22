@@ -1,0 +1,24 @@
+{
+ "stat-test": {
+  "example": "<p>Take the example data: control 100.2, 94.8, 103.5, 97.1, 101.9, 96.4 (mean 99.0, SD 3.4), low dose 118.4, 121.9, 112.6, 125.3, 116.0, 120.7 (mean 119.2, SD 4.5) and high dose 146.1, 152.7, 139.8, 149.4, 158.2, 143.5 (mean 148.3, SD 6.6). The ANOVA gives F(2,&nbsp;15)&nbsp;=&nbsp;146.3, P&nbsp;&lt;&nbsp;0.0001. Tukey comparisons give adjusted P values of 0.000013 for control against low dose, 0.0000000001 for control against high dose and 0.00000013 for low against high dose. For the two-group case, Welch&rsquo;s t test on control and low dose gives t(9.32)&nbsp;=&nbsp;&minus;8.75, P&nbsp;=&nbsp;0.0000085, with a 95% confidence interval of the difference of &minus;25.4 to &minus;15.0. The Mann&ndash;Whitney test on the same two groups separates them completely (U&nbsp;=&nbsp;0) and its exact two-sided P value is 0.0022, which is the smallest value possible for six against six.</p><p>The figure draws every point with the group mean and the error bars you choose, and puts a bracket over each significant pair, labelled either with the exact P value or with asterisks. The Source Data (.csv) button writes the raw values, group statistics and every P value, so the figure can be rebuilt by someone else.</p>",
+  "notes": "<p>The P value of a test answers one narrow question: how surprising would a difference this large, or larger, be if the groups came from the same population? It does not give the size or importance of the difference, which is why the page reports the mean difference and its confidence interval for t tests. Report effect sizes and n alongside P values, and say whether replicates are independent biological samples or repeated measurements of one sample, because treating technical replicates as independent inflates n and makes P values too small.</p><p>The checks of normality and equal variance are screening tools. They fail to flag problems in small groups and flag trivial departures in very large ones, so the advisor wording is a recommendation, not a rule. If the data are counts, proportions or ratios, consider transforming them (for example to logarithms) before testing; fold changes are better tested on the log scale or, for qPCR, on &Delta;Ct.</p><p>Unequal group sizes are allowed in every test. A group with a single value can be plotted but cannot take part in a t test, and the page marks it. Designs with repeated measures on three or more conditions, covariates, or random effects need a model this page does not fit.</p>",
+  "faq": [
+   [
+    "What does the adjusted P value mean?",
+    "It is the P value after accounting for how many comparisons were made together, so that the chance of one or more false positives across the family stays at the stated level. Compare the adjusted value, not the raw one, with 0.05."
+   ],
+   [
+    "Can I enter unequal group sizes?",
+    "Yes. Columns may have different numbers of values. Paired designs need equal numbers because values are matched by row."
+   ],
+   [
+    "How do I show asterisks instead of exact P values?",
+    "Set P values to Asterisks. The key (* P &lt; 0.05, ** P &lt; 0.01, *** P &lt; 0.001, **** P &lt; 0.0001) is added to the legend that Copy Legend writes."
+   ],
+   [
+    "Which figure sizes can I export?",
+    "Use the Appearance panel to pick a Nature, Cell, Science, PNAS or Elsevier width. The export bar saves SVG with live text, PNG at 300, 600 or 1,000 dpi and a Source Data (.csv) file."
+   ]
+  ]
+ }
+}

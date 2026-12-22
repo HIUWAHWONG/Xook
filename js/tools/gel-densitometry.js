@@ -30,11 +30,20 @@
 
       const stage = h("div", { class: "fig-stage" });
       let svg = null;
+      let lastGroups = [], lastRef = "";
+      const sendBtn = h("button", { type: "button", class: "btn btn-arrow", title: "Open the Stat Test analyzer with the replicate ratios of each group" }, "Send to Stat Test");
+      sendBtn.addEventListener("click", () => {
+        const payload = XK.pipeData.fromGroupDatasets([{ label: "Target / loading ratio", yLabel: "Target / loading, relative to " + lastRef, unit: "ratio",
+          groups: lastGroups.map((g) => ({ name: g.name, values: g.values })) }], { note: "Each row is one replicate; values are the target-to-loading ratio divided by the mean of " + lastRef + "." });
+        if (!payload) { XK.toast("A test needs at least two groups and a group with two or more replicates."); return; }
+        XK.sendTo("stat-test", payload);
+      });
+      const sendRow = h("div", { class: "result-actions" }, sendBtn);
       const result = layout(root, { inputs: [] });   // the written method goes below the figure
 
       F.frame(root, {
         controls: [h("div", { class: "field" }, h("label", null, "Measurements"), data.el), bg.el, refGroup.el],
-        stage: [stage, F.exportBar(() => svg, "densitometry")],
+        stage: [stage, F.exportBar(() => svg, "densitometry"), sendRow],
         below: result.closest(".card") || result,
       });
 
@@ -124,6 +133,7 @@
             const values = ratios.filter((r) => r.group === name).map((r) => r.ratio / refStat.mean);
             return { name, values, stat: stats(values) };
           });
+          lastGroups = groups; lastRef = ref;
           draw(groups, ref);
 
           const head = ["Group", "n", "Mean", "SD", "CV %"];

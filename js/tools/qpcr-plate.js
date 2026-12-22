@@ -198,7 +198,8 @@
           h("p", { class: "tally-actions" }, csvBtn),
           XK.pipeSendRow([
             { target: "barplot", label: "Bar plot", build: () => XK.pipeData.fromQpcr(rows, res.calibrator) },
-            { target: "heatmap", label: "Heatmap", build: () => XK.pipeData.fromQpcr(rows, res.calibrator) }]));
+            { target: "heatmap", label: "Heatmap", build: () => XK.pipeData.fromQpcr(rows, res.calibrator) },
+            { target: "stat-test", label: "Stat Test (\u0394Ct)", build: () => XK.pipeData.fromQpcrGroups(rows), hint: "A test needs replicates: name the biological replicates with a trailing number (Ctrl_1, Ctrl_2, Treated_1, Treated_2) so they can be grouped." }]));
         const notes = [];
         res.skipped.slice(0, 6).forEach((s) => notes.push("Skipped: " + s));
         const nonStd = Object.entries(st.eff).filter(([g, e]) => e && e !== 2 && parsed.genes.includes(g));

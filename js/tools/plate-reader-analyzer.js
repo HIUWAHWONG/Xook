@@ -215,8 +215,10 @@
                 cells: [s.label, String(s.n), A.fmt(s.signal), A.fmt(s.sd), s.cv === null ? "\u2013" : s.cv.toFixed(1)].concat(f ? [s.type === "sample" ? (s.outOfRange && s.conc === null ? "out of range" : fmtc(s.conc)) : "\u2013"] : [])
                   .concat([[s.highCV ? "high CV" + (s.outlier ? " (" + s.outlier + ")" : "") : "", s.outOfRange ? "out of range" : ""].filter(Boolean).join("; ")]) }))),
             rows.length > 200 ? h("p", { class: "fig-hint" }, "The first 200 of " + rows.length + " groups are shown.") : null,
-            f ? h("div", { class: "result-actions" }, btn("Send to Protein assay & Western loading", sendToWestern, "btn-arrow",
-              "Open the Western loading calculator with these sample concentrations (needs a mass concentration unit such as \u00b5g/mL)")) : null));
+            h("div", { class: "result-actions" },
+              f ? btn("Send to Protein assay & Western loading", sendToWestern, "btn-arrow",
+                "Open the Western loading calculator with these sample concentrations (needs a mass concentration unit such as \u00b5g/mL)") : null,
+              btn("Send to Stat Test", sendToStats, "btn-arrow", "Open the Stat Test analyzer with the replicate wells of each named group"))));
         }
         const text = "Plate reader (" + matrix.format + "-well): blank " + A.fmt(result.blank) + ", " + (f ? (f.model === "linear" ? "linear" : "4PL") + " curve R\u00b2 " + f.r2.toFixed(4) : "no curve") + ", "
           + result.samples.length + " sample group" + (result.samples.length === 1 ? "" : "s") + ", " + result.qc.flagged + " above " + result.qc.cvLimit + "% CV";
@@ -229,6 +231,15 @@
             + "Sample concentrations were read from the curve and wells outside the signal range of the standards were not extrapolated. " : "No standard curve was fitted. ")
           + "Replicates are the wells that share a name; their CV is SD / mean \u00d7 100%, flagged above " + result.qc.cvLimit + "%. The 4PL and linear fits are not weighted and no outlier was removed automatically.",
         ]));
+      }
+
+      // ---- replicate wells -> Stat Test ----
+      function sendToStats() {
+        if (!result) return;
+        const wells = Object.keys(result.wells).map((k) => result.wells[k]).filter((w) => w.type === "sample" || w.type === "control");
+        const payload = XK.pipeData.fromWellGroups(wells, unit());
+        if (!payload) { XK.toast("A test needs at least two named groups with replicate wells (name the wells that are replicates the same)."); return; }
+        XK.sendTo("stat-test", payload);
       }
 
       // ---- sample concentrations -> Protein assay & Western loading ----

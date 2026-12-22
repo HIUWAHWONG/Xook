@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.2.0";
+  root.XK.version = "5.3.0";
   root.XK.updates = [
+    {
+      "version": "5.3.0",
+      "date": "2026-12-22",
+      "title": "Stat Test analyzer",
+      "text": "checks normality (Shapiro&ndash;Wilk) and equal variance (Brown&ndash;Forsythe), recommends a test, and runs Student's, Welch's and paired…",
+      "href": "#/stat-test"
+    },
     {
       "version": "5.2.0",
       "date": "2026-12-22",
@@ -53,14 +60,7 @@
       "title": "Primer designer",
       "text": "hand-overs now arrive with a provenance pill (&ldquo;Imported from Primer designer &middot; Ta 61.5 °C, 840 bp&rdquo;) and unit-safe…",
       "href": "#/primer-designer"
-    },
-    {
-      "version": "4.6.0",
-      "date": "2026-12-22",
-      "title": "Thermocycler profile builder",
-      "text": "designs PCR, touchdown, fast qPCR, Gibson and digest programs, draws the temperature curve with the exact run time in hh:mm:ss, takes Ta…",
-      "href": "#/thermocycler-builder"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer","venn"];
+  root.XK.recentTools = ["stat-test","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
