@@ -3,8 +3,22 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.2.1";
+  root.XK.version = "4.3.0";
   root.XK.updates = [
+    {
+      "version": "4.3.0",
+      "date": "2026-12-22",
+      "title": "Plate map designer",
+      "text": "lays out a 96 or 384-well plate with serial dilutions, replicates and controls, steps through it at the bench, and exports a CSV or JSON…",
+      "href": "#/plate-map-designer"
+    },
+    {
+      "version": "4.3.0",
+      "date": "2026-12-22",
+      "title": "Bead cleanup simulator",
+      "text": "works out SPRI bead volumes for single and double-sided size selection, previews the modelled size profile and exports automation steps.",
+      "href": "#/bead-cleanup-simulator"
+    },
     {
       "version": "4.2.1",
       "date": "2026-12-22",
@@ -46,21 +60,7 @@
       "title": "Cleaner phone top bar",
       "text": "with evenly sized menu, search, Tubes and Log controls that no longer run past the screen edge, and no keyboard-shortcut badges on touch…",
       "href": "#/molarity"
-    },
-    {
-      "version": "4.0.3",
-      "date": "2026-12-16",
-      "title": "Opening another tool now starts at the top of the page",
-      "text": "from the home cards, sidebar, search, Send to and related links, even when you were scrolled far down; the jump is immediate instead of a…",
-      "href": "#/dilution"
-    },
-    {
-      "version": "4.0.2",
-      "date": "2026-12-16",
-      "title": "What's New panel on phones",
-      "text": "now opens as a clean, opaque panel above the tool cards instead of overlapping them, scrolls when long and has larger tap targets.",
-      "href": "#/molarity"
     }
   ];
-  root.XK.recentTools = ["molarity"];
+  root.XK.recentTools = ["plate-map-designer","bead-cleanup-simulator"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

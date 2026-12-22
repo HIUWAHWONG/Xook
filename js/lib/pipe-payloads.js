@@ -179,6 +179,13 @@
     return out.join(", ");
   }
 
+  /** How many wells a token such as "A1" or "A1:A6" or "A1:C6" names. */
+  function lhWellCount(tok) {
+    const m = /^([A-P])(\d+)(?::([A-P])(\d+))?$/i.exec(tok);
+    if (!m) return 0;
+    if (!m[3]) return 1;
+    return (Math.abs(m[3].toUpperCase().charCodeAt(0) - m[1].toUpperCase().charCodeAt(0)) + 1) * (Math.abs(+m[4] - +m[2]) + 1);
+  }
   /** A series made in the first row of a plate: stock concentration, unit label, fold per step, steps, well volume in uL. */
   function fromSerialDilution(o) {
     if (!o || !(o.stock > 0) || !(o.factor > 1) || !(o.steps >= 1 && o.steps <= 12) || !(o.volumeUl > 0)) return null;
@@ -231,6 +238,20 @@
         tr.push([id, g.wells.join(", "), String(per)]);
       });
       return { sources: lhTable(LH_SOURCES, src), transfers: lhTable(LH_TRANSFERS, tr), concUnit: "x", note: "One source tube per labelled group, " + per + " uL per well." };
+    }
+    if (p.kind === "plate-map") {
+      if (!Array.isArray(p.sources) || !p.sources.length || p.sources.length > 24) return null;
+      const src = [], tr = [];
+      p.sources.forEach((s, i) => {
+        const id = "S" + (i + 1), taken = (s.transfers || []).reduce((a, t) => a + t.volUl * String(t.wells).split(/[,\s]+/).filter(Boolean).reduce((n, tok) => n + lhWellCount(tok), 0), 0);
+        if (!(taken > 0)) return;
+        // A blank or a negative control is a diluent; anything else is tracked as its own reagent, so the tip changes between them.
+        const neutral = s.kind === "blank" || s.kind === "negative";
+        src.push([id, clean(s.reagent) || id, lhTube(taken + 100), "", String(Math.ceil(taken * 1.1 + LH_DEAD["1.5 mL"])), neutral ? "" : fmt(num(s.conc) > 0 ? s.conc : 1), "0"]);
+        (s.transfers || []).forEach((t) => tr.push([id, t.wells, fmt(t.volUl)]));
+      });
+      return src.length ? { sources: lhTable(LH_SOURCES, src), transfers: lhTable(LH_TRANSFERS, tr), concUnit: clean(p.unit) || "x",
+        note: "One source tube per solution on the plate map, with the dead-volume overage added." } : null;
     }
     if (p.kind === "pcr-mix") {
       const wells = lhRanges(p.reactions), mult = 1 + (p.extraPct || 0) / 100;
