@@ -389,6 +389,8 @@
               sources: sum.sources.map((s) => ({ id: s.id, reagent: s.reagent, conc: s.conc, kind: s.kind, loadUl: s.loadUl,
                 transfers: groupByVolume(s) })) }) });
           }
+          // The robot compiler reads the same worklist JSON the download button writes.
+          items.push({ target: "robot-protocol-compiler", label: "Robot Compiler", build: () => ({ kind: "plate-map-worklist", json: JSON.parse(P.toJson(plate, wl(), { version: XK.version })) }) });
           if (items.length && XK.pipeSendRow) sendHost.appendChild(XK.pipeSendRow(items));
         }
         renderStepper();

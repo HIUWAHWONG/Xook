@@ -208,7 +208,8 @@
   "related": [
    "enzyme-kinetics",
    "liquid-handler",
-   "plate-map-designer"
+   "plate-map-designer",
+   "robot-protocol-compiler"
   ],
   "guideTitle": "Making a dilution series that holds",
   "guide": "<p>Each step multiplies the error of the one before it, so a series is only as good as its worst transfer.</p>\n<h3>Keep every transfer above 10 &micro;L</h3>\n<p>A tenfold step as 10 &micro;L into 90 &micro;L is the usual compromise: large enough to pipette accurately, small\nenough not to waste sample. Below about 5 &micro;L the tip's own retention becomes a few percent per step, and over\nsix steps a 2% error compounds to 13%.</p>\n<h3>The three habits that fix most series</h3>\n<ol>\n<li><b>Change tips between every step.</b> Carry-over on the outside of a tip is the single largest source of error in\na series, and it biases every point in the same direction.</li>\n<li><b>Vortex, then wait.</b> Mixing by pipetting up and down leaves a concentration gradient in a viscous sample;\nglycerol stocks and lysates need a proper vortex and a few seconds to settle.</li>\n<li><b>Pre-wet the tip</b> for anything viscous or detergent-containing, or the first draw is short by a measurable\namount.</li>\n</ol>\n<h3>Large dilutions</h3>\n<p>Anything past about 1:1000 should be two steps rather than one: 1 &micro;L into 999 &micro;L is both inaccurate and\nunmixable. For a single-step dilution of a stock, the <a href=\"dilution-calculator\">C<sub>1</sub>V<sub>1</sub>\ncalculator</a> is simpler; for the plate counts at the end of the series, see\n<a href=\"cfu-calculator\">CFU/mL</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: 1 mg/mL stock, tenfold steps, six tubes, 1 mL in each tube.<br>Step 1: the transfer is total volume &divide; factor = 1 mL &divide; 10 = 100 &micro;L, so each tube holds 900 &micro;L of diluent.<br>Step 2: every tube is a tenth of the last, C<sub>n</sub> = 1 mg/mL &divide; 10<sup>n</sup>. Tube 3 is 0.001 mg/mL (1 &micro;g/mL) and tube 6 is 10<sup>&minus;6</sup> mg/mL (1 ng/mL), a 1 : 1,000,000 dilution. Mix by pipetting before each transfer and change the tip between tubes.</p>\n<p><a href=\"#/serial-dilution?starting-concentration=1&amp;starting-concentration-u=mg/mL&amp;dilution-factor-per-step=10&amp;number-of-dilutions=6&amp;volume-in-each-tube=1&amp;volume-in-each-tube-u=mL\">Load this example into the calculator &rarr;</a></p>\n",
@@ -1645,7 +1646,8 @@
    "plate-reader-parser",
    "pcr-mix",
    "plate-map-designer",
-   "bead-cleanup-simulator"
+   "bead-cleanup-simulator",
+   "robot-protocol-compiler"
   ],
   "guideTitle": "Checking a liquid-handler protocol before it runs",
   "guide": "<p>A liquid handler does exactly what the script says, including the things a person at the bench would have noticed: a tube that is about to run dry, a tip that has just been in 10 &micro;M drug and is about to enter the 0.1 &micro;M tube, a well that will not hold the volume it has been given. Running the protocol here first turns those into a message before they cost reagent, tips or a plate.</p>\n<h3>What the dry run enforces</h3>\n<p><b>Dead volume.</b> Every tube has a volume the pipette cannot reach without taking air: about 15 &micro;L in the cone of a 1.5 mL tube and 100 &micro;L in a 15 mL tube. The simulator subtracts each aspiration from the tube in order, and a step that would cross the dead volume is blocked. The message gives the volume to load: everything the protocol takes from the tube plus its dead volume. <b>Add recommended dead-volume overage</b> writes that fill into the table, which is your confirmation that you will load that much.</p>\n<p><b>Tips.</b> A tip may be reused while the liquid it picks up next carries at least as much of every reagent, and of DMSO, as the tip has already touched: medium first, then vehicle, then the drug from the lowest to the highest concentration. A different reagent, or a step from a high concentration to a lower one, drops the tip and picks up a new one. The summary counts the tips used and says why each change was forced. Order your transfers from low to high concentration and the count falls.</p>\n<p><b>DMSO.</b> After the last transfer every well gets its DMSO fraction: the DMSO volume added divided by the total volume. Wells above the limit (0.1% v/v by default, a common ceiling for cell work) are ringed in red on the plate with the adjustment that would bring them under: pre-dilute the DMSO-containing source, or top the well up with DMSO-free medium if the well can hold it.</p>\n<h3>Entering a protocol</h3>\n<p>List the source tubes once (ID, reagent, tube type, fill volume, concentration, DMSO %), then list the transfers. A destination can be one well or a range such as <b>A1:H3</b>; each well gets its own aspirate and dispense. A source written as <b>plate:A1</b> takes liquid from a well of the plate, which is how a serial dilution is made in the plate itself. Leave Conc blank for a diluent such as medium, which never forces a tip change. Load the worked example to see an eight-point drug series with a DMSO vehicle control and a positive control.</p>\n<h3>What you can export</h3>\n<p>When the dry run has no fatal error, the <b>Opentrons Python</b> button writes a protocol for an OT-2 or a Flex, depending on the pipette you chose, with the labware loaded and every <code>pick_up_tip()</code>, <code>aspirate()</code>, <code>dispense()</code> and <code>drop_tip()</code> in order. The <b>CSV worklist</b> has one row per instruction (Step, Action, Source_Slot, Source_Well, Dest_Well, Volume_uL, Tip_Change, DMSO_Pct) and doubles as a step list for a multichannel pipette at the bench.</p>\n<h3>Where it stops</h3>\n<p>The model adds volumes, assumes the tip dispenses above the liquid, and does not mix, model a liquid class, evaporation or the calibration of a particular robot. It checks the logic of the protocol, not the robot. Open the script in the Opentrons app simulator and run a water test before any reagent goes on the deck.</p>",
@@ -1687,7 +1689,8 @@
    "liquid-handler",
    "serial-dilution",
    "plate",
-   "plate-reader-parser"
+   "plate-reader-parser",
+   "robot-protocol-compiler"
   ],
   "guideTitle": "Designing a plate map that survives analysis",
   "guide": "<p>A plate map is the record that lets a reading be turned back into an experiment, so it is worth five minutes before the first pipette goes in.</p>\n<h3>Controls and blanks first</h3>\n<p>Place at least <b>two blanks</b> (medium or buffer treated exactly like the samples), a <b>negative</b> (vehicle only) and a <b>positive</b> control on every plate, not one plate per experiment. The blank is subtracted from every well, the negative defines baseline, and the positive tells you the assay worked at all.</p>\n<h3>Replicates and the edge</h3>\n<ul>\n<li><b>Triplicates beat duplicates.</b> Two wells cannot tell you which one is the outlier.</li>\n<li><b>Edge wells evaporate faster</b> and sit at a different temperature. Fill the outer ring of a long incubation with buffer, or keep controls out of it, rather than letting a dose-response curve run into it.</li>\n<li><b>Do not run a dilution series in plate order only.</b> A gradient from left to right is confounded with any drift across the plate, so put replicates of one series in different rows, or reverse the direction on a repeat plate.</li>\n</ul>\n<h3>Volumes</h3>\n<p>Check the volume against the well: about 200 &micro;L for a standard 96-well plate and about 100 &micro;L in practice for a 384-well plate. Below 1&ndash;2 &micro;L most pipettes are not accurate, so make an intermediate dilution rather than pipetting a tiny volume. Prepare each solution with 10% extra, as the summary shows.</p>\n<h3>From map to robot</h3>\n<p>The CSV and JSON worklists list every transfer. For the dilutions themselves use the <a href=\"serial-dilution-calculator\">serial dilution calculator</a>, then rehearse the run in the <a href=\"liquid-handler-calculator\">liquid handler simulator</a>; when the plate comes back from the reader, the <a href=\"plate-reader-parser-calculator\">plate reader parser</a> reads it into the same layout.</p>",
@@ -1728,10 +1731,53 @@
   "related": [
    "liquid-handler",
    "pcr-mix",
-   "gel-sim"
+   "gel-sim",
+   "robot-protocol-compiler"
   ],
   "guideTitle": "Choosing a bead ratio for cleanup and size selection",
   "guide": "<p>SPRI beads bind DNA in a PEG and salt solution, and the <b>bead-to-sample ratio</b> sets the smallest fragment that sticks. A higher ratio keeps smaller fragments.</p>\n<h3>Single-sided cleanup</h3>\n<ul>\n<li><b>1.8X</b> keeps almost everything above about 100 bp: a general PCR or enzyme cleanup that removes primers, salts and nucleotides.</li>\n<li><b>1.0X</b> keeps fragments above roughly 150&ndash;200 bp and removes most primers and adapter dimers.</li>\n<li><b>0.8X</b> and below are for removing short fragments from a library whose inserts are a few hundred bp or longer.</li>\n</ul>\n<h3>Double-sided size selection</h3>\n<p>Use two ratios for an NGS library. The <b>right-side</b> cut (first, lower ratio) removes the large fragments, and the <b>left-side</b> cut (second, higher ratio) removes the small ones. Worked example for 50 &micro;L of sample and 0.6X / 0.8X: add 30 &micro;L of beads, wait, move the 80 &micro;L supernatant to a new tube and discard the beads; add 10 &micro;L of beads (0.8X &minus; 0.6X = 0.2X of 50 &micro;L), wait, discard the supernatant, wash and elute. The wider the gap between the two ratios, the wider the fragment range kept, and the lower the yield.</p>\n<h3>Habits that matter more than the ratio</h3>\n<ul>\n<li><b>Bring the beads to room temperature and resuspend them fully;</b> settled beads give a lower effective ratio.</li>\n<li><b>Use fresh 80% ethanol.</b> Old ethanol absorbs water and loses small fragments in the wash.</li>\n<li><b>Do not over-dry.</b> A cracked pellet elutes badly.</li>\n<li><b>Elute in 10&ndash;40 &micro;L</b> and leave a few &micro;L behind: the last microlitres carry beads.</li>\n</ul>\n<p>Check the result on a gel or an electropherogram: the <a href=\"gel-sim-calculator\">gel simulator</a> shows where fragment sizes run, and the <a href=\"pcr-mix-calculator\">PCR master mix</a> and <a href=\"liquid-handler-calculator\">liquid handler</a> cover the steps around the cleanup.</p>",
   "scenario": "<p>You have eight 50 &micro;L adapter-ligated libraries and want inserts of about 300&ndash;500 bp. Choose double-sided selection with 0.6X and 0.8X, enter eight samples with 10% overage, and read off the master-batch volume of beads and ethanol. The profile shows where the modelled cut-offs sit; export the steps as JSON for a robot or follow the protocol at the bench.</p>"
+ },
+ "robot-protocol-compiler": {
+  "h1": "Robot Deck Designer & Protocol Compiler (Opentrons, PyLabRobot)",
+  "title": "Opentrons & PyLabRobot Protocol Compiler Tool | Xook",
+  "description": "Lay out an Opentrons OT-2 or Flex deck, compile a worklist into an Opentrons or PyLabRobot Python script, check pipette ranges and tips, and dry-run every move.",
+  "methodTitle": "How a worklist becomes a robot script",
+  "method": "<p><b>Worklist to commands:</b> each transfer row becomes pick up tip, aspirate, dispense and an optional mix. A volume above the pipette&rsquo;s maximum is split into equal passes and a volume below its minimum is flagged (P20 1&ndash;20 &micro;L, P300 20&ndash;300 &micro;L, P1000 100&ndash;1000 &micro;L; Flex 1-channel 50 and 1000). Of two mounted pipettes the smaller one whose range holds the volume is used.</p><p><b>Tips:</b> racks are consumed in robot order (A1, B1 &hellip; H1, A2 &hellip;). The tip is changed when the source well changes or a transfer includes mixing, and always dropped before a wait, magnet or pause step. The summary counts tips per rack size and warns when the deck holds too few.</p><p><b>Volumes:</b> a source well with a declared volume is checked against what the worklist draws from it, and every destination well against its capacity. The mix volume is about half of what the well should hold, kept inside the pipette range.</p><p><b>Scripts:</b> the Opentrons script uses Protocol API 2.16 (a Flex script adds the robot type requirement) and the PyLabRobot script is an async LiquidHandler program for the OT-2 deck. Neither replaces the vendor simulator: this checks arithmetic and sequence, not timing, tip clearance or liquid class tuning.</p>",
+  "faq": [
+   [
+    "Which worklists can I import?",
+    "The plate map designer&rsquo;s JSON or CSV worklist, the bead cleanup simulator&rsquo;s automation steps JSON, this tool&rsquo;s own worklist JSON, or any CSV with Source_Labware, Source_Well, Dest_Labware, Dest_Well and Volume_uL columns. The &ldquo;Send to Robot Compiler&rdquo; buttons in those two tools hand the worklist over without a file."
+   ],
+   [
+    "What happens if a transfer is below 1 &micro;L or above 300 &micro;L?",
+    "The compiler picks the smallest mounted pipette whose range holds the volume. If none does it uses the closest one and shows a warning: a volume below the minimum will be inaccurate, and a volume above the maximum is split into equal passes. Mount a P20 or a P1000 to bring it back into range."
+   ],
+   [
+    "Does the script run on a Flex as well as an OT-2?",
+    "The Opentrons script does. Choosing the Flex deck writes the robot type requirement, the 1-channel 50 and 1000 pipettes, a trash bin in A3 and the Flex tip racks, and the script has been checked in the Opentrons simulator. The Magnetic Module is OT-2 only, so on a Flex a magnet step becomes a pause. The PyLabRobot export targets the OT-2 deck."
+   ],
+   [
+    "How is the dry run different from a simulation?",
+    "It replays the compiled commands on the deck drawing so you can see every tip pick-up, source and destination before the robot moves. It does not model speed, collisions, tip clearance or liquid-level detection. Run the script through opentrons_simulate and do a water test with the real labware."
+   ],
+   [
+    "Can I use the tubes I saved in Tubes?",
+    "Yes. Import from Tubes puts each saved tube into a 1.5 mL rack with its name and volume (when the unit is a volume), and the compiler then checks the worklist against those volumes."
+   ],
+   [
+    "Why does the tip rack run out so fast with mixing?",
+    "A transfer that mixes changes the tip by default so that the next sample is not contaminated. Eight samples with ten mix cycles use eight tips for the bead addition alone. Set tip handling to one tip per pipette only for reagent distribution into clean wells."
+   ]
+  ],
+  "related": [
+   "plate-map-designer",
+   "bead-cleanup-simulator",
+   "liquid-handler",
+   "serial-dilution"
+  ],
+  "guideTitle": "Checking a robot protocol before it moves",
+  "guide": "<p>A robot repeats a mistake faithfully, so most of the work is in the checks that come before the first tip is picked up.</p>\n<h3>Before you export</h3>\n<ul>\n<li><b>Name the labware once.</b> The worklist refers to labware by the name written on its deck slot (<code>tuberack_1</code>, <code>Plate_1</code>), so a typo is an error here rather than a crash on the robot.</li>\n<li><b>Match pipette and volume.</b> A P300 is not specified below 20 &micro;L. Mount a P20 as well, or accept the warning knowingly.</li>\n<li><b>Count the tips.</b> The summary shows tips used per rack size. Mixing and per-sample steps use one tip per sample.</li>\n<li><b>Load the reagents with dead volume.</b> The advice column adds 10% and 20 &micro;L to what the worklist draws.</li>\n</ul>\n<h3>Before real reagents</h3>\n<p>Run the Opentrons script with <code>opentrons_simulate</code>, then a run with water and the same labware. Check labware offsets with Labware Position Check. For an <a href=\"bead-cleanup-simulator-calculator\">SPRI bead cleanup</a>, confirm the magnet engage time and the bead ratio on your own library, and plan the plates from the <a href=\"plate-map-designer-calculator\">plate map designer</a> before you compile.</p>",
+  "scenario": "<p>You have an 8-sample SPRI cleanup to run on an OT-2 with a Magnetic Module. Open the bead cleanup simulator, set 0.8X, and press <i>Send to Robot Compiler</i>. The deck is laid out for you: reagent trough, sample plate on the magnet, a clean plate for the eluate and tip racks. Step through the dry run, fix the two warnings about the reservoir volumes, copy the Opentrons script and run it in the simulator before the real plate goes on.</p>"
  }
 }

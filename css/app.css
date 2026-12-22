@@ -1459,3 +1459,40 @@ html, body { overflow-x: clip; max-width: 100%; }
 .fb-thanks-ico { display: inline-flex; color: var(--ok); margin-bottom: 6px; }
 .fb-done { margin-top: 6px; }
 @media (max-width: 480px) { .fb-overlay { align-items: flex-end; padding: 0; } .fb-card { border-radius: 14px 14px 0 0; max-width: none; } }
+
+/* Robot protocol compiler: the deck drawing, the dry-run highlights and the script box. */
+.rc-deck { display: block; width: 100%; height: auto; max-height: 76vh; }
+.rc-deckbg { fill: var(--hover); stroke: var(--line); }
+.rc-slot { cursor: pointer; outline: none; }
+.rc-slotbg { fill: var(--panel); stroke: var(--field-line); stroke-width: 1.5; }
+.rc-slotbg.rc-trash { fill: var(--soft-gray); stroke-dasharray: 6 5; }
+.rc-slot:hover .rc-slotbg, .rc-slot:focus-visible .rc-slotbg { stroke: var(--accent); }
+.rc-slot.is-sel .rc-slotbg { stroke: var(--accent); stroke-width: 3; }
+.rc-slot.act-src .rc-slotbg { stroke: var(--fill-orange); stroke-width: 4; }
+.rc-slot.act-dst .rc-slotbg { stroke: var(--fill-blue); stroke-width: 4; }
+.rc-slot.act-tip .rc-slotbg { stroke: var(--fill-green); stroke-width: 4; }
+.rc-slot.act-mag .rc-slotbg { stroke: var(--fill-purple); stroke-width: 4; }
+.rc-slotlabel { font-size: 13px; font-weight: 600; fill: var(--text); pointer-events: none; }
+.rc-empty { font-size: 13px; fill: var(--muted); pointer-events: none; }
+.rc-well { fill: var(--field); stroke: var(--field-line); stroke-width: 1; transition: fill .15s; }
+.rc-well.rc-tip { fill: var(--soft-teal); stroke: var(--ink-teal); }
+.rc-well.rc-tip.is-used { fill: none; stroke: var(--line); opacity: .45; }
+.rc-well.rc-has { stroke: var(--ink-orange); stroke-width: 1.6; }
+.rc-well.rc-tube { fill: var(--panel); }
+.rc-well.is-filled { fill: var(--soft-blue); stroke: var(--ink-blue); }
+.rc-well.act-src { fill: var(--fill-orange); stroke: var(--ink-orange); }
+.rc-well.act-dst { fill: var(--fill-blue); stroke: var(--ink-blue); }
+.rc-well.rc-tip.act-tip { fill: var(--fill-green); stroke: var(--ink-green); opacity: 1; }
+.rc-well.rc-trough { fill: var(--soft-indigo); }
+.rc-wlabel { font-size: 9px; fill: var(--muted); pointer-events: none; }
+.rc-wtext { font-size: 10px; fill: var(--text); pointer-events: none; dominant-baseline: middle; }
+.rc-head { pointer-events: none; transition: transform .22s ease, opacity .2s; }
+.rc-headdot { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.rc-headtxt { font-size: 11px; font-weight: 700; fill: var(--accent); }
+.rc-inspector { margin-top: 10px; }
+.rc-player { margin: 12px 0 4px; }
+.rc-scrub { width: 100%; margin: 6px 0; }
+.rc-status { margin: 4px 0 0; font-size: 13px; line-height: 1.45; min-height: 38px; }
+.rc-deck-text { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.rc-script { max-height: 26em; overflow: auto; font-size: 12px; white-space: pre; margin: 8px 0 0; }
+@media (prefers-reduced-motion: reduce) { .rc-head { transition: none; } }

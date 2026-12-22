@@ -59,7 +59,7 @@
       // ---- outputs ----
       const stage = h("div", { class: "fig-stage" });
       const figNote = h("p", { class: "hint" });
-      const alertHost = h("div"), summaryHost = h("div"), formulaHost = h("div"), timerHost = h("div");
+      const alertHost = h("div"), summaryHost = h("div"), formulaHost = h("div"), timerHost = h("div"), sendHost = h("div");
       const jsonBtn = h("button", { type: "button", class: "btn" }, "Export Automation Steps (JSON)");
       const stepsHost = h("div");
       let cur = null;
@@ -141,7 +141,7 @@
       }
 
       function run() {
-        alertHost.textContent = ""; summaryHost.textContent = ""; formulaHost.textContent = ""; stepsHost.textContent = "";
+        alertHost.textContent = ""; summaryHost.textContent = ""; formulaHost.textContent = ""; stepsHost.textContent = ""; sendHost.textContent = "";
         const single = modeSel.value !== "double";
         const p = B.plan({ mode: modeSel.value, sampleUl: val(sampleV), samples: val(samples), overagePct: isFinite(val(overage)) ? val(overage) : 0,
           ratio: val(ratio), rightRatio: val(rightRatio), leftRatio: val(leftRatio),
@@ -189,6 +189,10 @@
           + "; modelled library recovery " + pct(r.main);
         const bar = XK.formulaBar(text);
         if (bar) formulaHost.appendChild(bar);
+        // Hand the step list to the robot compiler as the same JSON the export button writes.
+        sendHost.textContent = "";
+        if (XK.pipeSendRow) sendHost.appendChild(XK.pipeSendRow([{ target: "robot-protocol-compiler", label: "Robot Compiler",
+          build: () => ({ kind: "bead-cleanup-steps", json: JSON.parse(B.toJson(p, stepList, t, { version: XK.version })) }) }]));
 
         stepsHost.appendChild(h("details", { class: "card method" }, h("summary", null, "Step-by-step protocol (" + stepList.length + " steps)"),
           h("div", { class: "method-body" }, h("ol", { class: "steps" }, stepList.map((s) => h("li", null, s.text))))));
@@ -214,7 +218,7 @@
             grid(mixCycles, bindMin, magnetMin, washS, dryMin, eluteMin, eluteMagnetMin),
             h("p", { class: "tally-actions" }, dryBtn)),
         ],
-        stage: [stage, F.exportBar(() => svg, "bead-cleanup-profile"), figNote, alertHost, h("div", { class: "result-actions" }, jsonBtn), timerHost, formulaHost, summaryHost, stepsHost],
+        stage: [stage, F.exportBar(() => svg, "bead-cleanup-profile"), figNote, alertHost, h("div", { class: "result-actions" }, jsonBtn), sendHost, timerHost, formulaHost, summaryHost, stepsHost],
       });
 
       root.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"),

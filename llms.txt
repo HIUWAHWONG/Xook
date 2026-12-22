@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-Xook has 68 free browser-based calculators and tools, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+Xook has 69 free browser-based calculators and tools, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
 
 ## Solutions & buffers
 
@@ -24,6 +24,7 @@ Xook has 68 free browser-based calculators and tools, 40 lab recipes and 20 refe
 - [Biochem equation visualizer](https://xook.uk/biochem-sim): Hill, PCR, titration, FRET and peak resolution, each as a curve you can move.
 - [In-silico cloning simulator](https://xook.uk/cloning-sim): Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything.
 - [Plate map designer](https://xook.uk/plate-map-designer): Design a 96 or 384-well plate map, step through it at the bench and export a robot-ready pipetting worklist.
+- [Robot protocol compiler](https://xook.uk/robot-protocol-compiler): Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.
 - [Sanger CRISPR editing analyzer](https://xook.uk/crispr-edit): Estimate CRISPR editing efficiency and frameshift rate from a control and an edited Sanger .ab1 read, locally in your browser.
 - [Wet-lab flow simulator](https://xook.uk/lab-flow): Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.
 
