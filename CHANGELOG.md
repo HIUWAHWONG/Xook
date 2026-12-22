@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.2.0 (2026-12-22)
+
+- [Researcher feedback and testimonials](#/molarity) add a quiet rotating quote banner above the home page footer and a Feedback button at the bottom of the sidebar that opens a short, login-free form.
+
 ## 4.1.0 (2026-12-18)
 
 - [Guided lab walkthroughs on the home page](#/serial-dilution) walk a new visitor through three bench stories (stock tube to 96-well dosing, plate and qPCR readings to figures, Sanger CRISPR and RNA-seq without code), each with a one-click &quot;Try this workflow&quot; start. Tool pages also gained a short bench scenario, and eight tools gained a method note and FAQ.
