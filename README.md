@@ -2,10 +2,10 @@
 
 # Xook — Free, Offline-Capable Molecular Biology & Lab Workbench
 
-**73 browser-based tools for the bench: cloning, qPCR, plots, buffers and plates. No sign-up, no upload.**
+**74 browser-based tools for the bench: cloning, qPCR, plots, buffers and plates. No sign-up, no upload.**
 
 [![Live App](https://img.shields.io/badge/Live%20App-xook.uk-1f6feb)](https://xook.uk)
-[![Release](https://img.shields.io/badge/release-v4.8.0-2da44e)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v5.0.0-2da44e)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Client-side](https://img.shields.io/badge/100%25-client--side-8250df)](#your-data-stays-yours)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25019876.svg)](https://doi.org/10.5281/zenodo.25019876)
@@ -25,7 +25,7 @@
 
 ## Why researchers use Xook
 
-- **73 interactive tools** across cloning, sequence analysis, plotting and statistics, cell culture and solution prep, plus 40 buffer recipes and 20 reference tables.
+- **74 interactive tools** across cloning, sequence analysis, plotting and statistics, cell culture and solution prep, plus 40 buffer recipes and 20 reference tables.
 - **Client-side privacy.** Calculations run in your browser; sequences and data are never uploaded.
 - **Offline PWA.** Install it from Chrome or Edge (or Add to Home Screen on iOS) and it keeps working without a connection.
 - **Bench Log.** Your calculations from the last seven days, copied as Markdown for any electronic lab notebook in one click.
@@ -66,6 +66,7 @@ Every link opens the tool on its own page at xook.uk.
 
 | Tool | What it does |
 |---|---|
+| [Multi-panel figure assembler](https://xook.uk/figure-assembler-calculator) | Pin figures from any plot tool, arrange them on a journal grid with aligned y-axis spines, and export one Illustrator SVG or a 600 dpi PNG. |
 | [Bar & dot plot](https://xook.uk/barplot-calculator) | Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export. |
 | [Biochem equation visualizer](https://xook.uk/biochem-sim-calculator) | Hill, PCR, titration, FRET and peak resolution, each as a curve you can move. |
 | [DE analysis & volcano](https://xook.uk/de-analysis-calculator) | Run differential expression (log2FC, Welch's t-test, BH FDR) and generate interactive Volcano plots locally. |

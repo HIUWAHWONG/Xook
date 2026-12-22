@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.9.1";
+  root.XK.version = "5.0.0";
   root.XK.updates = [
+    {
+      "version": "5.0.0",
+      "date": "2026-12-22",
+      "title": "Multi-panel figure assembler",
+      "text": "places up to eight pinned figures on a Nature, Cell, Science or PNAS grid with the y-axis spines aligned, and exports one Illustrator-ready…",
+      "href": "#/figure-assembler"
+    },
     {
       "version": "4.9.1",
       "date": "2026-12-22",
@@ -53,14 +60,7 @@
       "title": "Plate reader analyzer",
       "text": "blanks a 96 or 384-well plate, fits linear and 4PL standard curves, flags high-CV replicates, and sends a cherry-pick worklist to the robot…",
       "href": "#/plate-reader-analyzer"
-    },
-    {
-      "version": "4.4.0",
-      "date": "2026-12-22",
-      "title": "Robot protocol compiler",
-      "text": "lays out an Opentrons OT-2 or Flex deck, compiles a plate map or bead cleanup worklist into an Opentrons or PyLabRobot Python script…",
-      "href": "#/robot-protocol-compiler"
     }
   ];
-  root.XK.recentTools = ["pcr-mix","thermocycler-builder","robot-protocol-compiler","plate-reader-analyzer","protein-wb","primer-designer"];
+  root.XK.recentTools = ["figure-assembler","blot-composer","pcr-mix","thermocycler-builder","robot-protocol-compiler","plate-reader-analyzer","protein-wb"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
