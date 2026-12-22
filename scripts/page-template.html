@@ -6,6 +6,7 @@
   <title>{{TITLE}}</title>
   <meta name="description" content="{{DESCRIPTION}}">
   <link rel="canonical" href="{{CANONICAL}}">
+  <!--robots-->
 {{VERIFY}}
 {{HREFLANG}}
   <meta property="og:type" content="website">
@@ -40,6 +41,19 @@
   <article id="page-info" class="page-info" data-tool="{{TOOL_ID}}">
 {{PAGE_INFO}}
   </article>
+
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="{{UP}}guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
 {{CORE_SCRIPTS}}

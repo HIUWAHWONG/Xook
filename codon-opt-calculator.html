@@ -6,6 +6,7 @@
   <title>Free Codon Optimization Calculator (No Login, Browser-Based) | Xook</title>
   <meta name="description" content="Optimize DNA sequences for E. coli, human, yeast, or mouse expression with CAI and GC% balancing. Runs 100% locally in your browser.">
   <link rel="canonical" href="https://xook.uk/codon-opt-calculator">
+  <!--robots-->
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
@@ -26,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=697e82b78b">
+  <link rel="stylesheet" href="css/app.css?v=50eaaa3c31">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Codon optimizer (Xook)","url":"https://xook.uk/codon-opt-calculator","inLanguage":"en","keywords":"codon optimization reverse translate e coli human protein expression gene synthesis","description":"Optimize DNA sequences for E. coli, human, yeast, or mouse expression with CAI and GC% balancing. Runs 100% locally in your browser.","softwareVersion":"5.0.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Reverse-translate amino acid sequences using optimal high-frequency codons for E. coli or Human expression.","Sequences","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Sequences","item":"https://xook.uk/#cat-sequences"},{"@type":"ListItem","position":3,"name":"Codon optimizer","item":"https://xook.uk/codon-opt-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which codon tables are used?","acceptedAnswer":{"@type":"Answer","text":"The most frequent codon per amino acid in \u003ci>E. coli\u003c/i> K-12 and in \u003ci>Homo sapiens\u003c/i> (also suitable for HEK293 and CHO expression)."}},{"@type":"Question","name":"Does it add a stop codon or cloning sites?","acceptedAnswer":{"@type":"Answer","text":"No. Add your own stop codon, Kozak sequence, tags and restriction or Gibson overhangs around the output."}},{"@type":"Question","name":"How does this differ from the IDT or NEB codon optimization tools?","acceptedAnswer":{"@type":"Answer","text":"It is deliberately simpler and entirely local. Your sequence is processed in the browser and never uploaded, there is no login, and it works offline once the page is loaded or installed. It swaps each codon for the most frequent one in the chosen host; it does not do the synthesis-feasibility, repeat or complexity screening that a gene-synthesis vendor&rsquo;s tool ties to its own ordering, so check those before you order a synthetic gene."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Codon optimizer (Xook)","url":"https://xook.uk/codon-opt-calculator","inLanguage":"en","keywords":"codon optimization reverse translate e coli human protein expression gene synthesis","description":"Optimize DNA sequences for E. coli, human, yeast, or mouse expression with CAI and GC% balancing. Runs 100% locally in your browser.","softwareVersion":"5.1.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Reverse-translate amino acid sequences using optimal high-frequency codons for E. coli or Human expression.","Sequences","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Sequences","item":"https://xook.uk/#cat-sequences"},{"@type":"ListItem","position":3,"name":"Codon optimizer","item":"https://xook.uk/codon-opt-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which codon tables are used?","acceptedAnswer":{"@type":"Answer","text":"The most frequent codon per amino acid in \u003ci>E. coli\u003c/i> K-12 and in \u003ci>Homo sapiens\u003c/i> (also suitable for HEK293 and CHO expression)."}},{"@type":"Question","name":"Does it add a stop codon or cloning sites?","acceptedAnswer":{"@type":"Answer","text":"No. Add your own stop codon, Kozak sequence, tags and restriction or Gibson overhangs around the output."}},{"@type":"Question","name":"How does this differ from the IDT or NEB codon optimization tools?","acceptedAnswer":{"@type":"Answer","text":"It is deliberately simpler and entirely local. Your sequence is processed in the browser and never uploaded, there is no login, and it works offline once the page is loaded or installed. It swaps each codon for the most frequent one in the chosen host; it does not do the synthesis-feasibility, repeat or complexity screening that a gene-synthesis vendor&rsquo;s tool ties to its own ordering, so check those before you order a synthetic gene."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/codon-opt");</script>
 </head>
@@ -74,41 +75,54 @@
     <p><a href="protein-mw-calculator">Protein MW &amp; pI</a></p>
   </article>
 
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=697e82b78b"></script>
-  <script src="js/lib/units.js?v=697e82b78b"></script>
-  <script src="js/lib/legacy-keys.js?v=697e82b78b"></script>
-  <script src="js/lib/bench-log.js?v=697e82b78b"></script>
-  <script src="js/lib/bench-mode.js?v=697e82b78b"></script>
-  <script src="js/lib/bench.js?v=697e82b78b"></script>
-  <script src="js/lib/command-palette.js?v=697e82b78b"></script>
-  <script src="js/lib/feedback.js?v=697e82b78b"></script>
-  <script src="js/lib/guardrails.js?v=697e82b78b"></script>
-  <script src="js/lib/labdata.js?v=697e82b78b"></script>
-  <script src="js/lib/methods-cite.js?v=697e82b78b"></script>
-  <script src="js/lib/nucleic.js?v=697e82b78b"></script>
-  <script src="js/lib/onboarding.js?v=697e82b78b"></script>
-  <script src="js/lib/pipe-payloads.js?v=697e82b78b"></script>
-  <script src="js/lib/pipe-units.js?v=697e82b78b"></script>
-  <script src="js/lib/pipe.js?v=697e82b78b"></script>
-  <script src="js/lib/plate.js?v=697e82b78b"></script>
-  <script src="js/lib/qr.js?v=697e82b78b"></script>
-  <script src="js/lib/quick-guide.js?v=697e82b78b"></script>
-  <script src="js/lib/seq.js?v=697e82b78b"></script>
-  <script src="js/lib/share.js?v=697e82b78b"></script>
-  <script src="js/lib/solutions.js?v=697e82b78b"></script>
-  <script src="js/lib/star-counts.js?v=697e82b78b"></script>
-  <script src="js/lib/testimonials.js?v=697e82b78b"></script>
-  <script src="js/lib/tubes.js?v=697e82b78b"></script>
-  <script src="js/ui.js?v=697e82b78b"></script>
-  <script src="js/icons.js?v=697e82b78b"></script>
-  <script src="js/ads.js?v=697e82b78b"></script>
-  <script src="js/store.js?v=697e82b78b"></script>
-  <script src="js/tools-manifest.js?v=697e82b78b"></script>
+  <script src="js/version.js?v=50eaaa3c31"></script>
+  <script src="js/lib/units.js?v=50eaaa3c31"></script>
+  <script src="js/lib/legacy-keys.js?v=50eaaa3c31"></script>
+  <script src="js/lib/bench-log.js?v=50eaaa3c31"></script>
+  <script src="js/lib/bench-mode.js?v=50eaaa3c31"></script>
+  <script src="js/lib/bench.js?v=50eaaa3c31"></script>
+  <script src="js/lib/command-palette.js?v=50eaaa3c31"></script>
+  <script src="js/lib/feedback.js?v=50eaaa3c31"></script>
+  <script src="js/lib/guardrails.js?v=50eaaa3c31"></script>
+  <script src="js/lib/labdata.js?v=50eaaa3c31"></script>
+  <script src="js/lib/methods-cite.js?v=50eaaa3c31"></script>
+  <script src="js/lib/nucleic.js?v=50eaaa3c31"></script>
+  <script src="js/lib/onboarding.js?v=50eaaa3c31"></script>
+  <script src="js/lib/pipe-payloads.js?v=50eaaa3c31"></script>
+  <script src="js/lib/pipe-units.js?v=50eaaa3c31"></script>
+  <script src="js/lib/pipe.js?v=50eaaa3c31"></script>
+  <script src="js/lib/plate.js?v=50eaaa3c31"></script>
+  <script src="js/lib/qr.js?v=50eaaa3c31"></script>
+  <script src="js/lib/quick-guide.js?v=50eaaa3c31"></script>
+  <script src="js/lib/seq.js?v=50eaaa3c31"></script>
+  <script src="js/lib/share.js?v=50eaaa3c31"></script>
+  <script src="js/lib/solutions.js?v=50eaaa3c31"></script>
+  <script src="js/lib/star-counts.js?v=50eaaa3c31"></script>
+  <script src="js/lib/testimonials.js?v=50eaaa3c31"></script>
+  <script src="js/lib/tubes.js?v=50eaaa3c31"></script>
+  <script src="js/ui.js?v=50eaaa3c31"></script>
+  <script src="js/icons.js?v=50eaaa3c31"></script>
+  <script src="js/ads.js?v=50eaaa3c31"></script>
+  <script src="js/store.js?v=50eaaa3c31"></script>
+  <script src="js/tools-manifest.js?v=50eaaa3c31"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/codon-opt.js?v=697e82b78b"></script>
+  <script src="js/tools/codon-opt.js?v=50eaaa3c31"></script>
 
-  <script src="js/app.js?v=697e82b78b"></script>
+  <script src="js/app.js?v=50eaaa3c31"></script>
 </body>
 </html>

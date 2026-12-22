@@ -1,0 +1,86 @@
+<p class="lead">Pipetting a 96-well plate by hand is repetitive, tiring and a major source of variation between operators and between days. A liquid-handling robot removes much of that variation, but only if the instructions it receives are correct. Most failed automation projects fail not in the robot but in the protocol: wrong volumes for the pipette, a dead volume nobody budgeted, a tip policy that cross-contaminates, or a worklist whose columns do not match the labware. This guide explains how to move from a manual plate protocol to a worklist, how to choose pipettes and tip policies, and how to verify a script before it touches your reagents.</p>
+
+<h2>When automation is worth it</h2>
+<p>Robots pay off where the task is repetitive, the volume small, and the consequences of a slip large. Setting up qPCR plates, normalising a library pool, dispensing a dose-response series across a 96- or 384-well plate and cherry-picking colonies or samples are classic cases. They pay off less for a single, one-off dilution that takes two minutes. Counting the cost honestly means including the time to write, test and validate the protocol and to prepare reagents in a form the deck can use: reservoirs and tube racks with enough dead volume, and labware that the robot&rsquo;s definitions actually describe. A reasonable rule: automate when you will run the protocol many times, or when the manual version has a known error rate that matters.</p>
+
+<h2>From manual steps to a worklist</h2>
+<p>A worklist is a table with one row per transfer. Writing the manual protocol as a table forces every implicit decision into the open. The columns used by the <a href="robot-protocol-compiler-calculator">robot protocol compiler</a> are:</p>
+<div class="table-wrap"><table class="tk-table">
+<thead><tr><th>Column</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Action</td><td>Transfer, mix, pause or another step</td></tr>
+<tr><td>Reagent, Note</td><td>What is moved and any comment; for traceability</td></tr>
+<tr><td>Source_Labware, Source_Well</td><td>Where liquid is aspirated</td></tr>
+<tr><td>Dest_Labware, Dest_Well</td><td>Where liquid is dispensed</td></tr>
+<tr><td>Volume_uL</td><td>Volume in microlitres</td></tr>
+<tr><td>Mix_Cycles</td><td>Number of aspirate&ndash;dispense mixes after dispensing</td></tr>
+<tr><td>Liquid_Class</td><td>A named set of flow rates, delays and air gap for this liquid</td></tr>
+<tr><td>Seconds</td><td>Delay used for incubations or pauses</td></tr>
+</tbody></table></div>
+<p>The same table can be produced by the <a href="plate-map-designer-calculator">plate map designer</a> (for dose series and layouts) or by cherry-picking from a plate reader result, so the physical experiment, its map and its robot script all derive from one source.</p>
+
+<h2>Worked example: a 96-well qPCR set-up</h2>
+<p>You have 96 reactions of 20&nbsp;&micro;L: 10&nbsp;&micro;L of 2&times; master mix containing primers and probe, plus 10&nbsp;&micro;L of cDNA diluted in water, set up on ice. Manually that is 96 dispenses of master mix and 96 sample additions. With a robot the steps become:</p>
+<ol>
+  <li><strong>Calculate the master mix with overage.</strong> Making enough for exactly 96 wells leaves none for the dead volume of the reservoir and the pipette&rsquo;s own losses. A 10&nbsp;% overage gives 96 &times; 1.1 = 105.6 reactions, so 105.6 &times; 10&nbsp;&micro;L = 1,056&nbsp;&micro;L of master mix. The <a href="pcr-mix-calculator">PCR master mix calculator</a> works out the components.</li>
+  <li><strong>Dispense the master mix with one tip.</strong> The reagent is the same in every well, so one tip is enough as long as the tip does not touch the liquid already in the wells. Distribution (aspirate once, dispense into several wells) saves time: with a 100&nbsp;&micro;L tip capacity, six 10&nbsp;&micro;L dispenses plus a 10&nbsp;&micro;L disposal volume need 70&nbsp;&micro;L per aspiration.</li>
+  <li><strong>Add each sample with a fresh tip.</strong> Samples must never share tips. Dispense into the wells that already contain master mix, with a small mix or a blow-out to expel the droplet.</li>
+</ol>
+<p>The <a href="pcr-mix-calculator">master mix tool</a> and the compiler then agree on the arithmetic. A script for the first step in the Opentrons Python API (version 2.16 or later) looks like this:</p>
+<pre><code>from opentrons import protocol_api
+
+metadata = {"protocolName": "Master mix to plate", "apiLevel": "2.16"}
+
+def run(protocol: protocol_api.ProtocolContext):
+    tips = protocol.load_labware("opentrons_96_tiprack_300ul", 1)
+    reservoir = protocol.load_labware("nest_12_reservoir_15ml", 2)
+    plate = protocol.load_labware("nest_96_wellplate_100ul_pcr_full_skirt", 3)
+    p300 = protocol.load_instrument("p300_single_gen2", "right", tip_racks=[tips])
+    p300.distribute(10, reservoir["A1"], plate.wells(), new_tip="once")</code></pre>
+<p>Generated scripts are only as good as the labware definitions they reference, so check the exact load names against your robot&rsquo;s labware library.</p>
+
+<h2>Choosing pipettes and volumes</h2>
+<p>Every pipette has a working range in which the manufacturer&rsquo;s accuracy and precision claims hold, and accuracy is worst at the bottom of that range. A pipette specified for 20&ndash;300&nbsp;&micro;L is not an instrument for 5&nbsp;&micro;L. Pipetting volumes below about 10&nbsp;% of the nominal volume gives large relative errors, and many liquid classes are only calibrated within the listed range. Good practice is to use the smallest pipette whose range contains the volume, and to avoid the bottom fifth of the range for quantitative steps. Check calibration gravimetrically (weighing dispensed water on an analytical balance) using the procedure in ISO 8655 for piston-operated volumetric devices, and recheck after any service. The compiler warns when a transfer falls below the working range of the selected pipette, and the <a href="liquid-handler-calculator">liquid handler simulator</a> reports how many tips and how much time a plan takes.</p>
+
+<h2>Liquid classes: because water is the easy case</h2>
+<p>Parameters that work for water fail for glycerol-containing enzyme mixes, viscous master mixes, volatile solvents and foaming detergent solutions. A <strong>liquid class</strong> names a tested set of parameters: aspiration and dispense flow rates, the delay after aspirating (so viscous liquid can reach the tip), the height above the well bottom, the air gap, and whether to blow out. Glycerol-rich enzymes need slow flow and a long pause; organic solvents drip unless an air gap is used. A recommended way to build one is to adjust a single parameter at a time while dispensing into a plate and weighing the result; the <a href="liquid-class-tuner-calculator">liquid class tuner</a> fits correction factors from your measured weights and sends the tuned class to the compiler.</p>
+
+<h2>Tip policy and contamination</h2>
+<p>The tip policy is a decision about contamination and cost. <strong>New tip every transfer</strong> is the safe default for samples. <strong>One tip per source reagent</strong> is acceptable only when the tip never enters the destination liquid: dispensing above the liquid surface, or into dry wells. <strong>Reusing a tip for a dilution series</strong> from low to high concentration is common but introduces carryover; test it with a coloured dye or a fluorescent tracer. Pre-wetting the tip (aspirating and dispensing the liquid once) improves accuracy for viscous liquids, and touching the tip against the well wall removes the droplet. Never aspirate from a well that the tip has already contaminated with another sample, and put a barrier between protocols that use DNA at high concentration and ones that amplify, as you would at the bench.</p>
+
+<h2>Dead volume and deck layout</h2>
+<p>Every reservoir, tube and plate well has a volume the robot cannot reach. A 1.5&nbsp;mL tube may waste 50&ndash;100&nbsp;&micro;L, and a 12-well reservoir wastes more because of its sloping bottom. Add the dead volume to the quantity you prepare, and keep the starting reagent volume well above the minimum so the tip is not out of liquid on the last transfer. Place labware so the arm never travels over open sample plates holding contaminants, put reagents that need cooling on a temperature module or keep them on ice until the run, and keep light-sensitive reagents covered. Document the exact deck map with slot numbers and the position of every tube; printed next to the robot, it is the most useful quality control on the day.</p>
+
+<h2>Dry run and verification</h2>
+<p>Never run a new script for the first time with expensive reagents. A staged sequence catches most errors:</p>
+<ol>
+  <li><strong>Simulate.</strong> Run the script in the vendor&rsquo;s simulator (Opentrons&rsquo; <code>opentrons_simulate</code>) and read the log. It catches syntax errors, labware that does not exist, and volumes out of range, but not physical problems.</li>
+  <li><strong>Dry run with water or dye.</strong> Run the full script with coloured water in the real labware, and check each well visually (or read the plate for absorbance) for the expected volume.</li>
+  <li><strong>Gravimetric or photometric check.</strong> Weigh a plate before and after dispensing water, or dispense a dye and read it; the coefficient of variation across wells gives your actual precision.</li>
+  <li><strong>Pilot with a known sample.</strong> A control reaction run both by hand and by robot should give results that agree within your assay&rsquo;s noise.</li>
+</ol>
+<p>The compiler&rsquo;s dry-run output lists every aspirate and dispense, the tip used and the running reagent volume, and flags any step that would draw from an empty well. For PyLabRobot (Wierenga et al., 2023), which separates the protocol from the robot backend, the same checks apply, and a simulated backend can run the protocol logic before connecting to hardware. Hardware control through a serial or local-network bridge needs interlocks (a visible stop, a limit on volumes and speeds) and should be tested in simulation first; see the <a href="hardware-bridge-calculator">hardware bridge console</a>.</p>
+
+<h2>Documenting and sharing the protocol</h2>
+<p>Keep the worklist, the generated script, the deck map, the labware and pipette versions, and the liquid-class parameters together with the data. A script without its deck map cannot be reproduced. When you publish, describe the robot, the software version, the liquid classes and the validation steps in Methods; this also makes a protocol portable to someone else&rsquo;s lab.</p>
+
+<h2>Troubleshooting</h2>
+<div class="table-wrap"><table class="tk-table">
+<thead><tr><th>Symptom</th><th>Probable cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Last wells in a row get less liquid</td><td>Reservoir ran low, dead volume not budgeted</td><td>Prepare more, lower the aspiration height cautiously, add a final &ldquo;top-up&rdquo; check</td></tr>
+<tr><td>Droplets on the outside of tips</td><td>Viscous or volatile liquid, wrong air gap</td><td>Tune the liquid class, add an air gap, use touch-tip</td></tr>
+<tr><td>High well-to-well CV</td><td>Aspirating too fast, tips not seated, volume below range</td><td>Lower flow rate, reseat tips, choose a smaller pipette</td></tr>
+<tr><td>Cross-contamination</td><td>Tip reuse between samples, dripping over open plates</td><td>New tip per sample, travel path above sealed plates</td></tr>
+<tr><td>Script runs but wrong wells</td><td>Row/column orientation mixup or mislabelled worklist</td><td>Check the plate map and the simulator&rsquo;s well-by-well log</td></tr>
+</tbody></table></div>
+
+<h2>Limits</h2>
+<p>The numbers in this guide (overage, dead volumes, working ranges) are typical and are not a substitute for the specifications of your own pipettes, labware and liquids. A generated script is a draft: simulate it, dry-run it, and have a person responsible for the experiment review it before running. The compiler&rsquo;s output is checked in vendor simulators but has not been validated for every robot model or firmware version.</p>
+
+<h2>References</h2>
+<ol>
+  <li>Opentrons. Python Protocol API documentation (docs.opentrons.com), for API version 2.16 and the labware library.</li>
+  <li>Wierenga RP et al. PyLabRobot: an open-source, hardware-agnostic interface for liquid-handling robots and accessories. <em>Device</em> (2023).</li>
+  <li>ISO 8655: Piston-operated volumetric apparatus. International Organization for Standardization.</li>
+</ol>

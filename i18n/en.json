@@ -21,6 +21,10 @@
     "about.description": "Why Xook exists, how it is built and tested, how to use it offline, and how to suggest a tool.",
     "privacy.title": "Privacy – Xook",
     "privacy.description": "What Xook stores on your device, what never leaves your computer, and how the advertising on the site works.",
+    "terms.title": "Terms of Use & Research Disclaimer – Xook",
+    "terms.description": "Terms of use for Xook: intended for laboratory research and education, not clinical use, with warranty, licence and third-party service notes.",
+    "contact.title": "Contact & Corrections – Xook",
+    "contact.description": "Contact the Xook maintainer: report a wrong result, ask a question or request a tool, by form or on GitHub.",
     "manifest.name": "Xook – lab tools",
     "manifest.shortName": "Xook",
     "tool.alsoSee": "Often used with"

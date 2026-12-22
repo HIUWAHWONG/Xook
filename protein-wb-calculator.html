@@ -6,6 +6,7 @@
   <title>Protein assay &amp; Western loading – free online tool | Xook</title>
   <meta name="description" content="Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot. Free, no sign-up, runs in your browser.">
   <link rel="canonical" href="https://xook.uk/protein-wb-calculator">
+  <!--robots-->
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
@@ -26,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=697e82b78b">
+  <link rel="stylesheet" href="css/app.css?v=50eaaa3c31">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Protein assay & Western loading (Xook)","url":"https://xook.uk/protein-wb-calculator","inLanguage":"en","keywords":"bca bradford bsa protein assay standard curve western blot loading volume ug ul lysate quantification","description":"Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot. Free, no sign-up, runs in your browser.","softwareVersion":"5.0.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.","DNA, RNA & protein","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"DNA, RNA & protein","item":"https://xook.uk/#cat-dna-rna-protein"},{"@type":"ListItem","position":3,"name":"Protein assay & Western loading","item":"https://xook.uk/protein-wb-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"My sample reads higher than the top standard. Can I still use the number?","acceptedAnswer":{"@type":"Answer","text":"No. Outside the standards the concentration is extrapolated from the line, not measured against anything, and BCA flattens at the top of its range so the real value is usually higher than the line says. Dilute the sample and read it again."}},{"@type":"Question","name":"My sample is too concentrated to load. What now?","acceptedAnswer":{"@type":"Answer","text":"Dilute it in lysis buffer and enter the dilution factor, or lower the micrograms per lane. When the volume needed does not fit the well the tool says so, and says the most that will fit."}},{"@type":"Question","name":"BCA or Bradford?","acceptedAnswer":{"@type":"Answer","text":"BCA tolerates detergents such as those in RIPA; Bradford does not, but tolerates reducing agents. Use the matching standard curve either way."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Protein assay & Western loading (Xook)","url":"https://xook.uk/protein-wb-calculator","inLanguage":"en","keywords":"bca bradford bsa protein assay standard curve western blot loading volume ug ul lysate quantification","description":"Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot. Free, no sign-up, runs in your browser.","softwareVersion":"5.1.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.","DNA, RNA & protein","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"DNA, RNA & protein","item":"https://xook.uk/#cat-dna-rna-protein"},{"@type":"ListItem","position":3,"name":"Protein assay & Western loading","item":"https://xook.uk/protein-wb-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"My sample reads higher than the top standard. Can I still use the number?","acceptedAnswer":{"@type":"Answer","text":"No. Outside the standards the concentration is extrapolated from the line, not measured against anything, and BCA flattens at the top of its range so the real value is usually higher than the line says. Dilute the sample and read it again."}},{"@type":"Question","name":"My sample is too concentrated to load. What now?","acceptedAnswer":{"@type":"Answer","text":"Dilute it in lysis buffer and enter the dilution factor, or lower the micrograms per lane. When the volume needed does not fit the well the tool says so, and says the most that will fit."}},{"@type":"Question","name":"BCA or Bradford?","acceptedAnswer":{"@type":"Answer","text":"BCA tolerates detergents such as those in RIPA; Bradford does not, but tolerates reducing agents. Use the matching standard curve either way."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/protein-wb");</script>
 </head>
@@ -74,6 +75,8 @@
     <p class="worked">Known: standard curve OD = 0.9303 &times; conc + 0.0812 (BSA, R<sup>2</sup> = 1.000), a sample reading OD 0.620 at a 1 : 5 dilution, 30 &micro;g to load per lane, a 20 &micro;L well and 5&times; loading buffer.<br>Step 1: conc = (0.620 &minus; 0.0812) &divide; 0.9303 &times; 5 = 2.896 &micro;g/&micro;L.<br>Step 2: sample = 30 &divide; 2.896 = 10.36 &micro;L; dye = 20 &divide; 5 = 4.00 &micro;L; lysis buffer = 20 &minus; 10.36 &minus; 4.00 = 5.64 &micro;L. The three volumes add up to the 20 &micro;L well.</p>
     <p><a href="#/protein-wb?protein-per-lane=30&amp;well-volume=20&amp;loading-buffer=5">Load this example into the calculator &rarr;</a></p>
     
+    <h2>Guides that use this tool</h2>
+    <p><a href="guide-western-blot-troubleshooting-normalization.html">Western Blot Normalization, RIPA Lysis &amp; Uncropped Membrane Best Practices</a></p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More dna, rna &amp; protein tools</h2>
     <p><a href="batch-nucleic-acid-qc-calculator">Batch DNA/RNA QC</a> · <a href="nucleic-acid-calculator">DNA &amp; RNA quantity</a> · <a href="copy-number-calculator">DNA copy number</a> · <a href="gel-densitometry-calculator">Gel densitometry</a> · <a href="qpcr-plate-calculator">Multi-gene qPCR plate analyzer</a> · <a href="protein-mw-calculator">Protein MW &amp; pI</a> · <a href="qpcr-calculator">qPCR fold change &amp; efficiency</a></p>
@@ -81,44 +84,57 @@
     <p><a href="stdcurve-calculator">Standard curve</a> · <a href="gel-sim-calculator">Agarose &amp; SDS-PAGE gel simulator</a> · <a href="blot-composer-calculator">Western blot panel composer</a></p>
   </article>
 
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=697e82b78b"></script>
-  <script src="js/lib/units.js?v=697e82b78b"></script>
-  <script src="js/lib/legacy-keys.js?v=697e82b78b"></script>
-  <script src="js/lib/bench-log.js?v=697e82b78b"></script>
-  <script src="js/lib/bench-mode.js?v=697e82b78b"></script>
-  <script src="js/lib/bench.js?v=697e82b78b"></script>
-  <script src="js/lib/command-palette.js?v=697e82b78b"></script>
-  <script src="js/lib/feedback.js?v=697e82b78b"></script>
-  <script src="js/lib/guardrails.js?v=697e82b78b"></script>
-  <script src="js/lib/labdata.js?v=697e82b78b"></script>
-  <script src="js/lib/methods-cite.js?v=697e82b78b"></script>
-  <script src="js/lib/nucleic.js?v=697e82b78b"></script>
-  <script src="js/lib/onboarding.js?v=697e82b78b"></script>
-  <script src="js/lib/pipe-payloads.js?v=697e82b78b"></script>
-  <script src="js/lib/pipe-units.js?v=697e82b78b"></script>
-  <script src="js/lib/pipe.js?v=697e82b78b"></script>
-  <script src="js/lib/plate.js?v=697e82b78b"></script>
-  <script src="js/lib/qr.js?v=697e82b78b"></script>
-  <script src="js/lib/quick-guide.js?v=697e82b78b"></script>
-  <script src="js/lib/seq.js?v=697e82b78b"></script>
-  <script src="js/lib/share.js?v=697e82b78b"></script>
-  <script src="js/lib/solutions.js?v=697e82b78b"></script>
-  <script src="js/lib/star-counts.js?v=697e82b78b"></script>
-  <script src="js/lib/testimonials.js?v=697e82b78b"></script>
-  <script src="js/lib/tubes.js?v=697e82b78b"></script>
-  <script src="js/ui.js?v=697e82b78b"></script>
-  <script src="js/icons.js?v=697e82b78b"></script>
-  <script src="js/ads.js?v=697e82b78b"></script>
-  <script src="js/store.js?v=697e82b78b"></script>
-  <script src="js/tools-manifest.js?v=697e82b78b"></script>
+  <script src="js/version.js?v=50eaaa3c31"></script>
+  <script src="js/lib/units.js?v=50eaaa3c31"></script>
+  <script src="js/lib/legacy-keys.js?v=50eaaa3c31"></script>
+  <script src="js/lib/bench-log.js?v=50eaaa3c31"></script>
+  <script src="js/lib/bench-mode.js?v=50eaaa3c31"></script>
+  <script src="js/lib/bench.js?v=50eaaa3c31"></script>
+  <script src="js/lib/command-palette.js?v=50eaaa3c31"></script>
+  <script src="js/lib/feedback.js?v=50eaaa3c31"></script>
+  <script src="js/lib/guardrails.js?v=50eaaa3c31"></script>
+  <script src="js/lib/labdata.js?v=50eaaa3c31"></script>
+  <script src="js/lib/methods-cite.js?v=50eaaa3c31"></script>
+  <script src="js/lib/nucleic.js?v=50eaaa3c31"></script>
+  <script src="js/lib/onboarding.js?v=50eaaa3c31"></script>
+  <script src="js/lib/pipe-payloads.js?v=50eaaa3c31"></script>
+  <script src="js/lib/pipe-units.js?v=50eaaa3c31"></script>
+  <script src="js/lib/pipe.js?v=50eaaa3c31"></script>
+  <script src="js/lib/plate.js?v=50eaaa3c31"></script>
+  <script src="js/lib/qr.js?v=50eaaa3c31"></script>
+  <script src="js/lib/quick-guide.js?v=50eaaa3c31"></script>
+  <script src="js/lib/seq.js?v=50eaaa3c31"></script>
+  <script src="js/lib/share.js?v=50eaaa3c31"></script>
+  <script src="js/lib/solutions.js?v=50eaaa3c31"></script>
+  <script src="js/lib/star-counts.js?v=50eaaa3c31"></script>
+  <script src="js/lib/testimonials.js?v=50eaaa3c31"></script>
+  <script src="js/lib/tubes.js?v=50eaaa3c31"></script>
+  <script src="js/ui.js?v=50eaaa3c31"></script>
+  <script src="js/icons.js?v=50eaaa3c31"></script>
+  <script src="js/ads.js?v=50eaaa3c31"></script>
+  <script src="js/store.js?v=50eaaa3c31"></script>
+  <script src="js/tools-manifest.js?v=50eaaa3c31"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/stats.js?v=697e82b78b"></script>
-  <script src="js/lib/grid.js?v=697e82b78b"></script>
-  <script src="js/lib/datatable.js?v=697e82b78b"></script>
-  <script src="js/tools/protein-wb.js?v=697e82b78b"></script>
+  <script src="js/lib/stats.js?v=50eaaa3c31"></script>
+  <script src="js/lib/grid.js?v=50eaaa3c31"></script>
+  <script src="js/lib/datatable.js?v=50eaaa3c31"></script>
+  <script src="js/tools/protein-wb.js?v=50eaaa3c31"></script>
 
-  <script src="js/app.js?v=697e82b78b"></script>
+  <script src="js/app.js?v=50eaaa3c31"></script>
 </body>
 </html>

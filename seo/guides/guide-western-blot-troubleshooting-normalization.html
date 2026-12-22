@@ -1,0 +1,67 @@
+<p class="lead">A Western blot answers a narrow question &mdash; did the amount of one protein change between samples? &mdash; and it answers it well only when each step stays inside the range where the signal is proportional to the protein. This guide follows a blot from lysis to submission: how to extract and load equal protein, how to normalise honestly, how to read a failed blot, and how to present the membrane so that reviewers and editors can trust it.</p>
+
+<h2>Lysis: choosing a buffer and keeping the protein intact</h2>
+<p>RIPA buffer is the usual choice for whole-cell extracts because it solubilises membrane, cytoplasmic and most nuclear proteins. A standard formulation is <strong>50&nbsp;mM Tris-HCl pH 8.0, 150&nbsp;mM NaCl, 1&nbsp;% NP-40 (or Triton X-100), 0.5&nbsp;% sodium deoxycholate and 0.1&nbsp;% SDS</strong>. Per 100&nbsp;mL that is 5&nbsp;mL of 1&nbsp;M Tris-HCl pH 8.0, 3&nbsp;mL of 5&nbsp;M NaCl, 1&nbsp;mL NP-40, 0.5&nbsp;g deoxycholate and 1&nbsp;mL of 10&nbsp;% SDS, made up with water; the <a href="ripa-lysis-buffer-recipe">RIPA recipe page</a> lists the quantities for other volumes. The ionic detergents (deoxycholate, SDS) disrupt protein&ndash;protein interactions, so RIPA is the wrong choice for co-immunoprecipitation, where a milder non-ionic buffer is used instead.</p>
+<p>Add protease inhibitors to the buffer immediately before use, and phosphatase inhibitors (sodium fluoride, sodium orthovanadate, &beta;-glycerophosphate) when you intend to probe phosphorylation. Keep everything on ice, scrape or pellet cells in a small volume, incubate for 15&ndash;30 minutes, then clear the lysate by centrifuging at about 12,000&ndash;16,000 &times; g for 10&ndash;15 minutes at 4&nbsp;&deg;C. If DNA makes the lysate viscous, shear it through a narrow-gauge needle or sonicate briefly. Use the <a href="centrifuge-calculator">centrifuge calculator</a> to convert between rpm and &times; g for your rotor.</p>
+
+<h2>Measuring protein and loading equal amounts</h2>
+<p>Quantify with a colourimetric assay compatible with your buffer. The BCA assay tolerates up to 1&nbsp;% SDS but is disturbed by reducing agents such as DTT at high concentration; the Bradford assay is quick but incompatible with high detergent. Always read the samples against a standard curve of bovine serum albumin prepared in the <em>same</em> lysis buffer, run in duplicate, and keep every sample inside the straight part of the curve, diluting the lysate if necessary. The <a href="protein-wb-calculator">protein assay &amp; loading tool</a> fits the curve and calculates the volumes.</p>
+<p>Worked example. A lysate reads 2.4&nbsp;&micro;g/&micro;L and you want 25&nbsp;&micro;g in a final loading volume of 20&nbsp;&micro;L at 1&times; sample buffer (so 4&times; Laemmli buffer is added at one quarter of the final volume):</p>
+<ul>
+  <li>Lysate: 25 &micro;g &divide; 2.4 &micro;g/&micro;L = 10.4 &micro;L</li>
+  <li>4&times; sample buffer: 20 &divide; 4 = 5.0 &micro;L</li>
+  <li>Lysis buffer or water to equalise: 20 &minus; 10.4 &minus; 5.0 = 4.6 &micro;L</li>
+</ul>
+<p>Adding the balancing volume of lysis buffer (rather than water) keeps salt and detergent identical across lanes, which affects band shape. Denature at 95&nbsp;&deg;C for 5 minutes, or at 70&nbsp;&deg;C for 10 minutes for multipass membrane proteins that aggregate when boiled.</p>
+
+<h2>Gel and transfer</h2>
+<p>Choose the acrylamide percentage by the size of the target: roughly 8&nbsp;% for proteins above 100&nbsp;kDa, 10&ndash;12&nbsp;% for 25&ndash;100&nbsp;kDa, and 15&nbsp;% or a Tris-tricine gel for small proteins. The <a href="gel-sim-calculator">gel simulator</a> shows where a target and a marker should sit. Run at constant voltage until the dye front reaches the bottom, with fresh 1&times; running buffer (25&nbsp;mM Tris, 192&nbsp;mM glycine, 0.1&nbsp;% SDS).</p>
+<p>Wet transfer in Tris-glycine with 20&nbsp;% methanol (25&nbsp;mM Tris, 192&nbsp;mM glycine) is the dependable default; semi-dry transfers are faster but dry out more easily. Methanol helps SDS leave the protein and helps it bind the membrane, but it makes large proteins transfer poorly, so for targets above about 100&nbsp;kDa lower the methanol to 10&nbsp;% or add 0.05&nbsp;% SDS and lengthen the transfer. Use PVDF (activated in methanol for 15&ndash;30 seconds) or nitrocellulose, and the 0.2&nbsp;&micro;m pore size for proteins under about 20&nbsp;kDa. Always make sure there are no bubbles between gel and membrane and that the sandwich is oriented towards the positive electrode.</p>
+<p>Before blocking, stain the membrane reversibly. Ponceau S (0.1&nbsp;% in 5&nbsp;% acetic acid) shows within a minute whether every lane transferred and whether the lanes are evenly loaded; photograph it, because that image becomes your total-protein record. The <a href="ponceau-s-stain-recipe">Ponceau S recipe</a> has the amounts.</p>
+
+<h2>Blocking, antibodies and washes</h2>
+<p>Block in 5&nbsp;% non-fat milk or 5&nbsp;% BSA in TBST (20&nbsp;mM Tris, 137&nbsp;mM NaCl, pH 7.6, 0.1&nbsp;% Tween 20) for an hour at room temperature. Milk contains casein, a phosphoprotein, and biotin, so use BSA for phospho-specific antibodies and for streptavidin detection. Do not use phosphate buffers with phospho-specific antibodies or alkaline-phosphatase detection. Dilute the primary antibody as the datasheet advises (commonly 1:500 to 1:2000) and incubate overnight at 4&nbsp;&deg;C with gentle rocking; wash three times for 5&ndash;10 minutes in TBST; apply the HRP- or fluorophore-conjugated secondary at 1:5000&ndash;1:20,000 for an hour; wash three more times. The <a href="antibody-calculator">antibody dilution tool</a> works out the volume of antibody and diluent for any membrane size.</p>
+
+<h2>Loading controls and the linear range</h2>
+<p>Quantification depends on three assumptions: the same amount of protein was loaded, the detection signal is proportional to the amount of target, and the normaliser is also in its proportional range. The third assumption fails quietly. Highly abundant housekeeping proteins such as actin, tubulin and GAPDH saturate at the 20&ndash;40&nbsp;&micro;g loads normally used for a low-abundance target, so the band stops getting darker even when more protein is loaded, and a ratio built on it becomes unreliable (Gassmann et al., 2009). Two remedies are widely used:</p>
+<ul>
+  <li><strong>Establish the linear range.</strong> Load a dilution series of one pooled sample (for example 5, 10, 20 and 40&nbsp;&micro;g) and plot signal against protein. Work at loads where both the target and the control lie on the straight part of the line.</li>
+  <li><strong>Normalise to total protein.</strong> A reversible total-protein stain (Ponceau S, or a fluorescent stain) integrates many bands, resists saturation and does not depend on one protein that a treatment might change (Aldridge et al., 2008). Many journals now accept or prefer it.</li>
+</ul>
+<p>A normaliser must also be unchanged by your experiment. If a treatment affects the cytoskeleton, tubulin and actin are not controls.</p>
+
+<h2>Densitometry: from bands to numbers</h2>
+<p>Measure every band with the same box size, subtract a local background, and avoid saturated pixels (a CCD imager flags them; film does not, so use short exposures). Then normalise twice: first to the loading control in the same lane, then to the control group. Worked example with a control and a treated lane:</p>
+<ul>
+  <li>Target (control) 15,200; loading control (control) 48,000 &rarr; ratio 0.317</li>
+  <li>Target (treated) 27,800; loading control (treated) 51,000 &rarr; ratio 0.545</li>
+  <li>Relative to control: 0.545 &divide; 0.317 = 1.72-fold</li>
+</ul>
+<p>A single blot is an observation, not a statistic. Repeat the experiment on independent biological samples (usually three or more), normalise each repeat to its own control lane, and test the repeats. The <a href="gel-densitometry-calculator">gel densitometry tool</a> performs the double normalisation and reports mean and SD across replicates. Western blotting is semi-quantitative at best: a reported 1.7-fold change is persuasive only when the replicates, the linear range and the normaliser have been shown.</p>
+
+<h2>Troubleshooting</h2>
+<div class="table-wrap"><table class="tk-table">
+<thead><tr><th>Problem</th><th>Common causes</th><th>Fixes</th></tr></thead>
+<tbody>
+<tr><td>No signal</td><td>Failed transfer, inactive antibody, too little protein, wrong secondary species</td><td>Check Ponceau; load a positive control; confirm the secondary matches the primary host; refresh ECL substrate</td></tr>
+<tr><td>High, uniform background</td><td>Insufficient blocking or washing, antibody too concentrated, membrane dried out</td><td>Block longer, wash 3 &times; 10 min, dilute antibody further, keep the membrane wet</td></tr>
+<tr><td>Many non-specific bands</td><td>Antibody cross-reacts, protein degraded, overloaded</td><td>Add fresh protease inhibitors, reduce load, optimise dilution, validate with a knockout or knock-down lysate</td></tr>
+<tr><td>Smeared lanes</td><td>Overloaded, high salt or DNA, incomplete denaturation</td><td>Reduce load, shear DNA, re-heat sample with fresh reducing agent</td></tr>
+<tr><td>&ldquo;Smiling&rdquo; bands</td><td>Gel overheated in the centre</td><td>Lower voltage, run in the cold room or with an ice pack</td></tr>
+<tr><td>White spots in the signal</td><td>Air bubbles during transfer</td><td>Roll out bubbles when assembling the sandwich</td></tr>
+<tr><td>Bands at wrong size</td><td>Modification, cleavage, isoform, gel percentage</td><td>Compare with a marker and the expected mass from the <a href="protein-mw-calculator">protein MW tool</a>; check the datasheet</td></tr>
+</tbody></table></div>
+
+<h2>Presenting blots: uncropped membranes and image integrity</h2>
+<p>Journals increasingly ask for the full, uncropped blot with molecular-weight markers visible as source data. The rules most editors apply are consistent: adjust brightness and contrast only on the whole image and only linearly; do not erase, clone or splice without clearly marking the join; show the region around the band so that other bands are visible; and keep the original files. Rossner and Yamada (2004) is the standard short statement of why. When lanes from non-adjacent positions are shown together, mark the join with a dividing line and say so in the legend.</p>
+<p>The <a href="blot-composer-calculator">Western blot panel composer</a> crops strips, adds splice dividers and labels, and exports a compliance pair: the cropped figure panel and an annotated source sheet of the raw membrane. For the other half of the figure, see the guide on <a href="guide-publication-figure-formatting-nature-cell.html">preparing publication-ready figures</a>.</p>
+
+<h2>Limits</h2>
+<p>This guide describes the chemiluminescent and fluorescent detection workflow used for most laboratory blots. Capillary immunoassays, automated systems and quantitative near-infrared imaging have their own validated ranges and vendor protocols. Antibody dilutions, transfer times and detergent concentrations are starting points: the datasheet and your own optimisation take precedence.</p>
+
+<h2>References</h2>
+<ol>
+  <li>Gassmann M, Grenacher B, Rohde B, Vogel J. Quantifying Western blots: pitfalls of densitometry. <em>Electrophoresis</em> 30(11):1845&ndash;1855 (2009).</li>
+  <li>Aldridge GM, Podrebarac DM, Greenough WT, Weiler IJ. The use of total protein stains as loading controls: an alternative to high-abundance single-protein controls in semi-quantitative immunoblotting. <em>Journal of Neuroscience Methods</em> 172(2):250&ndash;254 (2008).</li>
+  <li>Rossner M, Yamada KM. What&#39;s in a picture? The temptation of image manipulation. <em>Journal of Cell Biology</em> 166(1):11&ndash;15 (2004).</li>
+</ol>
