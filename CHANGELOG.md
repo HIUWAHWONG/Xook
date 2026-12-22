@@ -1,8 +1,12 @@
 # Changelog
 
-## 4.1.1 (2026-12-18)
+## 4.2.1 (2026-12-22)
 
 - [Bench Log is now named in full](#/log) in the top bar, and both the Bench Log and Tubes panels open with a friendly &quot;? Quick Guide&quot; card on first use that you can bring back any time.
+
+## 4.2.0 (2026-12-22)
+
+- [Researcher feedback and testimonials](#/molarity) add a quiet rotating quote banner above the home page footer and a Feedback button at the bottom of the sidebar that opens a short, login-free form.
 
 ## 4.1.0 (2026-12-18)
 

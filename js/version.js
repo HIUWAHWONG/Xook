@@ -3,14 +3,21 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.1.1";
+  root.XK.version = "4.2.1";
   root.XK.updates = [
     {
-      "version": "4.1.1",
-      "date": "2026-12-18",
+      "version": "4.2.1",
+      "date": "2026-12-22",
       "title": "Bench Log is now named in full",
       "text": "in the top bar, and both the Bench Log and Tubes panels open with a friendly \"?",
       "href": "#/log"
+    },
+    {
+      "version": "4.2.0",
+      "date": "2026-12-22",
+      "title": "Researcher feedback and testimonials",
+      "text": "add a quiet rotating quote banner above the home page footer and a Feedback button at the bottom of the sidebar that opens a short…",
+      "href": "#/molarity"
     },
     {
       "version": "4.1.0",
@@ -53,14 +60,7 @@
       "title": "What's New panel on phones",
       "text": "now opens as a clean, opaque panel above the tool cards instead of overlapping them, scrolls when long and has larger tap targets.",
       "href": "#/molarity"
-    },
-    {
-      "version": "4.0.1",
-      "date": "2026-12-16",
-      "title": "A View result / Edit inputs button for phones",
-      "text": "adds a small floating button at the bottom of long two-column tools on narrow screens.",
-      "href": "#/cloning-sim"
     }
   ];
-  root.XK.recentTools = ["serial-dilution"];
+  root.XK.recentTools = ["molarity"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

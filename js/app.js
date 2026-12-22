@@ -365,6 +365,7 @@
     h("div", { class: "sidebar-foot" },
       h("a", { href: REPO, target: "_blank", rel: "noopener" }, "GitHub"),
       h("a", { href: REPO + "/issues/new?template=tool_request.md", target: "_blank", rel: "noopener" }, "Suggest a tool"),
+      XK.feedback ? XK.feedback.sidebarButton() : null,
       h("span", { class: "version" }, "v" + XK.version)));
 
   function navItem(t) {
@@ -590,7 +591,9 @@
       chips,
       sections.length ? sections : h("p", { class: "muted" }, "No tool matches “" + q + "”."),
       XK.ads && XK.ads.slot("home"),
-      pageInfo(null));
+      pageInfo(null),
+      // Curated testimonials sit just above the footer, only on the unfiltered home page.
+      !q && filter === "all" && XK.feedback ? XK.feedback.banner() : null);
   }
 
   function toolPage(t, link) {
