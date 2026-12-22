@@ -14,6 +14,11 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const rel = (...p) => path.join(ROOT, ...p);
 const read = (p) => fs.readFileSync(rel(p), "utf8");
 const site = JSON.parse(read("site.json"));
+const APP_VERSION = JSON.parse(read("package.json")).version;
+// Fields shared by every SoftwareApplication block (home page and each tool page).
+const APP_LD = { softwareVersion: APP_VERSION, applicationCategory: "ScienceApplication",
+  applicationSubCategory: "Bioinformatics & Molecular Biology",
+  operatingSystem: "Web, Windows, macOS, Linux, iOS, Android", isAccessibleForFree: true };
 const SITE = site.url.replace(/\/$/, "");
 const check = process.argv.includes("--check");
 
@@ -330,13 +335,12 @@ for (const locale of LOCALES) {
         inLanguage: locale.htmlLang, publisher: { "@type": "Organization", name: "Xook", url: SITE + "/" } },
       { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Xook Lab",
         alternateName: "Xook", url: SITE + "/", description: S(locale, "home.description", { count: tools.length }),
-        applicationCategory: "EducationalApplication", applicationSubCategory: "Laboratory calculators",
-        operatingSystem: "Web Browser", isAccessibleForFree: true,
+        ...APP_LD,
         ...(site.doi ? {
           identifier: { "@type": "PropertyValue", propertyID: "DOI", value: site.doi },
           sameAs: [`https://doi.org/${site.doi}`, "https://github.com/HIUWAHWONG/Xook"],
         } : {}),
-        featureList: [...new Set(tools.map((t) => t.category))].join(", "),
+        featureList: [...new Set(tools.map((t) => t.category)), "Runs entirely in your browser; nothing is uploaded", "Works offline once installed (PWA)"],
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
     ],
   });
@@ -374,19 +378,20 @@ for (const locale of LOCALES) {
       info.push(`<h2>${esc(S(locale, "tool.alsoSee"))}</h2>`,
         "<p>" + alsoSee.map((x) => `<a href="${x.id}-calculator">${esc(toolText(locale, x).title)}</a>`).join(" · ") + "</p>");
     }
+    const metaDesc = (extra.description || S(locale, "tool.description", { summary: t.summary })).slice(0, 300);
     out[pageFile(tool, locale)] = render({
       tool, locale,
       // A tool may write its own title and description in seo/tools.json. The generated pair names
       // the tool and says it is free; a hand-written one can name what people actually search for -
       // "RPM to RCF", "insert to vector molar ratio" - which the tool's own title does not contain.
       title: extra.title || S(locale, "tool.title", { title: t.title }),
-      description: (extra.description || S(locale, "tool.description", { summary: t.summary })).slice(0, 300),
+      description: metaDesc,
       info: info.join("\n"),
       jsonld: [
         { "@context": "https://schema.org", "@type": ["SoftwareApplication", "WebApplication"], name: t.title + " (Xook)", url: pageUrl(tool, locale),
           inLanguage: locale.htmlLang, keywords: t.keywords || undefined,
-          description: t.summary, applicationCategory: "UtilitiesApplication", operatingSystem: "Web Browser",
-          isAccessibleForFree: true,
+          description: metaDesc, ...APP_LD,
+          featureList: [t.summary, t.category, "Runs entirely in your browser; nothing is uploaded", "Works offline once installed (PWA)"],
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, isPartOf: { "@type": "WebSite", name: "Xook", url: SITE + "/" } },
         crumbList([["Home", pageUrl("", locale)], [t.category, pageUrl("", locale) + "#" + catId(t.category)], [t.title, pageUrl(tool, locale)]]),
         // The questions on the page, marked up as questions. Google has limited FAQ rich results to a

@@ -26,9 +26,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=1cfe15a619">
+  <link rel="stylesheet" href="css/app.css?v=d6433fb9fd">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Protein MW & pI (Xook)","url":"https://xook.uk/protein-mw-calculator","inLanguage":"en","keywords":"protein molecular weight kda isoelectric point pi extinction coefficient a280 amino acid","description":"Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"DNA, RNA & protein","item":"https://xook.uk/#cat-dna-rna-protein"},{"@type":"ListItem","position":3,"name":"Protein MW & pI","item":"https://xook.uk/protein-mw-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this agree with ExPASy ProtParam?","acceptedAnswer":{"@type":"Answer","text":"That is the point of the pKa set and the mass table it uses, and the figures are checked against Biopython on every push. If you see a difference, check that you pasted the mature chain rather than the precursor, and that any signal peptide or tag is included or excluded the same way in both."}},{"@type":"Question","name":"Why does my measured pI differ?","acceptedAnswer":{"@type":"Answer","text":"Theoretical pI uses free-amino-acid pKa values and ignores folding, post-translational modifications and buffer effects. Treat it as a starting point for IEF or ion-exchange conditions."}},{"@type":"Question","name":"Can I use A280 if my protein has no Trp or Tyr?","acceptedAnswer":{"@type":"Answer","text":"No &mdash; the extinction coefficient is near zero. Use a BCA or Bradford assay instead."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Protein MW & pI (Xook)","url":"https://xook.uk/protein-mw-calculator","inLanguage":"en","keywords":"protein molecular weight kda isoelectric point pi extinction coefficient a280 amino acid","description":"Molecular weight, theoretical pI and the A280 extinction coefficient from an amino acid sequence, with and without disulfides. Runs in your browser.","softwareVersion":"4.2.1","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.","DNA, RNA & protein","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"DNA, RNA & protein","item":"https://xook.uk/#cat-dna-rna-protein"},{"@type":"ListItem","position":3,"name":"Protein MW & pI","item":"https://xook.uk/protein-mw-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this agree with ExPASy ProtParam?","acceptedAnswer":{"@type":"Answer","text":"That is the point of the pKa set and the mass table it uses, and the figures are checked against Biopython on every push. If you see a difference, check that you pasted the mature chain rather than the precursor, and that any signal peptide or tag is included or excluded the same way in both."}},{"@type":"Question","name":"Why does my measured pI differ?","acceptedAnswer":{"@type":"Answer","text":"Theoretical pI uses free-amino-acid pKa values and ignores folding, post-translational modifications and buffer effects. Treat it as a starting point for IEF or ion-exchange conditions."}},{"@type":"Question","name":"Can I use A280 if my protein has no Trp or Tyr?","acceptedAnswer":{"@type":"Answer","text":"No &mdash; the extinction coefficient is near zero. Use a BCA or Bradford assay instead."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/protein-mw");</script>
 </head>
@@ -74,37 +74,38 @@
   </article>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=1cfe15a619"></script>
-  <script src="js/lib/units.js?v=1cfe15a619"></script>
-  <script src="js/lib/legacy-keys.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench-log.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench-mode.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench.js?v=1cfe15a619"></script>
-  <script src="js/lib/command-palette.js?v=1cfe15a619"></script>
-  <script src="js/lib/feedback.js?v=1cfe15a619"></script>
-  <script src="js/lib/labdata.js?v=1cfe15a619"></script>
-  <script src="js/lib/methods-cite.js?v=1cfe15a619"></script>
-  <script src="js/lib/nucleic.js?v=1cfe15a619"></script>
-  <script src="js/lib/onboarding.js?v=1cfe15a619"></script>
-  <script src="js/lib/pipe-payloads.js?v=1cfe15a619"></script>
-  <script src="js/lib/pipe.js?v=1cfe15a619"></script>
-  <script src="js/lib/plate.js?v=1cfe15a619"></script>
-  <script src="js/lib/qr.js?v=1cfe15a619"></script>
-  <script src="js/lib/seq.js?v=1cfe15a619"></script>
-  <script src="js/lib/share.js?v=1cfe15a619"></script>
-  <script src="js/lib/solutions.js?v=1cfe15a619"></script>
-  <script src="js/lib/star-counts.js?v=1cfe15a619"></script>
-  <script src="js/lib/testimonials.js?v=1cfe15a619"></script>
-  <script src="js/lib/tubes.js?v=1cfe15a619"></script>
-  <script src="js/ui.js?v=1cfe15a619"></script>
-  <script src="js/icons.js?v=1cfe15a619"></script>
-  <script src="js/ads.js?v=1cfe15a619"></script>
-  <script src="js/store.js?v=1cfe15a619"></script>
-  <script src="js/tools-manifest.js?v=1cfe15a619"></script>
+  <script src="js/version.js?v=d6433fb9fd"></script>
+  <script src="js/lib/units.js?v=d6433fb9fd"></script>
+  <script src="js/lib/legacy-keys.js?v=d6433fb9fd"></script>
+  <script src="js/lib/bench-log.js?v=d6433fb9fd"></script>
+  <script src="js/lib/bench-mode.js?v=d6433fb9fd"></script>
+  <script src="js/lib/bench.js?v=d6433fb9fd"></script>
+  <script src="js/lib/command-palette.js?v=d6433fb9fd"></script>
+  <script src="js/lib/feedback.js?v=d6433fb9fd"></script>
+  <script src="js/lib/labdata.js?v=d6433fb9fd"></script>
+  <script src="js/lib/methods-cite.js?v=d6433fb9fd"></script>
+  <script src="js/lib/nucleic.js?v=d6433fb9fd"></script>
+  <script src="js/lib/onboarding.js?v=d6433fb9fd"></script>
+  <script src="js/lib/pipe-payloads.js?v=d6433fb9fd"></script>
+  <script src="js/lib/pipe.js?v=d6433fb9fd"></script>
+  <script src="js/lib/plate.js?v=d6433fb9fd"></script>
+  <script src="js/lib/qr.js?v=d6433fb9fd"></script>
+  <script src="js/lib/quick-guide.js?v=d6433fb9fd"></script>
+  <script src="js/lib/seq.js?v=d6433fb9fd"></script>
+  <script src="js/lib/share.js?v=d6433fb9fd"></script>
+  <script src="js/lib/solutions.js?v=d6433fb9fd"></script>
+  <script src="js/lib/star-counts.js?v=d6433fb9fd"></script>
+  <script src="js/lib/testimonials.js?v=d6433fb9fd"></script>
+  <script src="js/lib/tubes.js?v=d6433fb9fd"></script>
+  <script src="js/ui.js?v=d6433fb9fd"></script>
+  <script src="js/icons.js?v=d6433fb9fd"></script>
+  <script src="js/ads.js?v=d6433fb9fd"></script>
+  <script src="js/store.js?v=d6433fb9fd"></script>
+  <script src="js/tools-manifest.js?v=d6433fb9fd"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/protein-mw.js?v=1cfe15a619"></script>
+  <script src="js/tools/protein-mw.js?v=d6433fb9fd"></script>
 
-  <script src="js/app.js?v=1cfe15a619"></script>
+  <script src="js/app.js?v=d6433fb9fd"></script>
 </body>
 </html>
