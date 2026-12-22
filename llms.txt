@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-Xook has 66 free browser-based calculators and tools, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+Xook has 68 free browser-based calculators and tools, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
 
 ## Solutions & buffers
 
@@ -23,6 +23,7 @@ Xook has 66 free browser-based calculators and tools, 40 lab recipes and 20 refe
 - [Automated liquid handler simulator](https://xook.uk/liquid-handler): Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist.
 - [Biochem equation visualizer](https://xook.uk/biochem-sim): Hill, PCR, titration, FRET and peak resolution, each as a curve you can move.
 - [In-silico cloning simulator](https://xook.uk/cloning-sim): Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything.
+- [Plate map designer](https://xook.uk/plate-map-designer): Design a 96 or 384-well plate map, step through it at the bench and export a robot-ready pipetting worklist.
 - [Sanger CRISPR editing analyzer](https://xook.uk/crispr-edit): Estimate CRISPR editing efficiency and frameshift rate from a control and an edited Sanger .ab1 read, locally in your browser.
 - [Wet-lab flow simulator](https://xook.uk/lab-flow): Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.
 
@@ -53,6 +54,19 @@ Xook has 66 free browser-based calculators and tools, 40 lab recipes and 20 refe
 - [Protein MW & pI](https://xook.uk/protein-mw): Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.
 - [qPCR fold change & efficiency](https://xook.uk/qpcr): Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.
 
+## Cloning & PCR
+
+- [Bead cleanup simulator](https://xook.uk/bead-cleanup-simulator): Bead volumes for SPRI cleanup and double-sided size selection, a modelled size profile and automation steps.
+- [DNA ligation](https://xook.uk/ligation): Calculate insert DNA mass (ng) and volume (µL) required for vector-to-insert molar ratios.
+- [Gibson cloning primers](https://xook.uk/gibson): Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.
+- [PCR & qPCR primer designer](https://xook.uk/primer-designer): Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land.
+- [PCR master mix](https://xook.uk/pcr-mix): Scale a PCR or qPCR recipe to any number of reactions, with water filled in.
+- [Plasmid map maker](https://xook.uk/plasmid-map): Draw publication-ready circular plasmid maps with directional gene features, promoters, and scale ticks.
+- [Primer & oligo](https://xook.uk/oligo): Tm, GC content, molecular weight and reverse complement of a DNA oligo.
+- [Primer dimer & hairpin](https://xook.uk/dimer): Check a primer pair for self-dimers, cross-dimers and hairpins, with the binding free energy and where it sits.
+- [Restriction digest](https://xook.uk/restriction): Find common restriction enzyme cut sites and predict linear or circular plasmid fragment sizes (bp).
+- [Transformation efficiency](https://xook.uk/transformation-efficiency): Work out CFU per µg of DNA from a plate count, correcting for how much of the recovery you plated.
+
 ## Lab management
 
 - [Bench timers](https://xook.uk/timers): Run several named countdowns at once for incubations, spins and washes.
@@ -81,18 +95,6 @@ Xook has 66 free browser-based calculators and tools, 40 lab recipes and 20 refe
 - [CRISPR sgRNA finder](https://xook.uk/crispr): Scan DNA sequences for SpCas9 (5'-NGG) sgRNA targets on both strands with GC% and efficiency heuristics.
 - [DNA reverse complement & ORF](https://xook.uk/seq-tools): Compute reverse complement, GC%, and 6-frame amino acid translations locally in your browser.
 - [Sequence alignment plot](https://xook.uk/msa-viewer): Visualize aligned FASTA sequences with color-coded bases, mismatch highlighting, and consensus PNG export.
-
-## Cloning & PCR
-
-- [DNA ligation](https://xook.uk/ligation): Calculate insert DNA mass (ng) and volume (µL) required for vector-to-insert molar ratios.
-- [Gibson cloning primers](https://xook.uk/gibson): Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.
-- [PCR & qPCR primer designer](https://xook.uk/primer-designer): Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land.
-- [PCR master mix](https://xook.uk/pcr-mix): Scale a PCR or qPCR recipe to any number of reactions, with water filled in.
-- [Plasmid map maker](https://xook.uk/plasmid-map): Draw publication-ready circular plasmid maps with directional gene features, promoters, and scale ticks.
-- [Primer & oligo](https://xook.uk/oligo): Tm, GC content, molecular weight and reverse complement of a DNA oligo.
-- [Primer dimer & hairpin](https://xook.uk/dimer): Check a primer pair for self-dimers, cross-dimers and hairpins, with the binding free energy and where it sits.
-- [Restriction digest](https://xook.uk/restriction): Find common restriction enzyme cut sites and predict linear or circular plasmid fragment sizes (bp).
-- [Transformation efficiency](https://xook.uk/transformation-efficiency): Work out CFU per µg of DNA from a plate count, correcting for how much of the recovery you plated.
 
 ## Recipes
 

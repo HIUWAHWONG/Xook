@@ -77,7 +77,7 @@
   // served from an old cache. A library missing from it is a tool that cannot open (see sw.js).
   const LIBS = XK.libs || { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
     grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js",
-    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js" };
+    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js" };
   const scripts = {};
   function loadScript(src) {
     if (scripts[src]) return scripts[src];

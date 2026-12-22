@@ -189,7 +189,8 @@
   "guideTitle": "Setting up a master mix",
   "guide": "<h3>Overage is pipetting, not biology</h3>\n<p>Six reactions drawn from exactly six reactions' worth leaves the last tube short, because some mix stays on the\nwalls and in the tip. 10% covers a handful of tubes; 15&ndash;20% is more honest across a plate, and a strip of eight\nneeds more than a single tube of the same volume.</p>\n<h3>What belongs in the mix and what does not</h3>\n<ul>\n<li><b>Everything except the template</b> goes in the master mix. Template added separately is what makes the\nno-template control meaningful.</li>\n<li><b>Keep any single component above 1 &micro;L per reaction.</b> Below that, make an intermediate dilution: a\n0.2 &micro;L addition of primer carries more error than the primer concentration itself.</li>\n<li><b>Polymerase last, and keep it cold.</b> It is in glycerol, so it sinks; add it to the assembled mix and invert\nrather than vortex.</li>\n</ul>\n<h3>Typical 25 &micro;L reaction</h3>\n<p>2.5 &micro;L 10&times; buffer, 0.5 &micro;L dNTPs (10 mM each), 0.5 &micro;L of each primer at 10 &micro;M\n(0.2 &micro;M final), 0.125 &micro;L Taq, 1&ndash;2 &micro;L template, water to volume. Mg<sup>2+</sup> between 1.5 and\n2.5 mM is the first thing to titrate when a reaction is dirty or empty.</p>\n<p>Design the primers with the <a href=\"oligo-calculator\">primer &amp; oligo tool</a>, and work out template copies per\nreaction with <a href=\"copy-number-calculator\">copy number</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: 12 reactions plus 10% extra, 25 &micro;L each, 2 &micro;L template added separately, 12.5 &micro;L 2&times; master mix and 1 &micro;L of each primer.<br>Step 1: reactions to prepare = 12 &times; 1.10 = 13.2, and mix per tube = 25 &minus; 2 = 23 &micro;L, so water = 23 &minus; 14.5 = 8.5 &micro;L.<br>Step 2: scale each line by 13.2: master mix 12.5 &times; 13.2 = 165 &micro;L, each primer 13.2 &micro;L, water 112.2 &micro;L, total 303.6 &micro;L. Dispense 23 &micro;L per tube, then add template.</p>\n<p><a href=\"#/pcr-mix?reactions=12&amp;extra=10&amp;reaction-volume=25&amp;template-per-reaction=2&amp;component=2X%20master%20mix&amp;l-per-reaction=12.5&amp;component-2=Forward%20primer&amp;l-per-reaction-2=1&amp;component-3=Reverse%20primer&amp;l-per-reaction-3=1\">Load this example into the calculator &rarr;</a></p>",
   "related": [
-   "liquid-handler"
+   "liquid-handler",
+   "bead-cleanup-simulator"
   ]
  },
  "serial-dilution": {
@@ -202,7 +203,8 @@
   ],
   "related": [
    "enzyme-kinetics",
-   "liquid-handler"
+   "liquid-handler",
+   "plate-map-designer"
   ],
   "guideTitle": "Making a dilution series that holds",
   "guide": "<p>Each step multiplies the error of the one before it, so a series is only as good as its worst transfer.</p>\n<h3>Keep every transfer above 10 &micro;L</h3>\n<p>A tenfold step as 10 &micro;L into 90 &micro;L is the usual compromise: large enough to pipette accurately, small\nenough not to waste sample. Below about 5 &micro;L the tip's own retention becomes a few percent per step, and over\nsix steps a 2% error compounds to 13%.</p>\n<h3>The three habits that fix most series</h3>\n<ol>\n<li><b>Change tips between every step.</b> Carry-over on the outside of a tip is the single largest source of error in\na series, and it biases every point in the same direction.</li>\n<li><b>Vortex, then wait.</b> Mixing by pipetting up and down leaves a concentration gradient in a viscous sample;\nglycerol stocks and lysates need a proper vortex and a few seconds to settle.</li>\n<li><b>Pre-wet the tip</b> for anything viscous or detergent-containing, or the first draw is short by a measurable\namount.</li>\n</ol>\n<h3>Large dilutions</h3>\n<p>Anything past about 1:1000 should be two steps rather than one: 1 &micro;L into 999 &micro;L is both inaccurate and\nunmixable. For a single-step dilution of a stock, the <a href=\"dilution-calculator\">C<sub>1</sub>V<sub>1</sub>\ncalculator</a> is simpler; for the plate counts at the end of the series, see\n<a href=\"cfu-calculator\">CFU/mL</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: 1 mg/mL stock, tenfold steps, six tubes, 1 mL in each tube.<br>Step 1: the transfer is total volume &divide; factor = 1 mL &divide; 10 = 100 &micro;L, so each tube holds 900 &micro;L of diluent.<br>Step 2: every tube is a tenth of the last, C<sub>n</sub> = 1 mg/mL &divide; 10<sup>n</sup>. Tube 3 is 0.001 mg/mL (1 &micro;g/mL) and tube 6 is 10<sup>&minus;6</sup> mg/mL (1 ng/mL), a 1 : 1,000,000 dilution. Mix by pipetting before each transfer and change the tip between tubes.</p>\n<p><a href=\"#/serial-dilution?starting-concentration=1&amp;starting-concentration-u=mg/mL&amp;dilution-factor-per-step=10&amp;number-of-dilutions=6&amp;volume-in-each-tube=1&amp;volume-in-each-tube-u=mL\">Load this example into the calculator &rarr;</a></p>\n",
@@ -732,7 +734,8 @@
   "guide": "<h3>Edge wells are not the same as the middle</h3>\n<p>Outer wells evaporate faster and sit at a different temperature, and in a 96-well plate that is worth several\npercent on a reading &mdash; more over a long incubation. Fill the perimeter with medium or PBS and leave it out of\nthe analysis, or accept that row A and row H are not comparable with the middle.</p>\n<ul>\n<li><b>Randomise or block, do not run conditions in column order.</b> A plate read left to right means the last column\nhas been at room temperature longest, which is indistinguishable from a treatment effect.</li>\n<li><b>Replicates apart, not adjacent.</b> Three wells side by side share whatever is wrong with that part of the\nplate.</li>\n<li><b>Keep standards and blanks on every plate.</b> A curve carried over from another plate assumes nothing changed\nabout the reagents or the reader.</li>\n<li><b>Working volumes:</b> about 100&ndash;200 &micro;L for a 96-well, 0.5&ndash;1 mL for a 24-well,\n2&ndash;3 mL for a 6-well. Filling to the brim spills on the first move.</li>\n</ul>\n<p>For seeding densities per vessel see <a href=\"cells-calculator\">cell count &amp; seeding</a>, and to turn a raw\n8 &times; 12 export into blanked group means, <a href=\"plate-reader-parser-calculator\">plate reader parser</a>.</p>",
   "related": [
    "qpcr-plate",
-   "liquid-handler"
+   "liquid-handler",
+   "plate-map-designer"
   ]
  },
  "timers": {
@@ -1298,7 +1301,8 @@
   "guideTitle": "Turning a raw plate export into numbers",
   "guide": "<h3>Blank with the right wells</h3>\n<p>The blank is medium or buffer treated exactly like the samples, in the same plate, not a well of water and not a\nvalue from last week. Subtract the <b>mean</b> of several blank wells; a single blank carries its own noise into every\nsample.</p>\n<ul>\n<li><b>A high CV near the blank is usually the blank's own noise</b>, not pipetting. A coefficient of variation is a\npoor measure of scatter when the mean is close to zero, which is why the absolute SD is worth looking at beside\nit.</li>\n<li><b>Over 10% CV on replicates</b> is worth investigating before anything downstream: a bubble, a missed well, or a\ntip touching the meniscus of the previous one.</li>\n<li><b>Do not drop an outlier because it is inconvenient.</b> Which well to discard is a judgement about that plate,\nand it belongs in the record.</li>\n<li><b>Read the plate the same way every time.</b> Shake duration, settle time and read height all shift absolute\nvalues; only comparisons within a plate are safe.</li>\n</ul>\n<h3>Layout matters more than the parsing</h3>\n<p>Edge wells evaporate faster; keep the perimeter out of the analysis. See <a href=\"plate-calculator\">plate\nlayout</a> for the arrangement, and <a href=\"stdcurve-calculator\">standard curve</a> once the blanked standards are\nready.</p>",
   "related": [
-   "liquid-handler"
+   "liquid-handler",
+   "plate-map-designer"
   ],
   "method": "<p>The mean of the wells labelled B is subtracted from every other well. Wells sharing a label are replicates and are summarised as mean, SD and %CV on the blanked values. Standards (labelled with a number) feed a quick calibration line, and with a control group chosen every group is also shown as a percentage of the control mean.</p>",
   "faq": [
@@ -1378,7 +1382,8 @@
    "protein-wb",
    "lab-flow",
    "blot-composer",
-   "cloning-sim"
+   "cloning-sim",
+   "bead-cleanup-simulator"
   ],
   "guideTitle": "Gel electrophoresis: protocol and bench guide",
   "guide": "<p>A gel answers one question &mdash; is what I think is in the tube actually in the tube &mdash; and most failed gels fail for reasons that are visible before the gel is poured. Running it here first costs a minute and settles the two choices that matter: the percentage and the run.</p><p><b>Pick the percentage from the fragments, not from habit.</b> A 1% agarose gel is the default in most labs, and it resolves about 500&ndash;10,000 bp. If the diagnostic difference in your digest is 250 bp against 300 bp, a 1% gel will show you one band and you will conclude the wrong thing. Put both sizes into a lane here and raise the percentage until they separate.</p><p><b>Watch the dye, not the clock.</b> Bromophenol blue migrates with roughly 300&ndash;500 bp on a 1% gel. Once the front is off the end, every fragment smaller than it has gone with it, and a lane that looks empty may simply have run out. The simulator draws the front as a dashed line, so a run that would lose your product shows it before you set the timer.</p><p><b>Voltage is not free speed.</b> Running an agarose gel much above 5&ndash;8 V per cm heats the buffer, and a hot gel smiles: the middle lanes run ahead of the outer ones and sizing goes out. If a gel is in a hurry, a shorter gel at the same field is better than the same gel at double the volts.</p><p><b>Load less than you think.</b> Over about 100 ng in a single band, DNA trails behind itself and the band bows &mdash; the sizing error that follows is larger than anything else here. For <a href=\"protein-wb-calculator\">western blots</a> the same applies in micrograms: a single protein band over about 3 &micro;g distorts its neighbours.</p><p>Once the gel is run and photographed, <a href=\"gel-densitometry-calculator\">gel densitometry</a> turns the lanes into numbers, <a href=\"restriction-calculator\">restriction digest</a> predicts the fragments a digest should give, and <a href=\"lab-flow-calculator\">the flow simulator</a> runs the whole digest-and-gel as one protocol.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: a digest that should give 250 and 300 bp fragments, 40 ng in the lane, run at 100 V for 45 min.<br>Step 1: on a 1% agarose gel the dye front is 100 &times; 45 &times; 0.0015 &divide; 1.0 = 6.75 cm down and the pair sit 0.8 mm apart, so the simulator warns that they will read as one band.<br>Step 2: change to 2% agarose and the same run puts them at 3.1 and 2.8 cm, 3 mm apart and clearly two bands, with the front well inside the 8 cm gel.</p>\n<p><a href=\"#/gel-sim?gel-percentage=2&amp;lane-1-sizes-in-bp=250%2C300&amp;lane-1-load-in-ng=40\">Load this example into the simulator &rarr;</a></p>\n"
@@ -1632,10 +1637,95 @@
    "serial-dilution",
    "lab-flow",
    "plate-reader-parser",
-   "pcr-mix"
+   "pcr-mix",
+   "plate-map-designer",
+   "bead-cleanup-simulator"
   ],
   "guideTitle": "Checking a liquid-handler protocol before it runs",
   "guide": "<p>A liquid handler does exactly what the script says, including the things a person at the bench would have noticed: a tube that is about to run dry, a tip that has just been in 10 &micro;M drug and is about to enter the 0.1 &micro;M tube, a well that will not hold the volume it has been given. Running the protocol here first turns those into a message before they cost reagent, tips or a plate.</p>\n<h3>What the dry run enforces</h3>\n<p><b>Dead volume.</b> Every tube has a volume the pipette cannot reach without taking air: about 15 &micro;L in the cone of a 1.5 mL tube and 100 &micro;L in a 15 mL tube. The simulator subtracts each aspiration from the tube in order, and a step that would cross the dead volume is blocked. The message gives the volume to load: everything the protocol takes from the tube plus its dead volume. <b>Add recommended dead-volume overage</b> writes that fill into the table, which is your confirmation that you will load that much.</p>\n<p><b>Tips.</b> A tip may be reused while the liquid it picks up next carries at least as much of every reagent, and of DMSO, as the tip has already touched: medium first, then vehicle, then the drug from the lowest to the highest concentration. A different reagent, or a step from a high concentration to a lower one, drops the tip and picks up a new one. The summary counts the tips used and says why each change was forced. Order your transfers from low to high concentration and the count falls.</p>\n<p><b>DMSO.</b> After the last transfer every well gets its DMSO fraction: the DMSO volume added divided by the total volume. Wells above the limit (0.1% v/v by default, a common ceiling for cell work) are ringed in red on the plate with the adjustment that would bring them under: pre-dilute the DMSO-containing source, or top the well up with DMSO-free medium if the well can hold it.</p>\n<h3>Entering a protocol</h3>\n<p>List the source tubes once (ID, reagent, tube type, fill volume, concentration, DMSO %), then list the transfers. A destination can be one well or a range such as <b>A1:H3</b>; each well gets its own aspirate and dispense. A source written as <b>plate:A1</b> takes liquid from a well of the plate, which is how a serial dilution is made in the plate itself. Leave Conc blank for a diluent such as medium, which never forces a tip change. Load the worked example to see an eight-point drug series with a DMSO vehicle control and a positive control.</p>\n<h3>What you can export</h3>\n<p>When the dry run has no fatal error, the <b>Opentrons Python</b> button writes a protocol for an OT-2 or a Flex, depending on the pipette you chose, with the labware loaded and every <code>pick_up_tip()</code>, <code>aspirate()</code>, <code>dispense()</code> and <code>drop_tip()</code> in order. The <b>CSV worklist</b> has one row per instruction (Step, Action, Source_Slot, Source_Well, Dest_Well, Volume_uL, Tip_Change, DMSO_Pct) and doubles as a step list for a multichannel pipette at the bench.</p>\n<h3>Where it stops</h3>\n<p>The model adds volumes, assumes the tip dispenses above the liquid, and does not mix, model a liquid class, evaporation or the calibration of a particular robot. It checks the logic of the protocol, not the robot. Open the script in the Opentrons app simulator and run a water test before any reagent goes on the deck.</p>",
   "scenario": "<p>A dilution series becomes a robot script only after every transfer has been checked. Load the tubes and transfers, run the virtual rehearsal, and look for empty-tube aspirations, volumes that exceed the tube and solvent carried into the well above a tolerated percentage, such as DMSO above 0.1%. Fix the plan on screen, then export the script.</p>"
+ },
+ "plate-map-designer": {
+  "h1": "96 / 384-Well Plate Map Designer & Pipetting Worklist",
+  "title": "96 & 384-Well Plate Map Designer with Worklist Export | Xook",
+  "description": "Design a 96 or 384-well plate map with serial dilutions, replicates and controls, step through it at the bench and export a CSV or JSON pipetting worklist.",
+  "methodTitle": "How the plate map and worklist are built",
+  "method": "<p>Every filled well has a label, a type (sample, positive control, negative control or blank), an optional concentration and a volume. A <b>solution</b> is one label at one concentration, and each solution gets one position in a 24-tube rack. The worklist has one transfer per filled well, solution by solution.</p><p><b>Serial dilution:</b> step <i>n</i> = top concentration &divide; fold<sup><i>n</i></sup>. With <i>Across</i>, each column of the selection is a step and each block of replicate rows is a series.</p><p><b>Volumes:</b> to prepare = sum of the well volumes &times; 1.10. The 10% is a planning allowance for dead volume and pipetting loss, not a measured dead volume.</p><p>The plate map lays out working solutions that already exist. It does not prepare them and does not model tip changes, liquid class or the dead volume of a particular labware; the liquid handler simulator checks those for a 96-well layout.</p>",
+  "faq": [
+   [
+    "How do I make a serial dilution on a plate map?",
+    "Select the block of wells, type the top concentration, the unit and the volume per well, set the fold factor, and press <i>Fill serial dilution</i>. With <i>Across</i> every column of the selection is one step and every block of replicate rows is one series, so selecting A1:C12 with three replicates gives one 12-point series in triplicate."
+   ],
+   [
+    "What columns does the worklist CSV have?",
+    "Step, Reagent, Source_Labware, Source_Well, Dest_Plate, Dest_Well, Volume_uL and Mix_Cycles, one row per destination well. The JSON export carries the same transfers plus the sources and the plate format, ready to loop over in an Opentrons or PyLabRobot script."
+   ],
+   [
+    "What does the guided stepper do?",
+    "It walks through the plate one solution, one row or one column at a time, ringing only the wells for the current step and dimming the rest, so nobody pipettes into the wrong well while following the map at the bench."
+   ],
+   [
+    "Does it work for 384-well plates?",
+    "Yes. The 384-well format is 16 rows by 24 columns with a 100 &micro;L working limit per well, and wells above the limit are ringed in red. The liquid handler hand-off is for 96-well layouts only."
+   ],
+   [
+    "Is the 10% buffer the real dead volume?",
+    "No. It is a flat planning allowance. The dead volume of a tube or reservoir depends on its shape, so check it in the liquid handler simulator or with a water test before using reagents."
+   ],
+   [
+    "Can I save or share a plate layout?",
+    "Yes. The layout is kept as text under <i>Edit layout as text</i>, so the Share button in the header puts it in the link, and you can paste a layout from a notebook or another run to load it."
+   ]
+  ],
+  "related": [
+   "liquid-handler",
+   "serial-dilution",
+   "plate",
+   "plate-reader-parser"
+  ],
+  "guideTitle": "Designing a plate map that survives analysis",
+  "guide": "<p>A plate map is the record that lets a reading be turned back into an experiment, so it is worth five minutes before the first pipette goes in.</p>\n<h3>Controls and blanks first</h3>\n<p>Place at least <b>two blanks</b> (medium or buffer treated exactly like the samples), a <b>negative</b> (vehicle only) and a <b>positive</b> control on every plate, not one plate per experiment. The blank is subtracted from every well, the negative defines baseline, and the positive tells you the assay worked at all.</p>\n<h3>Replicates and the edge</h3>\n<ul>\n<li><b>Triplicates beat duplicates.</b> Two wells cannot tell you which one is the outlier.</li>\n<li><b>Edge wells evaporate faster</b> and sit at a different temperature. Fill the outer ring of a long incubation with buffer, or keep controls out of it, rather than letting a dose-response curve run into it.</li>\n<li><b>Do not run a dilution series in plate order only.</b> A gradient from left to right is confounded with any drift across the plate, so put replicates of one series in different rows, or reverse the direction on a repeat plate.</li>\n</ul>\n<h3>Volumes</h3>\n<p>Check the volume against the well: about 200 &micro;L for a standard 96-well plate and about 100 &micro;L in practice for a 384-well plate. Below 1&ndash;2 &micro;L most pipettes are not accurate, so make an intermediate dilution rather than pipetting a tiny volume. Prepare each solution with 10% extra, as the summary shows.</p>\n<h3>From map to robot</h3>\n<p>The CSV and JSON worklists list every transfer. For the dilutions themselves use the <a href=\"serial-dilution-calculator\">serial dilution calculator</a>, then rehearse the run in the <a href=\"liquid-handler-calculator\">liquid handler simulator</a>; when the plate comes back from the reader, the <a href=\"plate-reader-parser-calculator\">plate reader parser</a> reads it into the same layout.</p>",
+  "scenario": "<p>You are setting up a 12-point dose response in triplicate with a blank and a vehicle control on one 96-well plate. Select A1:C12, enter the top concentration and the fold factor, and fill the series; mark H1:H3 as blanks and G1:G3 as the negative control. Step through the map at the bench, or export the worklist and send it to the <a href=\"liquid-handler-calculator\">liquid handler simulator</a>.</p>"
+ },
+ "bead-cleanup-simulator": {
+  "h1": "SPRI Bead Cleanup & Size Selection Simulator",
+  "title": "SPRI / AMPure Bead Cleanup & Size Selection Tool | Xook",
+  "description": "Bead volumes for AMPure XP or SPRIselect cleanup and double-sided size selection, a modelled size profile and exportable automation steps.",
+  "methodTitle": "How the volumes and the size profile are calculated",
+  "method": "<p><b>Volumes:</b> bead volume = ratio &times; sample volume. In a double-sided selection both ratios count against the <i>original</i> sample volume. The right-side (lower) ratio binds large fragments, which go out with the beads, and the supernatant of V &times; (1 + right ratio) is kept. The second addition is V &times; (left &minus; right) and the fragments that bind now are kept.</p><p><b>Master batch:</b> per-sample volume &times; samples &times; (1 + overage).</p><p><b>Size profile:</b> the size at which half the fragments bind is modelled as 190 bp &times; ratio<sup>&minus;2.2</sup>, with a logistic transition and a 90% maximum recovery. This is a generic curve, not a measurement: cut-offs move with the bead lot, buffer, DNA concentration and temperature, so confirm on a Bioanalyzer, TapeStation or gel.</p>",
+  "faq": [
+   [
+    "How much bead do I add for a 0.8X cleanup?",
+    "0.8 times the sample volume: 40 &micro;L of beads for a 50 &micro;L sample. The ratio is always bead volume divided by the original sample volume, so a 1.8X cleanup of 20 &micro;L takes 36 &micro;L."
+   ],
+   [
+    "How do the two ratios of a double-sided selection work?",
+    "Both are counted against the original sample volume. With 50 &micro;L and 0.6X / 0.8X, add 30 &micro;L of beads, keep the 80 &micro;L supernatant, add 10 &micro;L more beads (0.2X &times; 50 &micro;L) and keep what binds. The first ratio removes the large fragments and the second the small ones."
+   ],
+   [
+    "Which ratio removes primer dimers?",
+    "Around 0.8X to 1.0X keeps most fragments above roughly 200&ndash;300 bp and clears primers and dimers below 100 bp, while 1.8X keeps nearly everything above about 100 bp. The preview shows where the modelled cut-off falls, but test your own library."
+   ],
+   [
+    "How accurate is the recovery estimate?",
+    "It is a model, not a measurement. It assumes about 90% recovery for fragments well above the cut-off and a smooth transition around it. Real recovery depends on the bead lot, the DNA concentration, the elution volume and the pipetting."
+   ],
+   [
+    "How long should I air-dry the beads?",
+    "Until the pellet turns matte, usually 3&ndash;6 minutes at room temperature. A shiny pellet carries ethanol into the eluate and a cracked one is over-dried and elutes poorly. The air-dry timer is a reminder to look, not a fixed time."
+   ],
+   [
+    "What does the automation JSON contain?",
+    "The settings, the per-sample and master-batch volumes and an ordered list of steps (add beads, mix, incubate, magnet, transfer, wash, air-dry, elute) with volumes and durations, so it can be turned into a robot script."
+   ]
+  ],
+  "related": [
+   "liquid-handler",
+   "pcr-mix",
+   "gel-sim"
+  ],
+  "guideTitle": "Choosing a bead ratio for cleanup and size selection",
+  "guide": "<p>SPRI beads bind DNA in a PEG and salt solution, and the <b>bead-to-sample ratio</b> sets the smallest fragment that sticks. A higher ratio keeps smaller fragments.</p>\n<h3>Single-sided cleanup</h3>\n<ul>\n<li><b>1.8X</b> keeps almost everything above about 100 bp: a general PCR or enzyme cleanup that removes primers, salts and nucleotides.</li>\n<li><b>1.0X</b> keeps fragments above roughly 150&ndash;200 bp and removes most primers and adapter dimers.</li>\n<li><b>0.8X</b> and below are for removing short fragments from a library whose inserts are a few hundred bp or longer.</li>\n</ul>\n<h3>Double-sided size selection</h3>\n<p>Use two ratios for an NGS library. The <b>right-side</b> cut (first, lower ratio) removes the large fragments, and the <b>left-side</b> cut (second, higher ratio) removes the small ones. Worked example for 50 &micro;L of sample and 0.6X / 0.8X: add 30 &micro;L of beads, wait, move the 80 &micro;L supernatant to a new tube and discard the beads; add 10 &micro;L of beads (0.8X &minus; 0.6X = 0.2X of 50 &micro;L), wait, discard the supernatant, wash and elute. The wider the gap between the two ratios, the wider the fragment range kept, and the lower the yield.</p>\n<h3>Habits that matter more than the ratio</h3>\n<ul>\n<li><b>Bring the beads to room temperature and resuspend them fully;</b> settled beads give a lower effective ratio.</li>\n<li><b>Use fresh 80% ethanol.</b> Old ethanol absorbs water and loses small fragments in the wash.</li>\n<li><b>Do not over-dry.</b> A cracked pellet elutes badly.</li>\n<li><b>Elute in 10&ndash;40 &micro;L</b> and leave a few &micro;L behind: the last microlitres carry beads.</li>\n</ul>\n<p>Check the result on a gel or an electropherogram: the <a href=\"gel-sim-calculator\">gel simulator</a> shows where fragment sizes run, and the <a href=\"pcr-mix-calculator\">PCR master mix</a> and <a href=\"liquid-handler-calculator\">liquid handler</a> cover the steps around the cleanup.</p>",
+  "scenario": "<p>You have eight 50 &micro;L adapter-ligated libraries and want inserts of about 300&ndash;500 bp. Choose double-sided selection with 0.6X and 0.8X, enter eight samples with 10% overage, and read off the master-batch volume of beads and ethanol. The profile shows where the modelled cut-offs sit; export the steps as JSON for a robot or follow the protocol at the bench.</p>"
  }
 }

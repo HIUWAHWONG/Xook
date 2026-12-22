@@ -82,6 +82,15 @@
     + '<circle cx="12" cy="19.6" r="0.9" fill="currentColor" stroke="none"/>'
     + '<path d="M3.5 21h17"/><path d="M5 21v-2M8 21v-2M16 21v-2M19 21v-2"/>';
 
+  // A plate of wells with a selected block: the plate map designer.
+  I["plate-map-designer"] = '<rect x="3" y="5" width="18" height="14" rx="2"/>'
+    + '<circle cx="7.5" cy="9.5" r="1.3"/><circle cx="12" cy="9.5" r="1.3"/><circle cx="16.5" cy="9.5" r="1.3"/>'
+    + '<circle cx="7.5" cy="14.5" r="1.3"/><circle cx="12" cy="14.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="16.5" cy="14.5" r="1.3" fill="currentColor" stroke="none"/>';
+
+  // A tube with beads at the wall and a size curve: magnetic bead cleanup.
+  I["bead-cleanup-simulator"] = '<path d="M8 3h5v12a2.5 2.5 0 0 1-5 0z"/><circle cx="9.6" cy="12" r=".9" fill="currentColor" stroke="none"/>'
+    + '<circle cx="9.6" cy="14.5" r=".9" fill="currentColor" stroke="none"/><path d="M16 20c1-1 1.5-6 3-6s1.5 4 2.500 4"/><path d="M15.5 20.5h6"/>';
+
   // A Sanger trace whose peaks turn into a double trace after the cut mark (dashed line).
   I["crispr-edit"] = '<path d="M3 15c1.5 0 1.5-6 3-6s1.5 6 3 6" /><path d="M12 3v18" stroke-dasharray="2 2"/>'
     + '<path d="M13 15c1.5 0 1.5-7 3-7s1.5 7 3 7M14.5 15c1.5 0 1.5-3.5 3-3.5s1.5 3.5 3 3.5"/><path d="M3 19h18"/>';

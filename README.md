@@ -2,7 +2,7 @@
 
 # Xook — Free, Offline-Capable Molecular Biology & Lab Workbench
 
-**66 browser-based tools for the bench: cloning, qPCR, plots, buffers and plates. No sign-up, no upload.**
+**68 browser-based tools for the bench: cloning, qPCR, plots, buffers and plates. No sign-up, no upload.**
 
 [![Live App](https://img.shields.io/badge/Live%20App-xook.uk-1f6feb)](https://xook.uk)
 [![Release](https://img.shields.io/badge/release-v4.2.0-2da44e)](CHANGELOG.md)
@@ -25,7 +25,7 @@
 
 ## Why researchers use Xook
 
-- **66 interactive tools** across cloning, sequence analysis, plotting and statistics, cell culture and solution prep, plus 40 buffer recipes and 20 reference tables.
+- **68 interactive tools** across cloning, sequence analysis, plotting and statistics, cell culture and solution prep, plus 40 buffer recipes and 20 reference tables.
 - **Client-side privacy.** Calculations run in your browser; sequences and data are never uploaded.
 - **Offline PWA.** Install it from Chrome or Edge (or Add to Home Screen on iOS) and it keeps working without a connection.
 - **Bench Log.** Your calculations from the last seven days, copied as Markdown for any electronic lab notebook in one click.
@@ -93,6 +93,7 @@ Every link opens the tool on its own page at xook.uk.
 | [Antibiotic stocks](https://xook.uk/antibiotics-calculator) | Stock and working concentrations for the usual antibiotics, and how much stock to add. |
 | [Antibody dilution](https://xook.uk/antibody-calculator) | Calculate antibody stock and blocking buffer volumes by dilution ratio (1:X) or working concentration. |
 | [Automated liquid handler simulator](https://xook.uk/liquid-handler-calculator) | Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist. |
+| [Bead cleanup simulator](https://xook.uk/bead-cleanup-simulator-calculator) | SPRI bead volumes for single and double-sided size selection, a modelled size profile and exportable automation steps. |
 | [Bench timers](https://xook.uk/timers-calculator) | Run several named countdowns at once for incubations, spins and washes. |
 | [Buffer pH & recipe](https://xook.uk/buffer-ph-calculator) | Work out what to weigh for a buffer at a given pH, and what that pH becomes at the temperature you use it. |
 | [Buffer recipes](https://xook.uk/buffers-calculator) | Scale standard lab buffer recipes (1X/10X PBS, 1X/50X TAE, Tris-HCl, RIPA) to any target volume. |
@@ -108,6 +109,7 @@ Every link opens the tool on its own page at xook.uk.
 | [Molecular weight](https://xook.uk/molecular-weight-calculator) | Molecular weight from a chemical formula, hydrates included, and the grams to weigh out. |
 | [Percent ↔ molarity](https://xook.uk/percent-molarity-calculator) | Convert between % w/v, % w/w and % v/v and molar concentration, then work out the dilution. |
 | [Plate layout](https://xook.uk/plate-calculator) | Design a 96- or 384-well plate by dragging, then export CSV for your instrument. |
+| [Plate map designer](https://xook.uk/plate-map-designer-calculator) | Lay out a 96 or 384-well plate with serial dilutions, replicates and controls, step through it at the bench, and export a CSV or JSON worklist. |
 | [Reagent inventory](https://xook.uk/inventory-calculator) | Track reagents and supplies with locations, and see what is low or expiring. |
 | [Rotor k-factor & spin time](https://xook.uk/rotor-k-calculator) | Convert a spin between rotors by k-factor, with the correction for running below top speed. |
 | [Serial dilution](https://xook.uk/serial-dilution-calculator) | A dilution series: concentration, transfer and diluent volume for every tube. |

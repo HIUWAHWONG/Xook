@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.3.0 (2026-12-22)
+
+- [Plate map designer](#/plate-map-designer) lays out a 96 or 384-well plate with serial dilutions, replicates and controls, steps through it at the bench, and exports a CSV or JSON pipetting worklist.
+- [Bead cleanup simulator](#/bead-cleanup-simulator) works out SPRI bead volumes for single and double-sided size selection, previews the modelled size profile and exports automation steps.
+
 ## 4.2.1 (2026-12-22)
 
 - [Bench Log is now named in full](#/log) in the top bar, and both the Bench Log and Tubes panels open with a friendly &quot;? Quick Guide&quot; card on first use that you can bring back any time.
