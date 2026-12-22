@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.0.0";
+  root.XK.version = "5.1.0";
   root.XK.updates = [
+    {
+      "version": "5.1.0",
+      "date": "2026-12-22",
+      "title": "Protocols & Guides",
+      "text": "adds eight long methodology guides (qPCR design and MIQE, Western blot normalisation, Gibson vs Golden Gate vs ligation, SPRI bead size…",
+      "href": "#/molarity"
+    },
     {
       "version": "5.0.0",
       "date": "2026-12-22",
@@ -53,14 +60,7 @@
       "title": "Liquid class tuner",
       "text": "turns a liquid, tip size, volume and temperature into a bench technique card and robot flow rates, air gap, blow-out and delays; Apply to…",
       "href": "#/liquid-class-tuner"
-    },
-    {
-      "version": "4.5.0",
-      "date": "2026-12-22",
-      "title": "Plate reader analyzer",
-      "text": "blanks a 96 or 384-well plate, fits linear and 4PL standard curves, flags high-CV replicates, and sends a cherry-pick worklist to the robot…",
-      "href": "#/plate-reader-analyzer"
     }
   ];
-  root.XK.recentTools = ["figure-assembler","blot-composer","pcr-mix","thermocycler-builder","robot-protocol-compiler","plate-reader-analyzer","protein-wb"];
+  root.XK.recentTools = ["molarity","figure-assembler","blot-composer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

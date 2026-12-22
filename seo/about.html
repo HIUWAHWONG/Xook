@@ -14,8 +14,34 @@
 <p>These tools are for everyday reference. Standard, peer-reviewed formulas are used throughout and the sources are named on each tool's page, but <strong>always check values that matter for an experiment</strong>: a formula weight against the bottle, a Tm against your polymerase's buffer, a dose against your protocol. The DE analysis tool in particular is for a quick look at a matrix — use DESeq2 or edgeR for anything you publish.</p>
 <p>If a tool gives a result you believe is wrong, please say so: that is the most useful thing you can send.</p>
 
+<h2>Our mission</h2>
+<p>Xook exists to make everyday bench arithmetic fast, transparent and private. Working scientists lose time, and sometimes experiments, to small calculation errors: a dilution made from the wrong stock concentration, a Ct ratio calculated with the wrong efficiency, a ligation set up by mass instead of by moles. The aim is a free set of tools that show their working, so that you can see not just the answer but how it was reached, and a set of written guides that explain when the method is appropriate and when it is not.</p>
+
+<h2>Privacy by architecture</h2>
+<p>Xook has no accounts and no database. Every calculation runs in your browser, in JavaScript that you can read, and the sequences, concentrations, Ct values and expression matrices you enter are not transmitted anywhere. The site is a set of static files served by a content network. The few things that do leave your browser &mdash; an advertising request to Google, an optional feedback or contact message that you choose to send, and a single anonymous visit counter &mdash; are described in the <a href="privacy.html">Privacy Policy</a>.</p>
+
+<h2>How formulas are verified</h2>
+<p>Each calculation lives in a plain JavaScript module that is separate from the user interface, so it can be tested on its own. Verification works in four ways:</p>
+<ul>
+  <li><strong>Published equations.</strong> Methods follow standard literature and name it: for example SantaLucia (1998, <em>Proceedings of the National Academy of Sciences</em> 95:1460&ndash;1465) nearest-neighbour thermodynamics for primer Tm, Livak and Schmittgen (2001) and Pfaffl (2001) for relative qPCR quantification, and the Henderson&ndash;Hasselbalch equation for buffers.</li>
+  <li><strong>Worked examples.</strong> Tests compare module output with values calculated by hand or taken from published examples.</li>
+  <li><strong>Cross-checks against independent software.</strong> Primer Tm is compared with Biopython&rsquo;s <code>Tm_NN</code>, and scripts exported for liquid handlers are run in the vendors&rsquo; own simulators.</li>
+  <li><strong>Automated tests on every change.</strong> The suite runs before each release, and the repository history is public.</li>
+</ul>
+<p>Tools that rest on an approximation say so on the tool&rsquo;s page, in a short line that states where the estimate stops being valid. A model is never presented as a measurement.</p>
+
+<h2 id="editorial-policy">Editorial policy</h2>
+<p>The <a href="guides.html">Protocols &amp; Guides</a> section, the recipe pages and the reference tables are written and maintained under the name <strong>Xook Scientific Editorial Team</strong>. At present that work is done by the project maintainer, and the guides are <strong>not peer reviewed</strong>. What we commit to is this:</p>
+<ul>
+  <li>Concentrations, equations and worked examples are calculated step by step and checked again before publication.</li>
+  <li>References are real, published sources, cited by author, year and journal; where a vendor document is the authority (for example a kit manual), the guide says so instead of quoting numbers from memory. Where a value could not be verified, the page states what is unknown.</li>
+  <li>Each guide says where its method stops being valid. We do not give medical, diagnostic or clinical advice.</li>
+  <li>Advertising is clearly labelled, sits below the content and never inside a tool, and has no influence on what a page says.</li>
+  <li>Corrections are welcome and are made quickly: use the <a href="contact.html">contact page</a> or open an issue on GitHub. Because the site is generated from public source files, every change to a page is visible in the repository history.</li>
+</ul>
+
 <h2>Suggest a tool, or report a problem</h2>
-<p>The best tools here came from someone saying "I do this every week and it's annoying". Open an <a href="https://github.com/HIUWAHWONG/Xook/issues" target="_blank" rel="noopener">issue on GitHub</a> or write to <a href="mailto:xh.huang@live.cn">xh.huang@live.cn</a>.</p>
+<p>The best tools here came from someone saying "I do this every week and it's annoying". Open an <a href="https://github.com/HIUWAHWONG/Xook/issues" target="_blank" rel="noopener">issue on GitHub</a>, use the <a href="contact.html">contact form</a>, or write to <a href="mailto:xh.huang@live.cn">xh.huang@live.cn</a>.</p>
 
 <h2>Use it offline, or run your own copy</h2>
 <p>Chrome and Edge offer an <strong>Install</strong> button in the sidebar; on iPhone and iPad use <strong>Share &rarr; Add to Home Screen</strong>. Installed, Xook opens in its own window and works without a connection. You can also download the repository and open <code>index.html</code> directly — no server needed.</p>

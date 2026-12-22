@@ -374,6 +374,7 @@
     installBtn,
     nav,
     h("div", { class: "sidebar-foot" },
+      h("a", { href: (XK.root || "") + "guides.html" }, "Guides"),
       h("a", { href: REPO, target: "_blank", rel: "noopener" }, "GitHub"),
       h("a", { href: REPO + "/issues/new?template=tool_request.md", target: "_blank", rel: "noopener" }, "Suggest a tool"),
       XK.feedback ? XK.feedback.sidebarButton() : null,
@@ -558,6 +559,12 @@
       chips.appendChild(h("a", { class: "chip chip-link", href: (XK.root || "") + "recipes.html",
         title: "Standard bench recipes with quantities for 100 mL, 500 mL and 1 L" },
         "Lab recipes (" + XK.recipeCount + ")"));
+    }
+    // The long methodology guides are static pages too.
+    if (XK.guideCount) {
+      chips.appendChild(h("a", { class: "chip chip-link", href: (XK.root || "") + "guides.html",
+        title: "Long-form wet-lab and bioinformatics methodology guides" },
+        "Guides (" + XK.guideCount + ")"));
     }
     // The reference tables (ladder band sizes, enzyme parameters) are static pages in the same way.
     if (XK.referenceCount) {
@@ -1189,6 +1196,9 @@
   const infoEl = document.getElementById("page-info");
   const infoFor = infoEl ? infoEl.getAttribute("data-tool") || "" : null;
   if (infoEl) infoEl.remove();
+  // The static footer of the page source (for crawlers that run no script) gives way to the app's own.
+  const staticFooter = document.getElementById("static-footer");
+  if (staticFooter) staticFooter.remove();
   // The article opens with an <h1> so that the raw HTML names the page without a script running.
   // Once the app is up, the page header carries that title, so the spare heading comes out.
   if (infoEl) { const seoH1 = infoEl.querySelector(".seo-h1"); if (seoH1) seoH1.remove(); }
@@ -1208,8 +1218,11 @@
     return h("footer", { class: "site-footer page" },
       h("span", null, "Xook · free and open source (MIT) · © 2026 Xiaohua Huang"),
       h("nav", { "aria-label": "Site" },
-        h("a", { href: "about.html" }, "About & contact"),
-        h("a", { href: "privacy.html" }, "Privacy"),
+        h("a", { href: (XK.root || "") + "about.html" }, "About"),
+        h("a", { href: (XK.root || "") + "guides.html" }, "Guides"),
+        h("a", { href: (XK.root || "") + "privacy.html" }, "Privacy Policy"),
+        h("a", { href: (XK.root || "") + "terms.html" }, "Terms of Use"),
+        h("a", { href: (XK.root || "") + "contact.html" }, "Contact"),
         h("a", { href: REPO, target: "_blank", rel: "noopener" }, "GitHub"),
         h("a", { href: "https://github.com/HIUWAHWONG/HPDFTool", target: "_blank", rel: "noopener" }, "HPDFTool")));
   }

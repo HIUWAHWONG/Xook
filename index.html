@@ -6,6 +6,7 @@
   <title>Xook Lab — Free Biology &amp; Chemistry Lab Calculators</title>
   <meta name="description" content="74 free, private lab tools: molarity and dilutions, primer Tm, DNA/RNA quantity, qPCR ΔΔCt, cloning, cell seeding, plate layouts, freezer boxes and more. Runs entirely in your browser.">
   <link rel="canonical" href="https://xook.uk/">
+  <!--robots-->
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
@@ -26,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=697e82b78b">
+  <link rel="stylesheet" href="css/app.css?v=50eaaa3c31">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"Xook","alternateName":"Xook Lab","url":"https://xook.uk/","description":"Free, private calculators and tools for the lab bench.","inLanguage":"en","publisher":{"@type":"Organization","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Xook Lab","alternateName":"Xook","url":"https://xook.uk/","description":"74 free, private lab tools: molarity and dilutions, primer Tm, DNA/RNA quantity, qPCR ΔΔCt, cloning, cell seeding, plate layouts, freezer boxes and more. Runs entirely in your browser.","softwareVersion":"5.0.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"identifier":{"@type":"PropertyValue","propertyID":"DOI","value":"10.5281/zenodo.25019876"},"sameAs":["https://doi.org/10.5281/zenodo.25019876","https://github.com/HIUWAHWONG/Xook"],"featureList":["Solutions & buffers","Simulations & workflows","Data & plots","DNA, RNA & protein","Cloning & PCR","Lab management","Cell culture & bench","Sequences","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"Xook","alternateName":"Xook Lab","url":"https://xook.uk/","description":"Free, private calculators and tools for the lab bench.","inLanguage":"en","publisher":{"@type":"Organization","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Xook Lab","alternateName":"Xook","url":"https://xook.uk/","description":"74 free, private lab tools: molarity and dilutions, primer Tm, DNA/RNA quantity, qPCR ΔΔCt, cloning, cell seeding, plate layouts, freezer boxes and more. Runs entirely in your browser.","softwareVersion":"5.1.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"identifier":{"@type":"PropertyValue","propertyID":"DOI","value":"10.5281/zenodo.25019876"},"sameAs":["https://doi.org/10.5281/zenodo.25019876","https://github.com/HIUWAHWONG/Xook"],"featureList":["Solutions & buffers","Simulations & workflows","Data & plots","DNA, RNA & protein","Cloning & PCR","Lab management","Cell culture & bench","Sequences","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
 
 </head>
@@ -56,6 +57,15 @@
     
     <h3>Free offline PDF toolkit for papers and protocols</h3>
     <p>Working with literature PDFs or protocols? Try our sister desktop app <a href="https://github.com/HIUWAHWONG/HPDFTool" target="_blank" rel="noopener">HPDFTool Pro</a>: a free, fully offline Windows application with an in-place PDF text editor, a line-break merger for two-column papers, PDF merge and split, and AES-256 encryption.</p>
+    
+    <h2>Our mission: transparent, private bench tools</h2>
+    <p>Xook was built for the people who do the pipetting. Small arithmetic errors &mdash; a dilution made from the wrong stock, a fold change calculated with the wrong efficiency, a ligation set up by mass instead of by moles &mdash; cost days of work, so every tool here shows its working: the formula, a worked example and the assumptions behind it. Nothing you enter is uploaded, there are no accounts, and every tool keeps working offline once installed.</p>
+    
+    <h3>How methods are verified</h3>
+    <p>Calculations are implemented as separate, tested modules. They follow published equations (nearest-neighbour thermodynamics for primer Tm, the 2<sup>&minus;&Delta;&Delta;Ct</sup> and Pfaffl methods for qPCR, the Henderson&ndash;Hasselbalch equation for buffers, four-parameter logistic fits for dose&ndash;response), are checked against hand-calculated examples and independent software such as Biopython and the robot vendors&rsquo; own simulators, and run through an automated test suite before every release. Tools based on an estimate state where it stops being valid. Read the full <a href="about.html#editorial-policy">editorial policy</a>.</p>
+    
+    <h3>Who it is for</h3>
+    <p>Graduate students and postdocs in molecular and cell biology, core-facility and clinical-research laboratory staff, and bioinformaticians who need a quick, reliable number: molarity and dilutions, qPCR fold change and efficiency, primer and oligo properties, ligation and Gibson assembly volumes, gel and plate simulators, cell counting and seeding, dose&ndash;response and IC<sub>50</sub> fits, and publication-ready figures. Found a mistake or missing a tool? Use the <a href="contact.html">contact page</a>.</p>
     <h2>Most used</h2>
     <ul class="quick-list">
       <li><a href="molarity-calculator">Molarity</a> &mdash; Mass needed for a solution, or its volume or concentration.</li>
@@ -88,44 +98,70 @@
     <p><a href="ab1-viewer-calculator">Chromatogram viewer</a> &middot; <a href="codon-opt-calculator">Codon optimizer</a> &middot; <a href="crispr-calculator">CRISPR sgRNA finder</a> &middot; <a href="seq-tools-calculator">DNA reverse complement &amp; ORF</a> &middot; <a href="msa-viewer-calculator">Sequence alignment plot</a></p>
     </div>
     <h2>Recipes, reference tables &amp; site</h2>
-    <div class="tool-index"><p><a href="recipes">40 lab recipes</a> &middot; <a href="reference">20 reference tables</a> &middot; <a href="about.html">About &amp; contact</a> &middot; <a href="privacy.html">Privacy</a></p></div>
+    <div class="tool-index"><p><a href="recipes">40 lab recipes</a> &middot; <a href="reference">20 reference tables</a> &middot; <a href="guides.html">8 methodology guides</a> &middot; <a href="about.html">About</a> &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Use</a> &middot; <a href="contact.html">Contact</a></p></div>
+    <h2>Protocols &amp; guides</h2>
+    <p>Long-form methodology guides with worked examples, troubleshooting tables and references. Each one links to the calculators that do its arithmetic.</p>
+    <ul class="guide-shelf">
+      <li><a href="guide-qpcr-experimental-design-miqe.html">Complete Guide to qPCR Experimental Design, Primer Efficiency &amp; MIQE Compliance</a> &mdash; A methods guide to qPCR: RNA quality, primer validation, standard-curve efficiency, reference genes, ddCt and Pfaffl calculations, replicates and a MIQE checklist.</li>
+      <li><a href="guide-western-blot-troubleshooting-normalization.html">Western Blot Normalization, RIPA Lysis &amp; Uncropped Membrane Best Practices</a> &mdash; From RIPA lysis and protein loading to linear-range normalisation, total-protein stains, densitometry, troubleshooting and uncropped blot presentation.</li>
+      <li><a href="guide-molecular-cloning-gibson-vs-ligation.html">Modern Molecular Cloning: Gibson Assembly, Golden Gate &amp; T4 Ligation Ratios</a> &mdash; How to choose between T4 ligation, Gibson assembly and Golden Gate cloning, with molar-ratio and picomole calculations, controls and troubleshooting.</li>
+      <li><a href="guide-spri-magnetic-bead-size-selection.html">How SPRI Magnetic Bead Ratios Work: Left/Right Size Selection for NGS Libraries</a> &mdash; How SPRI bead-to-sample ratios select DNA by size: single and double-sided cleanups, worked volumes, adapter dimer removal and troubleshooting.</li>
+      <li><a href="guide-publication-figure-formatting-nature-cell.html">Preparing Publication-Ready Scientific Figures for Nature, Cell &amp; Science</a> &mdash; Column widths, type sizes, colour-blind-safe palettes, showing the data, file formats and a pre-submission checklist for journal figures.</li>
+      <li><a href="guide-lab-automation-worklists-opentrons.html">Transitioning from Manual 96-Well Pipetting to Automated Liquid Handlers (Opentrons &amp; PyLabRobot)</a> &mdash; How to turn a manual plate protocol into a robot worklist: pipette range, liquid classes, tip policy, dead volume, dry runs and verification.</li>
+      <li><a href="guide-buffer-preparation-ph-ionic-strength.html">Laboratory Buffer Preparation: Henderson-Hasselbalch, Temperature Drift &amp; Ionic Strength</a> &mdash; Henderson-Hasselbalch calculations with worked phosphate and Tris examples, the temperature drift of pH, ionic strength and bench practice for buffers.</li>
+      <li><a href="guide-cell-culture-seeding-viability-ic50.html">Cell Culture Seeding Density, Hemocytometer Viability &amp; 4PL Dose-Response IC50 Analysis</a> &mdash; Haemocytometer counts, trypan blue viability, seeding volumes, doubling time, dose series design and four-parameter logistic IC50 fitting.</li>
+    </ul>
+    <p><a href="guides.html"><b>All 8 guides &rarr;</b></a></p>
   </article>
 
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=697e82b78b"></script>
-  <script src="js/lib/units.js?v=697e82b78b"></script>
-  <script src="js/lib/legacy-keys.js?v=697e82b78b"></script>
-  <script src="js/lib/bench-log.js?v=697e82b78b"></script>
-  <script src="js/lib/bench-mode.js?v=697e82b78b"></script>
-  <script src="js/lib/bench.js?v=697e82b78b"></script>
-  <script src="js/lib/command-palette.js?v=697e82b78b"></script>
-  <script src="js/lib/feedback.js?v=697e82b78b"></script>
-  <script src="js/lib/guardrails.js?v=697e82b78b"></script>
-  <script src="js/lib/labdata.js?v=697e82b78b"></script>
-  <script src="js/lib/methods-cite.js?v=697e82b78b"></script>
-  <script src="js/lib/nucleic.js?v=697e82b78b"></script>
-  <script src="js/lib/onboarding.js?v=697e82b78b"></script>
-  <script src="js/lib/pipe-payloads.js?v=697e82b78b"></script>
-  <script src="js/lib/pipe-units.js?v=697e82b78b"></script>
-  <script src="js/lib/pipe.js?v=697e82b78b"></script>
-  <script src="js/lib/plate.js?v=697e82b78b"></script>
-  <script src="js/lib/qr.js?v=697e82b78b"></script>
-  <script src="js/lib/quick-guide.js?v=697e82b78b"></script>
-  <script src="js/lib/seq.js?v=697e82b78b"></script>
-  <script src="js/lib/share.js?v=697e82b78b"></script>
-  <script src="js/lib/solutions.js?v=697e82b78b"></script>
-  <script src="js/lib/star-counts.js?v=697e82b78b"></script>
-  <script src="js/lib/testimonials.js?v=697e82b78b"></script>
-  <script src="js/lib/tubes.js?v=697e82b78b"></script>
-  <script src="js/ui.js?v=697e82b78b"></script>
-  <script src="js/icons.js?v=697e82b78b"></script>
-  <script src="js/ads.js?v=697e82b78b"></script>
-  <script src="js/store.js?v=697e82b78b"></script>
-  <script src="js/tools-manifest.js?v=697e82b78b"></script>
+  <script src="js/version.js?v=50eaaa3c31"></script>
+  <script src="js/lib/units.js?v=50eaaa3c31"></script>
+  <script src="js/lib/legacy-keys.js?v=50eaaa3c31"></script>
+  <script src="js/lib/bench-log.js?v=50eaaa3c31"></script>
+  <script src="js/lib/bench-mode.js?v=50eaaa3c31"></script>
+  <script src="js/lib/bench.js?v=50eaaa3c31"></script>
+  <script src="js/lib/command-palette.js?v=50eaaa3c31"></script>
+  <script src="js/lib/feedback.js?v=50eaaa3c31"></script>
+  <script src="js/lib/guardrails.js?v=50eaaa3c31"></script>
+  <script src="js/lib/labdata.js?v=50eaaa3c31"></script>
+  <script src="js/lib/methods-cite.js?v=50eaaa3c31"></script>
+  <script src="js/lib/nucleic.js?v=50eaaa3c31"></script>
+  <script src="js/lib/onboarding.js?v=50eaaa3c31"></script>
+  <script src="js/lib/pipe-payloads.js?v=50eaaa3c31"></script>
+  <script src="js/lib/pipe-units.js?v=50eaaa3c31"></script>
+  <script src="js/lib/pipe.js?v=50eaaa3c31"></script>
+  <script src="js/lib/plate.js?v=50eaaa3c31"></script>
+  <script src="js/lib/qr.js?v=50eaaa3c31"></script>
+  <script src="js/lib/quick-guide.js?v=50eaaa3c31"></script>
+  <script src="js/lib/seq.js?v=50eaaa3c31"></script>
+  <script src="js/lib/share.js?v=50eaaa3c31"></script>
+  <script src="js/lib/solutions.js?v=50eaaa3c31"></script>
+  <script src="js/lib/star-counts.js?v=50eaaa3c31"></script>
+  <script src="js/lib/testimonials.js?v=50eaaa3c31"></script>
+  <script src="js/lib/tubes.js?v=50eaaa3c31"></script>
+  <script src="js/ui.js?v=50eaaa3c31"></script>
+  <script src="js/icons.js?v=50eaaa3c31"></script>
+  <script src="js/ads.js?v=50eaaa3c31"></script>
+  <script src="js/store.js?v=50eaaa3c31"></script>
+  <script src="js/tools-manifest.js?v=50eaaa3c31"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
 
 
-  <script src="js/app.js?v=697e82b78b"></script>
+  <script src="js/app.js?v=50eaaa3c31"></script>
 </body>
 </html>

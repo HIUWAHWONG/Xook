@@ -1,0 +1,72 @@
+<p class="lead">Solid-phase reversible immobilisation (SPRI) beads are the quiet workhorse of next-generation sequencing: they clean up PCR products, remove adapter dimers, and, when the bead-to-sample ratio is chosen deliberately, select a size range for a library. The ratio is a single number in the protocol, but it controls which fragment lengths survive. This guide explains the chemistry behind the ratio, shows how to calculate single-sided and double-sided selections, and lists what to check when a library comes out the wrong size.</p>
+
+<h2>How SPRI beads bind DNA</h2>
+<p>SPRI beads are paramagnetic particles coated with carboxyl groups, suspended in a buffer containing polyethylene glycol (PEG) and a high concentration of salt (NaCl). PEG is a crowding agent. In its presence DNA collapses into compact condensed forms that adsorb on the bead surface, and the carboxyl groups, assisted by the salt, hold it there while the beads are pulled to a magnet and washed with ethanol (DeAngelis et al., 1995). Once the PEG is diluted again in a low-salt buffer or water, the DNA elutes. Because the process depends on how crowded the solution is, both the fragment length and the final PEG concentration determine binding: longer DNA condenses at a lower PEG concentration than shorter DNA.</p>
+<p>This is why the <strong>bead-to-sample volume ratio</strong> works as a size knob. Adding more bead suspension to a given sample raises the final PEG concentration and so allows ever shorter fragments to bind. A ratio of 0.6&times; (60&nbsp;&micro;L of beads per 100&nbsp;&micro;L of sample) lets only large fragments bind; 1.8&times; lets almost everything above about 100&nbsp;bp bind. The method was brought to genomics workflows in a form optimised for high-throughput sequencing library preparation by Rohland and Reich (2012).</p>
+
+<h2>Reading a ratio</h2>
+<p>The ratio is always <strong>volume of bead suspension divided by volume of sample</strong>, measured before the beads are added. A 1.0&times; cleanup of a 50&nbsp;&micro;L PCR uses 50&nbsp;&micro;L of beads; a 0.8&times; cleanup uses 40&nbsp;&micro;L. The table gives approximate lower cut-offs reported in common practice for commercial SPRI reagents. Treat them as rules of thumb: the cut-off is a gradual transition (not a wall), and it shifts with bead lot, sample salt content, DNA concentration and temperature.</p>
+<div class="table-wrap"><table class="tk-table">
+<thead><tr><th>Bead : sample ratio</th><th>Approximate smallest fragment retained</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>1.8&times;</td><td>~100&nbsp;bp</td><td>General PCR cleanup, removing primers and nucleotides</td></tr>
+<tr><td>1.2&times;</td><td>~150&nbsp;bp</td><td>Cleanup that also removes shorter primer-dimer products</td></tr>
+<tr><td>1.0&times;</td><td>~200&nbsp;bp</td><td>Library cleanup after adapter ligation</td></tr>
+<tr><td>0.8&times;</td><td>~250&ndash;300&nbsp;bp</td><td>Removing adapter dimers (about 120&ndash;150&nbsp;bp) from a library of fragments of 300&nbsp;bp and above</td></tr>
+<tr><td>0.6&times;</td><td>~400&ndash;500&nbsp;bp</td><td>Enriching for longer fragments</td></tr>
+<tr><td>0.5&times; or lower</td><td>~700&nbsp;bp and above</td><td>Removing short fragments from long-read or large-insert preparations</td></tr>
+</tbody></table></div>
+<p>Because these numbers depend on the reagent, use them to choose a starting ratio and then verify on your own library with a fragment analyser. The <a href="bead-cleanup-simulator-calculator">bead cleanup simulator</a> models retention against fragment length for a chosen ratio. It is a generic estimate with a smooth power-law response, not a vendor specification, and is meant for planning rather than as a substitute for testing.</p>
+
+<h2>Left-side, right-side and double-sided selection</h2>
+<p>On a plot of fragment length (small on the left, large on the right), a <strong>left-side selection</strong> removes the small fragments: a single cleanup at ratio <em>r</em> keeps what is longer than the cut-off for <em>r</em> and discards the rest in the supernatant. A <strong>right-side selection</strong> does the opposite: a low ratio (such as 0.55&times;) binds the large fragments to the beads, and what you want is in the <em>supernatant</em>. Combining both in sequence gives a <strong>double-sided selection</strong> that keeps a band of sizes:</p>
+<ol>
+  <li>Add the first, low volume of beads (right-side step). Large fragments bind. Place on the magnet and <strong>keep the supernatant</strong>; discard the beads, which carry the large fragments.</li>
+  <li>Add the second volume of beads to the supernatant to raise the ratio to the left-side value. The target fragments bind, the small fragments stay in solution. Wash and elute the beads: this is your library.</li>
+</ol>
+<p>Worked example: a 100&nbsp;&micro;L fragmented and adapter-ligated library should be enriched for roughly 300&ndash;600&nbsp;bp inserts. Use 0.55&times; for the first step and 0.8&times; overall. Step 1: add 0.55 &times; 100 = 55&nbsp;&micro;L of beads, incubate, collect the 155&nbsp;&micro;L supernatant. Step 2: the total bead volume must be 0.8 &times; 100 = 80&nbsp;&micro;L, and 55&nbsp;&micro;L is already used, so add <strong>25&nbsp;&micro;L</strong> (not 0.8 &times; 155 = 124&nbsp;&micro;L, which is a frequent mistake: the second ratio is expressed relative to the <em>original</em> sample volume in most protocols). Check the kit documentation for how its protocol states the second ratio. Elute in 20&ndash;30&nbsp;&micro;L.</p>
+
+<h2>Step-by-step: a 0.8&times; cleanup of a 100&nbsp;&micro;L sample</h2>
+<ol>
+  <li>Bring the beads to room temperature for 30 minutes and resuspend them thoroughly by vortexing until the colour is uniform; settled beads are the commonest cause of a poor yield.</li>
+  <li>Add 80&nbsp;&micro;L of beads to the 100&nbsp;&micro;L sample (total 180&nbsp;&micro;L). Mix by pipetting 10 times or vortexing briefly.</li>
+  <li>Incubate for 5&ndash;10 minutes at room temperature so DNA binds to the beads.</li>
+  <li>Place on a magnet until the liquid is clear (2&ndash;5 minutes). Remove and discard the supernatant (unless it is the fraction you want).</li>
+  <li>With the tube on the magnet, add 200&nbsp;&micro;L of <strong>freshly prepared 80&nbsp;% ethanol</strong>, wait 30 seconds, remove. Repeat once. Use fresh ethanol: ethanol takes up water over days, and weaker ethanol elutes DNA from the beads and lowers recovery.</li>
+  <li>Remove residual ethanol with a small pipette tip and air-dry the beads for 2&ndash;5 minutes, until the surface turns matte but not cracked. Over-dried beads release DNA poorly; wet beads carry ethanol into the eluate.</li>
+  <li>Remove from the magnet, add 20&ndash;30&nbsp;&micro;L of 10&nbsp;mM Tris-HCl pH 8.0 or water, resuspend, incubate for 2 minutes, return to the magnet and transfer the clear eluate to a new tube.</li>
+</ol>
+<p>Expect to recover roughly 70&ndash;90&nbsp;% of the target fragments in a single cleanup; recovery is lower for the smallest fragments the ratio retains and for very low input amounts. Elute in the smallest volume your downstream step allows, but not less than the bead volume can be covered by, or the beads dry out. The <a href="liquid-handler-calculator">liquid handler simulator</a> can lay out a 96-well cleanup so the same steps run on a plate.</p>
+
+<h2>Choosing a ratio for a purpose</h2>
+<ul>
+  <li><strong>Removing adapter dimers.</strong> Adapter dimers run at about 120&ndash;150&nbsp;bp, so a 0.8&times; to 0.9&times; cleanup after amplification removes most of them from a library whose inserts are 300&nbsp;bp and above. For shorter libraries, such as small RNA or amplicon libraries, the dimers cannot be separated from the product by beads alone and a gel or a ratio-optimised double cleanup is needed.</li>
+  <li><strong>Primer removal after PCR.</strong> 1.0&times; to 1.8&times; clears primers and nucleotides. Use the lower value when the primers are long and you want to retain only products above about 200&nbsp;bp.</li>
+  <li><strong>Keeping a narrow insert range for sequencing.</strong> Use a double-sided selection and confirm the distribution afterwards; a tight selection costs yield, and a low-input library may not tolerate it.</li>
+  <li><strong>Tagmentation or enzymatic fragmentation.</strong> These protocols often prescribe a specific two-step ratio matched to the intended insert size; follow the kit.</li>
+</ul>
+
+<h2>Quantifying and checking the result</h2>
+<p>After cleanup measure concentration with a fluorometric assay specific for double-stranded DNA, and check the size distribution with a capillary electrophoresis instrument. Convert library concentration to molarity (nM) before pooling using the fragment mean length: nM = (ng/&micro;L &times; 10<sup>6</sup>) / (660 &times; mean length in bp). For example, 4&nbsp;ng/&micro;L at 400&nbsp;bp is (4 &times; 10<sup>6</sup>) / (660 &times; 400) = 15.2&nbsp;nM. The <a href="nucleic-acid-calculator">DNA and RNA quantity tool</a> performs this conversion, and the <a href="batch-nucleic-acid-qc-calculator">batch DNA/RNA QC tool</a> flags plates of samples with poor purity ratios. Bead carryover is visible as a brown tint and as an elevated A<sub>230</sub>.</p>
+
+<h2>Troubleshooting</h2>
+<div class="table-wrap"><table class="tk-table">
+<thead><tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>Low yield</td><td>Beads not resuspended, over-dried, ethanol too weak, elution volume too small or too cold</td><td>Vortex beads, dry only until matte, prepare ethanol daily, warm eluent to room temperature</td></tr>
+<tr><td>Adapter dimers remain</td><td>Ratio too high for the library, or too much adapter at ligation</td><td>Re-clean at a lower ratio (0.7&ndash;0.8&times;); reduce adapter amount in future preps</td></tr>
+<tr><td>Library too short</td><td>Ratio too high; insufficient fragmentation reversed</td><td>Lower the ratio; re-check fragmentation time</td></tr>
+<tr><td>Library too long</td><td>Ratio too low</td><td>Increase the ratio; check the fragmentation step</td></tr>
+<tr><td>Ethanol carried over into the eluate</td><td>Incomplete removal after the last wash</td><td>Spin down, remove with a fine tip, dry briefly</td></tr>
+<tr><td>Variable results between wells</td><td>Pipetting small bead volumes, uneven incubation</td><td>Use a bead volume above 10&nbsp;&micro;L, mix thoroughly and use a consistent timing</td></tr>
+</tbody></table></div>
+
+<h2>Limits</h2>
+<p>SPRI cut-offs are not sharp, depend on the bead and buffer system, and are specified by vendors under particular conditions. A single bead selection narrows a size distribution but does not produce a pure band; where precise size selection matters (for example mate-pair or small-RNA libraries), use gel or automated electrophoretic selection. Home-made bead mixtures with defined PEG and NaCl concentrations behave differently from commercial reagents and need their own calibration.</p>
+
+<h2>References</h2>
+<ol>
+  <li>DeAngelis MM, Wang DG, Hawkins TL. Solid-phase reversible immobilization for the isolation of PCR products. <em>Nucleic Acids Research</em> 23(22):4742&ndash;4743 (1995).</li>
+  <li>Rohland N, Reich D. Cost-effective, high-throughput DNA sequencing libraries for multiplexed target capture. <em>Genome Research</em> 22(5):939&ndash;946 (2012).</li>
+  <li>Manufacturer&rsquo;s documentation for the bead reagent in use (for example the technical bulletin for the Beckman Coulter AMPure XP system), which states the validated ratios and cut-offs for that product.</li>
+</ol>

@@ -107,7 +107,7 @@ test("llms.txt links every tool, recipe and reference table", () => {
 });
 
 test("llms-full.txt carries one section per page, with content and no raw entities", () => {
-  const pages = fs.readdirSync(ROOT).filter((f) => /-(calculator|recipe|reference)\.html$/.test(f)).length;
+  const pages = fs.readdirSync(ROOT).filter((f) => /-(calculator|recipe|reference)\.html$/.test(f) || /^guide-.*\.html$/.test(f)).length;
   assert.strictEqual((full.match(/^URL: https:\/\//gm) || []).length, pages);
   assert.match(full, /^# Tools$/m);
   assert.match(full, /How it is calculated: /);

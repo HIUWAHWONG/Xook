@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.0 (2026-12-22)
+
+- [Protocols &amp; Guides](#/molarity) adds eight long methodology guides (qPCR design and MIQE, Western blot normalisation, Gibson vs Golden Gate vs ligation, SPRI bead size selection, journal figures, lab automation, buffer chemistry, cell seeding and IC50 fitting), each linked to the calculators it uses, plus new Terms of Use and Contact pages and a full footer on every page.
+
 ## 5.0.0 (2026-12-22)
 
 - [Multi-panel figure assembler](#/figure-assembler) places up to eight pinned figures on a Nature, Cell, Science or PNAS grid with the y-axis spines aligned, and exports one Illustrator-ready SVG or a 600 dpi PNG. Every figure tool now exports in exact journal sizes (millimetre SVG with live text, a pre-flight check for type size, line weight and colour safety, a pixel read-out, and a re-editable embedded state), draws dense points with density-aware transparency and beeswarm replicates, and offers Source Data (.csv) and Copy Legend. The [blot composer](#/blot-composer) adds Export Compliance Pair: the panel plus the annotated raw membrane at 600 dpi.
