@@ -719,14 +719,14 @@ function guideBody(slug) {
   return [
     `<p class="guide-topic">${esc(g.topic)} &middot; Protocols &amp; Guides</p>`,
     `<h1 class="seo-h1">${esc(g.h1)}</h1>`,
-    `<p class="guide-byline">Reviewed by <a href="about.html#editorial-policy">Xook Scientific Editorial Team</a> &middot; Molecular &amp; Cell Biology Methodology</p>`,
+    `<p class="guide-byline">Compiled by the <a href="about.html#editorial-policy">Xook Maintainer</a> &middot; Based on peer-reviewed molecular &amp; cell biology protocols</p>`,
     `<p class="guide-meta"><span>${mins} min read</span> &middot; <span>${words.toLocaleString("en-US")} words</span> &middot; <span>Updated 22 December 2026</span></p>`,
     `<nav class="guide-toc" aria-label="Contents"><h2 class="guide-toc-title">Contents</h2><ol>`
       + toc.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join("") + `</ol></nav>`,
     body,
     "<h2 id=\"calculators-for-this-guide\">Calculators for this guide</h2>",
     `<div class="tool-index"><p>${g.tools.map(toolLink).filter(Boolean).join(" &middot; ")}</p></div>`,
-    `<p class="hint">Editorial note: this guide is prepared by the Xook maintainer under the Xook Scientific Editorial Team name, is not peer reviewed, and cites published sources so that you can check it. Spotted a mistake? Tell us on the <a href="contact.html">contact page</a>. See the <a href="about.html#editorial-policy">editorial policy</a> and the <a href="terms.html">research disclaimer</a>.</p>`,
+    `<p class="hint">Editorial note: this guide is compiled by the Xook Maintainer, is not itself peer reviewed, and cites published sources so that you can check it. Spotted a mistake? Tell us on the <a href="contact.html">contact page</a>. See the <a href="about.html#editorial-policy">editorial policy</a> and the <a href="terms.html">research disclaimer</a>.</p>`,
     "<h2 id=\"more-guides\">More guides</h2>",
     "<ul>\n" + others.map((o) => `  <li><a href="${o}.html">${esc(GUIDES[o].h1)}</a></li>`).join("\n") + "\n</ul>",
     `<p><a href="guides.html"><b>&larr; All ${guideSlugs.length} guides</b></a></p>`,
@@ -743,7 +743,7 @@ for (const slug of guideSlugs) {
     datePublished: GUIDE_DATE, dateModified: GUIDE_DATE, wordCount: words,
     timeRequired: "PT" + Math.max(1, Math.round(words / READ_WPM)) + "M", articleSection: g.topic,
     proficiencyLevel: "Expert",
-    author: { "@type": "Organization", name: "Xook Scientific Editorial Team", url: SITE + "/about.html" },
+    author: { "@type": "Organization", name: "Xook Maintainer", url: SITE + "/about.html" },
     publisher: { "@type": "Organization", name: "Xook", url: SITE + "/", logo: { "@type": "ImageObject", url: SITE + "/icons/icon-512.png" } },
     isPartOf: { "@type": "WebSite", name: "Xook", url: SITE + "/" },
     image: SITE + "/icons/og-image.png",
@@ -782,7 +782,7 @@ for (const slug of guideSlugs) {
     + `normalisation, cloning, sequencing library clean-up, figures, automation, buffers and cell-based assays. Each gives concrete `
     + `concentrations and equations, worked examples with real numbers, a troubleshooting table and a list of published references, `
     + `and links to the Xook calculators that do the arithmetic.</p>\n`
-    + `<p class="hint">Guides are prepared by the Xook maintainer under the Xook Scientific Editorial Team name and are not peer reviewed. `
+    + `<p class="hint">Guides are compiled by the Xook Maintainer and are not themselves peer reviewed. `
     + `See the <a href="about.html#editorial-policy">editorial policy</a>; corrections are welcome on the <a href="contact.html">contact page</a>.</p>\n`
     + `<section class="recipe-group">\n<div class="recipe-grid">\n${cards}\n</div>\n</section>\n`
     + `<h2>How the guides are written</h2>\n`
