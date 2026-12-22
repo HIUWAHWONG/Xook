@@ -48,7 +48,7 @@ test("each guide is a long article with a byline, a table of contents, reference
   for (const g of guideSlugs) {
     const html = read(g + ".html");
     assert.ok(words(read(`seo/guides/${g}.html`)) >= 1500, g + " is under 1,500 words");
-    assert.match(html, /Reviewed by <a [^>]*>Xook Scientific Editorial Team<\/a>/);
+    assert.match(html, /Compiled by the <a [^>]*>Xook Maintainer<\/a> &middot; Based on peer-reviewed molecular &amp; cell biology protocols/);
     assert.match(html, /class="guide-toc"/);
     assert.match(html, /\d+ min read/);
     assert.match(html, /"@type":"TechArticle"/);
