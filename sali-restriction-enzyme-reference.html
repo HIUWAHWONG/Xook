@@ -6,7 +6,7 @@
   <title>SalI: Recognition Site, Star Activity &amp; High-Salt Buffer | Xook</title>
   <meta name="description" content="SalI reaction parameters: G^TCGAC site, 5' TCGA overhang, 37 C, high-salt NEBuffer r3.1, 65 C heat inactivation, CpG methylation blocked, and the star activity gap between SalI and SalI-HF.">
   <link rel="canonical" href="https://xook.uk/sali-restriction-enzyme-reference">
-  <!--robots-->
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="article">
@@ -73,6 +73,17 @@
         <li><b>It pairs with XhoI.</b> Both leave 5&prime; TCGA, so SalI and XhoI ends ligate to each other, and the hybrid site is cut by neither.</li>
         <li><b>A CpG-methylated site is blocked.</b> The site contains CpG, so it can fail to cut methylated genomic DNA.</li>
       </ul>
+      <h2>How to read and use these values</h2>
+      <p>SalI is the enzyme on this page with the narrowest buffer requirement: NEB lists 100% activity in NEBuffer r3.1 and less than 10% in r1.1, r2.1 and rCutSmart. A digest in rCutSmart can look like a dead enzyme. r3.1 has 100 mM NaCl, 50 mM Tris-HCl, 10 mM MgCl<sub>2</sub> and 100 &micro;g/mL recombinant albumin at pH 7.9, so SalI needs more salt than most. The recognition site GTCGAC has a CpG, and CpG methylation blocks cutting, which matters for genomic DNA from mammals, plants and some microbes.</p>
+      <h2>Worked example</h2>
+      <p>In pUC19, BamHI (position 417) and SalI (429) both work at 100% in r3.1, so a double digest in that buffer is the straightforward way to open the multiple cloning site directionally: 1 &micro;g of DNA, 5 &micro;L of 10&times; r3.1, 10 units each of BamHI and SalI, water to 50 &micro;L, 1 hour at 37&nbsp;&deg;C. The product is a 12 bp fragment and a 2,674 bp backbone with a BamHI end and a SalI end. Since SalI and XhoI leave the same 5&prime;-TCGA overhang, a fragment cut with XhoI can be ligated into this SalI end, and the junction is not cut by either enzyme afterwards.</p>
+      <h2>At the bench</h2>
+      <p>NEB notes that star activity is easier to trigger with the standard SalI than with SalI-HF, which has reduced star activity and works in rCutSmart; if you need a digest with an enzyme that prefers rCutSmart, use SalI-HF to avoid the buffer conflict. Overdigestion, too much glycerol or low ionic strength are the usual triggers of star activity. Heat-inactivate at 65&nbsp;&deg;C for 20 minutes or clean up the DNA with a spin column. When two enzymes disagree on buffer and neither has a high-fidelity version, digest sequentially: first the enzyme that needs the lower salt, then add salt and the second enzyme.</p>
+      <h2>Common questions</h2>
+      <h3>Why is my SalI digest incomplete?</h3>
+      <p>The first thing to check is the buffer: in rCutSmart, r1.1 and r2.1 its activity is below 10%. Switch to r3.1 or to SalI-HF in rCutSmart, and re-run.</p>
+      <h3>Can SalI be used with XhoI in the same tube?</h3>
+      <p>Yes, in a buffer where both work: r3.1 supports both at 100%. Remember that their ends are compatible, so the cut ends of one can ligate to those of the other, and the hybrid junction is cut by neither enzyme.</p>
       <h2>Where the numbers come from</h2>
       <p><a href="https://www.neb.com/en-us/products/r0138-sali" target="_blank" rel="noopener">NEB SalI (R0138) &#8599;</a> &middot; <a href="https://www.neb.com/en/faqs/how-does-the-level-of-star-activity-of-sali-hf-compare-to-sali" target="_blank" rel="noopener">NEB FAQ: SalI-HF vs SalI star activity &#8599;</a></p>
       <p class="hint">Vendors revise products and lots. Treat these tables as a quick reference and confirm against the datasheet that shipped with your own lot before you rely on a value.</p>

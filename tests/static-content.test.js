@@ -99,3 +99,28 @@ test("no internal link or fragment in the generated HTML is broken", () => {
   }
   assert.deepStrictEqual(bad, []);
 });
+
+/** Words of the static article or main body, measured exactly as the build's thin-page gate does. */
+function staticWords(html) {
+  const m = html.match(/<main class="static-body">([\s\S]*?)<\/main>/) || html.match(/<article id="page-info"[^>]*>([\s\S]*?)<\/article>/);
+  if (!m) return null;
+  const text = m[1].replace(/<div class="tool-index">[\s\S]*?<\/div>/g, " ").replace(/<(script|style|nav)[\s\S]*?<\/\1>/g, " ")
+    .replace(/<[^>]+>/g, " ").replace(/&[#\w]+;/g, " ");
+  return (text.match(/[A-Za-z0-9][\w'.%\/-]*/g) || []).length;
+}
+
+test("zero thin-page leak: every indexable page has 600+ static words, and no noindex page is in the sitemap", () => {
+  const sitemap = read("sitemap.xml");
+  const thin = [], leaked = [];
+  for (const f of real) {
+    const html = read(f);
+    const n = staticWords(html);
+    assert.notStrictEqual(n, null, `${f} has no static article or main body`);
+    const noindex = /<meta name="robots" content="noindex/.test(html);
+    if (n < 600) thin.push(`${f} (${n} words)`);
+    if (noindex && sitemap.includes("/" + f.replace(/\.html$/, "") + "<")) leaked.push(f);
+    assert.ok(!html.includes("<!--robots-->"), `${f} still has the robots placeholder`);
+  }
+  assert.deepStrictEqual(thin, [], "pages under 600 static words should be expanded: " + thin.join(", "));
+  assert.deepStrictEqual(leaked, []);
+});

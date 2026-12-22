@@ -1,0 +1,152 @@
+{
+ "ecori-restriction-enzyme": {
+  "how": "<p>Read the first table as a checklist for setting up a digest: the incubation temperature (37&nbsp;&deg;C), the buffer NEB supplies with the enzyme, the heat-inactivation step (65&nbsp;&deg;C for 20 minutes) and the methylation sensitivities. The second table matters when you digest with two enzymes at once. EcoRI works at only 50% in rCutSmart and can show star activity there and in r2.1, which is why NEB sells EcoRI-HF as a separate enzyme made for rCutSmart. A six-base site such as GAATTC occurs on average once every 4<sup>6</sup> = 4,096 bp of random sequence, so a typical plasmid of 4&ndash;7 kb has about one or two EcoRI sites.</p>",
+  "example": "<p>The common cloning plasmid pUC19 (2,686 bp) has one EcoRI site at position 396 and one HindIII site at 447, both in its multiple cloning site. Cutting with both releases a 51 bp piece and a 2,635 bp backbone, and 447 &minus; 396 = 51 shows how close the sites are. If you have cloned a 1.2 kb insert between those sites, the same digest gives the insert (1.2 kb) and the 2,635 bp backbone, which you can tell apart on a 1% gel. Reaction: 1 &micro;g of plasmid, 5 &micro;L of 10&times; buffer, about 10 units of enzyme (EcoRI is often supplied at 10,000&ndash;20,000 U/mL, so 0.5&ndash;1 &micro;L), water to 50 &micro;L, one hour at 37&nbsp;&deg;C.</p>",
+  "details": "<p>A unit of restriction enzyme is conventionally the amount that fully digests 1 &micro;g of lambda DNA in one hour in 50 &micro;L; plasmid preps are usually cleaner and need fewer units than that, but using more than 10 units per microgram or leaving a digest overnight invites star activity, a relaxation of specificity that gives extra bands. Keep the enzyme at no more than 5% of the reaction volume, because the glycerol in the storage buffer is itself a cause of star activity. Mix with a pipette, spin down, and keep enzymes on ice or in a cold block when out of the freezer.</p>",
+  "faq": [
+   [
+    "Do I need EcoRI-HF or plain EcoRI?",
+    "For a single digest in the supplied buffer, plain EcoRI is fine. If you want to double-digest in rCutSmart with another enzyme, use EcoRI-HF, which has full activity there and reduced star activity."
+   ],
+   [
+    "Why can&rsquo;t I ligate an EcoRI fragment to a BamHI end?",
+    "Their overhangs differ (AATT against GATC) so they do not base-pair. EcoRI ends ligate only to other EcoRI ends, and the cloning orientation is then not directional unless a second enzyme is used."
+   ]
+  ]
+ },
+ "bamhi-restriction-enzyme": {
+  "how": "<p>BamHI is the standard example of why the buffer column matters. The activity table shows 100% in r2.1, r3.1 and rCutSmart and 75% in r1.1, so activity alone would let you use almost any of them, but NEB records that star activity may occur in r1.1, r2.1 and rCutSmart, and when glycerol exceeds 5%. The recommended buffer, r3.1, is the one in which BamHI behaves most precisely. The recognition site GGATCC has no sensitivity to dam, dcm or CpG methylation, so the enzyme cuts plasmid from standard E. coli strains and genomic DNA from mammalian cells alike.</p>",
+  "example": "<p>In pUC19 (2,686 bp), BamHI cuts once at position 417 and SalI cuts once at 429, only 12 bp apart. Both enzymes are 100% active in NEBuffer r3.1, so a BamHI + SalI double digest in r3.1 releases a tiny 12 bp piece and leaves a 2,674 bp backbone, with a BamHI end (5&prime;-GATC) at one end and a SalI end (5&prime;-TCGA) at the other. A fragment with the same pair of ends will insert in only one orientation, a directional cloning. Use 1 &micro;g of DNA, 10 units of each enzyme, 5 &micro;L of 10&times; r3.1, water to 50 &micro;L, and 1 hour at 37&nbsp;&deg;C.</p>",
+  "details": "<p>NEB lists no heat inactivation for BamHI, so a digest that must be stopped before ligation needs to be cleaned up with a spin column or by gel purification; do not rely on 65&nbsp;&deg;C. Because the enzyme is not blocked by dam or dcm methylation, a digest that fails usually means that the DNA contains inhibitors (salt, ethanol or EDTA carried over from a prep), the buffer lacks magnesium, or the site is missing, which the <a href=\"restriction-calculator\">restriction calculator</a> can check. Dilute DNA in water or low-EDTA TE, not in a buffer that contains EDTA at 1 mM or more.</p>",
+  "faq": [
+   [
+    "Is BamHI-HF necessary?",
+    "Not usually. If you need a buffer such as rCutSmart for a double digest and want to avoid star activity, BamHI-HF is the safer choice; for a single digest in r3.1 the standard enzyme is fine."
+   ],
+   [
+    "Why did my BamHI digest give extra bands?",
+    "Common causes are star activity (too much enzyme, too long, too much glycerol, or the wrong buffer), partial digestion of a large DNA, or a second site in the sequence. Re-run with fewer units in r3.1 for an hour."
+   ]
+  ]
+ },
+ "hindiii-restriction-enzyme": {
+  "how": "<p>HindIII is the enzyme on this page where a casual change of buffer costs the most: the activity table gives 100% in r2.1, 50% in r3.1 and rCutSmart, and only 25% in r1.1. NEB recommends r2.1. A half-speed digest still goes to completion if you give it more units or more time, but doing so increases the chance of star activity, which NEB links to extended digestion with this enzyme. Heat inactivation requires 80&nbsp;&deg;C for 20 minutes, not the 65&nbsp;&deg;C that works for EcoRI, XhoI and several others.</p>",
+  "example": "<p>You want to cut a plasmid with HindIII and EcoRI-HF together. Both are active in rCutSmart, EcoRI-HF at 100% and HindIII at 50%, so double the HindIII: use 10 units of EcoRI-HF and 20 units of HindIII per microgram of plasmid, in a 50 &micro;L reaction with 5 &micro;L of 10&times; rCutSmart, for 1 hour at 37&nbsp;&deg;C. In pUC19 the EcoRI and HindIII sites are 51 bp apart (positions 396 and 447), which releases a fragment too small to see on a gel, so for that vector confirm the digest from the shift of the supercoiled plasmid to a single linear 2.6 kb band, or use the insert-bearing clone to see the released insert.</p>",
+  "details": "<p>Do not leave a HindIII digest overnight: one hour with a sufficient amount of enzyme is better than an overnight reaction with less. Enzyme stocks are stored in glycerol, so keep the volume of enzyme below 10% of the reaction, preferably 5%. Large DNA such as lambda (used as a size marker after HindIII digestion) needs thorough mixing and a slightly longer digestion; for that DNA warm to 60&nbsp;&deg;C for 5 minutes and cool on ice before loading to separate the cohesive ends that re-anneal and produce a ghost band.</p>",
+  "faq": [
+   [
+    "Why does HindIII not die at 65&nbsp;&deg;C?",
+    "Different enzymes have different thermal stability. NEB states that HindIII is inactivated by 80&nbsp;&deg;C for 20 minutes; a 65&nbsp;&deg;C step leaves residual activity that can re-cut the DNA after ligation set-up."
+   ],
+   [
+    "Is HindIII sensitive to methylation?",
+    "NEB lists it as not sensitive to dam, dcm or CpG methylation, so it cuts plasmids and genomic DNA from most sources."
+   ]
+  ]
+ },
+ "xhoi-restriction-enzyme": {
+  "how": "<p>XhoI is one of the easiest enzymes to combine with others. NEB recommends rCutSmart, and the activity table shows 100% in r2.1, r3.1 and rCutSmart and 75% in r1.1, so it can usually be added to a double digest without a change of buffer. The one sensitivity to note is CpG methylation, which impairs cutting at CTCGAG when the central CG is methylated. Plasmid DNA from E. coli is not CpG-methylated, but genomic DNA from mammals and plants often is, so a digest that works on a plasmid may be incomplete on genomic DNA.</p>",
+  "example": "<p>Directional cloning with a SalI/XhoI pair is a classic trap and a classic trick. XhoI (C^TCGAG) and SalI (G^TCGAC) both leave a 5&prime;-TCGA overhang, so a fragment cut with XhoI at one end and a vector cut with SalI at one end can ligate together. The hybrid junction (GTCGAG or CTCGAC) is no longer recognised by either enzyme, so you cannot re-cut it; this is useful to destroy a site on purpose and a nuisance when you expected to recover it. For a 5 kb vector digested with XhoI, use 10 units per microgram for 1 hour at 37&nbsp;&deg;C in rCutSmart and heat-inactivate at 65&nbsp;&deg;C for 20 minutes.</p>",
+  "details": "<p>Enzymes need a few bases of DNA on either side of the site to bind, so when you put XhoI sites into PCR primers, add four to six extra bases 5&prime; of the site; a site at the very end of a PCR product will not cut well. A digest that has gone to completion should show a single linear band when the plasmid has one XhoI site; a faint supercoiled band at the bottom means incomplete digestion, which more enzyme or a cleaner DNA prep usually fixes. The enzyme is useful in expression vectors, where it often sits at the 3&prime; end of the multiple cloning site, in combination with NdeI at the 5&prime; end.</p>",
+  "faq": [
+   [
+    "Can I use XhoI and SalI interchangeably?",
+    "Their overhangs are identical, so ends from either can be ligated, but their recognition sites are not, and the hybrid is cut by neither. Choose by what you need to cut later, not by the overhang."
+   ],
+   [
+    "What does CpG &lsquo;impaired&rsquo; mean?",
+    "NEB uses it for enzymes that cut a methylated site more slowly or incompletely. With genomic DNA from mammals, use more enzyme or a longer digest, or work with PCR amplicons or plasmids that are not CpG-methylated."
+   ]
+  ]
+ },
+ "noti-restriction-enzyme": {
+  "how": "<p>NotI recognises eight bases, GCGGCCGC, so it cuts rarely: in random sequence you would expect one site per 4<sup>8</sup> = 65,536 bp. That is why it is used to linearise a plasmid without cutting the insert, to release a large insert from a vector, and in genomic mapping. The activity table is the key to reading this page: NotI is 100% active only in r3.1, 50% in r2.1, 25% in rCutSmart and below 10% in r1.1. A digest in the wrong buffer looks like a dead enzyme. The site contains CpG, and methylation of that CpG blocks cutting.</p>",
+  "example": "<p>In a 100 kb bacterial artificial chromosome, random sequence would predict 100,000 / 65,536 = 1.5 NotI sites, so one or two cuts are typical, which makes the enzyme useful for releasing a cloned insert whole. In the human genome of about 3.1 billion bp a random-sequence count would be roughly 47,000 sites, but sites that contain CG are depleted and many are methylated, so the practical number is much smaller, and NotI digests of mammalian DNA are used to cut at CpG islands. For a plasmid with one NotI site, a 1 &micro;g digest in 50 &micro;L of r3.1, with 10 units of enzyme for 1 hour at 37&nbsp;&deg;C, gives a single linear band.</p>",
+  "details": "<p>NotI is sold in a high-fidelity version, NotI-HF, which works in rCutSmart and has reduced star activity; use that if you need to double-digest in rCutSmart with another enzyme, or if you have seen extra bands with the plain enzyme. Because the overhang (5&prime;-GGCC) is only four bases, but the site is long, ligation of NotI ends is efficient. E. coli does not methylate the CpG in this site, so plasmid DNA cuts readily, whereas DNA from a mammalian source may not; test on a plasmid control first to separate enzyme problems from substrate problems.</p>",
+  "faq": [
+   [
+    "Why doesn&rsquo;t NotI cut my genomic DNA?",
+    "The site contains CpG, which is methylated in much mammalian and plant DNA, and the methylation blocks NotI. This also makes NotI sites a marker of unmethylated regions."
+   ],
+   [
+    "Can I run a NotI digest in rCutSmart with another enzyme?",
+    "Only with NotI-HF, which is fully active in rCutSmart. The standard NotI has just 25% activity there, which would need four times the enzyme and a long incubation."
+   ]
+  ]
+ },
+ "ndei-restriction-enzyme": {
+  "how": "<p>NdeI is chosen for expression cloning because its site, CATATG, contains the ATG start codon. Cut at CA^TATG, the enzyme leaves the ATG at the end of the fragment, so a gene cloned into an NdeI site of a vector such as the pET series starts right at the vector&rsquo;s ribosome-binding site with no extra N-terminal amino acids. The overhang is only two bases (5&prime;-TA), the shortest sticky overhang of the enzymes on this site, which affects ligation. NdeI is fully active in r2.1, r3.1 and rCutSmart and is not sensitive to dam, dcm or CpG methylation.</p>",
+  "example": "<p>To clone a gene into an NdeI&ndash;XhoI pET vector, design a forward primer with a few extra bases, then CATATG, then the gene from the second codon on: 5&prime;-GGAATTC<b>CATATG</b>xxxxxxxx-3&prime;, where the ATG of NdeI is the start codon. The reverse primer carries an XhoI site (CTCGAG) after the stop codon. Both enzymes work in rCutSmart (100%), so a double digest is simple: 1 &micro;g PCR product, 5 &micro;L of 10&times; rCutSmart, 10 units of each enzyme, 1 hour at 37&nbsp;&deg;C. In pUC19 the unique NdeI site is at position 183, so digestion linearises the 2,686 bp plasmid.</p>",
+  "details": "<p>Short 5&prime;-TA overhangs anneal weakly, so NdeI ligations give fewer colonies than those made with four-base overhangs: use a higher insert-to-vector ratio, a lower temperature (16&nbsp;&deg;C overnight) and fresh ATP. Add at least four to six bases 5&prime; of the NdeI site in a primer so that the enzyme can bind; a site at the very end of a PCR product is cut poorly. Before you commit to NdeI, scan the gene for internal CATATG sequences, which would cut the gene in two; the restriction calculator on this site lists the sites and fragment sizes.</p>",
+  "faq": [
+   [
+    "Can I use NdeI with a gene that contains an internal NdeI site?",
+    "Not without changing the sequence. Options are to mutate the internal site silently, to use a different enzyme such as NcoI or BspHI for the start codon, or to clone by Gibson assembly."
+   ],
+   [
+    "Why is NdeI ligation inefficient?",
+    "Because a two-base overhang forms a short, unstable duplex. Increase the ratio of insert to vector and give the ligation more time at low temperature."
+   ]
+  ]
+ },
+ "bsai-type-iis-enzyme": {
+  "how": "<p>BsaI is a Type IIS enzyme: it binds GGTCTC but cuts outside the site, one base downstream on the top strand and five on the bottom strand, written GGTCTC(1/5). The four nucleotides between the two cuts form a 5&prime; overhang that you choose by what you put after the site, so one enzyme generates 256 possible overhangs, and fragments with matching overhangs join. After a correct junction, the site is gone from the product, so the enzyme cannot re-cut it, and the reaction is driven forward: this is the basis of Golden Gate assembly. The table lists NEB&rsquo;s enzyme versions side by side, so read the column that matches your catalogue number.</p>",
+  "example": "<p>To assemble a vector and three inserts in a circle, four junctions must be unique, so you design four different four-base overhangs. For example, if the vector provides overhangs AATG and GCTT, insert 1 carries AATG at its left end and CCAT at its right, insert 2 carries CCAT at the left and TGCC at the right, and insert 3 carries TGCC and GCTT. Each end of each part is flanked by an inward-facing GGTCTC site, followed by one spacer base and the four-base overhang. A 20 &micro;L reaction typically contains 40 fmol of each part, 1 &micro;L of BsaI-HFv2, 1 &micro;L of T4 DNA ligase and T4 ligase buffer, cycled between 37&nbsp;&deg;C and 16&nbsp;&deg;C and finished at 60&ndash;80&nbsp;&deg;C.</p>",
+  "details": "<p>Remove internal BsaI sites from every part, either by silent mutations or by choosing another enzyme such as BsmBI, because a GGTCTC inside a part would cut it during the assembly and is the usual reason for failure. Check the final overhang set for palindromes (such as GATC) and for pairs that differ at only one base, which can cross-ligate. The methylation row shows that overlapping CpG methylation can block the enzyme, which matters for genomic templates but not for PCR products or plasmids. Follow NEB&rsquo;s Golden Gate protocol for the cycling programme; the page only lists the enzyme&rsquo;s own parameters.</p>",
+  "faq": [
+   [
+    "Why does Golden Gate use BsaI-HFv2 rather than the original enzyme?",
+    "NEB states that the HFv2 version is optimised for Golden Gate and works well in T4 DNA ligase buffer, with reduced star activity. The original BsaI has been discontinued."
+   ],
+   [
+    "How many fragments can one BsaI assembly join?",
+    "Published systems join up to about ten or more parts in one pot when overhangs are well designed, but the efficiency falls as the number of junctions rises, so complex assemblies are often built in steps."
+   ]
+  ]
+ },
+ "bsmbi-type-iis-enzyme": {
+  "how": "<p>BsmBI recognises CGTCTC and cuts at (1/5), exactly like BsaI but with a different site, so the two enzymes can be used in the same Golden Gate scheme: parts are flanked by BsaI sites and the final vectors by BsmBI sites, or vice versa, and each cycle of assembly uses one enzyme without cutting the other&rsquo;s sites. The big difference on this page is temperature: BsmBI works best at 55&nbsp;&deg;C and keeps only about 10% activity at 37&nbsp;&deg;C, which is a trap for protocols written for other enzymes. Its isoschizomer, Esp3I, cuts the same site and is sold by other suppliers.</p>",
+  "example": "<p>To see what a BsmBI cut leaves behind, take the sequence 5&prime;-CGTCTC A GGAG TTT-3&prime;. The enzyme binds CGTCTC, skips one base (the A), and cuts the top strand after it; on the bottom strand it cuts five bases beyond the site. The four bases between the two cuts, GGAG, become the single-stranded 5&prime; overhang on the downstream fragment, and a partner with the complementary overhang (CTCC on the opposite strand) will ligate to it. A typical digest-only reaction of a plasmid with BsmBI-v2: 1 &micro;g DNA, 5 &micro;L of 10&times; r3.1 (or the recommended buffer), 10 units of enzyme, 1 hour at 55&nbsp;&deg;C.</p>",
+  "details": "<p>The reaction is more demanding than most at 37&nbsp;&deg;C because the enzyme is slow, but a Golden Gate with BsmBI at 37&nbsp;&deg;C can still work if the cycle includes a hotter digestion step, which the BsmBI-v2 kit protocol provides; follow its programme instead of improvising. Use NEBuffer r3.1 for digests, not rCutSmart, where activity is only 25%. Methylation matters: NEB lists CpG methylation as blocking, so use PCR products or plasmids, not genomic DNA. Keep a record of the sequences of all four-base overhangs in the assembly so that no pair repeats; the enzyme does not check this for you.</p>",
+  "faq": [
+   [
+    "Can I use BsmBI for the second round of a hierarchical Golden Gate with BsaI?",
+    "Yes. The two sites are different, so a construct assembled with BsaI can contain BsmBI sites for the next level, and the reverse, as long as neither site occurs inside the parts themselves."
+   ],
+   [
+    "What is Esp3I?",
+    "An isoschizomer of BsmBI: it recognises the same CGTCTC site and cuts at the same positions, so a protocol for one works with the other, with that supplier&rsquo;s buffer and temperature."
+   ]
+  ]
+ },
+ "dpni-methylation-enzyme": {
+  "how": "<p>DpnI is unlike the other enzymes on this site: it cuts GATC only when the adenine is methylated. Plasmid DNA isolated from a standard dam<sup>+</sup> E. coli strain is methylated at every GATC, so DpnI digests it, whereas DNA made by PCR in a tube carries no methylation and is untouched. That difference is exploited in site-directed mutagenesis: after a PCR that copies the whole plasmid with a mutagenic primer pair, DpnI destroys the parental template and leaves the newly synthesised, mutated strands. The enzyme leaves blunt ends, is 100% active in rCutSmart, and can be added directly to the PCR.</p>",
+  "example": "<p>A typical mutagenesis PCR is 50 &micro;L containing 10 ng of a 5 kb plasmid template. After cycling, add 1 &micro;L of DpnI (20 units) directly to the reaction, mix, and incubate at 37&nbsp;&deg;C for 1 hour; transform 1&ndash;5 &micro;L into competent cells. The 10 ng of template equals 10 / (0.66 &times; 5,000) = 0.003 pmol, about 1.8 &times; 10<sup>9</sup> molecules, and an incomplete digest of even 1% of them would leave 1.8 &times; 10<sup>7</sup> parental plasmids in the tube, which is why the digestion time and enzyme amount matter and why the template amount is kept low.</p>",
+  "details": "<p>The template must come from a dam<sup>+</sup> strain: plasmid from a dam<sup>&minus;</sup> host such as JM110 or dam<sup>&minus;</sup>/dcm<sup>&minus;</sup> cells is not methylated and will survive digestion, producing a high background of wild-type colonies. Heat inactivation (80&nbsp;&deg;C for 20 minutes) is available if you want to stop the reaction before cleanup, but many protocols transform directly. The methylation columns in the table are a trap for the unwary: NEB&rsquo;s dam and dcm fields read &lsquo;not sensitive&rsquo; for this enzyme because it is the methylation that it requires, not the sensitivity to it.</p>",
+  "faq": [
+   [
+    "Why doesn&rsquo;t DpnI digest my PCR product?",
+    "That is intended. A PCR product has no methyl groups, so the GATC sites are not cut. The enzyme only attacks the methylated template."
+   ],
+   [
+    "Can I use DpnI to check the methylation state of DNA?",
+    "Yes, as a test: if DNA is cut by DpnI it is methylated at GATC, and if it is cut by MboI but not DpnI it is not. MboI is blocked by methylation, which makes the pair complementary."
+   ]
+  ]
+ },
+ "sali-restriction-enzyme": {
+  "how": "<p>SalI is the enzyme on this page with the narrowest buffer requirement: NEB lists 100% activity in NEBuffer r3.1 and less than 10% in r1.1, r2.1 and rCutSmart. A digest in rCutSmart can look like a dead enzyme. r3.1 has 100 mM NaCl, 50 mM Tris-HCl, 10 mM MgCl<sub>2</sub> and 100 &micro;g/mL recombinant albumin at pH 7.9, so SalI needs more salt than most. The recognition site GTCGAC has a CpG, and CpG methylation blocks cutting, which matters for genomic DNA from mammals, plants and some microbes.</p>",
+  "example": "<p>In pUC19, BamHI (position 417) and SalI (429) both work at 100% in r3.1, so a double digest in that buffer is the straightforward way to open the multiple cloning site directionally: 1 &micro;g of DNA, 5 &micro;L of 10&times; r3.1, 10 units each of BamHI and SalI, water to 50 &micro;L, 1 hour at 37&nbsp;&deg;C. The product is a 12 bp fragment and a 2,674 bp backbone with a BamHI end and a SalI end. Since SalI and XhoI leave the same 5&prime;-TCGA overhang, a fragment cut with XhoI can be ligated into this SalI end, and the junction is not cut by either enzyme afterwards.</p>",
+  "details": "<p>NEB notes that star activity is easier to trigger with the standard SalI than with SalI-HF, which has reduced star activity and works in rCutSmart; if you need a digest with an enzyme that prefers rCutSmart, use SalI-HF to avoid the buffer conflict. Overdigestion, too much glycerol or low ionic strength are the usual triggers of star activity. Heat-inactivate at 65&nbsp;&deg;C for 20 minutes or clean up the DNA with a spin column. When two enzymes disagree on buffer and neither has a high-fidelity version, digest sequentially: first the enzyme that needs the lower salt, then add salt and the second enzyme.</p>",
+  "faq": [
+   [
+    "Why is my SalI digest incomplete?",
+    "The first thing to check is the buffer: in rCutSmart, r1.1 and r2.1 its activity is below 10%. Switch to r3.1 or to SalI-HF in rCutSmart, and re-run."
+   ],
+   [
+    "Can SalI be used with XhoI in the same tube?",
+    "Yes, in a buffer where both work: r3.1 supports both at 100%. Remember that their ends are compatible, so the cut ends of one can ligate to those of the other, and the hybrid junction is cut by neither enzyme."
+   ]
+  ]
+ }
+}

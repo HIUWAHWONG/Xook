@@ -230,6 +230,23 @@ const out = {};
 // Recipes are read up front: the tool pages link to the index, and they are built first.
 const RECIPES = JSON.parse(read("seo/recipes.json"));
 const recipeSlugs = Object.keys(RECIPES);
+// Longer written notes per page (what each component does, a worked example, storage, bench use and
+// extra questions) live in seo/notes/<kind>-*.json so the data files stay readable. Several files are
+// merged; a slug appears in exactly one of them.
+function loadNotes(prefix) {
+  const dir = rel("seo/notes"), merged = {};
+  if (!fs.existsSync(dir)) return merged;
+  for (const f of fs.readdirSync(dir).filter((x) => x.startsWith(prefix + "-") && x.endsWith(".json")).sort()) {
+    for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")))) {
+      if (merged[k]) throw new Error(`seo/notes/${f}: duplicate note for ${k}`);
+      merged[k] = v;
+    }
+  }
+  return merged;
+}
+const RECIPE_NOTES = loadNotes("recipes");
+const TOOL_NOTES = loadNotes("tools");
+const recipeFaq = (slug) => [...(RECIPES[slug].faq || []), ...((RECIPE_NOTES[slug] || {}).faq || [])];
 const recipeFile = (slug) => slug + "-recipe.html";
 const recipeUrl = (slug) => SITE + "/" + slug + "-recipe";
 // Reference tables (ladder band sizes, enzyme reaction parameters) are read up front for the same
@@ -377,7 +394,11 @@ for (const locale of LOCALES) {
     // Tools that compute something explain the formula; the organisation tools (boxes, plate layouts,
     // labels) have no formula to show, so they name their own heading instead.
     if (extra.method) info.push(`<h3>${esc(extra.methodTitle || S(locale, "tool.method"))}</h3>`, extra.method);
-    for (const [q, a] of extra.faq || []) info.push(`<h3>${esc(q)}</h3>`, `<p>${a}</p>`);
+    const tn = TOOL_NOTES[t.id] || {};
+    for (const [q, a] of [...(extra.faq || []), ...(tn.faq || [])]) info.push(`<h3>${esc(q)}</h3>`, `<p>${a}</p>`);
+    // Written notes (English only): a worked example with real numbers, then limits and bench cautions.
+    if (tn.example) info.push(`<h2>Worked example</h2>`, tn.example);
+    if (tn.notes) info.push(`<h2>Notes and limits</h2>`, tn.notes);
     // A short, concrete bench scenario: who opens this tool, with what in hand, and what they leave with.
     if (extra.scenario) info.push(`<h2>${esc(S(locale, "tool.scenario"))}</h2>`, extra.scenario);
     // The bench guide: how the calculation is actually used, which is what somebody searching for
@@ -423,7 +444,7 @@ for (const locale of LOCALES) {
         // few kinds of site, so this is unlikely to change how the result looks; it costs nothing and
         // it states plainly what the page holds.
         ...(extra.faq && extra.faq.length ? [{ "@context": "https://schema.org", "@type": "FAQPage",
-          mainEntity: extra.faq.map(([q, a]) => ({ "@type": "Question", name: q,
+          mainEntity: [...extra.faq, ...((TOOL_NOTES[t.id] || {}).faq || [])].map(([q, a]) => ({ "@type": "Question", name: q,
             acceptedAnswer: { "@type": "Answer", text: a } })) }] : []),
       ],
     });
@@ -448,6 +469,7 @@ function recipeBody(slug) {
     "<tr>" + cells.map((c, i) => (i === 0 ? `<th scope="row">${c}</th>` : `<td>${c}</td>`)).join("") + "</tr>").join("\n");
   const related = (r.related || []).filter((id) => tools.some((t) => t.id === id));
   const primary = related[0];
+  const n = RECIPE_NOTES[slug] || {};
   return [
     `<h1 class="seo-h1">${esc(r.h1)}</h1>`,
     r.intro,
@@ -462,7 +484,11 @@ function recipeBody(slug) {
     "<ol>\n" + r.steps.map((x) => `  <li>${x}</li>`).join("\n") + "\n</ol>",
     "<h2>What goes wrong</h2>",
     "<ul>\n" + r.pitfalls.map((x) => `  <li>${x}</li>`).join("\n") + "\n</ul>",
-    r.faq && r.faq.length ? "<h2>FAQ</h2>\n" + r.faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${a}</p>`).join("\n") : "",
+    n.why ? "<h2>What each component does</h2>\n" + n.why : "",
+    n.example ? "<h2>Worked example</h2>\n" + n.example : "",
+    n.use ? "<h2>Using it at the bench</h2>\n" + n.use : "",
+    n.storage ? "<h2>Storage and shelf life</h2>\n" + n.storage : "",
+    recipeFaq(slug).length ? "<h2>FAQ</h2>\n" + recipeFaq(slug).map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${a}</p>`).join("\n") : "",
     related.length > 1 ? "<h2>Calculators for this</h2>\n<div class=\"tool-index\"><p>"
       + related.map((id) => `<a href="${id}-calculator">${esc(toolText(EN, tools.find((t) => t.id === id)).title)}</a>`).join(" &middot; ")
       + "</p></div>" : "",
@@ -482,8 +508,8 @@ for (const slug of recipeSlugs) {
     step: r.steps.map((x, i) => ({ "@type": "HowToStep", position: i + 1, text: x.replace(/<[^>]+>/g, "") })),
     isPartOf: { "@type": "WebSite", name: "Xook", url: SITE + "/" },
   };
-  const faqLd = r.faq && r.faq.length ? `\n<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage",
-    mainEntity: r.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) })}</script>\n` : "";
+  const faqLd = recipeFaq(slug).length ? `\n<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: recipeFaq(slug).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) })}</script>\n` : "";
   out[recipeFile(slug)] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")
@@ -548,6 +574,7 @@ for (const slug of recipeSlugs) {
  * the numbers came from, and a button into the calculator that uses them.
  */
 const refName = (slug) => esc(REFERENCE[slug].name);
+const REF_NOTES = loadNotes("reference");
 // A table's cells are written as HTML (entities, <sup>, <sub>); the first cell of a row is its header.
 function refTable(t) {
   const head = "<tr>" + t.head.map((c) => `<th>${c}</th>`).join("") + "</tr>";
@@ -572,6 +599,7 @@ function referenceBody(slug) {
   };
   // Enzymes lead with the restriction calculator; ladders with gel densitometry.
   const primary = related[0];
+  const n = REF_NOTES[slug] || {};
   return [
     `<h1 class="seo-h1">${esc(r.h1)}</h1>`,
     r.intro,
@@ -579,6 +607,10 @@ function referenceBody(slug) {
     primary ? `<p class="recipe-cta"><a class="btn btn-primary" href="${primary}-calculator">${cta[primary] || `Open the ${title(primary)} calculator`}</a></p>` : "",
     "<h2>Practical notes</h2>",
     "<ul>\n" + r.tips.map((x) => `  <li>${x}</li>`).join("\n") + "\n</ul>",
+    n.how ? "<h2>How to read and use these values</h2>\n" + n.how : "",
+    n.example ? "<h2>Worked example</h2>\n" + n.example : "",
+    n.details ? "<h2>At the bench</h2>\n" + n.details : "",
+    n.faq && n.faq.length ? "<h2>Common questions</h2>\n" + n.faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${a}</p>`).join("\n") : "",
     "<h2>Where the numbers come from</h2>",
     "<p>" + r.sources.map((x) => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.label)} &#8599;</a>`).join(" &middot; ")
       + "</p>\n<p class=\"hint\">Vendors revise products and lots. Treat these tables as a quick reference and confirm against the datasheet that shipped with your own lot before you rely on a value.</p>",
@@ -833,6 +865,31 @@ function lastmodFor(file, html) {
   return date;
 }
 
+// Thin-page gate. Every generated page is measured by the words a crawler can read without running
+// JavaScript (the static article or main body, minus the link index, navigation and scripts). A page
+// under THIN_WORDS is marked noindex,follow and dropped from the sitemap; all others lose the placeholder.
+// The aim is zero such pages: expand them rather than hide them. Any page caught here is printed.
+const THIN_WORDS = 600;
+const staticWords = (html) => {
+  const m = html.match(/<main class="static-body">([\s\S]*?)<\/main>/) || html.match(/<article id="page-info"[^>]*>([\s\S]*?)<\/article>/);
+  if (!m) return null;
+  const text = m[1].replace(/<div class="tool-index">[\s\S]*?<\/div>/g, " ").replace(/<(script|style|nav)[\s\S]*?<\/\1>/g, " ")
+    .replace(/<[^>]+>/g, " ").replace(/&[#\w]+;/g, " ");
+  return (text.match(/[A-Za-z0-9][\w'.%\/-]*/g) || []).length;
+};
+const thinPages = new Set();
+for (const f of Object.keys(out)) {
+  if (!f.endsWith(".html") || /^google[0-9a-f]+\.html$/.test(f)) continue;
+  const words = staticWords(out[f]);
+  if (words === null) continue;
+  if (words < THIN_WORDS) {
+    thinPages.add(f);
+    out[f] = out[f].replace("<!--robots-->", '<meta name="robots" content="noindex, follow">');
+    console.warn(`THIN PAGE (${words} words): ${f} is marked noindex and left out of sitemap.xml`);
+  }
+}
+for (const f of Object.keys(out)) if (f.endsWith(".html")) out[f] = out[f].replace("<!--robots-->", "");
+
 const sitemapEntries = [];
 for (const locale of LOCALES) {
   for (const slug of recipeSlugs) {
@@ -858,6 +915,9 @@ for (const locale of LOCALES) {
 const alternates = (page) => (!multilingual ? "" : LOCALES
   .map((l) => `\n    <xhtml:link rel="alternate" hreflang="${l.htmlLang}" href="${pageUrl(page, l)}"/>`)
   .join("") + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl(page, EN)}"/>\n  `);
+for (let i = sitemapEntries.length - 1; i >= 0; i--) {
+  if ([...thinPages].some((f) => sitemapEntries[i].loc.endsWith("/" + f.replace(/\.html$/, "")) || sitemapEntries[i].loc.endsWith("/" + f))) sitemapEntries.splice(i, 1);
+}
 const urls = sitemapEntries.map((e) => e.loc);
 out[LASTMOD_FILE] = JSON.stringify(nextLastmod, null, 1) + "\n";
 out["sitemap.xml"] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"' +

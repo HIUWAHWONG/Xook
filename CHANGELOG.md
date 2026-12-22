@@ -2,7 +2,7 @@
 
 ## 5.1.0 (2026-12-22)
 
-- [Protocols &amp; Guides](#/molarity) adds eight long methodology guides (qPCR design and MIQE, Western blot normalisation, Gibson vs Golden Gate vs ligation, SPRI bead size selection, journal figures, lab automation, buffer chemistry, cell seeding and IC50 fitting), each linked to the calculators it uses, plus new Terms of Use and Contact pages and a full footer on every page.
+- [Protocols &amp; Guides](#/molarity) adds eight long methodology guides (qPCR design and MIQE, Western blot normalisation, Gibson vs Golden Gate vs ligation, SPRI bead size selection, journal figures, lab automation, buffer chemistry, cell seeding and IC50 fitting), each linked to the calculators it uses, plus new Terms of Use and Contact pages and a full footer on every page. Every calculator, recipe and reference page now carries a worked example, notes on limits and extra FAQ entries (600+ words of static text), and the build refuses to index any page under 600 words.
 
 ## 5.0.0 (2026-12-22)
 

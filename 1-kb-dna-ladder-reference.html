@@ -6,7 +6,7 @@
   <title>1 kb DNA Ladder Band Sizes, 250 to 10,000 bp | Xook</title>
   <meta name="description" content="1 kb DNA Ladder band sizes: Thermo GeneRuler 1 kb (250 to 10,000 bp, 14 bands) and NEB 1 kb DNA Ladder N3232 (500 to 10,002 bp, with ng per band), plus loading advice.">
   <link rel="canonical" href="https://xook.uk/1-kb-dna-ladder-reference">
-  <!--robots-->
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="article">
@@ -87,6 +87,17 @@
         <li><b>It is too sparse for 100&ndash;500 bp fragments.</b> Under 500&nbsp;bp use a 100&nbsp;bp or 50&nbsp;bp ladder instead.</li>
         <li><b>Sizes are not exact multiples of 1,000 on every ladder.</b> NEB&rsquo;s big bands are 10,002, 8,001 and so on; round them only when you are reading a gel, not when you are calculating.</li>
       </ul>
+      <h2>How to read and use these values</h2>
+      <p>This page covers two products that share a name and differ in content: the Thermo GeneRuler 1 kb ladder with 14 bands from 250 to 10,000 bp, and the sparser NEB 1 kb ladder with 11 bands from 500 to 10,002 bp. The Thermo ladder has evenly spaced bands in the 1&ndash;6 kb range (every 1 kb, with extra 3,500 and 2,500 bp bands), which makes it good for judging the size of restriction fragments and large PCR products. NEB lists band masses, so its ladder can be used for rough quantification at the stated 0.5 &micro;g load, in which the 3,001 bp band holds a quarter of the DNA.</p>
+      <h2>Worked example</h2>
+      <p>On a 0.8% agarose gel the Thermo 3,000 bp band is at 18 mm and the 2,500 bp band at 21 mm, and a sample band sits at 19.5 mm, halfway between them. On a logarithmic scale the midpoint is log<sub>10</sub>(3,000) = 3.477 and log<sub>10</sub>(2,500) = 3.398, so the sample is at 10<sup>3.438</sup> = 2,740 bp (not the arithmetic mean of 2,750 bp, but close, since the bands are near each other). Wider gaps give larger differences between a linear and a logarithmic interpolation, which is why you should always use the two nearest bands and a log scale.</p>
+      <h2>At the bench</h2>
+      <p>For plasmid digests, choose a gel that resolves your expected fragments: for fragments between 1 and 10 kb a 0.7&ndash;1% gel is appropriate; below 1 kb, increase the percentage or use a 100 bp ladder. Large DNA runs slowly and diffuses; running at low voltage (about 5 V/cm) improves sharpness above 5 kb. Supercoiled plasmid DNA runs faster than the linear marker of the same length, often at roughly two-thirds of its size, so a plasmid cannot be sized against a linear ladder unless it is linearised first. Because the Thermo page gives no band masses, do not use it to estimate DNA amount.</p>
+      <h2>Common questions</h2>
+      <h3>What is the brightest band on each ladder?</h3>
+      <p>On the NEB ladder it is the 3,001 bp band, which holds about 25% of the mass. The Thermo user guide does not mark a bright band for the sizes listed, so do not assume the same pattern.</p>
+      <h3>Which 1 kb ladder should I use for cloning checks?</h3>
+      <p>Either is adequate for sizing digests. If you want to estimate how much DNA you can recover from a gel band, prefer the ladder that lists its masses and load it as stated.</p>
       <h2>Where the numbers come from</h2>
       <p><a href="https://documents.thermofisher.com/TFS-Assets/LSG/manuals/MAN0013004_GeneRuler_1kb_DNALadder_250ug_UG.pdf" target="_blank" rel="noopener">Thermo GeneRuler 1 kb user guide (MAN0013004) &#8599;</a> &middot; <a href="https://www.neb.com/en-us/products/n3232-1-kb-dna-ladder" target="_blank" rel="noopener">NEB N3232 product page &#8599;</a></p>
       <p class="hint">Vendors revise products and lots. Treat these tables as a quick reference and confirm against the datasheet that shipped with your own lot before you rely on a value.</p>

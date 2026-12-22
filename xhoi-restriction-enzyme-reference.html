@@ -6,7 +6,7 @@
   <title>XhoI: Recognition Site, CpG Methylation Sensitivity &amp; Buffer | Xook</title>
   <meta name="description" content="XhoI reaction parameters: C^TCGAG site, 5' TCGA overhang, 37 C, rCutSmart Buffer, 65 C heat inactivation, CpG methylation impaired, and buffer activity.">
   <link rel="canonical" href="https://xook.uk/xhoi-restriction-enzyme-reference">
-  <!--robots-->
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="article">
@@ -73,6 +73,17 @@
         <li><b>Genomic and mammalian DNA may resist.</b> CpG methylation impairs XhoI, so a site that cuts a plasmid from E. coli can be only partly cut in methylated genomic DNA. Use more enzyme and a longer digest, and check the result.</li>
         <li><b>Give the site some room.</b> Enzymes cut poorly at the very end of a fragment; add a few extra bases outside the site on a PCR primer and check NEB&rsquo;s end-of-fragment cleavage chart.</li>
       </ul>
+      <h2>How to read and use these values</h2>
+      <p>XhoI is one of the easiest enzymes to combine with others. NEB recommends rCutSmart, and the activity table shows 100% in r2.1, r3.1 and rCutSmart and 75% in r1.1, so it can usually be added to a double digest without a change of buffer. The one sensitivity to note is CpG methylation, which impairs cutting at CTCGAG when the central CG is methylated. Plasmid DNA from E. coli is not CpG-methylated, but genomic DNA from mammals and plants often is, so a digest that works on a plasmid may be incomplete on genomic DNA.</p>
+      <h2>Worked example</h2>
+      <p>Directional cloning with a SalI/XhoI pair is a classic trap and a classic trick. XhoI (C^TCGAG) and SalI (G^TCGAC) both leave a 5&prime;-TCGA overhang, so a fragment cut with XhoI at one end and a vector cut with SalI at one end can ligate together. The hybrid junction (GTCGAG or CTCGAC) is no longer recognised by either enzyme, so you cannot re-cut it; this is useful to destroy a site on purpose and a nuisance when you expected to recover it. For a 5 kb vector digested with XhoI, use 10 units per microgram for 1 hour at 37&nbsp;&deg;C in rCutSmart and heat-inactivate at 65&nbsp;&deg;C for 20 minutes.</p>
+      <h2>At the bench</h2>
+      <p>Enzymes need a few bases of DNA on either side of the site to bind, so when you put XhoI sites into PCR primers, add four to six extra bases 5&prime; of the site; a site at the very end of a PCR product will not cut well. A digest that has gone to completion should show a single linear band when the plasmid has one XhoI site; a faint supercoiled band at the bottom means incomplete digestion, which more enzyme or a cleaner DNA prep usually fixes. The enzyme is useful in expression vectors, where it often sits at the 3&prime; end of the multiple cloning site, in combination with NdeI at the 5&prime; end.</p>
+      <h2>Common questions</h2>
+      <h3>Can I use XhoI and SalI interchangeably?</h3>
+      <p>Their overhangs are identical, so ends from either can be ligated, but their recognition sites are not, and the hybrid is cut by neither. Choose by what you need to cut later, not by the overhang.</p>
+      <h3>What does CpG &amp;lsquo;impaired&amp;rsquo; mean?</h3>
+      <p>NEB uses it for enzymes that cut a methylated site more slowly or incompletely. With genomic DNA from mammals, use more enzyme or a longer digest, or work with PCR amplicons or plasmids that are not CpG-methylated.</p>
       <h2>Where the numbers come from</h2>
       <p><a href="https://www.neb.com/en-us/products/r0146-xhoi" target="_blank" rel="noopener">NEB XhoI (R0146) &#8599;</a></p>
       <p class="hint">Vendors revise products and lots. Treat these tables as a quick reference and confirm against the datasheet that shipped with your own lot before you rely on a value.</p>
