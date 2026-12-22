@@ -76,6 +76,21 @@
       const notes = h("div");
       const errorEl = h("p", { class: "fig-error" });
       let current = null;
+      /** Source Data and legend for the terms on screen: exactly what the input table said, nothing recomputed. */
+      const buildSource = () => {
+        if (!current) return null;
+        const rows = current.rows;
+        return {
+          what: "Terms from the supplied enrichment table, " + (st.mode === "dot" ? "as a dot plot" : st.style === "bar" ? "as a bar plot" : "as a lollipop plot") + ": the top " + rows.length + " of "
+            + current.passing + " terms passing the threshold, sorted by " + (AXES[st.sortBy] || AXES.nlp).label + "; colour shows \u2212log10 of the " + (rows.some((r) => r.adjusted) ? "FDR" : "P value") + " and size the gene count.",
+          columns: ["Term", "Gene_Count", "Gene_Ratio", "Rich_Factor", "P_or_FDR", "Adjusted", "Minus_log10_P_or_FDR"],
+          rows: rows.map((r) => [r.term, r.count, r.geneRatio, r.richFactor, r.p, r.adjusted ? "yes" : "no", r.nlp]),
+          comments: ["P values are as supplied in the input table: Xook does not recompute them."],
+          nText: "Gene counts are taken from the table.",
+          errorBar: "none",
+          testText: "Enrichment statistics were computed by the tool that produced the input table; Xook plots them and ran no test of its own.",
+        };
+      };
       const save = () => { store.touch(); run(); };
 
       // The table input: a Visual Grid and a paste box over one text. The contract names the columns;
@@ -126,7 +141,7 @@
           h("details", { class: "card fig-appearance", open: "" }, h("summary", null, "Plot"),
             h("div", { class: "fig-opts" }, mode.el, style.el, xAxis.el, sortBy.el, topN.el, maxP.el, scale.el, labelChars.el, longNames.el)),
         ],
-        stage: [note.el, alertsBox, stage, F.exportBar(() => stage.querySelector("svg"), "enrichment"), errorEl, notes],
+        stage: [note.el, alertsBox, stage, F.exportBar(() => stage.querySelector("svg"), "enrichment", [], { source: buildSource }), errorEl, notes],
       });
 
       // ---------- drawing ----------

@@ -47,6 +47,7 @@
       let labelMode = "smart", labelUserSet = false, lastN = 0;
       const modeSel = h("select", { "data-no-remember": "", "aria-label": "Labels", onchange: () => { labelMode = modeSel.value; labelUserSet = true; runPCA(); } },
         [["smart", "Smart"], ["hover", "Hover"], ["off", "Off"]].map(([v, t]) => h("option", { value: v }, t)));
+      let source = null;
       let figSize = "auto";
       const sizeSel = XK.figui.sizePicker(figSize, (v) => { figSize = v; runPCA(); });
       const err = h("div", { class: "fig-error" }, "");
@@ -60,7 +61,7 @@
         ]),
         note.el,
         h("div", { style: "overflow-x:auto;text-align:center" }, [stage]),
-        XK.figui.exportBar(() => stage.querySelector("svg"), "pca")
+        XK.figui.exportBar(() => stage.querySelector("svg"), "pca", [], { source: () => source })
       ]);
       function runPCA() {
         err.textContent = "";
@@ -143,6 +144,13 @@
           });
         }
         stage.appendChild(fig.svg);
+        source = {
+          what: "Principal component analysis of " + features.length + " features across " + nS + " samples (" + (useLog ? "log2(x + 1)" : "untransformed")
+            + ", mean-centred per feature): each point is one sample, PC1 " + var1 + "% and PC2 " + var2 + "% of the variance.",
+          comments: ["PC1 explains " + var1 + "% and PC2 " + var2 + "% of the variance."],
+          columns: ["Sample", "PC1", "PC2"], rows: samples.map((nm, i) => [nm, pc1[i], pc2[i]]),
+          nText: "n = " + nS + " samples.",
+        };
         const warn = [];
         if (nS < 6) warn.push("Only " + nS + " samples: a PCA on so few points can be driven by one sample, so confirm any pattern with more replicates.");
         if (res.components[0].explained + res.components[1].explained < 40) warn.push("PC1 and PC2 together explain only " + (res.components[0].explained + res.components[1].explained).toFixed(1) + "% of the variance: the plot hides most of the structure in the data.");

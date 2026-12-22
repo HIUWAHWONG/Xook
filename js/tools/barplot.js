@@ -28,6 +28,7 @@
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });
       const methodsRow = XK.methodsCite.row();
+      let source = null;   // what the last figure showed, for Source Data (.csv) and Copy Legend
 
       // One column per group, replicates down the rows; "+ Add group" appends a column.
       const dataField = XK.dataTable.create({ name: "barplot", label: "Data (one column per group)", text: st.data, minRows: 6,
@@ -72,12 +73,13 @@
               F.field("Test", testSel), F.field("Brackets", brSel))),
           look.el,
         ],
-        stage: [stage, F.exportBar(() => stage.firstChild, "figure"), errorEl, readout],
+        stage: [stage, F.exportBar(() => stage.firstChild, "figure", [], { source: () => source }), errorEl, readout],
       });
 
       function draw() {
         errorEl.textContent = "";
         stage.innerHTML = ""; readout.innerHTML = "";
+        source = null;
         methodsRow.set(() => "");
         const v = look.v;
         const parsed = F.columnGroups(st.data);
@@ -149,6 +151,26 @@
           fig.bracket(p.i, p.j, Math.min(y, fig.yRange()[1]), S.stars(p.padj));
         }
         stage.appendChild(fig.svg);
+
+        // ---- Source Data and legend: only what was computed and drawn above ----
+        {
+          const mw = st.test === "mann-whitney", pairedT = st.paired && !mw;
+          const kind = mw ? "two-sided Mann\u2013Whitney U tests (normal approximation with tie and continuity correction)"
+            : pairedT ? "two-sided paired t tests" : "two-sided Welch\u2019s t tests (unequal variances)";
+          const barsDrawn = st.style !== "box" && st.error !== "none" && groups.some((g) => g.length > 1);
+          source = {
+            what: st.style === "bar" ? "Bars show the group mean" + (st.points ? ", with individual replicates overlaid" : "") + "."
+              : st.style === "dot" ? "Dots show individual replicates; the line marks the group mean."
+              : "Boxes show the median and quartiles (linear interpolation), with whiskers to the minimum and maximum.",
+            groups: names.map((n, i) => ({ name: n, values: groups[i], mean: d[i].mean, sd: d[i].sd, sem: d[i].sem, n: d[i].n })),
+            errorBar: barsDrawn ? { sd: "SD", sem: "SEM", ci: "95% CI" }[st.error] : "none",
+            tests: (overall ? [{ label: "All groups", test: "One-way ANOVA", p: overall.p, n: all.length }] : [])
+              .concat(pairs.map((p) => ({ label: names[p.i] + " vs " + names[p.j], test: p.test || "", p: p.p, padj: p.padj }))),
+            testText: !pairs.length ? "" : (groups.length > 2 ? "A one-way ANOVA across all groups was followed by pairwise comparisons with " + kind + " and Holm\u2013Bonferroni correction."
+              : "The two groups were compared with " + kind.replace(/tests/, "test").replace(/^two/, "a two") + "."),
+            starKey: pairs.length && st.brackets !== "none" ? "*P < 0.05, **P < 0.01, ***P < 0.001, ****P < 0.0001; ns, not significant" + (groups.length > 2 ? " (Holm-adjusted P)." : ".") : "",
+          };
+        }
 
         // ---- numbers ----
         readout.appendChild(h("div", { class: "table-wrap" }, h("table", null,

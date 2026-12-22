@@ -35,6 +35,7 @@
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });
       const methodsRow = XK.methodsCite.row();
+      let source = null;   // for Source Data (.csv) and Copy Legend
 
       // A dose column and one response column per compound; a repeated dose row is a replicate.
       const dataField = XK.dataTable.create({ name: "doseresponse", label: "Data", text: st.data, minRows: 8, ensureHeader: true,
@@ -61,11 +62,12 @@
             h("p", { class: "fig-hint" }, "First column the dose, then one column per compound. Repeat a dose on another row to add replicates. A dose of 0 is kept out of the fit, which needs a log scale.")),
           look.el,
         ],
-        stage: [stage, F.exportBar(() => stage.firstChild, "dose-response"), errorEl, readout],
+        stage: [stage, F.exportBar(() => stage.firstChild, "dose-response", [], { source: () => source }), errorEl, readout],
       });
 
       function draw() {
         errorEl.textContent = ""; stage.innerHTML = ""; readout.innerHTML = "";
+        source = null;
         methodsRow.set(() => "");
         const v = look.v;
         const rows = F.parseGrid(st.data);
@@ -158,6 +160,20 @@
           if (f.r2 < 0.9) warn.push({ level: "err", text: cv.name + ": r\u00b2 is " + P.fmtVal(f.r2, 3) + ", so the curve does not describe the readings well. Check for an outlier or a pasted column in the wrong order." });
         });
         const wEl = XK.benchAlerts(warn); if (wEl) readout.appendChild(wEl);
+        // Source Data and legend: the doses and replicates as drawn, and the fit as fit4PL returned it.
+        {
+          const barsDrawn = !!st.errorBars && curves.some((c) => c.doses.some((d) => d.ys.length > 1));
+          source = {
+            what: "Symbols show the mean response at each dose" + (st.showPoints ? " with individual replicates as faint points" : "") + "; lines are four-parameter logistic fits"
+              + (st.normalise ? " to data normalised to each curve\u2019s own minimum and maximum (0\u2013100%)" : "") + ".",
+            groups: [].concat(...curves.map((cv) => cv.doses.filter((d) => d.x > 0).map((d) => ({ name: cv.name + " @ " + d.x, values: d.ys, mean: d.mean, sd: d.sd, sem: d.sem, n: d.n })))),
+            errorBar: barsDrawn ? "SD" : "none",
+            nText: F.perText([].concat(...curves.map((cv) => cv.doses.filter((d) => d.x > 0))), "dose"),
+            comments: curves.filter((c) => c.fit).map((c) => c.name + ": " + label + " = " + P.fmtVal(c.fit.mid) + (c.fit.ci95 ? " (95% CI " + P.fmtVal(c.fit.ci95[0]) + " to " + P.fmtVal(c.fit.ci95[1]) + ")" : "")
+              + ", Hill slope " + P.fmtVal(c.fit.hill) + ", bottom " + P.fmtVal(c.fit.bottom) + ", top " + P.fmtVal(c.fit.top) + ", r2 " + P.fmtVal(c.fit.r2, 4) + ", 4PL"),
+            testText: "Curves were fitted with a four-parameter logistic model by nonlinear least squares on all individual readings; no hypothesis test between curves was applied.",
+          };
+        }
         const fBar = XK.formulaBar(lines.join(" | ")); if (fBar) readout.appendChild(fBar);
         // Copy Methods: the fit exactly as fit4PL ran it, with the options chosen now.
         methodsRow.set(() => XK.methodsCite.build((cite) => {

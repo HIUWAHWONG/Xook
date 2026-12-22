@@ -67,6 +67,7 @@
       const stage = h("div", { class: "fig-stage" });
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });
+      let source = null;   // for Source Data (.csv) and Copy Legend
       const save = () => { store.touch(); draw(); };
 
       // ---- which job are we doing ----
@@ -119,7 +120,7 @@
       F.frame(root, {
         controls: [h("section", { class: "card" }, mode.el), simCard, dataCard, look.el],
         stage: [h("div", { class: "fig-actions chart-switch" }, chartSeg.el), stage,
-          F.exportBar(() => stage.firstChild, "enzyme-kinetics"), errorEl, readout],
+          F.exportBar(() => stage.firstChild, "enzyme-kinetics", [], { source: () => source }), errorEl, readout],
       });
 
       function refresh() {
@@ -183,6 +184,17 @@
           }
         }
         stage.appendChild(fig.svg);
+        {
+          const ptsC = [];
+          const lo0 = st.chart === "mm" ? 0 : 0, hi0 = Math.max(base.km, app.km) * 8;
+          for (let k = 0; k <= 40; k++) { const x = lo0 + (hi0 - lo0) * k / 40; ptsC.push([x, (app.vmax * x) / (app.km + x)]); }
+          source = {
+            what: "Simulated Michaelis\u2013Menten curve (Vmax " + P.fmtVal(app.vmax) + ", Km " + P.fmtVal(app.km) + (inhibited ? "; " + INHIBITORS.find((i) => i.value === st.inhibitor).label + " inhibition at [I]/Ki = " + st.ratio.toFixed(1) : "") + "). No data were measured.",
+            columns: ["Substrate", "Rate_simulated"], rows: ptsC,
+            comments: ["Simulated from the model; these are not measurements."],
+            nText: "No replicates: the curve is calculated from the parameters.",
+          };
+        }
 
         const name = INHIBITORS.find((i) => i.value === st.inhibitor).label;
         const rows = [
@@ -229,6 +241,19 @@
         fig.line([[fit.km, 0], [fit.km, fit.vmax / 2]], { color: col, width: 1, dash: "3 4" });
         for (const p of pts) fig.point(p.x, p.y, { size: 4.5, fill: col, stroke: "#fff", strokeWidth: 1 });
         stage.appendChild(fig.svg);
+        {
+          // Readings at the same substrate concentration form one group.
+          const by = new Map();
+          for (const p of pts) { if (!by.has(p.x)) by.set(p.x, []); by.get(p.x).push(p.y); }
+          source = {
+            what: "Symbols are the measured initial rates; the line is the Michaelis\u2013Menten equation fitted to the readings themselves (Km " + P.fmtVal(fit.km) + ", Vmax " + P.fmtVal(fit.vmax) + ").",
+            groups: Array.from(by.entries()).sort((a, b) => a[0] - b[0]).map(([x, ys]) => { const d = S.describe(ys); return { name: "[S] = " + x, values: ys, mean: d.mean, sd: d.sd, sem: d.sem, n: d.n }; }),
+            errorBar: "none",
+            nText: F.perText(Array.from(by.values()).map((ys) => ({ n: ys.length })), "substrate concentration"),
+            comments: ["Fit: Km = " + P.fmtVal(fit.km) + (isFinite(fit.seKm) ? " +/- " + P.fmtVal(fit.seKm) + " SE" : "") + ", Vmax = " + P.fmtVal(fit.vmax) + (isFinite(fit.seVmax) ? " +/- " + P.fmtVal(fit.seVmax) + " SE" : "") + ", r2 = " + P.fmtVal(fit.r2, 5) + ", " + fit.n + " readings, " + fit.df + " df"],
+            testText: "Km and Vmax were fitted by nonlinear least squares to the individual readings; no hypothesis test was applied.",
+          };
+        }
 
         if (st.showLB) {
           const lbPts = pts.filter((p) => p.x > 0 && p.y > 0);
@@ -275,7 +300,7 @@
       }
 
       function draw() {
-        errorEl.textContent = ""; stage.innerHTML = ""; readout.innerHTML = "";
+        errorEl.textContent = ""; stage.innerHTML = ""; readout.innerHTML = ""; source = null;
         const v = look.v;
         if (st.mode === "simulate") drawSimulator(v); else drawFit(v);
       }

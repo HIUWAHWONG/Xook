@@ -59,6 +59,7 @@
       const stage = h("div", { class: "fig-stage" });
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });
+      let source = null;   // for Source Data (.csv) and Copy Legend
 
       // Standards: a concentration and one or more readings. Unknowns: a name and a reading.
       const stdField = XK.dataTable.create({ name: "standard-curve", label: "Standards", text: st.standards, minRows: 6, ensureHeader: true,
@@ -95,7 +96,7 @@
         look.el,
       ];
       F.frame(root, { controls, stage: [stage, F.exportBar(() => stage.firstChild, "standard-curve",
-        [copyBtn()]), errorEl, readout] });
+        [copyBtn()], { source: () => source }), errorEl, readout] });
 
       let lastRows = [];
       function copyBtn() {
@@ -111,6 +112,7 @@
         errorEl.textContent = "";
         stage.innerHTML = "";
         readout.innerHTML = "";
+        source = null;
         const v = look.v;
         let pairs = F.xyPairs(st.standards);
         if (pairs.length < 3) { errorEl.textContent = "Enter at least three standards: a concentration and a reading on each line."; return; }
@@ -180,6 +182,18 @@
           fig.legend([{ label: "Standards", color: fig.colors[0] }, { label: "Unknowns", color: fig.colors[1] }], { align: "left", x: fig.pad.left });
         }
         stage.appendChild(fig.svg);
+        {
+          const barsDrawn = pts.some((p) => p.ys.length > 1);
+          source = {
+            what: "Symbols show the mean of replicate standards" + (st.showPoints ? " (individual readings as faint points)" : "") + ", the line is the " + (st.fit === "4pl" ? "four-parameter logistic" : "linear") + " standard curve"
+              + (unknowns.length && st.showUnknowns ? ", and diamonds are unknowns read off it" : "") + (offset ? "; readings are blank-subtracted" : "") + ".",
+            groups: pts.map((p) => { const d = S.describe(p.ys); return { name: "Standard " + p.x, values: p.ys, mean: d.mean, sd: d.sd, sem: d.sem, n: d.n }; }),
+            errorBar: barsDrawn ? "SD" : "none",
+            nText: F.perText(pts.map((p) => ({ n: p.ys.length })), "standard concentration"),
+            comments: ["Curve: " + equation + "; r2 = " + P.fmtVal(curve.r2, 5)].concat(unknowns.map((u) => "Unknown " + u.name + ": reading " + P.fmtVal(u.reading) + ", concentration " + P.fmtVal(u.conc) + (u.outside ? " (outside the standards)" : ""))),
+            testText: "The curve was fitted by " + (st.fit === "4pl" ? "nonlinear least squares (four-parameter logistic)" : "ordinary least squares") + " to all individual readings; no hypothesis test was applied.",
+          };
+        }
 
         // ---- numbers ----
         readout.appendChild(h("div", { class: "fig-readout" },

@@ -531,6 +531,69 @@
   /** What the export buttons pass to savePNG for a style. */
   const pngOptions = (st) => ({ transparent: !!st.transparent });
 
+  // ---------- Source Data (.csv) and the figure legend ----------
+  const csvCell = (v) => {
+    if (v === null || v === undefined || (typeof v === "number" && !isFinite(v))) return "";
+    const s = typeof v === "number" ? String(+v.toPrecision(10)) : String(v);
+    return /[",\r\n]/.test(s) || /^\s|\s$/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const SOURCE_COLUMNS = ["Group", "Replicate_ID", "Raw_Value", "Mean", "SD", "SEM", "N", "Statistical_Test", "P_Value", "Adjusted_P_Value"];
+  /**
+   * The Source Data file for a figure: UTF-8 with a byte-order mark (Excel opens it correctly),
+   * `# Tool`, `# Journal Preset` and `# Timestamp` comment lines, then tidy columns. `src` is what the
+   * tool computed: {groups: [{name, values, mean, sd, sem, n}], tests: [{label, test, p, padj}],
+   * comments: [text]} or, for data that is not replicates in groups, {columns, rows}. Nothing is
+   * filled in that the tool did not compute: a missing value is an empty cell.
+   */
+  function sourceDataCSV(src, meta) {
+    meta = meta || {};
+    const lines = ["# Tool: " + (meta.tool || ""), "# Journal Preset: " + (meta.preset || ""), "# Timestamp: " + (meta.timestamp || new Date().toISOString())];
+    if (src.errorBar) lines.push("# Error bars: " + src.errorBar);
+    (src.comments || []).forEach((c) => lines.push("# " + String(c).replace(/[\r\n]+/g, " ")));
+    let columns = SOURCE_COLUMNS, rows = [];
+    if (src.columns) { columns = src.columns; rows = src.rows || []; }
+    else {
+      for (const g of src.groups || []) {
+        const vals = g.values || [];
+        const n = g.n !== undefined ? g.n : vals.length;
+        const stat = [g.mean, n < 2 ? "" : g.sd, n < 2 ? "" : g.sem, n];   // a spread needs at least two values
+        vals.forEach((v, i) => rows.push([g.name, (g.ids && g.ids[i]) || i + 1, v].concat(stat, ["", "", ""])));
+        if (!vals.length) rows.push([g.name, "", ""].concat(stat, ["", "", ""]));
+      }
+      for (const t of src.tests || []) rows.push([t.label, "", "", "", "", "", t.n !== undefined ? t.n : "", t.test || "", t.p, t.padj !== undefined ? t.padj : ""]);
+    }
+    lines.push(columns.join(","));
+    for (const r of rows) lines.push(r.map(csvCell).join(","));
+    return "\uFEFF" + lines.join("\n") + "\n";
+  }
+  /** "n = 3 replicates per dose" (or a range) from a list of groups. */
+  function perText(groups, what) {
+    const ns = (groups || []).map((g) => (g.n !== undefined ? g.n : (g.values || []).length)).filter((n) => n > 0);
+    if (!ns.length) return "";
+    const lo = Math.min(...ns), hi = Math.max(...ns);
+    return "n = " + (lo === hi ? lo : lo + "\u2013" + hi) + " replicate" + (hi === 1 ? "" : "s") + " per " + what + ".";
+  }
+  const ERROR_WORDS = { SD: "the standard deviation (SD)", SEM: "the standard error of the mean (SEM)", "95% CI": "the 95% confidence interval of the mean" };
+  /**
+   * A figure legend built only from what the tool reports: what is drawn, n per group, what the error
+   * bars are, which test was run and the P value key. A tool that ran no test says so.
+   */
+  function legendText(src) {
+    const out = [];
+    if (src.what) out.push(String(src.what).replace(/\s+$/, ""));
+    const groups = (src.groups || []).filter((g) => (g.n !== undefined ? g.n : (g.values || []).length) > 0);
+    if (src.nText) out.push(src.nText);
+    else if (groups.length) {
+      const ns = groups.map((g) => (g.n !== undefined ? g.n : g.values.length));
+      out.push(ns.every((n) => n === ns[0]) ? "n = " + ns[0] + " per group." : "n = " + groups.map((g, i) => g.name + " " + ns[i]).join(", ") + ".");
+    }
+    if (src.errorBar && src.errorBar !== "none") out.push("Error bars show " + (ERROR_WORDS[src.errorBar] || src.errorBar) + ".");
+    else out.push("No error bars are shown.");
+    out.push(src.testText ? src.testText : "No statistical test was applied.");
+    if (src.starKey && (src.tests || []).length) out.push(src.starKey);
+    return out.join(" ");
+  }
+
   // ---------- re-editing a figure from its exported SVG ----------
   let lastLook = null;     // the appearance object of the figure tool on screen, kept for the embedded state
   const pending = { tool: "", look: null, style: null };
@@ -787,5 +850,5 @@
     schedule();
   }
 
-  XK.figui = { sizePicker, withSize, JOURNAL, journalOpts, journalHeightMm, isJournal, panelLetter, bakeToMm, scaleLength, scalePathData, scalePoints, scaleTransform, resolveCssColors, stateMetadata, readSvgState, embedState, printSVGString, preflight, contrastRatio, reEdit, importSVGFile, sizeOptions, parseGrid, columnGroups, xyPairs, num, appearance, figureOpts, dims, exportBar, applyStyle, pngOptions, defaultStyle, PRESETS, STYLE_PALETTES, frame, jumpState, field, select, textInput, checkbox, slider, SIZES };
+  XK.figui = { perText, sourceDataCSV, legendText, SOURCE_COLUMNS, sizePicker, withSize, JOURNAL, journalOpts, journalHeightMm, isJournal, panelLetter, bakeToMm, scaleLength, scalePathData, scalePoints, scaleTransform, resolveCssColors, stateMetadata, readSvgState, embedState, printSVGString, preflight, contrastRatio, reEdit, importSVGFile, sizeOptions, parseGrid, columnGroups, xyPairs, num, appearance, figureOpts, dims, exportBar, applyStyle, pngOptions, defaultStyle, PRESETS, STYLE_PALETTES, frame, jumpState, field, select, textInput, checkbox, slider, SIZES };
 })(typeof globalThis !== "undefined" ? globalThis : this);
