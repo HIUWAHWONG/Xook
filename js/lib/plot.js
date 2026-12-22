@@ -74,6 +74,147 @@
     return (x - Math.floor(x)) * 2 - 1;
   }
 
+  // ---------- physical units, text metrics and scientific notation ----------
+  const MM_PER_PT = 25.4 / 72;            // 0.352778 mm
+  const PX_PER_MM = 96 / 25.4;            // CSS pixels per millimetre
+  const PX_PER_PT = 96 / 72;
+  const ptToMm = (pt) => pt * MM_PER_PT;
+  const mmToPx = (mm) => mm * PX_PER_MM;
+
+  // Advance widths of Arial/Helvetica in 1/1000 em for ASCII 32..126: the deterministic fallback
+  // used when no canvas is available (Node tests) and the reference for what "about right" means.
+  const ARIAL_W = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+    556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
+    1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
+    667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
+    333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
+    556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584];
+  /** Width in mm of a string set in Arial, from the table above (no DOM). */
+  function measureTextFallbackMm(text, fontPt, fontWeight) {
+    const bold = fontWeight === "bold" || Number(fontWeight) >= 600;
+    let em = 0;
+    for (const ch of String(text)) {
+      const c = ch.codePointAt(0);
+      if (c >= 32 && c <= 126) em += ARIAL_W[c - 32];
+      else if (c >= 0x2070 && c <= 0x209f || c === 0xb2 || c === 0xb3 || c === 0xb9) em += 380;   // superscripts
+      else if (c === 0xd7 || c === 0x2212) em += 584;                                           // times, minus
+      else if (c === 0xb0) em += 400;
+      else if (c === 0xb5 || c === 0x3bc) em += 576;
+      else if (c >= 0x2e80) em += 1000;                                                         // CJK and wide forms
+      else em += 556;
+    }
+    return (em / 1000) * fontPt * MM_PER_PT * (bold ? 1.07 : 1);
+  }
+  let measureCtx;
+  function canvasContext() {
+    if (measureCtx !== undefined) return measureCtx;
+    measureCtx = null;
+    try {
+      if (typeof document !== "undefined" && typeof document.createElement === "function") {
+        const c = document.createElement("canvas").getContext("2d");
+        if (c && typeof c.measureText === "function") measureCtx = c;
+      }
+    } catch (e) { measureCtx = null; }
+    return measureCtx;
+  }
+  /**
+   * Width of a string in millimetres when set at `fontPt` points. An offscreen canvas measures the
+   * real glyphs of the font family; without one (Node) the Arial table above stands in, so a test
+   * gets the same answer every run. Measuring happens at 100 px and is scaled, so hinting at small
+   * sizes cannot make a 5 pt label measure differently from a 50 pt one.
+   */
+  function measureTextMm(text, fontPt, fontWeight, family) {
+    text = String(text);
+    const ctx = canvasContext();
+    if (ctx) {
+      try {
+        ctx.font = `${fontWeight || "normal"} 100px ${family || FONTS.sans}`;
+        const w = ctx.measureText(text).width;
+        if (w > 0 && isFinite(w)) return (w / 100) * fontPt * MM_PER_PT;
+      } catch (e) { /* fall through */ }
+    }
+    return measureTextFallbackMm(text, fontPt, fontWeight);
+  }
+
+  const SUPERSCRIPT = { "0": "\u2070", "1": "\u00b9", "2": "\u00b2", "3": "\u00b3", "4": "\u2074", "5": "\u2075",
+    "6": "\u2076", "7": "\u2077", "8": "\u2078", "9": "\u2079", "-": "\u207b", "+": "\u207a" };
+  /**
+   * Scientific notation with true Unicode superscripts: 1.2 \u00d7 10\u207b\u2075 rather than 1.2e-5.
+   * `sig` significant figures (trailing zeros dropped); opts.compact writes a bare power of ten
+   * (10\u207b\u2075) when the mantissa is 1, which is how a log axis is labelled.
+   */
+  function formatScientificUnicode(num, sig, opts) {
+    const v = Number(num);
+    if (!isFinite(v)) return "\u2014";
+    if (v === 0) return "0";
+    const parts = v.toExponential(Math.max(0, (sig || 3) - 1)).split("e");
+    const mant = String(Number(parts[0])), exp = parseInt(parts[1], 10);
+    const sup = String(exp).split("").map((c) => SUPERSCRIPT[c] || c).join("");
+    if (opts && opts.compact && (mant === "1" || mant === "-1")) return (mant === "-1" ? "\u2212" : "") + "10" + sup;
+    return mant.replace("-", "\u2212") + " \u00d7 10" + sup;
+  }
+  /** An axis tick: plain digits in the middle range, Unicode scientific notation outside it. */
+  function fmtAxis(v, step, typographic) {
+    if (v === 0) return "0";
+    const a = Math.abs(v);
+    const s = a >= 1e5 || a < 1e-4 ? formatScientificUnicode(v, 2, { compact: true }) : fmtTick(v, step);
+    return typographic ? s.replace(/^-/, "\u2212") : s;
+  }
+
+  /** Break a label into lines no wider than maxMm at the given size, on spaces; words longer than a line stay whole. */
+  function wrapMm(text, maxMm, fontPt, fontWeight, family) {
+    const out = [];
+    for (const para of String(text).split("\n")) {
+      let line = "";
+      for (const word of para.split(/\s+/).filter(Boolean)) {
+        const next = line ? line + " " + word : word;
+        if (line && measureTextMm(next, fontPt, fontWeight, family) > maxMm) { out.push(line); line = word; } else line = next;
+      }
+      out.push(line);
+    }
+    return out;
+  }
+
+  /** Point opacity for a cloud of n points: dense clouds stay see-through enough to show their core. */
+  function densityAlpha(n) {
+    return Math.min(0.9, Math.max(0.18, 180 / Math.sqrt(Math.max(1, n))));
+  }
+  /** Point radius in mm for n points on a figure widthMm wide: smaller for bigger clouds and narrower columns. */
+  function densityRadiusMm(n, widthMm) {
+    const base = Math.min(0.75, Math.max(0.3, (widthMm || 89) / 140));
+    return Math.max(0.2, base * Math.min(1, Math.sqrt(150 / Math.max(1, n))));
+  }
+  /**
+   * Beeswarm offsets: points that would overlap are moved sideways, nearest to the centre first,
+   * so every replicate stays visible. `ys` are vertical pixel positions, `r` the marker radius in
+   * the same unit; the result is one offset per point (same order) and never exceeds
+   * +/- maxHalf, so a swarm cannot spill out of its bar. Deterministic.
+   */
+  function beeswarm(ys, r, maxHalf) {
+    const order = ys.map((y, i) => i).sort((a, b) => ys[a] - ys[b] || a - b);
+    const placed = [], out = new Array(ys.length).fill(0);
+    const d = 2 * r;
+    for (const i of order) {
+      const near = placed.filter((p) => Math.abs(p.y - ys[i]) < d);
+      const cands = [0];
+      for (const p of near) {
+        const dx = Math.sqrt(Math.max(0, d * d - (p.y - ys[i]) * (p.y - ys[i])));
+        cands.push(p.x + dx, p.x - dx);
+      }
+      cands.sort((a, b) => Math.abs(a) - Math.abs(b) || b - a);
+      let x = 0;
+      for (const c of cands) {
+        if (near.every((p) => (p.x - c) * (p.x - c) + (p.y - ys[i]) * (p.y - ys[i]) >= d * d - 1e-9)) { x = c; break; }
+      }
+      placed.push({ x, y: ys[i] });
+      out[i] = x;
+    }
+    // A swarm wider than the allowance is compressed, never allowed past it.
+    const widest = Math.max(0, ...out.map(Math.abs));
+    if (maxHalf >= 0 && widest > maxHalf) for (let i = 0; i < out.length; i++) out[i] = (out[i] / widest) * maxHalf;
+    return out;
+  }
+
   const PALETTES = {
     bright: ["#0a66ff", "#ff6b35", "#17a673", "#b55cf0", "#f0b400", "#e5484d", "#00a3c4", "#7a869a"],
     muted: ["#4c78a8", "#f58518", "#54a24b", "#b279a2", "#eeca3b", "#e45756", "#72b7b2", "#9d755d"],
@@ -187,7 +328,14 @@
     }, opts);
     const fontFamily = FONTS[o.font] || o.font || FONTS.sans;
     const colors = PALETTES[o.palette] || PALETTES.bright;
-    const fs = Number(o.fontSize) || 13;
+    // Print mode (o.print, from figui.journalOpts): every size comes from the journal preset in
+    // points and the margins are solved from measured text, so nothing clips at the border.
+    const T = o.print || null;
+    const fs = T ? T.tickPx : (Number(o.fontSize) || 13);
+    const labelFs = T ? T.labelPx : fs * 1.05, titleFs = T ? T.titlePx : fs * 1.25;
+    const tickLen = T ? T.tickLenPx : o.tickLength, lineW = T ? T.strokePx : o.lineWidth;
+    const tabular = "font-variant-numeric:tabular-nums;";
+    const sw = (v) => (T ? +Math.max(v * T.k, 0.25 * PX_PER_PT).toFixed(3) : v);   // data stroke widths follow the preset
 
     const svg = node("svg", { xmlns: NS, width: o.width, height: o.height,
       viewBox: `0 0 ${o.width} ${o.height}`, "font-family": fontFamily, role: "img" });
@@ -203,10 +351,55 @@
       bottom: fs * (o.xLabel ? 4 : 2.8),
       left: fs * (o.yLabel ? 4.6 : 3.4),
     }, o.pad);
-    const W = o.width - pad.left - pad.right, H = o.height - pad.top - pad.bottom;
+    let W = o.width - pad.left - pad.right, H = o.height - pad.top - pad.bottom;
 
-    const fig = { svg, colors, fontFamily, fontSize: fs, opts: o, pad, plotWidth: W, plotHeight: H, layers };
+    const fig = { svg, colors, fontFamily, fontSize: fs, opts: o, pad, plotWidth: W, plotHeight: H, layers, print: T };
     let xs = null, ys = null;
+    const userPad = o.pad || {};
+    let lab = { x: o.xLabel ? String(o.xLabel).split("\n") : [], y: o.yLabel ? String(o.yLabel).split("\n") : [], t: o.title ? String(o.title).split("\n") : [] };
+
+    const tickStr = (sc, t) => (sc.type === "log" ? fmtAxis(t, null, !!T) : fmtAxis(t, sc.step, !!T));
+    /**
+     * Print mode: size the four margins from the text that will actually be drawn (tick strings,
+     * axis titles, the title), measured in millimetres. marginLeft = widest y tick + the y title
+     * + 2.5 mm, so a label on a 57 mm column can never touch the border.
+     */
+    function solveMargins(rot) {
+      if (!T || !xs || !ys) return;
+      const lineMm = (pt) => pt * MM_PER_PT * 1.2;
+      const yTick = Math.max(0, ...(ys.ticks || []).map((t) => measureTextMm(tickStr(ys, t), T.tickPt, "normal", fontFamily)));
+      // Titles are wrapped to the room there is, so a long one never runs off the figure.
+      const wMm = o.width / PX_PER_MM - 2, hMm = o.height / PX_PER_MM - 10;
+      lab = { y: o.yLabel ? wrapMm(o.yLabel, hMm, T.labelPt, 600, fontFamily) : [], x: o.xLabel ? wrapMm(o.xLabel, wMm, T.labelPt, 600, fontFamily) : [],
+        t: o.title ? wrapMm(o.title, wMm, T.titlePt, 700, fontFamily) : [] };
+      const yLines = lab.y;
+      const yTitleH = yLines.length * lineMm(T.labelPt);
+      let left = yTick + yTitleH + 2.5;
+      const xLines = lab.x.length;
+      const tickBlock = T.tickLenMm + 0.8;
+      let xTickH, right = 1.5;
+      if (xs.type === "band") {
+        const names = xs.categories.map(String);
+        const nLines = Math.max(1, ...names.map((c) => c.split("\n").length));
+        const wMax = Math.max(0, ...names.map((c) => Math.max(...c.split("\n").map((l) => measureTextMm(l, T.tickPt, "normal", fontFamily)))));
+        xTickH = rot ? wMax * 0.5736 + lineMm(T.tickPt) * 0.8192 : nLines * lineMm(T.tickPt);
+        const n = Math.max(1, xs.n), bandMm = ((o.width - mmToPx(left + right)) / PX_PER_MM) / n;
+        if (!rot) { right = Math.max(right, wMax / 2 - bandMm / 2 + 1); left = Math.max(left, wMax / 2 - bandMm / 2 + 1); }
+        else left = Math.max(left, wMax * 0.8192 - bandMm / 2 + 1);
+      } else {
+        xTickH = lineMm(T.tickPt);
+        const strs = (xs.ticks || []).map((t) => measureTextMm(tickStr(xs, t), T.tickPt, "normal", fontFamily));
+        if (strs.length) { right = Math.max(right, strs[strs.length - 1] / 2 + 0.8); left = Math.max(left, strs[0] / 2 + 0.8); }
+      }
+      const bottom = xTickH + tickBlock + (xLines ? xLines * lineMm(T.labelPt) + 0.8 : 0) + 1.2;
+      const tLines = lab.t.length;
+      const top = tLines ? tLines * lineMm(T.titlePt) + 1.6 : 1.2 + T.tickPt * MM_PER_PT * 0.5;
+      const want = { left: mmToPx(left), right: mmToPx(right), top: mmToPx(top), bottom: mmToPx(bottom) };
+      for (const k of Object.keys(want)) if (userPad[k] === undefined) pad[k] = +want[k].toFixed(2);
+      W = Math.max(mmToPx(12), o.width - pad.left - pad.right);
+      H = Math.max(mmToPx(10), o.height - pad.top - pad.bottom);
+      fig.plotWidth = W; fig.plotHeight = H;
+    }
 
     function text(parent, str, attrs) {
       const t = node("text", Object.assign({ fill: o.axisColor, "font-size": attrs && attrs["font-size"] || fs,
@@ -218,16 +411,17 @@
     fig.text = (str, attrs) => text(layers.labels, str, attrs);
 
     /** Numeric x axis. type: "linear" or "log". */
-    fig.xAxis = (min, max, type, o2) => { xs = makeScale(min, max, type, 0, W, o2); return fig; };
+    fig.xAxis = (min, max, type, o2) => { xs = makeScale(min, max, type, 0, W, o2); solveMargins(); return fig; };
     /** Categories spread evenly across the width. */
     fig.xBand = (categories, padFrac) => {
       const n = Math.max(1, categories.length), p = padFrac === undefined ? 0.2 : padFrac;
-      const bandW = W / n;
-      xs = { type: "band", categories, n, bandWidth: bandW * (1 - p), step: bandW,
-        at: (i) => pad.left + bandW * (i + 0.5), min: 0, max: n };
+      // Read the width when asked, because print mode may still be adjusting the margins.
+      xs = { type: "band", categories, n, get bandWidth() { return (W / n) * (1 - p); }, get step() { return W / n; },
+        at: (i) => pad.left + (W / n) * (i + 0.5), min: 0, max: n };
+      solveMargins();
       return fig;
     };
-    fig.yAxis = (min, max, type, o2) => { ys = makeScale(min, max, type, H, 0, o2); return fig; };
+    fig.yAxis = (min, max, type, o2) => { ys = makeScale(min, max, type, H, 0, o2); solveMargins(); return fig; };
 
     function makeScale(min, max, type, p0, p1, o2) {
       o2 = o2 || {};
@@ -255,53 +449,83 @@
     /** Draw the frame, ticks, labels and (optionally) the horizontal grid. */
     fig.axes = (a) => {
       a = a || {};
-      const L = pad.left, R = pad.left + W, T = pad.top, B = pad.top + H;
-      const stroke = { stroke: o.axisColor, "stroke-width": o.lineWidth, fill: "none", "stroke-linecap": "square" };
+      solveMargins(!!a.rotateX);
+      const L = pad.left, R = pad.left + W, T0 = pad.top, B = pad.top + H;
+      const stroke = { stroke: o.axisColor, "stroke-width": lineW, fill: "none", "stroke-linecap": "square" };
+      const gap = T ? mmToPx(0.8) : 4;            // tick to label
+      const numStyle = { style: "font-family:" + fontFamily + ";" + tabular };
       if (o.grid && ys.ticks) for (const t of ys.ticks) {
         const y = py(t);
-        if (y < T - 0.5 || y > B + 0.5) continue;
-        layers.grid.appendChild(node("line", { x1: L, x2: R, y1: y, y2: y, stroke: "#e3e3e6", "stroke-width": 1 }));
+        if (y < T0 - 0.5 || y > B + 0.5) continue;
+        layers.grid.appendChild(node("line", { x1: L, x2: R, y1: y, y2: y, stroke: "#e3e3e6", "stroke-width": T ? Math.max(0.25 * PX_PER_PT, lineW * 0.5) : 1 }));
       }
       // y axis
-      layers.axes.appendChild(node("line", Object.assign({ x1: L, x2: L, y1: T, y2: B }, stroke)));
+      layers.axes.appendChild(node("line", Object.assign({ x1: L, x2: L, y1: T0, y2: B }, stroke)));
       for (const t of ys.ticks || []) {
         const y = py(t);
-        if (y < T - 0.5 || y > B + 0.5) continue;
-        layers.axes.appendChild(node("line", Object.assign({ x1: L - o.tickLength, x2: L, y1: y, y2: y }, stroke)));
-        text(layers.labels, ys.type === "log" ? fmtTick(t) : fmtTick(t, ys.step),
-          { x: L - o.tickLength - 4, y: y + fs * 0.35, "text-anchor": "end", "font-size": fs });
+        if (y < T0 - 0.5 || y > B + 0.5) continue;
+        layers.axes.appendChild(node("line", Object.assign({ x1: L - tickLen, x2: L, y1: y, y2: y }, stroke)));
+        text(layers.labels, tickStr(ys, t), Object.assign({ x: L - tickLen - gap, y: y + fs * 0.35, "text-anchor": "end", "font-size": fs }, numStyle));
       }
       if (ys.minors) for (const t of ys.minors) {
         const y = py(t);
-        if (y >= T && y <= B) layers.axes.appendChild(node("line", Object.assign({ x1: L - 3, x2: L, y1: y, y2: y }, stroke)));
+        if (y >= T0 && y <= B) layers.axes.appendChild(node("line", Object.assign({ x1: L - tickLen * 0.6, x2: L, y1: y, y2: y }, stroke)));
       }
       // x axis
       const baseY = a.xAtZero && ys.min < 0 && ys.max > 0 ? py(0) : B;
       layers.axes.appendChild(node("line", Object.assign({ x1: L, x2: R, y1: baseY, y2: baseY }, stroke)));
+      const labelY = baseY + tickLen + gap + fs * 0.75;      // baseline of the first line of x tick labels
       if (xs.type === "band") {
         xs.categories.forEach((c, i) => {
           const x = xs.at(i);
           const lines = String(c).split("\n");
-          lines.forEach((ln, k) => text(layers.labels, ln, { x, y: baseY + fs * (1.5 + k * 1.15), "text-anchor": a.rotateX ? "end" : "middle", "font-size": fs,
-            transform: a.rotateX ? `rotate(-35 ${x} ${baseY + fs * 1.5})` : null }));
+          lines.forEach((ln, k) => text(layers.labels, ln, { x, y: T ? labelY + k * fs * 1.2 : baseY + fs * (1.5 + k * 1.15), "text-anchor": a.rotateX ? "end" : "middle", "font-size": fs,
+            transform: a.rotateX ? `rotate(-35 ${x} ${T ? labelY : baseY + fs * 1.5})` : null }));
         });
       } else {
-        for (const t of xs.ticks || []) {
+        // At most one tick per 14 mm of axis, so neighbouring labels cannot collide.
+        const maxTicks = Math.max(2, Math.floor(W / PX_PER_MM / 14));
+        let list = (xs.ticks || []).filter((t) => { const x = px(t); return x >= L - 0.5 && x <= R + 0.5; });
+        if (list.length > maxTicks) {
+          const every = Math.ceil(list.length / maxTicks);
+          list = list.filter((t, i) => i % every === 0);
+        }
+        for (const t of list) {
           const x = px(t);
-          if (x < L - 0.5 || x > R + 0.5) continue;
-          layers.axes.appendChild(node("line", Object.assign({ x1: x, x2: x, y1: baseY, y2: baseY + o.tickLength }, stroke)));
-          text(layers.labels, xs.type === "log" ? fmtTick(t) : fmtTick(t, xs.step),
-            { x, y: baseY + o.tickLength + fs * 1.05, "text-anchor": "middle", "font-size": fs });
+          layers.axes.appendChild(node("line", Object.assign({ x1: x, x2: x, y1: baseY, y2: baseY + tickLen }, stroke)));
+          text(layers.labels, tickStr(xs, t), Object.assign({ x, y: T ? labelY : baseY + tickLen + fs * 1.05, "text-anchor": "middle", "font-size": fs }, numStyle));
         }
         if (xs.minors) for (const t of xs.minors) {
           const x = px(t);
-          if (x >= L && x <= R) layers.axes.appendChild(node("line", Object.assign({ x1: x, x2: x, y1: baseY, y2: baseY + 3 }, stroke)));
+          if (x >= L && x <= R) layers.axes.appendChild(node("line", Object.assign({ x1: x, x2: x, y1: baseY, y2: baseY + tickLen * 0.6 }, stroke)));
         }
       }
-      if (o.xLabel) text(layers.labels, o.xLabel, { x: L + W / 2, y: o.height - fs * 0.6, "text-anchor": "middle", "font-size": fs * 1.05, "font-weight": 600, "data-role": "xlabel" });
-      if (o.yLabel) text(layers.labels, o.yLabel, { x: fs * 1.1, y: T + H / 2, "text-anchor": "middle", "font-size": fs * 1.05, "font-weight": 600,
-        "data-role": "ylabel", transform: `rotate(-90 ${fs * 1.1} ${T + H / 2})` });
-      if (o.title) text(layers.labels, o.title, { x: L + W / 2, y: fs * 1.5, "text-anchor": "middle", "font-size": fs * 1.25, "font-weight": 700, "data-role": "title" });
+      // Titles. In print mode a title is kept inside the figure even when it is wider than the plot.
+      const within = (cx, str, size, weight) => {
+        if (!T) return cx;
+        const half = mmToPx(measureTextMm(str, size / PX_PER_PT, weight, fontFamily)) / 2 + mmToPx(0.5);
+        return Math.min(Math.max(cx, half), Math.max(half, o.width - half));
+      };
+      if (o.xLabel) {
+        const lines = lab.x;
+        const yLast = T ? o.height - mmToPx(1.0) - labelFs * 0.22 : o.height - fs * 0.6;
+        lines.forEach((ln, k) => text(layers.labels, ln, { x: within(L + W / 2, ln, labelFs, 600), y: yLast - (lines.length - 1 - k) * labelFs * 1.2,
+          "text-anchor": "middle", "font-size": labelFs, "font-weight": 600, "data-role": k === 0 ? "xlabel" : null }));
+      }
+      if (o.yLabel) {
+        const lines = lab.y;
+        const x0 = T ? mmToPx(0.4) + labelFs * 0.905 : fs * 1.1, cy = T0 + H / 2;
+        lines.forEach((ln, k) => {
+          const x = x0 + k * labelFs * 1.2;
+          text(layers.labels, ln, { x, y: cy, "text-anchor": "middle", "font-size": labelFs, "font-weight": 600,
+            "data-role": k === 0 ? "ylabel" : null, transform: `rotate(-90 ${x} ${cy})` });
+        });
+      }
+      if (o.title) {
+        const lines = lab.t;
+        lines.forEach((ln, k) => text(layers.labels, ln, { x: within(L + W / 2, ln, titleFs, 700), y: (T ? mmToPx(0.8) + titleFs * 0.8 : fs * 1.5) + k * titleFs * 1.2,
+          "text-anchor": "middle", "font-size": titleFs, "font-weight": 700, "data-role": k === 0 ? "title" : null }));
+      }
       return fig;
     };
 
@@ -315,7 +539,7 @@
       const a = fig.clampY(y0), b = fig.clampY(y1);
       layers.data.appendChild(node("rect", { x, y: Math.min(a, b), width: w, height: Math.abs(b - a) || 0.5,
         fill: s.fill || colors[0], "fill-opacity": s.opacity === undefined ? 1 : s.opacity,
-        stroke: s.stroke || "none", "stroke-width": s.strokeWidth || 1, rx: s.radius || 0 }));
+        stroke: s.stroke || "none", "stroke-width": sw(s.strokeWidth || 1), rx: s.radius || 0 }));
       return fig;
     };
     /** A bar from the baseline (zero, or the axis minimum) to a value. */
@@ -327,7 +551,7 @@
       const w = fig.bandWidth() * (s.frac === undefined ? 1 : s.frac);
       const x = centre(i, s), yy = fig.clampY(y);
       layers.data.appendChild(node("line", { x1: x - w / 2, x2: x + w / 2, y1: yy, y2: yy,
-        stroke: s.color || o.axisColor, "stroke-width": s.width || 1.5, "stroke-linecap": "butt" }));
+        stroke: s.color || o.axisColor, "stroke-width": sw(s.width || 1.5), "stroke-linecap": "butt" }));
       return fig;
     };
     /** A plain vertical segment, with no caps. */
@@ -335,15 +559,15 @@
       s = s || {};
       const x = centre(i, s);
       layers.data.appendChild(node("line", { x1: x, x2: x, y1: fig.clampY(y0), y2: fig.clampY(y1),
-        stroke: s.color || o.axisColor, "stroke-width": s.width || o.lineWidth }));
+        stroke: s.color || o.axisColor, "stroke-width": s.width ? sw(s.width) : lineW }));
       return fig;
     };
 
     fig.errorBar = (i, lo, hi, s) => {
       s = s || {};
       const x = (xs.type === "band" ? xs.at(i) : px(i)) + (s.offset || 0);
-      const cap = s.cap === undefined ? Math.min(10, fig.bandWidth() * 0.25) : s.cap;
-      const col = s.color || o.axisColor, w = s.width || o.lineWidth;
+      const cap = s.cap === undefined ? Math.min(T ? mmToPx(1.6) : 10, fig.bandWidth() * 0.25) : s.cap;
+      const col = s.color || o.axisColor, w = s.width ? sw(s.width) : lineW;
       const g = node("g", { stroke: col, "stroke-width": w, fill: "none" });
       g.appendChild(node("line", { x1: x, x2: x, y1: fig.clampY(lo), y2: fig.clampY(hi) }));
       if (cap > 0) {
@@ -357,17 +581,17 @@
     const SHAPES = ["circle", "square", "triangle", "diamond", "cross"];
     fig.point = (x, y, s) => {
       s = s || {};
-      const cx = (xs.type === "band" ? xs.at(x) : px(x)) + (s.offset || 0), cy = py(y), r = s.size || 4;
+      const cx = (xs.type === "band" ? xs.at(x) : px(x)) + (s.offset || 0), cy = py(y), r = (s.size || 4) * (T ? T.rScale : 1);
       const fill = s.fill === undefined ? colors[0] : s.fill;
       const attrs = { fill, "fill-opacity": s.opacity === undefined ? 1 : s.opacity,
-        stroke: s.stroke || "none", "stroke-width": s.strokeWidth || 1 };
+        stroke: s.stroke || "none", "stroke-width": sw(s.strokeWidth || 1) };
       const shape = s.shape || "circle";
       let n;
       if (shape === "square") n = node("rect", Object.assign({ x: cx - r, y: cy - r, width: r * 2, height: r * 2 }, attrs));
       else if (shape === "triangle") n = node("polygon", Object.assign({ points: `${cx},${cy - r * 1.15} ${cx - r},${cy + r * 0.75} ${cx + r},${cy + r * 0.75}` }, attrs));
       else if (shape === "diamond") n = node("polygon", Object.assign({ points: `${cx},${cy - r * 1.25} ${cx + r * 1.1},${cy} ${cx},${cy + r * 1.25} ${cx - r * 1.1},${cy}` }, attrs));
       else if (shape === "cross") n = node("path", Object.assign({ d: `M${cx - r},${cy}H${cx + r}M${cx},${cy - r}V${cy + r}`,
-        stroke: fill, "stroke-width": s.strokeWidth || 1.6, fill: "none" }, {}));
+        stroke: fill, "stroke-width": sw(s.strokeWidth || 1.6), fill: "none" }, {}));
       else n = node("circle", Object.assign({ cx, cy, r }, attrs));
       layers.data.appendChild(n);
       return fig;
@@ -385,13 +609,24 @@
 
     fig.shapes = SHAPES;
 
+    /**
+     * Horizontal offsets (px) that keep replicate markers of one category from overlapping, for
+     * fig.point(i, y, {offset}). The whole swarm stays inside `frac` of the bar width (default 60%).
+     */
+    fig.swarm = (values, s) => {
+      s = s || {};
+      const r = (s.size || 3.6) * (T ? T.rScale : 1);
+      const half = (s.frac === undefined ? 0.6 : s.frac) * fig.bandWidth() / 2;
+      return beeswarm(values.map((v) => py(v)), r * 1.05, half);
+    };
+
     /** A polyline through [[x, y], ...] in data units. */
     fig.line = (pts, s) => {
       s = s || {};
       const d = pts.filter((p) => isFinite(p[0]) && isFinite(p[1]))
         .map((p, i) => (i ? "L" : "M") + (xs.type === "band" ? xs.at(p[0]) : px(p[0])).toFixed(2) + "," + py(p[1]).toFixed(2)).join("");
       if (d) layers.data.appendChild(node("path", { d, fill: "none", stroke: s.color || colors[0],
-        "stroke-width": s.width || 2, "stroke-dasharray": s.dash || null, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+        "stroke-width": sw(s.width || 2), "stroke-dasharray": s.dash || null, "stroke-linejoin": "round", "stroke-linecap": "round" }));
       return fig;
     };
 
@@ -411,9 +646,9 @@
       const yy = py(y), drop = s.drop || fs * 0.5;
       const col = s.color || o.axisColor;
       layers.data.appendChild(node("path", { d: `M${x1},${yy + drop}V${yy}H${x2}V${yy + drop}`,
-        fill: "none", stroke: col, "stroke-width": s.width || 1 }));
+        fill: "none", stroke: col, "stroke-width": s.width ? sw(s.width) : sw(1) }));
       text(layers.labels, label, { x: (x1 + x2) / 2, y: yy - fs * 0.3, "text-anchor": "middle",
-        "font-size": fs * (label === "ns" ? 0.85 : 1.05), "font-weight": label === "ns" ? 400 : 700, fill: col });
+        "font-size": fs * (label === "ns" ? 0.85 : 1.05), "font-weight": label === "ns" ? 400 : 700, fill: col, style: "font-family:" + fontFamily + ";" + tabular });
       return fig;
     };
 
@@ -579,5 +814,5 @@
     } finally { URL.revokeObjectURL(url); }
   }
 
-  XK.plot = { svgContext, figure, niceStep, niceTicks, stepDecimals, logTicks, fmtTick, fmtVal, jitter, toSVGString, saveSVG, savePNG, repelLabels, PALETTES, FONTS };
+  XK.plot = { MM_PER_PT, PX_PER_MM, PX_PER_PT, ptToMm, mmToPx, measureTextMm, measureTextFallbackMm, wrapMm, formatScientificUnicode, fmtAxis, densityAlpha, densityRadiusMm, beeswarm, svgContext, figure, niceStep, niceTicks, stepDecimals, logTicks, fmtTick, fmtVal, jitter, toSVGString, saveSVG, savePNG, repelLabels, PALETTES, FONTS };
 })(typeof globalThis !== "undefined" ? globalThis : this);

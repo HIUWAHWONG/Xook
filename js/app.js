@@ -46,6 +46,17 @@
     return out;
   };
 
+  // The whole input state of the tool on screen, without the size limits of a Share link: a figure
+  // exported as SVG carries it, so the file can be dropped back in and re-edited (XK.figui.reEdit).
+  XK.captureState = () => {
+    try {
+      if (activeBody && activeTool && current && activeTool.id === current) {
+        return { v: 1, f: shareValues(activeBody), g: ((XK.grid && XK.grid.live) || []).map((g) => g.value) };
+      }
+    } catch (e) { /* the file is then exported without its data */ }
+    return null;
+  };
+
   // The manifest lists every tool without its code, so the shell can show them all
   // while only the tool being opened is downloaded (see loadTool).
   const tools = (XK.toolManifest || []).map((m) => Object.assign({}, m));
@@ -1211,7 +1222,11 @@
     // "s" is the packed form an older Copy link produced; everything else is a named input value, so
     // a shared link stays readable and survives a tool gaining or losing a field.
     const values = [...params.keys()].filter((k) => k !== "s").length ? params : null;
-    return { id: decodeURIComponent(path), shared: params.get("s") ? decodeState(params.get("s")) : null, values };
+    const id = decodeURIComponent(path);
+    // A figure dropped back in for re-editing leaves its tool state here for the tool it belongs to.
+    const pend = XK.pendingShared && XK.pendingShared.tool === id ? XK.pendingShared : null;
+    if (pend) XK.pendingShared = null;
+    return { id, shared: pend ? pend.state : params.get("s") ? decodeState(params.get("s")) : null, values };
   }
   function badgePage() {
     const page = h("div", { class: "page" }, h("p", { class: "muted loading" }, "Loading\u2026"));

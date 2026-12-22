@@ -1522,3 +1522,20 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat; }
 .btn-arrow-back::before { margin: 0 6px -2px 0; transform: scaleX(-1); }
 .btn-icon .glyph { vertical-align: middle; }
+
+/* ---- 5.0.0: publication figure workstation ---- */
+/* Journal preflight: one hairline pill, 11px tabular text, amber only where a rule fails. */
+.fig-preflight { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; max-width: 100%; padding: 3px 4px; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 11px; line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--muted); align-self: flex-start; }
+.fig-preflight[hidden] { display: none; }
+.pf-item { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; white-space: nowrap; }
+.pf-item + .pf-item { border-left: 1px solid var(--line); }
+.pf-item b { font-weight: 700; }
+.pf-ok b { color: var(--ok); }
+.pf-warn { color: var(--warn); }
+.pf-warn b { color: var(--warn); }
+.pf-out { color: var(--text); }
+@media (max-width: 600px) { .pf-item { white-space: normal; } .fig-preflight { border-radius: 14px; } }
+.fig-stage svg text[data-role] { cursor: text; }
+.fig-inline-input { font: inherit; font-size: 14px; padding: 4px 8px; border: 1px solid var(--accent); border-radius: 6px; background: var(--panel); color: var(--text); box-shadow: 0 4px 16px rgba(0,0,0,.18); }
+.fig-bar.is-drop { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 8px; }
