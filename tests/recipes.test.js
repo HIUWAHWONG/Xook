@@ -34,7 +34,8 @@ test("every recipe has a page, a title, a description and three volumes", () => 
 test("the HowTo markup is valid and matches the page", () => {
   for (const slug of slugs) {
     const html = read(slug + "-recipe.html");
-    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .filter((m) => !/"BreadcrumbList"/.test(m[1]));
     assert.strictEqual(blocks.length, RECIPES[slug].faq ? 2 : 1, `${slug} JSON-LD block count (HowTo, plus FAQPage when it has a faq)`);
     const d = JSON.parse(blocks[0][1]);
     assert.strictEqual(d["@type"], "HowTo");

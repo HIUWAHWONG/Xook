@@ -154,10 +154,17 @@ const fingerprintHtml = (html, locale = EN) => {
 };
 const template = read("scripts/page-template.html");
 
+// BreadcrumbList for a page: crumbs is [[name, url], ...] and the last one is the page itself.
+const crumbList = (crumbs) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: crumbs.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
+// The home page has no page per category, so a category crumb points at its heading on the home page.
+const ldScript = (o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>\n`;
+const catId = (c) => "cat-" + c.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 function allToolsList(locale, exceptId) {
   const cats = [];
   for (const t of tools) if (!cats.includes(t.category)) cats.push(t.category);
-  return '<div class="tool-index">\n' + cats.map((c) => `<h3>${esc(c)}</h3>\n<p>`
+  return '<div class="tool-index">\n' + cats.map((c) => `<h3 id="${catId(c)}">${esc(c)}</h3>\n<p>`
     + tools.filter((t) => t.category === c && t.id !== exceptId)
       .map((t) => `<a href="${t.id}-calculator">${esc(toolText(locale, t).title)}</a>`).join(" &middot; ")
     + "</p>").join("\n") + "\n</div>";
@@ -307,7 +314,12 @@ for (const locale of LOCALES) {
     info: `<h1 class="seo-h1">${S(locale, "home.h1")}</h1>\n`
       + localeRead(locale, "seo/home.html").trim()
       + `\n<h2>${esc(S(locale, "home.mostUsed"))}</h2>\n` + mostUsedList(locale)
-      + `\n<h2>${esc(S(locale, "home.allTools"))}</h2>\n` + allToolsList(locale),
+      + `\n<h2>${esc(S(locale, "home.allTools"))}</h2>\n` + allToolsList(locale)
+      // Hubs and site pages that no tool page links to, so every page is within two clicks of home.
+      + `\n<h2>Recipes, reference tables &amp; site</h2>\n<div class="tool-index"><p>`
+      + `<a href="${locale.up || ""}recipes">${recipeSlugs.length} lab recipes</a> &middot; `
+      + `<a href="${locale.up || ""}reference">${refSlugs.length} reference tables</a> &middot; `
+      + `<a href="${locale.up || ""}about.html">About &amp; contact</a> &middot; <a href="${locale.up || ""}privacy.html">Privacy</a></p></div>`,
     // Two objects: the site, and the application it serves. "Xook" alone is a coined word with no
     // meaning attached to it, so alternateName records the qualifier people put next to it when
     // they mean this site. It does not create recognition - it only lets Google tie a search that
@@ -376,6 +388,7 @@ for (const locale of LOCALES) {
           description: t.summary, applicationCategory: "UtilitiesApplication", operatingSystem: "Web Browser",
           isAccessibleForFree: true,
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, isPartOf: { "@type": "WebSite", name: "Xook", url: SITE + "/" } },
+        crumbList([["Home", pageUrl("", locale)], [t.category, pageUrl("", locale) + "#" + catId(t.category)], [t.title, pageUrl(tool, locale)]]),
         // The questions on the page, marked up as questions. Google has limited FAQ rich results to a
         // few kinds of site, so this is unlikely to change how the result looks; it costs nothing and
         // it states plainly what the page holds.
@@ -451,6 +464,7 @@ for (const slug of recipeSlugs) {
     .replace(/{{SITE}}/g, SITE)
     .replace(/{{SOURCE}}/g, "recipes.json")
     .replace("{{CONTENT}}", `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n` + faqLd
+      + ldScript(crumbList([["Home", SITE + "/"], ["Lab recipes", SITE + "/recipes"], [r.h1, recipeUrl(slug)]]))
       + recipeBody(slug).split("\n").map((l) => "      " + l).join("\n")), EN);
 }
 
@@ -491,6 +505,7 @@ for (const slug of recipeSlugs) {
     .replace(/{{SITE}}/g, SITE)
     .replace(/{{SOURCE}}/g, "recipes.json")
     .replace("{{CONTENT}}", `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n`
+      + ldScript(crumbList([["Home", SITE + "/"], ["Lab recipes", SITE + "/recipes"]]))
       + body.split("\n").map((l) => "      " + l).join("\n")), EN);
 }
 
@@ -549,9 +564,7 @@ for (const slug of refSlugs) {
     "@context": "https://schema.org", "@type": "WebPage", name: r.h1, description: r.description,
     url: refUrl(slug), inLanguage: EN.htmlLang,
     isPartOf: { "@type": "WebSite", name: "Xook", url: SITE + "/" },
-    breadcrumb: { "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Reference tables", item: SITE + "/reference" },
-      { "@type": "ListItem", position: 2, name: r.name, item: refUrl(slug) }] },
+    breadcrumb: crumbList([["Home", SITE + "/"], ["Reference tables", SITE + "/reference"], [r.name, refUrl(slug)]]),
   };
   out[refFile(slug)] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
@@ -599,6 +612,7 @@ for (const slug of refSlugs) {
     .replace(/{{SITE}}/g, SITE)
     .replace(/{{SOURCE}}/g, "reference.json")
     .replace("{{CONTENT}}", `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n`
+      + ldScript(crumbList([["Home", SITE + "/"], ["Reference tables", SITE + "/reference"]]))
       + body.split("\n").map((l) => "      " + l).join("\n")), EN);
 }
 
@@ -616,7 +630,9 @@ for (const locale of LOCALES) {
       .replace(/{{CANONICAL}}/g, pageUrl(name, locale))
       .replace(/{{SITE}}/g, SITE)
       .replace(/{{SOURCE}}/g, source)
-      .replace("{{CONTENT}}", localeRead(locale, "seo/" + source).trim().split("\n").map((l) => "      " + l).join("\n")), locale);
+      .replace("{{CONTENT}}", ldScript(crumbList([
+        ["Home", pageUrl("", locale)], [S(locale, name + ".title").replace(/ [|\u2013-] Xook.*$/, ""), pageUrl(name, locale)]]))
+        + localeRead(locale, "seo/" + source).trim().split("\n").map((l) => "      " + l).join("\n")), locale);
   }
 }
 
