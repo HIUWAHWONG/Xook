@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-68 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
+69 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
 
 # Tools
 
@@ -1230,6 +1230,39 @@ Q: Which enzymes are covered?
 A: The common cloning enzymes. If one you rely on is missing, open an issue on GitHub and it can be added.
 
 Getting a digest to go to completion: Units, time and the 5× rule One unit cuts 1 µg of lambda DNA in 1 hour. Plasmids are not lambda: supercoiled DNA, methylated sites and sites near the end of a fragment all cut more slowly. 5–10 units per µg for 1–2 hours is the usual working figure, and a partial digest almost always means too little enzyme or too little time, not a bad site. Double digests Check both enzymes in the same buffer. If no buffer gives both over about 50% activity, digest sequentially with a clean-up in between, lower-salt enzyme first. Keep glycerol under 5%. Enzyme is supplied in 50% glycerol, so the enzyme volume should stay under a tenth of the reaction. Above that, star activity — cutting at near-matching sites — starts to show. Mind the methylation. Dam and Dcm methylation blocks a number of common enzymes on plasmid grown in standard E. coli; if a site refuses to cut, that is the first thing to check. Cutting near an end Most enzymes need several bases either side of their site to bind. A site six bases from the end of a PCR product may not cut at all — add 6–10 bases of overhang to the primer, which the primer & oligo tool will fold into the T_m. For the ligation that follows, DNA ligation gives the insert mass. Check that the predicted fragments will actually separate in the gel simulator before you pour. Worked example Known: a 65 bp circular plasmid with one EcoRI site (GAATTC) at position 7 and one BamHI site (GGATCC) at position 43.Step 1: a single cut in a circle only opens it, so EcoRI alone or BamHI alone gives one linear 65 bp fragment.Step 2: cutting with both, the fragments are the distance between the sites, 43 − 7 = 36 bp, and the rest of the circle, 65 − 36 = 29 bp. The table lists each enzyme's positions, so you subtract them yourself. Press Scan Sites after loading. Load this example into the calculator →
+
+## Robot protocol compiler
+
+URL: https://xook.uk/robot-protocol-compiler
+Category: Simulations & workflows
+
+Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.
+
+How it is calculated: Worklist to commands: each transfer row becomes pick up tip, aspirate, dispense and an optional mix. A volume above the pipette’s maximum is split into equal passes and a volume below its minimum is flagged (P20 1–20 µL, P300 20–300 µL, P1000 100–1000 µL; Flex 1-channel 50 and 1000). Of two mounted pipettes the smaller one whose range holds the volume is used. Tips: racks are consumed in robot order (A1, B1 … H1, A2 …). The tip is changed when the source well changes or a transfer includes mixing, and always dropped before a wait, magnet or pause step. The summary counts tips per rack size and warns when the deck holds too few. Volumes: a source well with a declared volume is checked against what the worklist draws from it, and every destination well against its capacity. The mix volume is about half of what the well should hold, kept inside the pipette range. Scripts: the Opentrons script uses Protocol API 2.16 (a Flex script adds the robot type requirement) and the PyLabRobot script is an async LiquidHandler program for the OT-2 deck. Neither replaces the vendor simulator: this checks arithmetic and sequence, not timing, tip clearance or liquid class tuning.
+
+Used for: opentrons ot-2 flex pylabrobot python protocol api deck layout worklist compiler robot automation liquid handler dry run tip rack tube rack reservoir magnetic module heater shaker plate map bead cleanup serial dilution master mix cherry pick apiLevel 2.16
+
+Q: Which worklists can I import?
+A: The plate map designer’s JSON or CSV worklist, the bead cleanup simulator’s automation steps JSON, this tool’s own worklist JSON, or any CSV with Source_Labware, Source_Well, Dest_Labware, Dest_Well and Volume_uL columns. The “Send to Robot Compiler” buttons in those two tools hand the worklist over without a file.
+
+Q: What happens if a transfer is below 1 µL or above 300 µL?
+A: The compiler picks the smallest mounted pipette whose range holds the volume. If none does it uses the closest one and shows a warning: a volume below the minimum will be inaccurate, and a volume above the maximum is split into equal passes. Mount a P20 or a P1000 to bring it back into range.
+
+Q: Does the script run on a Flex as well as an OT-2?
+A: The Opentrons script does. Choosing the Flex deck writes the robot type requirement, the 1-channel 50 and 1000 pipettes, a trash bin in A3 and the Flex tip racks, and the script has been checked in the Opentrons simulator. The Magnetic Module is OT-2 only, so on a Flex a magnet step becomes a pause. The PyLabRobot export targets the OT-2 deck.
+
+Q: How is the dry run different from a simulation?
+A: It replays the compiled commands on the deck drawing so you can see every tip pick-up, source and destination before the robot moves. It does not model speed, collisions, tip clearance or liquid-level detection. Run the script through opentrons_simulate and do a water test with the real labware.
+
+Q: Can I use the tubes I saved in Tubes?
+A: Yes. Import from Tubes puts each saved tube into a 1.5 mL rack with its name and volume (when the unit is a volume), and the compiler then checks the worklist against those volumes.
+
+Q: Why does the tip rack run out so fast with mixing?
+A: A transfer that mixes changes the tip by default so that the next sample is not contaminated. Eight samples with ten mix cycles use eight tips for the bead addition alone. Set tip handling to one tip per pipette only for reagent distribution into clean wells.
+
+At the bench: You have an 8-sample SPRI cleanup to run on an OT-2 with a Magnetic Module. Open the bead cleanup simulator, set 0.8X, and press Send to Robot Compiler. The deck is laid out for you: reagent trough, sample plate on the magnet, a clean plate for the eluate and tip racks. Step through the dry run, fix the two warnings about the reservoir volumes, copy the Opentrons script and run it in the simulator before the real plate goes on.
+
+Checking a robot protocol before it moves: A robot repeats a mistake faithfully, so most of the work is in the checks that come before the first tip is picked up. Before you export Name the labware once. The worklist refers to labware by the name written on its deck slot (tuberack_1, Plate_1), so a typo is an error here rather than a crash on the robot. Match pipette and volume. A P300 is not specified below 20 µL. Mount a P20 as well, or accept the warning knowingly. Count the tips. The summary shows tips used per rack size. Mixing and per-sample steps use one tip per sample. Load the reagents with dead volume. The advice column adds 10% and 20 µL to what the worklist draws. Before real reagents Run the Opentrons script with opentrons_simulate, then a run with water and the same labware. Check labware offsets with Labware Position Check. For an SPRI bead cleanup, confirm the magnet engage time and the bead ratio on your own library, and plan the plates from the plate map designer before you compile.
 
 ## Rotor k-factor & spin time
 

@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.3.0";
+  root.XK.version = "4.4.0";
   root.XK.updates = [
+    {
+      "version": "4.4.0",
+      "date": "2026-12-22",
+      "title": "Robot protocol compiler",
+      "text": "lays out an Opentrons OT-2 or Flex deck, compiles a plate map or bead cleanup worklist into an Opentrons or PyLabRobot Python script…",
+      "href": "#/robot-protocol-compiler"
+    },
     {
       "version": "4.3.0",
       "date": "2026-12-22",
@@ -53,14 +60,7 @@
       "title": "Phone top bar is one row",
       "text": "with search, Tubes and Log sitting inside the bar so Log can no longer be clipped at the screen edge, and the drawer now has a single…",
       "href": "#/molarity"
-    },
-    {
-      "version": "4.0.4",
-      "date": "2026-12-16",
-      "title": "Cleaner phone top bar",
-      "text": "with evenly sized menu, search, Tubes and Log controls that no longer run past the screen edge, and no keyboard-shortcut badges on touch…",
-      "href": "#/molarity"
     }
   ];
-  root.XK.recentTools = ["plate-map-designer","bead-cleanup-simulator"];
+  root.XK.recentTools = ["robot-protocol-compiler","plate-map-designer","bead-cleanup-simulator"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

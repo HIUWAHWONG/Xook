@@ -93,6 +93,7 @@ Every link opens the tool on its own page at xook.uk.
 | [Antibiotic stocks](https://xook.uk/antibiotics-calculator) | Stock and working concentrations for the usual antibiotics, and how much stock to add. |
 | [Antibody dilution](https://xook.uk/antibody-calculator) | Calculate antibody stock and blocking buffer volumes by dilution ratio (1:X) or working concentration. |
 | [Automated liquid handler simulator](https://xook.uk/liquid-handler-calculator) | Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist. |
+| [Robot protocol compiler](https://xook.uk/robot-protocol-compiler-calculator) | Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first. |
 | [Bead cleanup simulator](https://xook.uk/bead-cleanup-simulator-calculator) | SPRI bead volumes for single and double-sided size selection, a modelled size profile and exportable automation steps. |
 | [Bench timers](https://xook.uk/timers-calculator) | Run several named countdowns at once for incubations, spins and washes. |
 | [Buffer pH & recipe](https://xook.uk/buffer-ph-calculator) | Work out what to weigh for a buffer at a given pH, and what that pH becomes at the temperature you use it. |
