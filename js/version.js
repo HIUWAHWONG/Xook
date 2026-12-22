@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.1.0";
+  root.XK.version = "4.2.0";
   root.XK.updates = [
+    {
+      "version": "4.2.0",
+      "date": "2026-12-22",
+      "title": "Researcher feedback and testimonials",
+      "text": "add a quiet rotating quote banner above the home page footer and a Feedback button at the bottom of the sidebar that opens a short…",
+      "href": "#/molarity"
+    },
     {
       "version": "4.1.0",
       "date": "2026-12-18",
@@ -53,14 +60,7 @@
       "title": "A View result / Edit inputs button for phones",
       "text": "adds a small floating button at the bottom of long two-column tools on narrow screens.",
       "href": "#/cloning-sim"
-    },
-    {
-      "version": "4.0.0",
-      "date": "2026-12-16",
-      "title": "A steadier touch, an in-silico cloning layout that starts with the inputs & global star counts",
-      "text": "makes every button, link and card answer a tap at once with a small press effect and no accidental text selection.",
-      "href": "#/cloning-sim"
     }
   ];
-  root.XK.recentTools = ["serial-dilution","molarity"];
+  root.XK.recentTools = ["molarity","serial-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
