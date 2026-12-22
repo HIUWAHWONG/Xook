@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.0.0 (2026-12-22)
+
+- [Multi-panel figure assembler](#/figure-assembler) places up to eight pinned figures on a Nature, Cell, Science or PNAS grid with the y-axis spines aligned, and exports one Illustrator-ready SVG or a 600 dpi PNG. Every figure tool now exports in exact journal sizes (millimetre SVG with live text, a pre-flight check for type size, line weight and colour safety, a pixel read-out, and a re-editable embedded state), draws dense points with density-aware transparency and beeswarm replicates, and offers Source Data (.csv) and Copy Legend. The [blot composer](#/blot-composer) adds Export Compliance Pair: the panel plus the annotated raw membrane at 600 dpi.
+
 ## 4.9.1 (2026-12-22)
 
 - The last three hand-overs are connected: [PCR master mix](#/pcr-mix) takes an optional Ta and amplicon size (pre-filled from the primer designer) and sends them to the [thermocycler builder](#/thermocycler-builder), which sends its thermal profile (lid temperature and steps) on to the [robot protocol compiler](#/robot-protocol-compiler) as a Thermocycler Module block in the Opentrons and PyLabRobot scripts, and the [plate reader analyzer](#/plate-reader-analyzer) sends its interpolated sample concentrations to [Protein assay &amp; Western loading](#/protein-wb), where imported rows are marked and skip the OD curve.
