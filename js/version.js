@@ -8,6 +8,13 @@
     {
       "version": "6.10.0",
       "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "The home page is now a quiet, monochrome workspace: one category row, a compact hero, two featured tools such as the , and uniform…",
+      "href": "#/fcs-viewer"
+    },
+    {
+      "version": "6.10.0",
+      "date": "2026-12-23",
       "title": "Xook mark",
       "text": "The new : the Maya numeral 8 redrawn as a monoline &ldquo;data bus&rdquo; (three hollow nodes over one capped bar) in a blue-to-cyan…",
       "href": "#/molarity"
@@ -53,14 +60,7 @@
       "title": "Centrifuge speed",
       "text": "The calculator gains an RPM &rarr; RCF / RCF &rarr; RPM switch, cm/mm radius pills, one-click spins (300, 12,000 and 16,000 × g), an…",
       "href": "#/centrifuge"
-    },
-    {
-      "version": "6.7.0",
-      "date": "2026-12-23",
-      "title": "DNA/RNA sequence converter",
-      "text": "The is now a compact two-column workspace: sequence and a three-card input-strand selector (coding DNA, template DNA, single-stranded RNA)…",
-      "href": "#/sequence-converter"
     }
   ];
-  root.XK.recentTools = ["molarity","ligation","restriction","pcr-mix","fcs-viewer"];
+  root.XK.recentTools = ["fcs-viewer","molarity","ligation","restriction","pcr-mix"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

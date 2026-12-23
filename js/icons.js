@@ -1,5 +1,5 @@
 /* Xook - one line icon per tool.
- * All drawn on the same 24 x 24 grid with a 1.7 stroke, round caps and joins, so the set reads as one family.
+ * All drawn on the same 24 x 24 grid with a 1.6 stroke, round caps and joins, so the set reads as one family.
  * Paths use currentColor; the tile supplies the colour. */
 (function (root) {
   "use strict";
@@ -64,6 +64,29 @@
 
     // ---------- Cell culture & bench (continued) ----------
     centrifuge: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M12 10V6.8M12 14v3.2M10 12H6.8M14 12h3.2" stroke-width="2.8"/><path d="M20.6 8.6a9.6 9.6 0 0 1 .5 3.4M3.4 15.4a9.6 9.6 0 0 1-.5-3.4"/>',
+    // ---------- Added with the monochrome home page: every tool has a line icon ----------
+    "acid-base-molarity": '<path d="M9 3h6M10 3v5.2l-5.2 9.1A2 2 0 0 0 6.5 20.5h11a2 2 0 0 0 1.7-3.2L14 8.2V3"/><path d="M9.5 15h5M12 12.5v5"/>',
+    antibiotics: '<g transform="rotate(-45 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M12 8v8"/></g>',
+    "batch-nucleic-acid-qc": '<path d="M4 20h16M7 20v-6M12 20V9M17 20v-8"/><path d="m14.5 5 1.6 1.6L19.5 3.2"/>',
+    "buffer-ph": '<path d="M5 11h14l-1.2 8.3a2 2 0 0 1-2 1.7H8.2a2 2 0 0 1-2-1.7Z"/><path d="m14.8 3.5-3.2 11"/><path d="m13.9 3.3 1.7.5"/>',
+    cfu: '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2"/><circle cx="14.5" cy="9" r="1"/><circle cx="13" cy="14.5" r="1.4"/><circle cx="8.5" cy="15" r=".8"/>',
+    "ab1-viewer": '<path d="M2.5 18c1.7 0 1.7-12 3.3-12s1.7 12 3.4 12 1.5-7 3.2-7 1.8 7 3.5 7 1.4-4 2.6-4"/><path d="M2.5 21.5h19"/>',
+    "enzyme-kinetics": '<path d="M3.5 3.5v17h17"/><path d="M6 18c1.8-8 5-11 13-11.5"/><path d="M6 5.5h13" stroke-dasharray="2 2.5"/>',
+    "fcs-viewer": '<path d="M3.5 3.5v17h17"/><ellipse cx="13" cy="11.5" rx="5.8" ry="3.8" transform="rotate(-28 13 11.5)"/><circle cx="12" cy="12" r=".7"/><circle cx="15" cy="10" r=".7"/><circle cx="10" cy="14" r=".7"/>',
+    "flow-cytometry-mfi": '<path d="M3 20h18"/><path d="M3 20c3 0 3-12 6-12s3 12 6 12"/><path d="M9 20c3 0 3-9 6-9s3 9 6 9"/>',
+    "gel-densitometry": '<rect x="3" y="3" width="8" height="18" rx="1.5"/><path d="M5.5 8h3M5.5 13h3M5.5 17h3"/><path d="M14 19h2.2l1.6-11 1.6 8 1.2-4 1.4 7"/>',
+    "survival-analysis": '<path d="M3.5 3.5v17h17"/><path d="M6 6.5h4v4h4v5h3v3h3"/>',
+    "molecular-weight": '<path d="M12 3.5l6.5 3.7v7.4L12 18.3l-6.5-3.7V7.2Z"/><path d="M12 18.3v3M18.5 7.2l3-1.7"/>',
+    "primer-designer": '<path d="M3 12h18"/><path d="M5 7.5h8M10.5 5l2.5 2.5-2.5 2.5"/><path d="M19 16.5h-8M13.5 14 11 16.5l2.5 2.5"/>',
+    "percent-molarity": '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    "plate-reader-parser": '<rect x="2.5" y="3" width="19" height="11" rx="2"/><circle cx="7" cy="7" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="17" cy="7" r="1"/><circle cx="7" cy="10.5" r="1"/><circle cx="12" cy="10.5" r="1"/><circle cx="17" cy="10.5" r="1"/><path d="M12 16.5v4M9.8 18.5l2.2 2.2 2.2-2.2"/>',
+    "roc-auc": '<path d="M3.5 3.5v17h17"/><path d="M6 18 18 6" stroke-dasharray="2 2.5"/><path d="M6 18c0-9 3-12 12-12.5"/>',
+    "rotor-k": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/><path d="M12 5.5v3M12 15.5v3M5.5 12h3M15.5 12h3"/>',
+    "stat-test": '<path d="M4 20h16"/><path d="M6 20v-7h4v7M14 20v-11h4v11"/><path d="M8 9V6.5h8V9"/><path d="M12 3.2v.1"/>',
+    "tally-counter": '<path d="M6 5v14M10 5v14M14 5v14M18 5v14M3.5 17 20.5 7"/>',
+    "transfection-mix": '<path d="M8 3h8M9 3v13.5l3 4.5 3-4.5V3"/><path d="M9 11h6"/><circle cx="11.2" cy="14" r=".8"/><circle cx="13.2" cy="15.5" r=".8"/>',
+    "transformation-efficiency": '<rect x="3" y="11" width="14" height="8" rx="4"/><circle cx="17.5" cy="6" r="2.8"/><path d="m15.7 8.4-2.2 2.6"/>',
+    "upset-plot": '<path d="M6 10V6M12 10V3.5M18 10V8"/><circle cx="6" cy="14" r="1.3"/><circle cx="6" cy="19" r="1.3"/><circle cx="12" cy="14" r="1.3"/><circle cx="12" cy="19" r="1.3"/><circle cx="18" cy="19" r="1.3"/><path d="M12 15.3v2.4"/>',
   };
   root.XK = root.XK || {};
   // ---------- Simulations & workflows ----------
