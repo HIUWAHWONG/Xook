@@ -16,8 +16,8 @@ test("favicon.svg carries the monoline mark with a dark-mode override", () => {
   const svg = read("favicon.svg");
   assert.match(svg, /^<svg [^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
   assert.match(svg, /prefers-color-scheme:dark/);
-  for (const c of ["#0066FF", "#06B6D4", "#0B0F19", "#1E293B", "#38BDF8", "#3B82F6", "#E2E8F0"]) assert.ok(svg.includes(c), `favicon.svg is missing ${c}`);
-  assert.strictEqual((svg.match(/<circle /g) || []).length, 3, "three nodes");
+  for (const c of ["#0B4F8A", "#0284C7", "#0B0F19", "#1E293B", "#38BDF8", "#3B82F6", "#E2E8F0"]) assert.ok(svg.includes(c), `favicon.svg is missing ${c}`);
+  assert.strictEqual((svg.match(/<circle /g) || []).length, 3, "three rings");
   assert.ok(svg.endsWith("</svg>\n"), "the SVG is closed");
 });
 
@@ -40,7 +40,7 @@ test("the social banner is plain shapes and text, with no emoji (the repository-
 
 test("the header mark is the monoline numeral and the manifest points at real icons", () => {
   const app = read("js/app.js");
-  assert.match(app, /mark: '<svg viewBox="0 0 48 48"[^']*var\(--xm-a\)/);
+  assert.match(app, /mark: '<svg viewBox="0 0 512 512"[^']*var\(--xm-a\)/);
   assert.match(read("css/app.css"), /--xm-bg: #0b0f19/);
   const m = JSON.parse(read("manifest.webmanifest"));
   for (const i of m.icons) assert.ok(fs.existsSync(path.join(ROOT, i.src)), i.src);
