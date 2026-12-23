@@ -24,10 +24,16 @@
     if (text !== undefined) n.textContent = String(text);
     return n;
   };
-  const ROLES = [["sample", "Sample"], ["fmo", "FMO Control"], ["unstained", "Unstained"], ["single", "Single-Stain"]];
+  const ROLES = [["sample", "Sample"], ["fmo", "FMO"], ["unstained", "Unstained"], ["single", "Single-Stain"]];
   const TUBE_COLOURS = ["#2b6cb0", "#d9534f", "#2e9e6b", "#8e5bd0", "#d98a1f", "#1b9aaa", "#7a7f87", "#c2457c"];
   const W = 640, H = 560, M = { l: 74, t: 22, r: 22, b: 66 };
-  const PW = W - M.l - M.r, PH = H - M.t - M.b;
+  let PW = W - M.l - M.r, PH = H - M.t - M.b;
+  /** Marginal projections sit outside the plot box, so the top and right margins grow by this much while they are shown. */
+  const MARG = 48;
+  function setMargins(withMarginals) {
+    M.t = withMarginals ? 22 + MARG : 22; M.r = withMarginals ? 22 + MARG : 22;
+    PW = W - M.l - M.r; PH = H - M.t - M.b;
+  }
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Data & plots",
@@ -44,7 +50,7 @@
         mfi: "", tool: "none", draft: null, metric: "pctParent", unit: "",
         tab: "plot", selGate: null, ptSize: 2, showLabels: true,
         fit: { mode: "off", chan: "", g1: "", gens: 8, p0Tube: "auto", p0: "", af: "" },
-        overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: false, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "leiden", resolution: 1, traj: { root: 0, off: {}, marks: null } },
+        overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: true, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "leiden", resolution: 1, traj: { root: 0, off: {}, marks: null } },
       };
       let svgEl = null, lastRows = [], statsStamp = 0;
       const cache = new Map();   // tube id -> {key, columns}
@@ -158,6 +164,7 @@
         state.tubes = []; state.active = -1; state.gates = []; state.activeGate = null; state.nextId = 1; state.gateSeq = 0;
         state.custom = null; cache.clear(); invalidate();
         d.tubes.forEach((t) => addTube(t.ds, t.name, t.role));
+        histReset();
         state.comp = !!state.tubes[0].ds.spill;
         compBox.querySelector("input").checked = state.comp;
         state.demoNote = d.note;
@@ -195,7 +202,7 @@
 
       const sel = (value, opts, fn) => { const s = F.select(value, opts, fn); return s; };
       const xSel = sel("", [], () => { state.xName = xSel.value; syncKinds(); redraw(); });
-      const swapBtn = h("button", { type: "button", class: "btn fcs-swap", title: "Swap the X and Y channels" }, XK.ui.glyph("swap", 14), h("span", null, "Swap X/Y"));
+      const swapBtn = h("button", { type: "button", class: "btn fcs-swap", title: "Swap the X and Y channels", "aria-label": "Swap X and Y axes" }, XK.ui.glyph("swap", 14));
       swapBtn.addEventListener("click", () => { const a = state.xName; state.xName = state.yName; state.yName = a; fillSelects(); redraw(); });
       const ptSlider = F.slider("Point size", { min: 1, max: 4, step: 0.5, value: 2, format: (v) => v + " px", onChange: (v) => { state.ptSize = v; draw(); } });
       const labelsBox = F.checkbox("Show gate labels", true, (e) => { state.showLabels = e.target.checked; draw(); });
@@ -214,15 +221,15 @@
         cdf: () => [["path", { d: "M1.5 14 C6 14 6 2 14.5 2", fill: "none", stroke: "#2b6cb0", "stroke-width": 1.5 }], ["path", { d: "M1.5 14 C8 14 9 4 14.5 2", fill: "none", stroke: "#d9534f", "stroke-width": 1.2 }]],
         kinetics: () => [["path", { d: "M1.5 10 L5 9 L8 6 L11 7 L14.5 3", fill: "none", stroke: "#2e9e6b", "stroke-width": 1.5 }], ["path", { d: "M1 14.5 H15 M1.5 14.5 V1.5", fill: "none", stroke: "#555", "stroke-width": 0.8 }]],
       };
-      const PILLS_2D = [["pseudocolor", "Pseudocolor", "pseudocolor"], ["contour", "Contour + Outliers", "contour"], ["zebra", "Zebra", "zebra"], ["kde", "KDE Heatmap", "kde"]];
-      const PILLS_1D = [["hist", "Staggered Ridgeline", "stagger", "stagger"], ["hist", "Overlapped", "overlap", "overlap"], ["cdf", "CDF", "cdf"], ["kinetics", "Time Kinetics", "kinetics"]];
+      const PILLS_2D = [["pseudocolor", "Pseudocolor", "pseudocolor", null, "Pseudocolor density"], ["contour", "Contour", "contour", null, "Contour + Outliers"], ["zebra", "Zebra", "zebra", null, "Zebra (banded density)"], ["kde", "KDE", "kde", null, "KDE Heatmap"]];
+      const PILLS_1D = [["hist", "Ridgeline", "stagger", "stagger", "Staggered Ridgeline (all FCS samples)"], ["hist", "Overlay", "overlap", "overlap", "Overlapped histograms (all FCS samples)"], ["cdf", "CDF", "cdf", null, "Cumulative distribution (CDF)"], ["kinetics", "Time", "kinetics", null, "Time Kinetics (median vs time)"]];
       const pillBtns = [];
       function pillGroup(title, defs) {
         const row = h("div", { class: "fcs-pills", role: "group", "aria-label": title });
-        defs.forEach(([mode, label, icon, layout]) => {
+        defs.forEach(([mode, label, icon, layout, longName]) => {
           const ic = sv("svg", { viewBox: "0 0 16 16", width: 16, height: 16, "aria-hidden": "true", focusable: "false" });
           ICON[icon]().forEach(([tag, a]) => ic.appendChild(sv(tag, a)));
-          const b = h("button", { type: "button", class: "fcs-pill" }, ic, h("span", null, label));
+          const b = h("button", { type: "button", class: "fcs-pill", title: longName || label }, ic, h("span", null, label));
           b.addEventListener("click", () => {
             state.mode = mode; modeSel.value = mode;
             if (layout) { state.layout = layout; layoutSel.value = layout; }
@@ -238,10 +245,19 @@
           const on = state.mode === mode && (!layout || state.layout === layout);
           b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
         });
+        quickBtns2.forEach(([mode, b]) => { const on = state.mode === mode; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
       }
-      const pillBox = h("div", { class: "fcs-pillbox" }, pillGroup("2D plots", PILLS_2D), pillGroup("1D and time", PILLS_1D));
+      const pillBox = h("div", { class: "fcs-pillbox" }, pillGroup("Plot style", PILLS_2D.concat(PILLS_1D)));
+      // The three everyday 2D styles are also one click away in the plot header.
+      const quickSeg = h("div", { class: "fcs-seg", role: "group", "aria-label": "Quick plot style" });
+      const quickBtns2 = [["pseudocolor", "Pseudocolor"], ["contour", "Contour"], ["zebra", "Zebra"]].map(([mode, label]) => {
+        const b = h("button", { type: "button", class: "fcs-seg-btn", "aria-pressed": "false" }, label);
+        b.addEventListener("click", () => { state.mode = mode; modeSel.value = mode; redraw(); });
+        quickSeg.appendChild(b);
+        return [mode, b];
+      });
       const bgQuick = F.checkbox("Backgate Overlay (all gates)", false, (e) => { state.gates.forEach((q) => { if (q.type !== "bool") q.backgate = e.target.checked; }); renderGateList(); redraw(); });
-      const KIND_OPTS = [{ value: "linear", label: "Linear" }, { value: "log10", label: "Log10" }, { value: "asinh", label: "asinh(x / cofactor)" }];
+      const KIND_OPTS = [{ value: "linear", label: "Lin" }, { value: "log10", label: "Log" }, { value: "asinh", label: "asinh" }];
       const xKind = sel("asinh", KIND_OPTS, () => { const c = chanOf(state.xName); if (c) state.kind[c.name] = xKind.value; redraw(); });
       const yKind = sel("asinh", KIND_OPTS, () => { const c = chanOf(state.yName); if (c) state.kind[c.name] = yKind.value; redraw(); });
       const numIn = (value, ph, fn) => { const i = F.textInput(value, ph, fn); i.inputMode = "decimal"; return i; };
@@ -434,9 +450,13 @@
         thrv: "Move over the plot: a dashed preview line shows its value and the Above / Below split. Click to place a vertical X threshold.",
         none: "",
       };
+      /** Small "?" next to the toolbar: the long instruction for the current tool lives in its hover text, not on the page. */
+      const hintTip = h("span", { class: "fcs-tip", tabindex: "0", role: "img" }, "?");
+      function setHint(text) { hintTip.title = text; hintTip.setAttribute("aria-label", text); }
+      const tipOf = (text) => { const e = h("span", { class: "fcs-tip", tabindex: "0", role: "img", title: text, "aria-label": text }, "?"); return e; };
       const EDIT_HINT = "Drag a handle to reshape the selected gate, drag inside it to move it, press Delete to remove it, double-click its label to rename.";
       // The drawing tools sit behind one compact menu so the toolbar stays short.
-      const toolSummary = h("summary", { class: "btn fcs-gatemenu-sum", title: "Choose a gate drawing tool", "aria-label": "Gate tools" }, h("span", { class: "fcs-gatemenu-label" }, "Draw gate"), XK.ui.glyph("chevron", 12));
+      const toolSummary = h("summary", { class: "btn fcs-gatemenu-sum", title: "More gate drawing tools: lasso, magnetic density, ellipse, flexible quadrant, interval", "aria-label": "More gate tools" }, h("span", { class: "fcs-gatemenu-label" }, "More"), XK.ui.glyph("chevron", 12));
       const toolPanel = h("div", { class: "fcs-gatemenu-panel", role: "menu" });
       const toolRow = h("details", { class: "fcs-tools fcs-gatemenu" }, toolSummary, toolPanel);
       TOOLS.forEach(([id, label, key]) => {
@@ -453,15 +473,20 @@
       adaptBox.title = "Re-centre this polygon on each sample\u2019s own density peak (shift limited to 12% of the axis range)";
       const magnetOpts = h("div", { class: "fcs-magnet-opts", hidden: "hidden" }, magnetSlider.el, adaptBox);
       magnetOpts.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"));
+      const QUICK_IDS = ["rect", "poly", "quad", "thrh", "thrv"];
+      const quickTools = {};
       function setTool(id) {
         state.tool = id; state.draft = null; state.thrHover = null;
+        Object.keys(quickTools).forEach((k) => { const on = k === "thr" ? id === "thrh" || id === "thrv" : k === id; quickTools[k].classList.toggle("is-on", on); quickTools[k].setAttribute("aria-pressed", on ? "true" : "false"); });
         if (id !== "none") state.selGate = null;
         Object.keys(toolBtns).forEach((k) => { toolBtns[k].classList.toggle("is-on", k === id); toolBtns[k].setAttribute("aria-pressed", k === id ? "true" : "false"); });
         const cur = TOOLS.find((q) => q[0] === id);
-        toolSummary.firstChild.textContent = cur ? cur[1] : "Draw gate";
-        toolRow.classList.toggle("is-active", id !== "none");
+        toolSummary.firstChild.textContent = cur && !QUICK_IDS.includes(id) ? cur[1] : "More";
+        toolRow.classList.toggle("is-active", id !== "none" && !QUICK_IDS.includes(id));
+        if (quickTools.thr) quickTools.thr.firstChild.textContent = id === "thrv" ? "Threshold \u2502" : id === "thrh" ? "Threshold \u2500" : "Threshold Line";
         magnetOpts.hidden = id !== "magnet";
-        statusEl.textContent = TOOL_HINTS[id] || "";
+        setHint(TOOL_HINTS[id] || EDIT_HINT);
+        statusEl.textContent = "";
         renderSteps();
         draw();
       }
@@ -478,7 +503,7 @@
         addGate(g);
         if (!keepParent) state.activeGate = g.id;
         invalidate(); setTool("none"); refreshAll();
-        statusEl.textContent = "Gate added. Click its name in the path above to bring it back onto the plot and drag its handles.";
+        statusEl.textContent = "Gate added.";
       }
       function removeGate(id) {
         const kill = new Set([id]);
@@ -501,11 +526,45 @@
         state.selGate = null;
         invalidate(); refreshAll();
       }
+      // ---------- undo / redo of gate edits ----------
+      const hist = { past: [], future: [], cur: "[]" };
+      const histSnap = () => JSON.stringify(state.gates);
+      function histReset() { hist.past = []; hist.future = []; hist.cur = histSnap(); updateHistBtns(); }
+      /** Called after every finished edit: when the gates differ from the last snapshot, that snapshot becomes one undo step. */
+      function histCommit() {
+        const sn = histSnap();
+        if (sn === hist.cur) return;
+        hist.past.push(hist.cur); if (hist.past.length > 100) hist.past.shift();
+        hist.future.length = 0; hist.cur = sn; updateHistBtns();
+      }
+      function histRestore(sn) {
+        state.gates = JSON.parse(sn); hist.cur = sn;
+        if (state.activeGate && !state.gates.some((g) => g.id === state.activeGate)) state.activeGate = null;
+        if (state.selGate && !state.gates.some((g) => g.id === state.selGate)) state.selGate = null;
+        invalidate(); refreshAll();
+      }
+      function undo() { if (!hist.past.length) return; hist.future.push(hist.cur); histRestore(hist.past.pop()); statusEl.textContent = "Undone."; }
+      function redo() { if (!hist.future.length) return; hist.past.push(hist.cur); histRestore(hist.future.pop()); statusEl.textContent = "Redone."; }
+      const undoBtn = btn("\u21a9 Undo", undo, "fcs-undo", "Undo the last gate edit (Ctrl+Z)");
+      const redoBtn = btn("\u21aa Redo", redo, "fcs-redo", "Redo (Ctrl+Y)");
+      function updateHistBtns() { undoBtn.disabled = !hist.past.length; redoBtn.disabled = !hist.future.length; }
+      updateHistBtns();
+      document.addEventListener("keydown", function histKeys(e) {
+        if (!root.isConnected) { document.removeEventListener("keydown", histKeys); return; }
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+        const k = e.key.toLowerCase();
+        if (k !== "z" && k !== "y") return;
+        const tag = (e.target && e.target.tagName) || "";
+        const typing = tag === "INPUT" ? !/^(range|checkbox|radio|color|button|file)$/i.test(e.target.type || "text") : /^(TEXTAREA|SELECT)$/.test(tag);
+        if (typing || (e.target && e.target.isContentEditable) || !activeTube() || state.tab === "studio" || state.tab === "cluster" || state.tab === "fit") return;
+        e.preventDefault();
+        if (k === "y" || e.shiftKey) redo(); else undo();
+      });
       function selectGate(id) {
         if (state.selGate === id) return;
         state.selGate = id;
         renderGateList(); updateDeleteBtn(); draw(); renderThrBar();
-        if (id && state.tool === "none") statusEl.textContent = EDIT_HINT;
+        if (id && state.tool === "none") setHint(EDIT_HINT);
       }
       /** Bring a gate back onto the plot for editing: show its parent population on its own axes and select it. */
       function revealGate(id, keepFocus) {
@@ -521,7 +580,7 @@
         if (!oneD && is1D(state.mode)) { state.mode = "pseudocolor"; modeSel.value = "pseudocolor"; }
         state.selGate = id; state.tool = "none";
         Object.keys(toolBtns).forEach((k) => toolBtns[k].classList.remove("is-on"));
-        statusEl.textContent = EDIT_HINT;
+        setHint(EDIT_HINT);
         fillSelects(); refreshAll();
         if (keepFocus) { const el = gateList.querySelector('[data-gate="' + id + '"] input[type="text"]'); if (el) el.focus(); }
       }
@@ -532,13 +591,13 @@
       }
       function renderGateList() {
         gateList.textContent = "";
-        if (!state.gates.length) { gateList.appendChild(h("p", { class: "fig-hint" }, "No gates yet. Use Quick-Suggest Starter Gates or pick a drawing tool.")); fillBoolSelects(); return; }
+        if (!state.gates.length) { gateList.appendChild(h("p", { class: "fcs-nogates" }, "No gates yet")); fillBoolSelects(); return; }
         const depth = (g) => { let d = 0, p = g; while (p && p.parent && d < 20) { p = state.gates.find((x) => x.id === p.parent); d++; } return d; };
         const order = [];
         const walk = (pid) => state.gates.filter((g) => (g.parent || null) === pid).forEach((g) => { order.push(g); walk(g.id); });
         walk(null);
         for (const g of order) {
-          const nm = F.textInput(g.name, "", () => { g.name = nm.value || g.name; invalidate(); renderCrumbs(); renderStats(); draw(); });
+          const nm = F.textInput(g.name, "", () => { g.name = nm.value || g.name; invalidate(); renderCrumbs(); renderStats(); draw(); histCommit(); });
           nm.setAttribute("aria-label", "Name of gate " + g.name);
           nm.addEventListener("focus", () => {
             const cx = chanOf(state.xName), cy = chanOf(state.yName);
@@ -548,23 +607,34 @@
           const color = h("input", { type: "color", class: "fcs-gate-color", value: g.color || "#111111", title: "Outline colour of this gate", "aria-label": "Colour of gate " + g.name });
           color.setAttribute("data-no-remember", "1");
           color.addEventListener("input", () => { g.color = color.value; draw(); });
-          const go = btn(XK.ui.glyph("chevron", 14), () => { state.activeGate = g.id; refreshAll(); }, "fcs-gate-go", "Show only the events inside this gate; new gates are drawn inside it");
+          color.addEventListener("change", () => histCommit());
+          const go = btn(XK.ui.glyph("chevron", 14), () => { state.activeGate = g.id; refreshAll(); }, "fcs-gate-go fcs-hover", "Show only the events inside this gate; new gates are drawn inside it");
           go.setAttribute("aria-label", "Gate on " + g.name);
-          const edit = btn(XK.ui.glyph("edit", 14), () => editGateName(g.id), "fcs-icon", "Rename this gate");
-          edit.setAttribute("aria-label", "Rename gate " + g.name);
-          const del = btn(XK.ui.glyph("trash", 14), () => { state.selGate = g.id; deleteSelected(); }, "fcs-gate-del fcs-icon", "Delete this gate and its children");
+          const del = btn(XK.ui.glyph("trash", 14), () => { state.selGate = g.id; deleteSelected(); }, "fcs-gate-del fcs-icon fcs-hover", "Delete this gate and its children");
           del.setAttribute("aria-label", "Delete gate " + g.name);
-          const bg = btn(XK.ui.glyph("layers", 14), () => { g.backgate = !g.backgate; if (!g.backgate) delete g.backgate; renderGateList(); draw(); }, "fcs-icon fcs-bg" + (g.backgate ? " is-on" : ""),
+          const bg = btn(XK.ui.glyph("layers", 14), () => { g.backgate = !g.backgate; if (!g.backgate) delete g.backgate; renderGateList(); draw(); }, "fcs-icon fcs-bg fcs-hover" + (g.backgate ? " is-on" : ""),
             "Backgate overlay: draw this gate\u2019s events in an accent colour on every scatter plot, to check that the parent gates did not clip them");
           bg.setAttribute("aria-pressed", g.backgate ? "true" : "false");
           bg.setAttribute("aria-label", "Backgate overlay for " + g.name);
           const typeLabel = g.type === "time" ? "Time QC" : g.type === "bool" ? (G.BOOL_OPS[g.op] || "NOT") : g.type;
-          const row = h("div", { class: "fcs-gate" + (g.id === state.activeGate ? " is-active" : "") + (g.id === state.selGate ? " is-selected" : ""), "data-gate": g.id, style: "margin-left:" + (g.type === "bool" ? 0 : depth(g) * 14) + "px", title: g.type === "bool" ? G.boolLabel(g, state.gates) : null },
-            go, color, nm, h("span", { class: "fcs-gate-type" }, typeLabel), g.type === "bool" ? null : btn("+ NOT", () => complementOf(g.id), "fcs-not", "Create the complement of " + g.name + ": every event of its parent that is not in it"), bg, edit, del);
+          const pct = h("span", { class: "fcs-gate-pct", "data-pct": g.id, title: typeLabel + (g.type === "bool" ? ": share of all events" : ": % of the parent population") }, "");
+          const row = h("div", { class: "fcs-gate" + (g.id === state.activeGate ? " is-active" : "") + (g.id === state.selGate ? " is-selected" : ""), "data-gate": g.id, style: "padding-left:" + (g.type === "bool" ? 0 : depth(g) * 12) + "px", title: g.type === "bool" ? G.boolLabel(g, state.gates) : null },
+            color, nm, pct, h("span", { class: "fcs-gate-acts" }, g.type === "bool" ? null : btn("+ NOT", () => complementOf(g.id), "fcs-not fcs-hover", "Create the complement of " + g.name + ": every event of its parent that is not in it"), go, bg, del));
           gateList.appendChild(row);
         }
-        gateList.appendChild(h("p", { class: "fig-hint" }, "New gates are drawn inside the selected population (the arrow button). Click a gate on the plot to select and edit it. The layers button turns on the backgate overlay for that gate."));
+        updateGatePcts();
         fillBoolSelects();
+      }
+      /** The % Parent pill of every row of the gate tree (share of all events for a Boolean gate). */
+      function updateGatePcts() {
+        const t = activeTube(); if (!t) return;
+        const ms = masksFor(t);
+        gateList.querySelectorAll(".fcs-gate-pct").forEach((el) => {
+          const g = state.gates.find((q) => q.id === el.getAttribute("data-pct")), m = g && ms.get(g.id);
+          if (!m) { el.textContent = ""; return; }
+          const pm = g.parent ? ms.get(g.parent) : null, den = pm ? pm.count : t.ds.count;
+          el.textContent = den ? pctTxt((m.count / den) * 100) : "n/a";
+        });
       }
       function renderCrumbs() {
         crumbs.textContent = "";
@@ -580,7 +650,7 @@
           crumbs.appendChild(b);
         });
       }
-      const starterBtn = btn("Quick-Suggest Starter Gates", () => {
+      const starterBtn = btn("Auto Gates", () => {
         errorEl.textContent = "";
         const t = activeTube(); if (!t) { errorEl.textContent = "Open an FCS sample first."; return; }
         const s = G.starterGates(columnsOf(t).columns, t.ds.channels, t.ds.count);
@@ -594,8 +664,8 @@
         state.xName = sg.x; state.yName = sg.y;
         invalidate(); fillSelects(); refreshAll();
         statusEl.textContent = "Starter gates are a first guess scaled to this file. Adjust them by eye: drag a new gate over them or delete and redraw. " + s.notes.join(" ");
-      }, "btn-primary", "Scaffold Cells (FSC-A / SSC-A) and Singlets (FSC-A / FSC-H) gates in one click");
-      const deleteBtn = h("button", { type: "button", class: "btn fcs-delete", title: "Delete the selected gate (Delete key)", disabled: "disabled" }, XK.ui.glyph("trash", 14), h("span", null, "Delete gate"));
+      }, "btn-primary", "Quick-suggest starter gates: scaffold Cells (FSC-A / SSC-A) and Singlets (FSC-A / FSC-H) in one click");
+      const deleteBtn = h("button", { type: "button", class: "btn fcs-delete", title: "Delete the selected gate (Delete key)", disabled: "disabled" }, XK.ui.glyph("trash", 14), h("span", { class: "fcs-delete-label" }, "Delete"));
       deleteBtn.addEventListener("click", () => deleteSelected());
       function updateDeleteBtn() { deleteBtn.disabled = !state.selGate; }
       const timeBtn = btn("Time QC gate", () => {
@@ -659,7 +729,7 @@
         state.gates.push(g);
         boolName.value = "";
         invalidate(); refreshAll();
-        statusEl.textContent = "Boolean gate added. It is evaluated on every FCS sample, so it appears in the batch statistics table; % Parent is the share of all events.";
+        statusEl.textContent = "Boolean gate added.";
       }, "btn-primary", "Combine two gates event by event: AND keeps events in both, OR keeps events in either, AND NOT keeps events in A that are not in B");
       const boolCard = h("div", { class: "fcs-bool" }, h("h3", null, "Boolean gate"),
         h("div", { class: "fcs-opts1" }, F.field("Gate A", boolA), F.field("Operation", boolOp), F.field("Gate B", boolB), F.field("Name", boolName)),
@@ -774,17 +844,18 @@
       function redraw(rescale) {
         void rescale;
         invalidate();
-        draw(); renderCrumbs(); renderStats(); renderSteps();
+        draw(); renderCrumbs(); renderStats(); renderSteps(); updateGatePcts(); histCommit();
       }
       function refreshAll() {
         renderStrip(); renderTubeCard(); renderComp(); renderGateList(); renderCrumbs(); draw(); renderStats();
-        renderSteps(); updateBadge(); updateDeleteBtn(); updateAnomaly(); renderThrBar();
+        renderSteps(); updateBadge(); updateDeleteBtn(); updateAnomaly(); renderThrBar(); syncCompBar(); updateNav(); histCommit();
       }
 
       let overlay = null, view = null;
       function draw() {
         stage.textContent = "";
         svgEl = null; view = null;
+        setMargins(false);
         const t = activeTube();
         root.classList.toggle("fcs-is-empty", !t);
         if (!t) {
@@ -807,6 +878,8 @@
         const cx = chanOf(state.xName), cy = chanOf(state.yName);
         if (!cx || !cy) return;
         const xi = chanIndex(t.ds, cx.name), yi = chanIndex(t.ds, cy.name);
+        setMargins(!!state.marginals && !is1D(state.mode) && state.mode !== "kinetics");
+        syncAxisCtl();
         const svg = sv("svg", { xmlns: NS, width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img", "font-family": "Arial, Helvetica, sans-serif", class: "fcs-plot" });
         svg.appendChild(sv("rect", { width: W, height: H, fill: "#ffffff" }));
         const g = sv("g", {});
@@ -950,10 +1023,11 @@
           drawBackgates(g, t, cols, idx, xi, yi, ax, ay);
           fmoLines(g, t, cx, cy, ax, ay, view);
         }
-        g.appendChild(sv("text", { x: M.l + PW, y: M.t - 7, "text-anchor": "end", "font-size": 11, fill: "#444" },
+        g.appendChild(sv("text", { x: M.l + PW - (M.t > 30 ? 6 : 0), y: M.t > 30 ? M.t + 14 : M.t - 7, "text-anchor": "end", "font-size": 11, fill: "#444", "paint-order": "stroke", stroke: "#fff", "stroke-width": 3 },
           t.name + " \u00b7 " + popName + (state.comp && columnsOf(t).applied ? " \u00b7 compensated" : "")));
         overlay = sv("g", { class: "fcs-overlay" });
         svg.appendChild(overlay);
+        if (drag && drag.moved) drawOverlay();
         const hit = sv("rect", { x: M.l, y: M.t, width: PW, height: PH, fill: "transparent", class: "fcs-hit", style: view.kinetics ? "pointer-events:none" : "cursor:" + (state.tool === "none" ? "default" : "crosshair") });
         svg.appendChild(hit);
         wirePointer(hit, svg);
@@ -1138,20 +1212,7 @@
         invalidate(); setTool("none");
         state.selGate = posG.id;
         refreshAll();
-        statusEl.textContent = "Threshold placed at " + fmtRaw(thrRaw(ch, v)) + ". Drag the line, type a value, nudge with the arrow keys, or use the snap buttons below the toolbar.";
-      }
-      /** Live preview while the pointer moves: a dashed full-span line with its value and the Above / Below split. */
-      function drawThrPreview() {
-        const hv = state.thrHover, t = activeTube();
-        if (!hv || !view || view.hist || !t) return;
-        const c = chanOf(hv.axis === "y" ? state.yName : state.xName), ci = chanIndex(t.ds, c.name);
-        const raw = thrRaw(c, hv.axis === "y" ? hv.y : hv.x), sp = splitPct(thrSorted(t, ci), raw);
-        const hy = hv.axis === "y", px = hy ? hv.py : hv.px;
-        overlay.appendChild(sv("line", hy ? { x1: M.l, x2: M.l + PW, y1: px, y2: px, stroke: THR_POS, "stroke-width": 1.5, "stroke-dasharray": "6 4" } : { x1: px, x2: px, y1: M.t, y2: M.t + PH, stroke: THR_POS, "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
-        const txt = (c.label || c.name) + " = " + fmtRaw(raw) + "   Above " + sp.above.toFixed(1) + "%  /  Below " + sp.below.toFixed(1) + "%";
-        const w = txt.length * 6.2 + 10, tx = hy ? M.l + 8 : Math.min(M.l + PW - w - 2, Math.max(M.l + 2, px + 8)), ty = hy ? Math.max(M.t + 14, px - 7) : M.t + 16;
-        overlay.appendChild(sv("rect", { x: tx - 4, y: ty - 12, width: w, height: 17, rx: 3, fill: "#fff", "fill-opacity": 0.92, stroke: THR_POS, "stroke-width": 0.8 }));
-        overlay.appendChild(sv("text", { x: tx, y: ty, "font-size": 11, "font-weight": 600, fill: "#0a4fd1", style: "font-variant-numeric:tabular-nums" }, txt));
+        statusEl.textContent = "Threshold placed at " + fmtRaw(thrRaw(ch, v)) + ".";
       }
       /** Which threshold the pointer would place: by the active tool, or when it is within 9 px of the X or Y axis. */
       function thrAxisAt(p) {
@@ -1208,7 +1269,7 @@
         let v = NaN, label = "";
         if (how === "fmo") {
           const fmo = state.tubes.find((o) => o.role === "fmo" && o !== t && chanIndex(o.ds, c.name) >= 0);
-          if (!fmo) { errorEl.textContent = "Tag another FCS sample as an FMO Control (or isotype) first."; return; }
+          if (!fmo) { errorEl.textContent = "Tag another FCS sample with the FMO role (or isotype) first."; return; }
           let fm = popMask(fmo, q.parent || null), n = 0;
           if (fm) for (let i = 0; i < fm.length; i++) n += fm[i];
           if (fm && n < 100) fm = null;
@@ -1620,7 +1681,7 @@
       function drawOverlay() {
         if (!overlay) return;
         overlay.textContent = "";
-        if (state.thrHover) drawThrPreview();
+        drawLive();
         const d = state.draft;
         if (!d || !view) return;
         const st = { stroke: "#e07b00", "stroke-width": 1.8, fill: "rgba(224,123,0,0.12)", "stroke-dasharray": "5 3" };
@@ -1654,18 +1715,148 @@
         if (e.key === "Enter" && state.tool === "poly" && state.draft && state.draft.pts.length >= 3) { const cx = chanOf(state.xName), cy = chanOf(state.yName); finishPoly((type) => ({ type, name: "Polygon", x: cx.name, y: cy.name, tx: spec(cx), ty: spec(cy) })); }
       });
 
-      // ---------- marginal histograms on 2D plots ----------
-      const marginBox = F.checkbox("Marginal 1D histograms on 2D plots", false, (e) => { state.marginals = e.target.checked; draw(); });
-      marginBox.title = "Slim density curves along the top (X) and right (Y) edges of the plot, to show events squeezed against an axis limit";
+      // ---------- marginal 1D projections on 2D plots ----------
+      const marginBox = F.checkbox("Marginal 1D projections on 2D plots", true, (e) => { setMarginals(e.target.checked); });
+      marginBox.title = "Smoothed 1D density curves attached to the top (X) and right (Y) edges of the plot; a gate or cutoff line is projected onto them while you drag";
       marginBox.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"));
+      const marginBtn = h("button", { type: "button", class: "btn fcs-marginbtn is-on", "aria-pressed": "true", title: "Show or hide the 1D density projections along the top and right edges of the 2D plot" }, "Marginals");
+      marginBtn.addEventListener("click", () => setMarginals(!state.marginals));
+      function setMarginals(on) {
+        state.marginals = !!on;
+        marginBtn.classList.toggle("is-on", state.marginals); marginBtn.setAttribute("aria-pressed", state.marginals ? "true" : "false");
+        marginBox.querySelectorAll("input").forEach((i) => { i.checked = state.marginals; });
+        draw();
+      }
+      /** Light 3-point smoothing of a mode-normalised histogram, rescaled so the tallest bin is 1. */
+      function smoothHist(a) {
+        const n = a.length, o = new Float64Array(n);
+        let mx = 0;
+        for (let i = 0; i < n; i++) { o[i] = (a[Math.max(0, i - 1)] + 2 * a[i] + a[Math.min(n - 1, i + 1)]) / 4; if (o[i] > mx) mx = o[i]; }
+        if (mx > 0) for (let i = 0; i < n; i++) o[i] /= mx;
+        return o;
+      }
       function drawMarginals(g, cols, xi, yi, ax, ay, mask) {
-        const BINS = 100, T = 38;
-        const hx = G.histogram(cols[xi], mask, ax.f, ax.lo, ax.hi, BINS, "mode"), hy = G.histogram(cols[yi], mask, ay.f, ay.lo, ay.hi, BINS, "mode");
-        const top = Array.from(hx).map((v, j) => (M.l + ((j + 0.5) / BINS) * PW).toFixed(1) + "," + (M.t + v * T).toFixed(1));
-        const right = Array.from(hy).map((v, j) => (M.l + PW - v * T).toFixed(1) + "," + (M.t + PH - ((j + 0.5) / BINS) * PH).toFixed(1));
+        const BINS = 100, T = MARG - 10;
+        const hx = smoothHist(G.histogram(cols[xi], mask, ax.f, ax.lo, ax.hi, BINS, "mode")), hy = smoothHist(G.histogram(cols[yi], mask, ay.f, ay.lo, ay.hi, BINS, "mode"));
+        view.marg = { BINS, T, hx, hy };
+        const top = Array.from(hx).map((v, j) => (M.l + ((j + 0.5) / BINS) * PW).toFixed(1) + "," + (M.t - 3 - v * T).toFixed(1));
+        const right = Array.from(hy).map((v, j) => (M.l + PW + 3 + v * T).toFixed(1) + "," + (M.t + PH - ((j + 0.5) / BINS) * PH).toFixed(1));
         const st = { fill: "#6b7380", "fill-opacity": 0.28, stroke: "#4b5260", "stroke-width": 1, "pointer-events": "none", class: "fcs-marginal" };
-        g.appendChild(sv("polygon", Object.assign({ points: M.l + "," + M.t + " " + top.join(" ") + " " + (M.l + PW) + "," + M.t }, st)));
-        g.appendChild(sv("polygon", Object.assign({ points: (M.l + PW) + "," + (M.t + PH) + " " + right.join(" ") + " " + (M.l + PW) + "," + M.t }, st)));
+        g.appendChild(sv("polygon", Object.assign({ points: M.l + "," + (M.t - 3) + " " + top.join(" ") + " " + (M.l + PW) + "," + (M.t - 3) }, st)));
+        g.appendChild(sv("polygon", Object.assign({ points: (M.l + PW + 3) + "," + (M.t + PH) + " " + right.join(" ") + " " + (M.l + PW + 3) + "," + M.t }, st)));
+      }
+      /** Points of one marginal curve between two axis-space values (linear interpolation between bin centres), as an SVG polygon string. */
+      function marginalBand(axis, lo, hi) {
+        const mg = view && view.marg; if (!mg) return "";
+        const x = axis === "x", sc = x ? view.ax : view.ay, h1 = x ? mg.hx : mg.hy, n = mg.BINS;
+        const f0 = Math.max(0, Math.min(1, (Math.min(lo, hi) - sc.lo) / (sc.hi - sc.lo))), f1 = Math.max(0, Math.min(1, (Math.max(lo, hi) - sc.lo) / (sc.hi - sc.lo)));
+        if (f1 - f0 < 1e-6) return "";
+        const val = (f) => { const u = Math.max(0, Math.min(n - 1, f * n - 0.5)), i = Math.floor(u), k = Math.min(n - 1, i + 1); return h1[i] + (h1[k] - h1[i]) * (u - i); };
+        const fs = [f0]; for (let j = 0; j < n; j++) { const c = (j + 0.5) / n; if (c > f0 && c < f1) fs.push(c); } fs.push(f1);
+        const pt = (f, v) => x ? (M.l + f * PW).toFixed(1) + "," + (M.t - 3 - v * mg.T).toFixed(1) : (M.l + PW + 3 + v * mg.T).toFixed(1) + "," + (M.t + PH - f * PH).toFixed(1);
+        const base = (f) => x ? (M.l + f * PW).toFixed(1) + "," + (M.t - 3) : (M.l + PW + 3).toFixed(1) + "," + (M.t + PH - f * PH).toFixed(1);
+        return fs.map((f) => pt(f, val(f))).join(" ") + " " + base(f1) + " " + base(f0);
+      }
+
+      // ----- live cutoff / gate preview: projection on the marginals, dimmed outside events and a floating readout -----
+      const LIVE_COL = "#0a4fd1";
+      let liveCache = { key: "", at: 0, res: null };
+      const nfmt = (n) => Math.round(n).toLocaleString("en-US");
+      const pctTxt = (v) => (isFinite(v) ? (v >= 99.95 ? "100" : v.toFixed(1)) : "n/a") + "%";
+      /** The path of "everything outside the region" (outer plot box plus the region as a hole), painted as a white veil. */
+      function dimOutside(regionD) {
+        overlay.appendChild(sv("path", { d: "M" + M.l + " " + M.t + "h" + PW + "v" + PH + "h" + (-PW) + "Z" + regionD, fill: "#fff", "fill-opacity": 0.78, "fill-rule": "evenodd", "pointer-events": "none", class: "fcs-dim" }));
+      }
+      function livePill(text, x, y) {
+        const w = text.length * 6.1 + 12, px = Math.max(M.l + 2, Math.min(M.l + PW - w - 2, x)), py = Math.max(M.t + 16, Math.min(M.t + PH - 6, y));
+        overlay.appendChild(sv("rect", { x: px, y: py - 13, width: w, height: 18, rx: 4, fill: "#fff", "fill-opacity": 0.95, stroke: LIVE_COL, "stroke-width": 0.9, "pointer-events": "none", class: "fcs-livepill" }));
+        overlay.appendChild(sv("text", { x: px + 6, y: py, "font-size": 11, "font-weight": 600, fill: LIVE_COL, "pointer-events": "none", style: "font-variant-numeric:tabular-nums" }, text));
+      }
+      function liveBand(axis, lo, hi) {
+        const pts = marginalBand(axis, lo, hi);
+        if (pts) overlay.appendChild(sv("polygon", { points: pts, fill: LIVE_COL, "fill-opacity": 0.32, stroke: LIVE_COL, "stroke-width": 1, "pointer-events": "none", class: "fcs-liveband" }));
+      }
+      /** A dashed cutoff line that runs across the plot and on through its marginal strip. */
+      function liveLine(axis, px) {
+        const a = axis === "y" ? { x1: M.l, x2: M.l + PW + (view.marg ? MARG - 4 : 0), y1: px, y2: px } : { x1: px, x2: px, y1: M.t - (view.marg ? MARG - 4 : 0), y2: M.t + PH };
+        overlay.appendChild(sv("line", Object.assign({ stroke: LIVE_COL, "stroke-width": 1.5, "stroke-dasharray": "6 4", "pointer-events": "none" }, a)));
+      }
+      /** Above / Below split of a cutoff value (axis space) in the shown population, with event counts. */
+      function thrLive(t, axis, v) {
+        const c = chanOf(axis === "y" ? state.yName : state.xName), ci = c ? chanIndex(t.ds, c.name) : -1;
+        if (ci < 0) return null;
+        const sorted = thrSorted(t, ci), raw = thrRaw(c, v), sp = splitPct(sorted, raw), n = sorted.length;
+        return { c, raw, n, above: sp.above, below: sp.below, nAbove: Math.round((sp.above / 100) * n), nBelow: Math.round((sp.below / 100) * n) };
+      }
+      function drawThrLive(t, axis, v, dim) {
+        if (!view || view.hist || view.kinetics) return;
+        const r = thrLive(t, axis, v); if (!r) return;
+        const lim = axis === "y" ? view.ay : view.ax;
+        const px = axis === "y" ? view.Y(v) : view.X(v);
+        if (dim) {
+          dimOutside(axis === "y" ? "M" + M.l + " " + M.t + "h" + PW + "v" + Math.max(0, px - M.t) + "h" + (-PW) + "Z" : "M" + px + " " + M.t + "h" + Math.max(0, M.l + PW - px) + "v" + PH + "h" + (-Math.max(0, M.l + PW - px)) + "Z");
+        }
+        liveBand(axis, v, lim.hi);
+        liveLine(axis, px);
+        const txt = "Above " + pctTxt(r.above) + " (" + nfmt(r.nAbove) + ")  \u00b7  Below " + pctTxt(r.below) + " (" + nfmt(r.nBelow) + ")";
+        if (axis === "y") livePill(txt, M.l + 8, px - 7); else livePill(txt, px + 8, M.t + 16);
+      }
+      /** A temporary gate-shaped object for the shape being drawn or dragged, or null. */
+      function liveShape() {
+        const cx = chanOf(state.xName), cy = chanOf(state.yName);
+        if (!cx) return null;
+        const base = { x: cx.name, y: cy ? cy.name : undefined, tx: spec(cx), ty: cy ? spec(cy) : undefined, parent: state.activeGate };
+        if (drag && drag.moved && drag.q && !drag.q.thr && drag.q.type !== "quad" && drag.q.type !== "bool") return { real: drag.q };
+        const d = state.draft;
+        if (!d || !view) return null;
+        if (d.type === "rect") return Object.assign({ type: "rect", rect: { x0: Math.min(d.a.x, d.b.x), x1: Math.max(d.a.x, d.b.x), y0: Math.min(d.a.y, d.b.y), y1: Math.max(d.a.y, d.b.y) } }, base);
+        if (d.type === "interval") return Object.assign({ type: "interval", interval: { lo: Math.min(d.a.x, d.b.x), hi: Math.max(d.a.x, d.b.x) } }, base, { y: undefined, ty: undefined });
+        if (d.type === "ellipse") return Object.assign({ type: "ellipse", ellipse: { cx: (d.a.x + d.b.x) / 2, cy: (d.a.y + d.b.y) / 2, rx: Math.abs(d.a.x - d.b.x) / 2, ry: Math.abs(d.a.y - d.b.y) / 2, angle: 0 } }, base);
+        if (d.type === "lasso" && d.pts.length >= 3) return Object.assign({ type: "poly", poly: d.pts.map((q) => [q.x, q.y]) }, base);
+        if (d.type === "poly" && d.pts.length >= 2) return Object.assign({ type: "poly", poly: d.pts.concat(d.cur ? [d.cur] : []).map((q) => [q.x, q.y]) }, base);
+        if (d.type === "magnet" && d.res) return Object.assign({ type: "poly", poly: d.res.poly }, base);
+        return null;
+      }
+      /** Data-space outline (list of [x, y] points) and per-axis extent of a shape, for the veil and the marginal bands. */
+      function shapeOutline(q) {
+        if (q.type === "rect") { const r = q.rect; return { ring: [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]], xr: [r.x0, r.x1], yr: [r.y0, r.y1] }; }
+        if (q.type === "interval" || q.type === "time") { const v = q.interval; return { ring: [[v.lo, view.ay.lo], [v.hi, view.ay.lo], [v.hi, view.ay.hi], [v.lo, view.ay.hi]], xr: [v.lo, v.hi], yr: null }; }
+        if (q.type === "ellipse") { const ring = G.ellipsePolygon(q.ellipse, 72); const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]); return { ring, xr: [Math.min.apply(null, xs), Math.max.apply(null, xs)], yr: [Math.min.apply(null, ys), Math.max.apply(null, ys)] }; }
+        if (q.type === "poly" && q.poly && q.poly.length >= 2) { const xs = q.poly.map((p) => p[0]), ys = q.poly.map((p) => p[1]); return { ring: q.poly, xr: [Math.min.apply(null, xs), Math.max.apply(null, xs)], yr: [Math.min.apply(null, ys), Math.max.apply(null, ys)] }; }
+        return null;
+      }
+      /** Events in a shape and in its parent, counted exactly; throttled to about ten updates a second while the pointer moves. */
+      function liveCount(t, shape) {
+        if (shape.real) {
+          const ms = masksFor(t), m = ms.get(shape.real.id), pm = shape.real.parent ? ms.get(shape.real.parent) : null;
+          return m ? { n: m.count, of: pm ? pm.count : t.ds.count } : null;
+        }
+        const key = t.id + "|" + JSON.stringify(shape) + "|" + state.activeGate;
+        const now = Date.now();
+        if (liveCache.key === key) return liveCache.res;
+        if (liveCache.res && now - liveCache.at < 90) return liveCache.res;
+        const chain = []; let g = state.gates.find((q) => q.id === state.activeGate);
+        for (let d = 0; g && d < 64; d++) { chain.unshift(g); g = state.gates.find((q) => q.id === g.parent); }
+        const tmp = Object.assign({}, shape, { id: "__live", name: "live" });
+        const ms = G.gateMasks(chain.map((q) => Object.assign({}, q)).concat([tmp]), columnsOf(t).columns, t.ds.channels, t.ds.count);
+        const m = ms.get("__live"), pm = state.activeGate ? ms.get(state.activeGate) : null;
+        liveCache = { key, at: now, res: m ? { n: m.count, of: pm ? pm.count : t.ds.count } : null };
+        return liveCache.res;
+      }
+      function drawLive() {
+        const t = activeTube();
+        if (!view || !t || view.hist || view.kinetics) return;
+        if (state.thrHover) { drawThrLive(t, state.thrHover.axis, state.thrHover.axis === "y" ? state.thrHover.y : state.thrHover.x, state.tool !== "none"); return; }
+        if (drag && drag.moved && drag.q.thr) { drawThrLive(t, drag.q.thr.axis, thrEff(drag.q, t), true); return; }
+        const shape = liveShape(); if (!shape) return;
+        const q = shape.real || shape, o = shapeOutline(q);
+        if (!o) return;
+        const d = o.ring.map((p, i) => (i ? "L" : "M") + view.X(p[0]).toFixed(1) + " " + view.Y(p[1]).toFixed(1)).join("") + "Z";
+        dimOutside(d);
+        if (o.xr) { liveBand("x", o.xr[0], o.xr[1]); [o.xr[0], o.xr[1]].forEach((v) => liveLine("x", view.X(v))); }
+        if (o.yr) { liveBand("y", o.yr[0], o.yr[1]); [o.yr[0], o.yr[1]].forEach((v) => liveLine("y", view.Y(v))); }
+        const c = liveCount(t, shape);
+        if (c) livePill("In Gate " + pctTxt(c.of ? (c.n / c.of) * 100 : NaN) + " (" + nfmt(c.n) + " of " + nfmt(c.of) + ")", view.X(o.xr[0]) + 4, (o.yr ? view.Y(o.yr[1]) : M.t) + 16);
       }
 
       // ---------- all-channel spark-histogram strip ----------
@@ -1821,13 +2012,13 @@
 
       // ---------- keyboard-first shortcuts ----------
       const SHORTCUTS = [["\u2190 / \u2192", "Previous / next FCS sample"], ["\u2191 / \u2193", "Parent / child gate"], ["R", "Rectangle gate"], ["P", "Polygon gate"], ["L", "Freehand lasso"], ["M", "Magnetic density"], ["E", "Rotatable ellipse"],
-        ["Space", "Toggle Compare Overlay"], ["Delete", "Delete the selected gate"], ["Esc", "Cancel drawing / close this list"], ["?", "Show this list"]];
+        ["Space", "Toggle Compare Overlay"], ["Ctrl+Z / Ctrl+Y", "Undo / redo a gate edit"], ["Delete", "Delete the selected gate"], ["Esc", "Cancel drawing / close this list"], ["?", "Show this list"]];
       const helpBox = h("div", { class: "fcs-help", role: "dialog", "aria-label": "Keyboard shortcuts", hidden: "hidden" },
         h("div", { class: "fcs-help-card card" }, h("h3", null, "Keyboard shortcuts"),
           h("table", { class: "fcs-table" }, h("tbody", null, SHORTCUTS.map(([k, d]) => h("tr", null, h("th", null, h("kbd", null, k)), h("td", null, d))))),
           h("p", { class: "fig-hint" }, "Shortcuts work in Gate & Plot when no text field has focus.")));
       helpBox.addEventListener("click", (e) => { if (e.target === helpBox) helpBox.hidden = true; });
-      const helpBtn = btn("?", () => { helpBox.hidden = !helpBox.hidden; }, "fcs-icon fcs-helpbtn", "Keyboard shortcuts (?)");
+      const helpBtn = btn("\u2328", () => { helpBox.hidden = !helpBox.hidden; }, "fcs-icon fcs-helpbtn", "Keyboard shortcuts (?)");
       helpBtn.setAttribute("aria-label", "Keyboard shortcuts");
       function selectTube(i) {
         if (i < 0 || i >= state.tubes.length || i === state.active) return;
@@ -1954,8 +2145,7 @@
         const mfiC = chanOf(state.mfi);
         lastRows = computeRows();
         const rows = lastRows;
-        statsHost.appendChild(h("h3", null, "Batch statistics"));
-        statsHost.appendChild(h("p", { class: "fig-hint" }, "MFI channel: " + (mfiC ? mfiC.label : "none") + (state.comp ? " (compensated where a matrix applies)" : " (uncompensated)") + ". Every event is counted; the plot subsample is not used here."));
+        statsHost.appendChild(h("h3", null, "Batch statistics ", tipOf("MFI channel: " + (mfiC ? mfiC.label : "none") + (state.comp ? " (compensated where a matrix applies)" : " (uncompensated)") + ". Every event is counted; the plot subsample is not used here.")));
         const head = ["Sample", "Gate", "Events", "% Parent", "% Total", "Mean MFI", "Median MFI", "gMFI", "CV%", "rCV%", "Stain Index"];
         const gateType = (r) => { const g = state.gates.find((q) => q.id === r.id); return g ? g.type : ""; };
         statsHost.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-table" },
@@ -2353,7 +2543,7 @@
       // ---------- workflow hints ----------
       const stepsEl = h("div", { class: "fcs-steps" });
       const STEPS = [
-        ["Debris exclusion", "Gate the main population on FSC-A vs SSC-A, or click Quick-Suggest Starter Gates."],
+        ["Debris exclusion", "Gate the main population on FSC-A vs SSC-A, or click Auto Gates."],
         ["Doublet discrimination", "Inside the cell gate, plot FSC-A vs FSC-H (or FSC-W) and gate the singlets."],
         ["Marker analysis", "Switch the axes to compensated fluorescence channels with asinh scaling (cofactor 150), then draw polygon, quadrant or FMO-guided gates."],
       ];
@@ -3304,7 +3494,7 @@
         let L, panels = [], note = "", samples = [t];
         if (S.layout === "strip" || S.layout === "tree") {
           const nodes = S.layout === "strip" ? FIG.stripNodes(state.gates, state.activeGate) : FIG.panelNodes(state.gates);
-          if (!nodes.length) return { empty: "Draw at least one gate in Gate & Plot (or use Quick-Suggest Starter Gates), then come back: the Studio lays your gating hierarchy out as a figure." };
+          if (!nodes.length) return { empty: "Draw at least one gate in Gate & Plot (or use Auto Gates), then come back: the Studio lays your gating hierarchy out as a figure." };
           L = S.layout === "strip" ? FIG.stripLayout(nodes.length, S.mm) : FIG.treeLayout(nodes, S.mm);
           panels = nodes.map((n) => nodePanel(t, n));
         } else {
@@ -3454,10 +3644,11 @@
         return [k, b];
       });
       const panes = {
-        plot: h("section", { class: "card fcs-pane", role: "tabpanel" }, h("h3", null, "Plot style"),
-          pillBox, h("div", { class: "fcs-opts1" }, Object.assign(F.field("Plot type", modeSel), { hidden: true }), layoutField, cmpField, bgQuick)),
+        plot: h("section", { class: "card fcs-pane fcs-pane-plot", role: "tabpanel" },
+          pillBox, h("div", { class: "fcs-opts1" }, Object.assign(F.field("Plot type", modeSel), { hidden: true }), layoutField)),
         comp: h("section", { class: "card fcs-pane", role: "tabpanel" }, compCard, tubeCard),
-        gates: h("section", { class: "card fcs-pane", role: "tabpanel" }, h("h3", null, "Gates"), gateList, boolCard),
+        gates: h("section", { class: "card fcs-pane fcs-pane-gates", role: "tabpanel" }, h("h3", null, "Gates ", tipOf("New gates are drawn inside the selected population (the arrow icon on a row). Click a gate on the plot to select and edit it; the layers icon turns on its backgate overlay.")), gateList,
+          h("details", { class: "fcs-more" }, h("summary", null, "+ Boolean / Templates"), boolCard, h("h4", { class: "fcs-pop-h" }, "Gate template (.json)"), h("p", { class: "tally-actions" }, tplExport, tplImport, tplFile))),
         models: h("section", { class: "card fcs-pane fcs-models", role: "tabpanel" }, h("div", { class: "fcs-modelpills", role: "group", "aria-label": "Model" }, ...modelPills.map((m) => m[1]))),
         fit: h("section", { class: "card fcs-pane", role: "tabpanel" }, fitPane),
         cluster: h("section", { class: "card fcs-pane", role: "tabpanel" }, clPane),
@@ -3499,7 +3690,8 @@
       }
       const exportBar = F.exportBar(exportSvg, "fcs-plot", [], { source: () => sourceData() });
       exportBar.classList.add("fcs-loaded-only");
-      [crumbs, statusEl, legendEl].forEach((n) => n.classList.add("fcs-loaded-only"));
+      [statusEl, legendEl].forEach((n) => n.classList.add("fcs-loaded-only"));
+      statusEl.classList.add("fcs-status");
       // Secondary controls live in two compact popovers: Axes & Display (next to the plot toolbar) and Templates & Merge (sample strip).
       const popover = (label, cls, ...body) => {
         const d = h("details", { class: "fcs-pop " + cls }, h("summary", { class: "btn fcs-pop-sum" }, h("span", null, label), XK.ui.glyph("chevron", 12)), h("div", { class: "fcs-pop-panel" }, ...body));
@@ -3512,9 +3704,8 @@
       sparkBox.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"));
       sparkHost.addEventListener("toggle", () => { sparkBox.querySelectorAll("input").forEach((i) => { i.checked = sparkHost.open; }); });
       const axesMenu = popover("Axes & Display", "fcs-axesmenu",
-        h("div", { class: "fcs-opts1" }, F.field("X channel", xSel), h("div", { class: "fcs-swaprow" }, swapBtn), F.field("Y channel", ySel), F.field("X scale", xKind), F.field("Y scale", yKind)),
         h("div", { class: "fcs-opts2" }, F.field("X cofactor", xCof), F.field("Y cofactor", yCof)),
-        h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), F.field("MFI channel", mfiSel), ptSlider.el, labelsBox, marginBox, sparkBox));
+        h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), F.field("MFI channel", mfiSel), cmpField, ptSlider.el, labelsBox, marginBox, bgQuick, sparkBox));
 
       // ---------- workspace session (.xook.json) ----------
       /** Everything needed to resume an analysis except the events: roles, gates, axes, matrices, unmixing, formulas, Figure Studio. */
@@ -3591,19 +3782,73 @@
       });
       const sesImport = btn("Load Session", () => sesFile.click(), "", "Resume a saved analysis on the FCS samples now loaded (matched by sample name)");
       const mergeMenu = popover("Templates & Merge", "fcs-mergemenu",
-        h("h4", { class: "fcs-pop-h" }, "Gate template"), h("p", { class: "tally-actions" }, tplExport, tplImport, tplFile),
         h("h4", { class: "fcs-pop-h" }, "Workspace session"), h("p", { class: "tally-actions" }, sesExport, sesImport, sesFile), concatHost);
-      const toolbar = h("div", { class: "fcs-toolbar fcs-loaded-only" }, starterBtn, timeBtn, anomalyEl, toolRow, axesMenu, deleteBtn, helpBtn, magnetOpts);
-      const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, strip, addBtn, addIn, mergeMenu);
+      // Plot header: back-to-parent button, population breadcrumb, then the quick plot-style switch and the Marginals toggle.
+      const parentBtn = btn("\u2190 Parent", () => stepGate(-1), "fcs-parentbtn", "Back to the parent population (Up arrow)");
+      const plotHead = h("div", { class: "fcs-plothead fcs-loaded-only" }, parentBtn, crumbs, h("span", { class: "fcs-plothead-r" }, axesMenu, hintTip, marginBtn, quickSeg));
+      /** Parent button state; also keeps the Marginals toggle in step with state. */
+      function updateNav() { parentBtn.disabled = !state.activeGate; }
+      const resetMenu = popover("Reset", "fcs-resetmenu",
+        h("button", { type: "button", class: "fcs-menuitem btn", title: "Back to FSC-A / SSC-A, default scales and the pseudocolor style; gates stay" }, "Reset View & Axes"),
+        h("button", { type: "button", class: "fcs-menuitem btn", title: "Remove every gate; Undo brings them back" }, "Reset All Gates"));
+      const resetBtns = resetMenu.querySelectorAll("button.fcs-menuitem");
+      resetBtns[0].addEventListener("click", () => {
+        resetMenu.open = false;
+        const t = activeTube(); if (!t) return;
+        state.kind = {}; state.cof = {}; state.globalCof = 150; gCof.value = "150"; state.mode = "pseudocolor"; modeSel.value = "pseudocolor"; state.overlay = ""; state.layout = "overlap"; layoutSel.value = "overlap";
+        state.tool = "none"; state.draft = null; setTool("none");
+        const names = t.ds.channels.map((c) => c.name);
+        state.xName = names.find((n) => /^FSC[-_ ]?A$/i.test(n)) || names[0]; state.yName = names.find((n) => /^SSC[-_ ]?A$/i.test(n)) || names[1] || names[0];
+        invalidate(); fillSelects(); refreshAll(); statusEl.textContent = "View and axes reset.";
+      });
+      resetBtns[1].addEventListener("click", () => {
+        resetMenu.open = false;
+        if (!state.gates.length) { statusEl.textContent = "There are no gates to reset."; return; }
+        state.gates = []; state.activeGate = null; state.selGate = null; state.tool = "none"; state.draft = null;
+        invalidate(); setTool("none"); refreshAll(); statusEl.textContent = "All gates removed. Ctrl+Z brings them back.";
+      });
+      timeBtn.classList.add("fcs-menuitem"); timeBtn.title = "Add a Time QC gate: keep the steady stretch of the acquisition";
+      toolPanel.appendChild(timeBtn);
+      toolPanel.appendChild(btn("Keyboard shortcuts  (?)", () => { toolRow.open = false; helpBox.hidden = !helpBox.hidden; }, "fcs-menuitem", "Show the list of keyboard shortcuts"));
+      const quickBtn = (id, label, title, fn) => { const b = btn(label, fn || (() => setTool(state.tool === id ? "none" : id)), "fcs-quick", title); b.setAttribute("aria-pressed", "false"); quickTools[id] = b; return b; };
+      const thrQuick = quickBtn("thr", "Threshold Line", "Horizontal or vertical cutoff line: click once for a horizontal (Y) line, again for a vertical (X) line, a third time to switch it off", () => setTool(state.tool === "none" ? "thrh" : state.tool === "thrh" ? "thrv" : "none"));
+      const toolbar = h("div", { class: "fcs-toolbar fcs-loaded-only" }, starterBtn,
+        quickBtn("rect", "Rectangle", "Draw a rectangle gate (R)"), quickBtn("poly", "Polygon", "Draw a polygon gate (P)"), quickBtn("quad", "Quadrant", "Place a quadrant cross with one click"), thrQuick, toolRow,
+        anomalyEl, h("span", { class: "fcs-tb-sep", "aria-hidden": "true" }), undoBtn, redoBtn, resetMenu, deleteBtn, magnetOpts);
+      // ---------- samples header card: roles, counts, add / clear ----------
+      let clearArmed = 0;
+      const clearBtn = btn("Clear All", () => {
+        if (!state.tubes.length) return;
+        if (!clearArmed) { clearArmed = setTimeout(() => { clearArmed = 0; clearBtn.textContent = "Clear All"; }, 3500); clearBtn.textContent = "Click again to clear"; return; }
+        clearTimeout(clearArmed); clearArmed = 0; clearBtn.textContent = "Clear All";
+        state.fit.mode = "off"; fitModeSel.value = "off";
+        state.tubes = []; state.active = -1; state.gates = []; state.activeGate = null; state.selGate = null; state.nextId = 1; state.gateSeq = 0; state.overlay = ""; state.tab = "plot";
+        cache.clear(); invalidate(); histReset(); applyTab(); refreshAll();
+      }, "fcs-clearbtn", "Remove every FCS sample and gate from this workspace");
+      const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, h("span", { class: "fcs-strip-title" }, "Loaded FCS samples"), strip, h("span", { class: "fcs-strip-acts" }, addBtn, addIn, clearBtn, mergeMenu));
+      // ---------- slim compensation bar with an inline switch ----------
+      const compInput = h("input", { type: "checkbox", role: "switch", class: "fcs-switch-in", "aria-label": "Apply compensation" });
+      compInput.setAttribute("data-no-remember", "1");
+      compInput.addEventListener("change", () => { const ci = compBox.querySelector("input"); ci.checked = compInput.checked; ci.dispatchEvent(new Event("change", { bubbles: true })); });
+      const compBar = h("div", { class: "fcs-compbar fcs-loaded-only" }, badgeEl, h("label", { class: "fcs-switch", title: "Apply the compensation matrix to every plot, gate and statistic" }, compInput, h("span", { class: "fcs-switch-track", "aria-hidden": "true" }), h("span", null, "Apply Compensation")));
+      function syncCompBar() { compInput.checked = !!state.comp; compInput.disabled = !state.tubes.length; }
+      // ---------- plot box: Y controls on the left axis, X controls under the bottom axis, swap in the corner ----------
+      const axisField = (tag, chan, kind) => h("div", { class: "fcs-axis fcs-axis-" + tag.toLowerCase() }, h("span", { class: "fcs-axis-tag" }, tag), chan, kind);
+      xSel.setAttribute("aria-label", "X channel"); ySel.setAttribute("aria-label", "Y channel"); xKind.setAttribute("aria-label", "X scale"); yKind.setAttribute("aria-label", "Y scale");
+      const yAxisCtl = axisField("Y", ySel, yKind), xAxisCtl = axisField("X", xSel, xKind);
+      const swapCorner = h("div", { class: "fcs-swapcorner" }, swapBtn);
+      const plotBox = h("div", { class: "fcs-plotbox" }, yAxisCtl, stage, swapCorner, xAxisCtl);
+      function syncAxisCtl() { yAxisCtl.classList.toggle("is-off", is1D(state.mode) || state.mode === "kinetics"); }
       stepsEl.classList.add("fcs-loaded-only");
-      badgeEl.classList.add("fcs-loaded-only");
       root.appendChild(tabBar);
       const wrap = F.frame(root, {
         controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, panes.models, panes.fit, panes.cluster, panes.studio)],
-        stage: [stripWrap, errorEl, stepsEl, badgeEl, h("div", { class: "fcs-sticky" }, crumbs, toolbar, thrBar, statusEl, stage, legendEl), sparkHost, qcHost, helpBox],
+        stage: [stripWrap, compBar, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox],
         below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el), supportStrip()), how),
       });
       wrap.classList.add("fcs-wrap");
+      // The tool page header shrinks (title only) so the whole workstation sits on one screen.
+      setTimeout(() => { const pg = root.closest && root.closest(".page"); if (pg) pg.classList.add("fcs-page"); }, 0);
       applyTab();
       function sourceData() {
         if (state.fit.mode !== "off") return fitSource();
