@@ -8,6 +8,13 @@
     {
       "version": "6.10.0",
       "date": "2026-12-23",
+      "title": "Xook mark",
+      "text": "The new : the Maya numeral 8 redrawn as a monoline &ldquo;data bus&rdquo; (three hollow nodes over one capped bar) in a blue-to-cyan…",
+      "href": "#/molarity"
+    },
+    {
+      "version": "6.10.0",
+      "date": "2026-12-23",
       "title": "Copy Result & Link",
       "text": "Every calculator's now copies a clean result line plus a reproducible link: the inputs ride in the address (up to about 4 KB, otherwise the…",
       "href": "#/molarity"
@@ -53,13 +60,6 @@
       "title": "DNA/RNA sequence converter",
       "text": "The is now a compact two-column workspace: sequence and a three-card input-strand selector (coding DNA, template DNA, single-stranded RNA)…",
       "href": "#/sequence-converter"
-    },
-    {
-      "version": "6.7.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "gets a richer left rail and a clearer toolbar: an Active Population Preview card shows events, % of parent, % of total and live median bars…",
-      "href": "#/fcs-viewer"
     }
   ];
   root.XK.recentTools = ["molarity","ligation","restriction","pcr-mix","fcs-viewer"];
