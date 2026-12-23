@@ -86,6 +86,10 @@
    [
     "Do I need to boil the ladder?",
     "No. It is ready to load; heating can change the dyes and shift the bands. Only your own samples need denaturation."
+   ],
+   [
+    "Can I read an exact molecular weight from a prestained ladder?",
+    "Treat it as an approximation. The covalently attached dyes change the mobility of each protein, and apparent sizes shift with gel percentage and running buffer, so the labelled value can differ from the true mass by several percent. Prestained markers are ideal for following a run and checking transfer efficiency; use an unstained standard when a precise size estimate is needed."
    ]
   ]
  },
@@ -101,6 +105,10 @@
    [
     "Is the unstained ladder compatible with every stain?",
     "It works with Coomassie and silver stains and with most fluorescent stains. Check the vendor sheet for fluorescent protocols that need specific staining times."
+   ],
+   [
+    "Why use an unstained ladder alongside a prestained one?",
+    "Unstained recombinant proteins run without dye adducts, so their bands follow the true molecular weight more closely and give a more reliable standard curve of log(mass) against distance migrated. They require staining (Coomassie or a fluorescent stain) or a total-protein reagent to see, so they are used when the size of a band must be reported with confidence."
    ]
   ]
  },
@@ -116,6 +124,10 @@
    [
     "Is this the same as the Precision Plus Unstained standard?",
     "No. This page covers the prestained Dual Color product; Bio-Rad also sells unstained and other versions with different band sets. Check the catalogue number on your tube."
+   ],
+   [
+    "How should I handle a dual-colour marker before loading it?",
+    "Thaw the marker at room temperature, mix gently without heating, and load it without boiling, because heating can degrade prestained proteins and blur the bands. Reference bands in a distinct colour help orient the gel and identify size positions during the run. As with any prestained ladder, the apparent masses depend on the gel system, so check them against the vendor's chart for your gel."
    ]
   ]
  },

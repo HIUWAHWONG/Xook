@@ -41,6 +41,10 @@
    [
     "Is HindIII sensitive to methylation?",
     "NEB lists it as not sensitive to dam, dcm or CpG methylation, so it cuts plasmids and genomic DNA from most sources."
+   ],
+   [
+    "What fragments does HindIII give from lambda DNA, and why is that useful?",
+    "A HindIII digest of lambda phage DNA yields fragments of about 23,130, 9,416, 6,557, 4,361, 2,322, 2,027, 564 and 125 bp, a widely used size ladder for large DNA. Remember that the 12-base cohesive ends of lambda can re-anneal, so heat the digest to 65&nbsp;&deg;C for 5 minutes and cool on ice before loading to resolve all bands."
    ]
   ]
  },

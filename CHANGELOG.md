@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.7.1 (2026-12-23)
+
+* AdSense compliance pass: every indexable page now carries at least 650 static words (26 recipe, reference and tool pages gained a worked FAQ), the guides index carries the same byline as the guides, and tests/adsense-compliance.test.js audits word counts, canonical and footer links, bylines, product names and crawler files.
+
 ## 5.7.0 (2026-12-23)
 
 - [Stat Test](#/stat-test) and the bar plot now take a whole set of Active Tubes at once: tick two or more saved tubes in the drawer and send them on, where names ending in a number (Ctrl_1, Ctrl_2) form one group and the target opens with a dismissible &ldquo;Loaded from&rdquo; banner. The empty drawer no longer prints a stray &ldquo;null&rdquo;, the FCS workbench calls its loaded files FCS samples so they cannot be confused with Active Tubes, and compact + Save Tube buttons now sit next to % Parent, median MFI and gMFI, normalized fold change, median survival, and AUC with its optimal cutoff. A local mirror can show a quiet &ldquo;Mirror synced&rdquo; badge in the footer from an optional <code>sync-status.json</code>; the public site is unchanged.

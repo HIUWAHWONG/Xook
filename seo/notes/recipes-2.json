@@ -4,69 +4,183 @@
   "example": "<p>For a litre of LB with ampicillin you add 1 mL of the stock. For ten 90 mm plates (about 250 mL of agar) add 250 &micro;L once the agar has cooled to about 50&nbsp;&deg;C. To prepare 10 mL of stock weigh 1.0 g of ampicillin sodium salt (corrected for the purity printed on the label, for example 1.0/0.90 = 1.11 g for a 90% potent lot), dissolve in about 8 mL of water, make up to 10 mL and filter through a 0.22 &micro;m filter. Distribute into 0.5&ndash;1 mL aliquots in labelled tubes.</p>",
   "storage": "<p>Freeze aliquots at &minus;20&nbsp;&deg;C, where they keep for six months or more, and thaw each only once. Ampicillin in solution loses activity at room temperature within days. Plates are the shortest-lived of the common selective plates: use them within two to four weeks if kept wrapped at 4&nbsp;&deg;C, and make a new batch if colonies of untransformed cells appear around the edges.</p>",
   "use": "<p>Plate transformations on ampicillin and read them after 12&ndash;16 hours. Leaving plates longer than about 18 hours at 37&nbsp;&deg;C is a classic cause of satellite colonies, tiny colonies around a real one that grow in the zone where &beta;-lactamase has degraded the drug. Pick large, well-isolated colonies, and streak them onto a fresh plate before overnight culture. For liquid cultures that grow for many hours, carbenicillin (a more stable analogue used at the same concentration) or a different resistance marker reduces plasmid loss.</p>",
-  "faq": [["What is the difference between ampicillin and carbenicillin?", "Both are &beta;-lactams that select for the same resistance gene, but carbenicillin is more resistant to breakdown by &beta;-lactamase and acid, so plates stay selective longer and satellite colonies are rarer. It is more expensive, and is used at the same 50&ndash;100 &micro;g/mL."], ["Can I add ampicillin to hot agar?", "No. Cool the medium to about 50&ndash;55&nbsp;&deg;C first. Ampicillin is heat-labile; added to hot agar it is partly destroyed and the plates will not select properly."]]
+  "faq": [
+   [
+    "What is the difference between ampicillin and carbenicillin?",
+    "Both are &beta;-lactams that select for the same resistance gene, but carbenicillin is more resistant to breakdown by &beta;-lactamase and acid, so plates stay selective longer and satellite colonies are rarer. It is more expensive, and is used at the same 50&ndash;100 &micro;g/mL."
+   ],
+   [
+    "Can I add ampicillin to hot agar?",
+    "No. Cool the medium to about 50&ndash;55&nbsp;&deg;C first. Ampicillin is heat-labile; added to hot agar it is partly destroyed and the plates will not select properly."
+   ],
+   [
+    "Is carbenicillin a better choice than ampicillin for plates?",
+    "Carbenicillin is a closely related penicillin that is more stable to heat and to acidification of the medium, so it produces fewer satellite colonies when plates are incubated for more than 16 hours. It is used at the same 50&ndash;100 &micro;g/mL, costs more, and is selected by the same <em>bla</em> resistance gene, so a plasmid needs no change."
+   ]
+  ]
  },
  "1m-mgcl2": {
   "why": "<p>Magnesium is the cofactor of nearly every enzyme that handles nucleic acids: DNA and RNA polymerases, restriction enzymes, ligases and nucleases. In PCR the Mg<sup>2+</sup> ion forms the complex with dNTPs that the polymerase uses and stabilises primer annealing, so its concentration shapes yield and specificity. Because dNTPs bind magnesium roughly one to one, the free Mg<sup>2+</sup> is the total magnesium minus the total dNTP concentration. In competent cell preparations, divalent cations at tens of millimolar help DNA cross the cell membrane.</p>",
   "example": "<p>A 25 &micro;L PCR needs 2 mM Mg<sup>2+</sup> from a 1 M stock: that is 0.05 &micro;L, below what a pipette can deliver. Make a 25 mM working dilution (25 &micro;L of 1 M plus 975 &micro;L of water) and add 2 &micro;L per reaction. If the buffer already supplies 1.5 mM and you want to raise it to 2.5 mM, add 1 mM: 1 &micro;L of the 25 mM dilution per 25 &micro;L. With dNTPs at 0.2 mM each (0.8 mM total), a 2 mM total leaves about 1.2 mM free. To prepare 100 mL of 1 M stock use 20.33 g of the hexahydrate (MW 203.30), or 9.52 g of the anhydrous salt.</p>",
   "storage": "<p>Autoclave or filter-sterilise and store at room temperature in a tightly capped bottle; it is stable indefinitely. MgCl<sub>2</sub> solutions are corrosive to some metals, so avoid stainless-steel containers. If you test a new stock, run a PCR titration at 1.5, 2.0 and 2.5 mM final magnesium to confirm it behaves like the last one.</p>",
   "use": "<p>Besides PCR, a 1 M stock supplies magnesium for restriction and ligation buffers, for SOC and SOB media (10 mM), for RNA cleavage and in vitro transcription buffers (about 6&ndash;30 mM), and for competent cell solutions. Magnesium and phosphate precipitate together at high concentration, so do not mix a concentrated magnesium stock with concentrated phosphate buffer; add MgCl<sub>2</sub> to the final diluted solution. EDTA in the sample chelates magnesium and can inhibit the reaction.</p>",
-  "faq": [["Why must I know which form of MgCl<sub>2</sub> I have?", "The hexahydrate (203.30 g/mol) and the anhydrous salt (95.21 g/mol) differ by a factor of 2.1. A 1 M solution made with the anhydrous mass of the hexahydrate is only 0.47 M, and the opposite error gives 2.1 M; check the bottle label."], ["How much magnesium should a PCR contain?", "Most polymerase buffers contain 1.5&ndash;2 mM, and 1.5&ndash;3 mM is the common optimisation range. Too little gives weak product, too much gives non-specific bands and lowers fidelity."]]
+  "faq": [
+   [
+    "Why must I know which form of MgCl<sub>2</sub> I have?",
+    "The hexahydrate (203.30 g/mol) and the anhydrous salt (95.21 g/mol) differ by a factor of 2.1. A 1 M solution made with the anhydrous mass of the hexahydrate is only 0.47 M, and the opposite error gives 2.1 M; check the bottle label."
+   ],
+   [
+    "How much magnesium should a PCR contain?",
+    "Most polymerase buffers contain 1.5&ndash;2 mM, and 1.5&ndash;3 mM is the common optimisation range. Too little gives weak product, too much gives non-specific bands and lowers fidelity."
+   ],
+   [
+    "Why does the weighed mass of MgCl<sub>2</sub>&middot;6H<sub>2</sub>O not match my calculation?",
+    "Magnesium chloride is hygroscopic, and the commercial salt is nearly always the hexahydrate at 203.30 g/mol, not the anhydrous 95.21 g/mol. A 1&nbsp;M stock therefore needs 203.3 g per litre of hexahydrate. Because the crystals take up water from air, the most reliable route is to dissolve the whole bottle in a known volume and confirm the concentration by conductivity or titration."
+   ]
+  ]
  },
  "5m-nacl": {
   "why": "<p>Sodium chloride supplies ionic strength. It is the main salt in physiological buffers, shields electrostatic interactions between proteins and nucleic acids, and sets the stringency of hybridisation and washing. A 5 M stock is 29.2% (w/v) and is used because it makes dilution easy: 3 mL in 100 mL gives 150 mM, and every common working concentration is a convenient fraction of the stock. It is close to the solubility limit of about 6.1 M at room temperature, so it behaves as a nearly saturated solution that crystallises when cooled.</p>",
   "example": "<p>You need 100 mL of lysis buffer containing 150 mM NaCl: 100 mL &times; 150 mM / 5000 mM = 3.0 mL of stock. For 500 mL of a 1 M NaCl wash, use 100 mL. For a salt gradient on an ion-exchange column, a 2 M buffer is 40 mL of stock per 100 mL. To make 200 mL of 5 M stock weigh 58.44 g (200 mL &times; 5 mol/L &times; 58.44 g/mol), dissolve in about 150 mL of water with stirring and bring to 200 mL in a cylinder.</p>",
   "storage": "<p>The solution is bacteriostatic at this strength and keeps for years at room temperature; sterilise by autoclaving or filtration if you will add it to cell culture or molecular biology reactions. Do not store it in the cold room: crystals form and the supernatant is no longer 5 M. If crystals have formed, warm the closed bottle in a 37&ndash;50&nbsp;&deg;C water bath and mix until clear before pipetting.</p>",
   "use": "<p>Because the density of 5 M NaCl is about 1.18 g/mL and it is viscous, pipette it slowly and verify volumes by weighing for critical work. Add the salt after the buffer component and the pH adjustment, since a very high ionic strength can shift the apparent pH of a buffer slightly; and add it to the diluted solution, not to a concentrate of another salt that might precipitate. In ethanol precipitation of RNA, NaCl at 0.2 M is sometimes used instead of acetate; in SDS-containing solutions, sodium is preferred over potassium to avoid precipitation of the detergent.</p>",
-  "faq": [["Why is my 5 M NaCl cloudy or full of crystals?", "It is near saturation, so a few degrees of cooling make salt crystallise. Warm and mix; if a solid layer remains, the concentration in the clear liquid is below 5 M, so redissolve it completely."], ["Can I make NaCl solutions by adding salt to a litre of water?", "No. 292 g of NaCl adds about 100 mL to the volume, so you would end up with 1.1 L of a solution weaker than 5 M. Dissolve in less water and make up to the final volume."]]
+  "faq": [
+   [
+    "Why is my 5 M NaCl cloudy or full of crystals?",
+    "It is near saturation, so a few degrees of cooling make salt crystallise. Warm and mix; if a solid layer remains, the concentration in the clear liquid is below 5 M, so redissolve it completely."
+   ],
+   [
+    "Can I make NaCl solutions by adding salt to a litre of water?",
+    "No. 292 g of NaCl adds about 100 mL to the volume, so you would end up with 1.1 L of a solution weaker than 5 M. Dissolve in less water and make up to the final volume."
+   ],
+   [
+    "Why do I add the water last when making 5&nbsp;M NaCl?",
+    "Dissolved sodium chloride occupies volume, so 292.2 g in 1&nbsp;L of water yields more than 1&nbsp;L of solution and a concentration below 5&nbsp;M. Dissolve the salt in about 800 mL of water with stirring, then bring the volume to the final mark in a graduated cylinder. Gentle warming speeds dissolution, and the solution can be autoclaved."
+   ]
+  ]
  },
  "4-percent-pfa": {
   "why": "<p>Paraformaldehyde is the solid polymer of formaldehyde. Heated in a slightly alkaline buffer it depolymerises to give a methanol-free solution of formaldehyde, which cross-links proteins by forming methylene bridges between amino groups, preserving cell structure and antigen location for microscopy. A 4% (w/v) paraformaldehyde solution is equivalent to about 1.33 M formaldehyde. Phosphate buffer keeps the pH near 7.4, important because acidic fixative changes morphology and damages some epitopes.</p>",
   "example": "<p>For a 24-well plate that needs 0.5 mL per well for 20 wells, you need 10 mL plus a margin: make 15 mL. Weigh 0.6 g of paraformaldehyde in a fume hood, add to 13.5 mL of PBS in a flask pre-warmed to 60&nbsp;&deg;C and stir; add 1 M NaOH one drop at a time until the solution clears, cool to room temperature, check the pH is 7.4, make up to 15 mL and filter through 0.22 &micro;m. Fix adherent cells for 10&ndash;15 minutes at room temperature, then wash three times with PBS and, if the next step is staining, quench with 50 mM NH<sub>4</sub>Cl or 100 mM glycine.</p>",
   "storage": "<p>Use fresh solution when you can. Aliquot the rest into tubes and freeze at &minus;20&nbsp;&deg;C for up to several months, thawing each aliquot only once; a working bottle at 4&nbsp;&deg;C is good for about a week. Discard a solution that is cloudy or has been stored for longer, because formaldehyde oxidises to formic acid and polymerises again. Commercial methanol-free formaldehyde ampoules are a convenient alternative; &ldquo;formalin&rdquo; is a different product that contains 10&ndash;15% methanol.</p>",
   "use": "<p>Fix cell monolayers for 10&ndash;20 minutes at room temperature or 15&ndash;30 minutes on ice; fix tissue pieces thinner than 3&ndash;5 mm for hours to overnight at 4&nbsp;&deg;C. Formaldehyde fixation retains structure but masks some epitopes, and antigen retrieval (heat or protease) may be needed. Methanol or acetone fixation is an alternative for some antibodies, but it does not preserve membranes as well. Dispose of formaldehyde waste in a labelled container according to your institution&rsquo;s rules, never down the sink.</p>",
-  "faq": [["Why does my PFA not dissolve?", "Heat alone does not depolymerise the polymer. A few drops of NaOH raise the pH enough, and the solution clears within a minute or two. Do not heat above about 65&nbsp;&deg;C, which drives off formaldehyde gas and degrades the product."], ["How long should I fix cells?", "Ten to fifteen minutes at room temperature is enough for most cultured cells; longer fixation increases cross-linking and can reduce antibody binding, while too short a fixation leaves structures poorly preserved."]]
+  "faq": [
+   [
+    "Why does my PFA not dissolve?",
+    "Heat alone does not depolymerise the polymer. A few drops of NaOH raise the pH enough, and the solution clears within a minute or two. Do not heat above about 65&nbsp;&deg;C, which drives off formaldehyde gas and degrades the product."
+   ],
+   [
+    "How long should I fix cells?",
+    "Ten to fifteen minutes at room temperature is enough for most cultured cells; longer fixation increases cross-linking and can reduce antibody binding, while too short a fixation leaves structures poorly preserved."
+   ]
+  ]
  },
  "lb-broth-agar": {
   "why": "<p>Tryptone is a pancreatic digest of casein, supplying peptides and amino acids that E. coli uses as carbon and nitrogen sources. Yeast extract provides vitamins, trace elements and nucleotides. Sodium chloride maintains osmotic balance; the Miller formula has 10 g/L (about 170 mM), the Lennox formula 5 g/L, and the Luria formula 0.5 g/L. Agar, a polysaccharide from seaweed that melts near 85&nbsp;&deg;C and gels near 40&nbsp;&deg;C, turns the broth into a solid surface. LB is a rich but undefined medium: batch-to-batch differences in tryptone and yeast extract affect growth and induction.</p>",
   "example": "<p>For sixteen 90 mm plates you need about 400 mL of agar at 25 mL per plate. Weigh 4 g of tryptone, 2 g of yeast extract, 4 g of NaCl and 6 g of agar, add water to 400 mL in a 1 L flask (the headspace prevents boil-over), autoclave at 121&nbsp;&deg;C for 20 minutes, and cool in a 55&nbsp;&deg;C water bath. Add antibiotics from stock (for example 400 &micro;L of 100 mg/mL ampicillin for 100 &micro;g/mL), swirl without bubbles, pour in the hood and let the plates set for 20&ndash;30 minutes before inverting them.</p>",
   "storage": "<p>LB broth keeps for months at room temperature in a sealed bottle if sterile; check for cloudiness before use. Plates without antibiotics store for one to two months at 4&nbsp;&deg;C in a bag, inverted. With antibiotics, store for the periods given on the antibiotic recipe pages (about two to four weeks for ampicillin). Dry or cracked plates, or plates with condensation that drips onto the surface, should be discarded or dried briefly in the hood.</p>",
   "use": "<p>Grow cultures in a flask whose volume is at least five to ten times the culture volume, with vigorous shaking (200&ndash;250 rpm), for good aeration. E. coli in LB doubles about every 20&ndash;30 minutes in log phase and reaches saturation at an OD<sub>600</sub> near 2&ndash;4. For protein expression or higher plasmid yield, richer media such as terrific broth give higher densities. For transformation recovery use SOC rather than LB. Remember that LB contains salt and tryptone: some selections (for example low-salt LB for zeocin) need a different formulation.</p>",
-  "faq": [["What is the difference between Miller and Lennox LB?", "Miller LB contains 10 g/L NaCl and Lennox LB contains 5 g/L; both are called &ldquo;LB&rdquo;. Growth is similar for most work, but low-salt versions are needed for antibiotics such as zeocin, and some protocols specify the formula."], ["Why do my plates have a sticky, uneven surface?", "Usually the agar was not fully dissolved or was poured when too cool. Make sure the autoclave cycle reaches temperature, and swirl the flask gently before pouring to mix any agar that has settled."]]
+  "faq": [
+   [
+    "What is the difference between Miller and Lennox LB?",
+    "Miller LB contains 10 g/L NaCl and Lennox LB contains 5 g/L; both are called &ldquo;LB&rdquo;. Growth is similar for most work, but low-salt versions are needed for antibiotics such as zeocin, and some protocols specify the formula."
+   ],
+   [
+    "Why do my plates have a sticky, uneven surface?",
+    "Usually the agar was not fully dissolved or was poured when too cool. Make sure the autoclave cycle reaches temperature, and swirl the flask gently before pouring to mix any agar that has settled."
+   ]
+  ]
  },
  "1x-pbs-calcium-magnesium-free": {
   "why": "<p>Cell adhesion depends on calcium-dependent cadherins and on integrins that need divalent cations, and trypsin acts more slowly when these cations are present. Washing cells in a buffer without calcium and magnesium removes serum and divalent cations that would otherwise slow detachment, and leaves isotonic salts (137 mM NaCl, 2.7 mM KCl) and phosphate (about 8.1 mM Na<sub>2</sub>HPO<sub>4</sub> and 1.5 mM KH<sub>2</sub>PO<sub>4</sub>) to hold the pH at 7.4. Without calcium or magnesium the solution can be autoclaved without precipitating phosphate salts.</p>",
   "example": "<p>Before passaging a confluent 10 cm dish, aspirate the medium and rinse with 5 mL of PBS, twice, then add 1.5 mL of trypsin-EDTA. For twenty dishes, wash volume is 20 &times; 2 &times; 5 mL = 200 mL. For a litre of PBS: 8.0 g of NaCl, 0.20 g of KCl, 1.15 g of Na<sub>2</sub>HPO<sub>4</sub> and 0.20 g of KH<sub>2</sub>PO<sub>4</sub>, adjusted to pH 7.4 if needed with HCl or NaOH, and autoclaved at 121&nbsp;&deg;C for 20 minutes. Pre-warm to 37&nbsp;&deg;C if cells are sensitive to temperature changes.</p>",
   "storage": "<p>Sterile PBS keeps for months at room temperature; once opened, use it within a few weeks and always pour what you need into a sterile secondary container rather than pipetting into the bottle. Cloudiness or floating particles mean contamination: discard it. Keep separate bottles for cell culture and for bench use such as rinsing gels or tissue.</p>",
   "use": "<p>Use it for washing cells before trypsin, for resuspending cells for counting, for diluting antibodies in immunofluorescence (without divalent cations), and as the base for flow cytometry buffers (with 0.5&ndash;2% BSA or serum and 1&ndash;2 mM EDTA). It is not suitable for assays that need calcium, such as Annexin V binding, which needs a calcium-containing binding buffer, or for tissue sections where PBS with calcium preserves some structures. For primary neurons and some sensitive cells, DPBS with calcium and magnesium is gentler.</p>",
-  "faq": [["Can I use PBS with calcium and magnesium for trypsinising?", "You can, but trypsin will work more slowly and cells will detach in clumps, because divalent cations stabilise adhesion. The calcium- and magnesium-free version is intended for dissociation steps."], ["Is PBS the same as DPBS?", "Dulbecco&rsquo;s PBS (DPBS) is a specific formulation, available with or without Ca<sup>2+</sup> and Mg<sup>2+</sup>. This recipe is the version without them, matching the common 1&times; DPBS used for cell culture."]]
+  "faq": [
+   [
+    "Can I use PBS with calcium and magnesium for trypsinising?",
+    "You can, but trypsin will work more slowly and cells will detach in clumps, because divalent cations stabilise adhesion. The calcium- and magnesium-free version is intended for dissociation steps."
+   ],
+   [
+    "Is PBS the same as DPBS?",
+    "Dulbecco&rsquo;s PBS (DPBS) is a specific formulation, available with or without Ca<sup>2+</sup> and Mg<sup>2+</sup>. This recipe is the version without them, matching the common 1&times; DPBS used for cell culture."
+   ],
+   [
+    "Why must cells be washed in a calcium- and magnesium-free buffer before trypsin?",
+    "Cadherins and many integrins need Ca<sup>2+</sup> or Mg<sup>2+</sup> to hold cells to each other and to the dish, and residual serum contains trypsin inhibitors. Rinsing the monolayer once with this buffer removes both, so trypsin acts quickly and the cells lift as single cells. After the dissociation step, return to complete medium so that the cations are restored."
+   ]
+  ]
  },
  "0-25-percent-trypsin-edta": {
   "why": "<p>Trypsin is a serine protease that cleaves after lysine and arginine residues, digesting the extracellular proteins (fibronectin, integrins and others) that bind adherent cells to the dish. A 1:250 powder is a crude pancreatic extract whose potency is defined by how much casein-digesting activity it has, so lots differ slightly. EDTA at about 0.53 mM chelates calcium and magnesium, weakening cadherin and integrin contacts and exposing more of the substrate. Together they release cells in minutes at 37&nbsp;&deg;C.</p>",
   "example": "<p>A T75 flask usually needs 2&ndash;3 mL of trypsin-EDTA; a 10 cm dish about 1.5&ndash;2 mL; a well of a 6-well plate 0.5 mL. After rinsing with PBS, add the solution, tilt to cover the surface, and incubate at 37&nbsp;&deg;C for 2&ndash;5 minutes, tapping the side to dislodge cells. Add at least 2 volumes of complete medium containing serum to neutralise: for 2 mL of trypsin add 4&ndash;6 mL of medium. A 100 mL batch needs 0.25 g of trypsin powder and 0.02 g of EDTA disodium dihydrate in Ca/Mg-free DPBS.</p>",
   "storage": "<p>Store aliquots of 5&ndash;10 mL at &minus;20&nbsp;&deg;C; they keep for a year or more. After thawing keep at 4&nbsp;&deg;C and use within about two to three weeks, because the enzyme autolyses slowly. Do not leave trypsin at 37&nbsp;&deg;C for hours before use, and do not refreeze thawed aliquots more than once, since activity drops each time and cells will take longer to lift.</p>",
   "use": "<p>Longer exposure damages surface proteins and lowers viability, so watch the cells under a microscope and neutralise as soon as most are round and floating. Serum contains trypsin inhibitors (such as &alpha;<sub>1</sub>-antitrypsin) that stop the reaction; serum-free cultures need a soybean trypsin inhibitor instead. When cell-surface markers matter for flow cytometry, shorter exposures, a lower trypsin concentration, or a gentler enzyme blend may preserve epitopes better. Pellet the cells and resuspend in fresh medium to remove residual trypsin before replating.</p>",
-  "faq": [["Why are my cells not detaching?", "Common causes are old or repeatedly frozen enzyme, residual serum from an incomplete PBS wash, a cold solution, or cells that have been in culture for a long time and adhere strongly. Rinse well, warm the solution to 37&nbsp;&deg;C and extend the incubation by a minute or two."], ["Can I autoclave trypsin solution?", "No. Heat destroys the enzyme. Sterilise by filtration through a 0.22 &micro;m membrane, preferably in a low-protein-binding filter."]]
+  "faq": [
+   [
+    "Why are my cells not detaching?",
+    "Common causes are old or repeatedly frozen enzyme, residual serum from an incomplete PBS wash, a cold solution, or cells that have been in culture for a long time and adhere strongly. Rinse well, warm the solution to 37&nbsp;&deg;C and extend the incubation by a minute or two."
+   ],
+   [
+    "Can I autoclave trypsin solution?",
+    "No. Heat destroys the enzyme. Sterilise by filtration through a 0.22 &micro;m membrane, preferably in a low-protein-binding filter."
+   ],
+   [
+    "How long can I leave cells in trypsin-EDTA?",
+    "Most adherent lines detach within 2&ndash;5 minutes at 37&nbsp;&deg;C, and prolonged exposure cleaves surface proteins and lowers viability, so check under the microscope and stop as soon as cells round up. Neutralise with at least an equal volume of medium containing serum, or with soybean trypsin inhibitor for serum-free cultures, then pellet gently before re-plating."
+   ]
+  ]
  },
  "freezing-medium-10-dmso": {
   "why": "<p>Dimethyl sulfoxide (DMSO) penetrates cells and lowers the freezing point of the intracellular water, reducing the formation of damaging ice crystals during cooling. Fetal bovine serum (here 20%, as extra protection) supplies proteins and lipids that buffer the osmotic and membrane stresses of freezing and thawing. The remaining 70% is the cells&rsquo; usual complete medium, so the nutrient environment is familiar on thawing. DMSO is toxic to cells at room temperature, which is why the solution is prepared cold, used quickly and removed after thawing.</p>",
   "example": "<p>You are freezing 20 vials of 1 mL at 2 &times; 10<sup>6</sup> cells/mL. Prepare 22 mL of freezing medium (10% overage): 2.2 mL of DMSO, 4.4 mL of FBS and 15.4 mL of complete medium, mixed cold. Count the cells, pellet them (about 4 &times; 10<sup>7</sup> in total), resuspend in the cold freezing medium, and aliquot 1 mL into each cryovial. Place the vials in an isopropanol-filled freezing container at &minus;80&nbsp;&deg;C overnight, then move them to the vapour phase of liquid nitrogen.</p>",
   "storage": "<p>Prepare the freezing medium on the day, keep it on ice and use it within a few hours; filter-sterilise if the components were not sterile. Frozen vials last for years in liquid nitrogen vapour, where the temperature stays below &minus;135&nbsp;&deg;C. At &minus;80&nbsp;&deg;C cells survive months but viability declines, so do not use a &minus;80&nbsp;&deg;C freezer for long-term storage. Record the cell line, passage number, date and number of cells on each vial and in an inventory.</p>",
   "use": "<p>Freeze healthy, log-phase cultures at 70&ndash;90% confluence with viability above 90%. A cooling rate of about &minus;1&nbsp;&deg;C per minute is the standard, achieved with an isopropanol container or a controlled-rate freezer. Thaw vials fast in a 37&nbsp;&deg;C water bath until a small ice crystal remains, dilute the contents dropwise into pre-warmed medium, spin gently to remove the DMSO, and plate. Some sensitive lines, such as stem cells and primary cells, do better with specialised freezing media or lower DMSO fractions.</p>",
-  "faq": [["Why 10% DMSO and 20% serum?", "These are a widely used compromise: DMSO concentrations below about 5% protect poorly, and above 10% are increasingly toxic. Serum at 20&ndash;90% protects membranes. Some lines are frozen in 90% serum with 10% DMSO, or in serum-free, defined cryopreservation media."], ["Can I put vials directly into liquid nitrogen?", "No. A fast drop in temperature forms ice crystals inside cells and kills most of them. Cool slowly at about 1&nbsp;&deg;C per minute first; then transfer to nitrogen storage."]]
+  "faq": [
+   [
+    "Why 10% DMSO and 20% serum?",
+    "These are a widely used compromise: DMSO concentrations below about 5% protect poorly, and above 10% are increasingly toxic. Serum at 20&ndash;90% protects membranes. Some lines are frozen in 90% serum with 10% DMSO, or in serum-free, defined cryopreservation media."
+   ],
+   [
+    "Can I put vials directly into liquid nitrogen?",
+    "No. A fast drop in temperature forms ice crystals inside cells and kills most of them. Cool slowly at about 1&nbsp;&deg;C per minute first; then transfer to nitrogen storage."
+   ]
+  ]
  },
  "hepes-1m-buffer": {
   "why": "<p>HEPES is a zwitterionic &ldquo;Good&rdquo; buffer with a pK<sub>a</sub> of about 7.5 at 25&nbsp;&deg;C, so it holds the pH between roughly 6.8 and 8.2, right where cell culture and many enzymes work. Its pK<sub>a</sub> changes by only about &minus;0.014 per degree Celsius, so a medium set to pH 7.4 on the bench stays close to it at 37&nbsp;&deg;C. Unlike the bicarbonate system, it does not depend on CO<sub>2</sub>, so cells handled on a microscope or in a flow cytometer keep a stable pH. It does not bind most divalent metal ions strongly.</p>",
   "example": "<p>To add 25 mM HEPES to 500 mL of medium, use 25 mM &times; 500 mL / 1000 mM = 12.5 mL of the 1 M stock, which is 2.5% of the volume. For 10 mM in 100 mL of imaging medium, add 1 mL. To make 100 mL of stock, dissolve 23.83 g of HEPES free acid in about 70 mL of water; it dissolves slowly and gives an acidic solution. Titrate with 5 M NaOH to pH 7.4; because the pK<sub>a</sub> is about 7.5, you will need roughly 0.4 mole of NaOH per mole of HEPES, i.e. about 8 mL for this batch, and the meter reading decides the volume.</p>",
   "storage": "<p>Filter-sterilise through 0.22 &micro;m and store at 4&nbsp;&deg;C in the dark in an amber or foil-wrapped bottle; it keeps for months. HEPES in the presence of light and riboflavin generates hydrogen peroxide, which is harmful to cells, so do not leave medium containing HEPES on a bright bench for long. Discard a stock that has turned yellow.</p>",
   "use": "<p>Typical working concentrations are 10&ndash;25 mM; above about 25 mM HEPES becomes toxic to some cells and adds appreciably to the osmolarity of the medium, so reduce the NaCl accordingly in a custom formulation. HEPES supplements, rather than replaces, bicarbonate in medium kept in a CO<sub>2</sub> incubator. In enzymology, HEPES is a good choice where phosphate or Tris interferes (for example kinase assays or reactions with divalent metals), but it can interfere with the Lowry protein assay.</p>",
-  "faq": [["Is HEPES toxic to cells?", "At 10&ndash;25 mM most cell lines tolerate it. Higher concentrations, long exposure to light, and old, oxidised stocks can reduce viability, so use the lowest concentration that holds the pH and keep stocks in the dark."], ["Should I use the free acid or the sodium salt?", "Either works. With the free acid you titrate with NaOH to the target pH, which sets the sodium content; the sodium salt needs acid for the same step. The recipe above uses the free acid, which is more common and usually cheaper."]]
+  "faq": [
+   [
+    "Is HEPES toxic to cells?",
+    "At 10&ndash;25 mM most cell lines tolerate it. Higher concentrations, long exposure to light, and old, oxidised stocks can reduce viability, so use the lowest concentration that holds the pH and keep stocks in the dark."
+   ],
+   [
+    "Should I use the free acid or the sodium salt?",
+    "Either works. With the free acid you titrate with NaOH to the target pH, which sets the sodium content; the sodium salt needs acid for the same step. The recipe above uses the free acid, which is more common and usually cheaper."
+   ]
+  ]
  },
  "poly-d-lysine-coating": {
   "why": "<p>Poly-D-lysine is a synthetic polymer of the D-enantiomer of lysine. At neutral pH its amino groups are positively charged and interact electrostatically with the negatively charged surface of cell membranes, so it promotes attachment independently of integrins and extracellular matrix proteins. The D form is not a substrate for most cellular proteases, so a coating lasts through long cultures, which is why it is preferred over poly-L-lysine for neurons and other cells grown for days to weeks. A coating of about 50 &micro;g/mL gives a thin, even layer on glass or plastic.</p>",
   "example": "<p>For a 24-well plate with 0.5 mL per well you need 12 mL, plus a margin: prepare 15 mL of working solution. From a 1 mg/mL stock, a 1:20 dilution gives 50 &micro;g/mL: 0.75 mL of stock in 14.25 mL of sterile water. Alternatively, dissolve 0.75 mg of powder in 15 mL of sterile water. Coat each well for 1 hour at room temperature (or overnight at 4&nbsp;&deg;C), aspirate, rinse three times with sterile water (each time with the same volume as the coating), and dry in the hood for at least 2 hours before seeding.</p>",
   "storage": "<p>Store the sterile-filtered stock at &minus;20&nbsp;&deg;C in aliquots; it keeps for a year or more, and repeated freeze&ndash;thaw should be avoided. Coated plates, rinsed, dried and wrapped in parafilm or in a sealed bag, last about two weeks at 4&nbsp;&deg;C. Discard plates in which the coating looks cloudy or crystalline, or the plastic has dried unevenly.</p>",
   "use": "<p>Poly-D-lysine is common for primary neurons, glial cells, HEK293 cells and other loosely attached lines, and for imaging on glass coverslips. For neurons, laminin is often added on top of the polylysine to promote outgrowth. Glass coverslips can be cleaned with nitric acid or plasma before coating for better uniformity. Residual unbound polymer is toxic, which is why the rinses matter; do not skip them. For delicate cultures, borate buffer (0.1 M, pH 8.5) as the coating vehicle gives a stronger bond than water.</p>",
-  "faq": [["Poly-D-lysine or poly-L-lysine?", "Use D for cultures that last more than a day or two or that secrete proteases, because the D form resists degradation. Poly-L-lysine is cheaper and fine for short attachment steps."], ["Why are my cells clumping in the middle of the well?", "Often the coating was uneven (too little volume, a tilted plate, or incomplete drying) or the poly-lysine was not rinsed off. Make sure the surface is fully covered, dry evenly, and rinse three times with water."]]
+  "faq": [
+   [
+    "Poly-D-lysine or poly-L-lysine?",
+    "Use D for cultures that last more than a day or two or that secrete proteases, because the D form resists degradation. Poly-L-lysine is cheaper and fine for short attachment steps."
+   ],
+   [
+    "Why are my cells clumping in the middle of the well?",
+    "Often the coating was uneven (too little volume, a tilted plate, or incomplete drying) or the poly-lysine was not rinsed off. Make sure the surface is fully covered, dry evenly, and rinse three times with water."
+   ],
+   [
+    "Why use poly-D-lysine rather than poly-L-lysine for primary neurons?",
+    "Poly-D-lysine is built from the unnatural D-isomer, which cellular proteases do not degrade, so the coating persists over weeks of culture, whereas poly-L-lysine can be digested. Both work by presenting positive charge that binds the negatively charged cell surface. Always rinse the dish with sterile water after coating, because unbound polylysine is toxic to many cell types."
+   ]
+  ]
  }
 }

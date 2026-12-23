@@ -60,6 +60,10 @@
    [
     "Why can I see no bands with Ponceau S?",
     "Possibly the transfer failed, too little protein was loaded (less than 100 ng per band), or the stain was too old. Check the gel for remaining protein with Coomassie."
+   ],
+   [
+    "How do I remove Ponceau S before blocking and antibody incubation?",
+    "The stain is reversible: rinse the membrane in water, or in TBST for a few minutes, until the red bands fade. Photograph the membrane first, because the total-protein image is useful as a loading reference. Do not use organic solvents on nitrocellulose, and keep the membrane wet. Any pink background left after washing is usually blocked away without harming detection."
    ]
   ]
  },
@@ -80,6 +84,10 @@
    [
     "Can I use a store-bought non-fat dry milk?",
     "Yes, ordinary non-fat dry milk from the supermarket works for most antibodies and is far cheaper than the laboratory-branded products. Check that it contains no added sugar or flavourings, and keep the same brand across a series of experiments, since variation between brands can change the background."
+   ],
+   [
+    "When should I avoid non-fat milk as a blocking agent?",
+    "Milk contains casein, a phosphoprotein, and endogenous biotin, so it raises background with phospho-specific antibodies and interferes with avidin&ndash;biotin detection. Use BSA for those experiments. For ordinary total-protein Westerns milk is inexpensive and effective; make it fresh in TBST, or store for a few days at 4&nbsp;&deg;C with sodium azide only if the secondary antibody is not peroxidase-conjugated."
    ]
   ]
  },
@@ -96,6 +104,10 @@
    [
     "Why is my BSA solution foamy and cloudy?",
     "BSA denatures when shaken or vortexed. Let the powder dissolve by itself on the surface of the buffer, and mix gently by swirling or inverting."
+   ],
+   [
+    "Why does BSA block better than milk for phospho-specific antibodies?",
+    "Bovine serum albumin carries no significant phosphoprotein content, whereas casein in milk is heavily phosphorylated and can bind a phospho-specific antibody, which lowers the signal and raises background. BSA is more expensive and blocks slightly less strongly, so many groups use it only for the primary antibody step and milk for the remaining washes and secondary incubation."
    ]
   ]
  },
@@ -128,6 +140,10 @@
    [
     "Can I use less APS to slow down the gel?",
     "Yes, within limits. Lower amounts give a slower set and a more uniform gel, but too little leaves the top part unpolymerised."
+   ],
+   [
+    "Why must ammonium persulfate solution be made fresh?",
+    "In water, persulfate slowly hydrolyses and releases oxygen, so its ability to generate sulfate radicals falls over days. An old stock gives gels that polymerise slowly or incompletely. Dissolve 100 mg in 1 mL of water (10% w/v), store at 4&nbsp;&deg;C for no more than about a week, or freeze small aliquots at &minus;20&nbsp;&deg;C. TEMED then catalyses the radical formation that starts the acrylamide chain reaction."
    ]
   ]
  },
