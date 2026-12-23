@@ -3448,11 +3448,18 @@
           return lines;
         };
         const put = (lines, x, y, anchor, col) => {
+          const lf = fs - 1.5, lh = fs - 0.5;
+          // keep the label block inside the plot box so it never reaches the panel title row
+          const maxY = box.t + box.h - 3 - (lines.length - 1) * lh;
+          const ty = Math.max(box.t + lf + 2, Math.min(y, maxY));
           lines.forEach((ln, k) => {
-            const est = ln.length * (fs - 1.5) * 0.56;
+            const est = ln.length * lf * 0.56;
             let tx = x;
             if (anchor === "start") tx = Math.max(box.l + 2, Math.min(x, box.l + box.w - est - 2)); else tx = Math.min(box.l + box.w - 2, Math.max(x, box.l + est + 2));
-            g.appendChild(sv("text", { x: tx, y: y + k * (fs - 0.5), "text-anchor": anchor, "font-size": fs - 1.5, fill: col, style: "paint-order:stroke;stroke:#fff;stroke-width:2.2px;stroke-linejoin:round" }, ln));
+            const bx = anchor === "start" ? tx - 2 : tx - est - 2;
+            // white pill behind the label so it never clashes with points or neighbouring gates
+            g.appendChild(sv("rect", { x: bx, y: ty + k * lh - lf + 0.5, width: est + 4, height: lf + 2, rx: 2, fill: "#fff", "fill-opacity": 0.82 }));
+            g.appendChild(sv("text", { x: tx, y: ty + k * lh, "text-anchor": anchor, "font-size": lf, fill: col, style: "paint-order:stroke;stroke:#fff;stroke-width:2.2px;stroke-linejoin:round" }, ln));
           });
         };
         const drawn = new Set();
