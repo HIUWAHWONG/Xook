@@ -88,3 +88,41 @@ test("tool is registered, tour and manual exist, related links are reciprocal, a
   assert.ok(read("sitemap.xml").includes("sequence-converter-calculator"));
   assert.ok(read("CHANGELOG.md").includes("#/sequence-converter"));
 });
+
+test("input strand modes: coding, template and RNA give the right coding strand, mRNA and protein", () => {
+  const coding = "ATGGCTAGCTAA";
+  const tmpl = S.reverseComplement(coding);
+  const a = S.convert(coding, { strand: "coding" });
+  const b = S.convert(tmpl, { strand: "template" });
+  const c = S.convert("ATGGCTAGCTAA", { strand: "rna" });
+  for (const r of [a, b, c]) {
+    assert.strictEqual(r.mrna, "AUGGCUAGCUAA");
+    assert.strictEqual(r.protein[0], "MAS*");
+  }
+  assert.strictEqual(a.coding, "ATGGCTAGCTAA");
+  assert.strictEqual(b.coding, "ATGGCTAGCTAA");        // template input: coding strand is its reverse complement
+  assert.strictEqual(b.original, tmpl);
+  assert.strictEqual(c.alphabet, "RNA");               // RNA mode is spelled with U everywhere
+  assert.strictEqual(c.original, "AUGGCUAGCUAA");
+  assert.ok(!/T/.test(c.original + c.complement + c.reverseComplement + c.mrna));
+  assert.strictEqual(a.alphabet, "DNA");
+  assert.strictEqual(S.convert("x".length ? "ATG" : "", { strand: "bogus" }).strand, "coding");
+});
+
+test("template mode differs from coding mode on the same input (not a relabel)", () => {
+  const s = "ATGGCTAGC";
+  assert.notStrictEqual(S.convert(s, { strand: "coding" }).mrna, S.convert(s, { strand: "template" }).mrna);
+  assert.strictEqual(S.convert(s, { strand: "template" }).mrna, "GCUAGCCAU");
+});
+
+test("FASTA output wraps at 60 and names the record", () => {
+  assert.strictEqual(S.fasta("a b", "ACGT"), ">a b\nACGT\n");
+  const f = S.fasta("x", "A".repeat(130)).split("\n");
+  assert.deepStrictEqual([f[1].length, f[2].length, f[3].length], [60, 60, 10]);
+});
+
+test("workspace wiring: strand cards, frame pills, SVG diagram, (emoji and trademark scans are global tests)", () => {
+  const js = read("js/tools/sequence-converter.js");
+  for (const t of ["Coding (sense) DNA", "Template (antisense) DNA", "Single-stranded RNA", "All 3 Frames", "FASTA", "sc-diagram", "data-key"]) assert.ok(js.includes(t), t);
+  assert.ok(/\.sc-grid \{[^}]*42fr[^}]*58fr/.test(read("css/app.css")));
+});

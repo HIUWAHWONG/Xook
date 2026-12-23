@@ -2237,3 +2237,65 @@ ol.gt-steps li strong::after { content: ":"; }
 .sp-long { display: inline; }
 @media (max-width: 900px) { .topbar .support-pill { height: 36px; padding: 0 11px; font-size: 13px; } }
 @media (max-width: 480px) { .topbar .support-pill { padding: 0 9px; gap: 4px; font-size: 12.5px; } .support-pill .sp-long { display: none; } }
+
+/* DNA/RNA sequence converter workspace: compact header, 42/58 split, strand diagram and dense output cards. */
+.sc-page .tool-head { margin-bottom: 10px; gap: 12px; align-items: center; }
+.sc-page .tool-head .tile { width: 38px; height: 38px; font-size: 14px; border-radius: 10px; }
+.sc-page .tool-head h1 { font-size: 22px; margin: 0; }
+.sc-page .tool-head .lead { font-size: 13px; margin: 2px 0 0; }
+.sc-page .tool-head .crumb { font-size: 11px; }
+.sc-page .page-art, .sc-page .tool-head::before, .sc-page .tool-head::after { display: none !important; }
+.sc-page .tool-head { background: none; }
+.sc-page .back { margin-bottom: 6px; }
+.sc-grid { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); gap: 14px; align-items: start; }
+.sc-input, .sc-out { padding: 14px 16px 16px; min-width: 0; }
+.sc-labelbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 6px; }
+.sc-labelbar label { font-size: 13px; font-weight: 600; }
+.sc-badge { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sc-quick { display: inline-flex; gap: 4px; margin-left: auto; }
+.sc-pill { font: inherit; font-size: 11.5px; line-height: 1.2; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+.sc-pill:hover { border-color: var(--accent); color: var(--accent); }
+.sc-pill.ok { border-color: var(--accent); color: var(--accent); }
+.sc-seq { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 13px; min-height: 0; resize: vertical; }
+.sc-sub { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 12px 0 6px; }
+.sc-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sc-modes input, .sc-frames input { position: absolute; opacity: 0; pointer-events: none; }
+.sc-mode { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 8px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; font-size: 11.5px; line-height: 1.25; }
+.sc-mode b { font-size: 12.5px; }
+.sc-mode span { color: var(--muted); }
+.sc-modes input:checked + .sc-mode { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; color: var(--accent); }
+.sc-modes input:focus-visible + .sc-mode, .sc-frames input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sc-frames { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-frames label { font-size: 12px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
+.sc-frames input:checked + label { border-color: var(--accent); background: var(--accent); color: #fff; }
+.sc-diagram svg { display: block; width: 100%; height: auto; max-height: 230px; color: var(--text); }
+.sc-diagram .sc-blk { cursor: pointer; outline: none; }
+.sc-diagram .sc-blk rect { fill: var(--soft-gray); stroke: var(--line); stroke-width: 1; }
+.sc-diagram .sc-blk text { font: 600 11px system-ui, sans-serif; fill: currentColor; }
+.sc-diagram .sc-blk:hover rect, .sc-diagram .sc-blk:focus-visible rect, .sc-diagram .sc-blk.sc-on rect { stroke: var(--accent); stroke-width: 1.6; }
+.sc-diagram .sc-blk.sc-on rect { fill: var(--soft-blue, var(--soft-gray)); }
+.sc-diagram .sc-base { font: 11px ui-monospace, Menlo, Consolas, monospace; fill: currentColor; }
+.sc-diagram .sc-end { font: 700 11px system-ui, sans-serif; fill: var(--muted); }
+.sc-diagram .sc-rung { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+.sc-diagram .sc-arr { stroke: var(--muted); stroke-width: 1.3; fill: none; color: var(--muted); }
+.sc-diagram .sc-alabel { font: 10px system-ui, sans-serif; fill: var(--muted); }
+.sc-stats { font-size: 12.5px; color: var(--muted); margin: 6px 0 8px; }
+.sc-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sc-card { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; outline: none; }
+.sc-card.sc-on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.sc-card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; font-size: 12.5px; margin-bottom: 4px; }
+.sc-seqout { font-size: 12px; padding: 6px 8px; max-height: 5.2em; overflow: auto; }
+.sc-meta { margin-top: 3px; font-size: 11.5px; }
+.sc-pair-wrap { margin-top: 10px; font-size: 13px; }
+.sc-pair-wrap summary { cursor: pointer; font-weight: 600; }
+.sc-pair { overflow-x: auto; white-space: pre; word-break: normal; font-size: 12px; }
+@media (max-width: 860px) {
+  .sc-grid { grid-template-columns: minmax(0, 1fr); }
+  .sc-page .tool-head .lead { display: none; }
+}
+@media (max-width: 560px) {
+  .sc-cards { grid-template-columns: minmax(0, 1fr); }
+  .sc-modes { grid-template-columns: minmax(0, 1fr); }
+  .sc-mode { flex-direction: row; justify-content: flex-start; gap: 10px; text-align: left; }
+}
+@media print { .sc-quick, .sc-modes, .sc-frames { display: none; } }

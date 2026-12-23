@@ -8,6 +8,13 @@
     {
       "version": "6.6.0",
       "date": "2026-12-23",
+      "title": "DNA/RNA sequence converter",
+      "text": "The is now a compact two-column workspace: sequence and a three-card input-strand selector (coding DNA, template DNA, single-stranded RNA)…",
+      "href": "#/sequence-converter"
+    },
+    {
+      "version": "6.6.0",
+      "date": "2026-12-23",
       "title": "Flow Cytometry Analyzer",
       "text": "A Support Xook button now sits in the top bar of every page, on desktop and phone, and the has a quiet support card under the Figure Studio…",
       "href": "#/fcs-viewer"
@@ -53,14 +60,7 @@
       "title": "DE analysis & volcano",
       "text": "now draws a MA plot and a clustered Z-score heatmap of the top genes beside the volcano plot, with live |log2FC| and FDR sliders…",
       "href": "#/de-analysis"
-    },
-    {
-      "version": "6.2.0",
-      "date": "2026-12-23",
-      "title": "Sanger CRISPR editing analyzer",
-      "text": "now shows aligned control and edited chromatograms with the 20-nt guide, PAM and cut site marked, fit R&sup2; and pre-cut background, and…",
-      "href": "#/crispr-edit"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer","stat-test","barplot","survival-analysis","roc-auc"];
+  root.XK.recentTools = ["sequence-converter","fcs-viewer","stat-test","barplot","survival-analysis","roc-auc"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

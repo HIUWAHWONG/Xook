@@ -27,7 +27,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=0d92e5b915">
+  <link rel="stylesheet" href="css/app.css?v=13701e31b0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Plate map designer (Xook)","url":"https://xook.uk/plate-map-designer-calculator","inLanguage":"en","keywords":"plate map layout 96 well 384 well serial dilution replicates controls blank worklist csv json opentrons pylabrobot pipetting guided stepper bench plate template dose response assay design","description":"Design a 96 or 384-well plate map with serial dilutions, replicates and controls, step through it at the bench and export a CSV or JSON pipetting worklist.","softwareVersion":"6.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Design a 96 or 384-well plate map, step through it at the bench and export a robot-ready pipetting worklist.","Simulations & workflows","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Simulations & workflows","item":"https://xook.uk/#cat-simulations-workflows"},{"@type":"ListItem","position":3,"name":"Plate map designer","item":"https://xook.uk/plate-map-designer-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I make a serial dilution on a plate map?","acceptedAnswer":{"@type":"Answer","text":"Select the block of wells, type the top concentration, the unit and the volume per well, set the fold factor, and press \u003ci>Fill serial dilution\u003c/i>. With \u003ci>Across\u003c/i> every column of the selection is one step and every block of replicate rows is one series, so selecting A1:C12 with three replicates gives one 12-point series in triplicate."}},{"@type":"Question","name":"What columns does the worklist CSV have?","acceptedAnswer":{"@type":"Answer","text":"Step, Reagent, Source_Labware, Source_Well, Dest_Plate, Dest_Well, Volume_uL and Mix_Cycles, one row per destination well. The JSON export carries the same transfers plus the sources and the plate format, ready to loop over in an Opentrons or PyLabRobot script."}},{"@type":"Question","name":"What does the guided stepper do?","acceptedAnswer":{"@type":"Answer","text":"It walks through the plate one solution, one row or one column at a time, ringing only the wells for the current step and dimming the rest, so nobody pipettes into the wrong well while following the map at the bench."}},{"@type":"Question","name":"Does it work for 384-well plates?","acceptedAnswer":{"@type":"Answer","text":"Yes. The 384-well format is 16 rows by 24 columns with a 100 &micro;L working limit per well, and wells above the limit are ringed in red. The liquid handler hand-off is for 96-well layouts only."}},{"@type":"Question","name":"Is the 10% buffer the real dead volume?","acceptedAnswer":{"@type":"Answer","text":"No. It is a flat planning allowance. The dead volume of a tube or reservoir depends on its shape, so check it in the liquid handler simulator or with a water test before using reagents."}},{"@type":"Question","name":"Can I save or share a plate layout?","acceptedAnswer":{"@type":"Answer","text":"Yes. The layout is kept as text under \u003ci>Edit layout as text\u003c/i>, so the Share button in the header puts it in the link, and you can paste a layout from a notebook or another run to load it."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -96,46 +96,46 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=0d92e5b915"></script>
-  <script src="js/lib/units.js?v=0d92e5b915"></script>
-  <script src="js/lib/legacy-keys.js?v=0d92e5b915"></script>
-  <script src="js/lib/bench-log.js?v=0d92e5b915"></script>
-  <script src="js/lib/bench-mode.js?v=0d92e5b915"></script>
-  <script src="js/lib/bench.js?v=0d92e5b915"></script>
-  <script src="js/lib/command-palette.js?v=0d92e5b915"></script>
-  <script src="js/lib/feedback.js?v=0d92e5b915"></script>
-  <script src="js/lib/guardrails.js?v=0d92e5b915"></script>
-  <script src="js/lib/guided-tour.js?v=0d92e5b915"></script>
-  <script src="js/lib/labdata.js?v=0d92e5b915"></script>
-  <script src="js/lib/methods-cite.js?v=0d92e5b915"></script>
-  <script src="js/lib/nucleic.js?v=0d92e5b915"></script>
-  <script src="js/lib/onboarding.js?v=0d92e5b915"></script>
-  <script src="js/lib/pipe-payloads.js?v=0d92e5b915"></script>
-  <script src="js/lib/pipe-units.js?v=0d92e5b915"></script>
-  <script src="js/lib/pipe.js?v=0d92e5b915"></script>
-  <script src="js/lib/plate.js?v=0d92e5b915"></script>
-  <script src="js/lib/qr.js?v=0d92e5b915"></script>
-  <script src="js/lib/quick-guide.js?v=0d92e5b915"></script>
-  <script src="js/lib/seq.js?v=0d92e5b915"></script>
-  <script src="js/lib/share.js?v=0d92e5b915"></script>
-  <script src="js/lib/site-config.js?v=0d92e5b915"></script>
-  <script src="js/lib/solutions.js?v=0d92e5b915"></script>
-  <script src="js/lib/star-counts.js?v=0d92e5b915"></script>
-  <script src="js/lib/testimonials.js?v=0d92e5b915"></script>
-  <script src="js/lib/tour-content.js?v=0d92e5b915"></script>
-  <script src="js/lib/tubes.js?v=0d92e5b915"></script>
-  <script src="js/ui.js?v=0d92e5b915"></script>
-  <script src="js/icons.js?v=0d92e5b915"></script>
-  <script src="js/ads.js?v=0d92e5b915"></script>
-  <script src="js/store.js?v=0d92e5b915"></script>
-  <script src="js/tools-manifest.js?v=0d92e5b915"></script>
+  <script src="js/version.js?v=13701e31b0"></script>
+  <script src="js/lib/units.js?v=13701e31b0"></script>
+  <script src="js/lib/legacy-keys.js?v=13701e31b0"></script>
+  <script src="js/lib/bench-log.js?v=13701e31b0"></script>
+  <script src="js/lib/bench-mode.js?v=13701e31b0"></script>
+  <script src="js/lib/bench.js?v=13701e31b0"></script>
+  <script src="js/lib/command-palette.js?v=13701e31b0"></script>
+  <script src="js/lib/feedback.js?v=13701e31b0"></script>
+  <script src="js/lib/guardrails.js?v=13701e31b0"></script>
+  <script src="js/lib/guided-tour.js?v=13701e31b0"></script>
+  <script src="js/lib/labdata.js?v=13701e31b0"></script>
+  <script src="js/lib/methods-cite.js?v=13701e31b0"></script>
+  <script src="js/lib/nucleic.js?v=13701e31b0"></script>
+  <script src="js/lib/onboarding.js?v=13701e31b0"></script>
+  <script src="js/lib/pipe-payloads.js?v=13701e31b0"></script>
+  <script src="js/lib/pipe-units.js?v=13701e31b0"></script>
+  <script src="js/lib/pipe.js?v=13701e31b0"></script>
+  <script src="js/lib/plate.js?v=13701e31b0"></script>
+  <script src="js/lib/qr.js?v=13701e31b0"></script>
+  <script src="js/lib/quick-guide.js?v=13701e31b0"></script>
+  <script src="js/lib/seq.js?v=13701e31b0"></script>
+  <script src="js/lib/share.js?v=13701e31b0"></script>
+  <script src="js/lib/site-config.js?v=13701e31b0"></script>
+  <script src="js/lib/solutions.js?v=13701e31b0"></script>
+  <script src="js/lib/star-counts.js?v=13701e31b0"></script>
+  <script src="js/lib/testimonials.js?v=13701e31b0"></script>
+  <script src="js/lib/tour-content.js?v=13701e31b0"></script>
+  <script src="js/lib/tubes.js?v=13701e31b0"></script>
+  <script src="js/ui.js?v=13701e31b0"></script>
+  <script src="js/icons.js?v=13701e31b0"></script>
+  <script src="js/ads.js?v=13701e31b0"></script>
+  <script src="js/store.js?v=13701e31b0"></script>
+  <script src="js/tools-manifest.js?v=13701e31b0"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=0d92e5b915"></script>
-  <script src="js/lib/figui.js?v=0d92e5b915"></script>
-  <script src="js/lib/plate-map.js?v=0d92e5b915"></script>
-  <script src="js/tools/plate-map-designer.js?v=0d92e5b915"></script>
+  <script src="js/lib/plot.js?v=13701e31b0"></script>
+  <script src="js/lib/figui.js?v=13701e31b0"></script>
+  <script src="js/lib/plate-map.js?v=13701e31b0"></script>
+  <script src="js/tools/plate-map-designer.js?v=13701e31b0"></script>
 
-  <script src="js/app.js?v=0d92e5b915"></script>
+  <script src="js/app.js?v=13701e31b0"></script>
 </body>
 </html>

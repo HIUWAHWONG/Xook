@@ -2,6 +2,7 @@
 
 ## 6.6.0 (2026-12-23)
 
+- The [DNA/RNA sequence converter](#/sequence-converter) is now a compact two-column workspace: sequence and a three-card input-strand selector (coding DNA, template DNA, single-stranded RNA) on the left, a clickable strand and base-pairing diagram with copy and FASTA output cards on the right, and Frame +1/+2/+3/All translation pills.
 * The Support Xook buttons now use a thin monochrome heart outline instead of a colour emoji, matching the other header icons.
 - A **Support Xook** button now sits in the top bar of every page, on desktop and phone, and the [Flow Cytometry Analyzer](#/fcs-viewer) has a quiet support card under the Figure Studio export bar and at the foot of its controls. The home page and the four flow cytometry guides carry a short callout, and every footer reads &ldquo;Support Xook on Ko-fi&rdquo;. It is a plain link to ko-fi.com/xook: nothing is tracked, nothing pops up.
 
