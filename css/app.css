@@ -2585,3 +2585,10 @@ body.is-home .main { padding-top: 52px; }   /* clears the floating Support / Tub
   .home .tool-card { background: var(--mx-canvas); border-color: var(--mx-line); }
   .home .feature-card { background: linear-gradient(135deg, #0e1014 0%, #121c30 100%); border-color: #1e3a8a; }
 }
+
+/* Brand mark: light tile by default, obsidian tile with luminous blue strokes in dark mode (see scripts/render-brand.mjs). */
+@media (prefers-color-scheme: dark) {
+  .brand-mark .bm-bg { fill: #0B0F19; stroke: #1E293B; }
+  .brand-mark .bm-a { stop-color: #3B82F6; }
+  .brand-mark .bm-b { stop-color: #38BDF8; }
+}

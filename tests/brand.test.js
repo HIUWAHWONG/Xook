@@ -12,12 +12,13 @@ function pngInfo(f) {
   return { width: b.readUInt32BE(16), height: b.readUInt32BE(20), colorType: b[25] };
 }
 
-test("favicon.svg carries the monoline mark with a dark-mode override", () => {
+test("favicon.svg carries the split X mark with a dark-mode override", () => {
   const svg = read("favicon.svg");
   assert.match(svg, /^<svg [^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
   assert.match(svg, /prefers-color-scheme:dark/);
-  for (const c of ["#0B4F8A", "#0284C7", "#0B0F19", "#1E293B", "#38BDF8", "#3B82F6", "#E2E8F0"]) assert.ok(svg.includes(c), `favicon.svg is missing ${c}`);
-  assert.strictEqual((svg.match(/<circle /g) || []).length, 3, "three rings");
+  for (const c of ["#0044AA", "#0080E6", "#0B0F19", "#1E293B", "#38BDF8", "#3B82F6", "#E2E8F0"]) assert.ok(svg.includes(c), `favicon.svg is missing ${c}`);
+  assert.strictEqual((svg.match(/<path /g) || []).length, 3, "one chevron and two bars");
+  assert.ok(!/<circle /.test(svg), "no ring nodes");
   assert.ok(svg.endsWith("</svg>\n"), "the SVG is closed");
 });
 
@@ -38,9 +39,11 @@ test("the social banner is plain shapes and text, with no emoji (the repository-
   assert.ok(!/<image|href=/i.test(svg), "no external or embedded images");
 });
 
-test("the header mark is the compact tight-crop numeral and the manifest points at real icons", () => {
+test("the header mark is the split X on a white tile and the manifest points at real icons", () => {
   const app = read("js/app.js");
-  assert.match(app, /mark: '<svg viewBox="0 0 32 32"[^']*fill="#0066FF"[^']*fill="#FFFFFF"/);
+  assert.match(app, /mark: '<svg viewBox="0 0 32 32"[^']*#0044AA[^']*#0080E6[^']*class="bm-bg"/);
+  assert.ok(!/#0066FF/.test(app.match(/mark: '[^']*'/)[0]), "the solid blue square is gone");
+  assert.match(read("css/app.css"), /\.brand-mark \.bm-bg \{ fill: #0B0F19/);
   const m = JSON.parse(read("manifest.webmanifest"));
   for (const i of m.icons) assert.ok(fs.existsSync(path.join(ROOT, i.src)), i.src);
 });
