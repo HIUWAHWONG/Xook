@@ -963,7 +963,19 @@
       h("div", { class: "guide-foot" }, ok));
   }
 
-  function tubeRow(tube, units) {
+  // Tubes ticked in the drawer for a batch hand-over; pruned against the rack on every render.
+  const tubeSel = new Set();
+  const BATCH_TARGETS = [{ id: "stat-test", label: "Send to Stat Test" }, { id: "barplot", label: "Send to Barplot" }];
+
+  function sendTubes(targetId) {
+    const picked = TUBES.all().filter((t) => tubeSel.has(t.id));
+    const res = XK.pipeData.fromTubes(picked);
+    if (res.error) { toast(res.error); return; }
+    openTubes(false);
+    XK.sendTo(targetId, res.payload, { id: "", title: "Active Tubes" });
+  }
+
+  function tubeRow(tube, units, selectable) {
     const canFill = !!activeBody && TUBES.matches(tube, units);
     const name = h("button", { type: "button", class: "tube-name", title: "Rename" }, tube.name);
     name.addEventListener("click", () => {
@@ -990,8 +1002,14 @@
     });
     const del = h("button", { type: "button", class: "tube-icon", title: "Delete this tube", "aria-label": "Delete tube" }, "×");
     del.addEventListener("click", () => { TUBES.remove(tube.id); renderTubes(); });
-    return h("div", { class: "tube-row" + (canFill ? " is-match" : "") },
-      h("div", { class: "tube-head" }, name, h("span", { class: "tube-from" }, from ? from.title : tube.toolId || "")),
+    let pick = null;
+    if (selectable) {
+      pick = h("input", { type: "checkbox", class: "tube-pick", "aria-label": "Select " + tube.name, "data-no-remember": "", checked: tubeSel.has(tube.id) });
+      pick.addEventListener("click", (e) => e.stopPropagation());
+      pick.addEventListener("change", () => { if (pick.checked) tubeSel.add(tube.id); else tubeSel.delete(tube.id); renderTubes(); });
+    }
+    return h("div", { class: "tube-row" + (canFill ? " is-match" : "") + (selectable ? " is-selectable" : "") },
+      h("div", { class: "tube-head" }, pick, name, h("span", { class: "tube-from" }, from ? from.title : tube.toolId || "")),
       h("div", { class: "tube-value" }, tube.value, tube.unit ? h("span", { class: "tube-unit" }, tube.unit) : null),
       h("div", { class: "tube-acts" }, fill, copy, del));
   }
@@ -1002,23 +1020,40 @@
     tubesBtn.classList.toggle("has-tubes", list.length > 0);
     const units = unitsOffered();
     tubesList.innerHTML = "";
+    Array.from(tubeSel).forEach((id) => { if (!list.some((t) => t.id === id)) tubeSel.delete(id); });
+    const selectable = list.length >= 2;
     if (!list.length) {
       tubesList.appendChild(h("p", { class: "tubes-empty" },
         "Nothing saved yet. Any result with a number has a ", h("b", null, "+ Save Tube"), " button — what you keep here can be filled straight into another tool."));
     } else {
-      list.slice().reverse().forEach((t) => tubesList.appendChild(tubeRow(t, units)));
+      list.slice().reverse().forEach((t) => tubesList.appendChild(tubeRow(t, units, selectable)));
     }
     tubesPanel.innerHTML = "";
     const clearAll = h("button", { type: "button", class: "tube-clear" }, "Clear all");
     clearAll.addEventListener("click", () => { TUBES.clear(); renderTubes(); });
-    tubesPanel.append(
+    // A null child would be written into the panel as the text "null", so absent parts are left out.
+    let batch = null;
+    if (selectable) {
+      const all = h("button", { type: "button", class: "tube-clear" }, tubeSel.size === list.length ? "Select none" : "Select all");
+      all.addEventListener("click", (e) => { e.stopPropagation(); /* the panel is re-rendered, so the outside-click check must not see a detached target */ if (tubeSel.size === list.length) tubeSel.clear(); else list.forEach((t) => tubeSel.add(t.id)); renderTubes(); });
+      batch = h("div", { class: "tubes-batch" },
+        h("div", { class: "tubes-batch-row" }, h("span", { class: "hint" }, tubeSel.size + " selected. Tubes whose names end in a number (Ctrl_1, Ctrl_2) form one group."), all),
+        h("div", { class: "tubes-batch-row" }, BATCH_TARGETS.map((tg) => {
+          const b = h("button", { type: "button", class: "btn btn-arrow tube-send", disabled: tubeSel.size < 2,
+            title: tubeSel.size < 2 ? "Tick at least two tubes" : "Open " + tg.label.replace("Send to ", "") + " with the ticked tubes" }, tg.label);
+          b.addEventListener("click", () => sendTubes(tg.id));
+          return b;
+        })));
+    }
+    tubesPanel.append.apply(tubesPanel, [
       h("div", { class: "tubes-head" }, h("b", null, "Active Tubes"), guideButton("tube", renderTubes),
         h("span", { class: "tubes-cap" }, list.length + " / " + TUBES.MAX)),
       guideCard("tube", renderTubes),
       tubesList,
+      batch,
       h("div", { class: "tubes-foot" },
         h("span", { class: "hint" }, activeBody ? "Highlighted tubes fit a field on this page." : "Open a tool to fill a tube into it."),
-        list.length ? clearAll : null));
+        list.length ? clearAll : null)].filter(Boolean));
   }
 
   function openTubes(on) {
@@ -1036,6 +1071,8 @@
     if (!closeGuide("tube", renderTubes)) openTubes(false);
   });
   TUBES.onChange(() => { if (!tubesPanel.hasAttribute("hidden")) renderTubes(); });
+  // A "+ Save Tube" button inside a tool (XK.tubes.saveButton) announces itself with this event.
+  document.addEventListener("xk:tube-saved", () => { renderTubes(); pulseDock(); });
 
   // ---------- Today's Bench Log ----------
   const BLOG = XK.benchLog;
@@ -1145,12 +1182,12 @@
     const clear = h("button", { type: "button", class: "tube-clear" }, "Clear day");
     clear.addEventListener("click", () => { BLOG.clearDay(logDate); });
     logPanel.innerHTML = "";
-    logPanel.append(
+    logPanel.append.apply(logPanel, [
       h("div", { class: "tubes-head" }, h("b", null, "Bench Log"), guideButton("benchlog", renderLog), pick,
         h("span", { class: "tubes-cap" }, entries.length + " / " + BLOG.MAX_PER_DAY)),
       guideCard("benchlog", renderLog),
       logList,
-      h("div", { class: "tubes-foot log-foot" }, copy, entries.length ? clear : null));
+      h("div", { class: "tubes-foot log-foot" }, copy, entries.length ? clear : null)].filter(Boolean));
   }
 
   function openLog(on) {
@@ -1220,9 +1257,36 @@
     return wrap;
   }
 
+  // ---------- optional local-mirror badge ----------
+  // An intranet mirror publishes /sync-status.json ({syncedAt, commit}); the public site has none. The file is
+  // only requested off the public hosts, so xook.uk never logs a 404, and any failure is swallowed.
+  const PUBLIC_HOSTS = /^(?:www\.)?xook\.uk$/i;
+  let mirror = null, mirrorAsked = false;
+  const mirrorText = (m) => "Mirror synced: " + m.syncedAt + (m.commit ? " (" + m.commit + ")" : "");
+  function paintMirror() {
+    document.querySelectorAll(".sync-badge").forEach((el) => { el.textContent = mirrorText(mirror); el.hidden = false; });
+  }
+  function askMirror() {
+    if (mirrorAsked) return;
+    mirrorAsked = true;
+    if (PUBLIC_HOSTS.test(location.hostname) || typeof fetch !== "function") return;
+    fetch((XK.root || "") + "sync-status.json", { cache: "no-store" })
+      .then((r) => (r.ok && /json/i.test(r.headers.get("content-type") || "") ? r.json() : null))
+      .then((j) => {
+        if (!j || typeof j.syncedAt !== "string" || !j.syncedAt.trim()) return;
+        const clip = (v, n) => String(v == null ? "" : v).replace(/[^\w .:+\-/]/g, "").slice(0, n);
+        mirror = { syncedAt: clip(j.syncedAt, 40), commit: clip(j.commit, 12) };
+        if (mirror.syncedAt) paintMirror(); else mirror = null;
+      })
+      .catch(() => { /* no status file, or not JSON: nothing to show */ });
+  }
+
   function footer() {
+    askMirror();
+    const badge = h("span", { class: "sync-badge", title: "This copy of Xook is a local mirror", hidden: !mirror });
+    if (mirror) badge.textContent = mirrorText(mirror);
     return h("footer", { class: "site-footer page" },
-      h("span", null, "Xook · free and open source (MIT) · © 2026 Xiaohua Huang"),
+      h("span", null, "Xook v" + XK.version + " · free and open source (MIT) · © 2026 Xiaohua Huang", badge),
       h("nav", { "aria-label": "Site" },
         h("a", { href: (XK.root || "") + "about.html" }, "About"),
         h("a", { href: (XK.root || "") + "guides.html" }, "Guides"),

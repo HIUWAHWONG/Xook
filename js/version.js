@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.6.0";
+  root.XK.version = "5.7.0";
   root.XK.updates = [
+    {
+      "version": "5.7.0",
+      "date": "2026-12-23",
+      "title": "Stat Test",
+      "text": "and the bar plot now take a whole set of Active Tubes at once: tick two or more saved tubes in the drawer and send them on, where names…",
+      "href": "#/stat-test"
+    },
     {
       "version": "5.6.0",
       "date": "2026-12-23",
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "opens .fcs files (FCS 2.0, 3.0 and 3.1) in the browser, gates them across tubes on one canvas (rectangle, polygon, quadrant, interval and…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "5.1.1",
-      "date": "2026-12-22",
-      "title": "Gene Venn diagram",
-      "text": "The page no longer crashes on load (no longer crashes on load from rendering (&ldquo;Cannot read properties of null&rdquo;); the export bar…",
-      "href": "#/venn"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer"];
+  root.XK.recentTools = ["stat-test","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

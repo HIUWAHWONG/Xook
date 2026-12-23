@@ -765,6 +765,31 @@ else {
 await p.evaluate(() => window.XK.tubes.clear());
 await p.close();
 
+// ---- Active Tubes drawer: no stray "null", batch hand-over to the Stat Test ----
+p = await open("dilution");
+await p.evaluate(() => window.XK.tubes.clear());
+await p.locator(".tubes-btn").click();
+const emptyPanel = (await p.locator(".tubes-panel").innerText()).replace(/\s+/g, " ");
+if (/\bnull\b/.test(emptyPanel)) { console.log(`  !! tubes / the empty drawer shows the text "null": ${emptyPanel}`); bad++; }
+else console.log("  ok tubes / the empty drawer carries no stray null");
+await p.evaluate(() => { for (const [n, v] of [["Ctrl_1", 10], ["Ctrl_2", 12], ["Drug_1", 20], ["Drug_2", 22]]) window.XK.tubes.add({ name: n, value: String(v), unit: "%", toolId: "fcs-viewer" }); });
+await p.waitForTimeout(200);
+const picks = p.locator(".tubes-panel input.tube-pick");
+if (await picks.count() !== 4) { console.log(`  !! tubes / ${await picks.count()} tick boxes for 4 tubes`); bad++; }
+else console.log("  ok tubes / two or more tubes can be ticked");
+if (!(await p.locator(".tubes-panel .tube-send").first().isDisabled())) { console.log("  !! tubes / Send must wait for two ticked tubes"); bad++; }
+await p.locator(".tubes-panel .tube-clear", { hasText: "Select all" }).click();
+await p.locator(".tubes-panel .tube-send", { hasText: "Send to Stat Test" }).click();
+await p.waitForTimeout(900);
+if (!/#\/stat-test/.test(p.url())) { console.log(`  !! tubes / Send to Stat Test did not open the tool (${p.url()})`); bad++; }
+else console.log("  ok tubes / Send to Stat Test opens the analyzer");
+const loaded = (await p.locator(".pipe-bar").first().innerText().catch(() => "")).replace(/\s+/g, " ");
+if (!/Loaded from Active Tubes/.test(loaded) || !(await p.locator(".pipe-bar .pipe-x").count())) { console.log(`  !! tubes / no dismissible Loaded-from banner (${loaded})`); bad++; }
+else console.log("  ok tubes / the dismissible Loaded-from banner shows");
+check("stat-test", "the tube groups arrive", await body(p), /Ctrl/);
+await p.evaluate(() => window.XK.tubes.clear());
+await p.close();
+
 // ---- a link that carries the values opens ready to read ----
 const ctx = await b.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
 const sp = await ctx.newPage();

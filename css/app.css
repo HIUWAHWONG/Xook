@@ -1654,3 +1654,21 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .fcs-gate .fcs-gate-type { margin-left: 42px; }
 .fcs-bool .tally-actions { margin-top: 10px; }
 .fcs-opts1[hidden], .fcs-opts2[hidden] { display: none !important; }
+
+/* ---------- Active Tubes: batch hand-over, compact save button, mirror badge ---------- */
+.tube-pick { flex: none; width: 15px; height: 15px; margin: 0 2px 0 0; align-self: center; accent-color: var(--accent); cursor: pointer; }
+.tubes-batch { display: grid; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); }
+.tubes-batch-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.tubes-batch .hint { margin: 0; font-size: 11.5px; flex: 1 1 140px; }
+.tubes-batch .tube-send { min-height: 30px; font-size: 12px; padding: 0 10px; flex: 1 1 auto; }
+.tubes-batch .tube-send[disabled] { opacity: .5; cursor: not-allowed; }
+.tube-mini { font: inherit; font-size: 11px; font-weight: 550; line-height: 1; padding: 0 8px; min-height: 22px; margin-left: 6px;
+  border: 1px solid var(--field-line); border-radius: 999px; background: var(--panel); color: var(--muted); cursor: pointer; white-space: nowrap; }
+.tube-mini:hover { color: var(--accent); border-color: var(--accent); }
+.tube-mini.ok { color: var(--ok); border-color: var(--ok); }
+.tube-save-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 8px 0 0; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tube-save-row b { color: var(--text); font-weight: 600; }
+.sync-badge { margin-left: 10px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; color: var(--muted); }
+.sync-badge[hidden] { display: none; }
+/* The drawers can now carry a batch bar and a guide card: keep them inside the window and let them scroll. */
+.tubes-panel, .log-panel { max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }

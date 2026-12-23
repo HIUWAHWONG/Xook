@@ -174,6 +174,29 @@
   }
   const matches = (tube, units) => (units || []).some((u) => normUnit(u) === normUnit(tube.unit));
 
+  /**
+   * A compact "+ Save Tube" button for one number on a tool's own result (a gate statistic, a fold
+   * change, a median survival...). o: {value, unit, name, toolId}. The value is read when the button is
+   * pressed, so a function is accepted for o.value. Reached only on a page: it needs XK.ui.
+   */
+  const fmtNum = (v) => String(+Number(v).toPrecision(6));
+  function saveButton(o) {
+    const h = XK.ui.h;
+    const b = h("button", { type: "button", class: "tube-mini", title: "Keep this value in Active Tubes" }, "+ Save Tube");
+    b.addEventListener("click", () => {
+      const raw = typeof o.value === "function" ? o.value() : o.value;
+      const v = typeof raw === "number" ? raw : parseFloat(raw);
+      if (!isFinite(v)) { if (XK.toast) XK.toast("There is no number to save yet"); return; }
+      const res = add({ name: typeof o.name === "function" ? o.name() : o.name, value: fmtNum(v), unit: o.unit || "", toolId: o.toolId || "" });
+      if (!res.ok) { if (XK.toast) XK.toast(res.error); return; }
+      b.textContent = "Saved"; b.classList.add("ok");
+      setTimeout(() => { b.textContent = "+ Save Tube"; b.classList.remove("ok"); }, 1600);
+      if (root.document && typeof root.CustomEvent === "function") root.document.dispatchEvent(new root.CustomEvent("xk:tube-saved", { detail: res.tube }));
+      if (XK.toast) XK.toast("Saved as " + res.tube.name + " \u00b7 rename it in Tubes");
+    });
+    return b;
+  }
+
   XK.tubes = { MAX, all, count, add, rename, remove, clear, onChange,
-    normUnit, unitKind, parseValue, autoName, fillable, matches, KIND_NAME };
+    normUnit, unitKind, parseValue, autoName, fillable, matches, KIND_NAME, saveButton };
 })(typeof globalThis !== "undefined" ? globalThis : this);

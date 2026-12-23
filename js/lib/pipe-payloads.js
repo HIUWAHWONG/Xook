@@ -179,6 +179,29 @@
     const note = [clean(meta.note), thinned ? "Each group was thinned evenly to at most " + max + " values." : ""].filter(Boolean).join(" ");
     return fromGroupDatasets([{ label: meta.label || "Values", yLabel: meta.yLabel || "", unit: meta.unit || "", groups }], { pooled: false, note });
   }
+  /**
+   * The Active Tubes selected in the drawer as one test dataset. Each tube is one replicate; names that end in a
+   * number (Ctrl_1, Ctrl_2, Treated_1) are pooled into one group. Returns {payload} or {error} (a sentence for the toast).
+   */
+  function fromTubes(tubes) {
+    const items = [], units = [];
+    let skipped = 0;
+    for (const t of tubes || []) {
+      const v = parseFloat(t && t.value);
+      if (!isFinite(v)) { skipped++; continue; }
+      items.push({ name: t.name, value: v });
+      const u = String(t.unit || "").trim(), k = XK.tubes ? XK.tubes.normUnit(u) : u.toLowerCase();
+      if (!units.some((x) => x.k === k)) units.push({ k, u });
+    }
+    if (items.length < 2) return { error: "Select at least two tubes that hold a number." };
+    if (units.length > 1) return { error: "The selected tubes use different units (" + units.map((x) => x.u || "no unit").join(", ") + "). Select tubes that share one unit." };
+    const g = groupReplicates(items);
+    if (!g) return { error: "Name the tubes with replicate numbers (Ctrl_1, Ctrl_2, Treated_1, Treated_2) so they fall into at least two groups, one with two or more values. Click a tube name to rename it." };
+    const unit = units[0].u;
+    const payload = fromGroupDatasets([{ label: "Active Tubes", yLabel: unit ? "Value (" + unit + ")" : "Value", unit, groups: g.groups }],
+      { pooled: g.pooled, note: "Each selected tube is one replicate; tubes whose names end in a number are pooled into one group." + (skipped ? " " + skipped + " tube" + (skipped === 1 ? "" : "s") + " without a number " + (skipped === 1 ? "was" : "were") + " left out." : "") });
+    return payload ? { payload } : { error: "These tubes cannot form groups with replicates." };
+  }
   /** Matrix for a data table: a header row of group names, then one row per replicate position. */
   function groupsMatrix(dataset) {
     if (!dataset || !dataset.groups || !dataset.groups.length) return null;
@@ -615,7 +638,7 @@
     return out.join(", ");
   }
 
-  XK.pipeData = { summarize, thin, fromValueGroups, groupNameOf, groupReplicates, fromGroupDatasets, groupsMatrix, fromGateGroups, fromFitStats, fromFitGroups, fromQpcrGroups, fromWellGroups, withUnits, pairTa, fromPcrConditions, pcrFill, fromPlateSamples, ampliconFill, fromSeeding, seedingFill, fromPlateDoses, doseSeriesFill,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, fromGateStats, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
+  XK.pipeData = { summarize, thin, fromValueGroups, fromTubes, groupNameOf, groupReplicates, fromGroupDatasets, groupsMatrix, fromGateGroups, fromFitStats, fromFitGroups, fromQpcrGroups, fromWellGroups, withUnits, pairTa, fromPcrConditions, pcrFill, fromPlateSamples, ampliconFill, fromSeeding, seedingFill, fromPlateDoses, doseSeriesFill,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, fromGateStats, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
   XK.pipeSendRow = sendRow;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipeData;
 })(typeof globalThis !== "undefined" ? globalThis : this);
