@@ -3956,17 +3956,13 @@
         });
         tabBtns[k] = b; tabBar.appendChild(b);
       });
-      // A quiet, dismissible note under the results. The link comes from js/lib/site-config.js; dismissal is remembered on this device only.
-      const SUPPORT_KEY = "xk.support.fcs.dismissed";
-      function supportStrip() {
-        let gone = false;
-        try { gone = localStorage.getItem(SUPPORT_KEY) === "1"; } catch (e) { /* storage blocked: show the note each time */ }
+      // Always-visible support cards (soft blue, no popup): one right under the Figure Studio export bar, one at the foot of the left controls.
+      // The link comes from js/lib/site-config.js. Nothing is sent anywhere; it is a plain anchor.
+      function supportStrip(compact) {
         const url = (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook";
-        const strip = h("p", { class: "support-strip", hidden: gone },
-          "Xook runs 100% locally in your browser with open biostatistical methods and zero data uploads. If it saved you time on a figure or experiment, consider supporting ongoing tool development ",
-          h("a", { href: url, target: "_blank", rel: "noopener noreferrer", title: (XK.site && XK.site.supportLabel) || "Support Xook Development" }, "\u2192"),
-          h("button", { type: "button", class: "support-strip-x", "aria-label": "Dismiss", title: "Dismiss", onclick: () => { strip.hidden = true; try { localStorage.setItem(SUPPORT_KEY, "1"); } catch (e) { /* ignore */ } } }, "\u00d7"));
-        return strip;
+        return h("div", { class: "support-card" + (compact ? " support-card-sm" : "") },
+          h("span", null, compact ? "Saved time on a figure or panel? " : "Saved time on a figure or panel? Xook is free and runs locally in your browser. "),
+          h("a", { href: url, target: "_blank", rel: "noopener noreferrer", title: "Support Xook on Ko-fi" }, "Buy Xook a Coffee \u2192"));
       }
       const exportBar = F.exportBar(exportSvg, "fcs-plot", [], { source: () => sourceData() });
       exportBar.classList.add("fcs-loaded-only");
@@ -4203,9 +4199,9 @@
       stepsEl.classList.add("fcs-loaded-only");
       root.appendChild(tabBar);
       const wrap = F.frame(root, {
-        controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, panes.models, panes.fit, panes.cluster, panes.studio)],
+        controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, panes.models, panes.fit, panes.cluster, panes.studio, supportStrip(true))],
         stage: [stripWrap, compBar, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox],
-        below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el), supportStrip()), how),
+        below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, supportStrip(false), fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
       });
       wrap.classList.add("fcs-wrap");
       // The tool page header shrinks (title only) so the whole workstation sits on one screen.

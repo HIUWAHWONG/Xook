@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "6.5.0";
+  root.XK.version = "6.6.0";
   root.XK.updates = [
+    {
+      "version": "6.6.0",
+      "date": "2026-12-23",
+      "title": "Flow Cytometry Analyzer",
+      "text": "A Support Xook button now sits in the top bar of every page, on desktop and phone, and the has a quiet support card under the Figure Studio…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "6.5.0",
       "date": "2026-12-23",
@@ -53,14 +60,7 @@
       "title": "Sanger CRISPR editing analyzer",
       "text": "now shows aligned control and edited chromatograms with the 20-nt guide, PAM and cut site marked, fit R&sup2; and pre-cut background, and…",
       "href": "#/crispr-edit"
-    },
-    {
-      "version": "6.1.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "is the headline of this release line: 6.1.0 rolls up everything since 5.19.0, namely the 6.0.0 cluster × marker Z-score heatmap with…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["stat-test","barplot","survival-analysis","roc-auc","sequence-converter","cloning-sim","primer-designer","gibson"];
+  root.XK.recentTools = ["fcs-viewer","stat-test","barplot","survival-analysis","roc-auc"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -734,9 +734,19 @@ function guideParts(slug) {
 }
 const guideWords = {};
 
+// A soft callout on the flow cytometry guides: one mid-article, one at the end. Plain link, no script, no popup.
+const guideSupport = (text) => `<aside class="guide-support"><p>${text} <a href="${esc(SUPPORT_URL)}" target="_blank" rel="noopener noreferrer">Buy Xook a Coffee on Ko-fi &rarr;</a></p></aside>`;
+function withMidSupport(body) {
+  const heads = [...body.matchAll(/<h2[ >]/g)].map((m) => m.index);
+  if (heads.length < 4) return body;
+  const at = heads[Math.floor(heads.length / 2)];
+  return body.slice(0, at) + guideSupport("Xook is free, browser-local and open-methodology. If this guide saved you time at the bench, you can help keep it independent.") + "\n" + body.slice(at);
+}
 function guideBody(slug) {
   const g = GUIDES[slug];
-  const { body, toc, words } = guideParts(slug);
+  const parts = guideParts(slug);
+  const { toc, words } = parts;
+  const body = g.cluster === "flow" ? withMidSupport(parts.body) : parts.body;
   guideWords[slug] = words;
   const mins = Math.max(1, Math.round(words / READ_WPM));
   const others = guideSlugs.filter((x) => x !== slug);
@@ -748,6 +758,7 @@ function guideBody(slug) {
     `<nav class="guide-toc" aria-label="Contents"><h2 class="guide-toc-title">Contents</h2><ol>`
       + toc.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join("") + `</ol></nav>`,
     body,
+    ...(g.cluster === "flow" ? [guideSupport("Found this methodology useful? Xook is free, runs in your browser and never uploads your data.")] : []),
     "<h2 id=\"calculators-for-this-guide\">Calculators for this guide</h2>",
     `<div class="tool-index"><p>${g.tools.map(toolLink).filter(Boolean).join(" &middot; ")}</p></div>`,
     ...(g.cluster ? [
