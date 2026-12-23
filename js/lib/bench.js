@@ -18,6 +18,20 @@
     return Math.sqrt(rcf / (RCF_K * radiusCm));
   }
 
+  /**
+   * The force at the three radii a rotor manual quotes: r_max (bottom of the tube), r_av (middle of the liquid column,
+   * the mean of r_min and r_max) and r_min (top of the liquid). r_min is optional; without it only r_max is returned.
+   */
+  function radiiRcf(rpm, rmaxCm, rminCm) {
+    const out = { rmax: { r: rmaxCm, g: rpmToRcf(rpm, rmaxCm) }, rav: null, rmin: null };
+    if (rminCm > 0 && rminCm < rmaxCm) {
+      const rav = (rminCm + rmaxCm) / 2;
+      out.rav = { r: rav, g: rpmToRcf(rpm, rav) };
+      out.rmin = { r: rminCm, g: rpmToRcf(rpm, rminCm) };
+    }
+    return out;
+  }
+
   // ---- Hemocytometer ----
   /** Cells/mL from a hemocytometer: mean count per large (1 mm^2) square x dilution factor x 10^4.
    * live, dead: total counted in `squares` large squares (dead optional, e.g. trypan blue). */
@@ -241,7 +255,7 @@
     };
   }
 
-  const api = { rpmToRcf, rcfToRpm, kFactor, kAtSpeed, equivalentSpin, hemocytometer, seeding, masterMix,
+  const api = { rpmToRcf, rcfToRpm, radiiRcf, kFactor, kAtSpeed, equivalentSpin, hemocytometer, seeding, masterMix,
     transformationEfficiency, transformationNotes, COMPETENCE_GRADES,
     transfectionMix, transfectionNotes, VESSELS };
   root.XK = root.XK || {};
