@@ -151,9 +151,12 @@ const verifyTag = verifyTokens
 const ROOT_REFS = ["manifest.webmanifest", "favicon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png", "icons/og-image.png"];
 // The support link is configured once, in js/lib/site-config.js; the static footers read it from there.
 const SUPPORT_URL = (read("js/lib/site-config.js").match(/var XOOK_SUPPORT_URL = "([^"]+)"/) || [])[1];
+const SUPPORT_ICON = (read("js/lib/site-config.js").match(/var XOOK_SUPPORT_ICON = '([^']+)'/) || [])[1];
+if (!SUPPORT_ICON) throw new Error("js/lib/site-config.js must define XOOK_SUPPORT_ICON");
 if (!SUPPORT_URL) throw new Error("js/lib/site-config.js must define XOOK_SUPPORT_URL");
 const fingerprintHtml = (html, locale = EN) => {
   let out = html
+    .replace(/{{SUPPORT_ICON}}/g, () => SUPPORT_ICON)
     .replace(/{{SUPPORT_URL}}/g, esc(SUPPORT_URL))
     .replace(/{{UP}}/g, locale.up)
     .replace('src="js/contact.js"', `src="${locale.up}js/contact.js"`)

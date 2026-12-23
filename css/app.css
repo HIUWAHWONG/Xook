@@ -2212,6 +2212,7 @@ ol.gt-steps li strong::after { content: ":"; }
 /* ---------- 6.6.0: visible Support Xook pill, home banner, support cards ---------- */
 .support-pill { display: inline-flex; align-items: center; gap: 6px; flex: none; box-sizing: border-box; height: 36px; padding: 0 14px; border: 1.5px solid #0066FF; border-radius: 999px;
   background: #EFF6FF; color: #0066FF; font-weight: 600; font-size: 13.5px; line-height: 1; text-decoration: none; white-space: nowrap; transition: background .15s, color .15s; }
+.support-pill .sp-icon { display: inline-flex; align-items: center; line-height: 0; }
 .support-pill:hover, .support-pill:focus-visible { background: #0066FF; color: #fff; text-decoration: none; }
 .topbar .support-pill { margin-left: auto; }
 .topbar .support-pill + .palette-trigger { margin-left: 0; }
