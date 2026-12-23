@@ -161,7 +161,7 @@ test("FCS sample strip: compact wrapping chips, controls only on the active chip
   assert.match(fn, /const LIMIT = 8/); assert.match(fn, /"Show all \(" \+ state\.tubes\.length \+ "\)"/); assert.match(fn, /"Collapse"/);
   assert.match(fn, /title: t\.name \+ " \(" \+ t\.ds\.count/);
   assert.match(fn, /strip\.appendChild\(stripActs\)/);
-  assert.match(src, /stripActs = h\("span", \{ class: "fcs-strip-acts" \}, addBtn, addIn, clearBtn, mergeMenu\)/);
+  assert.match(src, /stripActs = h\("span", \{ class: "fcs-strip-acts" \}, compBar, addBtn, addIn, clearBtn, mergeMenu\)/);
   assert.match(src, /"FCS Samples \(" \+ state\.tubes\.length/);
   assert.match(css, /\.fcs-strip \{ flex: 1 1 260px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px/);
   assert.match(css, /height: 28px; min-width: 0; max-width: 190px/); assert.match(css, /border-radius: 14px/);

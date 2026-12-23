@@ -472,15 +472,15 @@
       function spillStatus() {
         const t = activeTube();
         if (!t) return null;
-        if (unmixFor(t)) return { on: true, text: "Spectral unmixing active (" + state.unmix.model.method.toUpperCase() + ", " + state.unmix.model.names.join(", ") + "): stained channels show unmixed abundances, not compensated values." };
+        if (unmixFor(t)) return { on: true, short: "Unmixing active", text: "Spectral unmixing active (" + state.unmix.model.method.toUpperCase() + ", " + state.unmix.model.names.join(", ") + "): stained channels show unmixed abundances, not compensated values." };
         const own = state.compSource === "custom" ? state.custom : t.ds.spill;
         if (state.comp) {
           const c = columnsOf(t);
-          if (c.applied && own) return { on: true, text: "Spillover matrix active: " + own.names.join(", ") + (state.compSource === "custom" ? " (single-stain or imported matrix)" : " (from $SPILLOVER in the file)") };
-          return { on: false, text: "Compensation is on but not applied: " + (c.reason || "no matrix") + "." };
+          if (c.applied && own) return { on: true, short: own.names.length + "-ch Spillover", text: "Spillover matrix active: " + own.names.join(", ") + (state.compSource === "custom" ? " (single-stain or imported matrix)" : " (from $SPILLOVER in the file)") };
+          return { on: false, short: "Comp. not applied", text: "Compensation is on but not applied: " + (c.reason || "no matrix") + "." };
         }
-        if (t.ds.spill) return { on: false, short: t.ds.spill.names.length + "-channel spillover matrix detected", text: "Spillover matrix found in the file (" + t.ds.spill.names.join(", ") + "), not applied. Tick Apply Compensation to use it." };
-        return { on: false, text: "No spillover matrix in this file. Values are uncompensated." };
+        if (t.ds.spill) return { on: false, short: t.ds.spill.names.length + "-ch Spillover", text: "Spillover matrix found in the file (" + t.ds.spill.names.join(", ") + "), not applied. Tick Apply Compensation to use it." };
+        return { on: false, short: "No spillover", text: "No spillover matrix in this file. Values are uncompensated." };
       }
       function spillBadge() {
         const st = spillStatus();
@@ -651,6 +651,8 @@
       function redo() { if (!hist.future.length) return; hist.past.push(hist.cur); histRestore(hist.future.pop()); statusEl.textContent = "Redone."; }
       const undoBtn = btn("\u21a9 Undo", undo, "fcs-undo", "Undo the last gate edit (Ctrl+Z)");
       const redoBtn = btn("\u21aa Redo", redo, "fcs-redo", "Redo (Ctrl+Y)");
+      // Undo / Redo show glyph + word on wide rows and the glyph alone when space is tight (the word is hidden by CSS, the title and aria-label stay).
+      [[undoBtn, "\u21a9", "Undo"], [redoBtn, "\u21aa", "Redo"]].forEach(([b, g, w]) => { b.textContent = ""; b.setAttribute("aria-label", w); b.append(h("span", { "aria-hidden": "true" }, g), h("span", { class: "fcs-lbl" }, w)); });
       function updateHistBtns() { undoBtn.disabled = !hist.past.length; redoBtn.disabled = !hist.future.length; }
       updateHistBtns();
       document.addEventListener("keydown", function histKeys(e) {
@@ -4285,7 +4287,9 @@
       const quickBtn = (id, label, title, fn) => { const b = btn(label, fn || (() => setTool(state.tool === id ? "none" : id)), "fcs-quick", title); b.setAttribute("aria-pressed", "false"); quickTools[id] = b; return b; };
       const thrQuick = quickBtn("thr", "Threshold Cutoff", "Horizontal or vertical cutoff line (Threshold Line): click once for a horizontal (Y) line, again for a vertical (X) line, a third time to switch it off", () => setTool(state.tool === "none" ? "thrh" : state.tool === "thrh" ? "thrv" : "none"));
       thrQuick.classList.add("fcs-quick-accent");
-      const plotHead = h("div", { class: "fcs-plothead fcs-tbrow fcs-loaded-only" }, parentBtn, sampleTitle, crumbs, h("span", { class: "fcs-plothead-r" }, undoBtn, redoBtn, resetMenu, axesMenu, hintTip));
+      quickSeg.classList.add("fcs-seg-style");
+      const styleGrp = h("div", { class: "fcs-tbgroup fcs-tbg-style", role: "group", "aria-label": "Plot style" }, quickSeg);
+      const plotHead = h("div", { class: "fcs-plothead fcs-tbrow fcs-loaded-only" }, parentBtn, sampleTitle, crumbs, h("span", { class: "fcs-plothead-r" }, styleGrp, marginBtn, undoBtn, redoBtn, resetMenu, axesMenu, hintTip));
       // ---------- unified axis pills: [ Y | channel | scale ] swap [ X | channel | scale ] ----------
       const axisField = (tag, chan, kind) => h("div", { class: "fcs-axis fcs-axis-" + tag.toLowerCase() }, h("span", { class: "fcs-axis-tag" }, tag), chan, kind);
       xSel.setAttribute("aria-label", "X channel"); ySel.setAttribute("aria-label", "Y channel"); xKind.setAttribute("aria-label", "X scale"); yKind.setAttribute("aria-label", "Y scale");
@@ -4299,12 +4303,7 @@
       starterBtn.classList.add("fcs-tool-primary"); thrQuick.classList.add("fcs-tool-primary");
       const toolbar = h("div", { class: "fcs-toolbar fcs-tbrow fcs-loaded-only" },
         h("div", { class: "fcs-tbgroup fcs-tbg-gate", role: "group", "aria-label": "Gating tools" }, starterBtn, quickBtn("rect", "Rectangle", "Draw a rectangle gate (R)"), quickBtn("poly", "Polygon", "Draw a polygon gate (P)"), quickBtn("quad", "Quadrant", "Place a quadrant cross with one click"), toolRow),
-        h("div", { class: "fcs-tbgroup fcs-tbg-view", role: "group", "aria-label": "Axes and cutoff" }, modeSel, yAxisCtl, swapBtn, xAxisCtl, thrQuick));
-      // Row 3: one-click plot styles and view toggles; wraps onto a second line on narrow screens instead of overflowing.
-      quickSeg.classList.add("fcs-seg-style");
-      const styleRow = h("div", { class: "fcs-toolbar fcs-tbrow fcs-stylerow fcs-loaded-only" },
-        h("div", { class: "fcs-tbgroup fcs-tbg-style", role: "group", "aria-label": "Plot style" }, quickSeg),
-        h("div", { class: "fcs-tbgroup fcs-tbg-qc", role: "group", "aria-label": "View options" }, marginBtn, anomalyEl));
+        h("div", { class: "fcs-tbgroup fcs-tbg-view", role: "group", "aria-label": "Axes and cutoff" }, modeSel, yAxisCtl, swapBtn, xAxisCtl, thrQuick, anomalyEl));
       // ---------- samples header card: roles, counts, add / clear ----------
       let clearArmed = 0;
       const clearBtn = btn("Clear", () => {
@@ -4315,22 +4314,22 @@
         state.tubes = []; state.active = -1; state.gates = []; state.activeGate = null; state.selGate = null; state.nextId = 1; state.gateSeq = 0; state.overlay = ""; state.tab = "plot";
         cache.clear(); invalidate(); histReset(); applyTab(); refreshAll();
       }, "fcs-clearbtn", "Remove every FCS sample and gate from this workspace");
-      const stripTitle = h("span", { class: "fcs-strip-title" }, "FCS Samples (0)");
-      // Add / Clear / Templates & Merge stay pinned at the end of the wrapping chip row.
-      stripActs = h("span", { class: "fcs-strip-acts" }, addBtn, addIn, clearBtn, mergeMenu);
-      const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, stripTitle, strip);
-      // ---------- slim compensation bar with an inline switch ----------
+      // ---------- inline compensation pill: "N-ch Spillover" label plus the Apply Compensation switch, inside the sample strip ----------
       const compInput = h("input", { type: "checkbox", role: "switch", class: "fcs-switch-in", "aria-label": "Apply compensation" });
       compInput.setAttribute("data-no-remember", "1");
       compInput.addEventListener("change", () => { const ci = compBox.querySelector("input"); ci.checked = compInput.checked; ci.dispatchEvent(new Event("change", { bubbles: true })); });
-      const compBar = h("div", { class: "fcs-compbar fcs-loaded-only" }, badgeEl, h("label", { class: "fcs-switch", title: "Apply the compensation matrix to every plot, gate and statistic" }, compInput, h("span", { class: "fcs-switch-track", "aria-hidden": "true" }), h("span", null, "Apply Compensation")));
+      const compBar = h("div", { class: "fcs-compbar" }, badgeEl, h("label", { class: "fcs-switch", title: "Apply the compensation matrix to every plot, gate and statistic" }, compInput, h("span", { class: "fcs-switch-track", "aria-hidden": "true" }), h("span", null, "Apply Compensation")));
+      const stripTitle = h("span", { class: "fcs-strip-title" }, "FCS Samples (0)");
+      // Add / Clear / Templates & Merge stay pinned at the end of the wrapping chip row.
+      stripActs = h("span", { class: "fcs-strip-acts" }, compBar, addBtn, addIn, clearBtn, mergeMenu);
+      const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, stripTitle, strip);
       function syncCompBar() { compInput.checked = !!state.comp; compInput.disabled = !state.tubes.length; }
       function syncAxisCtl() { yAxisCtl.classList.toggle("is-off", is1D(state.mode) || state.mode === "kinetics"); }
       stepsEl.classList.add("fcs-loaded-only");
       root.appendChild(tabBar);
       const wrap = F.frame(root, {
         controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, previewCard, panes.models, panes.fit, panes.cluster, panes.studio, quickActions, supportStrip(true))],
-        stage: [stripWrap, compBar, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, styleRow, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox],
+        stage: [stripWrap, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox],
         below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, supportStrip(false), fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
       });
       wrap.classList.add("fcs-wrap");
@@ -4341,7 +4340,7 @@
       XK.guidedTour.register("fcs-viewer", XK.tourContent.fcs({
         ensure: () => { if (!state.tubes.length) loadDemo("pbmc"); },
         goTo: (ws) => { if (tabBtns[ws] && WS_OF[state.tab] !== ws) tabBtns[ws].click(); },
-        samples: () => stripWrap, plotStyle: () => styleRow, comp: () => compBar, tools: () => toolbar, workspaces: () => tabBar, exportBar: () => exportBar,
+        samples: () => stripWrap, plotStyle: () => styleGrp, comp: () => compBar, tools: () => toolbar, workspaces: () => tabBar, exportBar: () => exportBar,
       }));
       function sourceData() {
         if (state.fit.mode !== "off") return fitSource();

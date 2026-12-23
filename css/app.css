@@ -2532,3 +2532,28 @@ body.is-home .main { padding-top: 52px; }   /* clears the floating Support / Tub
   .home .cards, .home .cards-quick { grid-template-columns: 1fr; }
   .home .tool-card { min-height: 0; }
 }
+
+/* ---- FCS compact top controls: spillover pill lives in the sample strip, two dense toolbar rows ---- */
+.fcs-strip-acts .fcs-compbar { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 30px; box-sizing: border-box; margin: 0 4px 0 0; padding: 0 10px; border: 1px solid var(--line, #d5d9e0); border-radius: 999px; background: var(--panel, #fff); }
+.fcs-strip-acts .fcs-compbar .fcs-badge { margin: 0; max-width: 150px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcs-strip-acts .fcs-compbar .fcs-switch { font-size: 12px; gap: 6px; }
+.fcs-strip-acts .fcs-compbar .fcs-switch > span:last-child { font-weight: 500; }
+.fcs-strip-acts { flex-wrap: wrap; justify-content: flex-end; }
+.fcs-wrap .fcs-tbrow { gap: 6px; padding: 4px 8px; margin-bottom: 4px; }
+.fcs-wrap .fcs-plothead.fcs-tbrow, .fcs-wrap .fcs-toolbar.fcs-tbrow { flex-wrap: wrap; row-gap: 4px; }
+.fcs-wrap .fcs-plothead .fcs-plothead-r { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; gap: 6px; width: auto; }
+.fcs-plothead .fcs-crumbs { flex: 1 1 120px; }
+.fcs-plothead .fcs-tbg-style { padding: 0; background: none !important; }
+.fcs-wrap .fcs-toolbar.fcs-tbrow .fcs-tbg-view { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; gap: 6px; }
+@media (max-width: 900px) { .fcs-plothead .fcs-plothead-r { width: 100%; justify-content: flex-start; margin-left: 0; } }
+.fcs-wrap .fcs-plothead.fcs-tbrow { container-type: inline-size; }
+@container (max-width: 860px) { .fcs-plothead .fcs-lbl { display: none; } .fcs-plothead .fcs-undo, .fcs-plothead .fcs-redo { padding-left: 8px; padding-right: 8px; } }
+.fcs-plothead .fcs-crumbs { flex: 1 1 0; min-width: 96px; }
+.fcs-wrap .fcs-plothead .fcs-sampletitle { max-width: 120px; }
+.fcs-plothead .fcs-plothead-r { gap: 4px; }
+/* When a row has to wrap, the wrapped group stretches across the full line instead of leaving a dead zone on the left. */
+.fcs-wrap .fcs-plothead .fcs-plothead-r, .fcs-wrap .fcs-toolbar.fcs-tbrow .fcs-tbg-view { flex: 1 1 auto; justify-content: space-between; margin-left: 0; }
+@media (max-width: 900px) { .fcs-plothead .fcs-plothead-r { justify-content: space-between; } }
+.fcs-wrap .fcs-plothead .fcs-plothead-r, .fcs-wrap .fcs-toolbar.fcs-tbrow .fcs-tbg-view { justify-content: flex-start; }
+@media (max-width: 900px) { .fcs-plothead .fcs-plothead-r { justify-content: flex-start; } }
+.fcs-strip .fcs-strip-acts { flex: 0 1 auto; max-width: 100%; }
