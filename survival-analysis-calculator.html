@@ -27,7 +27,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=c894ec34c4">
+  <link rel="stylesheet" href="css/app.css?v=a02f25e055">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Kaplan-Meier Survival Analysis (Xook)","url":"https://xook.uk/survival-analysis-calculator","inLanguage":"en","keywords":"kaplan meier survival curve log-rank mantel cox hazard ratio median survival censored overall survival progression-free survival pfs os event time greenwood confidence interval number at risk xenograft mouse survival time to event","description":"Plot Kaplan-Meier survival curves with censor ticks and number at risk. Get median survival, log-rank P value and hazard ratio with 95% CI. Runs in your browser.","softwareVersion":"6.7.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Plots Kaplan-Meier curves with censor ticks, confidence bands and a number-at-risk table, and reports median survival, the log-rank test and the hazard ratio.","Data & plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Data & plots","item":"https://xook.uk/#cat-data-plots"},{"@type":"ListItem","position":3,"name":"Kaplan-Meier Survival Analysis","item":"https://xook.uk/survival-analysis-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What do status 1 and status 0 mean?","acceptedAnswer":{"@type":"Answer","text":"Status 1 means the event happened at that time (death, endpoint reached, relapse). Status 0 means the subject was censored: it was still event-free when last seen, for example because the study ended or the subject was lost to follow-up. Words such as dead, event, alive and censored are also understood, and any other code is reported as a skipped row."}},{"@type":"Question","name":"What is censoring and why does it matter?","acceptedAnswer":{"@type":"Answer","text":"A censored subject is known to have survived at least until the censoring time, but what happened afterwards is not known. Kaplan&ndash;Meier uses that information while the subject is under observation and then drops the subject from the risk set. The method is valid only when censoring is unrelated to the outcome: if animals that look sick are removed early and recorded as censored, the curve will be too optimistic."}},{"@type":"Question","name":"Why is my median &ldquo;not reached&rdquo;?","acceptedAnswer":{"@type":"Answer","text":"The median is the first time the curve falls to 0.5. If fewer than half of the subjects in a group had an event during follow-up, the curve never gets there and no median can be estimated. Report it as not reached and give the survival at a fixed time (type a time in the &ldquo;Report survival at time&rdquo; box) rather than inventing a value."}},{"@type":"Question","name":"Which confidence band should I use?","acceptedAnswer":{"@type":"Answer","text":"The default, the log-log band, stays within 0 and 1 and behaves better when survival is near 0 or 1 or few subjects remain at risk. The plain band is simpler and is what many older papers show. State which one you used. Either is only approximate with fewer than about five events."}},{"@type":"Question","name":"What does a hazard ratio of 0.5 mean?","acceptedAnswer":{"@type":"Answer","text":"At any moment, a subject in that group has half the rate of the event of a subject in the reference group who is still event-free. It is not &ldquo;half as likely to die over the study&rdquo; and it is not a ratio of medians. It describes the curves well only if the hazards stay in constant proportion over time."}},{"@type":"Question","name":"Is the hazard ratio the same as from a Cox model?","acceptedAnswer":{"@type":"Answer","text":"No. This page reports the log-rank estimate exp((O &minus; E)/V), which uses the same quantities as the test, so its interval agrees with the P value. A Cox model uses a partial likelihood and can adjust for covariates; the two are usually close for moderate effects and can differ for large ones."}},{"@type":"Question","name":"Does the log-rank test work if the curves cross?","acceptedAnswer":{"@type":"Answer","text":"It can fail. The test gives every event equal weight and is built to detect a consistent difference in hazard; if one group does better early and worse later, the differences cancel and P can be large despite clearly different curves. Look at the plot first."}},{"@type":"Question","name":"How many animals do I need per group?","acceptedAnswer":{"@type":"Answer","text":"There is no fixed number; what matters is the number of events. With fewer than about five events per group the median and the band are very uncertain. For planning, work from the expected difference in median survival or hazard ratio and a power calculation, not from the P value you hope to see."}},{"@type":"Question","name":"Can I use this for time to a lab event, not death?","acceptedAnswer":{"@type":"Answer","text":"Yes. Any time-to-event outcome works: time to tumour volume limit, relapse, seizure, culture overgrowth, seed germination (event = germinated). Define the event and the time origin before looking at the curves."}},{"@type":"Question","name":"Is my data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The analysis runs in your browser. The Share link stores the pasted table in the link itself, so do not share a link that contains data you want to keep private."}},{"@type":"Question","name":"Can I compare more than two groups?","acceptedAnswer":{"@type":"Answer","text":"Yes. The overall log-rank test has k &minus; 1 degrees of freedom, and the page adds pairwise log-rank tests with a Holm adjustment over the number of pairs. The hazard ratios are all reported against the reference group you choose."}},{"@type":"Question","name":"Can I save the figure for a journal?","acceptedAnswer":{"@type":"Answer","text":"Use the Figure size menu to pick a Nature, Cell or Science column width, then export SVG or PNG at 300, 600 or 1000 dpi. The Source Data file lists every step of every curve."}},{"@type":"Question","name":"What happens to rows with an unusable time or status?","acceptedAnswer":{"@type":"Answer","text":"They are left out and listed under the table with the row number and reason, so nothing is silently changed. Check the list before you trust the numbers."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -102,50 +102,50 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=c894ec34c4"></script>
-  <script src="js/lib/units.js?v=c894ec34c4"></script>
-  <script src="js/lib/legacy-keys.js?v=c894ec34c4"></script>
-  <script src="js/lib/bench-log.js?v=c894ec34c4"></script>
-  <script src="js/lib/bench-mode.js?v=c894ec34c4"></script>
-  <script src="js/lib/bench.js?v=c894ec34c4"></script>
-  <script src="js/lib/command-palette.js?v=c894ec34c4"></script>
-  <script src="js/lib/feedback.js?v=c894ec34c4"></script>
-  <script src="js/lib/guardrails.js?v=c894ec34c4"></script>
-  <script src="js/lib/guided-tour.js?v=c894ec34c4"></script>
-  <script src="js/lib/labdata.js?v=c894ec34c4"></script>
-  <script src="js/lib/methods-cite.js?v=c894ec34c4"></script>
-  <script src="js/lib/nucleic.js?v=c894ec34c4"></script>
-  <script src="js/lib/onboarding.js?v=c894ec34c4"></script>
-  <script src="js/lib/pipe-payloads.js?v=c894ec34c4"></script>
-  <script src="js/lib/pipe-units.js?v=c894ec34c4"></script>
-  <script src="js/lib/pipe.js?v=c894ec34c4"></script>
-  <script src="js/lib/plate.js?v=c894ec34c4"></script>
-  <script src="js/lib/qr.js?v=c894ec34c4"></script>
-  <script src="js/lib/quick-guide.js?v=c894ec34c4"></script>
-  <script src="js/lib/seq.js?v=c894ec34c4"></script>
-  <script src="js/lib/share.js?v=c894ec34c4"></script>
-  <script src="js/lib/site-config.js?v=c894ec34c4"></script>
-  <script src="js/lib/solutions.js?v=c894ec34c4"></script>
-  <script src="js/lib/star-counts.js?v=c894ec34c4"></script>
-  <script src="js/lib/testimonials.js?v=c894ec34c4"></script>
-  <script src="js/lib/tour-content.js?v=c894ec34c4"></script>
-  <script src="js/lib/tubes.js?v=c894ec34c4"></script>
-  <script src="js/ui.js?v=c894ec34c4"></script>
-  <script src="js/icons.js?v=c894ec34c4"></script>
-  <script src="js/ads.js?v=c894ec34c4"></script>
-  <script src="js/store.js?v=c894ec34c4"></script>
-  <script src="js/tools-manifest.js?v=c894ec34c4"></script>
+  <script src="js/version.js?v=a02f25e055"></script>
+  <script src="js/lib/units.js?v=a02f25e055"></script>
+  <script src="js/lib/legacy-keys.js?v=a02f25e055"></script>
+  <script src="js/lib/bench-log.js?v=a02f25e055"></script>
+  <script src="js/lib/bench-mode.js?v=a02f25e055"></script>
+  <script src="js/lib/bench.js?v=a02f25e055"></script>
+  <script src="js/lib/command-palette.js?v=a02f25e055"></script>
+  <script src="js/lib/feedback.js?v=a02f25e055"></script>
+  <script src="js/lib/guardrails.js?v=a02f25e055"></script>
+  <script src="js/lib/guided-tour.js?v=a02f25e055"></script>
+  <script src="js/lib/labdata.js?v=a02f25e055"></script>
+  <script src="js/lib/methods-cite.js?v=a02f25e055"></script>
+  <script src="js/lib/nucleic.js?v=a02f25e055"></script>
+  <script src="js/lib/onboarding.js?v=a02f25e055"></script>
+  <script src="js/lib/pipe-payloads.js?v=a02f25e055"></script>
+  <script src="js/lib/pipe-units.js?v=a02f25e055"></script>
+  <script src="js/lib/pipe.js?v=a02f25e055"></script>
+  <script src="js/lib/plate.js?v=a02f25e055"></script>
+  <script src="js/lib/qr.js?v=a02f25e055"></script>
+  <script src="js/lib/quick-guide.js?v=a02f25e055"></script>
+  <script src="js/lib/seq.js?v=a02f25e055"></script>
+  <script src="js/lib/share.js?v=a02f25e055"></script>
+  <script src="js/lib/site-config.js?v=a02f25e055"></script>
+  <script src="js/lib/solutions.js?v=a02f25e055"></script>
+  <script src="js/lib/star-counts.js?v=a02f25e055"></script>
+  <script src="js/lib/testimonials.js?v=a02f25e055"></script>
+  <script src="js/lib/tour-content.js?v=a02f25e055"></script>
+  <script src="js/lib/tubes.js?v=a02f25e055"></script>
+  <script src="js/ui.js?v=a02f25e055"></script>
+  <script src="js/icons.js?v=a02f25e055"></script>
+  <script src="js/ads.js?v=a02f25e055"></script>
+  <script src="js/store.js?v=a02f25e055"></script>
+  <script src="js/tools-manifest.js?v=a02f25e055"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=c894ec34c4"></script>
-  <script src="js/lib/stats.js?v=c894ec34c4"></script>
-  <script src="js/lib/biostats.js?v=c894ec34c4"></script>
-  <script src="js/lib/survival.js?v=c894ec34c4"></script>
-  <script src="js/lib/figui.js?v=c894ec34c4"></script>
-  <script src="js/lib/grid.js?v=c894ec34c4"></script>
-  <script src="js/lib/datatable.js?v=c894ec34c4"></script>
-  <script src="js/tools/survival-analysis.js?v=c894ec34c4"></script>
+  <script src="js/lib/plot.js?v=a02f25e055"></script>
+  <script src="js/lib/stats.js?v=a02f25e055"></script>
+  <script src="js/lib/biostats.js?v=a02f25e055"></script>
+  <script src="js/lib/survival.js?v=a02f25e055"></script>
+  <script src="js/lib/figui.js?v=a02f25e055"></script>
+  <script src="js/lib/grid.js?v=a02f25e055"></script>
+  <script src="js/lib/datatable.js?v=a02f25e055"></script>
+  <script src="js/tools/survival-analysis.js?v=a02f25e055"></script>
 
-  <script src="js/app.js?v=c894ec34c4"></script>
+  <script src="js/app.js?v=a02f25e055"></script>
 </body>
 </html>

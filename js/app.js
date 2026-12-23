@@ -1509,7 +1509,7 @@
   // One delegated listener serves every element carrying the palette-trigger class.
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".palette-trigger")) palette.open(); });
   const supportPill = h("a", { class: "support-pill", href: (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook", target: "_blank", rel: "noopener noreferrer", title: "Support Xook on Ko-fi" },
-      h("span", { "aria-hidden": "true" }, "\u2615"), h("span", null, "Support", h("span", { class: "sp-long" }, " Xook")));
+      h("span", { class: "sp-icon", "aria-hidden": "true", html: XK.site.supportIcon }), h("span", null, "Support", h("span", { class: "sp-long" }, " Xook")));
   const topbar = h("header", { class: "topbar" }, menuBtn, h("a", { class: "brand-name", href: "#/" }, "Xook"), paletteBtn);
 
   // Brand and All tools links always land on the home page: clear the search, close the drawer, and
