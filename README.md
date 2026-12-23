@@ -76,7 +76,7 @@ Every link opens the tool on its own page at xook.uk.
 | [Enrichment dot & bar plot](https://xook.uk/enrichment-plot-calculator) | Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally. |
 | [Enzyme kinetics & inhibitors](https://xook.uk/enzyme-kinetics-calculator) | See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings. |
 | [Expression heatmap](https://xook.uk/heatmap-calculator) | Generate row-scaled Z-score expression heatmaps from CSV/TSV matrices locally in your browser. |
-| [Gel densitometry](https://xook.uk/gel-densitometry-calculator) | Normalise band intensities to a loading control and to the control group, with SD and a figure. |
+| [Gel densitometry](https://xook.uk/gel-densitometry-calculator) | Normalise western blot bands to a loading control and to the control group (several targets, SD, SEM, Source Data), then send the fold changes to the Stat Test or bar plot. |
 | [Gene Venn diagram](https://xook.uk/venn-calculator) | Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams. |
 | [Multi-gene qPCR plate analyzer](https://xook.uk/qpcr-plate-calculator) | Paste a raw Ct table, flag bad replicates, normalise to one or more reference genes and get 2^(-ΔΔCt) for every gene. |
 | [PCA analysis](https://xook.uk/pca-calculator) | Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering. |

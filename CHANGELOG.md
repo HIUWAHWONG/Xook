@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.4.0 (2026-12-22)
+
+- [Western blot normalization](#/gel-densitometry) takes one row per band (sample, group, protein, intensity, background), subtracts background, divides each target by the loading control in the same lane and expresses every lane against the control-group mean (= 1.00), with group mean, SD, SEM and n for several targets at once. A simulated one-click sample blot (p-AKT, Total AKT, GAPDH; three lanes each of Control, Drug A and Drug B) lets you try it, and Source Data (.csv) lists raw intensities, ratios and fold changes. Send Normalized Fold Changes to Stat Test and Send to Barplot hand the replicate values over with their unit declared.
+
 ## 5.3.0 (2026-12-22)
 
 - [Stat Test analyzer](#/stat-test) checks normality (Shapiro&ndash;Wilk) and equal variance (Brown&ndash;Forsythe), recommends a test, and runs Student&#39;s, Welch&#39;s and paired t tests, Mann&ndash;Whitney, Wilcoxon, one-way, Welch and Brown&ndash;Forsythe ANOVA, Kruskal&ndash;Wallis and a two-way ANOVA, with Tukey, Games&ndash;Howell, Dunnett, Dunn and simple-effect comparisons. It draws a scatter, bar, box or violin figure with exact P value or asterisk brackets, writes a Statistical Analysis paragraph, and takes data from the FCS analyzer, the qPCR plate analyzer, the plate reader analyzer and gel densitometry. A new guide covers choosing a test. The engine is checked against SciPy and statsmodels.

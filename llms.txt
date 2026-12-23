@@ -56,7 +56,7 @@ Xook has 76 free browser-based calculators and tools, 10 methodology guides, 40 
 - [Batch DNA/RNA QC](https://xook.uk/batch-nucleic-acid-qc): Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration.
 - [DNA & RNA quantity](https://xook.uk/nucleic-acid): Concentration from A260 with purity checks, and mass ↔ moles ↔ copy number.
 - [DNA copy number](https://xook.uk/copy-number): Convert DNA/RNA mass (ng, µg, pg) and fragment length (bp/nt) into exact molecule copy numbers.
-- [Gel densitometry](https://xook.uk/gel-densitometry): Normalise band intensities to a loading control and to the control group, with SD and a figure.
+- [Gel densitometry](https://xook.uk/gel-densitometry): Normalise band intensities to a loading control and to the control group, with SD, SEM and a figure.
 - [Multi-gene qPCR plate analyzer](https://xook.uk/qpcr-plate): Paste a raw Ct table, flag bad replicates, normalise to one or more reference genes and get 2^(-ΔΔCt) for every gene.
 - [Protein assay & Western loading](https://xook.uk/protein-wb): Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.
 - [Protein MW & pI](https://xook.uk/protein-mw): Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.

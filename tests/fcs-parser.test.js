@@ -341,7 +341,7 @@ test("starter gates and Time QC on the simulated demo tubes", () => {
 // The forbidden words are assembled from fragments so that this file does not contain them.
 const j = (...p) => p.join("");
 const FORBIDDEN = [j("flow", "jo"), j("fcs ", "express"), j("cyto", "bank"), j("graph", "pad"), j("pri", "sm"), j("snap", "gene"), j("bench", "ling"),
-  j("logi", "cle"), j("gene", "ious"), j("kalu", "za"), j("flor", "eada"), j("om", "iq"), j("cell", "engine"), j("flow", "logic"), j("vector ", "nti"), j(".w", "sp"), j(".pz", "fx"), j("sp", "ss"), j("med", "calc")];
+  j("logi", "cle"), j("gene", "ious"), j("kalu", "za"), j("flor", "eada"), j("om", "iq"), j("cell", "engine"), j("flow", "logic"), j("vector ", "nti"), j(".w", "sp"), j(".pz", "fx"), j("sp", "ss"), j("med", "calc"), j("image", "j"), j("image ", "lab"), j("odys", "sey"), j("fi", "ji")];
 const SKIP_DIRS = new Set(["node_modules", ".git"]);
 const TEXT_EXT = /\.(html|js|mjs|json|md|txt|css|webmanifest|cff|xml|yml|yaml|svg)$/i;
 
