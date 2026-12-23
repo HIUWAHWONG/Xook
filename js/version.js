@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.18.0";
+  root.XK.version = "5.19.0";
   root.XK.updates = [
+    {
+      "version": "5.19.0",
+      "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "is tidier and smarter by default: the 2D drawing toolbar now hides in Models & High-Dim and Figure Studio so plots gain vertical space…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "5.18.0",
       "date": "2026-12-23",
@@ -52,13 +59,6 @@
       "date": "2026-12-23",
       "title": "FCS flow cytometry analyzer",
       "text": "is regrouped into four tabs: Analyze & Gate, QC & Compensation (matrix, SSM heatmap, Stain Index, pairwise matrix, event-rate QC as…",
-      "href": "#/fcs-viewer"
-    },
-    {
-      "version": "5.11.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "gains density-guided gating behind one compact Draw gate menu: a Magnetic Density gate that snaps to the local density peak and follows an…",
       "href": "#/fcs-viewer"
     }
   ];

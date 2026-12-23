@@ -50,7 +50,7 @@
         mfi: "", tool: "none", draft: null, metric: "pctParent", unit: "",
         tab: "plot", selGate: null, ptSize: 2, showLabels: true,
         fit: { mode: "off", chan: "", g1: "", gens: 8, p0Tube: "auto", p0: "", af: "" },
-        overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: true, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "leiden", resolution: 1, traj: { root: 0, off: {}, marks: null } },
+        overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: true, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "leiden", resolution: 0.5, traj: { root: 0, off: {}, marks: null } },
       };
       let svgEl = null, lastRows = [], statsStamp = 0;
       const cache = new Map();   // tube id -> {key, columns}
@@ -247,7 +247,15 @@
         });
         quickBtns2.forEach(([mode, b]) => { const on = state.mode === mode; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
       }
-      const pillBox = h("div", { class: "fcs-pillbox" }, pillGroup("Plot style", PILLS_2D.concat(PILLS_1D)));
+      // Compact Plot style: four 2D styles in one segmented row, the 1D and time styles in a "More" dropdown.
+      const pillMore = h("details", { class: "fcs-pillmore" }, h("summary", { class: "fcs-pillmore-sum" }, "More 1D/Time \u25be"));
+      const moreRow = pillGroup("More plot styles", PILLS_1D);
+      moreRow.firstChild.hidden = true;
+      pillMore.appendChild(moreRow.lastChild);
+      const mainRow = pillGroup("Plot style", PILLS_2D);
+      mainRow.lastChild.classList.add("fcs-pills-seg");
+      pillMore.addEventListener("click", (ev) => { if (ev.target.closest(".fcs-pill")) setTimeout(() => { pillMore.open = false; }, 0); });
+      const pillBox = h("div", { class: "fcs-pillbox" }, mainRow, pillMore);
       // The three everyday 2D styles are also one click away in the plot header.
       const quickSeg = h("div", { class: "fcs-seg", role: "group", "aria-label": "Quick plot style" });
       const quickBtns2 = [["pseudocolor", "Pseudocolor"], ["contour", "Contour"], ["zebra", "Zebra"]].map(([mode, label]) => {
@@ -2386,6 +2394,14 @@
         svg.appendChild(g);
         svgEl = svg; view = null; overlay = null;
         const popName = state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "All events";
+        if (f.mode === "cycle" && c && isFlatChannel(columnsOf(t).columns[chanIndex(t.ds, c.name)], t.ds.count, cofOf(c))) {
+          const msg = "This channel (" + c.label + ") shows almost no signal in this sample, so a DNA-content fit would not mean anything. Pick the DNA stain channel (for example the propidium iodide or DAPI area channel) or check that the sample was stained.";
+          g.appendChild(sv("text", { x: W / 2, y: H / 2 - 8, "text-anchor": "middle", "font-size": 14, fill: "#444" }, "No DNA signal in " + c.label));
+          g.appendChild(sv("text", { x: W / 2, y: H / 2 + 14, "text-anchor": "middle", "font-size": 12, fill: "#666" }, "Choose the DNA stain channel, or check the staining."));
+          legendEl.textContent = msg;
+          stage.appendChild(svg);
+          return;
+        }
         if (!res || !res.hist) {
           g.appendChild(sv("text", { x: W / 2, y: H / 2, "text-anchor": "middle", "font-size": 14, fill: "#444" }, "No fit for this FCS sample"));
           legendEl.textContent = res ? res.reason : "";
@@ -2668,14 +2684,24 @@
       // ---------- Dimensionality & clustering tab: SOM + UMAP ----------
       const CL_PALETTE = (i) => "hsl(" + Math.round((i * 137.508) % 360) + "," + (62 + (i % 3) * 8) + "%," + (44 + (i % 2) * 8) + "%)";
       const clChanBox = h("div", { class: "fcs-cl-chans" });
+      const clFlatEl = h("p", { class: "fig-hint" });
+      /** True for a channel with no usable signal: over 95% of events at or below zero, or an almost constant asinh-scaled column. */
+      function isFlatChannel(col, count, cof) {
+        if (!col || !count) return false;
+        let nonpos = 0, sum = 0, sum2 = 0;
+        const f = G.transformFn("asinh", cof || 150);
+        for (let i = 0; i < count; i++) { const v = col[i]; if (!(v > 0)) nonpos++; const z = f(v); sum += z; sum2 += z * z; }
+        const mean = sum / count, sd = Math.sqrt(Math.max(0, sum2 / count - mean * mean));
+        return nonpos / count > 0.95 || sd < 0.02;
+      }
       const clScope = sel("active", [{ value: "active", label: "Active FCS sample only" }, { value: "all", label: "All FCS samples, pooled" }], () => {});
       const clCap = sel("10000", [5000, 10000, 15000, 20000].map((n) => ({ value: String(n), label: n.toLocaleString("en-US") + " events" })), () => { state.cl.cap = Number(clCap.value); });
       clCap.value = "10000";
       const clK = sel("10", Array.from({ length: 15 }, (_, i) => ({ value: String(i + 6), label: String(i + 6) })), () => { state.cl.k = Number(clK.value); });
       clK.value = "10";
       const clColour = sel("cluster", [{ value: "cluster", label: "Cluster" }], () => { state.cl.colour = clColour.value; draw(); });
-      const clMethod = sel("leiden", [{ value: "som", label: "SOM Grid (choose k)" }, { value: "knn", label: "Louvain (kNN communities)" }, { value: "leiden", label: "Leiden (Connected Communities), recommended" }], () => { state.cl.method = clMethod.value; state.cl.resolution = clMethod.value === "knn" ? 0.5 : 1; clRes.value = String(state.cl.resolution); syncMethod(); });
-      const clRes = sel("1", [["0.2", "0.2 (fewest clusters)"], ["0.5", "0.5"], ["1", "1.0 (default)"], ["1.5", "1.5"], ["2", "2.0"], ["2.5", "2.5 (most clusters)"]].map(([value, label]) => ({ value, label })), () => { state.cl.resolution = Number(clRes.value); });
+      const clMethod = sel("leiden", [{ value: "som", label: "SOM Grid (choose k)" }, { value: "knn", label: "Louvain (kNN communities)" }, { value: "leiden", label: "Leiden (Connected Communities), recommended" }], () => { state.cl.method = clMethod.value; state.cl.resolution = 0.5; clRes.value = String(state.cl.resolution); syncMethod(); });
+      const clRes = sel("0.5", [["0.2", "0.2 (fewest clusters)"], ["0.5", "0.5 (default)"], ["1", "1.0"], ["1.5", "1.5"], ["2", "2.0"], ["2.5", "2.5 (most clusters)"]].map(([value, label]) => ({ value, label })), () => { state.cl.resolution = Number(clRes.value); });
       clRes.value = "1";
       const clKField = F.field("Clusters k", clK), clResField = F.field("Resolution (\u03b3)", clRes);
       function syncMethod() { clKField.hidden = state.cl.method !== "som"; clResField.hidden = state.cl.method === "som"; runBtn.textContent = state.cl.method !== "som" ? "Run UMAP + communities" : "Run SOM + UMAP"; }
@@ -2688,14 +2714,21 @@
         clChanBox.textContent = "";
         if (!t) return;
         const chs = t.ds.channels.filter((c) => !c.isScatter && !c.isTime && !c.synthetic);
+        const flat = [], colsAll = columnsOf(t).columns;
         chs.forEach((c) => {
-          if (state.cl.chans[c.name] === undefined) state.cl.chans[c.name] = true;
+          if (state.cl.chans[c.name] === undefined) {
+            const fl = isFlatChannel(colsAll[chanIndex(t.ds, c.name)], t.ds.count, cofOf(c));
+            state.cl.chans[c.name] = !fl;
+            if (fl) flat.push(c.label);
+          }
           const cb = h("input", { type: "checkbox" });
           cb.setAttribute("data-no-remember", "1");
           cb.checked = !!state.cl.chans[c.name];
           cb.addEventListener("change", () => { state.cl.chans[c.name] = cb.checked; });
           clChanBox.appendChild(h("label", { class: "fcs-concat-item" }, cb, h("span", null, c.label)));
         });
+        if (flat.length) state.cl.flatNote = "Unticked automatically (flat signal: over 95% of events at or below zero, or almost no spread): " + flat.join(", ") + ". Tick them to include.";
+        clFlatEl.textContent = state.cl.flatNote || "";
       }
       function runCluster() {
         errorEl.textContent = "";
@@ -2846,7 +2879,7 @@
         h("p", { class: "fig-hint" }, "Scope: one unbranched curve through the clusters ticked above, fitted on the 2D UMAP (not on the original markers), so the order follows the embedding and changes with it. Untick clusters that belong to another lineage. Pseudotime is an ordering, not elapsed time."));
       const clPane = h("div", null, h("h3", null, "Dimensionality & Clustering"),
         h("p", { class: "fig-hint" }, "SOM metaclustering or kNN community detection, plus a 2D UMAP of asinh-transformed fluorescence channels, for the population selected in the gating path."),
-        F.field("Events from", clScope), F.field("Event cap (even subsample)", clCap), F.field("Clustering method", clMethod), clKField, clResField, h("p", { class: "fig-hint" }, "Channels"), clChanBox,
+        F.field("Events from", clScope), F.field("Event cap (even subsample)", clCap), F.field("Clustering method", clMethod), clKField, clResField, h("p", { class: "fig-hint" }, "Channels"), clChanBox, clFlatEl,
         h("p", { class: "tally-actions" }, runBtn, stopBtn), clProg, F.field("Colour UMAP by", clColour), hullBox, trBox,
         h("details", { class: "fig-hint fcs-scope", open: window.innerWidth >= 640 ? "open" : null }, h("summary", null, XK.ui.glyph("info", 14), h("span", null, "Scope and limits")),
           h("span", { class: "fcs-scope-text" }, "Scope: a 10 \u00d7 10 SOM with Ward metaclustering, or Leiden or Louvain communities of a shared-neighbour kNN graph (15 neighbours; our own implementations of both algorithms, so no fixed k is needed but the resolution setting still decides how finely it splits), and a UMAP of an even subsample (default 10,000 events), computed in this browser. Phenotype labels call a marker + or \u2212 from the cluster median against an Otsu threshold and leave out markers without two separated populations. UMAP shows neighbourhood structure only: distances between islands and island sizes are not quantitative, and the layout changes with the subsample. Clusters depend on k and the channels chosen, so treat them as a screening step, not a final phenotype call. Use it on compensated data.")));
@@ -2913,15 +2946,19 @@
           g.appendChild(sv("text", { x: bx + 96, y: by + 22, "text-anchor": "end", "font-size": 10, fill: "#333" }, "high"));
           g.appendChild(sv("text", { x: bx + 96, y: by - 3, "text-anchor": "end", "font-size": 10, fill: "#333" }, chanOf(c.colour.slice(2)).label));
         } else {
-          // Legend with the automatic phenotype of each cluster, on a white backing so it stays readable over the dots.
-          const shown = Math.min(r.kUsed, 18), lab = (k) => clip(r.pheno[k].label, 38), lw = Math.min(260, 20 + 5.6 * Math.max.apply(null, Array.from({ length: shown }, (_, k) => lab(k).length)));
-          g.appendChild(sv("rect", { x: M.l + PW - lw - 6, y: M.t + 4, width: lw + 2, height: shown * 14 + (r.kUsed > shown ? 18 : 8), fill: "#fff", "fill-opacity": 0.85, stroke: "#ddd" }));
+          // Legend with the automatic phenotype of each cluster, in a multi-column footer below the plot so it never sits on the dots or the C-numbers.
+          const shown = Math.min(r.kUsed, 40), lab = (k) => clip(r.pheno[k].label, 38), maxLen = Math.max.apply(null, Array.from({ length: shown }, (_, k) => lab(k).length));
+          const colW = Math.min(300, 40 + 5.8 * maxLen), cols = Math.max(1, Math.floor((W - 20) / colW)), rowsN = Math.ceil(shown / cols), rowH = 16;
+          const footH = rowsN * rowH + 12 + (r.kUsed > shown ? 16 : 0), tall = H + footH;
+          svg.setAttribute("height", tall); svg.setAttribute("viewBox", "0 0 " + W + " " + tall); svg.firstChild.setAttribute("height", tall);
+          const lg = sv("g", { class: "fcs-cl-legend" });
           for (let k = 0; k < shown; k++) {
-            const lx = M.l + PW - lw - 1, ly = M.t + 18 + k * 14;
-            g.appendChild(sv("rect", { x: lx, y: ly - 9, width: 9, height: 9, fill: CL_PALETTE(k) }));
-            g.appendChild(sv("text", { x: lx + 13, y: ly, "font-size": 10.5, fill: "#222" }, lab(k)));
+            const lx = 14 + (k % cols) * colW, ly = H + 6 + (Math.floor(k / cols) + 1) * rowH - 4;
+            lg.appendChild(sv("rect", { x: lx, y: ly - 9, width: 9, height: 9, fill: CL_PALETTE(k) }));
+            lg.appendChild(sv("text", { x: lx + 13, y: ly, "font-size": 10.5, fill: "#222" }, "C" + (k + 1) + "  " + lab(k)));
           }
-          if (r.kUsed > shown) g.appendChild(sv("text", { x: M.l + PW - lw - 1, y: M.t + 18 + shown * 14, "font-size": 10, fill: "#555" }, "+" + (r.kUsed - shown) + " more clusters (see the table)"));
+          if (r.kUsed > shown) lg.appendChild(sv("text", { x: 14, y: H + 6 + rowsN * rowH + 12, "font-size": 10, fill: "#555" }, "+" + (r.kUsed - shown) + " more clusters (see the table)"));
+          g.appendChild(lg);
           // Cluster number at the median position of its events.
           for (let k = 0; k < r.kUsed; k++) {
             const xs = [], ys = [];

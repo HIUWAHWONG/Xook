@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.19.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) is tidier and smarter by default: the 2D drawing toolbar now hides in Models &amp; High-Dim and Figure Studio so plots gain vertical space; Plot style in the left rail is one compact row (Pseudocolor, Contour, Zebra, KDE) plus a &ldquo;More 1D/Time&rdquo; dropdown; High-Dim channel ticks start with flat or unstained channels unticked (over 95% of events at or below zero, or almost no spread) and a note says which; Leiden resolution now starts at 0.5; the UMAP cluster legend moved into a multi-column footer under the plot so it never overlaps the C-numbers; and Cell Cycle (DNA) shows a plain notice when the chosen channel has almost no signal. Also in this release (from PR #55): a table-header MFI selector, a Bench Log toast and selector, and corrected Figure Studio title spacing and gate-label overlaps.
+
 ## 5.18.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) gained a Guided Tour (six spotlight steps over the real controls, loading the simulated PBMC sample if the workspace is empty) and a searchable Quick Manual drawer with diagrams for debris and singlet gating, plot styles and cutoff lines, compensation and FMO controls, and keyboard shortcuts. &quot;How it&#39;s calculated&quot; is now a set of reference cards with equations, diagrams and citations. The same tour and manual now also open on Stat Test, Kaplan-Meier, ROC, gel densitometry and the multi-gene qPCR plate analyzer.

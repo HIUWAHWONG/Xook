@@ -2057,3 +2057,20 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .fcs-log-btn { white-space: nowrap; font-weight: 600; }
 .toast.has-action { pointer-events: auto; display: flex; align-items: center; gap: 12px; }
 .toast-action { background: none; border: 0; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; }
+
+/* ---------- FCS 5.19: context-aware toolbar, compact Plot style ---------- */
+.fcs-ws-models .fcs-toolbar, .fcs-ws-studio .fcs-toolbar { display: none; }
+.fcs-pane-plot .fcs-pills.fcs-pills-seg { display: flex; flex-wrap: nowrap; gap: 0; }
+.fcs-pane-plot .fcs-pills-seg .fcs-pill { flex: 1 1 auto; justify-content: center; border-radius: 0; margin-left: -1px; padding: 3px 3px; }
+.fcs-pane-plot .fcs-pills-seg .fcs-pill span { overflow: visible; text-overflow: clip; }
+.fcs-pane-plot .fcs-pills-seg .fcs-pill:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.fcs-pane-plot .fcs-pills-seg .fcs-pill:last-child { border-radius: 0 8px 8px 0; }
+.fcs-pills-seg .fcs-pill svg { display: none; }
+.fcs-pane-plot .fcs-pills-seg .fcs-pill { font-size: 11px; }
+.fcs-pills-seg .fcs-pill.is-on { position: relative; z-index: 1; }
+.fcs-pillmore { margin-top: 6px; }
+.fcs-pillmore-sum { cursor: pointer; font-size: 12px; color: var(--muted); list-style: none; padding: 2px 0; }
+.fcs-pillmore-sum::-webkit-details-marker { display: none; }
+.fcs-pillmore[open] .fcs-pillmore-sum { color: var(--accent); }
+.fcs-pillmore .fcs-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 5px; }
+.fcs-cl-legend text { font-variant-numeric: tabular-nums; }
