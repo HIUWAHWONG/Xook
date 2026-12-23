@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.4.0 (2026-12-23)
+
+- [In-silico cloning simulator](#/cloning-sim) now draws the assembled plasmid as a circular or linear SVG map with base coordinates, cut positions, insert junctions and the reading frame, beside a virtual gel with a 1 kb Plus, 1 kb or 100 bp ladder, a 5-step Guided Tour, a Quick Manual and literature cards (REBASE); [PCR &amp; qPCR primer designer](#/primer-designer) and [Gibson cloning primers](#/gibson) add hairpin, self-dimer and cross-dimer &Delta;G diagnostics, nearest-neighbour Tm for the Gibson annealing region, a bulk oligo order CSV, tours, manuals and formula cards.
+
 ## 6.3.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) trims its Analyze &amp; Gate header to two toolbar rows: breadcrumb with Undo, Redo, Reset and Axes &amp; Display, then gating tools with the plot-style menu, Marginals and joined Y / X axis pills. The duplicate Plot style card and the faint header icons are gone, and the compensation notice is one line.

@@ -409,10 +409,62 @@
     return "high";
   }
 
+
+  // ---------- oligo diagnostics and the bulk order table ----------
+  /**
+   * Hairpin, self-dimer and cross-dimer energies for a set of oligos, from the same SantaLucia (1998)
+   * nearest-neighbour stacks used above. Scope: only perfectly matched stems are searched (no mismatches,
+   * bulges or internal loops beyond the simple loop term) and the salt is the fixed 1 M reference of the
+   * table, so the numbers rank oligos against each other; they are not a measured or full-fold prediction.
+   * list: [{ name, seq }]. Returns { oligos, cross } where cross holds every pair a x b (a before b).
+   */
+  function oligoDiagnostics(list, opts) {
+    const o = Object.assign({ oligoNM: 250, naMM: 50 }, opts || {});
+    const oligos = (list || []).map((x) => {
+      const seq = clean(x.seq);
+      const hp = seq.length >= 8 ? hairpin(seq) : null;
+      const sd = seq.length >= 4 ? dimer(seq, seq) : null;
+      const tm = seq.length >= 2 ? tmNearestNeighbor(seq, o).tm : null;
+      const hairpinDG = hp ? hp.dg : 0, selfDimerDG = sd ? sd.dg : 0;
+      return { name: x.name, seq, length: seq.length, gc: gcPercent(seq), tm, hairpinDG, hairpin: hp, selfDimerDG,
+        selfDimer3p: !!(sd && sd.threePrimeA), risk: dimerRisk(Math.min(selfDimerDG, hairpinDG)) };
+    });
+    const cross = [];
+    for (let i = 0; i < oligos.length; i++) {
+      for (let j = i + 1; j < oligos.length; j++) {
+        const d = dimer(oligos[i].seq, oligos[j].seq);
+        const dg = d ? d.dg : 0;
+        cross.push({ a: oligos[i].name, b: oligos[j].name, dg, threePrime: !!(d && (d.threePrimeA || d.threePrimeB)), risk: dimerRisk(dg) });
+      }
+    }
+    return { oligos, cross };
+  }
+
+  const csvCell = (v) => {
+    let t = v === null || v === undefined ? "" : String(v);
+    // A leading = + - @ would be run as a formula by a spreadsheet; a quote keeps it text.
+    if (/^[=+\-@]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t;
+    return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  };
+  /** A bulk oligo order sheet (CSV, CRLF) from the diagnostics: name, sequence 5'->3', length, GC, Tm, energies, notes. */
+  const z1 = (v) => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1);
+  function orderCsv(diag) {
+    const head = ["Name", "Sequence_5to3", "Length_nt", "GC_percent", "Tm_C", "Hairpin_dG_kcal_mol", "Self_dimer_dG_kcal_mol", "Notes"];
+    const rows = diag.oligos.map((x) => {
+      const notes = [];
+      if (x.hairpinDG < -3) notes.push("hairpin");
+      if (x.selfDimerDG < -6) notes.push("self-dimer");
+      if (x.selfDimer3p && x.selfDimerDG < -4) notes.push("3' end can extend on itself");
+      for (const c of diag.cross) if ((c.a === x.name || c.b === x.name) && c.dg < -7) notes.push("cross-dimer with " + (c.a === x.name ? c.b : c.a));
+      return [x.name, x.seq, x.length, x.gc.toFixed(1), x.tm === null ? "" : x.tm.toFixed(1), z1(x.hairpinDG), z1(x.selfDimerDG), notes.join("; ")];
+    });
+    return [head].concat(rows).map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  }
+
   const api = { AVOGADRO, A260_FACTOR, clean, invalidChars, complement, reverseComplement, counts, gcPercent,
     tmWallace, tmNearestNeighbor, oligoMW, a260Concentration, purityNote, polymerMW, massToMoles, molesToMass,
     NN, INIT_GC, INIT_AT, nnFreeEnergy, dimer, hairpin, runEnergy, loopPenalty,
-    maxRun, endStability, gcClamp, primerBasics, primerStructure, primerProperties, designPrimers, dimerRisk, DESIGN_MODES };
+    maxRun, endStability, gcClamp, primerBasics, primerStructure, primerProperties, designPrimers, dimerRisk, DESIGN_MODES, oligoDiagnostics, orderCsv };
   root.XK = root.XK || {};
   root.XK.nucleic = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
