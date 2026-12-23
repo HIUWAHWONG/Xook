@@ -613,6 +613,71 @@
     return { names, matrix, warnings, detail };
   }
 
+  /**
+   * Spillover Spreading Matrix (Nguyen et al., Cytometry Part A 2013, doi:10.1002/cyto.a.22251) from single-stain controls.
+   * stains: [{name, channel, columns (compensated linear values), count}], unstained as for spilloverFromSingleStains.
+   * For stain C and detector P, with the stain's events split into positive and negative on C:
+   *   SSM(C -> P) = sqrt( sigma_pos,P^2 - sigma_neg,P^2 ) / sqrt( MFI_pos,C - MFI_neg,C )
+   * where sigma is the robust one-sided spread (84.13th minus 50th percentile) and MFI the median. The denominator carries
+   * the square root of the intensity difference, as in the publication, which makes the value largely independent of how
+   * bright the control is. A negative radicand (no measurable extra spread) is reported as 0. The diagonal is NaN.
+   */
+  function spilloverSpreadingMatrix(stains, unstained, channels, opts) {
+    const o = opts || {}, warnings = [];
+    const idx = stains.map((s) => s.channel);
+    if (new Set(idx).size !== idx.length) throw new Error("Two single-stain tubes name the same primary channel.");
+    const names = idx.map((i) => channels[i].name);
+    const sd = (col, mask, med) => quantile(col, mask, 0.8413) - med;
+    const matrix = [];
+    stains.forEach((s) => {
+      const prim = s.columns[s.channel];
+      let thr;
+      if (unstained && unstained.columns && unstained.columns[s.channel]) thr = quantile(unstained.columns[s.channel], null, 0.995);
+      if (!(thr > 0)) thr = autoThreshold(prim, o.cofactor);
+      if (!isFinite(thr)) throw new Error("Could not separate positive from negative events in " + s.name + ".");
+      const n = s.count, pos = new Uint8Array(n), neg = new Uint8Array(n);
+      let np = 0, nn = 0;
+      for (let i = 0; i < n; i++) { if (prim[i] > thr) { pos[i] = 1; np++; } else { neg[i] = 1; nn++; } }
+      if (np < 50 || nn < 50) { warnings.push(s.name + ": only " + np + " positive and " + nn + " negative events; the spread estimate is unreliable."); }
+      const dC = quantile(prim, pos, 0.5) - quantile(prim, neg, 0.5);
+      if (!(dC > 0)) throw new Error(s.name + ": the positive population is not brighter than the negative in its own channel.");
+      matrix.push(idx.map((j) => {
+        if (j === s.channel) return NaN;
+        const col = s.columns[j];
+        const mp = quantile(col, pos, 0.5), mn = quantile(col, neg, 0.5);
+        const vp = sd(col, pos, mp), vn = sd(col, neg, mn);
+        return Math.sqrt(Math.max(0, vp * vp - vn * vn)) / Math.sqrt(dC);
+      }));
+    });
+    return { names, matrix, warnings };
+  }
+  function ssmCSV(ssm) {
+    const head = ["Stain \\ Detector"].concat(ssm.names).map(csvCell).join(",");
+    return [head].concat(ssm.matrix.map((r, i) => [ssm.names[i]].concat(r.map((v) => (isFinite(v) ? String(+v.toFixed(4)) : ""))).map(csvCell).join(","))).join("\n") + "\n";
+  }
+
+  /**
+   * Map a gating template onto a sample's channel list. Channels are matched by $PnN name ignoring case, spaces and
+   * hyphens, then by stain name. Returns {gates (with x/y renamed), missing: [channel names not found], renamed: n}.
+   */
+  function mapTemplate(gates, channels) {
+    const norm = (s) => String(s || "").toLowerCase().replace(/[\s_\-]+/g, "");
+    const byName = new Map(), byStain = new Map();
+    channels.forEach((c) => { byName.set(norm(c.name), c.name); if (c.stain) byStain.set(norm(c.stain), c.name); });
+    const missing = new Set();
+    let renamed = 0;
+    const find = (name) => {
+      if (name == null) return name;
+      if (channels.some((c) => c.name === name)) return name;
+      const hit = byName.get(norm(name)) || byStain.get(norm(name));
+      if (hit) { renamed++; return hit; }
+      missing.add(name);
+      return name;
+    };
+    const out = gates.map((g) => { const c = Object.assign({}, g); if (c.type !== "bool") { c.x = find(c.x); if (c.y != null) c.y = find(c.y); } return c; });
+    return { gates: out, missing: Array.from(missing), renamed };
+  }
+
   const COMP_SCHEMA = "xook.compensation/1";
   const compToJSON = (spill, meta) => JSON.stringify({ schema: COMP_SCHEMA, names: spill.names, matrix: spill.matrix, note: "Spillover matrix S; E_comp = E_raw x S^-1.", meta: meta || {} }, null, 2);
   function compFromJSON(text) {
@@ -627,6 +692,15 @@
   // ---- gating templates (.json) ----
   const TEMPLATE_SCHEMA = "xook.fcs-gating/1";
   function templateToJSON(gates, meta) { return JSON.stringify({ schema: TEMPLATE_SCHEMA, gates, meta: meta || {} }, null, 2); }
+  /** Read a template and return its gates plus the axis settings saved with it: {gates, axes: {kind, cof, globalCof}}. */
+  function templateParse(text) {
+    const gates = templateFromJSON(text);
+    let meta = {};
+    try { meta = JSON.parse(text).meta || {}; } catch (e) { meta = {}; }
+    const ax = meta.axes && typeof meta.axes === "object" ? meta.axes : {};
+    const clean = (o) => { const r = {}; if (o && typeof o === "object") for (const k of Object.keys(o)) r[k] = o[k]; return r; };
+    return { gates, axes: { kind: clean(ax.kind), cof: clean(ax.cof), globalCof: isFinite(ax.globalCof) && ax.globalCof > 0 ? ax.globalCof : null }, meta };
+  }
   function templateFromJSON(text) {
     let o;
     try { o = JSON.parse(text); } catch (e) { throw new Error("That file is not valid JSON."); }
@@ -773,6 +847,6 @@
 
   XK.fcsGate = { DEFAULT_COFACTOR, SUBSAMPLE_ABOVE, KINDS, transformFn, inverseFn, axisTicks, axisView, fmtLinear, quantile, sortedValues,
     subsampleIndices, pointInPolygon, applyGate, gateMasks, booleanOp, boolLabel, BOOL_OPS, channelStats, robustScale, stainIndex, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid, kdeGrid, contourRings, CONTOUR_LEVELS, ridgeOffsets,
-    contourSegments, histogram, autoThreshold, spilloverFromSingleStains, compToJSON, compFromJSON, templateToJSON, templateFromJSON,
+    contourSegments, histogram, autoThreshold, spilloverFromSingleStains, spilloverSpreadingMatrix, ssmCSV, mapTemplate, compToJSON, compFromJSON, templateToJSON, templateFromJSON, templateParse,
     batchCSV, simulateTube, demoDatasets, TEMPLATE_SCHEMA, COMP_SCHEMA };
 })(typeof globalThis !== "undefined" ? globalThis : this);

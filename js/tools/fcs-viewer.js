@@ -31,7 +31,7 @@
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Data & plots",
-    needs: ["plot", "figui", "grid", "fcs", "fcsgate", "fcsfit"],
+    needs: ["plot", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
@@ -44,6 +44,7 @@
         mfi: "", tool: "none", draft: null, metric: "pctParent", unit: "",
         tab: "plot", selGate: null, ptSize: 2, showLabels: true,
         fit: { mode: "off", chan: "", g1: "", gens: 8, p0Tube: "auto", p0: "", af: "" },
+        overlay: "", pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null },
       };
       let svgEl = null, lastRows = [], statsStamp = 0;
       const cache = new Map();   // tube id -> {key, columns}
@@ -56,7 +57,7 @@
       const statusEl = h("p", { class: "hint" });
       const activeTube = () => state.tubes[state.active] || null;
       const chanIndex = (ds, name) => ds.channels.findIndex((c) => c.name === name);
-      const defaultKind = (c) => (c.isScatter || c.isTime ? "linear" : "asinh");
+      const defaultKind = (c) => (c.isScatter || c.isTime || c.synthetic ? "linear" : "asinh");
       const kindOf = (c) => state.kind[c.name] || defaultKind(c);
       const cofOf = (c) => state.cof[c.name] > 0 ? state.cof[c.name] : state.globalCof;
       const spec = (c) => ({ kind: kindOf(c), cof: cofOf(c) });
@@ -195,6 +196,7 @@
         const o = chanOptions();
         setOptions(xSel, o, state.xName); setOptions(ySel, o, state.yName); setOptions(mfiSel, o, state.mfi);
         fillFitSelects();
+        fillCluster();
         syncKinds();
       }
       function syncKinds() {
@@ -251,6 +253,7 @@
           pill.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === pill && !active) { e.preventDefault(); state.active = i; afterTubes(false); } });
           strip.appendChild(pill);
         });
+        fillCmp(); renderConcat();
       }
       function renderTubeCard() {
         tubeCard.textContent = "";
@@ -296,9 +299,10 @@
       }
       function renderComp() {
         compCard.textContent = "";
+        if (state.compView === "ssm") { compCard.append(h("h3", null, "Compensation"), compViewBar()); ssmPanel().forEach((o) => compCard.appendChild(o)); return; }
         const singles = state.tubes.filter((t) => t.role === "single");
         const unst = state.tubes.find((t) => t.role === "unstained");
-        const out = [h("h3", null, "Compensation"), spillBadge(), compBox, F.field("Matrix source", compSrc)];
+        const out = [h("h3", null, "Compensation"), compViewBar(), spillBadge(), compBox, F.field("Matrix source", compSrc)];
         out.push(h("p", { class: "fig-hint" }, "Tag FCS samples as Single-stain control (and one as Unstained control) in the FCS sample panel, then compute a matrix. E_comp = E_raw \u00d7 S\u207b\u00b9 is applied to the linear values."));
         const compute = btn("Compute spillover from " + singles.length + " single-stain FCS sample" + (singles.length === 1 ? "" : "s"), () => {
           errorEl.textContent = "";
@@ -516,16 +520,29 @@
         invalidate(); refreshAll();
         statusEl.textContent = "Time QC keeps " + s.keptBins + " of " + s.bins + " time bins whose event rate is within 0.5\u20131.5\u00d7 the median. Check it in the histogram view of the Time channel.";
       }, "", "Keep the longest stretch of the run with a steady event rate, to drop clogs and bubbles");
-      const tplExport = btn("Export template (.json)", () => { if (!state.gates.length) { errorEl.textContent = "Draw a gate first."; return; } XK.data.download("fcs-gating-template.json", G.templateToJSON(state.gates, { software: "Xook " + (XK.version || ""), active: state.activeGate }), "application/json;charset=utf-8"); });
+      const tplExport = btn("Save Gate Template", () => { if (!state.gates.length) { errorEl.textContent = "Draw a gate first."; return; } XK.data.download("fcs-gating-template.json", G.templateToJSON(state.gates, { software: "Xook " + (XK.version || ""), active: state.activeGate, axes: { kind: state.kind, cof: state.cof, globalCof: state.globalCof } }), "application/json;charset=utf-8"); }, "", "Save the gate hierarchy, channels, geometry and axis transforms as an open .json file");
       const tplFile = h("input", { type: "file", accept: ".json,application/json", hidden: "hidden" });
       tplFile.setAttribute("data-no-remember", "1");
       tplFile.addEventListener("change", () => {
         const f = tplFile.files && tplFile.files[0]; if (!f) return;
         const r = new FileReader();
-        r.onload = () => { try { state.gates = G.templateFromJSON(String(r.result)); state.activeGate = null; errorEl.textContent = ""; invalidate(); refreshAll(); } catch (e) { errorEl.textContent = e.message; } };
+        r.onload = () => { try { applyTemplate(G.templateParse(String(r.result))); } catch (e) { errorEl.textContent = e.message; } };
         r.readAsText(f); tplFile.value = "";
       });
-      const tplImport = btn("Import template (.json)", () => tplFile.click());
+      const tplImport = btn("Load Gate Template", () => tplFile.click(), "", "Apply a saved gate template to every loaded FCS sample and recalculate all statistics");
+      /** Apply a parsed template: map its channels onto the active sample, restore its axis settings, recalculate every sample. */
+      function applyTemplate(tp) {
+        errorEl.textContent = "";
+        const t = activeTube();
+        const m = t ? G.mapTemplate(tp.gates, t.ds.channels) : { gates: tp.gates, missing: [], renamed: 0 };
+        state.gates = m.gates; state.activeGate = null; state.selGate = null;
+        Object.assign(state.kind, tp.axes.kind); Object.assign(state.cof, tp.axes.cof);
+        if (tp.axes.globalCof) { state.globalCof = tp.axes.globalCof; gCof.value = String(tp.axes.globalCof); }
+        invalidate(); fillSelects(); refreshAll();
+        const lacking = state.tubes.filter((q) => G.mapTemplate(m.gates, q.ds.channels).missing.length).map((q) => q.name);
+        statusEl.textContent = "Template loaded: " + m.gates.length + " gate" + (m.gates.length === 1 ? "" : "s") + " applied to " + state.tubes.length + " FCS sample" + (state.tubes.length === 1 ? "" : "s") + (m.renamed ? "; " + m.renamed + " channel name" + (m.renamed === 1 ? "" : "s") + " matched by name or stain" : "")
+          + (m.missing.length ? ". Not found in the active sample: " + m.missing.join(", ") : "") + (lacking.length ? ". Missing channels in: " + lacking.join(", ") : "") + ".";
+      }
 
       // ---------- Boolean gates (set algebra on two populations) ----------
       const boolOp = sel("and", Object.keys(G.BOOL_OPS).map((k) => ({ value: k, label: G.BOOL_OPS[k] })), () => {});
@@ -589,6 +606,7 @@
         return { X, Y };
       }
       const KDE_BINS = 80;
+      const CMP_COLOURS = ["#4a5f8f", "#c0173a"];
       const ramp = (t) => "hsl(" + Math.round(240 - 240 * t) + ",85%," + Math.round(52 - 6 * t) + "%)";
 
       function redraw(rescale) {
@@ -611,9 +629,11 @@
           stage.appendChild(h("div", { class: "fcs-empty" }, drop, demoRow));
           return;
         }
+        if (state.tab === "cluster") { drawCluster(); return; }
         if (state.fit.mode !== "off") { drawFit(t); return; }
         const cols = columnsOf(t).columns;
         layoutField.hidden = state.mode !== "hist";
+        cmpField.hidden = state.mode === "hist";
         const cx = chanOf(state.xName), cy = chanOf(state.yName);
         if (!cx || !cy) return;
         const xi = chanIndex(t.ds, cx.name), yi = chanIndex(t.ds, cy.name);
@@ -688,7 +708,34 @@
           const gx = (px) => (M.l + (px / dens.nx) * PW).toFixed(1), gy = (py) => (M.t + PH - (py / dens.ny) * PH).toFixed(1);
           const ringsD = (rings) => rings.map((r) => r.map((p, k) => (k ? "L" : "M") + gx(p[0]) + "," + gy(p[1])).join("") + "Z").join("");
           const LV = G.CONTOUR_LEVELS;
-          if (state.mode === "filled") {
+          const cmpT = state.tubes.find((q) => q.id === state.overlay && q !== t && chanIndex(q.ds, cx.name) >= 0 && chanIndex(q.ds, cy.name) >= 0);
+          if (cmpT) {
+            // Compare overlay: grey events of the active sample, then iso-density contours of both samples in contrasting colours.
+            const grey = [];
+            for (let k = 0; k < xs.length; k++) grey.push("M" + view.X(xs[k]).toFixed(1) + " " + view.Y(ys[k]).toFixed(1) + "h0");
+            g.appendChild(sv("path", { d: grey.join(""), fill: "none", stroke: "#c9ced6", "stroke-width": Math.max(1, state.ptSize - 1), "stroke-linecap": "round", class: "fcs-cmp-dots" }));
+            const cols2 = columnsOf(cmpT).columns, m2 = popMask(cmpT, state.activeGate), x2 = chanIndex(cmpT.ds, cx.name), y2 = chanIndex(cmpT.ds, cy.name);
+            const ex2 = [], ey2 = [];
+            for (let e = 0; e < cmpT.ds.count; e++) {
+              if (m2 && !m2[e]) continue;
+              const a = ax.f(cols2[x2][e]), b = ay.f(cols2[y2][e]);
+              if (a >= ax.lo && a <= ax.hi && b >= ay.lo && b <= ay.hi) { ex2.push(a); ey2.push(b); }
+            }
+            const dens2 = G.kdeGrid(ex2, ey2, ax.lo, ax.hi, ay.lo, ay.hi, KDE_BINS, KDE_BINS);
+            [[dens, CMP_COLOURS[0], t.name], [dens2, CMP_COLOURS[1], cmpT.name]].forEach(([dd, col]) => {
+              const cg = sv("g", { class: "fcs-contours fcs-cmp-contours", stroke: col, fill: "none", "stroke-linejoin": "round" });
+              LV.forEach((lv, k) => {
+                const d = ringsD(G.contourRings(dd, dd.max * lv));
+                if (d) cg.appendChild(sv("path", { d, "stroke-width": 0.9 + k * 0.28, "stroke-opacity": 0.55 + 0.09 * k }));
+              });
+              g.appendChild(cg);
+            });
+            [[t, CMP_COLOURS[0], ex.length], [cmpT, CMP_COLOURS[1], ex2.length]].forEach(([q, col, cnt], k) => {
+              const lx = M.l + 12, ly = M.t + 16 + k * 15;
+              g.appendChild(sv("rect", { x: lx, y: ly - 9, width: 10, height: 10, fill: col }));
+              g.appendChild(sv("text", { x: lx + 15, y: ly, "font-size": 11, fill: "#222" }, q.name + " (" + cnt.toLocaleString("en-US") + " events)"));
+            });
+          } else if (state.mode === "filled") {
             const fg = sv("g", { class: "fcs-filled" });
             LV.forEach((lv, k) => {
               const d = ringsD(G.contourRings(dens, dens.max * lv));
@@ -1146,7 +1193,7 @@
           + (state.comp ? "Compensation was applied as E_comp = E_raw \u00d7 S\u207b\u00b9 using " + (state.compSource === "custom" ? (state.customNote.indexOf("imported") === 0 ? "an imported matrix" : "a spillover matrix estimated from single-stain controls (median of positive minus negative events)") : "the $SPILLOVER matrix stored in each file") + ". " : "No compensation was applied. ")
           + "Axes were displayed as " + [...new Set(Object.values(state.kind).concat(["asinh"]))].join("/") + " (asinh cofactor " + state.globalCof + " unless set per channel); the transforms change the display and gate geometry only, and MFI is reported on linear values.",
           "Gates (" + (state.gates.map((g) => g.name + " [" + (g.type === "bool" ? G.boolLabel(g, state.gates) : g.type) + "]").join(", ") || "none") + ") were drawn on a reference FCS sample and applied unchanged to every FCS sample. Counts, % parent, % total, mean, median and geometric mean MFI (events above zero), CV (SD / mean) and robust CV (1.4826 \u00d7 MAD / median) were calculated from all events, and the Stain Index [(median in \u2212 median out) / (2 \u00d7 robust SD out)] for 1D interval gates; at most 25,000 events per plot were drawn, chosen by a fixed stratified subsample; contour and filled-density plots use a Gaussian-smoothed 80 \u00d7 80 density grid computed from every event of the parent population, with contours at 5, 10, 20, 40, 60 and 80% of the peak density. [Name the cytometer, fluorochromes and acquisition settings.]",
-        ].concat(fitMethods()));
+        ].concat(fitMethods(), clusterMethods()));
       }
 
       // ---------- model fits: cell cycle and dye-dilution proliferation ----------
@@ -1470,15 +1517,273 @@
         return copy;
       }
 
+      // ---------- compare overlay selector and sample concatenation ----------
+      const cmpSel = sel("", [{ value: "", label: "None" }], () => { state.overlay = cmpSel.value; redraw(); });
+      const cmpField = F.field("Compare Overlay (second FCS sample)", cmpSel);
+      function fillCmp() {
+        const others = state.tubes.filter((q, i) => i !== state.active);
+        if (state.overlay && !others.some((q) => q.id === state.overlay)) state.overlay = "";
+        setOptions(cmpSel, [{ value: "", label: "None" }].concat(others.map((q) => ({ value: q.id, label: q.name }))), state.overlay);
+        cmpSel.value = state.overlay || "";
+      }
+      const concatHost = h("details", { class: "card fcs-concat fcs-loaded-only" });
+      function renderConcat() {
+        concatHost.textContent = "";
+        concatHost.open = !!state.concatOpen;
+        concatHost.ontoggle = () => { state.concatOpen = concatHost.open; };
+        concatHost.hidden = state.tubes.length < 2;
+        if (concatHost.hidden) return;
+        const picked = () => state.tubes.filter((q) => state.pick[q.id]);
+        const go = btn("Concatenate", () => {
+          errorEl.textContent = "";
+          try {
+            const items = picked().map((q) => ({ name: q.name, ds: q.ds }));
+            const ds = P.concatenate(items);
+            const nt = addTube(ds, "Concat (" + items.length + " samples)", "sample");
+            state.pick = {}; state.active = state.tubes.indexOf(nt);
+            invalidate(); afterTubes(false);
+            statusEl.textContent = "Concatenated " + ds.count.toLocaleString("en-US") + " events from " + items.length + " FCS samples. Sample_Index (1\u2013" + items.length + ") follows the order in the sample strip.";
+          } catch (e) { errorEl.textContent = e.message; }
+        }, "btn-primary", "Merge the events of the ticked FCS samples into one virtual FCS sample with a Sample_Index channel");
+        const upd = () => { go.disabled = picked().length < 2; };
+        const list = h("div", { class: "fcs-concat-list" }, state.tubes.map((q) => {
+          const cb = h("input", { type: "checkbox" });
+          cb.setAttribute("data-no-remember", "1");
+          cb.checked = !!state.pick[q.id];
+          cb.addEventListener("change", () => { state.pick[q.id] = cb.checked; upd(); });
+          return h("label", { class: "fcs-concat-item" }, cb, h("span", null, q.name + " (" + q.ds.count.toLocaleString("en-US") + " ev.)"));
+        }));
+        concatHost.append(h("summary", null, "Concatenate samples"), h("p", { class: "fig-hint" }, "Tick two or more FCS samples to merge their events into one virtual sample for group plots or pooled clustering. Only channels present in every sample are kept, and a synthetic Sample_Index channel records where each event came from."), list, h("p", { class: "tally-actions" }, go));
+        upd();
+      }
+
+      // ---------- Spillover Spreading Matrix (Compensation tab) ----------
+      function ssmPanel() {
+        const out = [];
+        const singles = state.tubes.filter((q) => q.role === "single" && q.stain >= 0), unst = state.tubes.find((q) => q.role === "unstained");
+        out.push(h("p", { class: "fig-hint" }, "SSM(C\u2192P) = \u221a(\u03c3\u00b2pos,P \u2212 \u03c3\u00b2neg,P) / \u221a(MFIpos,C \u2212 MFIneg,C) from single-stain controls (Nguyen et al. 2013). \u03c3 is the robust spread (84th minus 50th percentile) of the compensated linear values; row = stain C, column = detector P."));
+        const go = btn("Compute SSM from " + singles.length + " single-stain FCS sample" + (singles.length === 1 ? "" : "s"), () => {
+          errorEl.textContent = "";
+          try {
+            if (singles.length < 2) throw new Error("Tag at least two FCS samples as Single-Stain controls and choose each stained channel.");
+            const stains = singles.map((q) => ({ name: q.name, channel: q.stain, columns: columnsOf(q).columns, count: q.ds.count }));
+            const r = G.spilloverSpreadingMatrix(stains, unst ? { columns: columnsOf(unst).columns, count: unst.ds.count } : null, state.tubes[0].ds.channels, { cofactor: state.globalCof });
+            r.compensated = state.comp && stains.every((s, i) => columnsOf(singles[i]).applied);
+            state.ssm = r; renderComp();
+          } catch (e) { errorEl.textContent = e.message; }
+        }, "btn-primary", "Spread of every detector in each single-stain control, per unit of the square root of the stain brightness");
+        go.disabled = singles.length < 2;
+        out.push(h("p", { class: "tally-actions" }, go, btn("Export SSM (.csv)", () => { if (!state.ssm) { errorEl.textContent = "Compute the SSM first."; return; } XK.data.download("fcs-ssm.csv", G.ssmCSV(state.ssm), "text/csv;charset=utf-8"); })));
+        const r = state.ssm;
+        if (r) {
+          let mx = 0;
+          r.matrix.forEach((row) => row.forEach((v) => { if (isFinite(v) && v > mx) mx = v; }));
+          const cell = (v) => { const f = isFinite(v) && mx > 0 ? v / mx : 0; return h("td", { style: "font-variant-numeric:tabular-nums;text-align:right;background:hsl(8,75%," + Math.round(97 - 52 * f) + "%);color:" + (f > 0.6 ? "#fff" : "#111"), title: isFinite(v) ? "" : "primary channel" }, isFinite(v) ? (+v.toFixed(2)).toString() : "\u2013"); };
+          out.push(h("div", { class: "table-wrap" }, h("table", { class: "fcs-matrix fcs-ssm" },
+            h("thead", null, h("tr", null, h("th", null, "Stain \u2192 detector"), r.names.map((n) => h("th", null, n)))),
+            h("tbody", null, r.matrix.map((row, i) => h("tr", null, h("th", null, r.names[i]), row.map(cell)))))));
+          out.push(h("p", { class: "fig-hint" }, "Larger values mean more spreading error into that detector (dimmer populations are harder to resolve there). Computed on " + (r.compensated ? "compensated" : "uncompensated") + " values" + (r.compensated ? "." : "; tick Apply Compensation first for a meaningful spread.")));
+          if (r.warnings.length) out.push(h("ul", { class: "fig-hint" }, r.warnings.map((w) => h("li", null, w))));
+        }
+        out.push(h("p", { class: "fig-hint" }, "Scope: needs a bright, well-separated positive in each control, the same detector settings as the sample, and compensation applied; spreads from small controls are noisy."));
+        return out;
+      }
+      function compViewBar() {
+        const mk = (k, label) => { const b = h("button", { type: "button", class: "btn" + ((state.compView || "matrix") === k ? " btn-primary" : ""), "aria-pressed": (state.compView || "matrix") === k ? "true" : "false" }, label); b.addEventListener("click", () => { state.compView = k; renderComp(); }); return b; };
+        return h("p", { class: "tally-actions fcs-compview" }, mk("matrix", "Matrix"), mk("ssm", "Spillover Spreading (SSM)"));
+      }
+
+      // ---------- Dimensionality & clustering tab: SOM + UMAP ----------
+      const CL_PALETTE = (i) => "hsl(" + Math.round((i * 137.508) % 360) + "," + (62 + (i % 3) * 8) + "%," + (44 + (i % 2) * 8) + "%)";
+      const clChanBox = h("div", { class: "fcs-cl-chans" });
+      const clScope = sel("active", [{ value: "active", label: "Active FCS sample only" }, { value: "all", label: "All FCS samples, pooled" }], () => {});
+      const clCap = sel("10000", [5000, 10000, 15000, 20000].map((n) => ({ value: String(n), label: n.toLocaleString("en-US") + " events" })), () => { state.cl.cap = Number(clCap.value); });
+      clCap.value = "10000";
+      const clK = sel("10", Array.from({ length: 15 }, (_, i) => ({ value: String(i + 6), label: String(i + 6) })), () => { state.cl.k = Number(clK.value); });
+      clK.value = "10";
+      const clColour = sel("cluster", [{ value: "cluster", label: "SOM cluster" }], () => { state.cl.colour = clColour.value; draw(); });
+      const clProg = h("p", { class: "hint", role: "status" });
+      const clHost = h("div", { class: "card fcs-cl-res" });
+      clHost.hidden = true;
+      let clJob = null;
+      function fillCluster() {
+        const t = activeTube();
+        clChanBox.textContent = "";
+        if (!t) return;
+        const chs = t.ds.channels.filter((c) => !c.isScatter && !c.isTime && !c.synthetic);
+        chs.forEach((c) => {
+          if (state.cl.chans[c.name] === undefined) state.cl.chans[c.name] = true;
+          const cb = h("input", { type: "checkbox" });
+          cb.setAttribute("data-no-remember", "1");
+          cb.checked = !!state.cl.chans[c.name];
+          cb.addEventListener("change", () => { state.cl.chans[c.name] = cb.checked; });
+          clChanBox.appendChild(h("label", { class: "fcs-concat-item" }, cb, h("span", null, c.label)));
+        });
+      }
+      function runCluster() {
+        errorEl.textContent = "";
+        const CL = XK.fcsCluster, c = state.cl, t0 = activeTube();
+        if (!t0) { errorEl.textContent = "Open an FCS sample first."; return; }
+        if (c.busy) return;
+        const names = t0.ds.channels.filter((ch) => !ch.isScatter && !ch.isTime && !ch.synthetic && c.chans[ch.name]).map((ch) => ch.name);
+        if (names.length < 2) { errorEl.textContent = "Tick at least two fluorescence channels."; return; }
+        const used = (clScope.value === "all" ? state.tubes : [t0]).filter((q) => names.every((n) => chanIndex(q.ds, n) >= 0));
+        const per = used.map((q) => { const m = popMask(q, state.activeGate), idx = []; for (let e = 0; e < q.ds.count; e++) if (!m || m[e]) idx.push(e); return idx; });
+        const total = per.reduce((a, r) => a + r.length, 0);
+        if (total < 50) { errorEl.textContent = "Fewer than 50 events in the selected population."; return; }
+        const rows = [], sampleOf = [];
+        per.forEach((idx, si) => {
+          const quota = Math.max(1, Math.min(idx.length, Math.round(c.cap * idx.length / total)));
+          CL.subsample(idx.length, quota).forEach((k) => { rows.push(idx[k]); sampleOf.push(si); });
+        });
+        const n = rows.length, d = names.length, m = new Float32Array(n * d);
+        names.forEach((nm, j) => {
+          const cof = cofOf(chanOf(nm)), f = G.transformFn("asinh", cof);
+          used.forEach((q, si) => {
+            const col = columnsOf(q).columns[chanIndex(q.ds, nm)];
+            for (let i = 0; i < n; i++) if (sampleOf[i] === si) m[i * d + j] = f(col[rows[i]]);
+          });
+        });
+        const mat = { m, n, d }, kk = c.k;
+        c.busy = true; runBtn.disabled = true; stopBtn.hidden = false;
+        const so = CL.somJob(mat, { xdim: 10, ydim: 10, rlen: 10, seed: 1 });
+        const info = { names, tubes: used.map((q) => q.name), n, total, k: kk, comp: state.comp && used.every((q) => columnsOf(q).applied), pop: state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "all events", cof: names.map((nm) => cofOf(chanOf(nm))) };
+        clJob = so;
+        CL.run(so, (p, l) => { clProg.textContent = l + " (" + Math.round(p * 50) + "%)"; })
+          .then((som) => {
+            const nodeCl = CL.metacluster(som, kk), cluster = new Int32Array(n);
+            for (let i = 0; i < n; i++) cluster[i] = nodeCl[som.assign[i]];
+            const kUsed = Math.max.apply(null, Array.from(cluster)) + 1;
+            const summary = CL.summarize(mat, cluster, kUsed, Int32Array.from(sampleOf), used.length);
+            const um = CL.umapJob(mat, { neighbors: 15, minDist: 0.1, seed: 42 });
+            clJob = um;
+            return CL.run(um, (p, l) => { clProg.textContent = l + " (" + Math.round(50 + p * 50) + "%)"; }).then((u) => ({ cluster, kUsed, summary, u }));
+          })
+          .then(({ cluster, kUsed, summary, u }) => {
+            c.res = { info, mat, cluster, kUsed, summary, embedding: u.embedding, sampleOf: Int32Array.from(sampleOf), rows };
+            clProg.textContent = "Done: " + n.toLocaleString("en-US") + " events, " + kUsed + " clusters.";
+            setOptions(clColour, [{ value: "cluster", label: "SOM cluster" }].concat(names.map((nm) => ({ value: "m:" + nm, label: "Marker: " + chanOf(nm).label }))), c.colour);
+            clColour.value = c.colour;
+          })
+          .catch((e) => { clProg.textContent = ""; if (!/Cancelled/.test(e.message)) errorEl.textContent = "Clustering failed: " + e.message; })
+          .then(() => { c.busy = false; runBtn.disabled = false; stopBtn.hidden = true; clJob = null; draw(); renderCluster(); });
+      }
+      const runBtn = btn("Run SOM + UMAP", () => runCluster(), "btn-primary", "Cluster with a 10 \u00d7 10 self-organizing map, then embed the same events in 2D with UMAP; runs in short slices so the page stays usable");
+      const stopBtn = btn("Cancel", () => { if (clJob) clJob.cancelled = true; });
+      stopBtn.hidden = true;
+      const clPane = h("div", null, h("h3", null, "Dimensionality & Clustering"),
+        h("p", { class: "fig-hint" }, "SOM metaclustering and a 2D UMAP of asinh-transformed fluorescence channels, for the population selected in the gating path."),
+        F.field("Events from", clScope), F.field("Event cap (even subsample)", clCap), F.field("Clusters k", clK), h("p", { class: "fig-hint" }, "Channels"), clChanBox,
+        h("p", { class: "tally-actions" }, runBtn, stopBtn), clProg, F.field("Colour UMAP by", clColour),
+        h("details", { class: "fig-hint fcs-scope", open: window.innerWidth >= 640 ? "open" : null }, h("summary", null, XK.ui.glyph("info", 14), h("span", null, "Scope and limits")),
+          h("span", { class: "fcs-scope-text" }, "Scope: a 10 \u00d7 10 SOM with Ward metaclustering and a UMAP of an even subsample (default 10,000 events), computed in this browser. UMAP shows neighbourhood structure only: distances between islands and island sizes are not quantitative, and the layout changes with the subsample. Clusters depend on k and the channels chosen, so treat them as a screening step, not a final phenotype call. Use it on compensated data.")));
+      function clusterSvg() {
+        const c = state.cl, r = c.res;
+        const svg = sv("svg", { xmlns: NS, width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img", "font-family": "Arial, Helvetica, sans-serif", class: "fcs-plot fcs-umap" });
+        svg.appendChild(sv("rect", { width: W, height: H, fill: "#ffffff" }));
+        const g = sv("g", {});
+        svg.appendChild(g);
+        if (!r) {
+          g.appendChild(sv("text", { x: W / 2, y: H / 2, "text-anchor": "middle", "font-size": 14, fill: "#444" }, "Choose channels and click Run SOM + UMAP"));
+          return svg;
+        }
+        const e = r.embedding, n = r.info.n;
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        for (let i = 0; i < n; i++) { x0 = Math.min(x0, e[i * 2]); x1 = Math.max(x1, e[i * 2]); y0 = Math.min(y0, e[i * 2 + 1]); y1 = Math.max(y1, e[i * 2 + 1]); }
+        const padx = (x1 - x0) * 0.04 || 1, pady = (y1 - y0) * 0.04 || 1;
+        x0 -= padx; x1 += padx; y0 -= pady; y1 += pady;
+        const X = (v) => M.l + ((v - x0) / (x1 - x0)) * PW, Y = (v) => M.t + PH - ((v - y0) / (y1 - y0)) * PH;
+        g.appendChild(sv("rect", { x: M.l, y: M.t, width: PW, height: PH, fill: "#fff", stroke: "#1a1a1a", "stroke-width": 1 }));
+        g.appendChild(sv("text", { x: M.l + PW / 2, y: H - 14, "text-anchor": "middle", "font-size": 13, fill: "#111" }, "UMAP 1"));
+        g.appendChild(sv("text", { x: 18, y: M.t + PH / 2, "text-anchor": "middle", "font-size": 13, fill: "#111", transform: "rotate(-90 18 " + (M.t + PH / 2) + ")" }, "UMAP 2"));
+        const byMarker = c.colour.indexOf("m:") === 0, mj = byMarker ? r.info.names.indexOf(c.colour.slice(2)) : -1;
+        const classes = byMarker ? 24 : r.kUsed, paths = Array.from({ length: classes }, () => []);
+        let lo = 0, hi = 1;
+        if (byMarker && mj >= 0) {
+          const v = []; for (let i = 0; i < n; i++) v.push(r.mat.m[i * r.mat.d + mj]);
+          v.sort((a, b) => a - b); lo = v[Math.floor(v.length * 0.01)]; hi = v[Math.min(v.length - 1, Math.floor(v.length * 0.99))]; if (!(hi > lo)) hi = lo + 1;
+        }
+        for (let i = 0; i < n; i++) {
+          let cl;
+          if (byMarker && mj >= 0) cl = Math.max(0, Math.min(classes - 1, Math.floor(((r.mat.m[i * r.mat.d + mj] - lo) / (hi - lo)) * classes)));
+          else cl = r.cluster[i];
+          paths[cl].push("M" + X(e[i * 2]).toFixed(1) + " " + Y(e[i * 2 + 1]).toFixed(1) + "h0");
+        }
+        const dots = sv("g", { "stroke-linecap": "round", "stroke-width": state.ptSize, fill: "none", class: "fcs-umap-dots" });
+        paths.forEach((p, k) => { if (p.length) dots.appendChild(sv("path", { d: p.join(""), stroke: byMarker ? ramp(k / (classes - 1)) : CL_PALETTE(k) })); });
+        g.appendChild(dots);
+        if (byMarker) {
+          const bx = M.l + PW - 120, by = M.t + 12;
+          for (let k = 0; k < 24; k++) g.appendChild(sv("rect", { x: bx + k * 4, y: by, width: 4, height: 9, fill: ramp(k / 23) }));
+          g.appendChild(sv("text", { x: bx, y: by + 22, "font-size": 10, fill: "#333" }, "low"));
+          g.appendChild(sv("text", { x: bx + 96, y: by + 22, "text-anchor": "end", "font-size": 10, fill: "#333" }, "high"));
+          g.appendChild(sv("text", { x: bx + 96, y: by - 3, "text-anchor": "end", "font-size": 10, fill: "#333" }, chanOf(c.colour.slice(2)).label));
+        } else {
+          const cols = r.kUsed > 10 ? 2 : 1, per = Math.ceil(r.kUsed / cols);
+          for (let k = 0; k < r.kUsed; k++) {
+            const lx = M.l + PW - 62 * cols + Math.floor(k / per) * 58, ly = M.t + 16 + (k % per) * 14;
+            g.appendChild(sv("rect", { x: lx, y: ly - 9, width: 9, height: 9, fill: CL_PALETTE(k) }));
+            g.appendChild(sv("text", { x: lx + 13, y: ly, "font-size": 10.5, fill: "#222" }, "C" + (k + 1)));
+          }
+        }
+        g.appendChild(sv("text", { x: M.l + PW, y: M.t - 7, "text-anchor": "end", "font-size": 11, fill: "#444" }, "UMAP \u00b7 " + n.toLocaleString("en-US") + " events \u00b7 " + r.info.pop));
+        return svg;
+      }
+      function drawCluster() {
+        const svg = clusterSvg();
+        svgEl = svg; view = null; overlay = null;
+        stage.appendChild(svg);
+        const r = state.cl.res;
+        legendEl.textContent = r ? "UMAP of " + r.info.n.toLocaleString("en-US") + " of " + r.info.total.toLocaleString("en-US") + " events (an even subsample); SOM clusters are numbered by size. Samples: " + r.info.tubes.join(", ") + "." : "";
+      }
+      function clusterCSVs() {
+        const r = state.cl.res, q = (v) => { const s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+        const f = (v) => (isFinite(v) ? +v.toFixed(4) : "");
+        const med = [["Cluster", "Events", "% of events"].concat(r.info.names).map(q).join(",")].concat(r.summary.medians.map((row, i) => ["C" + (i + 1), r.summary.counts[i], f(r.summary.counts[i] / r.info.n * 100)].concat(row.map(f)).map(q).join(","))).join("\n") + "\n";
+        const fq = r.summary.freq ? [["Sample"].concat(r.summary.medians.map((_, i) => "C" + (i + 1) + " %")).map(q).join(",")].concat(r.summary.freq.map((row, s) => [r.info.tubes[s]].concat(row.map((v) => f(v))).map(q).join(","))).join("\n") + "\n" : "";
+        const emb = [["Sample", "UMAP1", "UMAP2", "Cluster"].concat(r.info.names).map(q).join(",")].concat(Array.from({ length: r.info.n }, (_, i) => [r.info.tubes[r.sampleOf[i]], f(r.embedding[i * 2]), f(r.embedding[i * 2 + 1]), "C" + (r.cluster[i] + 1)].concat(r.info.names.map((_, j) => f(r.mat.m[i * r.mat.d + j]))).map(q).join(","))).join("\n") + "\n";
+        return { med, fq, emb };
+      }
+      function renderCluster() {
+        clHost.textContent = "";
+        const r = state.cl.res, on = state.tab === "cluster" && !!r;
+        clHost.hidden = !on;
+        if (!on) return;
+        const CL = XK.fcsCluster, sc = CL.scaleColumns(r.summary.medians);
+        clHost.appendChild(h("h3", null, "Cluster \u00d7 marker median expression"));
+        clHost.appendChild(h("p", { class: "fig-hint" }, "Median asinh-transformed value per SOM metacluster, shaded per marker from lowest (light) to highest (dark) cluster. Channels: " + r.info.names.join(", ") + "."));
+        const cell = (v, raw) => h("td", { style: "font-variant-numeric:tabular-nums;text-align:right;background:hsl(215,70%," + Math.round(96 - 56 * v) + "%);color:" + (v > 0.55 ? "#fff" : "#111") }, isFinite(raw) ? (+raw.toFixed(2)).toString() : "\u2013");
+        clHost.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-matrix fcs-heat" },
+          h("thead", null, h("tr", null, h("th", null, "Cluster"), h("th", null, "Events"), h("th", null, "%"), r.info.names.map((nm) => h("th", null, chanOf(nm) ? chanOf(nm).label : nm)))),
+          h("tbody", null, r.summary.medians.map((row, i) => h("tr", null,
+            h("th", null, h("span", { class: "fcs-cl-dot", style: "background:" + CL_PALETTE(i) }), "C" + (i + 1)),
+            h("td", { style: "text-align:right;font-variant-numeric:tabular-nums" }, r.summary.counts[i].toLocaleString("en-US")),
+            h("td", { style: "text-align:right;font-variant-numeric:tabular-nums" }, (r.summary.counts[i] / r.info.n * 100).toFixed(1)),
+            row.map((v, j) => cell(sc[i][j], v))))))));
+        if (r.summary.freq && r.info.tubes.length > 0) {
+          clHost.appendChild(h("h3", null, "Cluster frequency per sample (%)"));
+          clHost.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-matrix" },
+            h("thead", null, h("tr", null, h("th", null, "Sample"), r.summary.medians.map((_, i) => h("th", null, "C" + (i + 1))))),
+            h("tbody", null, r.summary.freq.map((row, s) => h("tr", null, h("th", null, r.info.tubes[s]), row.map((v) => h("td", { style: "text-align:right;font-variant-numeric:tabular-nums" }, v.toFixed(1)))))))));
+        }
+        const dl = (name, key) => XK.data.download(name, clusterCSVs()[key], "text/csv;charset=utf-8");
+        clHost.appendChild(h("div", { class: "result-actions" }, btn("Cluster medians (.csv)", () => dl("fcs-cluster-medians.csv", "med")), r.summary.freq ? btn("Cluster frequencies (.csv)", () => dl("fcs-cluster-frequencies.csv", "fq")) : null, btn("UMAP coordinates (.csv)", () => dl("fcs-umap-coordinates.csv", "emb"))));
+      }
+      function clusterMethods() {
+        const r = state.cl.res;
+        if (!r) return [];
+        return ["High-dimensional analysis used " + r.info.n.toLocaleString("en-US") + " of " + r.info.total.toLocaleString("en-US") + " events (an even subsample of " + r.info.pop + ") from " + r.info.tubes.length + " FCS sample" + (r.info.tubes.length === 1 ? "" : "s") + ", " + r.info.names.join(", ") + " transformed with asinh(x / cofactor) (cofactor " + r.info.cof.join("/") + "). A 10 \u00d7 10 self-organizing map (Kohonen 1982; online training, 10 passes) was built and its nodes were merged into " + r.kUsed + " metaclusters by Ward agglomerative clustering, following the approach of Van Gassen et al. 2015 (not the FlowSOM software). A 2D UMAP (McInnes et al. 2018; 15 neighbours, minimum distance 0.1, exact neighbours, PCA initialisation) is a visualisation of local structure only; distances between islands are not quantitative."];
+      }
+
       // ---------- frame ----------
       const demoRow = h("p", { class: "tally-actions fcs-demos" }, btn("Demo: PBMC + FMO (simulated)", () => loadDemo("pbmc"), "btn-primary"), btn("Demo: Annexin V / PI (simulated)", () => loadDemo("apoptosis")),
         btn("Demo: Cell cycle (simulated)", () => loadDemo("cycle")), btn("Demo: CFSE dilution (simulated)", () => loadDemo("dye")));
-      const tabDefs = [["plot", "Plot"], ["comp", "Compensation"], ["gates", "Gates"], ["fit", "Fit"]];
+      const tabDefs = [["plot", "Plot"], ["comp", "Compensation"], ["gates", "Gates"], ["fit", "Fit"], ["cluster", "UMAP + SOM"]];
       const tabBar = h("div", { class: "fcs-tabs", role: "tablist", "aria-label": "Control panel" });
       const tabBtns = {};
       const panes = {
         plot: h("section", { class: "card fcs-pane", role: "tabpanel" }, h("h3", null, "Plot"),
-          h("div", { class: "fcs-opts1" }, F.field("Plot type", modeSel), layoutField, F.field("X channel", xSel), h("div", { class: "fcs-swaprow" }, swapBtn), F.field("Y channel", ySel),
+          h("div", { class: "fcs-opts1" }, F.field("Plot type", modeSel), layoutField, cmpField, F.field("X channel", xSel), h("div", { class: "fcs-swaprow" }, swapBtn), F.field("Y channel", ySel),
             F.field("X scale", xKind), F.field("Y scale", yKind)),
           h("div", { class: "fcs-opts2" }, F.field("X cofactor", xCof), F.field("Y cofactor", yCof)),
           h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), F.field("MFI channel", mfiSel), ptSlider.el, labelsBox)),
@@ -1486,13 +1791,15 @@
         gates: h("section", { class: "card fcs-pane", role: "tabpanel" }, h("h3", null, "Gates"), gateList, boolCard,
           h("p", { class: "tally-actions" }, tplExport, tplImport, tplFile)),
         fit: h("section", { class: "card fcs-pane", role: "tabpanel" }, fitPane),
+        cluster: h("section", { class: "card fcs-pane", role: "tabpanel" }, clPane),
       };
       function applyTab() {
         tabDefs.forEach(([k]) => { const on = state.tab === k; tabBtns[k].setAttribute("aria-selected", on ? "true" : "false"); tabBtns[k].classList.toggle("is-on", on); panes[k].hidden = !on; });
+        if (typeof clHost !== "undefined") renderCluster();
       }
       tabDefs.forEach(([k, label]) => {
         const b = h("button", { type: "button", role: "tab", class: "fcs-tab" }, label);
-        b.addEventListener("click", () => { state.tab = k; applyTab(); });
+        b.addEventListener("click", () => { const was = state.tab; state.tab = k; applyTab(); if (was === "cluster" || k === "cluster") draw(); });
         tabBtns[k] = b; tabBar.appendChild(b);
       });
       const exportBar = F.exportBar(exportSvg, "fcs-plot", [], { source: () => sourceData() });
@@ -1503,9 +1810,9 @@
       stepsEl.classList.add("fcs-loaded-only");
       badgeEl.classList.add("fcs-loaded-only");
       const wrap = F.frame(root, {
-        controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, tabBar, panes.plot, panes.comp, panes.gates, panes.fit)],
-        stage: [stripWrap, errorEl, stepsEl, badgeEl, h("div", { class: "fcs-sticky" }, crumbs, toolbar, statusEl, stage, legendEl)],
-        below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, fitHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
+        controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, tabBar, panes.plot, panes.comp, panes.gates, panes.fit, panes.cluster)],
+        stage: [stripWrap, concatHost, errorEl, stepsEl, badgeEl, h("div", { class: "fcs-sticky" }, crumbs, toolbar, statusEl, stage, legendEl)],
+        below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
       });
       wrap.classList.add("fcs-wrap");
       applyTab();

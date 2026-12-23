@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.9.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) adds five open-method modules: Save and Load Gate Template (.json, with axis settings and channel matching), a two-sample Compare Overlay in contrasting contours, Concatenate for pooled samples with a Sample_Index channel, a Spillover Spreading Matrix (SSM) diagnostic with CSV export, and a UMAP + SOM tab (self-organizing map metaclustering, cluster &times; marker heatmap and a 2D UMAP, computed in short slices so the page stays responsive). The page and the gating guide gain an Open Methodology section listing every method and its source.
+
 ## 5.8.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) adds three 2D plot types for figures: Pseudocolor, Contour + outliers (smoothed 80 &times; 80 density from every gated event, iso-density rings at 5&ndash;80% of the peak as clean vector paths, sparse events as dots) and Filled density, plus a Staggered offset layout for overlaid histograms with per-sample Median and gMFI call-outs. On phones the sample cards stack into two rows and scroll with snapping, the fit legend moves into a compact strip below the plot, model-scope notes fold behind an info toggle, and the Bench Log button shortens to &ldquo;Log&rdquo; on very narrow screens.
