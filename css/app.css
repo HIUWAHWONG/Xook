@@ -2044,3 +2044,16 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 @media (min-width: 1200px) { body.gt-manual-open .page { margin-right: 390px; } }
 @media print { .gt-layer, .gt-drawer { display: none; } }
 .gt-svg svg { max-width: 380px; display: block; }
+
+/* FCS 5.18: MFI selector in the Batch statistics header, Bench Log bar, toast action */
+.fcs-stats-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.fcs-stats-head h3 { margin: 0; }
+.fcs-stats-mfi { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.fcs-stats-mfi select { max-width: 200px; }
+.fcs-logbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fcs-logbar .formula-text { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.fcs-log-ctl { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; font-size: 13px; }
+.fcs-log-ctl select { max-width: 150px; }
+.fcs-log-btn { white-space: nowrap; font-weight: 600; }
+.toast.has-action { pointer-events: auto; display: flex; align-items: center; gap: 12px; }
+.toast-action { background: none; border: 0; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; }

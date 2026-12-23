@@ -348,9 +348,15 @@
   // ---------- toast ----------
   const toastEl = h("div", { class: "toast", role: "status", "aria-live": "polite" });
   let toastTimer = null;
-  function toast(msg) {
+  function toast(msg, action) {
     toastEl.textContent = msg; toastEl.classList.add("is-visible");
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 1800);
+    toastEl.classList.toggle("has-action", !!action);
+    if (action) {
+      const b = h("button", { type: "button", class: "toast-action" }, action.label);
+      b.addEventListener("click", (e) => { e.stopPropagation(); toastEl.classList.remove("is-visible"); action.fn(); });
+      toastEl.appendChild(b);
+    }
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), action ? 5000 : 1800);
   }
   XK.toast = toast;
 
@@ -1199,6 +1205,7 @@
     logBtn.setAttribute("aria-expanded", show ? "true" : "false");
     if (show) { guideOnOpen("benchlog"); renderLog(); }
   }
+  XK.openLog = () => openLog(true);
   logBtn.addEventListener("click", (e) => { e.stopPropagation(); openLog(); });
   document.addEventListener("click", (e) => { if (!tubesDock.contains(e.target)) openLog(false); });
   document.addEventListener("keydown", (e) => {
