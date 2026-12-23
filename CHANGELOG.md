@@ -2,6 +2,7 @@
 
 ## 6.3.0 (2026-12-23)
 
+- [FCS flow cytometry analyzer](#/fcs-viewer) trims its Analyze &amp; Gate header to two toolbar rows: breadcrumb with Undo, Redo, Reset and Axes &amp; Display, then gating tools with the plot-style menu, Marginals and joined Y / X axis pills. The duplicate Plot style card and the faint header icons are gone, and the compensation notice is one line.
 - [DE analysis &amp; volcano](#/de-analysis) now draws a MA plot and a clustered Z-score heatmap of the top genes beside the volcano plot, with live |log2FC| and FDR sliders, click-to-highlight genes in all three figures, SVG and 600 dpi PNG export, a 5-step Guided Tour, a Quick Manual and formula cards citing Benjamini &amp; Hochberg 1995 and Love et al. 2014. [Gel densitometry](#/gel-densitometry) can integrate a band from a pasted lane profile with a rolling baseline or local lane background, adds method cards on normalisation and linearity, and sends normalized ratios to Stat Test or the bar plot. The [Bar &amp; dot plot](#/barplot) (4 steps) and the [Plate reader analyzer](#/plate-reader-analyzer) (5 steps, plus a Send to Barplot button) gain a Guided Tour and Quick Manual. Reference DOIs were entered as supplied or from memory and could not be checked offline.
 
 ## 6.2.0 (2026-12-23)

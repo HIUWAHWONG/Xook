@@ -271,7 +271,7 @@
       const ptSlider = F.slider("Point size", { min: 1, max: 4, step: 0.5, value: 2, format: (v) => v + " px", onChange: (v) => { state.ptSize = v; draw(); } });
       const labelsBox = F.checkbox("Show gate labels", true, (e) => { state.showLabels = e.target.checked; draw(); });
       const ySel = sel("", [], () => { state.yName = ySel.value; syncKinds(); redraw(); });
-      const modeSel = sel("pseudocolor", [{ value: "pseudocolor", label: "Pseudocolor density" }, { value: "contour", label: "Contour + outliers" }, { value: "filled", label: "Filled density" }, { value: "zebra", label: "Zebra (banded density)" }, { value: "kde", label: "KDE heatmap" }, { value: "hist", label: "Overlaid histogram (all FCS samples)" }, { value: "cdf", label: "Cumulative distribution (CDF)" }, { value: "kinetics", label: "Time kinetics (median vs time)" }], () => { state.mode = modeSel.value; redraw(); });
+      const modeSel = sel("pseudocolor", [{ value: "pseudocolor", label: "Pseudocolor" }, { value: "contour", label: "Contour + outliers" }, { value: "filled", label: "Filled density" }, { value: "zebra", label: "Zebra" }, { value: "kde", label: "KDE" }, { value: "hist", label: "Overlaid histogram (all FCS samples)" }, { value: "cdf", label: "Cumulative distribution (CDF)" }, { value: "kinetics", label: "Time kinetics (median vs time)" }], () => { state.mode = modeSel.value; redraw(); });
       const layoutSel = sel("overlap", [{ value: "overlap", label: "Overlapped" }, { value: "stagger", label: "Staggered offset" }], () => { state.layout = layoutSel.value; redraw(); });
       const layoutField = F.field("Histogram layout", layoutSel);
       // ---------- plot-type pills with mini icons ----------
@@ -449,7 +449,7 @@
           if (c.applied && own) return { on: true, text: "Spillover matrix active: " + own.names.join(", ") + (state.compSource === "custom" ? " (single-stain or imported matrix)" : " (from $SPILLOVER in the file)") };
           return { on: false, text: "Compensation is on but not applied: " + (c.reason || "no matrix") + "." };
         }
-        if (t.ds.spill) return { on: false, text: "Spillover matrix found in the file (" + t.ds.spill.names.join(", ") + "), not applied. Tick Apply Compensation to use it." };
+        if (t.ds.spill) return { on: false, short: t.ds.spill.names.length + "-channel spillover matrix detected", text: "Spillover matrix found in the file (" + t.ds.spill.names.join(", ") + "), not applied. Tick Apply Compensation to use it." };
         return { on: false, text: "No spillover matrix in this file. Values are uncompensated." };
       }
       function spillBadge() {
@@ -2700,7 +2700,8 @@
       const badgeEl = h("p", { class: "fcs-badge", role: "status" });
       function updateBadge() {
         const st = spillStatus();
-        badgeEl.textContent = st ? st.text : "";
+        badgeEl.textContent = st ? (st.short || st.text) : "";
+        badgeEl.title = st ? st.text : "";
         badgeEl.classList.toggle("is-on", !!(st && st.on));
         badgeEl.hidden = !st;
       }
@@ -3924,8 +3925,7 @@
         return [k, b];
       });
       const panes = {
-        plot: h("section", { class: "card fcs-pane fcs-pane-plot", role: "tabpanel" },
-          pillBox, h("div", { class: "fcs-opts1" }, Object.assign(F.field("Plot type", modeSel), { hidden: true }), layoutField)),
+        plot: h("section", { class: "fcs-pane-plot", role: "tabpanel", hidden: "hidden" }),
         comp: h("section", { class: "card fcs-pane", role: "tabpanel" }, compCard, tubeCard),
         gates: h("section", { class: "card fcs-pane fcs-pane-gates", role: "tabpanel" }, h("h3", null, "Gates ", tipOf("New gates are drawn inside the selected population (the arrow icon on a row). Click a gate on the plot to select and edit it; the layers icon turns on its backgate overlay.")), gateList,
           h("details", { class: "fcs-more" }, h("summary", null, "+ Boolean / Templates"), boolCard, h("h4", { class: "fcs-pop-h" }, "Gate template (.json)"), h("p", { class: "tally-actions" }, tplExport, tplImport, tplFile))),
@@ -3985,7 +3985,7 @@
       sparkHost.addEventListener("toggle", () => { sparkBox.querySelectorAll("input").forEach((i) => { i.checked = sparkHost.open; }); });
       const axesMenu = popover("Axes & Display", "fcs-axesmenu",
         h("div", { class: "fcs-opts2" }, F.field("X cofactor", xCof), F.field("Y cofactor", yCof)),
-        h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), cmpField, ptSlider.el, labelsBox, marginBox, bgQuick, sparkBox));
+        h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), layoutField, cmpField, ptSlider.el, labelsBox, marginBox, bgQuick, sparkBox));
 
       // ---------- workspace session (.xook.json) ----------
       /** Everything needed to resume an analysis except the events: roles, gates, axes, matrices, unmixing, formulas, Figure Studio. */
@@ -4137,7 +4137,6 @@
         h("h4", { class: "fcs-pop-h" }, "Settings only"), h("p", { class: "tally-actions" }, sesExport, sesImport, sesFile), concatHost);
       // Plot header: back-to-parent button, population breadcrumb, then the quick plot-style switch and the Marginals toggle.
       const parentBtn = btn("\u2190 Parent", () => stepGate(-1), "fcs-parentbtn", "Back to the parent population (Up arrow)");
-      const plotHead = h("div", { class: "fcs-plothead fcs-loaded-only" }, parentBtn, sampleTitle, crumbs, h("span", { class: "fcs-plothead-r" }, axesMenu, hintTip));
       /** Parent button state; also keeps the Marginals toggle in step with state. */
       function updateNav() { parentBtn.disabled = !state.activeGate; }
       const resetMenu = popover("Reset", "fcs-resetmenu",
@@ -4165,13 +4164,19 @@
       const quickBtn = (id, label, title, fn) => { const b = btn(label, fn || (() => setTool(state.tool === id ? "none" : id)), "fcs-quick", title); b.setAttribute("aria-pressed", "false"); quickTools[id] = b; return b; };
       const thrQuick = quickBtn("thr", "Threshold Line", "Horizontal or vertical cutoff line: click once for a horizontal (Y) line, again for a vertical (X) line, a third time to switch it off", () => setTool(state.tool === "none" ? "thrh" : state.tool === "thrh" ? "thrv" : "none"));
       thrQuick.classList.add("fcs-quick-accent");
-      const tbGroup = (cls, label, ...kids) => h("div", { class: "fcs-tbgroup " + cls, role: "group", "aria-label": label }, h("span", { class: "fcs-tbgroup-l", "aria-hidden": "true" }, label), ...kids);
-      const toolbar = h("div", { class: "fcs-toolbar fcs-loaded-only" },
-        tbGroup("fcs-tbg-gate", "Gate", starterBtn, quickBtn("rect", "Rectangle", "Draw a rectangle gate (R)"), quickBtn("poly", "Polygon", "Draw a polygon gate (P)"), quickBtn("quad", "Quadrant", "Place a quadrant cross with one click"), thrQuick, toolRow),
-        tbGroup("fcs-tbg-display", "Display", marginBtn, quickSeg),
-        anomalyEl,
-        tbGroup("fcs-tbg-history", "History", undoBtn, redoBtn, resetMenu, deleteBtn),
-        magnetOpts);
+      const plotHead = h("div", { class: "fcs-plothead fcs-tbrow fcs-loaded-only" }, parentBtn, sampleTitle, crumbs, h("span", { class: "fcs-plothead-r" }, undoBtn, redoBtn, resetMenu, axesMenu, hintTip));
+      // ---------- unified axis pills: [ Y | channel | scale ] swap [ X | channel | scale ] ----------
+      const axisField = (tag, chan, kind) => h("div", { class: "fcs-axis fcs-axis-" + tag.toLowerCase() }, h("span", { class: "fcs-axis-tag" }, tag), chan, kind);
+      xSel.setAttribute("aria-label", "X channel"); ySel.setAttribute("aria-label", "Y channel"); xKind.setAttribute("aria-label", "X scale"); yKind.setAttribute("aria-label", "Y scale");
+      const yAxisCtl = axisField("Y", ySel, yKind), xAxisCtl = axisField("X", xSel, xKind);
+      const plotBox = h("div", { class: "fcs-plotbox" }, stage);
+      // Row 2: gating tools on the left, view options and the X / Y axis pills on the right. Delete lives in the More menu.
+      deleteBtn.classList.add("fcs-menuitem");
+      toolPanel.appendChild(deleteBtn);
+      modeSel.setAttribute("aria-label", "Plot style"); modeSel.classList.add("fcs-stylesel");
+      const toolbar = h("div", { class: "fcs-toolbar fcs-tbrow fcs-loaded-only" },
+        h("div", { class: "fcs-tbgroup fcs-tbg-gate", role: "group", "aria-label": "Gating tools" }, starterBtn, quickBtn("rect", "Rectangle", "Draw a rectangle gate (R)"), quickBtn("poly", "Polygon", "Draw a polygon gate (P)"), quickBtn("quad", "Quadrant", "Place a quadrant cross with one click"), thrQuick, toolRow),
+        h("div", { class: "fcs-tbgroup fcs-tbg-view", role: "group", "aria-label": "View and axes" }, marginBtn, anomalyEl, modeSel, yAxisCtl, swapBtn, xAxisCtl));
       // ---------- samples header card: roles, counts, add / clear ----------
       let clearArmed = 0;
       const clearBtn = btn("Clear", () => {
@@ -4194,13 +4199,6 @@
       compInput.addEventListener("change", () => { const ci = compBox.querySelector("input"); ci.checked = compInput.checked; ci.dispatchEvent(new Event("change", { bubbles: true })); });
       const compBar = h("div", { class: "fcs-compbar fcs-loaded-only" }, badgeEl, h("label", { class: "fcs-switch", title: "Apply the compensation matrix to every plot, gate and statistic" }, compInput, h("span", { class: "fcs-switch-track", "aria-hidden": "true" }), h("span", null, "Apply Compensation")));
       function syncCompBar() { compInput.checked = !!state.comp; compInput.disabled = !state.tubes.length; }
-      // ---------- plot box: Y controls on the left axis, X controls under the bottom axis, swap in the corner ----------
-      const axisField = (tag, chan, kind) => h("div", { class: "fcs-axis fcs-axis-" + tag.toLowerCase() }, h("span", { class: "fcs-axis-tag" }, tag), chan, kind);
-      xSel.setAttribute("aria-label", "X channel"); ySel.setAttribute("aria-label", "Y channel"); xKind.setAttribute("aria-label", "X scale"); yKind.setAttribute("aria-label", "Y scale");
-      const yAxisCtl = axisField("Y", ySel, yKind), xAxisCtl = axisField("X", xSel, xKind);
-      const swapCorner = h("div", { class: "fcs-swapcorner" }, swapBtn);
-      const axisBar = h("div", { class: "fcs-axisbar", role: "group", "aria-label": "Plot axes" }, yAxisCtl, swapCorner, xAxisCtl);
-      const plotBox = h("div", { class: "fcs-plotbox" }, axisBar, stage);
       function syncAxisCtl() { yAxisCtl.classList.toggle("is-off", is1D(state.mode) || state.mode === "kinetics"); }
       stepsEl.classList.add("fcs-loaded-only");
       root.appendChild(tabBar);
@@ -4217,7 +4215,7 @@
       XK.guidedTour.register("fcs-viewer", XK.tourContent.fcs({
         ensure: () => { if (!state.tubes.length) loadDemo("pbmc"); },
         goTo: (ws) => { if (tabBtns[ws] && WS_OF[state.tab] !== ws) tabBtns[ws].click(); },
-        samples: () => stripWrap, plotStyle: () => panes.plot, comp: () => compBar, tools: () => toolbar, workspaces: () => tabBar, exportBar: () => exportBar,
+        samples: () => stripWrap, plotStyle: () => modeSel, comp: () => compBar, tools: () => toolbar, workspaces: () => tabBar, exportBar: () => exportBar,
       }));
       function sourceData() {
         if (state.fit.mode !== "off") return fitSource();

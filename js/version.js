@@ -8,6 +8,13 @@
     {
       "version": "6.3.0",
       "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "trims its Analyze & Gate header to two toolbar rows: breadcrumb with Undo, Redo, Reset and Axes & Display, then gating tools with the…",
+      "href": "#/fcs-viewer"
+    },
+    {
+      "version": "6.3.0",
+      "date": "2026-12-23",
       "title": "DE analysis & volcano",
       "text": "now draws a MA plot and a clustered Z-score heatmap of the top genes beside the volcano plot, with live |log2FC| and FDR sliders…",
       "href": "#/de-analysis"
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "is now a compact single-screen workstation: a highlighted FCS samples bar with inline roles and Clear All, a slim compensation bar with an…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "5.16.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "gains three new methodology guides (Stain Index & antibody titration with a quick calculator, spectral unmixing & autofluorescence, and…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["de-analysis","gel-densitometry","barplot","plate-reader-analyzer","crispr-edit","crispr"];
+  root.XK.recentTools = ["fcs-viewer","de-analysis","gel-densitometry","barplot","plate-reader-analyzer","crispr-edit","crispr"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

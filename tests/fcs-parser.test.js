@@ -1383,8 +1383,8 @@ test("Leiden clusters feed automatic phenotype labels and are labelled", () => {
 // ---------- 5.17.0: single-screen workstation ----------
 test("FCS polish: grouped toolbar, sample count badge, header above the plot and a centred dropzone", () => {
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
-  for (const re of [/"FCS Samples \(" \+ state\.tubes\.length/, /Select \.fcs Files/, /Drop \.fcs files here/, /Processed locally in your browser \(never uploaded\)/, /fcs-tbg-history/, /fcs-quick-accent/, /sampleTitle/, /fcs-axisbar/]) assert.match(src, re, String(re));
-  for (const re of [/\.fcs-tbg-history \{ margin-left: auto/, /\.fcs-is-empty \.fcs-axis/, /\.fcs-axisbar/, /\.fcs-plotbox \.fcs-plot-title \{ display: none/]) assert.match(css, re, String(re));
+  for (const re of [/"FCS Samples \(" \+ state\.tubes\.length/, /Select \.fcs Files/, /Drop \.fcs files here/, /Processed locally in your browser \(never uploaded\)/, /fcs-tbg-view/, /fcs-tbrow/, /fcs-quick-accent/, /sampleTitle/]) assert.match(src, re, String(re));
+  for (const re of [/\.fcs-tbrow \.fcs-tbg-view/, /\.fcs-is-empty \.fcs-axis/, /\.fcs-plotbox \.fcs-plot-title \{ display: none/]) assert.match(css, re, String(re));
 });
 
 test("the viewer is a compact workstation with marginals, live cutoff readout, undo and on-axis controls", () => {
@@ -1397,4 +1397,13 @@ test("the viewer is a compact workstation with marginals, live cutoff readout, u
   assert.ok(!/stepsEl, badgeEl/.test(src));
   assert.doesNotMatch(src, /innerHTML\s*\+=/);
   assert.match(fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8").split("## 5.18.0")[0], /\[FCS flow cytometry analyzer\]\(#\/fcs-viewer\)/);
+});
+
+test("FCS header is two flush toolbar rows: breadcrumb + history, then gating tools + view + X/Y axis pills", () => {
+  const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
+  assert.match(src, /plotHead = h\("div", \{ class: "fcs-plothead fcs-tbrow[^]*undoBtn, redoBtn, resetMenu, axesMenu/);
+  assert.match(src, /yAxisCtl, swapBtn, xAxisCtl/);
+  assert.match(src, /plot: h\("section", \{ class: "fcs-pane-plot"/);
+  assert.match(css, /\.fcs-page \.hero-art/);
+  assert.match(css, /\.fcs-tbrow \.btn[^{]*\{[^}]*height: 32px/);
 });
