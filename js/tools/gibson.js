@@ -9,10 +9,8 @@
     for (let i = s.length - 1; i >= 0; i--) r += COMP[s[i]] || "N";
     return r;
   }
-  function simpleTm(s) {
-    const gc = (s.match(/[GC]/g) || []).length;
-    return 64.9 + (41 * (gc - 16.4)) / Math.max(1, s.length);
-  }
+  // Nearest-neighbour Tm (SantaLucia 1998; 250 nM oligo, 50 mM Na+) of the template-binding part of a primer.
+  function simpleTm(s) { return XK.nucleic.tmNearestNeighbor(s, { oligoNM: 250, naMM: 50 }).tm; }
 
   XK.registerTool({
     id: "gibson",
@@ -23,13 +21,13 @@
     keywords: "gibson assembly in-fusion seamless cloning overlap primer design homology arm",
     render(root) {
       const T = XK.ui.theme();
-      const vecUp = h("textarea", { class: "tk-ta", placeholder: "Vector sequence immediately UPSTREAM of insertion site (5'->3', >=20 bp)...", value: "GCTAGCGTTTAAACTTAAGCTTGGTACCGAGCTCGGATCC" });
-      const insBox = h("textarea", { class: "tk-ta", placeholder: "Insert DNA sequence to amplify (5'->3')...", value: "ATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAGGGCGAGGGCGATGCCACCTACGGCAAGCTGACCCTGAAGTTCATCTGCACCACCGGCAAGCTGCCCGTGCCCTGGCCCACCCTCGTGACCACCCTGACCTACGGCGTGCAGTGCTTCAGCCGCTACCCCGACCACATGAAGCAGCACGACTTCTTCAAGTAA" });
+      const vecUp = h("textarea", { class: "tk-ta gb-up", placeholder: "Vector sequence immediately UPSTREAM of insertion site (5'->3', >=20 bp)...", value: "GCTAGCGTTTAAACTTAAGCTTGGTACCGAGCTCGGATCC" });
+      const insBox = h("textarea", { class: "tk-ta gb-ins", placeholder: "Insert DNA sequence to amplify (5'->3')...", value: "ATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAGGGCGAGGGCGATGCCACCTACGGCAAGCTGACCCTGAAGTTCATCTGCACCACCGGCAAGCTGCCCGTGCCCTGGCCCACCCTCGTGACCACCCTGACCTACGGCGTGCAGTGCTTCAGCCGCTACCCCGACCACATGAAGCAGCACGACTTCTTCAAGTAA" });
       const vecDn = h("textarea", { class: "tk-ta", placeholder: "Vector sequence immediately DOWNSTREAM of insertion site (5'->3', >=20 bp)...", value: "CTCGAGTCTAGAGGGCCCGTTTAAACCCGCTGATCAGCCT" });
 
       const ovLen = h("input", { type: "number", value: "20", min: "15", max: "40" });
       const annealLen = h("input", { type: "number", value: "20", min: "15", max: "35" });
-      const outBox = h("div", { class: "tk-res" });
+      const outBox = h("div", { class: "tk-res gb-out" });
       const statUp = XK.seq.statusEl(), statIns = XK.seq.statusEl(), statDn = XK.seq.statusEl();
       const paintStatus = () => {
         XK.seq.update(statUp, vecUp.value, { alphabet: "ACGT" });
@@ -65,7 +63,7 @@
           `<span style="color:${T.accent}">${fwdArm.toLowerCase()}</span><strong>${fwdBind}</strong> (Annealing Tm ≈ ${simpleTm(fwdBind).toFixed(1)} °C)</div><br>` +
           `<div><strong>Reverse Primer (5' → 3', ${revPrimer.length} nt):</strong><br>` +
           `<span style="color:${T.bad}">${revArm.toLowerCase()}</span><strong>${revBind}</strong> (Annealing Tm ≈ ${simpleTm(revBind).toFixed(1)} °C)</div>` +
-          `<div style="font-size:.76rem;opacity:.75;margin-top:.5rem">Lowercase = vector homology overlap; Uppercase bold = insert-specific annealing region.</div>`;
+          `<div style="font-size:.76rem;opacity:.75;margin-top:.5rem">Lowercase = vector homology overlap; Uppercase bold = insert-specific annealing region. Tm: nearest-neighbour (SantaLucia 1998) for the annealing region only, 250 nM primer and 50 mM Na<sup>+</sup>.</div>`;
 
         // This tool writes its own markup rather than going through showResult, so the shared
         // components are appended here instead of being returned as part of a result.
@@ -81,6 +79,10 @@
           + "Forward " + fwdPrimer.length + " nt, annealing Tm " + fwdTm.toFixed(1) + " C; "
           + "reverse " + revPrimer.length + " nt, annealing Tm " + revTm.toFixed(1) + " C.");
         if (fEl) outBox.appendChild(fEl);
+        // Hairpin, self-dimer and cross-dimer energies of the two full-length primers, and the order sheet.
+        const dEl = XK.seq.diagPanel([{ name: "Gib_F", seq: fwdPrimer }, { name: "Gib_R", seq: revPrimer }], "gibson-primers.csv");
+        dEl.classList.add("gb-diag");
+        outBox.appendChild(dEl);
         outBox.appendChild(XK.pipeSendRow([{ target: "cloning-sim", label: "In-silico cloning simulator",
           build: () => XK.pipeData.fromGibson(up, ins, dn, ol) }]));
       }
@@ -90,7 +92,7 @@
           h("label", { style: "font-size:.8rem;font-weight:600" }, "1. Upstream Vector Sequence (5' → 3')"), vecUp, statUp,
           h("label", { style: "font-size:.8rem;font-weight:600" }, "2. Insert Sequence (5' → 3')"), insBox, statIns,
           h("label", { style: "font-size:.8rem;font-weight:600" }, "3. Downstream Vector Sequence (5' → 3')"), vecDn, statDn,
-          h("div", { class: "tk-r" }, [
+          h("div", { class: "tk-r gb-settings" }, [
             h("div", { class: "field" }, [h("label", { style: "font-size:.8rem;font-weight:600" }, "Overlap Length (bp)"), ovLen]),
             h("div", { class: "field" }, [h("label", { style: "font-size:.8rem;font-weight:600" }, "Annealing Length (bp)"), annealLen]),
             h("button", { class: "btn", type: "button", onclick: () => run() }, "Design Gibson Primers")
@@ -99,6 +101,7 @@
         ])
       ]));
       run();
+      if (XK.tourContent) root.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"), XK.tourContent.methodsEl(XK.tourContent.GIBSON_METHODS)));
     }
   });
 })(window.XK);

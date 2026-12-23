@@ -47,8 +47,8 @@
       });
       const st = store.data;
 
-      const stage = h("div", { class: "fig-stage" });
-      const readout = h("div", { class: "card" });
+      const stage = h("div", { class: "fig-stage pd-stage" });
+      const readout = h("div", { class: "card pd-readout" });
       const errorEl = h("p", { class: "fig-error" });
       const save = () => { store.touch(); run(); };
       const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : undefined; };
@@ -77,14 +77,14 @@
       const clampBox = h("div", { class: "fig-checks" },
         F.checkbox("Require a G or C at the 3' end", st.clamp, (e) => { st.clamp = e.target.checked; save(); }));
 
-      const advanced = h("details", { class: "card fig-appearance" },
+      const advanced = h("details", { class: "card fig-appearance pd-conditions" },
         h("summary", null, "Conditions"),
         h("div", { class: "fig-opts" }, lenA.el, lenB.el, tmT.el, tmTol.el, gcA.el, gcB.el, regionA.el, regionB.el),
         clampBox);
 
       F.frame(root, {
         controls: [
-          h("section", { class: "card" }, modeSeg.el,
+          h("section", { class: "card pd-template" }, modeSeg.el,
             h("div", { style: "margin-top:12px" }, seqField.el), seqNote),
           advanced,
         ],
@@ -221,6 +221,12 @@
 
         stage.appendChild(diagram(seq, out));
         readout.appendChild(table(out));
+        // Hairpin, self-dimer and F x R cross-dimer energies for every listed primer, plus the bulk order sheet.
+        const oligoList = [];
+        out.pairs.forEach((p, i) => { oligoList.push({ name: "P" + (i + 1) + "_F", seq: p.forward.seq }, { name: "P" + (i + 1) + "_R", seq: p.reverse.seq }); });
+        const diagEl = XK.seq.diagPanel(oligoList, "primer-order.csv", (a, b) => a.slice(0, -2) === b.slice(0, -2));
+        diagEl.classList.add("pd-diag");
+        readout.appendChild(diagEl);
 
         // The top pair, through the shared checks, plus whatever the paste lost. This tool writes
         // its own markup, so the components are appended rather than returned.
@@ -274,6 +280,7 @@
       }
 
       run();
+      if (XK.tourContent) root.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"), XK.tourContent.methodsEl(XK.tourContent.PRIMER_METHODS)));
     },
   });
 })(XK);

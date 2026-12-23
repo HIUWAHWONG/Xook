@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "6.3.0";
+  root.XK.version = "6.4.0";
   root.XK.updates = [
+    {
+      "version": "6.4.0",
+      "date": "2026-12-23",
+      "title": "In-silico cloning simulator",
+      "text": "now draws the assembled plasmid as a circular or linear SVG map with base coordinates, cut positions, insert junctions and the reading…",
+      "href": "#/cloning-sim"
+    },
     {
       "version": "6.3.0",
       "date": "2026-12-23",
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "is now a compact single-screen workstation: a highlighted FCS samples bar with inline roles and Clear All, a slim compensation bar with an…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "5.16.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "gains three new methodology guides (Stain Index & antibody titration with a quick calculator, spectral unmixing & autofluorescence, and…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["de-analysis","gel-densitometry","barplot","plate-reader-analyzer","crispr-edit","crispr"];
+  root.XK.recentTools = ["cloning-sim","primer-designer","gibson","de-analysis","gel-densitometry","barplot","plate-reader-analyzer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

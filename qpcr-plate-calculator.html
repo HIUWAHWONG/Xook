@@ -27,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=f409d03af4">
+  <link rel="stylesheet" href="css/app.css?v=68b185fbda">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Multi-gene qPCR plate analyzer (Xook)","url":"https://xook.uk/qpcr-plate-calculator","inLanguage":"en","keywords":"qpcr plate multi gene ct cq quantstudio cfx lightcycler reference genes geometric mean vandesompele ddct pfaffl efficiency technical replicates outlier fold change batch","description":"Paste a QuantStudio, CFX or LightCycler Ct table, flag bad technical replicates, normalise to one or several reference genes and get 2^-ddCt for every gene, with a bar chart and CSV.","softwareVersion":"6.3.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Paste a raw Ct table, flag bad replicates, normalise to one or more reference genes and get 2^(-ΔΔCt) for every gene.","DNA, RNA & protein","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"DNA, RNA & protein","item":"https://xook.uk/#cat-dna-rna-protein"},{"@type":"ListItem","position":3,"name":"Multi-gene qPCR plate analyzer","item":"https://xook.uk/qpcr-plate-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which export formats can I paste?","acceptedAnswer":{"@type":"Answer","text":"Tab or comma separated text from QuantStudio (Sample Name, Target Name, CT), Bio-Rad CFX (Sample, Target, Cq) and LightCycler (Sample Name, Cp) works, as does a plain three-column list of sample, gene and Ct. Quoted CSV fields and semicolon-separated files with decimal commas are handled."}},{"@type":"Question","name":"Why use more than one reference gene?","acceptedAnswer":{"@type":"Answer","text":"A single reference gene can itself change with the treatment, which silently shifts every result. Averaging two or three stable genes by their geometric mean, as Vandesompele and colleagues proposed, damps the drift of any one of them. Check that your reference genes are stable across your conditions."}},{"@type":"Question","name":"What happens to Undetermined wells?","acceptedAnswer":{"@type":"Answer","text":"They have no Ct, so they never enter a mean and are flagged as a QC problem. If every replicate of a gene in a sample is Undetermined, that sample has no result for the gene and is listed as skipped."}},{"@type":"Question","name":"When should I enter a different efficiency?","acceptedAnswer":{"@type":"Answer","text":"When a standard curve gives a slope away from -3.32, so that an assay does not double each cycle. Efficiency is E = 10\u003csup>&minus;1/slope\u003c/sup>, so 100% is E = 2.00 and 90% is E = 1.90. Use the \u003ca href=\"qpcr-calculator\">qPCR fold change &amp; efficiency\u003c/a> tool to get it from a slope."}},{"@type":"Question","name":"Is anything uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The table is parsed and calculated in your browser and is only kept in this browser's local storage."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Multi-gene qPCR plate analyzer (Xook)","url":"https://xook.uk/qpcr-plate-calculator","inLanguage":"en","keywords":"qpcr plate multi gene ct cq quantstudio cfx lightcycler reference genes geometric mean vandesompele ddct pfaffl efficiency technical replicates outlier fold change batch","description":"Paste a QuantStudio, CFX or LightCycler Ct table, flag bad technical replicates, normalise to one or several reference genes and get 2^-ddCt for every gene, with a bar chart and CSV.","softwareVersion":"6.4.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Paste a raw Ct table, flag bad replicates, normalise to one or more reference genes and get 2^(-ΔΔCt) for every gene.","DNA, RNA & protein","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"DNA, RNA & protein","item":"https://xook.uk/#cat-dna-rna-protein"},{"@type":"ListItem","position":3,"name":"Multi-gene qPCR plate analyzer","item":"https://xook.uk/qpcr-plate-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which export formats can I paste?","acceptedAnswer":{"@type":"Answer","text":"Tab or comma separated text from QuantStudio (Sample Name, Target Name, CT), Bio-Rad CFX (Sample, Target, Cq) and LightCycler (Sample Name, Cp) works, as does a plain three-column list of sample, gene and Ct. Quoted CSV fields and semicolon-separated files with decimal commas are handled."}},{"@type":"Question","name":"Why use more than one reference gene?","acceptedAnswer":{"@type":"Answer","text":"A single reference gene can itself change with the treatment, which silently shifts every result. Averaging two or three stable genes by their geometric mean, as Vandesompele and colleagues proposed, damps the drift of any one of them. Check that your reference genes are stable across your conditions."}},{"@type":"Question","name":"What happens to Undetermined wells?","acceptedAnswer":{"@type":"Answer","text":"They have no Ct, so they never enter a mean and are flagged as a QC problem. If every replicate of a gene in a sample is Undetermined, that sample has no result for the gene and is listed as skipped."}},{"@type":"Question","name":"When should I enter a different efficiency?","acceptedAnswer":{"@type":"Answer","text":"When a standard curve gives a slope away from -3.32, so that an assay does not double each cycle. Efficiency is E = 10\u003csup>&minus;1/slope\u003c/sup>, so 100% is E = 2.00 and 90% is E = 1.90. Use the \u003ca href=\"qpcr-calculator\">qPCR fold change &amp; efficiency\u003c/a> tool to get it from a slope."}},{"@type":"Question","name":"Is anything uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The table is parsed and calculated in your browser and is only kept in this browser's local storage."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/qpcr-plate");</script>
 </head>
@@ -92,48 +92,48 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=f409d03af4"></script>
-  <script src="js/lib/units.js?v=f409d03af4"></script>
-  <script src="js/lib/legacy-keys.js?v=f409d03af4"></script>
-  <script src="js/lib/bench-log.js?v=f409d03af4"></script>
-  <script src="js/lib/bench-mode.js?v=f409d03af4"></script>
-  <script src="js/lib/bench.js?v=f409d03af4"></script>
-  <script src="js/lib/command-palette.js?v=f409d03af4"></script>
-  <script src="js/lib/feedback.js?v=f409d03af4"></script>
-  <script src="js/lib/guardrails.js?v=f409d03af4"></script>
-  <script src="js/lib/guided-tour.js?v=f409d03af4"></script>
-  <script src="js/lib/labdata.js?v=f409d03af4"></script>
-  <script src="js/lib/methods-cite.js?v=f409d03af4"></script>
-  <script src="js/lib/nucleic.js?v=f409d03af4"></script>
-  <script src="js/lib/onboarding.js?v=f409d03af4"></script>
-  <script src="js/lib/pipe-payloads.js?v=f409d03af4"></script>
-  <script src="js/lib/pipe-units.js?v=f409d03af4"></script>
-  <script src="js/lib/pipe.js?v=f409d03af4"></script>
-  <script src="js/lib/plate.js?v=f409d03af4"></script>
-  <script src="js/lib/qr.js?v=f409d03af4"></script>
-  <script src="js/lib/quick-guide.js?v=f409d03af4"></script>
-  <script src="js/lib/seq.js?v=f409d03af4"></script>
-  <script src="js/lib/share.js?v=f409d03af4"></script>
-  <script src="js/lib/site-config.js?v=f409d03af4"></script>
-  <script src="js/lib/solutions.js?v=f409d03af4"></script>
-  <script src="js/lib/star-counts.js?v=f409d03af4"></script>
-  <script src="js/lib/testimonials.js?v=f409d03af4"></script>
-  <script src="js/lib/tour-content.js?v=f409d03af4"></script>
-  <script src="js/lib/tubes.js?v=f409d03af4"></script>
-  <script src="js/ui.js?v=f409d03af4"></script>
-  <script src="js/icons.js?v=f409d03af4"></script>
-  <script src="js/ads.js?v=f409d03af4"></script>
-  <script src="js/store.js?v=f409d03af4"></script>
-  <script src="js/tools-manifest.js?v=f409d03af4"></script>
+  <script src="js/version.js?v=68b185fbda"></script>
+  <script src="js/lib/units.js?v=68b185fbda"></script>
+  <script src="js/lib/legacy-keys.js?v=68b185fbda"></script>
+  <script src="js/lib/bench-log.js?v=68b185fbda"></script>
+  <script src="js/lib/bench-mode.js?v=68b185fbda"></script>
+  <script src="js/lib/bench.js?v=68b185fbda"></script>
+  <script src="js/lib/command-palette.js?v=68b185fbda"></script>
+  <script src="js/lib/feedback.js?v=68b185fbda"></script>
+  <script src="js/lib/guardrails.js?v=68b185fbda"></script>
+  <script src="js/lib/guided-tour.js?v=68b185fbda"></script>
+  <script src="js/lib/labdata.js?v=68b185fbda"></script>
+  <script src="js/lib/methods-cite.js?v=68b185fbda"></script>
+  <script src="js/lib/nucleic.js?v=68b185fbda"></script>
+  <script src="js/lib/onboarding.js?v=68b185fbda"></script>
+  <script src="js/lib/pipe-payloads.js?v=68b185fbda"></script>
+  <script src="js/lib/pipe-units.js?v=68b185fbda"></script>
+  <script src="js/lib/pipe.js?v=68b185fbda"></script>
+  <script src="js/lib/plate.js?v=68b185fbda"></script>
+  <script src="js/lib/qr.js?v=68b185fbda"></script>
+  <script src="js/lib/quick-guide.js?v=68b185fbda"></script>
+  <script src="js/lib/seq.js?v=68b185fbda"></script>
+  <script src="js/lib/share.js?v=68b185fbda"></script>
+  <script src="js/lib/site-config.js?v=68b185fbda"></script>
+  <script src="js/lib/solutions.js?v=68b185fbda"></script>
+  <script src="js/lib/star-counts.js?v=68b185fbda"></script>
+  <script src="js/lib/testimonials.js?v=68b185fbda"></script>
+  <script src="js/lib/tour-content.js?v=68b185fbda"></script>
+  <script src="js/lib/tubes.js?v=68b185fbda"></script>
+  <script src="js/ui.js?v=68b185fbda"></script>
+  <script src="js/icons.js?v=68b185fbda"></script>
+  <script src="js/ads.js?v=68b185fbda"></script>
+  <script src="js/store.js?v=68b185fbda"></script>
+  <script src="js/tools-manifest.js?v=68b185fbda"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=f409d03af4"></script>
-  <script src="js/lib/figui.js?v=f409d03af4"></script>
-  <script src="js/lib/grid.js?v=f409d03af4"></script>
-  <script src="js/lib/datatable.js?v=f409d03af4"></script>
-  <script src="js/lib/qpcr-calc.js?v=f409d03af4"></script>
-  <script src="js/tools/qpcr-plate.js?v=f409d03af4"></script>
+  <script src="js/lib/plot.js?v=68b185fbda"></script>
+  <script src="js/lib/figui.js?v=68b185fbda"></script>
+  <script src="js/lib/grid.js?v=68b185fbda"></script>
+  <script src="js/lib/datatable.js?v=68b185fbda"></script>
+  <script src="js/lib/qpcr-calc.js?v=68b185fbda"></script>
+  <script src="js/tools/qpcr-plate.js?v=68b185fbda"></script>
 
-  <script src="js/app.js?v=f409d03af4"></script>
+  <script src="js/app.js?v=68b185fbda"></script>
 </body>
 </html>

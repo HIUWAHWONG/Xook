@@ -41,10 +41,10 @@
       orfIn.addEventListener("input", () => run());
       const demoBtn = h("button", { type: "button", class: "btn btn-primary" }, "Load demo construct");
 
-      const seamlessBox = h("div", { class: "fig-side" },
+      const seamlessBox = h("div", { class: "fig-side cl-seamless" },
         F.field("Linearised vector (5'→3')", vecLin),
         F.field("Fragment 1", frag[0]), F.field("Fragment 2 (optional)", frag[1]), F.field("Fragment 3 (optional)", frag[2]));
-      const restrBox = h("div", { class: "fig-side" },
+      const restrBox = h("div", { class: "fig-side cl-restr" },
         F.field("Circular vector plasmid", vecCirc), F.field("Insert with enzyme sites", insRes),
         F.field("Enzyme 1", enz1), F.field("Enzyme 2", enz2));
 
@@ -56,8 +56,11 @@
       const fOff = h("input", { type: "number", min: "0", step: "10", value: "100" });
       const rOff = h("input", { type: "number", min: "0", step: "10", value: "100" });
       fOff.addEventListener("input", () => run()); rOff.addEventListener("input", () => run());
+      const viewSel = F.select("circular", [{ value: "circular", label: "Circular map" }, { value: "linear", label: "Linear map" }], () => run());
+      const ladderSel = F.select("1kb-plus", [{ value: "1kb-plus", label: "1 kb Plus ladder (100 bp\u201310 kb)" }, { value: "1kb", label: "1 kb ladder (500 bp\u201310 kb)" },
+        { value: "100bp", label: "100 bp ladder (100 bp\u20131.5 kb)" }], () => run());
       const pct = F.select("1", [0.7, 1, 1.5, 2].map((p) => ({ value: String(p), label: p + "% agarose" })), () => run());
-      const digestBox = h("div", { class: "fig-side" }, F.field("Diagnostic enzyme 1", diag1), F.field("Diagnostic enzyme 2", diag2));
+      const digestBox = h("div", { class: "fig-side cl-digest" }, F.field("Diagnostic enzyme 1", diag1), F.field("Diagnostic enzyme 2", diag2));
       const pcrBox = h("div", { class: "fig-side" }, F.field("Forward primer upstream (bp)", fOff), F.field("Reverse primer downstream (bp)", rOff));
 
       function syncMode() {
@@ -82,10 +85,10 @@
       demoBtn.addEventListener("click", () => { loadFill(C.demo(modeSel.value)); run(); });
 
       // ---- outputs ----
-      const mapStage = h("div", { class: "fig-stage" });
-      const gelStage = h("div", { class: "fig-stage" });
+      const mapStage = h("div", { class: "fig-stage cl-mapstage" });
+      const gelStage = h("div", { class: "fig-stage cl-gelstage" });
       const alertBox = h("div", { class: "tk-alerts" });
-      const info = h("div", { class: "cl-info" });
+      const info = h("div", { class: "cl-info cl-junctions" });
       const methodsRow = XK.methodsCite.row();
       let mapSvg = null, gelSvg = null, last = null;
 
@@ -108,9 +111,71 @@
       });
 
       // ---- the plasmid map ----
-      function drawMap(res, enzymes) {
+      // Round tick spacing (1, 2 or 5 x 10^k) giving about 8 labelled ticks.
+      function tickStep(n) {
+        const raw = n / 8, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+        for (const m of [1, 2, 5, 10]) if (m * mag >= raw) return m * mag;
+        return 10 * mag;
+      }
+      // Coordinates of the open reading frame the frame check found (0-based start, end exclusive), or null.
+      function orfSpan(o) {
+        if (!o || !o.found) return null;
+        const end = o.stopAt >= 0 ? o.stopAt + 3 : o.start + (o.aaLength || 0) * 3;
+        return end > o.start ? { start: o.start, end: Math.min(end, 1e9) } : null;
+      }
+      function drawMap(res, enzymes, orf) {
+        const linear = viewSel.value === "linear";
+        return linear ? drawLinearMap(res, enzymes, orf) : drawCircularMap(res, enzymes, orf);
+      }
+      function drawLinearMap(res, enzymes, orf) {
+        const W = 760, n = res.length, L = 40, R = W - 40, yb = 150, H = 330;
+        const g = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, xmlns: NS, class: "cl-map cl-map-linear",
+          "font-family": "system-ui, -apple-system, sans-serif" });
+        g.appendChild(el("rect", { x: 0, y: 0, width: W, height: H, fill: "#fff" }));
+        const x = (bp) => L + (bp / n) * (R - L);
+        g.appendChild(el("text", { x: L, y: 22, "font-size": 14, "font-weight": 700, fill: "#1d1d1f" }, (nameIn.value.trim() || "construct") + " \u00b7 " + fmt(n) + " bp (circular, drawn from position 1)"));
+        g.appendChild(el("rect", { x: L, y: yb - 4, width: R - L, height: 8, fill: "#c9ccd1" }));
+        const step = tickStep(n);
+        for (let t = 0; t <= n; t += step) {
+          g.appendChild(el("line", { x1: x(t), y1: yb + 10, x2: x(t), y2: yb + 16, stroke: "#6e6e73" }));
+          g.appendChild(el("text", { x: x(t), y: yb + 28, "font-size": 10, fill: "#6e6e73", "text-anchor": "middle" }, fmt(t || 1)));
+        }
+        const cols = T.series; let ci = 0, row = 0;
+        const legend = [{ name: "Backbone", col: "#c9ccd1" }];
+        for (const f of res.features) {
+          if (f.type === "backbone") continue;
+          const col = cols[ci++ % cols.length];
+          legend.push({ name: f.name + " (" + fmt(f.end - f.start) + " bp, " + (f.strand < 0 ? "reverse" : "forward") + ")", col });
+          const x0 = x(f.start), x1 = x(Math.min(f.end, n)), tip = Math.min(10, (x1 - x0) / 2);
+          const pts = f.strand < 0
+            ? [[x0, yb], [x0 + tip, yb - 11], [x1, yb - 11], [x1, yb + 11], [x0 + tip, yb + 11]]
+            : [[x0, yb - 11], [x1 - tip, yb - 11], [x1, yb], [x1 - tip, yb + 11], [x0, yb + 11]];
+          g.appendChild(el("polygon", { fill: col, points: pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") }));
+        }
+        if (orf) {
+          g.appendChild(el("rect", { x: x(orf.start), y: yb - 26, width: Math.max(2, x(orf.end) - x(orf.start)), height: 8, fill: "none", stroke: "#2e9e6b", "stroke-width": 2, class: "cl-orf" }));
+          g.appendChild(el("text", { x: x(orf.start), y: yb - 31, "font-size": 10, fill: "#2e9e6b" }, "ORF " + fmt(orf.start + 1) + "\u2013" + fmt(orf.end)));
+        }
+        res.junctions.forEach((j, i) => {
+          g.appendChild(el("line", { x1: x(j.pos), y1: yb - 16, x2: x(j.pos), y2: yb + 16, stroke: "#1d1d1f", "stroke-width": 1.6 }));
+          g.appendChild(el("text", { x: x(j.pos), y: yb + 46 + (i % 2) * 12, "font-size": 10.5, fill: "#1d1d1f", "text-anchor": "middle" }, "J" + (i + 1) + " \u00b7 " + fmt(j.pos || n) + (j.length ? " (" + j.length + " bp overlap)" : "")));
+        });
+        for (const en of enzymes) {
+          for (const c of C.cutPositions(res.seq, en, true)) {
+            g.appendChild(el("line", { x1: x(c), y1: yb - 36, x2: x(c), y2: yb - 8, stroke: T.bad, "stroke-width": 1.4 }));
+            const ty = yb - 40 - (row++ % 3) * 11;
+            g.appendChild(el("text", { x: x(c), y: ty, "font-size": 9.5, fill: T.bad, "text-anchor": "middle" }, en + " " + fmt(c || n)));
+          }
+        }
+        legend.forEach((l, i) => {
+          g.appendChild(el("rect", { x: 20, y: H - 18 - (legend.length - 1 - i) * 16, width: 10, height: 10, fill: l.col }));
+          g.appendChild(el("text", { x: 36, y: H - 9 - (legend.length - 1 - i) * 16, "font-size": 11, fill: "#1d1d1f" }, l.name));
+        });
+        return g;
+      }
+      function drawCircularMap(res, enzymes, orf) {
         const W = 560, H = 470, cx = W / 2, cy = 235, R = 140, n = res.length;
-        const g = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, xmlns: NS, class: "cl-map",
+        const g = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, xmlns: NS, class: "cl-map cl-map-circular",
           "font-family": "system-ui, -apple-system, sans-serif" });
         g.appendChild(el("rect", { x: 0, y: 0, width: W, height: H, fill: "#fff" }));
         const ang = (bp) => (bp / n) * Math.PI * 2 - Math.PI / 2;
@@ -120,6 +185,13 @@
           return "M" + x0.toFixed(2) + " " + y0.toFixed(2) + " A" + r + " " + r + " 0 " + ((b - a) / n > 0.5 ? 1 : 0) + " 1 " + x1.toFixed(2) + " " + y1.toFixed(2);
         };
         g.appendChild(el("circle", { cx, cy, r: R, fill: "none", stroke: "#c9ccd1", "stroke-width": 8 }));
+        // Coordinate ticks inside the ring.
+        const step = tickStep(n);
+        for (let t = 0; t < n; t += step) {
+          const [x0, y0] = pt(t, R - 5), [x1, y1] = pt(t, R - 11), [lx, ly] = pt(t, R - 22);
+          g.appendChild(el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: "#6e6e73" }));
+          g.appendChild(el("text", { x: lx, y: ly + 3, "font-size": 8.5, fill: "#6e6e73", "text-anchor": "middle" }, fmt(t || 1)));
+        }
         const cols = T.series;
         let ci = 0;
         const legend = [{ name: "Backbone", col: "#c9ccd1" }];
@@ -135,6 +207,10 @@
           g.appendChild(el("polygon", { fill: col, points: [
             [px + ux * 12, py + uy * 12], [px + nx * 12, py + ny * 12], [px - nx * 12, py - ny * 12]].map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") }));
         }
+        if (orf) {
+          g.appendChild(el("path", { d: arc(orf.start, Math.min(orf.end, n - 0.01), R + 12), fill: "none", stroke: "#2e9e6b", "stroke-width": 3, class: "cl-orf" }));
+          legend.push({ name: "ORF " + fmt(orf.start + 1) + "\u2013" + fmt(orf.end) + " (outer green arc)", col: "#2e9e6b" });
+        }
         const label = (bp, r, text, opts) => {
           const [x, y] = pt(bp, r), right = Math.cos(ang(bp)) >= 0;
           g.appendChild(el("text", Object.assign({ x, y: y + 3, "font-size": 11, fill: "#1d1d1f", "text-anchor": right ? "start" : "end" }, opts || {}), text));
@@ -142,13 +218,13 @@
         res.junctions.forEach((j, i) => {
           const [x0, y0] = pt(j.pos, R - 12), [x1, y1] = pt(j.pos, R + 14);
           g.appendChild(el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: "#1d1d1f", "stroke-width": 1.6 }));
-          label(j.pos, R + 20, "J" + (i + 1) + " · " + fmt(j.pos || n) + (j.length ? " (" + j.length + " bp overlap)" : ""));
+          label(j.pos, R + 24, "J" + (i + 1) + " \u00b7 " + fmt(j.pos || n) + (j.length ? " (" + j.length + " bp overlap)" : ""));
         });
         for (const en of enzymes) {
           for (const c of C.cutPositions(res.seq, en, true)) {
             const [x0, y0] = pt(c, R - 14), [x1, y1] = pt(c, R - 6);
             g.appendChild(el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: T.bad, "stroke-width": 1.6 }));
-            label(c, R - 20, en, { "font-size": 9.5, fill: T.bad, "text-anchor": Math.cos(ang(c)) >= 0 ? "end" : "start" });
+            label(c, R - 32, en + " " + fmt(c || n), { "font-size": 9.5, fill: T.bad, "text-anchor": Math.cos(ang(c)) >= 0 ? "end" : "start" });
           }
         }
         g.appendChild(el("text", { x: cx, y: cy - 8, "font-size": 15, "font-weight": 700, "text-anchor": "middle", fill: "#1d1d1f" }, nameIn.value.trim() || "construct"));
@@ -165,8 +241,8 @@
         const W = 520, Hh = 400, TOP = 46, LEFT = 74, BOTTOM = 30;
         const opts = { mode: "dna", percent: Number(pct.value), volts: 100, minutes: 45 };
         const gelCm = G.GEL_CM.dna, front = Math.min(gelCm, G.frontCm(opts.volts, opts.minutes, "dna", opts.percent));
-        const ladder = G.LADDERS.dna["1kb-plus"];
-        const all = [{ name: "1 kb Plus", ladder: true, bands: G.lane(ladder.sizes.map((s) => ({ size: s, label: String(s), amount: null })), opts) }]
+        const ladder = G.LADDERS.dna[ladderSel.value] || G.LADDERS.dna["1kb-plus"];
+        const all = [{ name: ladder.label.replace(/ DNA Ladder$/, "").replace(" Ladder", ""), ladder: true, bands: G.lane(ladder.sizes.map((s) => ({ size: s, label: String(s), amount: null })), opts) }]
           .concat(lanes.map((l) => ({ name: l.name, bands: G.lane(l.sizes.map((s) => ({ size: s, amount: s })), opts) })));
         const g = el("svg", { viewBox: "0 0 " + W + " " + Hh, width: W, height: Hh, xmlns: NS, class: "cl-gel",
           "font-family": "system-ui, -apple-system, sans-serif" });
@@ -241,7 +317,7 @@
           alerts.push("The chosen diagnostic enzyme" + (enzymes.length > 1 ? "s do" : " does") + " not cut the construct, so the lane shows an uncut plasmid.");
         }
 
-        mapSvg = drawMap(res, gelMode.value === "digest" ? enzymes : []);
+        mapSvg = drawMap(res, gelMode.value === "digest" ? enzymes : [], orfSpan(chk.orf));
         mapStage.appendChild(mapSvg);
 
         let lanes, title, gelText;
@@ -306,7 +382,7 @@
           }
           return [
             "A " + fmt(r.vectorSeq.length) + " bp vector was digested in silico with " + r.leftEnzyme + " and " + r.rightEnzyme + " and ligated to a " + fmt(r.insertPiece)
-              + " bp insert cut with the same enzymes, giving a " + fmt(r.length) + " bp construct. Cut sites and sticky ends are theoretical.",
+              + " bp insert cut with the same enzymes, giving a " + fmt(r.length) + " bp construct. Cut sites and sticky ends are theoretical, taken from a built-in table of common enzymes " + cite("roberts2015") + ".",
             "The enzymes' supplier, buffer and the ligase used were [supplier, buffer, ligase], and the construct was verified by [junction sequencing].",
           ];
         }));
@@ -317,7 +393,7 @@
         F.field("Cloning mode", modeSel), h("div", null, demoBtn), F.field("Construct name", nameIn),
         seamlessBox, restrBox,
         F.field("ORF start in the construct (bp, optional)", orfIn),
-        F.field("Verification gel", gelMode), digestBox, pcrBox, F.field("Gel", pct));
+        F.field("Map view", viewSel), F.field("Verification gel", gelMode), digestBox, pcrBox, F.field("Gel", pct), F.field("DNA ladder", ladderSel));
       const stage = h("div", null, mapStage, F.exportBar(() => mapSvg || h("svg"), "cloning-map"),
         gelStage, F.exportBar(() => gelSvg || h("svg"), "cloning-gel"),
         alertBox, info,
@@ -333,6 +409,7 @@
           + "<p><b>Reading frame.</b> From the ORF start you give (or the nearest upstream ATG that reads into the insert) the sequence is translated to its first stop. "
           + "Gel positions use the same simple migration model as the gel simulator.</p>"
           + "<p>It rehearses ideal sequence only. It does not model secondary structure, Dam/Dcm methylation, star activity or kit efficiency.</p>" })));
+      if (XK.tourContent) root.appendChild(XK.tourContent.methodsEl(XK.tourContent.CLONING_METHODS));
 
       // A packet from Gibson primers or Restriction digest fills the matching mode.
       const piped = XK.consumePipe("cloning-sim", root);

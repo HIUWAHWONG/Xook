@@ -517,5 +517,129 @@
     ],
   });
 
-  XK.tourContent = { fcs, fcsMethodsEl, FCS_METHODS, FCS_MANUAL, methodsEl, CRISPR_EDIT_MANUAL, CRISPR_MANUAL, CRISPR_EDIT_METHODS, CRISPR_METHODS, DE_METHODS, GEL_METHODS };
+
+  // ---------- Cloning simulator, primer designer and Gibson primers ----------
+  const visible = (sel) => () => Array.from(document.querySelectorAll(sel)).find((n) => n.offsetParent !== null) || null;
+  const openDetails = (sel) => () => { const d = document.querySelector(sel); if (d && d.tagName === "DETAILS") d.open = true; };
+
+  const digestSvg = svg(320, 190,
+    '<text x="6" y="12" font-weight="600">Sticky ends: EcoRI (G^AATTC)</text>' +
+    '<path d="M10 28H100M10 40H100" stroke="currentColor" stroke-width="2"/><path d="M104 28H212M104 40H212" stroke="currentColor" stroke-width="2" transform="translate(8 0)"/>' +
+    '<path d="M100 22V34M110 34V46" stroke="' + RED + '" stroke-width="1.8"/><text x="214" y="36" fill="' + RED + '">4-nt 5&#8242; overhang AATT</text>' +
+    '<text x="6" y="66" font-weight="600">Blunt ends: EcoRV (GAT^ATC)</text>' +
+    '<path d="M10 82H100M10 94H100" stroke="currentColor" stroke-width="2"/><path d="M112 82H212M112 94H212" stroke="currentColor" stroke-width="2"/>' +
+    '<path d="M106 76V100" stroke="' + RED + '" stroke-width="1.8"/><text x="214" y="92" fill="' + RED + '">flat cut, no overhang</text>' +
+    '<text x="6" y="122" font-weight="600">Virtual gel (small fragments run farthest)</text>' +
+    '<rect x="10" y="130" width="300" height="56" fill="none" stroke="currentColor" opacity=".35"/>' +
+    '<rect x="30" y="138" width="22" height="3" fill="' + BLUE + '"/><rect x="30" y="152" width="22" height="3" fill="' + BLUE + '"/><rect x="30" y="168" width="22" height="3" fill="' + BLUE + '"/><text x="22" y="184" font-size="8">ladder</text>' +
+    '<rect x="100" y="146" width="22" height="3" fill="' + GREEN + '"/><rect x="100" y="172" width="22" height="3" fill="' + GREEN + '"/><text x="92" y="184" font-size="8">empty</text>' +
+    '<rect x="170" y="140" width="22" height="3" fill="' + AMBER + '"/><rect x="170" y="160" width="22" height="3" fill="' + AMBER + '"/><text x="162" y="184" font-size="8">clone</text>' +
+    '<text x="214" y="150" font-size="9" opacity=".8">distance follows log(size)</text>');
+  const primerSvg = svg(320, 150,
+    '<path d="M10 50H310M10 62H310" stroke="currentColor" stroke-width="2" opacity=".7"/><text x="10" y="44" font-size="9" opacity=".7">template 5&#8242;&rarr;3&#8242;</text>' +
+    '<path d="M30 30H130L138 36L130 42H30Z" fill="' + BLUE + '" opacity=".85" transform="translate(0 -4)"/><text x="30" y="22" fill="' + BLUE + '">forward primer</text>' +
+    '<path d="M290 82H190L182 76L190 70H290Z" fill="' + RED + '" opacity=".85" transform="translate(0 4)"/><text x="220" y="100" fill="' + RED + '">reverse primer</text>' +
+    '<path d="M30 112H290" stroke="currentColor" opacity=".4"/><text x="110" y="126">amplicon (product size)</text>' +
+    '<rect x="8" y="30" width="28" height="12" fill="' + AMBER + '" opacity=".75" transform="translate(0 -4)"/><text x="6" y="144" fill="' + AMBER + '">5&#8242; tail = homology to the neighbour</text>');
+  const overlapSvg = svg(320, 130,
+    '<rect x="10" y="20" width="110" height="14" fill="' + BLUE + '" opacity=".8"/><text x="14" y="16">vector end (upstream)</text>' +
+    '<rect x="96" y="44" width="150" height="14" fill="' + GREEN + '" opacity=".8"/><text x="100" y="70">insert (PCR product)</text>' +
+    '<rect x="222" y="20" width="88" height="14" fill="' + BLUE + '" opacity=".5"/><text x="226" y="16">vector end (downstream)</text>' +
+    '<rect x="96" y="20" width="24" height="14" fill="' + AMBER + '"/><rect x="222" y="20" width="24" height="14" fill="' + AMBER + '"/>' +
+    '<path d="M96 36V44M120 36V44M222 36V44M246 36V44" stroke="' + AMBER + '"/><text x="10" y="94" fill="' + AMBER + '">Amber = the 15&ndash;40 bp homology the primer 5&#8242; tails add.</text>' +
+    '<text x="10" y="110" opacity=".8">The enzyme mix chews back, anneals the overlaps, fills gaps and seals nicks.</text>');
+  const plasmidSvg = svg(320, 150,
+    '<circle cx="80" cy="76" r="48" fill="none" stroke="#c9ccd1" stroke-width="8"/>' +
+    '<path d="M80 28A48 48 0 0 1 128 76" fill="none" stroke="' + GREEN + '" stroke-width="10"/><path d="M80 20V36M44 42l8 8" stroke="' + RED + '" stroke-width="2"/>' +
+    '<text x="84" y="16" fill="' + RED + '" font-size="9">EcoRI 1</text><text x="132" y="80" fill="' + GREEN + '" font-size="9">feature</text><text x="60" y="80" font-size="9">construct</text>' +
+    '<text x="150" y="40" font-weight="600">Reading the map</text><text x="150" y="58" font-size="9">Ticks inside the ring: base coordinates</text><text x="150" y="72" font-size="9">Red ticks: enzyme cut positions</text><text x="150" y="86" font-size="9">Black ticks: insert junctions (J1, J2)</text><text x="150" y="100" font-size="9">Green outer arc: reading frame (ORF)</text><text x="150" y="114" font-size="9">Linear view: same coordinates, flat</text>');
+
+  const CLONING_MANUAL = [
+    { id: "cl-workflow", title: "Cloning rehearsal in five steps",
+      steps: [["Load", "the vector (and fragments, or insert plus two enzymes). The demo construct fills everything."], ["Choose", "the enzymes: the two cloning enzymes, then the diagnostic digest."], ["Read", "the virtual gel against a 1 kb or 100 bp ladder."], ["Check", "the assembled map and insert junctions; switch between circular and linear views."], ["Verify", "the junction sequence by sequencing after the real cloning."]] },
+    { id: "cl-ends", title: "Sticky and blunt ends, and the virtual gel", svg: digestSvg,
+      text: "Enzymes with offset cuts leave overhangs that only anneal to a matching overhang; blunt cutters leave flat ends that join to any other blunt end. Bands on the virtual gel are placed by size only, so a plasmid is shown as its cut fragments, not as supercoiled or nicked forms." },
+    { id: "cl-map", title: "Plasmid map", svg: plasmidSvg,
+      text: "Choose a circular or linear map. Both show base coordinates, the cut positions of the diagnostic enzymes, each junction (J1, J2) with its overlap, and the reading frame the frame check found. Export either as SVG or a 600 dpi PNG." },
+    { id: "cl-ladder", title: "Choosing a ladder", text: "A 1 kb ladder (500 bp\u201310 kb) suits whole plasmid digests, a 100 bp ladder (100 bp\u20131.5 kb) suits colony PCR and small inserts. Pick the agarose percentage to match: about 0.8\u20131% for 1\u201310 kb, 1.5\u20132% below 1 kb." },
+    { id: "cl-scope", title: "Limits", text: "An idealised rehearsal on exact matches and theoretical cut sites. It ignores methylation, star activity, secondary structure and kit efficiency, and the gel is a teaching model of order and spacing, not millimetres. Confirm every construct by junction sequencing." },
+  ];
+  const CLONING_METHODS = [
+    { id: "cl-m-cut", title: "Cut positions and ligation compatibility",
+      html: '<div class="gt-svg">' + digestSvg + "</div><p>A built-in table lists each enzyme&#39;s recognition sequence and where it cuts on the top strand (REBASE conventions). The construct is searched for every site, and the cut is placed at the offset of that site; on a circular molecule a site that spans the origin is found too. Two ends are compatible when their overhangs are identical (or both blunt). The table is a hand-kept subset of common enzymes, not the full REBASE database, and it is not checked against supplier buffer or star-activity data.</p>" +
+        ref("Roberts RJ, Vincze T, Posfai J, Macelis D. REBASE: a database for DNA restriction and modification: enzymes, genes and genomes. <i>Nucleic Acids Res</i> 2015;43(D1):D298&ndash;D299. " + doi("10.1093/nar/gku1046")) },
+    { id: "cl-m-gel", title: "Virtual gel migration",
+      html: "<p>Relative mobility falls smoothly with fragment size, with the gel percentage setting the window in which fragments are resolved:</p>" + eq("R<sub>f</sub>(<i>L</i>) = 1 / (1 + (<i>L</i> / <i>L</i><sub>half</sub>)<sup><i>k</i></sup>)") +
+        "<p>The parameters are fitted so that R<sub>f</sub> = 0.9 and 0.1 at the ends of the published resolving range of the chosen agarose percentage. Scope: a teaching model that is right about order and spacing, not about millimetres; it does not model supercoiled or nicked plasmid forms, stain intensity beyond relative mass, or voltage and buffer effects beyond the dye front.</p>" },
+    { id: "cl-m-asm", title: "Assembly and junction check",
+      html: "<p>Seamless mode joins the end of one fragment to the start of the next where the terminal bases match exactly over 12&ndash;80 bp (the longest match wins), each fragment tried as written and reverse-complemented; the last fragment must overlap the vector start to close the circle. Restriction mode needs both enzymes to cut the vector once and joins the matching sticky ends. The reading frame is translated from the start codon to the first stop.</p>" +
+        ref("Gibson DG, Young L, Chuang RY, Venter JC, Hutchison CA, Smith HO. Enzymatic assembly of DNA molecules up to several hundred kilobases. <i>Nat Methods</i> 2009;6(5):343&ndash;345. " + doi("10.1038/nmeth.1318")) },
+  ];
+  const TM_EQ = eq("T<sub>m</sub> = &Delta;H&deg; &middot; 1000 / ( &Delta;S&deg;<sub>Na</sub> + <i>R</i> ln(<i>C</i><sub>T</sub> / 4) ) &minus; 273.15") +
+    eq("&Delta;S&deg;<sub>Na</sub> = &Delta;S&deg;<sub>1 M</sub> + 0.368 &middot; (<i>N</i> &minus; 1) &middot; ln[Na<sup>+</sup>]");
+  const PRIMER_METHODS = [
+    { id: "pm-m-tm", title: "Nearest-neighbour melting temperature",
+      html: '<div class="gt-svg">' + primerSvg + "</div>" + TM_EQ +
+        "<p>&Delta;H&deg; and &Delta;S&deg; are the sums of the ten unified nearest-neighbour stacks plus the terminal initiation terms, <i>R</i> = 1.987 cal/(K&middot;mol), and <i>C</i><sub>T</sub> is the total strand concentration (250 nM and 50 mM Na<sup>+</sup> unless you change them elsewhere). Scope: the salt term is the entropy form of the unified model, not the older empirical 16.6&middot;log<sub>10</sub>[Na<sup>+</sup>] correction, so values differ by a degree or two from calculators that use it; Mg<sup>2+</sup>, dNTPs, DMSO and mismatches are not modelled, and a Tm is a starting point for the annealing temperature, not a measurement.</p>" +
+        ref("SantaLucia J Jr. A unified view of polymer, dumbbell, and oligonucleotide DNA nearest-neighbor thermodynamics. <i>Proc Natl Acad Sci USA</i> 1998;95(4):1460&ndash;1465. " + doi("10.1073/pnas.95.4.1460")) },
+    { id: "pm-m-struct", title: "Hairpin and dimer free energies",
+      html: eq("&Delta;G&deg;<sub>37</sub> = &sum; &Delta;G&deg;(stack) + &Delta;G&deg;(initiation) + &Delta;G&deg;(loop)") +
+        "<p>For a hairpin the stem is the longest perfectly paired stem of at least 3 bp with a loop of 3 or more bases; for self- and cross-dimers one oligo is slid along the other and the most stable set of paired runs is kept. Energies are in kcal/mol; more negative means more stable and so more trouble. A dimer whose pairing reaches a 3&prime; end is flagged because polymerase can extend it. Scope: perfectly matched stems only, no mismatches or bulges, no salt or Mg<sup>2+</sup> correction, and only the best structure is reported; use it to rank oligos, and treat a value below about &minus;6 kcal/mol as worth a second look.</p>" +
+        ref("SantaLucia J Jr, Hicks D. The thermodynamics of DNA structural motifs. <i>Annu Rev Biophys Biomol Struct</i> 2004;33:415&ndash;440. " + doi("10.1146/annurev.biophys.32.110601.141800") + " (loop terms; the DOI was typed from memory and not checked online).<br>" + doi("10.1073/pnas.95.4.1460")) },
+    { id: "pm-m-order", title: "Order table",
+      html: "<p>The CSV lists name, sequence 5&prime;&rarr;3&prime;, length, GC%, Tm, hairpin and self-dimer &Delta;G and short notes (hairpin, self-dimer, 3&prime; self-extension, cross-dimer). It is a plain sheet to paste into a supplier&#39;s bulk order form; it contains no modifications or purification options, so add those in the form.</p>" },
+  ];
+  const GIBSON_METHODS = [
+    { id: "gb-m-over", title: "Overlap design",
+      html: '<div class="gt-svg">' + overlapSvg + "</div><p>The forward primer is the last <i>N</i> bases of the upstream vector followed by the first bases of the insert; the reverse primer is the reverse complement of the first <i>N</i> bases of the downstream vector followed by the reverse complement of the last bases of the insert. Overlaps of 15&ndash;40 bp are typical; the enzyme mix removes 5&prime; ends, anneals the overlaps, fills the gaps and seals the nicks in one isothermal reaction.</p>" +
+        ref("Gibson DG, Young L, Chuang RY, Venter JC, Hutchison CA, Smith HO. Enzymatic assembly of DNA molecules up to several hundred kilobases. <i>Nat Methods</i> 2009;6(5):343&ndash;345. " + doi("10.1038/nmeth.1318")) },
+  ].concat(PRIMER_METHODS.slice(0, 2));
+  const PRIMER_MANUAL = [
+    { id: "pd-workflow", title: "From a template to synthesis-ready primers",
+      steps: [["Paste", "the template DNA (FASTA is accepted)."], ["Set", "the region to amplify and the Tm, length and GC conditions."], ["Check", "Tm, GC%, hairpin, self-dimer and cross-dimer energies."], ["Copy", "the sequences or download the order CSV."]] },
+    { id: "pd-bind", title: "Forward and reverse primer binding", svg: primerSvg, text: "The forward primer matches the top strand and the reverse primer the bottom strand; arrow heads mark the 3\u2032 ends, where the polymerase extends. The product runs from the 5\u2032 end of one primer to the 5\u2032 end of the other." },
+    { id: "pd-energy", title: "Reading \u0394G values", text: "More negative \u0394G means a more stable structure. Hairpins above about \u22123 kcal/mol and dimers above about \u22126 kcal/mol are rarely a problem; stronger ones, especially at a 3\u2032 end, deserve a different primer." },
+    { id: "pd-scope", title: "Limits", text: "Primers are judged on themselves and on their partner, not against a genome. Check specificity with a genome-wide search before ordering for anything larger than a plasmid." },
+  ];
+  const GIBSON_MANUAL = [
+    { id: "gb-workflow", title: "From vector ends and an insert to two primers",
+      steps: [["Paste", "the vector sequence upstream and downstream of the insertion site and the insert."], ["Set", "the overlap length and the annealing length."], ["Check", "annealing Tm, GC%, hairpin and dimer energies of the full-length primers."], ["Copy", "the primers or download the order CSV."]] },
+    { id: "gb-overlap", title: "Overlap homology", svg: overlapSvg, text: "Each primer carries a 5\u2032 tail identical to the neighbouring vector end. Give the two primers annealing regions with similar Tm; the tails only need to be long enough to anneal in the assembly reaction (15\u201340 bp)." },
+    { id: "gb-energy", title: "Why the tails matter for dimers", text: "Long 5\u2032 tails can fold or pair with the other primer. The energies shown are for the full-length primers, which is what you order, not only the annealing region." },
+    { id: "gb-scope", title: "Limits", text: "Tm is for the annealing part only, at 250 nM primer and 50 mM Na\u207a. Fragments with repeats, strong secondary structure or very different sizes can still assemble poorly; confirm clones by sequencing." },
+  ];
+
+  plain("cloning-sim", {
+    prepare: () => { if (!document.querySelector(".cl-map")) clickText("Load demo construct")(); },
+    manualTitle: "Quick Manual", manual: CLONING_MANUAL,
+    steps: [
+      { target: visible(".cl-seamless, .cl-restr"), title: "Load the plasmid backbone", text: "Paste the linearised vector and fragments (seamless) or the circular vector and insert (restriction). Press Load demo construct to fill an example." },
+      { target: visible(".cl-digest"), title: "Select restriction enzymes", text: "Choose the cloning enzymes in restriction mode and the diagnostic enzymes for the check digest. Auto picks a pair that makes clear bands." },
+      { target: ".cl-gelstage", title: "Read the virtual gel against the ladder", text: "Lane 1 is the ladder (change it in the form), then the empty vector and the positive clone. The gel percentage sets which sizes separate." },
+      { target: ".cl-mapstage", title: "Simulate the insert ligation", text: "The map shows the assembled construct with coordinates, cut positions, the reading frame and each junction (J1, J2). Switch between circular and linear." },
+      { target: ".cl-junctions", title: "Verify the junction", text: "Overlap length, Tm and frame are listed. Order a sequencing primer across each junction and confirm the real clone." },
+    ],
+  });
+  plain("primer-designer", {
+    manualTitle: "Quick Manual", manual: PRIMER_MANUAL,
+    steps: [
+      { target: ".pd-template", title: "Paste the template DNA", text: "Paste the sequence to amplify. A short example is loaded." },
+      { target: ".pd-conditions", before: openDetails(".pd-conditions"), title: "Set the amplicon and primer conditions", text: "Choose the region, primer length, target Tm and GC range. qPCR mode uses shorter products." },
+      { target: ".pd-table", title: "Check Tm and GC%", text: "Each pair lists position, length, GC, Tm, product size and a dimer risk." },
+      { target: ".pd-diag", title: "Check hairpins and dimers", text: "Hairpin, self-dimer and forward-reverse cross-dimer energies (kcal/mol) rank the oligos; stronger than about \u22126 is worth a second look." },
+      { target: ".pd-diag .fig-actions", title: "Copy primers or download the order CSV", text: "Copy a sequence from the table, or download all primers as a bulk order sheet." },
+    ],
+  });
+  plain("gibson", {
+    manualTitle: "Quick Manual", manual: GIBSON_MANUAL,
+    steps: [
+      { target: ".gb-up", title: "Paste the vector ends", text: "Enter the vector sequence upstream and downstream of the insertion site (at least the overlap length each)." },
+      { target: ".gb-ins", title: "Paste the insert", text: "The insert's first and last bases become the annealing part of the primers." },
+      { target: ".gb-settings", title: "Set overlap and annealing lengths", text: "Overlaps of 15\u201340 bp and annealing regions of 18\u201325 bp are typical." },
+      { target: ".gb-diag", title: "Check Tm, hairpins and dimers", text: "The energies are for the full-length primers, tails included." },
+      { target: ".gb-diag .fig-actions", title: "Copy primers or download the order CSV", text: "Download the two primers as a bulk order sheet, or send the construct to the cloning simulator." },
+    ],
+  });
+
+  XK.tourContent = { fcs, fcsMethodsEl, FCS_METHODS, FCS_MANUAL, methodsEl, CRISPR_EDIT_MANUAL, CRISPR_MANUAL, CRISPR_EDIT_METHODS, CRISPR_METHODS, DE_METHODS, GEL_METHODS, CLONING_MANUAL, CLONING_METHODS, PRIMER_MANUAL, PRIMER_METHODS, GIBSON_MANUAL, GIBSON_METHODS };
 })(typeof window !== "undefined" ? window : globalThis);
