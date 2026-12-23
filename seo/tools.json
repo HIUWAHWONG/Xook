@@ -178,7 +178,8 @@
   ],
   "h1": "Primer &amp; Oligo Tm Calculator (SantaLucia 1998)",
   "related": [
-   "crispr"
+   "crispr",
+   "sequence-converter"
   ],
   "guideTitle": "Ordering a primer that works",
   "guide": "<h3>Quick reference: resuspending a lyophilized oligo to 100 &micro;M</h3>\n<p>The volume of TE or nuclease-free water in &micro;L is the nmol on the tube &times; 10. Use the amount on the vendor&rsquo;s tube label or data sheet, not the scale you ordered.</p>\n<div class=\"table-wrap\"><table class=\"tk-table\">\n<thead><tr><th>Yield on the tube</th><th>Add for 100 &micro;M stock</th><th>Then 10 &micro;M working stock</th></tr></thead>\n<tbody>\n<tr><th scope=\"row\">10 nmol</th><td>100 &micro;L</td><td>10 &micro;L stock + 90 &micro;L</td></tr>\n<tr><th scope=\"row\">25 nmol</th><td>250 &micro;L</td><td>10 &micro;L stock + 90 &micro;L</td></tr>\n<tr><th scope=\"row\">50 nmol</th><td>500 &micro;L</td><td>10 &micro;L stock + 90 &micro;L</td></tr>\n<tr><th scope=\"row\">100 nmol</th><td>1000 &micro;L</td><td>10 &micro;L stock + 90 &micro;L</td></tr>\n</tbody></table></div>\n<p>Spin the tube down before opening, let the pellet dissolve for a few minutes, then vortex briefly. TE (10 mM Tris, 0.1 mM EDTA, pH 8.0) is gentler on stored oligos than water; store stocks at &minus;20 &deg;C.</p>\n<h3>The numbers worth keeping to</h3>\n<ul>\n<li><b>Length 18&ndash;24 nt</b>, <b>GC 40&ndash;60%</b>, <b>T<sub>m</sub> 58&ndash;62&nbsp;&deg;C</b>, and the two\nprimers of a pair within 5&nbsp;&deg;C of each other.</li>\n<li><b>A G or C at the 3&prime; end</b>, but not more than three in the last five bases: a GC-rich 3&prime; end binds\npartial matches well enough to prime them.</li>\n<li><b>No run of four or more identical bases</b>, and no self-complementary stretch over about 4 bp.</li>\n</ul>\n<h3>Why two calculators disagree about T<sub>m</sub></h3>\n<p>A nearest-neighbour T<sub>m</sub> depends on the salt and oligo concentrations you give it. The default here is\n50&nbsp;mM Na<sup>+</sup> and 250&nbsp;nM oligo; a tool defaulting to 1&nbsp;M Na<sup>+</sup> reports the same primer\nseveral degrees higher. When a protocol quotes a T<sub>m</sub>, it is quoting those conditions too. The Wallace rule\n(2&nbsp;&deg;C per A/T, 4 per G/C) is fine for a 20-mer and badly wrong above about 25 nt.</p>\n<h3>Annealing temperature</h3>\n<p>Start about 5&nbsp;&deg;C below the lower of the two T<sub>m</sub> values, and run a gradient if you can: the\nright annealing temperature is the highest one that still gives full yield, because that is the one that discriminates.\nPrimers with tails &mdash; restriction sites, Gibson overhangs &mdash; anneal by their binding region only in the first\ntwo cycles, so set the first cycles by that part alone.</p>\n<p>Check the pair in the <a href=\"dimer-calculator\">primer dimer &amp; hairpin tool</a> before ordering, and design a\nwhole pair against a template with the <a href=\"primer-designer-calculator\">primer designer</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: the primer AGCGGATAACAATTTCACACAGG at 250 nM in 50 mM Na<sup>+</sup>.<br>Step 1: count the bases, A 9, C 5, G 5, T 4, which gives 23 nt and GC content = (5 + 5) &divide; 23 = 43.5%.<br>Step 2: the nearest-neighbour model sums the stacking enthalpy and entropy of the 22 dinucleotide steps, then applies the oligo and salt corrections, giving T<sub>m</sub> = 55.6 &deg;C. Anneal a few degrees below that. Its molecular weight, 7,065.68 g/mol, is what to quote when ordering.</p>\n<p><a href=\"#/oligo?sequence=AGCGGATAACAATTTCACACAGG&amp;oligo-concentration=250&amp;na=50\">Load this example into the calculator &rarr;</a></p>\n",
@@ -494,7 +495,8 @@
   "guideTitle": "Reverse complements and open reading frames",
   "guide": "<h3>The direction mistakes</h3>\n<p><b>Reverse complement</b> is not <b>complement</b>: a reverse primer written as the plain complement reads\n3&prime; to 5&prime; and primes nothing. Sequence is written 5&prime; to 3&prime; everywhere by convention, so when a\ndatabase gives a feature on the minus strand the coordinates are still on the plus strand &mdash; take the region\nfirst, then reverse complement it.</p>\n<h3>Reading frames</h3>\n<ul>\n<li>Six frames: three forward, three on the reverse complement. A gene annotated 450&ndash;1200 on the minus strand\nstarts at 1200.</li>\n<li><b>The longest ORF is not always the gene.</b> In a GC-rich genome a spurious 300 bp ORF is common; a real one has\na plausible start context and a stop before the next feature.</li>\n<li><b>Mind the genetic code.</b> Mitochondrial and several bacterial codes read TGA as tryptophan rather than a stop,\nso a standard-code tool reports a truncated ORF.</li>\n</ul>\n<p>U is read as T, so an mRNA can be pasted directly. For the GC and T<sub>m</sub> of a subsequence you are turning into\na primer, use <a href=\"oligo-calculator\">primer &amp; oligo</a>; for mass and copies,\n<a href=\"copy-number-calculator\">DNA copy number</a>.</p>",
   "related": [
-   "crispr-edit"
+   "crispr-edit",
+   "sequence-converter"
   ]
  },
  "venn": {
@@ -859,7 +861,8 @@
   ],
   "related": [
    "qpcr",
-   "thermocycler-builder"
+   "thermocycler-builder",
+   "sequence-converter"
   ],
   "title": "Free PCR & qPCR Primer Designer Calculator (Tm, GC% & Dimer Check) | Xook",
   "description": "Design PCR and qPCR primers with nearest-neighbor Tm, GC content, and hairpin/dimer checks. Free browser-based lab tool—no login required.",
@@ -2275,5 +2278,38 @@
   "guideTitle": "A short guide to a diagnostic cutoff",
   "guide": "<h3>Set the direction first</h3><p>Decide which group is the case group and whether higher or lower values indicate it before looking at the curve. An AUC below 0.5 usually means the direction is reversed, not that the marker is bad.</p><h3>Look at the interval</h3><p>An AUC of 0.85 from 12 samples per group can have a lower limit near 0.65. The interval says how much to trust the point estimate, and it widens quickly as groups get small.</p><h3>Choose the cutoff for a reason</h3><p>The Youden optimum balances sensitivity and specificity equally. A screening test usually wants high sensitivity and a confirmatory test high specificity, so move the slider and watch the table. Then quote predictive values only at a prevalence you can defend, and confirm the cutoff on new samples.</p>",
   "scenario": "<p>Press <b>Sample: biomarker</b>. It loads a simulated marker in 24 controls and 20 cases. The AUC is 0.928 (DeLong 95% CI 0.854 to 1, clipped at 1), P&nbsp;&lt;&nbsp;0.0001 against 0.5, and the Youden cutoff is 5.9: sensitivity 85% (17 of 20) and specificity 87.5% (21 of 24), J&nbsp;=&nbsp;0.725. Drag the cutoff slider to 5.0 and watch sensitivity rise while specificity falls and the open circle on the curve moves. Enter a prevalence of 1% and the positive predictive value drops from 85% to about 6%. Switch the direction to see the AUC become 0.072, then press Copy Methods for the paragraph.</p>"
+ },
+ "sequence-converter": {
+  "h1": "DNA / RNA Transcription & Reverse Complement Converter",
+  "title": "DNA/RNA Reverse Complement & Transcription Converter | Xook",
+  "description": "Paste DNA or RNA and get the complement, reverse, reverse complement, mRNA and cDNA at once, with a base-pairing view and optional translation.",
+  "methodTitle": "How the conversions are calculated",
+  "method": "<p><b>Pairing.</b> A pairs with T (with U in RNA) and G pairs with C. The <b>complement</b> is written under the original and so reads 3&prime; to 5&prime;. The <b>reverse</b> is the same bases in the opposite order. The <b>reverse complement</b> is the complement read 5&prime; to 3&prime;, which is how a reverse primer or an antisense strand is written. Degenerate bases follow the IUPAC rule: R&harr;Y, K&harr;M, B&harr;V, D&harr;H, while S, W and N map to themselves.</p><p><b>Transcription.</b> If your sequence is the coding (sense) strand, the mRNA is the same sequence with U in place of T. If it is the template (antisense) strand read 5&prime; to 3&prime;, the mRNA is its reverse complement with U for T. <b>Reverse transcription</b> of an mRNA gives first-strand cDNA, the reverse complement of the mRNA; the sense-spelled copy (U read as T) is shown for comparison with a reference.</p><p><b>Translation</b> reads the mRNA in frame +1, +2 or +3 with the standard genetic code. A codon with degenerate bases gets an amino acid only if every expansion gives the same one, otherwise X. This is a set of sequence rules: it does not find genes, introns or promoters, and the base-pairing view is the complement rule drawn out, not a folded or measured structure.</p>",
+  "faq": [
+   [
+    "What is the difference between complement, reverse and reverse complement?",
+    "The complement swaps each base for its partner (A&harr;T, C&harr;G) and stays aligned with the original, so it reads 3&prime; to 5&prime;. The reverse only flips the order. The reverse complement does both and is written 5&prime; to 3&prime;; it is the sequence of the opposite strand, and the one you order as a reverse primer."
+   ],
+   [
+    "Can I paste RNA or a FASTA record?",
+    "Yes. A header line starting with &gt;, line numbers and spaces are removed and the status line says what was stripped. U is read as T internally, and the result is shown as RNA when the paste has U and no T."
+   ],
+   [
+    "Which strand do I choose for transcription?",
+    "Choose the coding strand if your sequence is the one that matches the mRNA (a gene as printed in a database). Choose the template strand if it is the one the polymerase reads; the mRNA is then its reverse complement."
+   ],
+   [
+    "What does the cDNA output mean?",
+    "First-strand cDNA is the reverse complement of the mRNA, written 5&prime; to 3&prime;. The sense-spelled version is the mRNA with T instead of U, useful for aligning against a reference gene sequence."
+   ]
+  ],
+  "guideTitle": "Reading strands without mistakes",
+  "guide": "<h3>Why direction matters</h3>\n<p>Nucleic acid strands are antiparallel, so a sequence written 5&prime; to 3&prime; pairs with a partner that is written 3&prime; to 5&prime; when drawn directly beneath it. Anything you order or compare is written 5&prime; to 3&prime;, which is why a reverse primer is the <b>reverse complement</b> of the template region and not its plain complement. A complement pasted into an order form without reversing it does not anneal where you expect.</p>\n<h3>Typical uses</h3>\n<ul>\n<li><b>Reverse primer:</b> take the last 20 bases of the target on the coding strand and reverse-complement them. Check Tm and dimers in the <a href=\"oligo-calculator\">oligo calculator</a>.</li>\n<li><b>Reading a reverse-strand hit:</b> a sequencing or alignment hit on the minus strand is the reverse complement of what you expect; convert it before comparing.</li>\n<li><b>From gene to transcript:</b> paste the coding strand to see the mRNA (T to U) and the first-strand cDNA an RT reaction would make.</li>\n</ul>\n<h3>Limits</h3>\n<p>This applies pairing rules to what you paste. It does not know where a gene starts, where introns lie or what modifications exist. For open reading frames and six-frame translation of a long sequence use <a href=\"seq-tools-calculator\">DNA reverse complement &amp; ORF</a>; for primer pairs use the <a href=\"primer-designer-calculator\">primer designer</a>.</p>",
+  "scenario": "<p>You have a gene fragment as printed in a database and need the reverse primer, the mRNA and the first-strand cDNA. Paste it, pick the coding strand, copy the reverse complement for the primer order and check the pairing view to see both strands against each other before moving on.</p>",
+  "related": [
+   "seq-tools",
+   "oligo",
+   "primer-designer"
+  ]
  }
 }

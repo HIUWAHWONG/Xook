@@ -8,6 +8,7 @@
 
 ## 6.4.0 (2026-12-23)
 
+- [DNA/RNA sequence converter](#/sequence-converter) turns a pasted sequence into its complement (3&prime;&rarr;5&prime;), reverse, reverse complement, mRNA (coding or template strand) and first-strand cDNA, with copy buttons, GC%, a base-pairing view, optional translation, a 3-step Guided Tour and a Quick Manual. References Watson &amp; Crick 1953, Baltimore 1970 and Cornish-Bowden 1985 were entered as supplied and could not be checked offline.
 - [In-silico cloning simulator](#/cloning-sim) now draws the assembled plasmid as a circular or linear SVG map with base coordinates, cut positions, insert junctions and the reading frame, beside a virtual gel with a 1 kb Plus, 1 kb or 100 bp ladder, a 5-step Guided Tour, a Quick Manual and literature cards (REBASE); [PCR &amp; qPCR primer designer](#/primer-designer) and [Gibson cloning primers](#/gibson) add hairpin, self-dimer and cross-dimer &Delta;G diagnostics, nearest-neighbour Tm for the Gibson annealing region, a bulk oligo order CSV, tours, manuals and formula cards.
 
 ## 6.3.0 (2026-12-23)

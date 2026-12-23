@@ -22,6 +22,13 @@
     {
       "version": "6.4.0",
       "date": "2026-12-23",
+      "title": "DNA/RNA sequence converter",
+      "text": "turns a pasted sequence into its complement (3&prime;&rarr;5&prime;), reverse, reverse complement, mRNA (coding or template strand) and…",
+      "href": "#/sequence-converter"
+    },
+    {
+      "version": "6.4.0",
+      "date": "2026-12-23",
       "title": "In-silico cloning simulator",
       "text": "now draws the assembled plasmid as a circular or linear SVG map with base coordinates, cut positions, insert junctions and the reading…",
       "href": "#/cloning-sim"
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "is the headline of this release line: 6.1.0 rolls up everything since 5.19.0, namely the 6.0.0 cluster × marker Z-score heatmap with…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "6.0.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "adds four advanced modules: a cluster × marker Z-score heatmap (SVG and PNG export, exact medians on hover) with a differential cluster…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["stat-test","barplot","survival-analysis","roc-auc","cloning-sim","primer-designer","gibson"];
+  root.XK.recentTools = ["stat-test","barplot","survival-analysis","roc-auc","sequence-converter","cloning-sim","primer-designer","gibson"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -87,6 +87,9 @@
     + '<circle cx="7.5" cy="9.5" r="1.3"/><circle cx="12" cy="9.5" r="1.3"/><circle cx="16.5" cy="9.5" r="1.3"/>'
     + '<circle cx="7.5" cy="14.5" r="1.3"/><circle cx="12" cy="14.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="16.5" cy="14.5" r="1.3" fill="currentColor" stroke="none"/>';
 
+  // Two antiparallel strands with rungs: the sequence converter.
+  I["sequence-converter"] = '<path d="M3 8h14"/><path d="M14 5l3 3-3 3"/><path d="M21 16H7"/><path d="M10 13l-3 3 3 3"/><path d="M7 8v8M12 8v8M17 8v8" stroke-width="1" opacity=".6"/>';
+
   // A tube with beads at the wall and a size curve: magnetic bead cleanup.
   I["bead-cleanup-simulator"] = '<path d="M8 3h5v12a2.5 2.5 0 0 1-5 0z"/><circle cx="9.6" cy="12" r=".9" fill="currentColor" stroke="none"/>'
     + '<circle cx="9.6" cy="14.5" r=".9" fill="currentColor" stroke="none"/><path d="M16 20c1-1 1.5-6 3-6s1.5 4 2.500 4"/><path d="M15.5 20.5h6"/>';

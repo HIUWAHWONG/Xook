@@ -160,7 +160,7 @@
   "date": "2026-12-23"
  },
  "recipes.html": {
-  "hash": "71a08ddfada6a989",
+  "hash": "b9f367c5bee0298a",
   "date": "2026-12-23"
  },
  "1-kb-plus-dna-ladder-reference.html": {
@@ -244,7 +244,7 @@
   "date": "2026-12-23"
  },
  "reference.html": {
-  "hash": "1422f724d63eebac",
+  "hash": "7ec35dd6a9ca4e8b",
   "date": "2026-12-23"
  },
  "guide-qpcr-experimental-design-miqe.html": {
@@ -308,11 +308,11 @@
   "date": "2026-12-23"
  },
  "guides.html": {
-  "hash": "68ccad54cecf905a",
+  "hash": "2f3f9045193f2765",
   "date": "2026-12-23"
  },
  "index.html": {
-  "hash": "a5fd430f51328976",
+  "hash": "9735e94883dddfc6",
   "date": "2026-12-23"
  },
  "acid-base-molarity-calculator.html": {
@@ -376,15 +376,15 @@
   "date": "2026-12-23"
  },
  "ab1-viewer-calculator.html": {
-  "hash": "80748c5ef7e0fe8c",
+  "hash": "3ba81d7caf3ba6b9",
   "date": "2026-12-23"
  },
  "codon-opt-calculator.html": {
-  "hash": "8aa93c86c7b3bd4d",
+  "hash": "3521f846dff98a8d",
   "date": "2026-12-23"
  },
  "crispr-calculator.html": {
-  "hash": "aa1013401b7b3cb6",
+  "hash": "ab8cf9284e2a6751",
   "date": "2026-12-23"
  },
  "de-analysis-calculator.html": {
@@ -404,7 +404,11 @@
   "date": "2026-12-23"
  },
  "seq-tools-calculator.html": {
-  "hash": "0f17a951d926ac6c",
+  "hash": "c6fff55686db3956",
+  "date": "2026-12-23"
+ },
+ "sequence-converter-calculator.html": {
+  "hash": "d9b58c68285cd66d",
   "date": "2026-12-23"
  },
  "doseresponse-calculator.html": {
@@ -496,7 +500,7 @@
   "date": "2026-12-23"
  },
  "primer-designer-calculator.html": {
-  "hash": "059ba869cfcb1774",
+  "hash": "2bd4ca407e104134",
   "date": "2026-12-23"
  },
  "pcr-mix-calculator.html": {
@@ -528,7 +532,7 @@
   "date": "2026-12-23"
  },
  "oligo-calculator.html": {
-  "hash": "e6596318191e7a16",
+  "hash": "676d20e85f94cf92",
   "date": "2026-12-23"
  },
  "dimer-calculator.html": {
@@ -576,7 +580,7 @@
   "date": "2026-12-23"
  },
  "msa-viewer-calculator.html": {
-  "hash": "325ab430ef34d3bb",
+  "hash": "cda825845d74b5c5",
   "date": "2026-12-23"
  },
  "serial-dilution-calculator.html": {
