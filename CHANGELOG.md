@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.3.0 (2026-12-23)
+
+- [DE analysis &amp; volcano](#/de-analysis) now draws a MA plot and a clustered Z-score heatmap of the top genes beside the volcano plot, with live |log2FC| and FDR sliders, click-to-highlight genes in all three figures, SVG and 600 dpi PNG export, a 5-step Guided Tour, a Quick Manual and formula cards citing Benjamini &amp; Hochberg 1995 and Love et al. 2014. [Gel densitometry](#/gel-densitometry) can integrate a band from a pasted lane profile with a rolling baseline or local lane background, adds method cards on normalisation and linearity, and sends normalized ratios to Stat Test or the bar plot. The [Bar &amp; dot plot](#/barplot) (4 steps) and the [Plate reader analyzer](#/plate-reader-analyzer) (5 steps, plus a Send to Barplot button) gain a Guided Tour and Quick Manual. Reference DOIs were entered as supplied or from memory and could not be checked offline.
+
 ## 6.2.0 (2026-12-23)
 
 - [Sanger CRISPR editing analyzer](#/crispr-edit) now shows aligned control and edited chromatograms with the 20-nt guide, PAM and cut site marked, fit R&sup2; and pre-cut background, and an indel plot from &minus;20 to +20 bp coloured by frameshift or in-frame (only &minus;10 to +10 bp are fitted; the rest are marked not fitted). It gains a 5-step Guided Tour, a Quick Manual with a cut-site diagram and &ldquo;How it&#39;s calculated&rdquo; cards with formulas and references. The [CRISPR sgRNA finder](#/crispr) adds Cas12a (5&prime;-TTTV), a mismatch specificity score within the pasted sequence, a 4-step tour, a manual, method cards and BbsI/BsmBI cloning oligo export. Reference DOIs were entered as supplied and could not be checked offline.

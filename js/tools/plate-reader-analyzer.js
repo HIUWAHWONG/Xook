@@ -219,7 +219,8 @@
               f ? btn("Send to Protein assay & Western loading", sendToWestern, "btn-arrow",
                 "Open the Western loading calculator with these sample concentrations (needs a mass concentration unit such as \u00b5g/mL)") : null,
               btn("Send to Stat Test", sendToStats, "btn-arrow", "Open the Stat Test analyzer with the replicate wells of each named group"),
-              btn("Send to ROC / AUC", sendToRoc, "btn-arrow", "Open the ROC analyzer with the replicate wells of each named group; choose the control and case groups there"))));
+              btn("Send to Barplot", sendToBar, "btn-arrow", "Open the bar plot with the replicate wells of each named group"),
+                    btn("Send to ROC / AUC", sendToRoc, "btn-arrow", "Open the ROC analyzer with the replicate wells of each named group; choose the control and case groups there"))));
         }
         const text = "Plate reader (" + matrix.format + "-well): blank " + A.fmt(result.blank) + ", " + (f ? (f.model === "linear" ? "linear" : "4PL") + " curve R\u00b2 " + f.r2.toFixed(4) : "no curve") + ", "
           + result.samples.length + " sample group" + (result.samples.length === 1 ? "" : "s") + ", " + result.qc.flagged + " above " + result.qc.cvLimit + "% CV";
@@ -241,6 +242,14 @@
         const payload = XK.pipeData.fromWellGroups(wells, unit());
         if (!payload) { XK.toast("A test needs at least two named groups with replicate wells (name the wells that are replicates the same)."); return; }
         XK.sendTo("stat-test", payload);
+      }
+
+      function sendToBar() {
+        if (!result) return;
+        const wells = Object.keys(result.wells).map((k) => result.wells[k]).filter((w) => w.type === "sample" || w.type === "control");
+        const payload = XK.pipeData.fromWellGroups(wells, unit());
+        if (!payload) { XK.toast("The bar plot needs at least two named groups with replicate wells (name the wells that are replicates the same)."); return; }
+        XK.sendTo("barplot", payload);
       }
 
       // ---- replicate wells -> ROC / AUC ----

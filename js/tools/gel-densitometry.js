@@ -37,8 +37,51 @@
 
       const stage = h("div", { class: "fig-stage" });
       let svg = null, last = null;
-      const statBtn = h("button", { type: "button", class: "btn btn-arrow", title: "Open the Stat Test analyzer with the replicate fold changes of every target" }, "Send Normalized Fold Changes to Stat Test");
-      const barBtn = h("button", { type: "button", class: "btn btn-arrow", title: "Open the bar plot with the fold changes of the target in the figure" }, "Send to Barplot");
+
+      // ---- Lane profile: integrate one band with a background model and add it to the table ----
+      const lpText = h("textarea", { rows: "4", class: "lp-profile", placeholder: "One intensity per pixel along the lane, top to bottom", "aria-label": "Lane profile" });
+      const lpLo = h("input", { type: "number", value: "28", min: "0", "aria-label": "Band start (pixel)" });
+      const lpHi = h("input", { type: "number", value: "48", min: "0", "aria-label": "Band end (pixel)" });
+      const lpWin = h("input", { type: "number", value: "41", min: "5", "aria-label": "Rolling window (pixels)" });
+      const lpMethod = F.select("rolling", [{ value: "rolling", label: "Rolling baseline" }, { value: "local", label: "Local lane background (line between band edges)" }, { value: "none", label: "None (raw sum)" }], () => lpRun());
+      const lpSample = h("input", { type: "text", value: "Lane 1", "aria-label": "Lane sample name" });
+      const lpGroup = h("input", { type: "text", value: "Control", "aria-label": "Lane group" });
+      const lpProt = h("input", { type: "text", value: "GAPDH", "aria-label": "Lane protein" });
+      const lpOut = h("div", { class: "lp-out" });
+      let lpLast = null;
+      const lpAdd = h("button", { type: "button", class: "btn", disabled: true }, "Add band to table");
+      const lpLoad = h("button", { type: "button", class: "btn" }, "Load sample profile (simulated)");
+      lpLoad.addEventListener("click", () => { lpText.value = G.SAMPLE_PROFILE.join("\n"); lpLo.value = "28"; lpHi.value = "48"; lpRun(); });
+      [lpText, lpLo, lpHi, lpWin].forEach((el) => el.addEventListener("input", () => lpRun()));
+      lpAdd.addEventListener("click", () => {
+        if (!lpLast) return;
+        const line = [lpSample.value.trim() || "Lane", lpGroup.value.trim() || "Group", lpProt.value.trim() || "Protein", Math.round(lpLast.raw), Math.round(lpLast.background)].join("\t");
+        data.value = (data.value.replace(/\s+$/, "") + "\n" + line);
+        XK.toast("Band added: intensity " + Math.round(lpLast.raw) + ", background " + Math.round(lpLast.background));
+        run();
+      });
+      function lpRun() {
+        lpOut.textContent = ""; lpLast = null; lpAdd.disabled = true;
+        const prof = G.parseProfile(lpText.value);
+        if (prof.length < 10) { lpOut.appendChild(h("p", { class: "fig-hint" }, "Paste a lane profile (at least 10 pixels) or load the simulated one.")); return; }
+        const r = G.integrateBand(prof, parseInt(lpLo.value, 10), parseInt(lpHi.value, 10), lpMethod.value, { window: parseInt(lpWin.value, 10) || undefined });
+        if (r.error) { lpOut.appendChild(h("p", { class: "fig-error" }, r.error)); return; }
+        lpLast = r; lpAdd.disabled = false;
+        const NS = "http://www.w3.org/2000/svg", W = 300, H = 110, mx = Math.max.apply(null, prof) * 1.05 || 1;
+        const X = (i) => 6 + (i / (prof.length - 1)) * (W - 12), Y = (v) => H - 6 - (v / mx) * (H - 12);
+        const el = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+        const svgp = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", role: "img", "aria-label": "Lane profile with baseline", class: "fig-svg" });
+        let area = "M" + X(r.lo) + "," + Y(r.baseline[r.lo]);
+        for (let i = r.lo; i <= r.hi; i++) area += "L" + X(i) + "," + Y(prof[i]);
+        for (let i = r.hi; i >= r.lo; i--) area += "L" + X(i) + "," + Y(Math.min(prof[i], r.baseline[i]));
+        svgp.appendChild(el("path", { d: area + "Z", fill: "#2f7fb8", opacity: "0.35" }));
+        svgp.appendChild(el("polyline", { points: prof.map((v, i) => X(i) + "," + Y(v)).join(" "), fill: "none", stroke: "currentColor", "stroke-width": "1.2" }));
+        svgp.appendChild(el("polyline", { points: r.baseline.map((v, i) => X(i) + "," + Y(v)).join(" "), fill: "none", stroke: "#c43c36", "stroke-width": "1.2", "stroke-dasharray": "4 3" }));
+        lpOut.appendChild(svgp);
+        lpOut.appendChild(h("p", { class: "fig-hint" }, "Raw sum " + U.fmt(r.raw, 5) + ", background " + U.fmt(r.background, 5) + ", net " + U.fmt(r.net, 5) + " (blue area). Dashed red is the baseline. The window must cover the whole band and the rolling window must be wider than the band."));
+      }
+      const statBtn = h("button", { type: "button", class: "btn btn-arrow", title: "Open the Stat Test analyzer with the replicate fold changes of every target" }, "Send Normalized Ratios to Stat Test");
+      const barBtn = h("button", { type: "button", class: "btn btn-arrow", title: "Open the bar plot with the fold changes of the target in the figure" }, "Send Normalized Ratios to Barplot");
       const src = { id: "gel-densitometry", title: "Gel densitometry" };
       statBtn.addEventListener("click", () => {
         const payload = last && G.toPayload(last);
@@ -55,10 +98,18 @@
       const result = layout(root, { inputs: [] });   // the written method goes below the figure
 
       F.frame(root, {
-        controls: [h("div", { class: "field" }, h("label", null, "Bands"), data.el), sampleBtn, sampleNote, loadSel.el, targetBox, ctrlSel.el, figSel.el],
+        controls: [h("div", { class: "field" }, h("label", null, "Bands"), data.el), sampleBtn, sampleNote,
+          h("details", { class: "card gd-profile" }, h("summary", null, "Measure a band from a lane profile (optional)"),
+            h("p", { class: "fig-hint" }, "Export a lane profile (intensity along the lane) from your imaging software, paste it, set the band window, and pick a background model. The band is added to the table as intensity and background."),
+            lpText, lpLoad,
+            h("div", { class: "fig-opts" }, F.field("Band start (px)", lpLo), F.field("Band end (px)", lpHi)),
+            h("div", { class: "fig-opts" }, F.field("Background", lpMethod), F.field("Rolling window (px)", lpWin)),
+            h("div", { class: "fig-opts" }, F.field("Sample", lpSample), F.field("Group", lpGroup), F.field("Protein", lpProt)),
+            lpOut, lpAdd), loadSel.el, targetBox, ctrlSel.el, figSel.el],
         stage: [stage, F.exportBar(() => svg, "densitometry", [], { source: () => sourceData() }), sendRow, saveRow],
         below: result.closest(".card") || result,
       });
+      root.appendChild(h("details", { class: "card method gd-how" }, h("summary", null, "How it\u2019s calculated"), XK.tourContent.methodsEl(XK.tourContent.GEL_METHODS)));
 
       /** Keep a select's options in step with a list without disturbing the choice already made. */
       function syncSelect(sel, values, firstLabel) {
@@ -185,6 +236,7 @@
         });
       }
 
+      lpRun();
       run();
     },
   });
