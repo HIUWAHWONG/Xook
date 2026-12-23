@@ -32,11 +32,15 @@ test("brand PNGs have the asked sizes and are opaque", () => {
   }
 });
 
-test("the social banner is plain shapes and text, with no emoji (the repository-wide legal scan covers brand names)", () => {
-  const svg = read("icons/og-image.svg");
-  assert.match(svg, /viewBox="0 0 1200 630"/);
-  assert.ok(!/\p{Extended_Pictographic}/u.test(svg + read("favicon.svg")), "emoji found");
-  assert.ok(!/<image|href=/i.test(svg), "no external or embedded images");
+test("the social cover is the supplied PNG, referenced by every social meta tag, and the generator never writes it", () => {
+  assert.ok(!fs.existsSync(path.join(ROOT, "icons/og-image.svg")), "the old generated banner SVG is gone");
+  assert.ok(!/og-image/.test(read("scripts/render-brand.mjs").replace(/^\/\/.*$/gm, "")), "render-brand must not touch og-image");
+  for (const f of ["index.html", "scripts/page-template.html", "scripts/static-template.html"]) {
+    const h = read(f);
+    assert.match(h, /property="og:image" content="(https:\/\/xook\.uk|\{\{SITE\}\})\/icons\/og-image\.png"/, f);
+    assert.match(h, /name="twitter:image" content="(https:\/\/xook\.uk|\{\{SITE\}\})\/icons\/og-image\.png"/, f);
+  }
+  assert.ok(!/\p{Extended_Pictographic}/u.test(read("favicon.svg")), "emoji found");
 });
 
 test("the header mark is the split X on a white tile and the manifest points at real icons", () => {
