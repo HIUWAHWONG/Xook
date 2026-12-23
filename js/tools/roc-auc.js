@@ -174,6 +174,10 @@
         if (neg.length < 10 || pos.length < 10) warn.push("With fewer than 10 values in a group (" + neg.length + " controls, " + pos.length + " cases) the intervals are unreliable and the optimal cutoff will not hold up in new samples.");
         if (res.auc === 1 || res.auc === 0) warn.push("The groups do not overlap, so the DeLong interval collapses to a point; read that as \u201cperfect in this sample\u201d, not as certainty.");
         const wEl = XK.benchAlerts(warn); if (wEl) readout.appendChild(wEl);
+        const pairName = names[iPos] + " vs " + names[iNeg];
+        readout.appendChild(h("div", { class: "tube-save-row" },
+          h("span", null, "AUC ", h("b", null, fmt(res.auc, 3)), XK.tubes.saveButton({ name: "AUC " + pairName, value: res.auc, unit: "AUC", toolId: "roc-auc" })),
+          h("span", null, "Youden cutoff ", h("b", null, ge + " " + fmt(res.youden.cutoff, 4)), XK.tubes.saveButton({ name: "Cutoff " + pairName, value: res.youden.cutoff, unit: "a.u.", toolId: "roc-auc" }))));
         readout.appendChild(h("h3", null, "2. Optimal cutoff (Youden)"));
         readout.appendChild(h("p", null, "Positive when the value is " + ge + " " + fmt(res.youden.cutoff, 4) + ": sensitivity " + pc(res.youden.sens) + ", specificity " + pc(res.youden.spec) + ", J = " + fmt(res.youden.j, 3) + ". Where several cutoffs share the highest J, the strictest is shown."));
         readout.appendChild(h("h3", null, "3. Confusion matrix at cutoff " + ge + " " + fmt(cut, 4) + (isOpt ? " (Youden optimum)" : "")));

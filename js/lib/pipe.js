@@ -176,7 +176,7 @@
   function statusBar(sourceTitle, summary) {
     const h = XK.ui.h;
     const bar = h("div", { class: "pipe-bar", role: "status" },
-      h("span", { class: "pipe-text" }, "Imported from " + sourceTitle + (summary ? " \u00b7 " + summary : "")));
+      h("span", { class: "pipe-text" }, "Loaded from " + sourceTitle + (summary ? " \u00b7 " + summary : "")));
     const x = h("button", { type: "button", class: "pipe-x", "aria-label": "Clear this notice", title: "Clear this notice" }, "Clear");
     x.addEventListener("click", () => bar.remove());
     bar.appendChild(x);

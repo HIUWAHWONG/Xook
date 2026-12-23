@@ -171,6 +171,10 @@
         });
         readout.appendChild(h("h3", null, "1. Survival by group"));
         readout.appendChild(tbl(["Group", "n", "Events", "Censored", "Median survival" + (unit ? " (" + unit + ")" : "") + ", 95% CI"].concat(at > 0 ? ["S(" + at + ")"] : []), rows));
+        const medians = groups.filter((g) => g.km.median !== null);
+        if (medians.length) readout.appendChild(h("div", { class: "tube-save-row" }, h("span", null, "Median survival:"), medians.map((g) =>
+          h("span", null, g.name + " ", h("b", null, fmtT(g.km.median) + (unit ? " " + unit : "")),
+            XK.tubes.saveButton({ name: g.name + " median survival", value: g.km.median, unit: unit || "time", toolId: "survival-analysis" })))));
         const warn = [];
         if (parsed.dropped.length) warn.push(parsed.dropped.length + " row" + (parsed.dropped.length === 1 ? " was" : "s were") + " left out: row " + parsed.dropped.slice(0, 3).map((d) => d.row + " (" + d.why + ")").join(", ") + (parsed.dropped.length > 3 ? ", \u2026" : "") + ".");
         groups.forEach((g) => {

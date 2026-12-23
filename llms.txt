@@ -40,7 +40,7 @@ Xook has 78 free browser-based calculators and tools, 12 methodology guides, 40 
 - [Enrichment dot & bar plot](https://xook.uk/enrichment-plot): Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.
 - [Enzyme kinetics & inhibitors](https://xook.uk/enzyme-kinetics): See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings.
 - [Expression heatmap](https://xook.uk/heatmap): Generate row-scaled Z-score expression heatmaps from CSV/TSV matrices locally in your browser.
-- [FCS flow cytometry analyzer](https://xook.uk/fcs-viewer): Open .fcs files in your browser, gate them across tubes, compensate and report counts, % parent and MFI.
+- [FCS flow cytometry analyzer](https://xook.uk/fcs-viewer): Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.
 - [Gene Venn diagram](https://xook.uk/venn): Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams.
 - [Kaplan-Meier Survival Analysis](https://xook.uk/survival-analysis): Plots Kaplan-Meier curves with censor ticks, confidence bands and a number-at-risk table, and reports median survival, the log-rank test and the hazard ratio.
 - [Multi-panel figure assembler](https://xook.uk/figure-assembler): Place up to eight pinned figures on a Nature, Cell, Science or PNAS grid with y-axis spines aligned, then export an Illustrator SVG or a 600 dpi PNG.

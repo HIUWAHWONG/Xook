@@ -51,11 +51,12 @@
         XK.sendTo("barplot", payload, src);
       });
       const sendRow = h("div", { class: "result-actions" }, statBtn, barBtn);
+      const saveRow = h("div", { class: "tube-save-row" });
       const result = layout(root, { inputs: [] });   // the written method goes below the figure
 
       F.frame(root, {
         controls: [h("div", { class: "field" }, h("label", null, "Bands"), data.el), sampleBtn, sampleNote, loadSel.el, targetBox, ctrlSel.el, figSel.el],
-        stage: [stage, F.exportBar(() => svg, "densitometry", [], { source: () => sourceData() }), sendRow],
+        stage: [stage, F.exportBar(() => svg, "densitometry", [], { source: () => sourceData() }), sendRow, saveRow],
         below: result.closest(".card") || result,
       });
 
@@ -118,6 +119,7 @@
       }
 
       function run() {
+        saveRow.textContent = "";
         compute(result, () => {
           const parsed = G.parse(data.value);
           const rows = parsed.rows;
@@ -135,6 +137,13 @@
           syncSelect(figSel, res.targets.map((t) => t.protein));
           if (!figSel.value()) figSel.select.value = res.targets[0].protein;
           draw(res);
+          // Compact "+ Save Tube" buttons: the mean normalized fold change of every group for the target on the figure.
+          const ft = figTarget(res);
+          saveRow.textContent = "";
+          saveRow.appendChild(h("span", null, ft.protein + " fold change vs " + res.control + ":"));
+          ft.groups.forEach((g) => { if (g.mean === null || !isFinite(g.mean)) return;
+            saveRow.appendChild(h("span", null, g.name + " ", h("b", null, U.fmt(g.mean, 3) + "\u00d7"),
+              XK.tubes.saveButton({ name: ft.protein + " fold " + g.name, value: g.mean, unit: "fold", toolId: "gel-densitometry" }))); });
 
           const f = (v, d) => (v === null || !isFinite(v) ? "\u2014" : U.fmt(v, d || 3));
           const body = [];

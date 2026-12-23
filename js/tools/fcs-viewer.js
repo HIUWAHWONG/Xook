@@ -33,7 +33,7 @@
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Data & plots",
     needs: ["plot", "figui", "grid", "fcs", "fcsgate", "fcsfit"],
     remember: false,
-    summary: "Open .fcs files in your browser, gate them across tubes, compensate and report counts, % parent and MFI.",
+    summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
     render(root) {
       const F = XK.figui, P = XK.fcs, G = XK.fcsGate, FIT = XK.fcsFit;
@@ -76,7 +76,7 @@
         if (m) {
           const r = P.compensate(t.ds.columns, t.ds.channels, m);
           columns = r.columns; applied = r.applied; reason = r.reason || "";
-        } else if (state.comp) reason = "this tube carries no spillover matrix";
+        } else if (state.comp) reason = "this FCS sample carries no spillover matrix";
         const entry = { key, columns, applied, reason };
         cache.set(t.id, entry);
         return entry;
@@ -155,7 +155,7 @@
       const addIn = h("input", { type: "file", accept: ".fcs,.lmd", multiple: "multiple", hidden: "hidden" });
       addIn.setAttribute("data-no-remember", "1");
       addIn.addEventListener("change", () => { readFiles(addIn.files); addIn.value = ""; });
-      const addBtn = h("button", { type: "button", class: "btn fcs-add", title: "Open more .fcs files as new tubes" }, XK.ui.glyph("plus", 14), h("span", null, "Add .fcs"));
+      const addBtn = h("button", { type: "button", class: "btn fcs-add", title: "Open more .fcs files as new FCS samples" }, XK.ui.glyph("plus", 14), h("span", null, "Add .fcs"));
       addBtn.addEventListener("click", () => addIn.click());
       const drop = h("div", { class: "ab1-drop fcs-drop" }, h("b", null, "Drop one or more .fcs files here"),
         h("span", null, "FCS 2.0, 3.0 and 3.1. Read in this browser and never sent anywhere."), fileIn);
@@ -170,7 +170,7 @@
       const ptSlider = F.slider("Point size", { min: 1, max: 4, step: 0.5, value: 2, format: (v) => v + " px", onChange: (v) => { state.ptSize = v; draw(); } });
       const labelsBox = F.checkbox("Show gate labels", true, (e) => { state.showLabels = e.target.checked; draw(); });
       const ySel = sel("", [], () => { state.yName = ySel.value; syncKinds(); redraw(); });
-      const modeSel = sel("pseudocolor", [{ value: "pseudocolor", label: "Pseudocolor density" }, { value: "contour", label: "Contour" }, { value: "hist", label: "Overlaid histogram (all tubes)" }], () => { state.mode = modeSel.value; redraw(); });
+      const modeSel = sel("pseudocolor", [{ value: "pseudocolor", label: "Pseudocolor density" }, { value: "contour", label: "Contour" }, { value: "hist", label: "Overlaid histogram (all FCS samples)" }], () => { state.mode = modeSel.value; redraw(); });
       const KIND_OPTS = [{ value: "linear", label: "Linear" }, { value: "log10", label: "Log10" }, { value: "asinh", label: "asinh(x / cofactor)" }];
       const xKind = sel("asinh", KIND_OPTS, () => { const c = chanOf(state.xName); if (c) state.kind[c.name] = xKind.value; redraw(); });
       const yKind = sel("asinh", KIND_OPTS, () => { const c = chanOf(state.yName); if (c) state.kind[c.name] = yKind.value; redraw(); });
@@ -202,7 +202,7 @@
       }
 
       // ---------- tube strip ----------
-      const strip = h("div", { class: "fcs-strip", role: "tablist", "aria-label": "Sample tubes" });
+      const strip = h("div", { class: "fcs-strip", role: "tablist", "aria-label": "FCS samples" });
       const tubeCard = h("div", { class: "fcs-tubecard" });
       function removeTube(i) {
         const t = state.tubes[i]; if (!t) return;
@@ -224,7 +224,7 @@
           const dot = h("span", { class: "fcs-tube-dot", style: "background:" + TUBE_COLOURS[i % TUBE_COLOURS.length] });
           let nameEl;
           if (t.renaming) {
-            nameEl = h("input", { type: "text", class: "fcs-tube-edit", "aria-label": "Tube name" });
+            nameEl = h("input", { type: "text", class: "fcs-tube-edit", "aria-label": "FCS sample name" });
             nameEl.setAttribute("data-no-remember", "1");
             nameEl.value = t.name;
             let done = false;
@@ -234,14 +234,14 @@
             nameEl.addEventListener("click", (e) => e.stopPropagation());
             setTimeout(() => { nameEl.focus(); nameEl.select(); }, 0);
           } else {
-            nameEl = h("button", { type: "button", class: "fcs-tube-name", title: active ? "Click to rename this tube" : "Open this tube" }, t.name);
+            nameEl = h("button", { type: "button", class: "fcs-tube-name", title: active ? "Click to rename this FCS sample" : "Open this FCS sample" }, t.name);
             nameEl.addEventListener("click", (e) => { e.stopPropagation(); if (active) { t.renaming = true; renderStrip(); } else { state.active = i; afterTubes(false); } });
           }
           const role = sel(t.role, ROLES.map((r) => ({ value: r[0], label: r[1] })), () => setRole(t, role.value));
           role.className = "fcs-tube-role";
-          role.setAttribute("aria-label", "Role of tube " + t.name);
+          role.setAttribute("aria-label", "Role of FCS sample " + t.name);
           role.addEventListener("click", (e) => e.stopPropagation());
-          const del = h("button", { type: "button", class: "fcs-tube-del", title: "Remove tube " + t.name, "aria-label": "Remove tube " + t.name }, XK.ui.glyph("close", 12));
+          const del = h("button", { type: "button", class: "fcs-tube-del", title: "Remove FCS sample " + t.name, "aria-label": "Remove FCS sample " + t.name }, XK.ui.glyph("close", 12));
           del.addEventListener("click", (e) => { e.stopPropagation(); removeTube(i); });
           const pill = h("div", { class: "fcs-tube" + (active ? " is-active" : ""), role: "tab", tabindex: "0", "aria-selected": active ? "true" : "false" },
             dot, h("div", { class: "fcs-tube-body" }, nameEl, h("div", { class: "fcs-tube-sub" }, h("span", { class: "fcs-tube-meta" }, t.ds.count.toLocaleString("en-US") + " ev."), role)), del);
@@ -254,7 +254,7 @@
         tubeCard.textContent = "";
         const t = activeTube();
         if (!t) return;
-        tubeCard.appendChild(h("h3", null, "Tube details: " + t.name));
+        tubeCard.appendChild(h("h3", null, "FCS sample details: " + t.name));
         if (t.role === "single") {
           const chs = t.ds.channels.filter((c) => !c.isScatter && !c.isTime);
           const st = sel(t.stain >= 0 ? t.ds.channels[t.stain].name : "", chs.map((c) => ({ value: c.name, label: c.label })), () => { t.stain = chanIndex(t.ds, st.value); renderComp(); });
@@ -262,7 +262,7 @@
         }
         const bits = [t.ds.version, t.ds.cytometer, t.ds.date, "byte order " + t.ds.byteOrder, "type " + t.ds.dataType, t.ds.spill ? "$SPILLOVER present (" + t.ds.spill.names.length + " channels)" : "no spillover matrix"].filter(Boolean);
         tubeCard.appendChild(h("p", { class: "fig-hint" }, bits.join(" \u00b7 ")));
-        if (t.ds.simulated) tubeCard.appendChild(h("p", { class: "fig-hint" }, "Simulated tube: generated by Xook for practice, not measured on a cytometer and not patient data."));
+        if (t.ds.simulated) tubeCard.appendChild(h("p", { class: "fig-hint" }, "Simulated FCS sample: generated by Xook for practice, not measured on a cytometer and not patient data."));
         const warn = (t.notes || []).concat(columnsOf(t).reason && state.comp ? ["Compensation not applied: " + columnsOf(t).reason + "."] : []);
         if (warn.length) tubeCard.appendChild(h("details", { class: "fcs-notes" }, h("summary", null, warn.length + " note" + (warn.length === 1 ? "" : "s") + " from the reader"), h("ul", null, warn.map((w) => h("li", null, w)))));
       }
@@ -297,13 +297,13 @@
         const singles = state.tubes.filter((t) => t.role === "single");
         const unst = state.tubes.find((t) => t.role === "unstained");
         const out = [h("h3", null, "Compensation"), spillBadge(), compBox, F.field("Matrix source", compSrc)];
-        out.push(h("p", { class: "fig-hint" }, "Tag tubes as Single-stain control (and one as Unstained control) in the tube panel, then compute a matrix. E_comp = E_raw \u00d7 S\u207b\u00b9 is applied to the linear values."));
-        const compute = btn("Compute spillover from " + singles.length + " single-stain tube" + (singles.length === 1 ? "" : "s"), () => {
+        out.push(h("p", { class: "fig-hint" }, "Tag FCS samples as Single-stain control (and one as Unstained control) in the FCS sample panel, then compute a matrix. E_comp = E_raw \u00d7 S\u207b\u00b9 is applied to the linear values."));
+        const compute = btn("Compute spillover from " + singles.length + " single-stain FCS sample" + (singles.length === 1 ? "" : "s"), () => {
           errorEl.textContent = "";
           try {
             const chans = state.tubes[0].ds.channels;
             const stains = singles.map((t) => ({ name: t.name, channel: t.stain, columns: columnsRaw(t), count: t.ds.count }));
-            if (stains.some((s) => !(s.channel >= 0))) throw new Error("Choose the stained channel for every single-stain tube.");
+            if (stains.some((s) => !(s.channel >= 0))) throw new Error("Choose the stained channel for every single-stain FCS sample.");
             const r = G.spilloverFromSingleStains(stains, unst ? { columns: unst.ds.columns, count: unst.ds.count } : null, chans, { cofactor: state.globalCof });
             state.custom = { names: r.names, matrix: r.matrix };
             state.customNote = "computed " + Date.now();
@@ -481,7 +481,7 @@
       }
       const starterBtn = btn("Quick-Suggest Starter Gates", () => {
         errorEl.textContent = "";
-        const t = activeTube(); if (!t) { errorEl.textContent = "Open a tube first."; return; }
+        const t = activeTube(); if (!t) { errorEl.textContent = "Open an FCS sample first."; return; }
         const s = G.starterGates(columnsOf(t).columns, t.ds.channels, t.ds.count);
         if (!s.gates.length) { errorEl.textContent = s.notes.join(" "); return; }
         state.gates = state.gates.filter((g) => !/^g_(cells|singlets)$/.test(g.id)).concat(s.gates);
@@ -545,7 +545,7 @@
         state.gates.push(g);
         boolName.value = "";
         invalidate(); refreshAll();
-        statusEl.textContent = "Boolean gate added. It is evaluated on every tube, so it appears in the batch statistics table; % Parent is the share of all events.";
+        statusEl.textContent = "Boolean gate added. It is evaluated on every FCS sample, so it appears in the batch statistics table; % Parent is the share of all events.";
       }, "btn-primary", "Combine two gates event by event: AND keeps events in both, OR keeps events in either, AND NOT keeps events in A that are not in B");
       const boolCard = h("div", { class: "fcs-bool" }, h("h3", null, "Boolean gate"),
         h("div", { class: "fcs-opts1" }, F.field("Gate A", boolA), F.field("Operation", boolOp), F.field("Gate B", boolB), F.field("Name", boolName)),
@@ -1025,7 +1025,7 @@
         statsHost.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-table" },
           h("thead", null, h("tr", null, head.map((c) => h("th", null, c)))),
           h("tbody", null, rows.map((r) => h("tr", { class: r.ok === false ? "is-missing" : null },
-            h("td", null, r.sample), h("td", null, r.gate + (r.ok === false ? " (channel not in tube)" : "")),
+            h("td", null, r.sample), h("td", null, r.gate + (r.ok === false ? " (channel not in FCS sample)" : "")),
             h("td", { style: "font-variant-numeric:tabular-nums" }, r.events.toLocaleString("en-US")),
             h("td", { style: "font-variant-numeric:tabular-nums" }, f1(r.pctParent, 2)), h("td", { style: "font-variant-numeric:tabular-nums" }, f1(r.pctTotal, 2)),
             h("td", { style: "font-variant-numeric:tabular-nums" }, f1(r.mean, 1)), h("td", { style: "font-variant-numeric:tabular-nums" }, f1(r.median, 1)),
@@ -1037,15 +1037,15 @@
         const sendBtn = btn("Send Gate Stats to Barplot", () => {
           const samples = new Set(state.tubes.filter((q) => q.role === "sample").map((q) => q.name));
           const payload = XK.pipeData.fromGateStats(lastRows.filter((r) => samples.has(r.sample)), state.metric);
-          if (!payload) { errorEl.textContent = "Draw at least one gate on a sample tube first."; return; }
+          if (!payload) { errorEl.textContent = "Draw at least one gate on an FCS sample first."; return; }
           XK.sendTo("barplot", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
         }, "btn-primary btn-arrow", "Open the bar plot with one bar per sample and gate; the unit (%) travels with the numbers");
         const testBtn = btn("Send to Stat Test", () => {
           const samples = new Set(state.tubes.filter((q) => q.role === "sample").map((q) => q.name));
           const payload = XK.pipeData.fromGateGroups(lastRows.filter((r) => samples.has(r.sample)), { channel: mfiC ? mfiC.label : "" });
-          if (!payload) { errorEl.textContent = "A test needs at least two groups with replicates: load several sample tubes whose names end in a number (Ctrl_1, Ctrl_2, Treated_1, Treated_2) and draw a gate."; return; }
+          if (!payload) { errorEl.textContent = "A test needs at least two groups with replicates: load several FCS samples whose names end in a number (Ctrl_1, Ctrl_2, Treated_1, Treated_2) and draw a gate."; return; }
           XK.sendTo("stat-test", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
-        }, "btn-arrow", "Open the Stat Test analyzer with % of parent and MFI per gate; tubes whose names end in a number are pooled into one group");
+        }, "btn-arrow", "Open the Stat Test analyzer with % of parent and MFI per gate; FCS samples whose names end in a number are pooled into one group");
         const rocBtn = btn("Send to ROC / AUC", () => {
           const gate = state.activeGate ? state.gates.find((g) => g.id === state.activeGate) : null;
           const items = [];
@@ -1059,10 +1059,10 @@
             items.push({ name: q.name, values: vals });
           }
           const payload = XK.pipeData.fromValueGroups(items, { label: (mfiC ? mfiC.label : "Channel") + (gate ? " in " + gate.name : ", all events"), yLabel: (mfiC ? mfiC.label : "Intensity") + " (a.u.)", unit: "a.u.",
-            note: "Event intensities of " + (mfiC ? mfiC.label : "the MFI channel") + (gate ? " inside the gate \u201c" + gate.name + "\u201d" : " (all events)") + ", one column per tube. Events from one tube are not independent samples." });
-          if (!payload || payload.datasets[0].groups.length < 2) { errorEl.textContent = "Load at least two tubes (for example a negative control and a positive sample) that carry the MFI channel."; return; }
+            note: "Event intensities of " + (mfiC ? mfiC.label : "the MFI channel") + (gate ? " inside the gate \u201c" + gate.name + "\u201d" : " (all events)") + ", one column per FCS sample. Events from one FCS sample are not independent samples." });
+          if (!payload || payload.datasets[0].groups.length < 2) { errorEl.textContent = "Load at least two FCS samples (for example a negative control and a positive sample) that carry the MFI channel."; return; }
           XK.sendTo("roc-auc", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
-        }, "btn-arrow", "Open the ROC analyzer with the events of the MFI channel, one column per tube; choose which tube is the control and which the case group there");
+        }, "btn-arrow", "Open the ROC analyzer with the events of the MFI channel, one column per FCS sample; choose which FCS sample is the control and which the case group there");
         statsHost.appendChild(h("div", { class: "result-actions" },
           btn("Batch Stats (.csv)", () => XK.data.download("fcs-batch-stats.csv", G.batchCSV(lastRows, mfiC && mfiC.label), "text/csv;charset=utf-8")),
           F.field("Barplot value", metric), sendBtn, testBtn, rocBtn));
@@ -1073,6 +1073,12 @@
             const bar = XK.formulaBar("FCS gating, " + t.name + ": " + last.name + " " + f1(r.pctParent, 2) + "% of parent (" + r.events.toLocaleString("en-US") + " of " + t.ds.count.toLocaleString("en-US") + " events)"
               + (mfiC ? "; median " + mfiC.label + " " + f1(r.median, 1) + ", gMFI " + na(r.gmean, 1) + ", rCV " + na(r.rcv, 1) + "%" : ""));
             if (bar) statsHost.appendChild(bar);
+            // Compact "+ Save Tube" buttons for the active FCS sample and gate (one number each, with its unit).
+            const mk = (metric, val, unit) => XK.tubes.saveButton({ name: () => metric + " " + last.name + " " + t.name, value: val, unit, toolId: "fcs-viewer" });
+            const bits = [h("span", null, "% Parent ", h("b", null, f1(r.pctParent, 2) + "%"), mk("% Parent", r.pctParent, "%"))];
+            if (mfiC && isFinite(r.median)) bits.push(h("span", null, "Median MFI ", h("b", null, f1(r.median, 1)), mk("Median MFI", r.median, "a.u.")));
+            if (mfiC && isFinite(r.gmean)) bits.push(h("span", null, "gMFI ", h("b", null, f1(r.gmean, 1)), mk("gMFI", r.gmean, "a.u.")));
+            statsHost.appendChild(h("div", { class: "tube-save-row" }, h("span", null, t.name + " \u00b7 " + last.name + ":"), bits));
           }
         }
         methodsRow.set(() => methodsText());
@@ -1092,10 +1098,10 @@
       function methodsText() {
         const ts = state.tubes, t = activeTube();
         return XK.methodsCite.build(() => [
-          "Flow cytometry list-mode files (" + (t ? t.ds.version : "FCS") + ", " + ts.length + " tube" + (ts.length === 1 ? "" : "s") + ") were read and analysed in the browser with Xook. "
+          "Flow cytometry list-mode files (" + (t ? t.ds.version : "FCS") + ", " + ts.length + " FCS sample" + (ts.length === 1 ? "" : "s") + ") were read and analysed in the browser with Xook. "
           + (state.comp ? "Compensation was applied as E_comp = E_raw \u00d7 S\u207b\u00b9 using " + (state.compSource === "custom" ? (state.customNote.indexOf("imported") === 0 ? "an imported matrix" : "a spillover matrix estimated from single-stain controls (median of positive minus negative events)") : "the $SPILLOVER matrix stored in each file") + ". " : "No compensation was applied. ")
           + "Axes were displayed as " + [...new Set(Object.values(state.kind).concat(["asinh"]))].join("/") + " (asinh cofactor " + state.globalCof + " unless set per channel); the transforms change the display and gate geometry only, and MFI is reported on linear values.",
-          "Gates (" + (state.gates.map((g) => g.name + " [" + (g.type === "bool" ? G.boolLabel(g, state.gates) : g.type) + "]").join(", ") || "none") + ") were drawn on a reference tube and applied unchanged to every tube. Counts, % parent, % total, mean, median and geometric mean MFI (events above zero), CV (SD / mean) and robust CV (1.4826 \u00d7 MAD / median) were calculated from all events, and the Stain Index [(median in \u2212 median out) / (2 \u00d7 robust SD out)] for 1D interval gates; at most 25,000 events per plot were drawn, chosen by a fixed stratified subsample. [Name the cytometer, fluorochromes and acquisition settings.]",
+          "Gates (" + (state.gates.map((g) => g.name + " [" + (g.type === "bool" ? G.boolLabel(g, state.gates) : g.type) + "]").join(", ") || "none") + ") were drawn on a reference FCS sample and applied unchanged to every FCS sample. Counts, % parent, % total, mean, median and geometric mean MFI (events above zero), CV (SD / mean) and robust CV (1.4826 \u00d7 MAD / median) were calculated from all events, and the Stain Index [(median in \u2212 median out) / (2 \u00d7 robust SD out)] for 1D interval gates; at most 25,000 events per plot were drawn, chosen by a fixed stratified subsample. [Name the cytometer, fluorochromes and acquisition settings.]",
         ].concat(fitMethods()));
       }
 
@@ -1111,8 +1117,8 @@
       const p0In = numIn("", "none", debounce(() => { state.fit.p0 = p0In.value; refreshFit(); }, 350));
       const afIn = numIn("", "auto", debounce(() => { state.fit.af = afIn.value; refreshFit(); }, 350));
       const cycleOpts = h("div", { class: "fcs-opts1" }, F.field("G1 peak position (channel units, blank = auto)", g1In));
-      const prolifOpts = h("div", { class: "fcs-opts1" }, F.field("Generations (maximum)", gensSel), F.field("Undivided peak from", p0Sel), F.field("Undivided peak intensity (overrides tube)", p0In),
-        F.field("Autofluorescence (blank = Unstained tube, else 0)", afIn));
+      const prolifOpts = h("div", { class: "fcs-opts1" }, F.field("Generations (maximum)", gensSel), F.field("Undivided peak from", p0Sel), F.field("Undivided peak intensity (overrides FCS sample)", p0In),
+        F.field("Autofluorescence (blank = Unstained FCS sample, else 0)", afIn));
       const fitScope = h("p", { class: "fig-hint" });
       const fitPane = h("div", null, h("h3", null, "Model fits"), F.field("Fit", fitModeSel), F.field("Channel", fitChan), cycleOpts, prolifOpts, fitScope);
       cycleOpts.hidden = true; prolifOpts.hidden = true;
@@ -1126,7 +1132,7 @@
         const chs = t ? t.ds.channels.filter((c) => !c.isScatter && !c.isTime) : [];
         setOptions(fitChan, chs.map((c) => ({ value: c.name, label: c.label })), state.fit.chan);
         if (chs.length && !chs.some((c) => c.name === state.fit.chan)) { state.fit.chan = fitChan.value || chs[0].name; fitChan.value = state.fit.chan; }
-        setOptions(p0Sel, [{ value: "auto", label: "Auto-detect (brightest peak)" }].concat(state.tubes.map((q) => ({ value: q.id, label: "Tube: " + q.name }))), state.fit.p0Tube);
+        setOptions(p0Sel, [{ value: "auto", label: "Auto-detect (brightest peak)" }].concat(state.tubes.map((q) => ({ value: q.id, label: "FCS sample: " + q.name }))), state.fit.p0Tube);
         if (!state.tubes.some((q) => q.id === state.fit.p0Tube)) { state.fit.p0Tube = "auto"; p0Sel.value = "auto"; }
       }
       function guessFitChannel(mode) {
@@ -1167,7 +1173,7 @@
         if (hit && hit.key === key) return hit.res;
         const ci = chanIndex(t.ds, f.chan);
         let res;
-        if (ci < 0) res = { ok: false, reason: "This tube has no " + (f.chan || "selected") + " channel." };
+        if (ci < 0) res = { ok: false, reason: "This FCS sample has no " + (f.chan || "selected") + " channel." };
         else {
           const col = columnsOf(t).columns[ci], mask = popMask(t, state.activeGate);
           if (f.mode === "cycle") {
@@ -1206,7 +1212,7 @@
         svgEl = svg; view = null; overlay = null;
         const popName = state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "All events";
         if (!res || !res.hist) {
-          g.appendChild(sv("text", { x: W / 2, y: H / 2, "text-anchor": "middle", "font-size": 14, fill: "#444" }, "No fit for this tube"));
+          g.appendChild(sv("text", { x: W / 2, y: H / 2, "text-anchor": "middle", "font-size": 14, fill: "#444" }, "No fit for this FCS sample"));
           legendEl.textContent = res ? res.reason : "";
           stage.appendChild(svg);
           return;
@@ -1327,9 +1333,9 @@
             ? [["Sub-G1", "% of all events", "%"], ["G0/G1", "% of cycling cells", "%"], ["S", "% of cycling cells", "%"], ["G2/M", "% of cycling cells", "%"]]
             : [["Division Index", "Division Index (mean divisions of original cells)", "divisions"], ["Proliferation Index", "Proliferation Index (mean divisions of dividing cells)", "divisions"], ["% Divided", "% of original cells that divided", "%"]];
           const payload = XK.pipeData.fromFitGroups(good.map((r) => ({ sample: r.t.name, values: r.vals })), defs.map((x) => ({ label: x[0], yLabel: x[1], unit: x[2] })));
-          if (!payload) { errorEl.textContent = "A test needs at least two groups with replicates: load several tubes whose names end in a number (Control_1, Control_2, Treated_1, Treated_2) and fit them."; return; }
+          if (!payload) { errorEl.textContent = "A test needs at least two groups with replicates: load several FCS samples whose names end in a number (Control_1, Control_2, Treated_1, Treated_2) and fit them."; return; }
           XK.sendTo("stat-test", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
-        }, "btn-arrow", "Open the Stat Test analyzer with the fitted values; tubes whose names end in a number are pooled into one group");
+        }, "btn-arrow", "Open the Stat Test analyzer with the fitted values; FCS samples whose names end in a number are pooled into one group");
         fitHost.appendChild(h("div", { class: "result-actions" },
           btn("Fit Results (.csv)", () => XK.data.download(cyc ? "fcs-cell-cycle-fit.csv" : "fcs-proliferation-fit.csv", fitCSV(rows, labels), "text/csv;charset=utf-8")),
           cyc ? null : F.field("Barplot value", sendSel), sendBar, sendTest));
@@ -1344,14 +1350,14 @@
       /** Source Data for the fit figure: histogram bins and model curves of the active tube. */
       function fitSource() {
         const t = activeTube(), res = t ? fitResult(t) : null;
-        if (!res || !res.hist) return { columns: ["Note"], rows: [["No fit for this tube"]], comments: [] };
+        if (!res || !res.hist) return { columns: ["Note"], rows: [["No fit for this FCS sample"]], comments: [] };
         const hst = res.hist, w = (hst.hi - hst.lo) / hst.bins, rnd = (v) => (isFinite(v) ? +v.toFixed(4) : "");
         const cols = ["Bin centre (" + (res.kind === "cycle" ? "linear" : "log10") + ")", "Events"];
         const comp = res.ok ? (res.kind === "cycle" ? [["G0/G1", res.curves.g1], ["S", res.curves.s], ["G2/M", res.curves.g2]] : res.curves.gens.map((a, k) => ["Gen " + k, a])) : [];
         comp.forEach((c) => cols.push("Model " + c[0])); if (res.ok) cols.push("Model total");
         const rows = [];
         for (let i = 0; i < hst.bins; i++) rows.push([rnd(hst.lo + (i + 0.5) * w), hst.counts[i]].concat(comp.map((c) => rnd(c[1][i])), res.ok ? [rnd(res.curves.total[i])] : []));
-        const notes = ["Tube: " + t.name, "Channel: " + state.fit.chan, "Model: " + (res.kind === "cycle" ? "Gaussian G0/G1 and G2/M plus Gaussian-broadened flat S phase" : "halving-intensity Gaussian mixture, equal widths in log10 space")];
+        const notes = ["FCS sample: " + t.name, "Channel: " + state.fit.chan, "Model: " + (res.kind === "cycle" ? "Gaussian G0/G1 and G2/M plus Gaussian-broadened flat S phase" : "halving-intensity Gaussian mixture, equal widths in log10 space")];
         if (res.ok && res.kind === "cycle") notes.push("G1 mean " + rnd(res.mu1) + ", G1 SD " + rnd(res.sigma1) + ", G2/G1 " + rnd(res.ratio), "Sub-G1 % of events " + rnd(res.subG1.pct));
         if (res.ok && res.kind === "prolif") notes.push("Undivided peak " + rnd(res.p0) + ", autofluorescence " + rnd(res.af) + ", width " + rnd(res.sigma) + " log10", "Division Index " + rnd(res.metrics.di) + ", Proliferation Index " + rnd(res.metrics.pi) + ", % Divided " + rnd(res.metrics.pctDivided));
         return { columns: cols, rows, comments: notes };
@@ -1360,10 +1366,10 @@
       // ---------- how it is calculated ----------
       const how = h("details", { class: "card fcs-how" }, h("summary", null, "How it\u2019s calculated"),
         h("p", null, "The reader follows the open ISAC FCS 2.0, 3.0 and 3.1 layout: header, TEXT, DATA. If the header\u2019s data offsets are 0 (files over 100 MB), they come from $BEGINDATA and $ENDDATA. The TEXT delimiter is read from the first byte and doubled delimiters are unescaped. Byte order, float, double and integer data (with bit-masking from $PnR), and ASCII data are supported. Log-amplified integer channels are converted to linear units."),
-        h("p", null, "Compensation multiplies the linear values of the matrix channels by the inverse of the spillover matrix (Gauss-Jordan). A matrix estimated from single-stain tubes uses, for each stain, (median of positive events \u2212 median of negative events) in every channel divided by the same difference in the stained channel."),
-        h("p", null, "Axes: Linear, Log10 (values at or below 1 sit on the axis floor) or asinh(x / cofactor), default cofactor 150. Time QC keeps the longest run of time bins whose event rate is 0.5\u20131.5\u00d7 the median. The FMO line is the 99th percentile of the FMO tube inside the same gate path."),
+        h("p", null, "Compensation multiplies the linear values of the matrix channels by the inverse of the spillover matrix (Gauss-Jordan). A matrix estimated from single-stain FCS samples uses, for each stain, (median of positive events \u2212 median of negative events) in every channel divided by the same difference in the stained channel."),
+        h("p", null, "Axes: Linear, Log10 (values at or below 1 sit on the axis floor) or asinh(x / cofactor), default cofactor 150. Time QC keeps the longest run of time bins whose event rate is 0.5\u20131.5\u00d7 the median. The FMO line is the 99th percentile of the FMO FCS sample inside the same gate path."),
         h("p", null, "Reported statistics use every event of the gated population in the MFI channel (compensated, linear values). Mean and median are the usual ones; CV% is the sample SD divided by the mean. gMFI is exp of the mean of ln(x) over the events with x > 0, and is N/A when none are positive. Robust CV% is 1.4826 \u00d7 MAD / median \u00d7 100, where MAD is the median absolute deviation from the median. For a 1D interval gate the Stain Index is (median of events in the gate \u2212 median of the rest of the parent) / (2 \u00d7 rSD of the rest), with rSD = 1.4826 \u00d7 MAD, taken in the interval\u2019s own channel; it is a separation score for titrations and detector settings, not a measure of positivity. Gates are tested by ray casting (an event is inside a polygon when a ray from it crosses an odd number of edges), in the axis space they were drawn in."),
-        h("p", { class: "fig-hint" }, "Scope: Xook reads open .fcs files and exports open .csv, .json, .svg and .png only. It is a lightweight viewer for checking, gating and reporting a handful of tubes; it is not a validated clinical analysis system, and files from instruments that deviate from the standard may need a different export."));
+        h("p", { class: "fig-hint" }, "Scope: Xook reads open .fcs files and exports open .csv, .json, .svg and .png only. It is a lightweight viewer for checking, gating and reporting a handful of FCS samples; it is not a validated clinical analysis system, and files from instruments that deviate from the standard may need a different export."));
 
       // ---------- workflow hints ----------
       const stepsEl = h("div", { class: "fcs-steps" });

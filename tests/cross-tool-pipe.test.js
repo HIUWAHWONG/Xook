@@ -95,7 +95,7 @@ test("the status bar is built with XK.ui.h, is closable and sits first in the co
   const bar = container.inserted[0];
   assert.strictEqual(bar.attrs.class, "pipe-bar");
   assert.strictEqual(container.inserted[1], "old");
-  assert.ok(bar.kids[0].kids.includes("Imported from Dilution calculator"));
+  assert.ok(bar.kids[0].kids.includes("Loaded from Dilution calculator"));
   bar.kids.find((k) => k.attrs && k.attrs.class === "pipe-x").listeners.click();
   assert.ok(bar.removed, "the close button removes the bar");
 });

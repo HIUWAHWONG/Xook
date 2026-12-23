@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.7.0 (2026-12-23)
+
+- [Stat Test](#/stat-test) and the bar plot now take a whole set of Active Tubes at once: tick two or more saved tubes in the drawer and send them on, where names ending in a number (Ctrl_1, Ctrl_2) form one group and the target opens with a dismissible &ldquo;Loaded from&rdquo; banner. The empty drawer no longer prints a stray &ldquo;null&rdquo;, the FCS workbench calls its loaded files FCS samples so they cannot be confused with Active Tubes, and compact + Save Tube buttons now sit next to % Parent, median MFI and gMFI, normalized fold change, median survival, and AUC with its optimal cutoff. A local mirror can show a quiet &ldquo;Mirror synced&rdquo; badge in the footer from an optional <code>sync-status.json</code>; the public site is unchanged.
+
 ## 5.6.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) now fits DNA-content cell cycle histograms (Sub-G1, G0/G1, S, G2/M, G2/G1 ratio and G1 CV) and dye-dilution proliferation (generations 0&ndash;8 with Division Index, Proliferation Index and % Divided), adds a backgate overlay for any gate and Boolean AND, OR and AND NOT gates that flow into the batch table, and sends the fitted values to the bar plot and Stat Test analyzer.
