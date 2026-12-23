@@ -253,10 +253,13 @@
       const addIn = h("input", { type: "file", accept: ".fcs,.lmd", multiple: "multiple", hidden: "hidden" });
       addIn.setAttribute("data-no-remember", "1");
       addIn.addEventListener("change", () => { readFiles(addIn.files); addIn.value = ""; });
-      const addBtn = h("button", { type: "button", class: "btn fcs-add", title: "Open more .fcs files as new FCS samples" }, XK.ui.glyph("plus", 14), h("span", null, "Add .fcs"));
+      const addBtn = h("button", { type: "button", class: "btn fcs-add", title: "Open more .fcs files as new FCS samples" }, XK.ui.glyph("plus", 14), h("span", null, "Add"));
       addBtn.addEventListener("click", () => addIn.click());
-      const drop = h("div", { class: "ab1-drop fcs-drop" }, h("b", null, "Drop one or more .fcs files here"),
-        h("span", null, "FCS 2.0, 3.0 and 3.1. Read in this browser and never sent anywhere."), fileIn);
+      fileIn.hidden = true; fileIn.setAttribute("aria-hidden", "true"); fileIn.tabIndex = -1;
+      const pickBtn = h("button", { type: "button", class: "btn btn-primary fcs-pick" }, "Select .fcs Files");
+      pickBtn.addEventListener("click", () => fileIn.click());
+      const drop = h("div", { class: "ab1-drop fcs-drop" }, h("b", null, "Drop .fcs files here"),
+        h("span", null, "FCS 2.0 / 3.0 / 3.1 \u00b7 Processed locally in your browser (never uploaded)"), pickBtn, fileIn);
       ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("is-over"); }));
       ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("is-over"); }));
       drop.addEventListener("drop", (e) => { if (e.dataTransfer && e.dataTransfer.files) readFiles(e.dataTransfer.files); });
@@ -376,6 +379,8 @@
       }
       function renderStrip() {
         strip.textContent = "";
+        stripTitle.textContent = "FCS Samples (" + state.tubes.length + ")";
+        stripPrev.hidden = stripNext.hidden = state.tubes.length < 4;
         state.tubes.forEach((t, i) => {
           const active = i === state.active;
           const dot = h("span", { class: "fcs-tube-dot", style: "background:" + TUBE_COLOURS[i % TUBE_COLOURS.length] });
@@ -713,9 +718,12 @@
           el.textContent = den ? pctTxt((m.count / den) * 100) : "n/a";
         });
       }
+      const sampleTitle = h("span", { class: "fcs-sampletitle" });
       function renderCrumbs() {
         crumbs.textContent = "";
         const t = activeTube();
+        sampleTitle.textContent = t ? t.name : "";
+        sampleTitle.title = t ? "Sample shown in the plot below" + (state.comp && columnsOf(t).applied ? " (compensated)" : "") : "";
         if (!t) return;
         const items = G.breadcrumb(state.gates, state.activeGate, masksFor(t), t.ds.count);
         items.forEach((it, i) => {
@@ -1101,7 +1109,7 @@
           drawBackgates(g, t, cols, idx, xi, yi, ax, ay);
           fmoLines(g, t, cx, cy, ax, ay, view);
         }
-        g.appendChild(sv("text", { x: M.l + PW - (M.t > 30 ? 6 : 0), y: M.t > 30 ? M.t + 14 : M.t - 7, "text-anchor": "end", "font-size": 11, fill: "#444", "paint-order": "stroke", stroke: "#fff", "stroke-width": 3 },
+        g.appendChild(sv("text", { x: M.l + PW - (M.t > 30 ? 6 : 0), y: M.t > 30 ? M.t + 14 : M.t - 7, "text-anchor": "end", "font-size": 11, fill: "#444", "paint-order": "stroke", stroke: "#fff", "stroke-width": 3, class: "fcs-plot-title" },
           t.name + " \u00b7 " + popName + (state.comp && columnsOf(t).applied ? " \u00b7 compensated" : "")));
         overlay = sv("g", { class: "fcs-overlay" });
         svg.appendChild(overlay);
@@ -4129,7 +4137,7 @@
         h("h4", { class: "fcs-pop-h" }, "Settings only"), h("p", { class: "tally-actions" }, sesExport, sesImport, sesFile), concatHost);
       // Plot header: back-to-parent button, population breadcrumb, then the quick plot-style switch and the Marginals toggle.
       const parentBtn = btn("\u2190 Parent", () => stepGate(-1), "fcs-parentbtn", "Back to the parent population (Up arrow)");
-      const plotHead = h("div", { class: "fcs-plothead fcs-loaded-only" }, parentBtn, crumbs, h("span", { class: "fcs-plothead-r" }, axesMenu, hintTip, marginBtn, quickSeg));
+      const plotHead = h("div", { class: "fcs-plothead fcs-loaded-only" }, parentBtn, sampleTitle, crumbs, h("span", { class: "fcs-plothead-r" }, axesMenu, hintTip));
       /** Parent button state; also keeps the Marginals toggle in step with state. */
       function updateNav() { parentBtn.disabled = !state.activeGate; }
       const resetMenu = popover("Reset", "fcs-resetmenu",
@@ -4156,20 +4164,30 @@
       toolPanel.appendChild(btn("Keyboard shortcuts  (?)", () => { toolRow.open = false; helpBox.hidden = !helpBox.hidden; }, "fcs-menuitem", "Show the list of keyboard shortcuts"));
       const quickBtn = (id, label, title, fn) => { const b = btn(label, fn || (() => setTool(state.tool === id ? "none" : id)), "fcs-quick", title); b.setAttribute("aria-pressed", "false"); quickTools[id] = b; return b; };
       const thrQuick = quickBtn("thr", "Threshold Line", "Horizontal or vertical cutoff line: click once for a horizontal (Y) line, again for a vertical (X) line, a third time to switch it off", () => setTool(state.tool === "none" ? "thrh" : state.tool === "thrh" ? "thrv" : "none"));
-      const toolbar = h("div", { class: "fcs-toolbar fcs-loaded-only" }, starterBtn,
-        quickBtn("rect", "Rectangle", "Draw a rectangle gate (R)"), quickBtn("poly", "Polygon", "Draw a polygon gate (P)"), quickBtn("quad", "Quadrant", "Place a quadrant cross with one click"), thrQuick, toolRow,
-        anomalyEl, h("span", { class: "fcs-tb-sep", "aria-hidden": "true" }), undoBtn, redoBtn, resetMenu, deleteBtn, magnetOpts);
+      thrQuick.classList.add("fcs-quick-accent");
+      const tbGroup = (cls, label, ...kids) => h("div", { class: "fcs-tbgroup " + cls, role: "group", "aria-label": label }, h("span", { class: "fcs-tbgroup-l", "aria-hidden": "true" }, label), ...kids);
+      const toolbar = h("div", { class: "fcs-toolbar fcs-loaded-only" },
+        tbGroup("fcs-tbg-gate", "Gate", starterBtn, quickBtn("rect", "Rectangle", "Draw a rectangle gate (R)"), quickBtn("poly", "Polygon", "Draw a polygon gate (P)"), quickBtn("quad", "Quadrant", "Place a quadrant cross with one click"), thrQuick, toolRow),
+        tbGroup("fcs-tbg-display", "Display", marginBtn, quickSeg),
+        anomalyEl,
+        tbGroup("fcs-tbg-history", "History", undoBtn, redoBtn, resetMenu, deleteBtn),
+        magnetOpts);
       // ---------- samples header card: roles, counts, add / clear ----------
       let clearArmed = 0;
-      const clearBtn = btn("Clear All", () => {
+      const clearBtn = btn("Clear", () => {
         if (!state.tubes.length) return;
-        if (!clearArmed) { clearArmed = setTimeout(() => { clearArmed = 0; clearBtn.textContent = "Clear All"; }, 3500); clearBtn.textContent = "Click again to clear"; return; }
-        clearTimeout(clearArmed); clearArmed = 0; clearBtn.textContent = "Clear All";
+        if (!clearArmed) { clearArmed = setTimeout(() => { clearArmed = 0; clearBtn.textContent = "Clear"; }, 3500); clearBtn.textContent = "Sure?"; return; }
+        clearTimeout(clearArmed); clearArmed = 0; clearBtn.textContent = "Clear";
         state.fit.mode = "off"; fitModeSel.value = "off";
         state.tubes = []; state.active = -1; state.gates = []; state.activeGate = null; state.selGate = null; state.nextId = 1; state.gateSeq = 0; state.overlay = ""; state.tab = "plot";
         cache.clear(); invalidate(); histReset(); applyTab(); refreshAll();
       }, "fcs-clearbtn", "Remove every FCS sample and gate from this workspace");
-      const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, h("span", { class: "fcs-strip-title" }, "Loaded FCS samples"), strip, h("span", { class: "fcs-strip-acts" }, addBtn, addIn, clearBtn, mergeMenu));
+      const stripTitle = h("span", { class: "fcs-strip-title" }, "FCS Samples (0)");
+      const stepStrip = (dir) => strip.scrollBy({ left: dir * Math.max(180, strip.clientWidth * 0.6), behavior: "smooth" });
+      const stripPrev = btn("\u2039", () => stepStrip(-1), "fcs-strip-arrow", "Scroll to earlier FCS samples");
+      const stripNext = btn("\u203a", () => stepStrip(1), "fcs-strip-arrow", "Scroll to later FCS samples");
+      stripPrev.setAttribute("aria-label", "Previous FCS samples"); stripNext.setAttribute("aria-label", "Next FCS samples");
+      const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, stripTitle, stripPrev, strip, stripNext, h("span", { class: "fcs-strip-acts" }, addBtn, addIn, clearBtn, mergeMenu));
       // ---------- slim compensation bar with an inline switch ----------
       const compInput = h("input", { type: "checkbox", role: "switch", class: "fcs-switch-in", "aria-label": "Apply compensation" });
       compInput.setAttribute("data-no-remember", "1");
@@ -4181,7 +4199,8 @@
       xSel.setAttribute("aria-label", "X channel"); ySel.setAttribute("aria-label", "Y channel"); xKind.setAttribute("aria-label", "X scale"); yKind.setAttribute("aria-label", "Y scale");
       const yAxisCtl = axisField("Y", ySel, yKind), xAxisCtl = axisField("X", xSel, xKind);
       const swapCorner = h("div", { class: "fcs-swapcorner" }, swapBtn);
-      const plotBox = h("div", { class: "fcs-plotbox" }, yAxisCtl, stage, swapCorner, xAxisCtl);
+      const axisBar = h("div", { class: "fcs-axisbar", role: "group", "aria-label": "Plot axes" }, yAxisCtl, swapCorner, xAxisCtl);
+      const plotBox = h("div", { class: "fcs-plotbox" }, axisBar, stage);
       function syncAxisCtl() { yAxisCtl.classList.toggle("is-off", is1D(state.mode) || state.mode === "kinetics"); }
       stepsEl.classList.add("fcs-loaded-only");
       root.appendChild(tabBar);
