@@ -2145,7 +2145,8 @@
         const mfiC = chanOf(state.mfi);
         lastRows = computeRows();
         const rows = lastRows;
-        statsHost.appendChild(h("h3", null, "Batch statistics ", tipOf("MFI channel: " + (mfiC ? mfiC.label : "none") + (state.comp ? " (compensated where a matrix applies)" : " (uncompensated)") + ". Every event is counted; the plot subsample is not used here.")));
+        statsHost.appendChild(h("div", { class: "fcs-stats-head" }, h("h3", null, "Batch statistics ", tipOf("MFI channel: " + (mfiC ? mfiC.label : "none") + (state.comp ? " (compensated where a matrix applies)" : " (uncompensated)") + ". Every event is counted; the plot subsample is not used here.")),
+          h("label", { class: "fcs-stats-mfi" }, h("span", null, "MFI channel"), mfiSel)));
         const head = ["Sample", "Gate", "Events", "% Parent", "% Total", "Mean MFI", "Median MFI", "gMFI", "CV%", "rCV%", "Stain Index"];
         const gateType = (r) => { const g = state.gates.find((q) => q.id === r.id); return g ? g.type : ""; };
         statsHost.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-table" },
@@ -2193,13 +2194,33 @@
           btn("Batch Stats (.csv)", () => XK.data.download("fcs-batch-stats.csv", G.batchCSV(lastRows, mfiC && mfiC.label), "text/csv;charset=utf-8")),
           F.field("Barplot value", metric), sendBtn, testBtn, rocBtn));
         statsHost.appendChild(groupPanel(mfiC));
-        const last = state.gates.length ? state.gates.find((g) => g.id === state.activeGate) || state.gates[state.gates.length - 1] : null;
+        // Default log target: the selected gate, else the deepest (most recently drawn) child gate; a dropdown in the bar overrides it.
+        const depthOf = (g) => { let d = 0, c = g; while (c && c.parent && d < 50) { c = state.gates.find((q) => q.id === c.parent); d++; } return d; };
+        if (state.logGateSeen !== state.activeGate) { state.logGateSeen = state.activeGate; state.logGate = null; }
+        let deepest = null;
+        state.gates.forEach((g) => { if (!deepest || depthOf(g) >= depthOf(deepest)) deepest = g; });
+        const last = state.gates.find((g) => g.id === state.logGate) || state.gates.find((g) => g.id === state.activeGate) || deepest;
         if (t && last) {
           const r = rows.find((q) => q.sample === t.name && q.id === last.id);
           if (r) {
-            const bar = XK.formulaBar("FCS gating, " + t.name + ": " + last.name + " " + f1(r.pctParent, 2) + "% of parent (" + r.events.toLocaleString("en-US") + " of " + t.ds.count.toLocaleString("en-US") + " events)"
-              + (mfiC ? "; median " + mfiC.label + " " + f1(r.median, 1) + ", gMFI " + na(r.gmean, 1) + ", rCV " + na(r.rcv, 1) + "%" : ""));
-            if (bar) statsHost.appendChild(bar);
+            const text = "FCS gating, " + t.name + ": " + last.name + " " + f1(r.pctParent, 2) + "% of parent (" + r.events.toLocaleString("en-US") + " of " + t.ds.count.toLocaleString("en-US") + " events)"
+              + (mfiC ? "; median " + mfiC.label + " " + f1(r.median, 1) + ", gMFI " + na(r.gmean, 1) + ", rCV " + na(r.rcv, 1) + "%" : "");
+            const bar = XK.formulaBar(text);
+            if (bar) {
+              const old = bar.querySelector(".formula-log");
+              if (old) old.remove();
+              bar.classList.add("fcs-logbar");
+              const gSel = F.select(last.id, state.gates.map((g) => ({ value: g.id, label: g.name })), () => { state.logGate = gSel.value; renderStats(); });
+              gSel.setAttribute("aria-label", "Gate to log");
+              const logBtn = h("button", { type: "button", class: "btn btn-primary fcs-log-btn", title: "Add this gate's numbers to today's Bench Log" }, "+ Log to Bench Log");
+              logBtn.addEventListener("click", () => {
+                let ok = false;
+                try { ok = XK.logHook(text, bar); } catch (_) { ok = false; }
+                if (ok && XK.toast) XK.toast("\u2713 Saved to Bench Log", { label: "View Log \u2192", fn: () => XK.openLog && XK.openLog() });
+              });
+              if (typeof XK.logHook === "function") bar.insertBefore(h("div", { class: "fcs-log-ctl" }, h("span", null, "Gate"), gSel, logBtn), bar.firstChild.nextSibling);
+              statsHost.appendChild(bar);
+            }
             // Compact "+ Save Tube" buttons for the active FCS sample and gate (one number each, with its unit).
             const mk = (metric, val, unit) => XK.tubes.saveButton({ name: () => metric + " " + last.name + " " + t.name, value: val, unit, toolId: "fcs-viewer" });
             const bits = [h("span", null, "% Parent ", h("b", null, f1(r.pctParent, 2) + "%"), mk("% Parent", r.pctParent, "%"))];
@@ -3707,7 +3728,7 @@
       sparkHost.addEventListener("toggle", () => { sparkBox.querySelectorAll("input").forEach((i) => { i.checked = sparkHost.open; }); });
       const axesMenu = popover("Axes & Display", "fcs-axesmenu",
         h("div", { class: "fcs-opts2" }, F.field("X cofactor", xCof), F.field("Y cofactor", yCof)),
-        h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), F.field("MFI channel", mfiSel), cmpField, ptSlider.el, labelsBox, marginBox, bgQuick, sparkBox));
+        h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), cmpField, ptSlider.el, labelsBox, marginBox, bgQuick, sparkBox));
 
       // ---------- workspace session (.xook.json) ----------
       /** Everything needed to resume an analysis except the events: roles, gates, axes, matrices, unmixing, formulas, Figure Studio. */
