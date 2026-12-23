@@ -1830,3 +1830,20 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 /* Leave room under tool pages so the floating jump pill never covers the last rows of a table. */
 @media (max-width: 900px) { .main { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } }
 @media print { .main { padding-bottom: 0; } }
+
+/* FCS 5.13: threshold-line bar, editable spillover matrix and unmixing card */
+.fcs-thrbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 6px 0; font-size: 13px; }
+.fcs-thrbar[hidden] { display: none; }
+.fcs-thr-label { font-weight: 600; }
+.fcs-thrbar input.fcs-thr-input { width: 110px; flex: none; margin: 0; }
+.fcs-thr-input { width: 96px; padding: 4px 6px; border: 1px solid var(--field-line, #ccd); border-radius: 6px; background: var(--field, #fff); color: inherit; font: inherit; font-variant-numeric: tabular-nums; }
+.fcs-thr-own { color: var(--muted, #667); font-size: 12px; }
+.fcs-matrix-edit .fcs-mat-cell { cursor: pointer; text-decoration: underline dotted; font-variant-numeric: tabular-nums; }
+.fcs-matrix-edit .fcs-mat-cell:hover, .fcs-matrix-edit .fcs-mat-cell:focus-visible { background: var(--accent-soft); }
+.fcs-matrix-edit .fcs-mat-cell.is-sel { background: var(--accent); color: #fff; }
+.fcs-matrix-edit .fcs-mat-diag { color: var(--muted, #889); font-variant-numeric: tabular-nums; }
+.fcs-matctl input[type="range"] { width: 100%; max-width: 420px; }
+.fcs-mat-lbl { margin: 6px 0 2px; font-weight: 600; }
+.fcs-matprev-host svg { max-width: 100%; height: auto; }
+.fcs-autoqc { margin-top: 12px; }
+@media (max-width: 640px) { .fcs-thrbar input.fcs-thr-input { width: 90px; } }
