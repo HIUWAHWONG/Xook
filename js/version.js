@@ -3,7 +3,7 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.7.0";
+  root.XK.version = "5.7.1";
   root.XK.updates = [
     {
       "version": "5.7.0",
@@ -62,5 +62,5 @@
       "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["stat-test","fcs-viewer"];
+  root.XK.recentTools = ["stat-test"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

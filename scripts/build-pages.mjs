@@ -685,7 +685,9 @@ for (const slug of refSlugs) {
     + `or a Golden Gate design can be planned before the tube is opened.</p>\n`
     + `<p>Vendors revise products and lots, and a datasheet shipped with your own reagent always takes precedence over a summary table. The `
     + `calculators linked from each page, the gel densitometry, ligation and restriction tools, take these values as their starting point, and `
-    + `the <a href="guides.html">methodology guides</a> explain when each method is appropriate.</p>\n` + sections
+    + `the <a href="guides.html">methodology guides</a> explain when each method is appropriate.</p>\n`
+    + `<h2>Reading a band table</h2>\n`
+    + `<p>A DNA ladder is read on a logarithmic scale: distance migrated is roughly linear in the logarithm of fragment length, so two neighbouring bands near the top of a gel are closer together in size than their spacing suggests. Prestained protein markers carry dye that shifts mobility, so their apparent masses are approximate and depend on the gel percentage and running buffer. Where an enzyme page lists a heat-inactivation temperature, an entry of &ldquo;no&rdquo; means a column or extraction step is needed instead.</p>\n` + sections
     + `\n<p class="recipe-back"><a href="./"><b>&larr; All ${tools.length} calculators and tools</b></a></p>`;
   out["reference.html"] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
@@ -797,7 +799,8 @@ for (const slug of guideSlugs) {
     + `normalisation, cloning, sequencing library clean-up, figures, automation, buffers, cell-based assays, flow cytometry, choosing a statistical test, survival curves and diagnostic ROC analysis. Each gives concrete `
     + `concentrations and equations, worked examples with real numbers, a troubleshooting table and a list of published references, `
     + `and links to the Xook calculators that do the arithmetic.</p>\n`
-    + `<p class="hint">Guides are compiled by the Xook Maintainer and are not themselves peer reviewed. `
+    + `<p class="guide-byline">Compiled by the <a href="about.html#editorial-policy">Xook Maintainer</a> &middot; Based on peer-reviewed molecular &amp; cell biology protocols</p>\n`
+    + `<p class="hint">Guides are not themselves peer reviewed. `
     + `See the <a href="about.html#editorial-policy">editorial policy</a>; corrections are welcome on the <a href="contact.html">contact page</a>.</p>\n`
     + `<section class="recipe-group">\n<div class="recipe-grid">\n${cards}\n</div>\n</section>\n`
     + `<h2>How the guides are written</h2>\n`
@@ -884,7 +887,7 @@ function lastmodFor(file, html) {
 // JavaScript (the static article or main body, minus the link index, navigation and scripts). A page
 // under THIN_WORDS is marked noindex,follow and dropped from the sitemap; all others lose the placeholder.
 // The aim is zero such pages: expand them rather than hide them. Any page caught here is printed.
-const THIN_WORDS = 600;
+const THIN_WORDS = 650;
 const staticWords = (html) => {
   const m = html.match(/<main class="static-body">([\s\S]*?)<\/main>/) || html.match(/<article id="page-info"[^>]*>([\s\S]*?)<\/article>/);
   if (!m) return null;

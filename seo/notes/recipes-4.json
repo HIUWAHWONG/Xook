@@ -60,6 +60,10 @@
    [
     "Can I use proteinase K to remove nucleases from an RNA sample?",
     "Yes, it is a standard step in some RNA protocols, followed by thorough removal of the enzyme by phenol extraction; use RNase-free reagents throughout."
+   ],
+   [
+    "Which conditions keep proteinase K active in a lysis buffer?",
+    "Proteinase K stays active in 0.5&ndash;1% SDS, in EDTA, and at 50&ndash;65&nbsp;&deg;C, which is why it is used for genomic DNA and RNA preparations. It needs calcium for stability, and it is not fully inactivated by heating alone, so remove it by phenol extraction, column binding, or by adding PMSF before downstream enzymatic steps."
    ]
   ]
  },
@@ -92,6 +96,10 @@
    [
     "Is TB suitable for blue&ndash;white screening or plates?",
     "TB agar is rarely used. For plates and screening use LB agar; TB is a liquid growth medium for high-yield cultures."
+   ],
+   [
+    "Why is the phosphate buffer added to Terrific Broth after autoclaving?",
+    "Autoclaving phosphate salts together with the tryptone and yeast extract can cause precipitates and caramelisation, so the 0.17&nbsp;M KH<sub>2</sub>PO<sub>4</sub> and 0.72&nbsp;M K<sub>2</sub>HPO<sub>4</sub> solution is sterilised separately and added at 100 mL per litre once both have cooled. The phosphate buffers the acid produced by growth and, with glycerol, supports densities well above LB."
    ]
   ]
  },
@@ -128,6 +136,10 @@
    [
     "How long do chloramphenicol plates last?",
     "Longer than most. Wrapped and kept at 4&nbsp;&deg;C in the dark, they remain selective for a month or more. As with any antibiotic plate, streak a sensitive control strain on a plate from the batch from time to time and discard the batch if colonies grow."
+   ],
+   [
+    "Why is chloramphenicol dissolved in ethanol rather than water?",
+    "Chloramphenicol is only sparingly soluble in water, but dissolves readily in ethanol, so a 34&nbsp;mg/mL stock is made in 100% ethanol and used at 1:1000 to give 34 &micro;g/mL. It binds the 50S ribosomal subunit and is bacteriostatic, not bactericidal. Store at &minus;20&nbsp;&deg;C in a tightly capped tube so that the ethanol does not evaporate and change the concentration."
    ]
   ]
  },

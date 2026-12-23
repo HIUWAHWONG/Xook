@@ -1,0 +1,42 @@
+{
+ "antibiotics": {
+  "faq": [
+   [
+    "Why do the same antibiotics use different concentrations for bacteria and mammalian cells?",
+    "Bacterial selection uses the drug against a cell wall or ribosome target at tens of micrograms per mL, while mammalian selection with agents such as puromycin, G418 or hygromycin acts on eukaryotic ribosomes at different potencies, and each cell line has its own sensitivity. Run a kill curve on the untransfected line, choose the lowest concentration that kills all control cells in 3&ndash;7 days, and keep that value."
+   ]
+  ]
+ },
+ "antibody": {
+  "faq": [
+   [
+    "What is the difference between dilution factor and working concentration?",
+    "A dilution factor such as 1:1000 describes how many parts of diluent accompany one part of the stock, so it depends on the stock concentration printed on the vial. A working concentration, for example 1 &micro;g/mL, is independent of the stock. If a lot has a different stock concentration, convert the datasheet recommendation to a concentration first so that results stay comparable between lots."
+   ]
+  ]
+ },
+ "qpcr": {
+  "faq": [
+   [
+    "What PCR efficiency is acceptable and how is it estimated?",
+    "Efficiency is estimated from a serial dilution series: E = 10<sup>(&minus;1/slope)</sup> &minus; 1, where the slope comes from a plot of Ct against log<sub>10</sub> of the input amount. A slope of &minus;3.32 corresponds to 100%, and most laboratories accept 90&ndash;110% with R<sup>2</sup> above 0.98. Outside that range, the 2<sup>&minus;&Delta;&Delta;Ct</sup> assumption of equal efficiency between target and reference fails."
+   ]
+  ]
+ },
+ "transformation-efficiency": {
+  "faq": [
+   [
+    "What transformation efficiency should I expect from different competent cells?",
+    "Efficiency is colony-forming units per microgram of plasmid DNA actually plated. Home-made chemically competent cells commonly give 10<sup>6</sup>&ndash;10<sup>7</sup> cfu/&micro;g, commercial high-efficiency chemical cells 10<sup>8</sup>&ndash;10<sup>9</sup>, and electrocompetent cells 10<sup>9</sup>&ndash;10<sup>10</sup>. Count only plates with 30&ndash;300 colonies, and correct for the fraction of the recovery culture you plated."
+   ]
+  ]
+ },
+ "lab-flow": {
+  "faq": [
+   [
+    "Is the simulated gel in the flow simulator a measurement?",
+    "No. The virtual gel is a prediction from fragment lengths using a log-linear size&ndash;mobility relationship, so it shows where bands would be expected, not where a real gel would put them. Actual migration depends on agarose percentage, buffer, voltage and DNA topology. Use it to plan and to check that a digest design is sensible, then confirm with a real run."
+   ]
+  ]
+ }
+}

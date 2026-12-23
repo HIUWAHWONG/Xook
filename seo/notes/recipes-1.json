@@ -76,6 +76,10 @@
    [
     "Can I sterilise SDS by autoclaving?",
     "No. It foams and boils over, and heat can hydrolyse the detergent. Filter through 0.22 &micro;m if you must, or make it with sterile water and accept that a detergent solution is largely self-sterilising."
+   ],
+   [
+    "Why did my SDS stock turn cloudy or solid in the cold room?",
+    "Sodium dodecyl sulfate has a Krafft point near room temperature, so below roughly 15&nbsp;&deg;C it crystallises out of solution. This is physical, not contamination. Warm the bottle to 37&ndash;40&nbsp;&deg;C and swirl until it is clear again. Weigh the powder in a fume hood or with a mask, because the fine dust irritates the airways, and store the finished stock at room temperature."
    ]
   ]
  },
@@ -92,6 +96,10 @@
    [
     "Why does acetic acid look solid when I need to measure it?",
     "Glacial acetic acid freezes at about 16.6&nbsp;&deg;C. Warm the bottle in your hands or a water bath until it is liquid, and measure it in a fume hood."
+   ],
+   [
+    "When should I choose TAE over TBE for an agarose gel?",
+    "Use TAE when you will cut a band out for cloning or sequencing, run fragments larger than about 1&nbsp;kb, or run supercoiled plasmid, because linear double-stranded DNA migrates faster in it and it carries no borate to inhibit ligases. Its buffering capacity is lower than TBE, so on long runs replace or recirculate the buffer, otherwise the pH drifts and bands smear."
    ]
   ]
  },
@@ -108,6 +116,10 @@
    [
     "Is boric acid hazardous?",
     "Boric acid is classed as a reproductive toxicant in several jurisdictions. Weigh it carefully, avoid creating dust, and dispose of used buffer according to your institution&rsquo;s rules for borate-containing waste."
+   ],
+   [
+    "Why is borate a problem when I want to recover DNA from a TBE gel?",
+    "Borate forms complexes with cis-diols and can inhibit enzymes such as ligases and some polymerases that are later used on the gel-purified fragment. TBE still gives sharper bands for small fragments below about 1&nbsp;kb and tolerates higher voltage, so it suits analytical gels, while TAE is the safer choice whenever the DNA will go into a downstream reaction."
    ]
   ]
  },

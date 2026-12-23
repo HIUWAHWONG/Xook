@@ -109,7 +109,7 @@ function staticWords(html) {
   return (text.match(/[A-Za-z0-9][\w'.%\/-]*/g) || []).length;
 }
 
-test("zero thin-page leak: every indexable page has 600+ static words, and no noindex page is in the sitemap", () => {
+test("zero thin-page leak: every indexable page has 650+ static words, and no noindex page is in the sitemap", () => {
   const sitemap = read("sitemap.xml");
   const thin = [], leaked = [];
   for (const f of real) {
@@ -117,10 +117,10 @@ test("zero thin-page leak: every indexable page has 600+ static words, and no no
     const n = staticWords(html);
     assert.notStrictEqual(n, null, `${f} has no static article or main body`);
     const noindex = /<meta name="robots" content="noindex/.test(html);
-    if (n < 600) thin.push(`${f} (${n} words)`);
+    if (n < 650) thin.push(`${f} (${n} words)`);
     if (noindex && sitemap.includes("/" + f.replace(/\.html$/, "") + "<")) leaked.push(f);
     assert.ok(!html.includes("<!--robots-->"), `${f} still has the robots placeholder`);
   }
-  assert.deepStrictEqual(thin, [], "pages under 600 static words should be expanded: " + thin.join(", "));
+  assert.deepStrictEqual(thin, [], "pages under 650 static words should be expanded: " + thin.join(", "));
   assert.deepStrictEqual(leaked, []);
 });
