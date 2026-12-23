@@ -671,8 +671,16 @@
     /** The "+ Pin to Figure" button with a live count badge. getSVG() gives the figure, getState() its state. */
     pinButton(getSVG, getState, basename, label) {
       const badge = h("span", { class: "fig-badge", "aria-label": "Figures pinned" }, String(basket.count()));
-      const b = h("button", { type: "button", class: "btn fig-pin" }, label || "+ Pin to Figure", badge);
-      const sync = () => { badge.textContent = String(basket.count()); badge.hidden = false; };
+      const b = h("button", { type: "button", class: "btn fig-pin", title: "Save this panel to the Multi-Panel Figure Composer tray" }, label || "+ Pin to Figure Tray", badge);
+      // A quiet link beside the button, shown once at least one panel is pinned.
+      const link = h("a", { class: "btn fig-composer", href: "#/figure-assembler", title: "Assemble the pinned panels in the Multi-Panel Figure Composer" });
+      b.composerLink = link;
+      const sync = () => {
+        const n = basket.count();
+        badge.textContent = String(n); badge.hidden = false;
+        link.textContent = "Open Composer (" + n + ") \u2192"; link.hidden = n < 1;
+      };
+      sync();
       if (typeof window !== "undefined" && window.addEventListener) {
         window.addEventListener("xk-basket", () => { if (b.isConnected) sync(); });
         window.addEventListener("storage", (e) => { if (e.key === BASKET_KEY && b.isConnected) sync(); });
@@ -821,7 +829,11 @@
         catch (e) { if (XK.toast) XK.toast("Could not copy: select the legend in the readout instead"); }
       }));
     }
-    if (XK.figbasket && XK.figbasket.pinButton) buttons.push(XK.figbasket.pinButton(() => prepared(), () => stateNow(), basename, opts.pinLabel));
+    if (XK.figbasket && XK.figbasket.pinButton) {
+      const pin = XK.figbasket.pinButton(() => prepared(), () => stateNow(), basename, opts.pinLabel);
+      buttons.push(pin);
+      if (pin.composerLink) buttons.push(pin.composerLink);
+    }
     buttons.push(importBtn, fileIn);
 
     const bar = h("div", { class: "fig-bar" }, h("div", { class: "fig-actions" }, ...buttons), pill, drawer);

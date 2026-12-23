@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.12.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) is regrouped into four tabs: Analyze &amp; Gate, QC &amp; Compensation (matrix, SSM heatmap, Stain Index, pairwise matrix, event-rate QC as sub-views), Models &amp; High-Dim (Cell Cycle, Proliferation, UMAP + SOM behind one switcher) and Figure Studio. Axes and display options move into an Axes &amp; Display popover, and gate templates and sample concatenation into a Templates &amp; Merge popover. Every figure export bar is now left-aligned (two columns on phones) with a clearer Pin to Figure Tray button and an Open Composer link, and the Batch statistics table keeps its sample column in view on narrow screens.
+
 ## 5.11.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) gains density-guided gating behind one compact Draw gate menu: a Magnetic Density gate that snaps to the local density peak and follows an iso-density contour (optional per-sample re-centring), a Freehand Lasso simplified by Ramer&ndash;Douglas&ndash;Peucker, a rotatable Ellipse, a Flexible Quadrant with draggable arm angles, a 1D Bisector with automatic valley split, cluster-to-gate convex hulls from the SOM and a one-click Complement (NOT). Bench additions: an all-channel histogram strip, marginal histograms, per-channel Stain Index, a Flow Anomaly badge with one-click time trimming, derived formula columns (ratios, bead-calibrated cells per &micro;L, fold change) that send to Barplot and Stat Test, and keyboard shortcuts (press ? for the list).

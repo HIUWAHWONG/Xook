@@ -788,7 +788,7 @@ test("UMAP fits the reference curve, keeps two clusters apart and runs as a resu
 
 test("the viewer wires the template buttons, compare overlay, concatenation, SSM and the UMAP + SOM tab", () => {
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8");
-  for (const re of [/Save Gate Template/, /Load Gate Template/, /Compare Overlay/, /Concatenate/, /Spillover Spreading \(SSM\)/, /4\. High-Dim/, /Run SOM \+ UMAP/, /fcs-cmp-contours/]) assert.match(src, re);
+  for (const re of [/Save Gate Template/, /Load Gate Template/, /Compare Overlay/, /Concatenate/, /Spillover Spreading \(SSM\)/, /High-Dim \(UMAP \+ SOM\)/, /Run SOM \+ UMAP/, /fcs-cmp-contours/]) assert.match(src, re);
 });
 
 // ---- 5.10.0: Figure Studio geometry, gating tree, legend ----
@@ -878,7 +878,7 @@ test("the MIFlowCyt legend states the facts on screen and brackets what a file c
 
 test("the viewer wires the five workspaces, plot pills, Figure Studio and the QC tools", () => {
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
-  for (const re of [/1\. Gate & Plot/, /2\. QC & Comp/, /3\. Fit/, /4\. High-Dim/, /5\. Figure Studio/, /Staggered Ridgeline/, /Time Kinetics/, /KDE Heatmap/, /Zebra/, /CDF/, /Sequential Gating Strip/, /Hierarchical Gating Tree/, /Synchronized Sample Matrix/, /N \\u00d7 N pairwise channel matrix/, /Event-rate time QC/, /Send to Figure Assembler/, /MIFlowCyt methods and figure legend/, /Backgate Overlay/]) assert.match(src, re);
+  for (const re of [/Analyze & Gate/, /QC & Compensation/, /Models & High-Dim/, /Cell Cycle \(DNA\)/, /Proliferation \(CFSE\)/, /Axes & Display/, /Templates & Merge/, /Figure Studio/, /Staggered Ridgeline/, /Time Kinetics/, /KDE Heatmap/, /Zebra/, /CDF/, /Sequential Gating Strip/, /Hierarchical Gating Tree/, /Synchronized Sample Matrix/, /N \\u00d7 N pairwise channel matrix/, /Event-rate time QC/, /MIFlowCyt methods and figure legend/, /Backgate Overlay/]) assert.match(src, re);
   for (const re of [/\.fcs-paper\b/, /\.fcs-layoutcard/, /\.fcs-pill\b/, /fcs-ws-studio/]) assert.match(css, re);
 });
 
