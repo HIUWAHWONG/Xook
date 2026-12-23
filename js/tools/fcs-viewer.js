@@ -2533,12 +2533,7 @@
       }
 
       // ---------- how it is calculated ----------
-      const how = h("details", { class: "card fcs-how" }, h("summary", null, "How it\u2019s calculated"),
-        h("p", null, "The reader follows the open ISAC FCS 2.0, 3.0 and 3.1 layout: header, TEXT, DATA. If the header\u2019s data offsets are 0 (files over 100 MB), they come from $BEGINDATA and $ENDDATA. The TEXT delimiter is read from the first byte and doubled delimiters are unescaped. Byte order, float, double and integer data (with bit-masking from $PnR), and ASCII data are supported. Log-amplified integer channels are converted to linear units."),
-        h("p", null, "Compensation multiplies the linear values of the matrix channels by the inverse of the spillover matrix (Gauss-Jordan). A matrix estimated from single-stain FCS samples uses, for each stain, (median of positive events \u2212 median of negative events) in every channel divided by the same difference in the stained channel."),
-        h("p", null, "Axes: Linear, Log10 (values at or below 1 sit on the axis floor) or asinh(x / cofactor), default cofactor 150. Time QC keeps the longest run of time bins whose event rate is 0.5\u20131.5\u00d7 the median; Auto Time-QC flags bins against a rolling-window median and scaled MAD instead. Spectral unmixing solves y = E\u1d40a by ordinary or weighted least squares, with spectra measured on your controls. The FMO line is the 99th percentile of the FMO FCS sample inside the same gate path."),
-        h("p", null, "Reported statistics use every event of the gated population in the MFI channel (compensated, linear values). Mean and median are the usual ones; CV% is the sample SD divided by the mean. gMFI is exp of the mean of ln(x) over the events with x > 0, and is N/A when none are positive. Robust CV% is 1.4826 \u00d7 MAD / median \u00d7 100, where MAD is the median absolute deviation from the median. For a 1D interval gate the Stain Index is (median of events in the gate \u2212 median of the rest of the parent) / (2 \u00d7 rSD of the rest), with rSD = 1.4826 \u00d7 MAD, taken in the interval\u2019s own channel; it is a separation score for titrations and detector settings, not a measure of positivity. Gates are tested by ray casting (an event is inside a polygon when a ray from it crosses an odd number of edges), in the axis space they were drawn in."),
-        h("p", { class: "fig-hint" }, "Scope: Xook reads open .fcs files and exports open .csv, .json, .svg and .png only. It is a lightweight viewer for checking, gating and reporting a handful of FCS samples; it is not a validated clinical analysis system, and files from instruments that deviate from the standard may need a different export."));
+      const how = h("details", { class: "card fcs-how" }, h("summary", null, "How it\u2019s calculated"), XK.tourContent.fcsMethodsEl());
 
       // ---------- workflow hints ----------
       const stepsEl = h("div", { class: "fcs-steps" });
@@ -3850,6 +3845,12 @@
       // The tool page header shrinks (title only) so the whole workstation sits on one screen.
       setTimeout(() => { const pg = root.closest && root.closest(".page"); if (pg) pg.classList.add("fcs-page"); }, 0);
       applyTab();
+      // Guided Tour and Quick Manual (js/lib/guided-tour.js); the hooks give the tour access to this closure.
+      XK.guidedTour.register("fcs-viewer", XK.tourContent.fcs({
+        ensure: () => { if (!state.tubes.length) loadDemo("pbmc"); },
+        goTo: (ws) => { if (tabBtns[ws] && WS_OF[state.tab] !== ws) tabBtns[ws].click(); },
+        samples: () => stripWrap, plotStyle: () => panes.plot, comp: () => compBar, tools: () => toolbar, workspaces: () => tabBar, exportBar: () => exportBar,
+      }));
       function sourceData() {
         if (state.fit.mode !== "off") return fitSource();
         const f = (v) => (isFinite(v) ? +v.toFixed(4) : "");

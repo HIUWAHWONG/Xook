@@ -2014,3 +2014,33 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .tool-body .fcs-gates .fcs-gate input[type="text"] { height: 24px !important; min-height: 0 !important; padding: 1px 6px !important; font-size: 12.5px; border-color: transparent; background: transparent; box-shadow: none; }
 .tool-body .fcs-gates .fcs-gate:hover input[type="text"], .tool-body .fcs-gates .fcs-gate input[type="text"]:focus { border-color: var(--field-line, #ccd); background: var(--field, #fff); }
 .fcs-ws-gate .fcs-axis select { padding: 2px 4px !important; min-height: 28px !important; height: 28px; }
+
+/* Guided Tour and Quick Manual (js/lib/guided-tour.js) */
+.gt-btn { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.gt-btn:hover { background: var(--accent); color: #fff; }
+@media (max-width: 720px) { .gt-btn .label { display: inline; } .tool-actions { flex-wrap: wrap; } }
+.gt-layer { position: fixed; inset: 0; z-index: 9000; pointer-events: none; }
+.gt-ring { position: fixed; border-radius: 8px; box-shadow: 0 0 0 3px var(--accent), 0 0 0 9999px rgba(10, 15, 30, .45); transition: left .2s, top .2s, width .2s, height .2s; pointer-events: none; }
+.gt-card { position: fixed; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, .28); pointer-events: auto; }
+.gt-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); font-weight: 600; }
+.gt-title { margin: 4px 0; font-size: 15px; }
+.gt-text { margin: 0 0 10px; font-size: 13px; line-height: 1.45; }
+.gt-nav { display: flex; gap: 8px; justify-content: flex-end; }
+.gt-skip { border: 0; background: none; color: var(--muted); padding: 2px 6px; cursor: pointer; font: inherit; font-size: 12px; }
+.gt-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 100vw); z-index: 8000; background: var(--panel); color: var(--text); border-left: 1px solid var(--line); box-shadow: -6px 0 24px rgba(0, 0, 0, .18); padding: 12px 14px; overflow-y: auto; }
+.gt-dhead { display: flex; justify-content: space-between; align-items: center; }
+.gt-dhead h3 { margin: 0; font-size: 16px; }
+.gt-x { border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: var(--muted); }
+.gt-search { width: 100%; box-sizing: border-box; margin: 10px 0; padding: 7px 10px; border: 1px solid var(--field-line); border-radius: 8px; background: var(--field); color: var(--text); font: inherit; }
+.gt-mcard { border-top: 1px solid var(--line); padding: 10px 0; font-size: 13px; line-height: 1.5; }
+.gt-mcard h4 { margin: 0 0 6px; font-size: 14px; }
+.gt-mcard p { margin: 6px 0; }
+.gt-svg { color: var(--text); margin: 6px 0; }
+.gt-keys { border-collapse: collapse; width: 100%; font-size: 12px; }
+.gt-keys th, .gt-keys td { text-align: left; padding: 3px 6px 3px 0; vertical-align: top; }
+.gt-eq { text-align: center; font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 15px; padding: 6px 8px; margin: 8px 0; background: var(--hover); border-radius: 6px; overflow-x: auto; }
+.gt-ref { font-size: 12px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 8px; }
+.gt-methods .gt-mcard-flat { max-width: 760px; }
+@media (min-width: 1200px) { body.gt-manual-open .page { margin-right: 390px; } }
+@media print { .gt-layer, .gt-drawer { display: none; } }
+.gt-svg svg { max-width: 380px; display: block; }

@@ -1,0 +1,247 @@
+/*
+ * Xook - content for the Guided Tour, the Quick Manual drawers and the FCS "How it's calculated" cards.
+ *
+ * Static, trusted markup written in this repository (SVG diagrams and entity-escaped HTML). Nothing here reads user
+ * data. The FCS viewer asks for its config with XK.tourContent.fcs(hooks) so that the tool can supply the closures
+ * that load the sample dataset and switch workspaces; the other workbenches are registered right here because their
+ * steps only point at controls that every render produces.
+ */
+(function (root) {
+  "use strict";
+  const XK = (root.XK = root.XK || {});
+  const GT = XK.guidedTour;
+  const f1 = (v) => (Math.round(v * 10) / 10).toString();
+
+  const BLUE = "#2b6cb0", RED = "#d9534f", GREEN = "#2e9e6b", AMBER = "#d98a1f";
+  const svg = (w, h, body) => '<svg viewBox="0 0 ' + w + " " + h + '" width="100%" role="presentation" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="10" fill="currentColor">' + body + "</svg>";
+  const dots = (cx, cy, rx, ry, n, col, seed) => {
+    let out = "", a = seed || 7;
+    const rnd = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
+    for (let i = 0; i < n; i++) {
+      const r = Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * 0.45, t = rnd() * 6.2832;
+      out += '<circle cx="' + f1(cx + Math.cos(t) * r * rx) + '" cy="' + f1(cy + Math.sin(t) * r * ry) + '" r="1.3" fill="' + col + '" opacity=".55"/>';
+    }
+    return out;
+  };
+
+  // ---------- Quick Manual diagrams ----------
+  const gatingSvg = svg(300, 120,
+    '<rect x="6" y="6" width="130" height="92" fill="none" stroke="currentColor" opacity=".4"/>' +
+    dots(60, 58, 50, 34, 90, BLUE, 3) + dots(112, 80, 10, 10, 14, RED, 5) +
+    '<ellipse cx="62" cy="56" rx="48" ry="34" fill="none" stroke="' + AMBER + '" stroke-width="1.8"/>' +
+    '<text x="6" y="112">FSC-A vs SSC-A: gate cells, leave debris out</text>' +
+    '<path d="M138 56h22" stroke="currentColor"/><path d="M155 52l6 4-6 4" fill="none" stroke="currentColor"/>' +
+    '<rect x="164" y="6" width="130" height="92" fill="none" stroke="currentColor" opacity=".4"/>' +
+    '<path d="M174 90L286 14" stroke="currentColor" opacity=".25"/>' + dots(224, 52, 36, 7, 70, BLUE, 11) + dots(236, 34, 5, 12, 12, RED, 9) +
+    '<polygon points="176,84 284,12 284,28 176,96" fill="none" stroke="' + AMBER + '" stroke-width="1.8"/>' +
+    '<text x="164" y="112">FSC-A vs FSC-H: keep the diagonal singlets</text>');
+  const stylesSvg = svg(300, 100,
+    '<rect x="4" y="4" width="88" height="70" fill="none" stroke="currentColor" opacity=".4"/>' + dots(48, 40, 24, 18, 120, BLUE, 2) + '<text x="4" y="90">Pseudocolor</text>' +
+    '<rect x="106" y="4" width="88" height="70" fill="none" stroke="currentColor" opacity=".4"/>' +
+    '<ellipse cx="150" cy="40" rx="34" ry="24" fill="none" stroke="' + BLUE + '" opacity=".4"/><ellipse cx="150" cy="40" rx="22" ry="15" fill="none" stroke="' + BLUE + '" opacity=".7"/><ellipse cx="150" cy="40" rx="10" ry="7" fill="none" stroke="' + BLUE + '"/><text x="106" y="90">Contour</text>' +
+    '<rect x="208" y="4" width="88" height="70" fill="none" stroke="currentColor" opacity=".4"/>' +
+    '<path d="M212 72C226 72 232 30 244 26S256 60 266 66 280 72 292 72" fill="' + BLUE + '" opacity=".35" stroke="' + BLUE + '"/>' +
+    '<path d="M262 6v66" stroke="' + RED + '" stroke-width="1.6" stroke-dasharray="4 3"/><text x="266" y="16" fill="' + RED + '">cutoff</text><text x="208" y="90">1D marginal cutoff</text>');
+  const compSvg = svg(300, 110,
+    '<path d="M6 80C26 80 32 20 50 20S72 80 96 80" fill="none" stroke="' + GREEN + '" stroke-width="1.8"/>' +
+    '<path d="M54 80C72 80 80 38 98 38S120 80 144 80" fill="none" stroke="' + AMBER + '" stroke-width="1.8"/>' +
+    '<text x="8" y="96">stain A (own detector)</text><text x="62" y="108" fill="' + AMBER + '">spillover into detector B</text>' +
+    '<path d="M164 80C180 80 188 74 200 70S214 40 224 30S238 24 244 24S262 72 286 80" fill="' + BLUE + '" opacity=".25" stroke="' + BLUE + '"/>' +
+    '<path d="M164 80C176 80 184 30 196 26S212 62 224 78" fill="' + GREEN + '" opacity=".3" stroke="' + GREEN + '"/>' +
+    '<path d="M214 10v70" stroke="' + RED + '" stroke-width="1.6" stroke-dasharray="4 3"/><text x="170" y="12" fill="' + RED + '">FMO 99th percentile</text>' +
+    '<text x="164" y="96">FMO (green) sets where positive begins</text>');
+  const keysSvg = svg(300, 60,
+    '<rect x="6" y="8" width="60" height="22" rx="4" fill="none" stroke="currentColor"/><text x="14" y="23">Ctrl+Z</text><text x="72" y="23">undo</text>' +
+    '<rect x="116" y="8" width="60" height="22" rx="4" fill="none" stroke="currentColor"/><text x="124" y="23">Ctrl+Y</text><text x="182" y="23">redo</text>' +
+    '<rect x="6" y="36" width="60" height="22" rx="4" fill="none" stroke="currentColor"/><text x="14" y="51">Delete</text><text x="72" y="51">remove gate</text>');
+
+  const FCS_MANUAL = [
+    { id: "gating", title: "Debris and singlet gating", svg: gatingSvg,
+      text: "Start with FSC-A vs SSC-A and gate the main cell cloud, which leaves out debris near the origin. Inside that gate, plot FSC-A vs FSC-H and keep the events on the diagonal, because doublets sit above it with a larger area for the same height. Each new gate is drawn inside the selected population and is evaluated on every loaded FCS sample." },
+    { id: "styles", title: "Pseudocolor, Contour and 1D cutoff lines", svg: stylesSvg,
+      text: "The Plot style pills switch between pseudocolor density, contour lines and 1D histograms. On a 1D plot, or on the 1D density projected along a 2D axis, the Threshold Line tool places a cutoff: click once for a horizontal line, again for a vertical one. The readout shows the share of events above and below it while you drag." },
+    { id: "comp", title: "Compensation and FMO controls", svg: compSvg,
+      text: "Tag single-stain, unstained and FMO samples with the role menu in the sample strip, then estimate a spillover matrix from the single stains (QC & Compensation) or use the one embedded in the file. The Apply Compensation switch applies it everywhere. An FMO sample sets the positive threshold: the line sits at its 99th percentile inside the same gate path. Estimates need bright, well separated single-stain controls." },
+    { id: "keys", title: "Keyboard shortcuts", svg: keysSvg,
+      text: "Shortcuts work in the Analyze & Gate workspace when no text field has focus. Double-click a gate label to rename it; double-click (or Enter) closes a polygon while drawing. Delete or Backspace removes the selected gate, not a single vertex.",
+      keys: [["Ctrl+Z / Ctrl+Y", "Undo / redo a gate edit"], ["Delete / Backspace", "Delete the selected gate"], ["R / P / L / E", "Rectangle, polygon, lasso, ellipse"], ["M", "Magnetic density gate"], ["\u2190 / \u2192", "Previous / next FCS sample"], ["\u2191 / \u2193", "Parent / child gate"], ["Space", "Toggle Compare Overlay"], ["Esc", "Cancel drawing, close popovers"], ["?", "Full shortcut list"]] },
+  ];
+
+  // ---------- "How it's calculated" diagrams ----------
+  const layoutSvg = svg(345, 70,
+    '<rect x="4" y="10" width="60" height="30" fill="none" stroke="currentColor"/><text x="12" y="29">HEADER</text><text x="4" y="52">byte 0\u201357</text>' +
+    '<rect x="64" y="10" width="90" height="30" fill="none" stroke="' + BLUE + '" stroke-width="1.6"/><text x="72" y="29">TEXT</text><text x="64" y="52">$BEGINDATA / $ENDDATA</text>' +
+    '<rect x="154" y="10" width="110" height="30" fill="' + BLUE + '" opacity=".15" stroke="' + BLUE + '"/><text x="162" y="29">DATA</text><text x="154" y="64">events, masked by $PnR</text>' +
+    '<rect x="264" y="10" width="52" height="30" fill="none" stroke="currentColor" stroke-dasharray="3 2"/><text x="268" y="29" font-size="8">ANALYSIS</text>');
+  function asinhSvg() {
+    const X = 10000, c = 150, W = 150, H = 80, x0 = 20, y0 = 90;
+    const pts = (fn) => { const p = []; for (let i = 0; i <= 60; i++) { const x = (X * i) / 60; p.push(f1(x0 + (x / X) * W) + "," + f1(y0 - fn(x) * H)); } return p.join(" "); };
+    const lin = (x) => x / X, log = (x) => Math.log10(Math.max(x, 1)) / 4, as = (x) => Math.asinh(x / c) / Math.asinh(X / c);
+    return svg(210, 112,
+      '<path d="M20 90h150M20 90V8" stroke="currentColor" fill="none" opacity=".5"/>' +
+      '<polyline points="' + pts(lin) + '" fill="none" stroke="' + AMBER + '" stroke-width="1.6"/>' +
+      '<polyline points="' + pts(log) + '" fill="none" stroke="' + RED + '" stroke-width="1.6"/>' +
+      '<polyline points="' + pts(as) + '" fill="none" stroke="' + BLUE + '" stroke-width="1.8"/>' +
+      '<text x="120" y="76" fill="' + AMBER + '">linear</text><text x="100" y="22" fill="' + RED + '">log10 (floor at 1)</text><text x="60" y="38" fill="' + BLUE + '">asinh(x/150)</text>' +
+      '<text x="20" y="104">raw value 0 \u2192 10,000</text>');
+  }
+  const raySvg = svg(290, 100,
+    '<polygon points="30,70 60,15 130,10 160,60 100,88" fill="' + BLUE + '" opacity=".12" stroke="' + BLUE + '" stroke-width="1.6"/>' +
+    '<circle cx="85" cy="48" r="3.5" fill="' + GREEN + '"/><path d="M85 48H200" stroke="' + AMBER + '" stroke-dasharray="4 3"/>' +
+    '<circle cx="152" cy="48" r="3" fill="none" stroke="' + AMBER + '"/><circle cx="196" cy="48" r="0" />' +
+    '<text x="170" y="42" fill="' + AMBER + '">1 crossing = inside</text><circle cx="190" cy="82" r="3.5" fill="' + RED + '"/><path d="M190 82H214" stroke="' + AMBER + '" stroke-dasharray="4 3"/><text x="130" y="96" fill="' + RED + '">0 crossings = outside</text>');
+
+  const eq = (s) => '<p class="gt-eq">' + s + "</p>";
+  const ref = (s) => '<p class="gt-ref">' + s + "</p>";
+  const doi = (d) => '<a href="https://doi.org/' + d + '" target="_blank" rel="noopener noreferrer">doi:' + d + "</a>";
+
+  const FCS_METHODS = [
+    { id: "fcs-format", title: "ISAC FCS 2.0 / 3.0 / 3.1 layout and log-to-linear conversion",
+      html: '<div class="gt-svg">' + layoutSvg + "</div><p>The reader follows the open FCS standard: a fixed HEADER, a delimited TEXT segment and a DATA segment. When the header offsets are 0 (files over 100&nbsp;MB) the byte range comes from <code>$BEGINDATA</code> and <code>$ENDDATA</code>. Integer data are bit-masked with <code>$PnR</code>. A log-amplified integer channel with <code>$PnE = D, F0</code> and range <i>R</i> is converted to a linear value:</p>" +
+        eq("<i>x</i><sub>lin</sub> = 10<sup>(<i>x</i><sub>raw</sub> / <i>R</i>) &middot; <i>D</i></sup>") +
+        "<p>(the usual offset <i>F</i><sub>0</sub> multiplier applies when it is not 0). Float and double data are used as stored.</p>" +
+        ref("Spidlen J, et al. Data File Standard for Flow Cytometry, version FCS 3.1. <i>Cytometry Part A</i> 2010. " + doi("10.1002/cyto.a.20825")) },
+    { id: "fcs-comp", title: "Spillover compensation and spectral unmixing",
+      html: "<p>Compensation multiplies the linear values of the matrix channels by the inverse of the spillover matrix <b>S</b> (Gauss-Jordan elimination):</p>" +
+        eq("<b>X</b><sub>comp</sub> = <b>X</b><sub>raw</sub> <b>S</b><sup>&minus;1</sup>") +
+        "<p>A matrix estimated from single-stain controls uses the median difference between positive and negative events:</p>" +
+        eq("<i>S</i><sub><i>ij</i></sub> = [Med(<i>X</i><sub><i>j</i>,pos</sub>) &minus; Med(<i>X</i><sub><i>j</i>,neg</sub>)] / [Med(<i>X</i><sub><i>i</i>,pos</sub>) &minus; Med(<i>X</i><sub><i>i</i>,neg</sub>)]") +
+        "<p>Spectral unmixing solves <b>y</b> = <b>E</b><sup>T</sup><b>a</b> for the abundances <b>a</b> given measured spectra <b>E</b>, by ordinary or weighted least squares:</p>" +
+        eq("<b>&acirc;</b> = (<b>E</b><b>W</b><b>E</b><sup>T</sup>)<sup>&minus;1</sup> <b>E</b><b>W</b><b>y</b>") +
+        "<p>with <b>W</b> = identity for ordinary least squares. Scope: estimates are only as good as the single-stain controls (bright, same fluorochrome and gain as the sample); they are not a substitute for instrument-side compensation checks.</p>" +
+        ref("Roederer M. Spectral compensation for flow cytometry. <i>Curr Protoc Cytom</i> 2001. " + doi("10.1002/0471142956.cy0114s22") + "<br>Novo D, Gr&eacute;gori G, Rajwa B. Generalized unmixing model for multispectral flow cytometry utilizing nonsquare compensation matrices. <i>Cytometry Part A</i> 2013. " + doi("10.1002/cyto.a.22272")) },
+    { id: "fcs-axes", title: "Axis transformations and rolling Time QC",
+      html: '<div class="gt-svg">' + asinhSvg() + "</div><p>Axes are Linear, Log10 (values at or below 1 sit on the axis floor) or inverse hyperbolic sine, which is linear near zero and logarithmic for large values so that negative and near-zero events stay visible:</p>" +
+        eq("<i>y</i> = asinh(<i>x</i> / <i>c</i>) = ln(<i>x</i>/<i>c</i> + &radic;((<i>x</i>/<i>c</i>)<sup>2</sup> + 1))") +
+        "<p>The default cofactor is <i>c</i>&nbsp;=&nbsp;150. Common empirical starting points are about 500 for conventional and 3,000&ndash;6,000 for spectral cytometers; adjust until the negative population is symmetric around zero. Auto Time-QC flags a time bin when its value leaves a rolling band around the rolling median:</p>" +
+        eq("|<i>x</i><sub><i>t</i></sub> &minus; median<sub>window</sub>| &gt; <i>k</i> &middot; 1.4826 &middot; MAD<sub>window</sub>") +
+        "<p>Scope: Xook uses the plain asinh transform, not a fitted hybrid transform; the display scale never changes the statistics, which are computed on compensated linear values.</p>" +
+        ref("Related hybrid linear&ndash;log display transforms: Parks DR, Roederer M, Moore WA. <i>Cytometry Part A</i> 2006. " + doi("10.1002/cyto.a.20258")) },
+    { id: "fcs-stats", title: "Population statistics, Stain Index and ray-casting gates",
+      html: '<div class="gt-svg">' + raySvg + "</div><p>Statistics use every event of the gated population in the MFI channel (compensated, linear values):</p>" +
+        eq("gMFI = exp( (1/<i>n</i>) &sum;<sub><i>x</i><sub><i>i</i></sub>&gt;0</sub> ln <i>x</i><sub><i>i</i></sub> )") +
+        eq("rSD = 1.4826 &middot; MAD &nbsp;&nbsp; rCV% = rSD / Median &times; 100") +
+        eq("Stain Index = (Median<sub>pos</sub> &minus; Median<sub>neg</sub>) / (2 &middot; rSD<sub>neg</sub>)") +
+        "<p>The FMO threshold is the 99th percentile of the FMO sample inside the same gate path. A gate contains an event when a ray from it crosses an odd number of polygon edges (even-odd rule), tested in the axis space the gate was drawn in. The Stain Index is a separation score for titrations and detector settings, not a measure of positivity.</p>" +
+        ref("Maecker HT, Frey T, Nomura LE, Trotter J. Selecting fluorochrome conjugates for maximum sensitivity. <i>J Immunol Methods</i> 2004. " + doi("10.1016/j.jim.2004.02.003") + "<br>Maecker HT, Trotter J. Flow cytometry controls, instrument setup, and the determination of positivity. <i>Cytometry Part A</i> 2006. " + doi("10.1002/cyto.a.20333")) },
+    { id: "fcs-fits", title: "Cell cycle and proliferation models",
+      html: "<p>The cell-cycle fit is a Gaussian G0/G1 peak, a Gaussian G2/M peak (ratio bounded to 1.8&ndash;2.2) and a flat S-phase density broadened by the same Gaussians (a zero-order Dean&ndash;Jett model), fitted by Poisson-weighted non-negative least squares. The proliferation fit models generations as equal-width Gaussians in log10 space at halving intensity. With <i>N</i><sub><i>k</i></sub> events in generation <i>k</i>, the number of original cells is <i>N</i><sub><i>k</i></sub>/2<sup><i>k</i></sup>:</p>" +
+        eq("DI = &sum;<sub><i>k</i>=0</sub><sup><i>n</i></sup> <i>k</i>(<i>N</i><sub><i>k</i></sub>/2<sup><i>k</i></sup>) / &sum;<sub><i>k</i>=0</sub><sup><i>n</i></sup> (<i>N</i><sub><i>k</i></sub>/2<sup><i>k</i></sup>)") +
+        eq("PI = &sum;<sub><i>k</i>=1</sub><sup><i>n</i></sup> <i>k</i>(<i>N</i><sub><i>k</i></sub>/2<sup><i>k</i></sup>) / &sum;<sub><i>k</i>=1</sub><sup><i>n</i></sup> (<i>N</i><sub><i>k</i></sub>/2<sup><i>k</i></sup>)") +
+        "<p>Scope: the cell-cycle model is not the Watson pragmatic model and needs a singlet gate; the proliferation fit needs an undivided-peak reference (control sample, manual value or the brightest peak, which is flagged).</p>" +
+        ref("Dean PN, Jett JH. Mathematical analysis of DNA distributions derived from flow microfluorometry. <i>J Cell Biol</i> 1974. " + doi("10.1083/jcb.60.2.523") + "<br>Watson JV, Chambers SH, Smith PJ. A pragmatic approach to the analysis of DNA histograms with a definable G1 peak. <i>Cytometry</i> 1987. " + doi("10.1002/cyto.990080101") + "<br>Roederer M. Interpretation of cellular proliferation data: avoid the panglossian. <i>Cytometry Part A</i> 2011. " + doi("10.1002/cyto.a.21010")) },
+    { id: "fcs-scope", title: "Scope and limits",
+      html: '<p class="note">Xook reads open .fcs files and exports open .csv, .json, .svg and .png only. It is a lightweight in-browser tool for checking, gating and reporting a handful of FCS samples; it is for research use and is not a validated clinical analysis system. Files from instruments that deviate from the standard may need a different export. DOIs are given as supplied by the maintainers; check them against the publisher page before citing.</p>' },
+  ];
+  const fcsMethodsEl = () => {
+    const h = XK.ui.h;
+    return h("div", { class: "gt-methods" }, FCS_METHODS.map((c) => h("section", { class: "gt-mcard gt-mcard-flat" }, h("h4", null, c.title), h("div", { class: "gt-html", html: c.html }))));
+  };
+
+  /** Config for the FCS viewer: hooks = { load, goTo(ws), plot, comp, tools, export, ensure }. */
+  function fcs(hooks) {
+    const H = hooks || {};
+    return {
+      manualTitle: "FCS Quick Manual", manual: FCS_MANUAL,
+      prepare: () => { if (H.ensure) H.ensure(); },
+      after: () => { if (H.goTo) H.goTo("gate"); },
+      steps: [
+        { target: () => H.samples && H.samples(), title: "Load or switch FCS samples", text: "Drop .fcs files here or use + Add .fcs. The simulated PBMC dataset is loaded for this tour. Click a sample to make it active; roles (Sample, FMO, Unstained, Single-Stain) are set in the strip.", before: () => H.goTo && H.goTo("gate") },
+        { target: () => H.plotStyle && H.plotStyle(), title: "Switch plot styles and projections", text: "Pseudocolor, Contour and 1D histogram pills change how events are drawn. 2D plots also show density marginals on the top and right edges for cutoff lines." },
+        { target: () => H.comp && H.comp(), title: "Apply compensation and asinh scaling", text: "Turn on Apply Compensation to use the spillover matrix. Axis scale (Linear, Log10, asinh) is chosen beside each axis; asinh with cofactor 150 is the usual start." },
+        { target: () => H.tools && H.tools(), title: "Draw gates with live preview", text: "Pick Rectangle, Polygon, Quadrant or Threshold Line and draw on the plot. While you drag, the readout shows events inside or above and below the cutoff, and the gate is applied to every loaded FCS sample." },
+        { target: () => H.workspaces && H.workspaces(), title: "Run Cell Cycle, Proliferation and Leiden clustering", text: "Models & High-Dim holds the DNA-content cell-cycle fit, the dye-dilution proliferation fit, and SOM, UMAP and Leiden clustering on the gated events.", before: () => H.goTo && H.goTo("models") },
+        { target: () => H.exportBar && H.exportBar(), title: "Export figures or send to Stat Test", text: "Download publication SVG or PNG with Source Data, build multi-panel figures in Figure Studio, or send gate statistics to the Stat Test and bar plot tools.", before: () => H.goTo && H.goTo("gate") },
+      ],
+    };
+  }
+
+  // ---------- other workbenches ----------
+  const sel = {
+    data: ".fig-side .fig-data, .fig-side", side: ".fig-side", stage: ".fig-main > .fig-stage, .fig-main > :first-child", bar: ".fig-bar", result: ".fig-main > .card:last-child",
+  };
+  const clickText = (text) => () => { const b = Array.from(document.querySelectorAll(".tool button")).find((x) => x.textContent.trim() === text); if (b && !b.disabled) b.click(); };
+
+  function plain(id, cfg) { GT.register(id, Object.assign({ manualTitle: "Quick Manual" }, cfg)); }
+
+  plain("stat-test", {
+    steps: [
+      { target: sel.data, title: "Enter or paste your groups", text: "Choose a Design first (independent groups, paired or two factors), then paste a table or type values. Columns become groups." },
+      { target: ".fig-side .fig-opts + .fig-opts, .fig-side .fig-opts", title: "Let the advisor propose a test", text: "Xook checks normality (Shapiro-Wilk) and equal variances (Brown-Forsythe), proposes a test, and lets you override the test and post-hoc comparisons." },
+      { target: sel.result, title: "Read assumptions, advisor and result", text: "The readout lists assumption checks, the advisor's reasoning and the test result with effect sizes, intervals and adjusted P values." },
+      { target: sel.stage, title: "Check the figure", text: "Points, error bars and significance brackets update with your choices." },
+      { target: sel.bar, title: "Export with a methods paragraph", text: "Download the figure and Source Data, or use Copy Methods for a paragraph that matches the settings on screen." },
+    ],
+    manual: [
+      { id: "design", title: "Choosing a design", text: "Independent groups: values in different animals or wells. Paired: the same subject measured twice. Two factors: a Type III two-way ANOVA with simple-effect comparisons. Repeated measures with three or more conditions are not covered." },
+      { id: "tests", title: "Which test?", text: "Two groups: Student's, Welch's or paired t test, Mann-Whitney U, Wilcoxon signed-rank. Three or more: one-way ANOVA, Welch's ANOVA or Kruskal-Wallis, with Tukey-Kramer, Games-Howell, Dunnett or Dunn comparisons. The advisor starts from normality and variance checks." },
+      { id: "scope", title: "Limits", text: "With fewer than eight values per group the assumption checks cannot show that an assumption holds, and rank tests are rough below about five values per group. Treat the advisor as a suggestion, not a verdict." },
+      { id: "inputs", title: "Hand-overs from other tools", text: "The FCS analyzer, qPCR plate analyzer, plate reader analyzer and gel densitometry can send values straight to Stat Test with Send to buttons." },
+    ],
+  });
+  plain("survival-analysis", {
+    prepare: clickText("Sample: mouse xenograft"),
+    steps: [
+      { target: sel.data, title: "Enter time, status and group", text: "One row per subject: time to event, status (1 = event, 0 = censored) and group. A sample cohort is loaded for this tour." },
+      { target: sel.side + " .fig-opts", title: "Set unit, band and reference", text: "Choose the time unit, the confidence band type (log-log or plain) and the reference group for the hazard ratio." },
+      { target: sel.stage, title: "Read the Kaplan-Meier curves", text: "Steps drop at each event; tick marks show censored subjects." },
+      { target: sel.result, title: "Median survival, log-rank and hazard ratio", text: "The readout reports median survival with intervals, the log-rank test and the log-rank estimate of the hazard ratio." },
+      { target: sel.bar, title: "Export", text: "Download the figure, Source Data or a methods paragraph." },
+    ],
+    manual: [
+      { id: "status", title: "Status coding", text: "Status 1 is an event; 0 is a censored observation (lost to follow-up or event-free at the end)." },
+      { id: "km", title: "Kaplan-Meier curve and band", text: "Each group gets a product-limit curve with Greenwood's standard error. The band is the log-log interval (stays inside 0 and 1) or the plain interval S \u00b1 1.96 SE." },
+      { id: "lr", title: "Log-rank test and hazard ratio", text: "Groups are compared with the log-rank (Mantel-Cox) test. The hazard ratio is the log-rank estimate, not a Cox model estimate, and nothing is adjusted for covariates." },
+      { id: "scope", title: "Limits", text: "Censoring must be unrelated to the outcome. With fewer than about five events per group, intervals and P values are rough." },
+    ],
+  });
+  plain("roc-auc", {
+    prepare: clickText("Sample: biomarker (simulated)"),
+    steps: [
+      { target: sel.data, title: "Enter control and case values", text: "Paste one column for controls and one for cases, or load the simulated biomarker sample used here." },
+      { target: sel.side, title: "Direction, cutoff and prevalence", text: "Say whether higher values indicate cases, pick a cutoff (or use the Youden optimum) and optionally enter the prevalence for predictive values." },
+      { target: sel.stage, title: "Read the ROC curve", text: "Sensitivity is plotted against 1 \u2212 specificity at every observed value used as a cutoff." },
+      { target: sel.result, title: "AUC, cutoff and confusion matrix", text: "The readout gives the AUC with a DeLong standard error, the Youden optimum and the 2 \u00d7 2 table with sensitivity, specificity and predictive values." },
+      { target: sel.bar, title: "Export", text: "Download the curve, Source Data or a methods paragraph." },
+    ],
+    manual: [
+      { id: "auc", title: "AUC", text: "The trapezoidal area, equal to the Mann-Whitney U statistic divided by the number of case-control pairs. Standard error is DeLong's; the P value tests AUC = 0.5." },
+      { id: "youden", title: "Youden optimum", text: "Maximises J = sensitivity + specificity \u2212 1. A cutoff chosen on the same data it is scored on is optimistic; confirm it in new samples." },
+      { id: "table", title: "Confusion matrix", text: "At any cutoff the 2 \u00d7 2 table gives sensitivity and specificity (Wilson intervals), predictive values, likelihood ratios and Fisher's exact P. Predictive values depend on prevalence." },
+      { id: "scope", title: "Limits", text: "Comparing two correlated curves and covariate-adjusted ROC analysis are not included." },
+    ],
+  });
+  plain("gel-densitometry", {
+    prepare: clickText("Load sample blot (simulated)"),
+    steps: [
+      { target: sel.data, title: "Paste band intensities", text: "One row per band: sample, group, protein, intensity and optional background. A simulated blot is loaded for this tour." },
+      { target: sel.side + " .field:nth-of-type(n+3)", title: "Pick loading control and control group", text: "Each target is background-subtracted, divided by the loading control of the same lane, then expressed as fold change against the control group." },
+      { target: sel.stage, title: "Read the figure", text: "The figure shows the fold change of the chosen target by group, with the spread of the replicates." },
+      { target: sel.bar, title: "Export", text: "Download the figure or Source Data." },
+      { target: ".fig-main .btn-arrow", title: "Send to Stat Test or the bar plot", text: "Hand the replicate fold changes to Stat Test for a hypothesis test, or to the bar plot for a custom figure." },
+    ],
+    manual: [
+      { id: "format", title: "Table format", text: "Columns: Sample, Group, Protein, Intensity, Background. Use the same lane name for a target and its loading control." },
+      { id: "norm", title: "Normalisation", text: "Corrected intensity = intensity \u2212 background; ratio = target / loading control in the same lane; fold change = ratio / mean ratio of the control group." },
+      { id: "scope", title: "Limits", text: "Band intensities must be inside the linear range of the detection method. Xook normalises numbers you give it; it does not quantify an image." },
+    ],
+  });
+  plain("qpcr-plate", {
+    prepare: clickText("Load example data"),
+    steps: [
+      { target: sel.data, title: "Paste a raw Ct table", text: "Paste the exported results (Sample, Target and Ct columns are found by name). The example table is loaded for this tour." },
+      { target: sel.side, title: "Reference genes, efficiency and calibrator", text: "Choose one or more reference genes, set the amplification efficiency and pick the calibrator sample." },
+      { target: ".fig-main > .card:nth-last-child(2)", title: "Check replicate quality", text: "Wells with a large replicate spread are flagged. Exclude them in one click or restore them." },
+      { target: sel.result, title: "Fold changes", text: "The readout reports the \u0394\u0394Ct fold change for every gene with its range." },
+      { target: sel.bar, title: "Export or send on", text: "Download the figure and results CSV, copy a methods paragraph, or send delta Ct to Stat Test." },
+    ],
+    manual: [
+      { id: "format", title: "Ct table format", text: "Columns Sample, Target and Ct (or Cq). Undetermined wells are kept out of the calculation." },
+      { id: "ddct", title: "Normalisation", text: "\u0394Ct = Ct(target) \u2212 Ct(reference); \u0394\u0394Ct = \u0394Ct(sample) \u2212 \u0394Ct(calibrator); fold change = E^\u2212\u0394\u0394Ct, with E = 2 for 100% efficiency." },
+      { id: "qc", title: "Replicate quality", text: "Technical replicates with a spread above the threshold are flagged; excluded wells are listed and can be restored." },
+      { id: "scope", title: "Limits", text: "Fold changes assume similar efficiencies for target and reference. Without a validated efficiency, treat small changes with care." },
+    ],
+  });
+
+  XK.tourContent = { fcs, fcsMethodsEl, FCS_METHODS, FCS_MANUAL };
+})(typeof window !== "undefined" ? window : globalThis);

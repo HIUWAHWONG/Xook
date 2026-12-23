@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.18.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) gained a Guided Tour (six spotlight steps over the real controls, loading the simulated PBMC sample if the workspace is empty) and a searchable Quick Manual drawer with diagrams for debris and singlet gating, plot styles and cutoff lines, compensation and FMO controls, and keyboard shortcuts. &quot;How it&#39;s calculated&quot; is now a set of reference cards with equations, diagrams and citations. The same tour and manual now also open on Stat Test, Kaplan-Meier, ROC, gel densitometry and the multi-gene qPCR plate analyzer.
+
 ## 5.17.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) is now a compact single-screen workstation: a highlighted FCS samples bar with inline roles and Clear All, a slim compensation bar with an Apply Compensation switch, a 270&nbsp;px rail with a two-column plot-style grid and a one-row-per-gate tree with % Parent pills, channel and scale controls on the plot axes, 1D density marginals on the top and right edges, a live cutoff and gate readout (% above / below or in gate, with event counts, and dimmed outside events) while you drag, and Undo / Redo (Ctrl+Z, Ctrl+Y), a Parent button and a Reset menu.
