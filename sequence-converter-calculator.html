@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DNA/RNA Reverse Complement &amp; Transcription Converter | Xook</title>
+  <meta name="description" content="Paste DNA or RNA and get the complement, reverse, reverse complement, mRNA and cDNA at once, with a base-pairing view and optional translation.">
+  <link rel="canonical" href="https://xook.uk/sequence-converter-calculator">
+  
+  <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
+  <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xook">
+  <meta property="og:title" content="DNA/RNA Reverse Complement &amp; Transcription Converter | Xook">
+  <meta property="og:description" content="Paste DNA or RNA and get the complement, reverse, reverse complement, mRNA and cDNA at once, with a base-pairing view and optional translation.">
+  <meta property="og:url" content="https://xook.uk/sequence-converter-calculator">
+  <meta property="og:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DNA/RNA Reverse Complement &amp; Transcription Converter | Xook">
+  <meta name="twitter:description" content="Paste DNA or RNA and get the complement, reverse, reverse complement, mRNA and cDNA at once, with a base-pairing view and optional translation.">
+  <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xook">
+  <link rel="stylesheet" href="css/app.css?v=3f94c43c9a">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"DNA/RNA sequence converter (Xook)","url":"https://xook.uk/sequence-converter-calculator","inLanguage":"en","keywords":"reverse complement transcription reverse transcription dna to rna rna to dna mrna cdna complement reverse iupac degenerate fasta 5 prime 3 prime antisense sense primer","description":"Paste DNA or RNA and get the complement, reverse, reverse complement, mRNA and cDNA at once, with a base-pairing view and optional translation.","softwareVersion":"6.4.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Convert a DNA or RNA sequence to its complement, reverse, reverse complement, mRNA and cDNA, with a base-pairing view and optional translation.","Sequences","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Sequences","item":"https://xook.uk/#cat-sequences"},{"@type":"ListItem","position":3,"name":"DNA/RNA sequence converter","item":"https://xook.uk/sequence-converter-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between complement, reverse and reverse complement?","acceptedAnswer":{"@type":"Answer","text":"The complement swaps each base for its partner (A&harr;T, C&harr;G) and stays aligned with the original, so it reads 3&prime; to 5&prime;. The reverse only flips the order. The reverse complement does both and is written 5&prime; to 3&prime;; it is the sequence of the opposite strand, and the one you order as a reverse primer."}},{"@type":"Question","name":"Can I paste RNA or a FASTA record?","acceptedAnswer":{"@type":"Answer","text":"Yes. A header line starting with &gt;, line numbers and spaces are removed and the status line says what was stripped. U is read as T internally, and the result is shown as RNA when the paste has U and no T."}},{"@type":"Question","name":"Which strand do I choose for transcription?","acceptedAnswer":{"@type":"Answer","text":"Choose the coding strand if your sequence is the one that matches the mRNA (a gene as printed in a database). Choose the template strand if it is the one the polymerase reads; the mRNA is then its reverse complement."}},{"@type":"Question","name":"What does the cDNA output mean?","acceptedAnswer":{"@type":"Answer","text":"First-strand cDNA is the reverse complement of the mRNA, written 5&prime; to 3&prime;. The sense-spelled version is the mRNA with T instead of U, useful for aligning against a reference gene sequence."}},{"@type":"Question","name":"Why does my reverse primer not match the template when I paste the plain complement?","acceptedAnswer":{"@type":"Answer","text":"Because the plain complement reads 3&prime; to 5&prime; relative to the order form. Reverse it too, or use the reverse complement output, and the primer will read 5&prime; to 3&prime; and anneal to the top strand."}},{"@type":"Question","name":"Does the tool handle degenerate primers?","acceptedAnswer":{"@type":"Answer","text":"Yes. R, Y, S, W, K, M, B, D, H, V and N are kept in every conversion and complemented by the IUPAC rule. In translation a codon with degenerate bases is given an amino acid only when all of its possible codons agree; otherwise it is shown as X."}},{"@type":"Question","name":"Is the translation of a template strand correct?","acceptedAnswer":{"@type":"Answer","text":"The translation is of the transcribed mRNA. In template-strand mode that is the reverse complement of what you paste, so the frames refer to the mRNA, not to your input."}}]}]</script>
+  <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
+  <script>if(!location.hash)history.replaceState(null,"","#/sequence-converter");</script>
+</head>
+<body>
+  <!-- GENERATED by scripts/build-pages.mjs from scripts/page-template.html. Edit the template, not this file. -->
+  <div id="app"></div>
+  <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
+
+  <article id="page-info" class="page-info" data-tool="sequence-converter">
+    <h1 class="seo-h1">DNA / RNA Transcription & Reverse Complement Converter</h1>
+    <h2>About the DNA/RNA sequence converter tool</h2>
+    <p>Convert a DNA or RNA sequence to its complement, reverse, reverse complement, mRNA and cDNA, with a base-pairing view and optional translation.</p>
+    <h3>How the conversions are calculated</h3>
+    <p><b>Pairing.</b> A pairs with T (with U in RNA) and G pairs with C. The <b>complement</b> is written under the original and so reads 3&prime; to 5&prime;. The <b>reverse</b> is the same bases in the opposite order. The <b>reverse complement</b> is the complement read 5&prime; to 3&prime;, which is how a reverse primer or an antisense strand is written. Degenerate bases follow the IUPAC rule: R&harr;Y, K&harr;M, B&harr;V, D&harr;H, while S, W and N map to themselves.</p><p><b>Transcription.</b> If your sequence is the coding (sense) strand, the mRNA is the same sequence with U in place of T. If it is the template (antisense) strand read 5&prime; to 3&prime;, the mRNA is its reverse complement with U for T. <b>Reverse transcription</b> of an mRNA gives first-strand cDNA, the reverse complement of the mRNA; the sense-spelled copy (U read as T) is shown for comparison with a reference.</p><p><b>Translation</b> reads the mRNA in frame +1, +2 or +3 with the standard genetic code. A codon with degenerate bases gets an amino acid only if every expansion gives the same one, otherwise X. This is a set of sequence rules: it does not find genes, introns or promoters, and the base-pairing view is the complement rule drawn out, not a folded or measured structure.</p>
+    <h3>What is the difference between complement, reverse and reverse complement?</h3>
+    <p>The complement swaps each base for its partner (A&harr;T, C&harr;G) and stays aligned with the original, so it reads 3&prime; to 5&prime;. The reverse only flips the order. The reverse complement does both and is written 5&prime; to 3&prime;; it is the sequence of the opposite strand, and the one you order as a reverse primer.</p>
+    <h3>Can I paste RNA or a FASTA record?</h3>
+    <p>Yes. A header line starting with &gt;, line numbers and spaces are removed and the status line says what was stripped. U is read as T internally, and the result is shown as RNA when the paste has U and no T.</p>
+    <h3>Which strand do I choose for transcription?</h3>
+    <p>Choose the coding strand if your sequence is the one that matches the mRNA (a gene as printed in a database). Choose the template strand if it is the one the polymerase reads; the mRNA is then its reverse complement.</p>
+    <h3>What does the cDNA output mean?</h3>
+    <p>First-strand cDNA is the reverse complement of the mRNA, written 5&prime; to 3&prime;. The sense-spelled version is the mRNA with T instead of U, useful for aligning against a reference gene sequence.</p>
+    <h3>Why does my reverse primer not match the template when I paste the plain complement?</h3>
+    <p>Because the plain complement reads 3&prime; to 5&prime; relative to the order form. Reverse it too, or use the reverse complement output, and the primer will read 5&prime; to 3&prime; and anneal to the top strand.</p>
+    <h3>Does the tool handle degenerate primers?</h3>
+    <p>Yes. R, Y, S, W, K, M, B, D, H, V and N are kept in every conversion and complemented by the IUPAC rule. In translation a codon with degenerate bases is given an amino acid only when all of its possible codons agree; otherwise it is shown as X.</p>
+    <h3>Is the translation of a template strand correct?</h3>
+    <p>The translation is of the transcribed mRNA. In template-strand mode that is the reverse complement of what you paste, so the frames refer to the mRNA, not to your input.</p>
+    <h2>Worked example</h2>
+    <p class="worked">Known: the coding strand 5&prime;-ATGGCTAGCAAAGGAG-3&prime; (16 bp).<br>Step 1: complement, written under the original: 3&prime;-TACCGATCGTTTCCTC-5&prime;.<br>Step 2: reverse complement, the same strand read 5&prime; to 3&prime;: 5&prime;-CTCCTTTGCTAGCCAT-3&prime;. This is the sequence of a reverse primer sitting on these 16 bases.<br>Step 3: mRNA from the coding strand: 5&prime;-AUGGCUAGCAAAGGAG-3&prime;. Reading frame +1 gives M A S K G (ATG GCT AGC AAA GGA, with one base left over).<br>Step 4: first-strand cDNA is the reverse complement of the mRNA: 5&prime;-CTCCTTTGCTAGCCAT-3&prime;. GC content is 8 G or C of 16 bases, 50.0%.</p>
+    <h2>Notes and limits</h2>
+    <p>Everything here is computed in your browser from the text you paste; nothing is uploaded. The tool treats the paste as a single sequence, so a multi-record FASTA file is run together and flagged. Only the standard genetic code is used; mitochondrial and other alternative codes read some codons differently.</p><p>For the template-strand setting, enter the strand exactly as it was read 5&prime; to 3&prime;. If you enter it 3&prime; to 5&prime; (as drawn under a duplex), use the Reverse output first. The base-pairing view always shows your input on top and its complement beneath; because the bottom strand is generated from the top one, the bars confirm the pairing rule, they do not test a real duplex. A dot marks a degenerate position, where the pair is not a single defined base.</p><p>GC% is the number of G and C divided by the full length, so degenerate bases (counted as other) lower the figure slightly. Melting temperature, primer secondary structure and off-target binding are not computed here; use the oligo calculator and the primer designer for those.</p><h3>Bench checks</h3><ul><li>Before ordering a reverse primer, confirm it starts (5&prime; end) at the far end of your region and ends at the 3&prime; end that extends toward the forward primer.</li><li>If a sequencing read looks like the reverse complement of your reference, it was read from the minus strand; convert it and align again.</li><li>For RNA work, remember that the RNA you pasted may already be the transcript, in which case coding mode returns it unchanged.</li></ul>
+    <h2>A typical bench scenario</h2>
+    <p>You have a gene fragment as printed in a database and need the reverse primer, the mRNA and the first-strand cDNA. Paste it, pick the coding strand, copy the reverse complement for the primer order and check the pairing view to see both strands against each other before moving on.</p>
+    <h2>Reading strands without mistakes</h2>
+    <h3>Why direction matters</h3>
+    <p>Nucleic acid strands are antiparallel, so a sequence written 5&prime; to 3&prime; pairs with a partner that is written 3&prime; to 5&prime; when drawn directly beneath it. Anything you order or compare is written 5&prime; to 3&prime;, which is why a reverse primer is the <b>reverse complement</b> of the template region and not its plain complement. A complement pasted into an order form without reversing it does not anneal where you expect.</p>
+    <h3>Typical uses</h3>
+    <ul>
+    <li><b>Reverse primer:</b> take the last 20 bases of the target on the coding strand and reverse-complement them. Check Tm and dimers in the <a href="oligo-calculator">oligo calculator</a>.</li>
+    <li><b>Reading a reverse-strand hit:</b> a sequencing or alignment hit on the minus strand is the reverse complement of what you expect; convert it before comparing.</li>
+    <li><b>From gene to transcript:</b> paste the coding strand to see the mRNA (T to U) and the first-strand cDNA an RT reaction would make.</li>
+    </ul>
+    <h3>Limits</h3>
+    <p>This applies pairing rules to what you paste. It does not know where a gene starts, where introns lie or what modifications exist. For open reading frames and six-frame translation of a long sequence use <a href="seq-tools-calculator">DNA reverse complement &amp; ORF</a>; for primer pairs use the <a href="primer-designer-calculator">primer designer</a>.</p>
+    <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
+    <h2>More sequences tools</h2>
+    <p><a href="ab1-viewer-calculator">Chromatogram viewer</a> · <a href="codon-opt-calculator">Codon optimizer</a> · <a href="crispr-calculator">CRISPR sgRNA finder</a> · <a href="seq-tools-calculator">DNA reverse complement &amp; ORF</a> · <a href="msa-viewer-calculator">Sequence alignment plot</a></p>
+    <h2>Often used with</h2>
+    <p><a href="seq-tools-calculator">DNA reverse complement &amp; ORF</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a></p>
+  </article>
+
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a class="support-link" href="https://ko-fi.com/xook" target="_blank" rel="noopener noreferrer" title="Support Xook Development">Support Open Tools</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
+  <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
+  <script src="js/version.js?v=3f94c43c9a"></script>
+  <script src="js/lib/units.js?v=3f94c43c9a"></script>
+  <script src="js/lib/legacy-keys.js?v=3f94c43c9a"></script>
+  <script src="js/lib/bench-log.js?v=3f94c43c9a"></script>
+  <script src="js/lib/bench-mode.js?v=3f94c43c9a"></script>
+  <script src="js/lib/bench.js?v=3f94c43c9a"></script>
+  <script src="js/lib/command-palette.js?v=3f94c43c9a"></script>
+  <script src="js/lib/feedback.js?v=3f94c43c9a"></script>
+  <script src="js/lib/guardrails.js?v=3f94c43c9a"></script>
+  <script src="js/lib/guided-tour.js?v=3f94c43c9a"></script>
+  <script src="js/lib/labdata.js?v=3f94c43c9a"></script>
+  <script src="js/lib/methods-cite.js?v=3f94c43c9a"></script>
+  <script src="js/lib/nucleic.js?v=3f94c43c9a"></script>
+  <script src="js/lib/onboarding.js?v=3f94c43c9a"></script>
+  <script src="js/lib/pipe-payloads.js?v=3f94c43c9a"></script>
+  <script src="js/lib/pipe-units.js?v=3f94c43c9a"></script>
+  <script src="js/lib/pipe.js?v=3f94c43c9a"></script>
+  <script src="js/lib/plate.js?v=3f94c43c9a"></script>
+  <script src="js/lib/qr.js?v=3f94c43c9a"></script>
+  <script src="js/lib/quick-guide.js?v=3f94c43c9a"></script>
+  <script src="js/lib/seq.js?v=3f94c43c9a"></script>
+  <script src="js/lib/share.js?v=3f94c43c9a"></script>
+  <script src="js/lib/site-config.js?v=3f94c43c9a"></script>
+  <script src="js/lib/solutions.js?v=3f94c43c9a"></script>
+  <script src="js/lib/star-counts.js?v=3f94c43c9a"></script>
+  <script src="js/lib/testimonials.js?v=3f94c43c9a"></script>
+  <script src="js/lib/tour-content.js?v=3f94c43c9a"></script>
+  <script src="js/lib/tubes.js?v=3f94c43c9a"></script>
+  <script src="js/ui.js?v=3f94c43c9a"></script>
+  <script src="js/icons.js?v=3f94c43c9a"></script>
+  <script src="js/ads.js?v=3f94c43c9a"></script>
+  <script src="js/store.js?v=3f94c43c9a"></script>
+  <script src="js/tools-manifest.js?v=3f94c43c9a"></script>
+
+  <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
+  <script src="js/lib/seq-convert.js?v=3f94c43c9a"></script>
+  <script src="js/tools/sequence-converter.js?v=3f94c43c9a"></script>
+
+  <script src="js/app.js?v=3f94c43c9a"></script>
+</body>
+</html>

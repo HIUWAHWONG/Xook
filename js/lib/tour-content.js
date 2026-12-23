@@ -641,5 +641,51 @@
     ],
   });
 
-  XK.tourContent = { fcs, fcsMethodsEl, FCS_METHODS, FCS_MANUAL, methodsEl, CRISPR_EDIT_MANUAL, CRISPR_MANUAL, CRISPR_EDIT_METHODS, CRISPR_METHODS, DE_METHODS, GEL_METHODS, CLONING_MANUAL, CLONING_METHODS, PRIMER_MANUAL, PRIMER_METHODS, GIBSON_MANUAL, GIBSON_METHODS };
+  // ---------- Sequence converter ----------
+  const scAntiSvg = svg(300, 128,
+    '<text x="4" y="22" fill="' + BLUE + '">5\u2032</text><path d="M20 18H262" stroke="' + BLUE + '" stroke-width="1.6"/><path d="M262 18l-6-3.5v7z" fill="' + BLUE + '" stroke="none"/><text x="270" y="22" fill="' + BLUE + '">3\u2032</text>' +
+    '<text x="30" y="40">A &nbsp;T &nbsp;G &nbsp;C &nbsp;C &nbsp;G</text><text x="30" y="52" fill="' + AMBER + '">| &nbsp;&nbsp;| &nbsp;&nbsp;| &nbsp;&nbsp;| &nbsp;&nbsp;| &nbsp;&nbsp;|</text><text x="30" y="64">T &nbsp;A &nbsp;C &nbsp;G &nbsp;G &nbsp;C</text>' +
+    '<text x="4" y="86" fill="' + RED + '">3\u2032</text><path d="M262 82H26" stroke="' + RED + '" stroke-width="1.6"/><path d="M20 82l6-3.5v7z" fill="' + RED + '" stroke="none"/><text x="270" y="86" fill="' + RED + '">5\u2032</text>' +
+    '<text x="4" y="110">The strands run in opposite directions: read the bottom one right to left for 5\u2032\u21923\u2032.</text>');
+  const scFlowSvg = svg(300, 76,
+    '<rect x="4" y="10" width="78" height="28" rx="5" fill="none" stroke="' + BLUE + '"/><text x="16" y="28" fill="' + BLUE + '">DNA coding</text>' +
+    '<path d="M84 24H126" stroke="currentColor"/><path d="M126 24l-6-3.5v7z" fill="currentColor" stroke="none"/><text x="86" y="18">T\u2192U</text>' +
+    '<rect x="128" y="10" width="62" height="28" rx="5" fill="none" stroke="' + GREEN + '"/><text x="150" y="28" fill="' + GREEN + '">mRNA</text>' +
+    '<path d="M192 24H234" stroke="currentColor"/><path d="M234 24l-6-3.5v7z" fill="currentColor" stroke="none"/><text x="194" y="18">RT: rc</text>' +
+    '<rect x="236" y="10" width="60" height="28" rx="5" fill="none" stroke="' + AMBER + '"/><text x="246" y="28" fill="' + AMBER + '">cDNA (&minus;)</text>' +
+    '<text x="4" y="62">Transcription copies T\u2192U; reverse transcription makes the complementary DNA strand.</text>');
+  const SC_MANUAL = [
+    { id: "sc-workflow", title: "From a pasted sequence to six conversions",
+      steps: [["Paste", "DNA or RNA, with or without a FASTA header, numbers or spaces."], ["Check", "the status line: it says what was stripped and whether the sequence reads as DNA or RNA."], ["Choose", "whether your sequence is the coding or the template strand."], ["Copy", "the conversion you need, for example the reverse complement for a reverse primer."]] },
+    { id: "sc-anti", title: "5\u2032 \u2192 3\u2032 versus 3\u2032 \u2192 5\u2032", svg: scAntiSvg,
+      text: "The two strands of a duplex are antiparallel. The complement is written 3\u2032\u21925\u2032 under the original; the reverse complement is that same strand flipped so that it reads 5\u2032\u21923\u2032, which is the way a primer or an antisense strand is written." },
+    { id: "sc-flow", title: "Transcription and reverse transcription", svg: scFlowSvg,
+      text: "If your sequence is the coding (sense) strand, mRNA has the same sequence with U for T. If it is the template strand read 5\u2032\u21923\u2032, the mRNA is its reverse complement. First-strand cDNA made from the mRNA is the reverse complement of the mRNA; the sense-spelled copy is shown too for comparison with a reference." },
+    { id: "sc-iupac", title: "Degenerate bases", text: "R Y S W K M B D H V N are kept in every output and complemented by the IUPAC rule (R\u2194Y, K\u2194M, B\u2194V, D\u2194H; S, W and N map to themselves). In the pairing view a degenerate position is marked with a dot rather than a bar. In translation, a codon with ambiguous bases gives an amino acid only if every expansion agrees, otherwise X." },
+    { id: "sc-scope", title: "Limits", text: "Pure string rules on the standard genetic code. It does not know where a gene starts or ends, splices, edits or modifies anything, and the pairing view is the complement rule drawn out, not a measured or folded structure. Mixed T and U in one paste is read as DNA." },
+  ];
+  const SC_METHODS = [
+    { id: "sc-m-pair", title: "Complement, reverse and reverse complement",
+      html: '<div class="gt-svg">' + scAntiSvg + "</div><p>Pairs are A&ndash;T (A&ndash;U in RNA) and G&ndash;C. With the sequence <i>s</i> = <i>s</i><sub>1</sub>&hellip;<i>s</i><sub><i>n</i></sub> written 5&prime;&rarr;3&prime;:</p>" +
+        eq("complement<sub><i>i</i></sub> = comp(<i>s</i><sub><i>i</i></sub>) &nbsp;&nbsp; reverse<sub><i>i</i></sub> = <i>s</i><sub><i>n</i>+1&minus;<i>i</i></sub> &nbsp;&nbsp; revcomp<sub><i>i</i></sub> = comp(<i>s</i><sub><i>n</i>+1&minus;<i>i</i></sub>)") +
+        "<p>The complement is displayed 3&prime;&rarr;5&prime; (position by position under the original); the reverse complement is displayed 5&prime;&rarr;3&prime;. Degenerate codes follow the IUPAC nomenclature.</p>" +
+        ref("Watson JD, Crick FHC. Molecular structure of nucleic acids. <i>Nature</i> 1953;171:737&ndash;738. " + doi("10.1038/171737a0") + "<br>Cornish-Bowden A. Nomenclature for incompletely specified bases in nucleic acid sequences. <i>Nucleic Acids Res</i> 1985;13(9):3021&ndash;3030. " + doi("10.1093/nar/13.9.3021")) },
+    { id: "sc-m-tx", title: "Transcription and reverse transcription",
+      html: '<div class="gt-svg">' + scFlowSvg + "</div><p>Coding-strand mode: mRNA = <i>s</i> with T replaced by U. Template-strand mode: mRNA = revcomp(<i>s</i>) with T replaced by U. Reverse transcription of an mRNA <i>m</i> gives first-strand cDNA = revcomp(<i>m</i>) (5&prime;&rarr;3&prime;), and the sense-spelled cDNA is <i>m</i> with U replaced by T.</p>" +
+        "<p>Scope: sequence rules only. It does not model promoters, termination, splicing, RNA editing, primer choice or the efficiency of an enzyme.</p>" +
+        ref("Baltimore D. RNA-dependent DNA polymerase in virions of RNA tumour viruses. <i>Nature</i> 1970;226:1209&ndash;1211. " + doi("10.1038/2261209a0")) },
+    { id: "sc-m-gc", title: "Counts, GC% and translation",
+      html: eq("GC% = 100 &times; (<i>n</i><sub>G</sub> + <i>n</i><sub>C</sub>) / <i>n</i>") +
+        "<p>The denominator is the full length, so degenerate bases (counted as &ldquo;other&rdquo;) lower it. Translation reads the mRNA in frame +1, +2 or +3 with the standard genetic code; * is a stop.</p>" },
+  ];
+  plain("sequence-converter", {
+    manualTitle: "Quick Manual", manual: SC_MANUAL,
+    steps: [
+      { target: ".sc-input", title: "Paste DNA or RNA", text: "FASTA headers, numbers and spaces are stripped, and the status line says what was removed. IUPAC degenerate bases are kept." },
+      { target: ".sc-results", title: "Read the six conversions", text: "Original, complement (3\u2032\u21925\u2032), reverse (3\u2032\u21925\u2032), reverse complement (5\u2032\u21923\u2032), mRNA and cDNA, each with a Copy button and the length and GC%." },
+      { target: ".sc-pair", title: "Check the base pairing", text: "The top strand runs 5\u2032\u21923\u2032 and the bottom strand 3\u2032\u21925\u2032; bars mark each pair and a dot marks a degenerate base. Turn on translation to see frames +1 to +3." },
+    ],
+  });
+
+  XK.tourContent = { fcs, fcsMethodsEl, FCS_METHODS, FCS_MANUAL, methodsEl, CRISPR_EDIT_MANUAL, CRISPR_MANUAL, CRISPR_EDIT_METHODS, CRISPR_METHODS, DE_METHODS, GEL_METHODS, CLONING_MANUAL, CLONING_METHODS, PRIMER_MANUAL, PRIMER_METHODS, GIBSON_MANUAL, GIBSON_METHODS, SC_MANUAL, SC_METHODS };
 })(typeof window !== "undefined" ? window : globalThis);

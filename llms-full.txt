@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-78 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
+79 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
 
 # Tools
 
@@ -521,6 +521,33 @@ Q: How do I find the real ORF?
 A: Look for the longest stretch without a stop codon that starts with ATG. For annotation use NCBI ORFfinder.
 
 Reverse complements and open reading frames: The direction mistakes Reverse complement is not complement: a reverse primer written as the plain complement reads 3′ to 5′ and primes nothing. Sequence is written 5′ to 3′ everywhere by convention, so when a database gives a feature on the minus strand the coordinates are still on the plus strand — take the region first, then reverse complement it. Reading frames Six frames: three forward, three on the reverse complement. A gene annotated 450–1200 on the minus strand starts at 1200. The longest ORF is not always the gene. In a GC-rich genome a spurious 300 bp ORF is common; a real one has a plausible start context and a stop before the next feature. Mind the genetic code. Mitochondrial and several bacterial codes read TGA as tryptophan rather than a stop, so a standard-code tool reports a truncated ORF. U is read as T, so an mRNA can be pasted directly. For the GC and T_m of a subsequence you are turning into a primer, use primer & oligo; for mass and copies, DNA copy number.
+
+## DNA/RNA sequence converter
+
+URL: https://xook.uk/sequence-converter
+Category: Sequences
+
+Convert a DNA or RNA sequence to its complement, reverse, reverse complement, mRNA and cDNA, with a base-pairing view and optional translation.
+
+How it is calculated: Pairing. A pairs with T (with U in RNA) and G pairs with C. The complement is written under the original and so reads 3′ to 5′. The reverse is the same bases in the opposite order. The reverse complement is the complement read 5′ to 3′, which is how a reverse primer or an antisense strand is written. Degenerate bases follow the IUPAC rule: R↔Y, K↔M, B↔V, D↔H, while S, W and N map to themselves. Transcription. If your sequence is the coding (sense) strand, the mRNA is the same sequence with U in place of T. If it is the template (antisense) strand read 5′ to 3′, the mRNA is its reverse complement with U for T. Reverse transcription of an mRNA gives first-strand cDNA, the reverse complement of the mRNA; the sense-spelled copy (U read as T) is shown for comparison with a reference. Translation reads the mRNA in frame +1, +2 or +3 with the standard genetic code. A codon with degenerate bases gets an amino acid only if every expansion gives the same one, otherwise X. This is a set of sequence rules: it does not find genes, introns or promoters, and the base-pairing view is the complement rule drawn out, not a folded or measured structure.
+
+Used for: reverse complement transcription reverse transcription dna to rna rna to dna mrna cdna complement reverse iupac degenerate fasta 5 prime 3 prime antisense sense primer
+
+Q: What is the difference between complement, reverse and reverse complement?
+A: The complement swaps each base for its partner (A↔T, C↔G) and stays aligned with the original, so it reads 3′ to 5′. The reverse only flips the order. The reverse complement does both and is written 5′ to 3′; it is the sequence of the opposite strand, and the one you order as a reverse primer.
+
+Q: Can I paste RNA or a FASTA record?
+A: Yes. A header line starting with >, line numbers and spaces are removed and the status line says what was stripped. U is read as T internally, and the result is shown as RNA when the paste has U and no T.
+
+Q: Which strand do I choose for transcription?
+A: Choose the coding strand if your sequence is the one that matches the mRNA (a gene as printed in a database). Choose the template strand if it is the one the polymerase reads; the mRNA is then its reverse complement.
+
+Q: What does the cDNA output mean?
+A: First-strand cDNA is the reverse complement of the mRNA, written 5′ to 3′. The sense-spelled version is the mRNA with T instead of U, useful for aligning against a reference gene sequence.
+
+At the bench: You have a gene fragment as printed in a database and need the reverse primer, the mRNA and the first-strand cDNA. Paste it, pick the coding strand, copy the reverse complement for the primer order and check the pairing view to see both strands against each other before moving on.
+
+Reading strands without mistakes: Why direction matters Nucleic acid strands are antiparallel, so a sequence written 5′ to 3′ pairs with a partner that is written 3′ to 5′ when drawn directly beneath it. Anything you order or compare is written 5′ to 3′, which is why a reverse primer is the reverse complement of the template region and not its plain complement. A complement pasted into an order form without reversing it does not anneal where you expect. Typical uses Reverse primer: take the last 20 bases of the target on the coding strand and reverse-complement them. Check Tm and dimers in the oligo calculator. Reading a reverse-strand hit: a sequencing or alignment hit on the minus strand is the reverse complement of what you expect; convert it before comparing. From gene to transcript: paste the coding strand to see the mRNA (T to U) and the first-strand cDNA an RT reaction would make. Limits This applies pairing rules to what you paste. It does not know where a gene starts, where introns lie or what modifications exist. For open reading frames and six-frame translation of a long sequence use DNA reverse complement & ORF; for primer pairs use the primer designer.
 
 ## Dose-response & IC50
 

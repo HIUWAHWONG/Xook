@@ -8,6 +8,13 @@
     {
       "version": "6.4.0",
       "date": "2026-12-23",
+      "title": "DNA/RNA sequence converter",
+      "text": "turns a pasted sequence into its complement (3&prime;&rarr;5&prime;), reverse, reverse complement, mRNA (coding or template strand) and…",
+      "href": "#/sequence-converter"
+    },
+    {
+      "version": "6.4.0",
+      "date": "2026-12-23",
       "title": "In-silico cloning simulator",
       "text": "now draws the assembled plasmid as a circular or linear SVG map with base coordinates, cut positions, insert junctions and the reading…",
       "href": "#/cloning-sim"
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "is tidier and smarter by default: the 2D drawing toolbar now hides in Models & High-Dim and Figure Studio so plots gain vertical space…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "5.18.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "gained a Guided Tour (six spotlight steps over the real controls, loading the simulated PBMC sample if the workspace is empty) and a…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["cloning-sim","primer-designer","gibson","fcs-viewer","de-analysis","gel-densitometry","barplot","plate-reader-analyzer"];
+  root.XK.recentTools = ["sequence-converter","cloning-sim","primer-designer","gibson","fcs-viewer","de-analysis","gel-densitometry","barplot","plate-reader-analyzer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

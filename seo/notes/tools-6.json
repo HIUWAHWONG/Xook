@@ -1,0 +1,20 @@
+{
+ "sequence-converter": {
+  "example": "<p class=\"worked\">Known: the coding strand 5&prime;-ATGGCTAGCAAAGGAG-3&prime; (16 bp).<br>Step 1: complement, written under the original: 3&prime;-TACCGATCGTTTCCTC-5&prime;.<br>Step 2: reverse complement, the same strand read 5&prime; to 3&prime;: 5&prime;-CTCCTTTGCTAGCCAT-3&prime;. This is the sequence of a reverse primer sitting on these 16 bases.<br>Step 3: mRNA from the coding strand: 5&prime;-AUGGCUAGCAAAGGAG-3&prime;. Reading frame +1 gives M A S K G (ATG GCT AGC AAA GGA, with one base left over).<br>Step 4: first-strand cDNA is the reverse complement of the mRNA: 5&prime;-CTCCTTTGCTAGCCAT-3&prime;. GC content is 8 G or C of 16 bases, 50.0%.</p>",
+  "notes": "<p>Everything here is computed in your browser from the text you paste; nothing is uploaded. The tool treats the paste as a single sequence, so a multi-record FASTA file is run together and flagged. Only the standard genetic code is used; mitochondrial and other alternative codes read some codons differently.</p><p>For the template-strand setting, enter the strand exactly as it was read 5&prime; to 3&prime;. If you enter it 3&prime; to 5&prime; (as drawn under a duplex), use the Reverse output first. The base-pairing view always shows your input on top and its complement beneath; because the bottom strand is generated from the top one, the bars confirm the pairing rule, they do not test a real duplex. A dot marks a degenerate position, where the pair is not a single defined base.</p><p>GC% is the number of G and C divided by the full length, so degenerate bases (counted as other) lower the figure slightly. Melting temperature, primer secondary structure and off-target binding are not computed here; use the oligo calculator and the primer designer for those.</p><h3>Bench checks</h3><ul><li>Before ordering a reverse primer, confirm it starts (5&prime; end) at the far end of your region and ends at the 3&prime; end that extends toward the forward primer.</li><li>If a sequencing read looks like the reverse complement of your reference, it was read from the minus strand; convert it and align again.</li><li>For RNA work, remember that the RNA you pasted may already be the transcript, in which case coding mode returns it unchanged.</li></ul>",
+  "faq": [
+   [
+    "Why does my reverse primer not match the template when I paste the plain complement?",
+    "Because the plain complement reads 3&prime; to 5&prime; relative to the order form. Reverse it too, or use the reverse complement output, and the primer will read 5&prime; to 3&prime; and anneal to the top strand."
+   ],
+   [
+    "Does the tool handle degenerate primers?",
+    "Yes. R, Y, S, W, K, M, B, D, H, V and N are kept in every conversion and complemented by the IUPAC rule. In translation a codon with degenerate bases is given an amino acid only when all of its possible codons agree; otherwise it is shown as X."
+   ],
+   [
+    "Is the translation of a template strand correct?",
+    "The translation is of the transcribed mRNA. In template-strand mode that is the reverse complement of what you paste, so the frames refer to the mRNA, not to your input."
+   ]
+  ]
+ }
+}
