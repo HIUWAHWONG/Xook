@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.8.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) adds three 2D plot types for figures: Pseudocolor, Contour + outliers (smoothed 80 &times; 80 density from every gated event, iso-density rings at 5&ndash;80% of the peak as clean vector paths, sparse events as dots) and Filled density, plus a Staggered offset layout for overlaid histograms with per-sample Median and gMFI call-outs. On phones the sample cards stack into two rows and scroll with snapping, the fit legend moves into a compact strip below the plot, model-scope notes fold behind an info toggle, and the Bench Log button shortens to &ldquo;Log&rdquo; on very narrow screens.
+
 ## 5.7.1 (2026-12-23)
 
 * AdSense compliance pass: every indexable page now carries at least 650 static words (26 recipe, reference and tool pages gained a worked FAQ), the guides index carries the same byline as the guides, and tests/adsense-compliance.test.js audits word counts, canonical and footer links, bylines, product names and crawler files.
