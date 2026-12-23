@@ -1312,3 +1312,70 @@ test("the new clustering, trajectory and group-test text names its sources and n
   const re = new RegExp(FORBIDDEN.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "i");
   assert.ok(!re.test(src + guide));
 });
+
+// ---------------------------------------------------------------- 5.15.0: Leiden community detection
+function csrGraph(n, edges) {
+  const adj = Array.from({ length: n }, () => []);
+  edges.forEach(([a, b, w]) => { adj[a].push([b, w == null ? 1 : w]); adj[b].push([a, w == null ? 1 : w]); });
+  const off = new Int32Array(n + 1);
+  for (let i = 0; i < n; i++) off[i + 1] = off[i] + adj[i].length;
+  const nbr = new Int32Array(off[n]), w = new Float64Array(off[n]);
+  for (let i = 0; i < n; i++) adj[i].forEach(([b, wt], q) => { nbr[off[i] + q] = b; w[off[i] + q] = wt; });
+  return { n, off, nbr, w, self: new Float64Array(n) };
+}
+function cliqueEdges(lo, hi) { const e = []; for (let a = lo; a < hi; a++) for (let b = a + 1; b < hi; b++) e.push([a, b, 1]); return e; }
+function componentsConnected(g, member) {
+  const seen = new Uint8Array(g.n), comps = new Map();
+  for (let s = 0; s < g.n; s++) {
+    if (seen[s]) continue;
+    const c = member[s]; comps.set(c, (comps.get(c) || 0) + 1);
+    const st = [s]; seen[s] = 1;
+    while (st.length) { const v = st.pop(); for (let e = g.off[v]; e < g.off[v + 1]; e++) { const u = g.nbr[e]; if (!seen[u] && member[u] === c) { seen[u] = 1; st.push(u); } } }
+  }
+  return Array.from(comps.values()).every((k) => k === 1);
+}
+
+test("Leiden returns connected communities on disconnected and bridged graphs", () => {
+  // Three 12-cliques; the first two are joined by a single bridge, the third is a separate component.
+  const edges = cliqueEdges(0, 12).concat(cliqueEdges(12, 24), cliqueEdges(24, 36), [[5, 15, 1]]);
+  const g = csrGraph(36, edges);
+  for (let seed = 1; seed <= 20; seed++) {
+    const m = CL.leidenLevels(g, 1, { u: lcgR(seed).u, int: (k) => Math.floor(lcgR(seed * 7 + k).u() * k) });
+    assert.ok(componentsConnected(g, m), "seed " + seed);
+    // Nodes from different components are never merged.
+    for (let i = 0; i < 24; i++) assert.notStrictEqual(m[i], m[30]);
+  }
+  // A ring of cliques joined by weak bridges stays one community per clique.
+  const ring = [];
+  for (let c = 0; c < 6; c++) { ring.push(...cliqueEdges(c * 8, c * 8 + 8)); ring.push([c * 8, ((c + 1) % 6) * 8 + 1, 1]); }
+  const rg = csrGraph(48, ring), rm = CL.leidenLevels(rg, 1, { u: lcgR(3).u, int: (k) => Math.floor(lcgR(9).u() * k) });
+  assert.ok(componentsConnected(rg, rm));
+  assert.strictEqual(new Set(rm).size, 6);
+});
+
+test("Leiden resolution gamma controls granularity and runs are repeatable", () => {
+  const R = lcgR(21), n = 1200, d = 4, m = new Float32Array(n * d);
+  for (let i = 0; i < n; i++) { const c = i % 4; for (let j = 0; j < d; j++) m[i * d + j] = R.g() * 0.8 + (j === c ? 3 : 0); }
+  const um = CL.runSync(CL.umapJob({ m, n, d }, { neighbors: 15, epochs: 30 }));
+  const lo = CL.communityCluster(um.knnIdx, n, 15, { resolution: 0.2, seed: 7, method: "leiden" });
+  const hi = CL.communityCluster(um.knnIdx, n, 15, { resolution: 2.5, seed: 7, method: "leiden" });
+  assert.strictEqual(lo.method, "leiden");
+  assert.ok(lo.k >= 2 && lo.k <= 6);
+  assert.ok(hi.k >= lo.k);
+  assert.ok(lo.modularity > 0.4);
+  assert.deepStrictEqual(Array.from(CL.communityCluster(um.knnIdx, n, 15, { resolution: 0.2, seed: 7, method: "leiden" }).cluster), Array.from(lo.cluster));
+  // Louvain stays the default method.
+  assert.strictEqual(CL.communityCluster(um.knnIdx, n, 15, { resolution: 0.2, seed: 7 }).method, "louvain");
+});
+
+test("Leiden clusters feed automatic phenotype labels and are labelled", () => {
+  const R = lcgR(8), n = 900, d = 3, m = new Float32Array(n * d);
+  for (let i = 0; i < n; i++) { const c = i % 3; for (let j = 0; j < d; j++) m[i * d + j] = R.g() * 0.4 + (j === c ? 5 : 0); }
+  const um = CL.runSync(CL.umapJob({ m, n, d }, { neighbors: 15, epochs: 30 }));
+  const cc = CL.communityCluster(um.knnIdx, n, 15, { resolution: 0.5, seed: 7, method: "leiden" });
+  const summary = CL.summarize({ m, n, d }, cc.cluster, cc.k, new Int32Array(n), 1);
+  const thr = CL.markerThresholds({ m, n, d }), pheno = CL.phenotypeLabels(summary.medians, thr, ["A", "B", "C"]);
+  assert.strictEqual(pheno.length, cc.k);
+  pheno.forEach((p) => assert.ok(/[+-]/.test(String(p.label || p))));
+  // Trademark scanning of this file and the guide is covered by the repository-wide scan test above.
+});

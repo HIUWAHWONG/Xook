@@ -44,7 +44,7 @@
         mfi: "", tool: "none", draft: null, metric: "pctParent", unit: "",
         tab: "plot", selGate: null, ptSize: 2, showLabels: true,
         fit: { mode: "off", chan: "", g1: "", gens: 8, p0Tube: "auto", p0: "", af: "" },
-        overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: false, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "som", resolution: 0.5, traj: { root: 0, off: {}, marks: null } },
+        overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: false, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "leiden", resolution: 1, traj: { root: 0, off: {}, marks: null } },
       };
       let svgEl = null, lastRows = [], statsStamp = 0;
       const cache = new Map();   // tube id -> {key, columns}
@@ -2468,11 +2468,11 @@
       const clK = sel("10", Array.from({ length: 15 }, (_, i) => ({ value: String(i + 6), label: String(i + 6) })), () => { state.cl.k = Number(clK.value); });
       clK.value = "10";
       const clColour = sel("cluster", [{ value: "cluster", label: "Cluster" }], () => { state.cl.colour = clColour.value; draw(); });
-      const clMethod = sel("som", [{ value: "som", label: "SOM grid (choose k)" }, { value: "knn", label: "kNN community graph (Louvain)" }], () => { state.cl.method = clMethod.value; syncMethod(); });
-      const clRes = sel("0.5", [["0.2", "0.2 (fewest clusters)"], ["0.5", "0.5 (default)"], ["1", "1.0"], ["1.5", "1.5"], ["2", "2.0 (most clusters)"]].map(([value, label]) => ({ value, label })), () => { state.cl.resolution = Number(clRes.value); });
-      clRes.value = "0.5";
-      const clKField = F.field("Clusters k", clK), clResField = F.field("Resolution", clRes);
-      function syncMethod() { clKField.hidden = state.cl.method !== "som"; clResField.hidden = state.cl.method !== "knn"; runBtn.textContent = state.cl.method === "knn" ? "Run UMAP + communities" : "Run SOM + UMAP"; }
+      const clMethod = sel("leiden", [{ value: "som", label: "SOM Grid (choose k)" }, { value: "knn", label: "Louvain (kNN communities)" }, { value: "leiden", label: "Leiden (Connected Communities), recommended" }], () => { state.cl.method = clMethod.value; state.cl.resolution = clMethod.value === "knn" ? 0.5 : 1; clRes.value = String(state.cl.resolution); syncMethod(); });
+      const clRes = sel("1", [["0.2", "0.2 (fewest clusters)"], ["0.5", "0.5"], ["1", "1.0 (default)"], ["1.5", "1.5"], ["2", "2.0"], ["2.5", "2.5 (most clusters)"]].map(([value, label]) => ({ value, label })), () => { state.cl.resolution = Number(clRes.value); });
+      clRes.value = "1";
+      const clKField = F.field("Clusters k", clK), clResField = F.field("Resolution (\u03b3)", clRes);
+      function syncMethod() { clKField.hidden = state.cl.method !== "som"; clResField.hidden = state.cl.method === "som"; runBtn.textContent = state.cl.method !== "som" ? "Run UMAP + communities" : "Run SOM + UMAP"; }
       const clProg = h("p", { class: "hint", role: "status" });
       const clHost = h("div", { class: "card fcs-cl-res" });
       clHost.hidden = true;
@@ -2515,7 +2515,7 @@
             for (let i = 0; i < n; i++) if (sampleOf[i] === si) m[i * d + j] = f(col[rows[i]]);
           });
         });
-        const mat = { m, n, d }, kk = c.k, knn = c.method === "knn";
+        const mat = { m, n, d }, kk = c.k, knn = c.method !== "som";
         c.busy = true; runBtn.disabled = true; stopBtn.hidden = false;
         const info = { names, short: names.map((nm) => { const ch = chanOf(nm); return (ch && (ch.stain || ch.name)) || nm; }), tubes: used.map((q) => q.name), n, total, k: kk, method: c.method, resolution: c.resolution, comp: state.comp && used.every((q) => columnsOf(q).applied), gateId: state.activeGate, pop: state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "all events", cof: names.map((nm) => cofOf(chanOf(nm))) };
         const runUmap = (from, span) => {
@@ -2528,7 +2528,7 @@
           chain = runUmap(0, 0.9).then((u) => new Promise((resolve) => {
             clProg.textContent = "Finding communities (92%)";
             setTimeout(() => {
-              const cc = CL.communityCluster(u.knnIdx, n, u.neighbors, { resolution: c.resolution, seed: 7 });
+              const cc = CL.communityCluster(u.knnIdx, n, u.neighbors, { resolution: c.resolution, seed: 7, method: c.method === "leiden" ? "leiden" : "louvain" });
               resolve({ cluster: cc.cluster, kUsed: cc.k, u, extra: { modularity: cc.modularity } });
             }, 0);
           }));
@@ -2643,7 +2643,7 @@
         F.field("Events from", clScope), F.field("Event cap (even subsample)", clCap), F.field("Clustering method", clMethod), clKField, clResField, h("p", { class: "fig-hint" }, "Channels"), clChanBox,
         h("p", { class: "tally-actions" }, runBtn, stopBtn), clProg, F.field("Colour UMAP by", clColour), hullBox, trBox,
         h("details", { class: "fig-hint fcs-scope", open: window.innerWidth >= 640 ? "open" : null }, h("summary", null, XK.ui.glyph("info", 14), h("span", null, "Scope and limits")),
-          h("span", { class: "fcs-scope-text" }, "Scope: a 10 \u00d7 10 SOM with Ward metaclustering, or Louvain communities of a shared-neighbour kNN graph (15 neighbours; our own implementation of Louvain, not Leiden, so no fixed k is needed but the resolution setting still decides how finely it splits), and a UMAP of an even subsample (default 10,000 events), computed in this browser. Phenotype labels call a marker + or \u2212 from the cluster median against an Otsu threshold and leave out markers without two separated populations. UMAP shows neighbourhood structure only: distances between islands and island sizes are not quantitative, and the layout changes with the subsample. Clusters depend on k and the channels chosen, so treat them as a screening step, not a final phenotype call. Use it on compensated data.")));
+          h("span", { class: "fcs-scope-text" }, "Scope: a 10 \u00d7 10 SOM with Ward metaclustering, or Leiden or Louvain communities of a shared-neighbour kNN graph (15 neighbours; our own implementations of both algorithms, so no fixed k is needed but the resolution setting still decides how finely it splits), and a UMAP of an even subsample (default 10,000 events), computed in this browser. Phenotype labels call a marker + or \u2212 from the cluster median against an Otsu threshold and leave out markers without two separated populations. UMAP shows neighbourhood structure only: distances between islands and island sizes are not quantitative, and the layout changes with the subsample. Clusters depend on k and the channels chosen, so treat them as a screening step, not a final phenotype call. Use it on compensated data.")));
       function clusterSvg() {
         const c = state.cl, r = c.res;
         const svg = sv("svg", { xmlns: NS, width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img", "font-family": "Arial, Helvetica, sans-serif", class: "fcs-plot fcs-umap" });
@@ -2733,7 +2733,7 @@
         svgEl = svg; view = null; overlay = null;
         stage.appendChild(svg);
         const r = state.cl.res;
-        legendEl.textContent = r ? "UMAP of " + r.info.n.toLocaleString("en-US") + " of " + r.info.total.toLocaleString("en-US") + " events (an even subsample); " + (r.info.method === "knn" ? "communities" : "SOM clusters") + " are numbered by size. Samples: " + r.info.tubes.join(", ") + "." : "";
+        legendEl.textContent = r ? "UMAP of " + r.info.n.toLocaleString("en-US") + " of " + r.info.total.toLocaleString("en-US") + " events (an even subsample); " + (r.info.method !== "som" ? "communities" : "SOM clusters") + " are numbered by size. Samples: " + r.info.tubes.join(", ") + "." : "";
       }
       /** Median pseudotime per cluster (NaN for clusters left off the path). */
       function clusterPseudotime(r) {
@@ -2764,7 +2764,7 @@
         if (!on) return;
         const CL = XK.fcsCluster, sc = CL.scaleColumns(r.summary.medians), tpt = r.traj ? clusterPseudotime(r) : null;
         clHost.appendChild(h("h3", null, "Cluster \u00d7 marker median expression"));
-        clHost.appendChild(h("p", { class: "fig-hint" }, "Median asinh-transformed value per " + (r.info.method === "knn" ? "community" : "SOM metacluster") + ", shaded per marker from lowest (light) to highest (dark) cluster. Channels: " + r.info.names.join(", ") + "."));
+        clHost.appendChild(h("p", { class: "fig-hint" }, "Median asinh-transformed value per " + (r.info.method !== "som" ? "community" : "SOM metacluster") + ", shaded per marker from lowest (light) to highest (dark) cluster. Channels: " + r.info.names.join(", ") + "."));
         const cell = (v, raw) => h("td", { style: "font-variant-numeric:tabular-nums;text-align:right;background:hsl(215,70%," + Math.round(96 - 56 * v) + "%);color:" + (v > 0.55 ? "#fff" : "#111") }, isFinite(raw) ? (+raw.toFixed(2)).toString() : "\u2013");
         clHost.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-matrix fcs-heat" },
           h("thead", null, h("tr", null, h("th", null, "Cluster"), h("th", null, "Phenotype"), h("th", null, "Events"), h("th", null, "%"), r.traj ? h("th", null, "Pseudotime") : null, r.info.names.map((nm) => h("th", null, chanOf(nm) ? chanOf(nm).label : nm)))),
@@ -2829,8 +2829,8 @@
       function clusterMethods() {
         const r = state.cl.res;
         if (!r) return [];
-        return ["High-dimensional analysis used " + r.info.n.toLocaleString("en-US") + " of " + r.info.total.toLocaleString("en-US") + " events (an even subsample of " + r.info.pop + ") from " + r.info.tubes.length + " FCS sample" + (r.info.tubes.length === 1 ? "" : "s") + ", " + r.info.names.join(", ") + " transformed with asinh(x / cofactor) (cofactor " + r.info.cof.join("/") + "). " + (r.info.method === "knn"
-          ? "Events were clustered without a preset cluster number: a shared-neighbour graph of the 15 nearest neighbours (edge weight = Jaccard overlap of the closed neighbourhoods) was partitioned by Louvain modularity optimisation (Blondel et al. 2008; resolution " + r.info.resolution + "; our own implementation, not the Leiden algorithm of Traag et al. 2019), disconnected communities were split, and communities under 0.2% of events were merged into their best-connected neighbour, giving " + r.kUsed + " communities (modularity " + r.modularity.toFixed(3) + ")."
+        return ["High-dimensional analysis used " + r.info.n.toLocaleString("en-US") + " of " + r.info.total.toLocaleString("en-US") + " events (an even subsample of " + r.info.pop + ") from " + r.info.tubes.length + " FCS sample" + (r.info.tubes.length === 1 ? "" : "s") + ", " + r.info.names.join(", ") + " transformed with asinh(x / cofactor) (cofactor " + r.info.cof.join("/") + "). " + (r.info.method !== "som"
+          ? "Events were clustered without a preset cluster number: a shared-neighbour graph of the 15 nearest neighbours (edge weight = Jaccard overlap of the closed neighbourhoods) was partitioned by " + (r.info.method === "leiden" ? "Leiden community detection (Traag et al. 2019; modularity with resolution " + r.info.resolution + ", queue-based local moving, refinement into well-connected sub-communities and aggregation; our own implementation)" : "Louvain modularity optimisation (Blondel et al. 2008; resolution " + r.info.resolution + "; our own implementation, not the Leiden algorithm of Traag et al. 2019)") + ", any remaining disconnected community was split, and communities under 0.2% of events were merged into their best-connected neighbour, giving " + r.kUsed + " communities (modularity " + r.modularity.toFixed(3) + ")."
           : "A 10 \u00d7 10 self-organizing map (Kohonen 1982; online training, 10 passes) was built and its nodes were merged into " + r.kUsed + " metaclusters by Ward agglomerative clustering, following the approach of Van Gassen et al. 2015 (not the FlowSOM software).")
           + " Each cluster was labelled automatically: a marker is called positive when the cluster median is above an Otsu threshold of the pooled events, and markers without two separated populations are not named. A 2D UMAP (McInnes et al. 2018; 15 neighbours, minimum distance 0.1, exact neighbours, PCA initialisation) is a visualisation of local structure only; distances between islands are not quantitative."
           + (r.traj ? " A one-dimensional trajectory was fitted on the UMAP coordinates by a principal curve (Hastie and Stuetzle 1989; local-linear kernel smoother, span 10% of the curve length) starting from cluster C" + (r.traj.root + 1) + "; pseudotime is the normalised arc length of each event\u2019s projection onto the curve and is an ordering, not elapsed time." : "")];
