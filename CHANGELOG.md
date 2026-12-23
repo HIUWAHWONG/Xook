@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.6.0 (2026-12-23)
+
+- A **Support Xook** button now sits in the top bar of every page, on desktop and phone, and the [Flow Cytometry Analyzer](#/fcs-viewer) has a quiet support card under the Figure Studio export bar and at the foot of its controls. The home page and the four flow cytometry guides carry a short callout, and every footer reads &ldquo;Support Xook on Ko-fi&rdquo;. It is a plain link to ko-fi.com/xook: nothing is tracked, nothing pops up.
+
 ## 6.5.0 (2026-12-23)
 
 - [Stat Test](#/stat-test) and the [bar &amp; dot plot](#/barplot) now offer Bonferroni, Holm&ndash;Bonferroni and Benjamini&ndash;Hochberg FDR corrections: Dunn and pairwise Welch t tests list the raw P with all three adjusted columns side by side, Tukey HSD and Dunn are selectable in the bar plot, and significance brackets (*, **, ***, ns) use the adjustment you pick. Adjusted values are checked against statsmodels and SciPy.

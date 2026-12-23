@@ -638,6 +638,10 @@
         !q && filter === "all" ? updateCapsule() : null),
       chips,
       sections.length ? sections : h("p", { class: "muted" }, "No tool matches “" + q + "”."),
+      !q && filter === "all" ? h("aside", { class: "support-banner", "aria-label": "Support Xook" },
+        h("p", null, h("strong", null, "Xook is 100% free, browser-local, and open-methodology \u2014 zero uploads, zero paywalls."),
+          " If these tools save you hours at the bench, help keep Xook independent."),
+        h("a", { class: "support-pill support-pill-lg", href: (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook", target: "_blank", rel: "noopener noreferrer" }, "Buy Xook a Coffee on Ko-fi \u2192")) : null,
       XK.ads && XK.ads.slot("home"),
       pageInfo(null),
       // Curated testimonials sit just above the footer, only on the unfiltered home page.
@@ -1321,7 +1325,7 @@
         h("a", { href: (XK.root || "") + "privacy.html" }, "Privacy Policy"),
         h("a", { href: (XK.root || "") + "terms.html" }, "Terms of Use"),
         h("a", { href: (XK.root || "") + "contact.html" }, "Contact"),
-        h("a", { class: "support-link", href: (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook", target: "_blank", rel: "noopener noreferrer", title: (XK.site && XK.site.supportLabel) || "Support Xook Development" }, "Support Open Tools"),
+        h("a", { class: "support-link", href: (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook", target: "_blank", rel: "noopener noreferrer", title: (XK.site && XK.site.supportLabel) || "Support Xook Development" }, "Support Xook on Ko-fi"),
         h("a", { href: REPO, target: "_blank", rel: "noopener" }, "GitHub"),
         h("a", { href: "https://github.com/HIUWAHWONG/HPDFTool", target: "_blank", rel: "noopener" }, "HPDFTool")));
   }
@@ -1504,6 +1508,8 @@
   })();
   // One delegated listener serves every element carrying the palette-trigger class.
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".palette-trigger")) palette.open(); });
+  const supportPill = h("a", { class: "support-pill", href: (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook", target: "_blank", rel: "noopener noreferrer", title: "Support Xook on Ko-fi" },
+      h("span", { "aria-hidden": "true" }, "\u2615"), h("span", null, "Support", h("span", { class: "sp-long" }, " Xook")));
   const topbar = h("header", { class: "topbar" }, menuBtn, h("a", { class: "brand-name", href: "#/" }, "Xook"), paletteBtn);
 
   // Brand and All tools links always land on the home page: clear the search, close the drawer, and
@@ -1524,8 +1530,9 @@
   // (a fixed dock anchors to the layout viewport, which iOS Safari may widen). On wider screens it stays the floating dock.
   const phoneBar = window.matchMedia ? window.matchMedia("(max-width: 900px)") : null;
   function placeDock() {
-    if (phoneBar && phoneBar.matches) topbar.appendChild(tubesDock);
-    else document.getElementById("app").insertBefore(tubesDock, toastEl);
+    // The Support Xook pill rides with the dock: inside the top bar (before search) on phones, first in the floating dock on desktop.
+    if (phoneBar && phoneBar.matches) { topbar.appendChild(tubesDock); topbar.insertBefore(supportPill, paletteBtn); }
+    else { document.getElementById("app").insertBefore(tubesDock, toastEl); tubesDock.insertBefore(supportPill, tubesDock.firstChild); }
   }
   placeDock();
   if (phoneBar && phoneBar.addEventListener) phoneBar.addEventListener("change", placeDock);

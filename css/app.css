@@ -1849,10 +1849,6 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 @media (max-width: 640px) { .fcs-thrbar input.fcs-thr-input { width: 90px; } }
 
 /* Community support note (FCS analyzer) and the footer link: understated, no popups. */
-.support-strip { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 0; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 13px; line-height: 1.5; }
-.support-strip[hidden] { display: none; }
-.support-strip a { color: var(--accent); font-weight: 600; text-decoration: none; }
-.support-strip-x { margin-left: auto; border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
 .site-footer a.support-link { color: var(--accent); }
 
 /* FCS 5.17: compact single-screen workstation (samples card, slim compensation bar, 270px rail, on-axis controls, marginals) */
@@ -2212,3 +2208,31 @@ ol.gt-steps li strong::after { content: ":"; }
 .fcs-tbrow .fcs-axis select { max-width: 86px; }
 .fcs-tbrow .fcs-axis select:last-child { max-width: 56px; }
 .fcs-tbrow .fcs-axis select:last-child { max-width: none; width: auto; padding-right: 2px !important; }
+
+/* ---------- 6.6.0: visible Support Xook pill, home banner, support cards ---------- */
+.support-pill { display: inline-flex; align-items: center; gap: 6px; flex: none; box-sizing: border-box; height: 36px; padding: 0 14px; border: 1.5px solid #0066FF; border-radius: 999px;
+  background: #EFF6FF; color: #0066FF; font-weight: 600; font-size: 13.5px; line-height: 1; text-decoration: none; white-space: nowrap; transition: background .15s, color .15s; }
+.support-pill:hover, .support-pill:focus-visible { background: #0066FF; color: #fff; text-decoration: none; }
+.topbar .support-pill { margin-left: auto; }
+.topbar .support-pill + .palette-trigger { margin-left: 0; }
+.static-head-acts { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.support-pill-lg { height: 40px; padding: 0 18px; font-size: 14px; }
+.support-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 28px 0 8px; padding: 16px 20px; border: 1px solid #BFDBFE; border-radius: 12px; background: #EFF6FF; color: #1E3A5F; font-size: 14px; line-height: 1.55; }
+.support-banner p { margin: 0; flex: 1 1 320px; }
+.support-banner strong { color: inherit; }
+.support-card { margin: 14px 0 0; padding: 10px 14px; border: 1px solid #93C5FD; border-radius: 10px; background: #EFF6FF; color: #1E3A5F; font-size: 13px; line-height: 1.5; }
+.support-card a { color: #0066FF; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.support-card a:hover { text-decoration: underline; }
+.support-card-sm { margin-top: 8px; font-size: 12.5px; }
+.guide-support { margin: 26px 0; padding: 14px 18px; border: 1px solid #93C5FD; border-radius: 10px; background: #EFF6FF; font-size: 14px; line-height: 1.55; }
+.guide-support p { margin: 0; color: #1E3A5F; }
+.guide-support a { color: #0066FF; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .support-banner, .support-card, .guide-support { background: #0F1F38; border-color: #1D4ED8; color: #DBEAFE; }
+  .guide-support p { color: #DBEAFE; }
+  .support-pill { background: #0F1F38; color: #60A5FA; border-color: #3B82F6; }
+  .support-card a, .guide-support a { color: #60A5FA; }
+}
+.sp-long { display: inline; }
+@media (max-width: 900px) { .topbar .support-pill { height: 36px; padding: 0 11px; font-size: 13px; } }
+@media (max-width: 480px) { .topbar .support-pill { padding: 0 9px; gap: 4px; font-size: 12.5px; } .support-pill .sp-long { display: none; } }

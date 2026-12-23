@@ -13,18 +13,19 @@ const url = (read("js/lib/site-config.js").match(/var XOOK_SUPPORT_URL = "([^"]+
 test("site-config defines the support URL and label for the whole site", () => {
   assert.ok(url && /^https:\/\//.test(url));
   const sandbox = {}; new Function("window", read("js/lib/site-config.js").replace(/\}\)\(typeof window[\s\S]*$/, "})(window);"))(sandbox);
+  assert.strictEqual(url, "https://ko-fi.com/xook");
   assert.strictEqual(sandbox.XOOK_SUPPORT_URL, url);
   assert.strictEqual(sandbox.XOOK_SUPPORT_LABEL, "Support Xook Development");
   assert.strictEqual(sandbox.XK.site.supportUrl, url);
 });
 
-test("every static page footer carries the Support Open Tools link from the config", () => {
+test("every static page footer carries the Support Xook on Ko-fi link from the config", () => {
   for (const f of ["index.html", "fcs-viewer-calculator.html", "guides.html", ...NEW.map((g) => g + ".html")]) {
     const html = read(f);
-    assert.ok(html.includes(`href="${url}"`) && html.includes("Support Open Tools"), f);
+    assert.ok(html.includes(`href="${url}"`) && html.includes("Support Xook on Ko-fi"), f);
     assert.match(html, /<a class="support-link" href="[^"]+" target="_blank" rel="noopener noreferrer"/, f);
   }
-  assert.ok(/support-strip/.test(read("js/tools/fcs-viewer.js")) && /noopener noreferrer/.test(read("js/tools/fcs-viewer.js")));
+  assert.ok(/support-card/.test(read("js/tools/fcs-viewer.js")) && /noopener noreferrer/.test(read("js/tools/fcs-viewer.js")));
 });
 
 test("the three new guides carry TechArticle JSON-LD, a quick calculator or tables, references and a sitemap entry", () => {
@@ -64,4 +65,22 @@ test("the new guides name no third-party commercial software or proprietary tran
   for (const f of [...NEW.map((g) => g + ".html"), ...NEW.map((g) => `seo/guides/${g}.html`), "js/lib/site-config.js"]) {
     for (const re of bad) assert.ok(!re.test(read(f)), f + " matches " + re);
   }
+});
+
+test("6.6.0: header pill, home banner, FCS cards and guide callouts all point at the one Ko-fi URL", () => {
+  assert.ok(!/ko-fi\.com\/xookuk/.test(["js/app.js", "js/lib/site-config.js", "scripts/build-pages.mjs", "index.html"].map(read).join("")));
+  const app = read("js/app.js");
+  assert.ok(/class: "support-pill"/.test(app) && /support-banner/.test(app) && /Buy Xook a Coffee on Ko-fi/.test(app));
+  assert.ok(/&#9749;/.test(read("scripts/static-template.html")));
+  const fcs = read("js/tools/fcs-viewer.js");
+  assert.ok(/support-card/.test(fcs) && fcs.indexOf("exportBar, supportStrip(false)") > 0 && /panes\.studio, supportStrip\(true\)/.test(fcs));
+  for (const g of FLOW) {
+    const html = read(g + ".html");
+    assert.strictEqual((html.match(/class="guide-support"/g) || []).length, 2, g + " mid and end callouts");
+    assert.ok(/class="support-pill" href="https:\/\/ko-fi\.com\/xook" target="_blank" rel="noopener noreferrer"/.test(html), g + " header pill");
+    assert.ok(html.includes("Support Xook on Ko-fi"), g + " footer");
+  }
+  assert.ok(!/guide-support/.test(read("guide-qpcr-experimental-design-miqe.html").replace(/\.guide-support[^}]*}/g, "")), "other guides: footer link only");
+  const css = read("css/app.css");
+  assert.ok(/\.support-pill \{[^}]*#EFF6FF[^}]*#0066FF/.test(css) && /\.support-pill:hover[^}]*#0066FF/.test(css));
 });
