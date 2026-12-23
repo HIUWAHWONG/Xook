@@ -59,12 +59,18 @@
       full: "Youden, W. J. Index for rating diagnostic tests. Cancer 3, 32–35 (1950)." },
     nelder: { short: "Nelder & Mead, 1965",
       full: "Nelder, J. A. & Mead, R. A simplex method for function minimization. Comput. J. 7, 308–313 (1965)." },
-    tide: { short: "Brinkman et al., 2014",
+    brinkman2014: { short: "Brinkman et al., 2014",
       full: "Brinkman, E. K., Chen, T., Amendola, M. & van Steensel, B. Easy quantitative assessment of genome editing by sequence trace decomposition. Nucleic Acids Res. 42, e168 (2014). doi:10.1093/nar/gku936", doi: "10.1093/nar/gku936" },
     gibson: { short: "Gibson et al., 2009",
       full: "Gibson, D. G. et al. Enzymatic assembly of DNA molecules up to several hundred kilobases. Nat. Methods 6, 343–345 (2009). doi:10.1038/nmeth.1318", doi: "10.1038/nmeth.1318" },
-    ice: { short: "Conant et al., 2022",
+    conant2022: { short: "Conant et al., 2022",
       full: "Conant, D. et al. Inference of CRISPR edits from Sanger trace data. CRISPR J. 5, 123–130 (2022). doi:10.1089/crispr.2021.0113", doi: "10.1089/crispr.2021.0113" },
+    hsiau2019: { short: "Hsiau et al., 2019",
+      full: "Hsiau, T. et al. Inference of CRISPR edits from Sanger trace data. CRISPR J. 2, 394–407 (2019). doi:10.1089/crispr.2019.0029", doi: "10.1089/crispr.2019.0029" },
+    doench2016: { short: "Doench et al., 2016",
+      full: "Doench, J. G. et al. Optimized sgRNA design to maximize activity and minimize off-target effects of CRISPR-Cas9. Nat. Biotechnol. 34, 184–191 (2016). doi:10.1038/nbt.3437", doi: "10.1038/nbt.3437" },
+    hsu2013: { short: "Hsu et al., 2013",
+      full: "Hsu, P. D. et al. DNA targeting specificity of RNA-guided Cas9 nucleases. Nat. Biotechnol. 31, 827–832 (2013). doi:10.1038/nbt.2647", doi: "10.1038/nbt.2647" },
   };
 
   /** The software reference, always last. Version is the one this page is running. */

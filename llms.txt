@@ -102,7 +102,7 @@ Xook has 78 free browser-based calculators and tools, 15 methodology guides, 40 
 
 - [Chromatogram viewer](https://xook.uk/ab1-viewer): Open an .ab1 trace in the browser: peaks, base calls, quality, and mixed positions.
 - [Codon optimizer](https://xook.uk/codon-opt): Reverse-translate amino acid sequences using optimal high-frequency codons for E. coli or Human expression.
-- [CRISPR sgRNA finder](https://xook.uk/crispr): Scan DNA sequences for SpCas9 (5'-NGG) sgRNA targets on both strands with GC% and efficiency heuristics.
+- [CRISPR sgRNA finder](https://xook.uk/crispr): Scan DNA for SpCas9 (5'-NGG) or Cas12a (5'-TTTV) guide targets on both strands, with GC%, on-target and mismatch scores and cloning oligos.
 - [DNA reverse complement & ORF](https://xook.uk/seq-tools): Compute reverse complement, GC%, and 6-frame amino acid translations locally in your browser.
 - [Sequence alignment plot](https://xook.uk/msa-viewer): Visualize aligned FASTA sequences with color-coded bases, mismatch highlighting, and consensus PNG export.
 

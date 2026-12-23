@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.2.0 (2026-12-23)
+
+- [Sanger CRISPR editing analyzer](#/crispr-edit) now shows aligned control and edited chromatograms with the 20-nt guide, PAM and cut site marked, fit R&sup2; and pre-cut background, and an indel plot from &minus;20 to +20 bp coloured by frameshift or in-frame (only &minus;10 to +10 bp are fitted; the rest are marked not fitted). It gains a 5-step Guided Tour, a Quick Manual with a cut-site diagram and &ldquo;How it&#39;s calculated&rdquo; cards with formulas and references. The [CRISPR sgRNA finder](#/crispr) adds Cas12a (5&prime;-TTTV), a mismatch specificity score within the pasted sequence, a 4-step tour, a manual, method cards and BbsI/BsmBI cloning oligo export. Reference DOIs were entered as supplied and could not be checked offline.
+
 ## 6.1.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) is the headline of this release line: 6.1.0 rolls up everything since 5.19.0, namely the 6.0.0 cluster &times; marker Z-score heatmap with differential cluster abundance, per-sample gate overrides, the self-contained .xookflow session archive and quantile or spline batch alignment. The site version badge now reads 6.1.0.
@@ -228,7 +232,7 @@
 
 ## 3.7.0 (2026-12-15)
 
-- [Sanger CRISPR editing analyzer](#/crispr-edit) takes a wild-type and an edited .ab1 read plus your guide and estimates editing efficiency, frameshift rate and the indel spectrum, locally in your browser. It is a simplified TIDE/ICE-style estimate, not a copy of either, and the sgRNA finder can now send a guide straight to it.
+- [Sanger CRISPR editing analyzer](#/crispr-edit) takes a wild-type and an edited .ab1 read plus your guide and estimates editing efficiency, frameshift rate and the indel spectrum, locally in your browser. It is a simplified trace-decomposition estimate, not a copy of either, and the sgRNA finder can now send a guide straight to it.
 
 ## 3.6.0 (2026-12-15)
 

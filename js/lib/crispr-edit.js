@@ -1,12 +1,12 @@
-/* Sanger CRISPR editing analysis: a simplified TIDE / ICE-style decomposition.
+/* Sanger CRISPR editing analysis: a simplified trace decomposition.
  *
- * Idea (Brinkman et al. 2014, TIDE; Conant et al. 2022, ICE): a Cas9 cut is repaired into a mixture of
+ * Idea (Brinkman et al. 2014; Hsiau et al. 2019): a Cas9 cut is repaired into a mixture of
  * alleles that agree upstream of the cut and are shifted copies of the wild-type sequence downstream.
  * The edited Sanger trace is therefore, downstream of the cut, a weighted sum of the control trace
  * shifted by -10 ... +10 bases. Fitting those weights with non-negative least squares gives the indel
  * spectrum.
  *
- * What this is NOT: it is not TIDE or ICE. It reads peak heights at the base-call positions only, has no
+ * What this is NOT: it is not a published, validated pipeline. It reads peak heights at the base-call positions only, has no
  * peak-shape model, no per-channel mobility correction, no insertion sequence model and no significance
  * test. The fit window starts ten bases after the cut so that the (unknown) inserted bases never enter
  * the fit - which also means insertion sequences are invisible and only their length is estimated.
@@ -273,6 +273,8 @@
     }
     const dnSignal = median(cs.signal.slice(cutS + WINDOW_START, cutS + WINDOW_START + Math.max(1, len)));
     const signalRatio = upSignal > 0 ? dnSignal / upSignal : 0;
+    // Background level of the edited read (median of the smallest channel per call) relative to its pre-cut peak height.
+    const baselineNoise = upSignal > 0 ? cs.floor / (upSignal + cs.floor) : NaN;
     if (len < WINDOW_MIN) return Object.assign(fail("Only " + Math.max(0, len) + " usable bases of signal downstream of the cut "
       + "(" + WINDOW_MIN + " needed). The read is too short or the signal collapses at the cut; a large deletion or a failed read "
       + "looks like this."), { baselineMatch, signalRatio, site });
@@ -341,7 +343,7 @@
     return { ok: true, alerts, site, cutWt: cutW, cutSample: cutS, windowStart: WINDOW_START, windowLength: len,
       rows, wtFraction: wtFrac, totalEditing: total, frameshift, inframe,
       frameshiftOfEdited: total > 1e-9 ? frameshift / total : 0,
-      r2, sumWeights: sumW, baselineMatch, signalRatio, discord };
+      r2, sumWeights: sumW, baselineMatch, baselineNoise, signalRatio, discord };
   }
 
   // ---------- a synthetic worked example ----------
@@ -405,7 +407,83 @@
       sample: mixTrace(DEMO_SEQ, site.cut, DEMO_TRUTH, { seed: 19, name: "Edited sample (synthetic)" }) };
   }
 
-  XK.crisprEdit = { MAX_INDEL, WINDOW_START, BASES, cleanGuide, rc, locateGuide, composition, alignCut, nnls,
+
+  // ---------- chromatogram window, indel spectrum and cloning oligos ----------
+
+  /**
+   * Where the protospacer and the PAM sit in a read, as base-index half-open spans [from, to), plus the cut index.
+   * On the reverse strand the read carries the reverse complement, so the PAM lies 5' of the protospacer.
+   */
+  function siteLayout(site) {
+    if (!site) return null;
+    return site.strand === "-"
+      ? { guide: [site.start, site.start + 20], pam: [site.start - 3, site.start], cut: site.cut, strand: "-" }
+      : { guide: [site.start, site.start + 20], pam: [site.start + 20, site.start + 23], cut: site.cut, strand: "+" };
+  }
+
+  /**
+   * The four channels of a trace around the cut, with x in bases relative to the cut (the cut is at 0, base k sits at
+   * k - cut + 0.5). Sample positions are mapped through the base-call positions so that a read with uneven peak spacing
+   * still lines up with its neighbour. Heights are the raw channel values; `max` is the tallest of them.
+   */
+  function viewWindow(trace, cut, flank) {
+    flank = flank || 20;
+    const locs = trace.locs, n = locs.length;
+    const lo = Math.max(0, cut - flank), hi = Math.min(n - 1, cut + flank - 1);
+    if (hi <= lo) return { channels: {}, calls: [], max: 0, from: 0, to: 0 };
+    const x0 = Math.max(0, locs[lo] - 6), x1 = locs[hi] + 6;
+    const relOf = (x) => {
+      // Piecewise linear through the call positions; extrapolate with the edge spacing.
+      let i = lo;
+      while (i < hi && locs[i + 1] < x) i++;
+      const a = locs[i], b = locs[Math.min(n - 1, i + 1)], span = b > a ? b - a : 12;
+      return (i - cut + 0.5) + (x - a) / span;
+    };
+    const channels = {}; let max = 0;
+    Object.keys(trace.traces).forEach((k) => {
+      const t = trace.traces[k], pts = [];
+      for (let x = Math.floor(x0); x <= x1 && x < t.length; x += 2) { pts.push([relOf(x), t[x]]); if (t[x] > max) max = t[x]; }
+      channels[k] = pts;
+    });
+    const calls = [];
+    for (let i = lo; i <= hi; i++) calls.push({ rel: i - cut + 0.5, base: (trace.bases || "")[i] || "N" });
+    return { channels, calls, max, from: lo - cut, to: hi - cut + 1 };
+  }
+
+  /** Indel rows padded to -span ... +span; sizes outside the fitted range get fitted:false and a zero share. */
+  function spectrum(rows, span) {
+    span = span || 20;
+    const out = [];
+    for (let d = -span; d <= span; d++) {
+      const r = rows.find((q) => q.indel === d);
+      out.push(r ? { indel: d, label: r.label, cls: r.cls, fraction: r.fraction, fitted: true }
+        : { indel: d, label: indelLabel(d), cls: indelClass(d), fraction: 0, fitted: false });
+    }
+    return out;
+  }
+
+  /** Frameshift (3n+1 / 3n+2) and in-frame (3n) class of an indel length, as text. */
+  function frameClass(d) {
+    if (d === 0) return "none";
+    const m = ((d % 3) + 3) % 3;
+    return m === 0 ? "in frame (3n)" : m === 1 ? "frameshift (3n+1)" : "frameshift (3n+2)";
+  }
+
+  /**
+   * Annealed cloning oligos for a U6-type guide vector. Both enzymes leave the same CACC / AAAC overhangs on the
+   * common U6 cloning vectors, so the oligos are identical; only the enzyme used to open the vector differs.
+   * A 5' G is added when the spacer does not start with one, because U6 transcription starts at G.
+   */
+  function cloningOligos(guide, enzyme) {
+    const g = cleanGuide(guide);
+    if (g.length !== 20) return null;
+    const addG = g[0] !== "G";
+    const enz = enzyme === "BsmBI" ? "BsmBI" : "BbsI";
+    return { enzyme: enz, guide: g, addedG: addG, forward: "CACC" + (addG ? "G" : "") + g, reverse: "AAAC" + rc(g) + (addG ? "C" : ""),
+      overhangs: { forward: "CACC", reverse: "AAAC" } };
+  }
+
+  XK.crisprEdit = { siteLayout, viewWindow, spectrum, frameClass, cloningOligos, MAX_INDEL, WINDOW_START, BASES, cleanGuide, rc, locateGuide, composition, alignCut, nnls,
     analyze, mixTrace, demo, indelLabel, indelClass, DEMO_GUIDE, DEMO_SEQ, DEMO_TRUTH };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.crisprEdit;
 })(typeof globalThis !== "undefined" ? globalThis : this);
