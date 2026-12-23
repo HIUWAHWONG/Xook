@@ -138,7 +138,8 @@
             h("div", { class: "field" }, [h("label", {}, "Plasmid Name"), nameIn]),
             h("div", { class: "field" }, [h("label", {}, "Total Length (bp)"), sizeIn]),
             h("button", { class: "btn btn btn-primary", type: "button", onclick: () => draw() }, "Redraw Map"),
-            h("button", { class: "btn", type: "button", onclick: () => { const a = document.createElement("a"); a.href = cv.toDataURL(); a.download = `${nameIn.value || "Plasmid"}_Map.png`; a.click(); } }, "Download PNG")
+            h("button", { class: "btn", type: "button", onclick: () => { const a = document.createElement("a"); a.href = (XK.credit && XK.credit.enabled() ? XK.credit.onCanvas(cv) : cv).toDataURL(); a.download = `${nameIn.value || "Plasmid"}_Map.png`; a.click(); } }, "Download PNG"),
+            XK.credit ? XK.credit.toggle(h) : null
           ]),
           h("label", { style: "font-size:.8rem;font-weight:600;display:block;margin-bottom:.3rem" }, "Features (Name, Start, End, Strand +/-, Color)"),
           featBox,

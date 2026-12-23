@@ -743,13 +743,20 @@
     // The figure to download: the live one when the style is plain, else a styled copy.
     const prepared = () => {
       const live = getSVG();
-      if (!live || (isPlainStyle(st) && !st.transparent)) return live;
-      const copy = applyStyle(live.cloneNode(true), st, true);
-      // The bookkeeping that lets the style be undone has no place in a downloaded file.
-      for (const e of [copy, ...Array.from(copy.querySelectorAll("*"))]) {
-        for (const a of Array.from(e.attributes || [])) if (a.name.indexOf("data-xk0-") === 0) e.removeAttribute(a.name);
+      if (!live) return live;
+      let out = live;
+      if (!isPlainStyle(st) || st.transparent) out = applyStyle(live.cloneNode(true), st, true);
+      // The credit goes on a copy only: the figure on screen never carries it.
+      const credit = XK.credit && XK.credit.enabled();
+      if (credit && out === live) out = live.cloneNode(true);
+      if (out !== live) {
+        // The bookkeeping that lets the style be undone has no place in a downloaded file.
+        for (const e of [out, ...Array.from(out.querySelectorAll("*"))]) {
+          for (const a of Array.from(e.attributes || [])) if (a.name.indexOf("data-xk0-") === 0) e.removeAttribute(a.name);
+        }
       }
-      return copy;
+      if (credit) XK.credit.addToSVG(out, { background: !st.transparent });
+      return out;
     };
     const stateNow = () => {
       const tool = XK.currentTool ? XK.currentTool() : "";
@@ -802,7 +809,8 @@
         field("X Label", noRemember(inputs.xLabel = textInput(st.xLabel, "default", (e) => { st.xLabel = e.target.value; update(); }))),
         field("Y Label", noRemember(inputs.yLabel = textInput(st.yLabel, "default", (e) => { st.yLabel = e.target.value; update(); })))),
       h("div", { class: "fig-checks" },
-        noRemember(checkbox("Transparent background", st.transparent, (e) => { st.transparent = e.target.checked; }))),
+        noRemember(checkbox("Transparent background", st.transparent, (e) => { st.transparent = e.target.checked; })),
+        XK.credit ? XK.credit.toggle(h) : null),
       h("p", { class: "note" }, "Style changes the figure and its downloads. Titles and labels replace the ones the tool drew; leave a box empty to keep the default. Click a title or axis label on the figure to edit it in place (Enter saves, Esc cancels). The transparent background applies to downloads only. The SVG opens at its true size in millimetres with editable text, and carries the figure's data and settings so it can be imported back here later."));
 
     // ----- import an exported SVG for re-editing -----

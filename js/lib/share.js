@@ -19,7 +19,8 @@
 
   const VERSION = 1;
   const MAX_VALUE = 3000;      // characters of one field or one grid
-  const MAX_ENCODED = 7000;    // characters of the ?s= payload
+  const MAX_ENCODED = 4096;    // characters of the ?s= payload a link may carry (about 4 KB)
+  const MAX_DECODE = 16384;    // a longer ?s= is refused on load rather than parsed
 
   function toBase64Url(str) {
     // UTF-8 first, so a micro sign, a Greek letter or a newline survives btoa, which only takes Latin-1.
@@ -73,7 +74,41 @@
       else { g[worst.grid] = ""; skipped.push("grid " + (worst.grid + 1)); }
       s = encode(state());
     }
+    // Nothing left to carry: the caller then falls back to the plain tool URL.
+    if (!Object.keys(f).length && !g.some(Boolean)) s = "";
     return { s, skipped };
+  }
+
+  const BAD_KEY = /^(__proto__|constructor|prototype)$/;
+  /**
+   * A packed state made safe to apply: only string fields and grids of bounded size, no inherited or
+   * prototype keys, no nested objects. Returns null when nothing usable is left. A positional state
+   * from an older link ({v: [...]}) is kept as a short list of plain values.
+   */
+  function sanitize(o) {
+    if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+    if (Array.isArray(o.v)) {
+      const v = o.v.slice(0, 500).map((x) => (typeof x === "string" ? x.slice(0, MAX_VALUE) : typeof x === "boolean" ? x : x == null ? "" : String(x).slice(0, 40)));
+      return { v, s: Array.isArray(o.s) ? o.s.slice(0, 500).map((x) => String(x).slice(0, 200)) : undefined };
+    }
+    const f = Object.create(null);
+    let n = 0;
+    if (o.f && typeof o.f === "object" && !Array.isArray(o.f)) {
+      Object.keys(o.f).forEach((k) => {
+        const val = o.f[k];
+        if (n >= 300 || BAD_KEY.test(k) || k.length > 200) return;
+        if (typeof val === "string") { f[k] = val.slice(0, MAX_VALUE * 2); n++; }
+        else if (typeof val === "number" && isFinite(val)) { f[k] = String(val); n++; }
+      });
+    }
+    const g = Array.isArray(o.g) ? o.g.slice(0, 20).map((t) => (typeof t === "string" ? t.slice(0, MAX_VALUE * 2) : "")) : [];
+    if (!n && !g.some(Boolean)) return null;
+    return { v: VERSION, f: Object.assign({}, f), g: g.some(Boolean) ? g : undefined };
+  }
+  /** decode() with a length cap and sanitize(): null for anything oversized, malformed or empty. */
+  function parse(s) {
+    if (typeof s !== "string" || !s || s.length > MAX_DECODE) return null;
+    return sanitize(decode(s));
   }
 
   /** The small closable "Loaded ..." bar the pipe uses, so both arrivals look the same. */
@@ -115,6 +150,64 @@
                 : { text: url, linkOnly: true, url };
   }
 
-  XK.share = { VERSION, MAX_VALUE, MAX_ENCODED, ORIGIN, encode, decode, pack, notice, summarize, formatCopy };
+  // ---------- figure credit: one understated line on exported figures, switched off once and remembered ----------
+  const CREDIT_KEY = "xk.figCredit";
+  const CREDIT_TEXT = "Generated with xook.uk";
+  const credit = {
+    KEY: CREDIT_KEY, TEXT: CREDIT_TEXT,
+    /** On unless the person turned it off (stored as "0"). */
+    enabled() { try { return root.localStorage.getItem(CREDIT_KEY) !== "0"; } catch (e) { return true; } },
+    set(on) { try { root.localStorage.setItem(CREDIT_KEY, on ? "1" : "0"); } catch (e) { /* private mode: the choice lasts for the page only */ } },
+    /**
+     * Append the credit to an SVG element (a copy, never the one on screen): the canvas grows by a
+     * strip below the figure, so the line cannot touch an axis, a legend or a mark. Right-aligned,
+     * 8 px sans-serif, #64748B at 65% opacity. Returns true when the line was added.
+     */
+    addToSVG(svg, opts) {
+      if (!svg || !svg.getAttribute || svg.querySelectorAll("g[data-xk-credit]").length) return false;
+      const wPx = parseFloat(svg.getAttribute("width")), hPx = parseFloat(svg.getAttribute("height"));
+      if (!(wPx > 0) || !(hPx > 0)) return false;
+      const vb = (svg.getAttribute("viewBox") || "").split(/[\s,]+/).map(parseFloat);
+      const hasVb = vb.length === 4 && vb[2] > 0 && vb[3] > 0;
+      const vbX = hasVb ? vb[0] : 0, vbY = hasVb ? vb[1] : 0, vbW = hasVb ? vb[2] : wPx, vbH = hasVb ? vb[3] : hPx;
+      const k = vbW / wPx, strip = 14 * k, NS = "http://www.w3.org/2000/svg";
+      const mk = (tag, attrs) => { const e = (svg.ownerDocument || root.document).createElementNS(NS, tag); Object.keys(attrs).forEach((a) => e.setAttribute(a, attrs[a])); return e; };
+      const g = mk("g", { "data-xk-credit": "1" });
+      if (!opts || opts.background !== false) g.appendChild(mk("rect", { x: vbX, y: vbY + vbH, width: vbW, height: strip, fill: "#ffffff" }));
+      const t = mk("text", { x: vbX + vbW - 6 * k, y: vbY + vbH + strip * 0.72, "text-anchor": "end", "font-size": 8 * k,
+        "font-family": "Helvetica, Arial, sans-serif", fill: "#64748B", "fill-opacity": "0.65" });
+      t.textContent = CREDIT_TEXT;
+      g.appendChild(t);
+      svg.appendChild(g);
+      svg.setAttribute("height", String(+(hPx + 14).toFixed(3)));
+      svg.setAttribute("viewBox", [vbX, vbY, vbW, +(vbH + strip).toFixed(3)].join(" "));
+      return true;
+    },
+    /** A canvas with the credit strip added below it, or the same canvas when it cannot be done. */
+    onCanvas(cv, doc) {
+      try {
+        const d = doc || root.document, out = d.createElement("canvas");
+        const strip = Math.max(14, Math.round(cv.height * 0.03));
+        out.width = cv.width; out.height = cv.height + strip;
+        const ctx = out.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, out.width, out.height);
+        ctx.drawImage(cv, 0, 0);
+        ctx.globalAlpha = 0.65; ctx.fillStyle = "#64748B"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+        ctx.font = Math.round(strip * 0.58) + "px Helvetica, Arial, sans-serif";
+        ctx.fillText(CREDIT_TEXT, out.width - Math.round(strip * 0.4), cv.height + strip / 2);
+        return out;
+      } catch (e) { return cv; }
+    },
+    /** The checkbox row shared by every export area. */
+    toggle(h) {
+      const c = h("input", { type: "checkbox", "data-no-remember": "" });
+      c.checked = credit.enabled();
+      c.addEventListener("change", () => credit.set(c.checked));
+      return h("label", { class: "fig-check fig-credit" }, c, h("span", null, "Include subtle xook.uk credit"));
+    },
+  };
+
+  XK.credit = credit;
+  XK.share = { VERSION, MAX_VALUE, MAX_ENCODED, MAX_DECODE, ORIGIN, encode, decode, sanitize, parse, pack, notice, summarize, formatCopy };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.share;
 })(typeof globalThis !== "undefined" ? globalThis : this);
