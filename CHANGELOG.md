@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.4.0 (2026-12-23)
+
+- [In-silico cloning simulator](#/cloning-sim) now draws the assembled plasmid as a circular or linear SVG map with base coordinates, cut positions, insert junctions and the reading frame, beside a virtual gel with a 1 kb Plus, 1 kb or 100 bp ladder, a 5-step Guided Tour, a Quick Manual and literature cards (REBASE); [PCR &amp; qPCR primer designer](#/primer-designer) and [Gibson cloning primers](#/gibson) add hairpin, self-dimer and cross-dimer &Delta;G diagnostics, nearest-neighbour Tm for the Gibson annealing region, a bulk oligo order CSV, tours, manuals and formula cards.
+
 ## 6.3.0 (2026-12-23)
 
 - [DE analysis &amp; volcano](#/de-analysis) now draws a MA plot and a clustered Z-score heatmap of the top genes beside the volcano plot, with live |log2FC| and FDR sliders, click-to-highlight genes in all three figures, SVG and 600 dpi PNG export, a 5-step Guided Tour, a Quick Manual and formula cards citing Benjamini &amp; Hochberg 1995 and Love et al. 2014. [Gel densitometry](#/gel-densitometry) can integrate a band from a pasted lane profile with a rolling baseline or local lane background, adds method cards on normalisation and linearity, and sends normalized ratios to Stat Test or the bar plot. The [Bar &amp; dot plot](#/barplot) (4 steps) and the [Plate reader analyzer](#/plate-reader-analyzer) (5 steps, plus a Send to Barplot button) gain a Guided Tour and Quick Manual. Reference DOIs were entered as supplied or from memory and could not be checked offline.

@@ -61,6 +61,8 @@
       full: "Nelder, J. A. & Mead, R. A simplex method for function minimization. Comput. J. 7, 308–313 (1965)." },
     brinkman2014: { short: "Brinkman et al., 2014",
       full: "Brinkman, E. K., Chen, T., Amendola, M. & van Steensel, B. Easy quantitative assessment of genome editing by sequence trace decomposition. Nucleic Acids Res. 42, e168 (2014). doi:10.1093/nar/gku936", doi: "10.1093/nar/gku936" },
+    roberts2015: { short: "Roberts et al., 2015",
+      full: "Roberts, R. J., Vincze, T., Posfai, J. & Macelis, D. REBASE: a database for DNA restriction and modification: enzymes, genes and genomes. Nucleic Acids Res. 43, D298–D299 (2015). doi:10.1093/nar/gku1046", doi: "10.1093/nar/gku1046" },
     gibson: { short: "Gibson et al., 2009",
       full: "Gibson, D. G. et al. Enzymatic assembly of DNA molecules up to several hundred kilobases. Nat. Methods 6, 343–345 (2009). doi:10.1038/nmeth.1318", doi: "10.1038/nmeth.1318" },
     conant2022: { short: "Conant et al., 2022",

@@ -101,6 +101,38 @@
     return XK.ui.h("div", { class: "result-links" }, a);
   }
 
-  XK.seq = { describe, statusEl, update, blastUrl, blastLink, blastButton, gprofilerUrl: GPROFILER, MAX_BLAST_QUERY };
+  /**
+   * Oligo diagnostics panel: a table of hairpin and self-dimer energies per oligo, the cross-dimer energies,
+   * a one-line scope note and a bulk order CSV download. `list` is [{name, seq}]; `file` is the CSV file name.
+   */
+  function diagPanel(list, file, crossFilter) {
+    const h = XK.ui.h, N = XK.nucleic;
+    const diag = N.oligoDiagnostics(list);
+    const kc = (v) => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1);
+    const risk = (r) => h("span", { class: "pd-risk pd-" + r }, r);
+    const rows = diag.oligos.map((o) => h("tr", null, h("td", null, o.name), h("td", null, h("code", { class: "pd-seq" }, o.seq)), h("td", null, String(o.length)),
+      h("td", null, o.gc.toFixed(0) + "%"), h("td", null, o.tm === null ? "" : o.tm.toFixed(1) + " \u00b0C"),
+      h("td", null, kc(o.hairpinDG)), h("td", null, kc(o.selfDimerDG) + (o.selfDimer3p && o.selfDimerDG < -4 ? " (3\u2032 end)" : "")), h("td", null, risk(o.risk))));
+    const crossRows = diag.cross.filter((c) => !crossFilter || crossFilter(c.a, c.b)).map((c) => h("tr", null, h("td", null, c.a + " \u00d7 " + c.b), h("td", null, kc(c.dg) + (c.threePrime && c.dg < -4 ? " (3\u2032 end)" : "")), h("td", null, risk(c.risk))));
+    const btn = h("button", { type: "button", class: "btn" }, "Download oligo order CSV");
+    btn.addEventListener("click", () => {
+      const url = URL.createObjectURL(new Blob([N.orderCsv(diag)], { type: "text/csv" }));
+      const a = h("a", { href: url, download: file || "oligo-order.csv" });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    return h("div", { class: "oligo-diag" },
+      h("h4", null, "Secondary structure and dimers (\u0394G at 37 \u00b0C, kcal/mol)"),
+      h("div", { class: "table-wrap" }, h("table", null,
+        h("thead", null, h("tr", null, ["Oligo", "Sequence 5\u2032\u21923\u2032", "nt", "GC", "Tm", "Hairpin \u0394G", "Self-dimer \u0394G", "Risk"].map((c) => h("th", null, c)))),
+        h("tbody", null, rows))),
+      crossRows.length ? h("div", { class: "table-wrap" }, h("table", null,
+        h("thead", null, h("tr", null, ["Pair", "Cross-dimer \u0394G", "Risk"].map((c) => h("th", null, c)))), h("tbody", null, crossRows))) : null,
+      h("p", { class: "fig-hint" }, "Scope: SantaLucia (1998) nearest-neighbour stacks on perfectly matched stems only, with no mismatches, no Mg\u00b2\u207a correction and a simple loop term. "
+        + "Use the energies to rank oligos against each other; more negative than about \u22126 kcal/mol deserves a second look, and a dimer that ends at a 3\u2032 end can be extended."),
+      h("div", { class: "fig-actions" }, btn));
+  }
+
+  XK.seq = { describe, statusEl, update, blastUrl, blastLink, blastButton, diagPanel, gprofilerUrl: GPROFILER, MAX_BLAST_QUERY };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.seq;
 })(typeof globalThis !== "undefined" ? globalThis : this);
