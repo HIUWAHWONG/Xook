@@ -1,23 +1,26 @@
 // Regenerates the brand assets from one geometry: favicon.svg, icons/og-image.svg and the PNGs in icons/.
 //   npm i --no-save playwright   (only if it is not installed)   then   node scripts/render-brand.mjs
 // The SVG is rasterised by Chromium (the Playwright browser), so no native image library is needed.
-// The mark is the Maya numeral 8 as a monoline "data bus": three ring nodes over one capped bar (512 box geometry).
+// The mark is a split geometric X: one continuous rounded chevron on the left, two separate rounded diagonal bars on the right (512 box geometry).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const LIGHT = { a: "#0B4F8A", b: "#0284C7", bg: "#FFFFFF", border: "#E2E8F0" };
-const DARK = { a: "#38BDF8", b: "#3B82F6", bg: "#0B0F19", border: "#1E293B" };
+const LIGHT = { a: "#0044AA", b: "#0080E6", bg: "#FFFFFF", border: "#E2E8F0" };
+const DARK = { a: "#3B82F6", b: "#38BDF8", bg: "#0B0F19", border: "#1E293B" };
 
-// Glyph in a 512 x 512 box: three rings (r 23, stroke 11, outer radius 28.5 at x 156/256/356, y 204) over one bar (x 130..382, y 282, 252 x 46, rx 23).
-// The bar edges sit flush with the outer edges of the outer dots (156 - 26 = 130, 356 + 26 = 382).
-const GLYPH_BOX = { cx: 256, cy: 252, reach: 148 }; // reach: farthest glyph point from the centre
+// Glyph in a 512 x 512 box, measured from the supplied artwork (1024 px, halved): round strokes 50 wide.
+// Chevron centre line (153.5,153.5) > (256,256) > (153.5,358.5) with round caps and a round join; right bars (358.5,153.5)-(308.5,203.5)
+// and (308.5,308.5)-(358.5,358.5). The glyph spans 128..384 on both axes; the gap between chevron apex and bars is about 28.
+const GLYPH_BOX = { cx: 256, cy: 256, reach: 170 }; // reach: farthest glyph point from the centre (cap centre 144.9 + half stroke 25)
 function glyph(gradId) {
-  return `<g fill="none" stroke="url(#${gradId})" stroke-width="11"><circle cx="156" cy="204" r="23"/><circle cx="256" cy="204" r="23"/><circle cx="356" cy="204" r="23"/></g>` +
-    `<rect x="130" y="282" width="252" height="46" rx="23" fill="url(#${gradId})"/>`;
+  return `<g fill="none" stroke="url(#${gradId})" stroke-width="50" stroke-linecap="round" stroke-linejoin="round">` +
+    `<path d="M153.5 153.5L256 256L153.5 358.5"/><path d="M358.5 153.5L308.5 203.5"/><path d="M308.5 308.5L358.5 358.5"/></g>`;
 }
-const grad = (id, c) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="130" y1="0" x2="382" y2="0"><stop offset="0" stop-color="${c.a}"/><stop offset="1" stop-color="${c.b}"/></linearGradient>`;
+// The same glyph enlarged about the tile centre, for tiles that carry their own padding (favicon, banner emblem).
+const glyphTight = (gradId) => `<g transform="translate(256 256) scale(1.22) translate(-256 -256)">${glyph(gradId)}</g>`;
+const grad = (id, c) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="128" y1="0" x2="384" y2="0"><stop offset="0" stop-color="${c.a}"/><stop offset="1" stop-color="${c.b}"/></linearGradient>`;
 
 export function faviconSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Xook</title>
@@ -25,16 +28,17 @@ export function faviconSvg() {
 .bg{fill:${LIGHT.bg};stroke:${LIGHT.border}}.a{stop-color:${LIGHT.a}}.b{stop-color:${LIGHT.b}}
 @media (prefers-color-scheme:dark){.bg{fill:${DARK.bg};stroke:${DARK.border}}.a{stop-color:${DARK.a}}.b{stop-color:${DARK.b}}}
 </style>
-<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="130" y1="0" x2="382" y2="0"><stop class="a" offset="0"/><stop class="b" offset="1"/></linearGradient></defs>
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="128" y1="0" x2="384" y2="0"><stop class="a" offset="0"/><stop class="b" offset="1"/></linearGradient></defs>
 <rect class="bg" x="5" y="5" width="502" height="502" rx="118" stroke-width="10"/>
-${glyph("g")}
+${glyphTight("g")}
 </svg>
 `;
 }
 
-// Inline header mark: colours come from CSS variables so one string serves both themes (see .brand-mark in css/app.css).
+// Inline header mark (30px tile, white with a hairline, tight padding). Colours come from the .bm-* classes in css/app.css so one string serves both themes.
+// Glyph scale 20/256 maps the 128..384 span onto 6..26 of the 32 box.
 export function inlineMark() {
-  return `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#0066FF"/><g fill="#FFFFFF"><circle cx="8.2" cy="11.5" r="3.2"/><circle cx="16" cy="11.5" r="3.2"/><circle cx="23.8" cy="11.5" r="3.2"/><rect x="4.5" y="18.5" width="23" height="5.2" rx="2.6"/></g></svg>`;
+  return `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmg" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="26" y2="0"><stop class="bm-a" offset="0" stop-color="${LIGHT.a}"/><stop class="bm-b" offset="1" stop-color="${LIGHT.b}"/></linearGradient></defs><rect class="bm-bg" x=".5" y=".5" width="31" height="31" rx="7.5" fill="${LIGHT.bg}" stroke="${LIGHT.border}"/><g transform="translate(-4 -4) scale(.078125)">${glyph("bmg")}</g></svg>`;
 }
 
 // A standalone square asset: full-bleed light background, glyph centred and scaled so its farthest point sits `fill` of half the side from the centre.
@@ -94,7 +98,7 @@ export function ogSvg() {
   <radialGradient id="h1"><stop offset="0" stop-color="${LIGHT.a}" stop-opacity=".2"/><stop offset="1" stop-color="${LIGHT.a}" stop-opacity="0"/></radialGradient></defs>
   <rect width="1200" height="630" fill="#FFFFFF"/>
   <line x1="640" y1="80" x2="640" y2="550" stroke="${LIGHT.border}" stroke-width="1"/>
-  <g transform="translate(80 92) scale(0.140625)"><rect x="5" y="5" width="502" height="502" rx="118" fill="${LIGHT.bg}" stroke="${LIGHT.border}" stroke-width="10"/>${glyph("g")}</g>
+  <g transform="translate(80 92) scale(0.140625)"><rect x="5" y="5" width="502" height="502" rx="118" fill="${LIGHT.bg}" stroke="${LIGHT.border}" stroke-width="10"/>${glyphTight("g")}</g>
   <g font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#0F172A">
     <text x="80" y="330" font-size="112" font-weight="700" letter-spacing="-4">Xook</text>
     <text x="84" y="394" font-size="28" font-weight="400" fill="#475569">Free, private tools for the lab bench</text>
@@ -117,11 +121,11 @@ async function main() {
   const { chromium } = await import("playwright");
   const browser = await chromium.launch();
   const jobs = [
-    ["icons/apple-touch-icon.png", 180, squareSvg(180, 0.64)],
-    ["icons/icon-192.png", 192, squareSvg(192, 0.64)],
-    ["icons/icon-512.png", 512, squareSvg(512, 0.64)],
-    // Maskable: every glyph point stays inside the central 80% circle (radius 0.4 of the side); 0.36 leaves a margin.
-    ["icons/icon-maskable-512.png", 512, squareSvg(512, 0.56)],
+    ["icons/apple-touch-icon.png", 180, squareSvg(180, 0.7)],
+    ["icons/icon-192.png", 192, squareSvg(192, 0.7)],
+    ["icons/icon-512.png", 512, squareSvg(512, 0.7)],
+    // Maskable: every glyph point stays inside the central 80% circle (radius 0.4 of the side); fill 0.74 puts the farthest point at 0.37.
+    ["icons/icon-maskable-512.png", 512, squareSvg(512, 0.74)],
   ];
   for (const [file, size, svg] of jobs) {
     const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
