@@ -2162,3 +2162,10 @@ ul.gt-steps { list-style: none; padding-left: 0; }
 .gt-steps li strong { color: var(--text); }
 ol.gt-steps li::marker { font-weight: 700; color: var(--accent); }
 ol.gt-steps li strong::after { content: ":"; }
+
+/* 6.2.0: CRISPR workbenches */
+.cr-row.is-sel td { background: var(--hover); }
+.cr-row:hover td { background: var(--hover); }
+.ce-metrics .note { margin: .25rem 0 .75rem; }
+.ce-how, .cr-how { margin-top: 1rem; }
+.ce-how > summary, .cr-how > summary { cursor: pointer; font-weight: 600; }

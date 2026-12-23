@@ -307,5 +307,112 @@
     ],
   });
 
-  XK.tourContent = { fcs, fcsMethodsEl, FCS_METHODS, FCS_MANUAL };
+  // ---------- CRISPR workbenches: Sanger editing analyzer and sgRNA finder ----------
+  const ntBox = (x, y, w, fill, label) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="18" fill="' + fill + '" opacity=".85"/><text x="' + (x + w / 2) + '" y="' + (y + 12.5) + '" text-anchor="middle" fill="#fff" font-size="9" font-weight="600">' + label + "</text>";
+  const cutSvg = svg(330, 164,
+    // Top: the target with the 20 nt spacer, the NGG PAM and the cut 3 bp upstream of the PAM.
+    ntBox(10, 12, 204, BLUE, "20-nt spacer (5\u2032 \u2192 3\u2032)") + ntBox(214, 12, 36, RED, "NGG") +
+    '<path d="M180 6V38" stroke="' + AMBER + '" stroke-width="1.8" stroke-dasharray="4 3"/><text x="150" y="48" fill="' + AMBER + '">Cas9 cut: 3 bp upstream of PAM</text>' +
+    '<text x="214" y="8" fill="' + RED + '" font-size="8">PAM</text>' +
+    // Middle: an unedited trace stays clean; an edited pool turns into overlapping peaks after the cut.
+    '<text x="10" y="70">Control read</text><path d="M10 100q6-26 12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0" fill="none" stroke="' + GREEN + '" stroke-width="1.4"/>' +
+    '<text x="10" y="126">Edited pool</text>' +
+    '<path d="M10 154q6-26 12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0" fill="none" stroke="' + GREEN + '" stroke-width="1.4"/>' +
+    '<path d="M118 154q6-18 12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0" fill="none" stroke="' + BLUE + '" stroke-width="1.2"/><path d="M121 154q6-12 12 0t12 0t12 0t12 0t12 0t12 0t12 0" fill="none" stroke="' + RED + '" stroke-width="1.2"/>' +
+    '<path d="M118 76V160" stroke="' + AMBER + '" stroke-dasharray="4 3"/><text x="326" y="112" text-anchor="end" fill="' + AMBER + '">mixed peaks: shifted copies</text><text x="326" y="124" text-anchor="end" opacity=".7">of the control sequence</text>');
+  const ampSvg = svg(320, 70,
+    '<path d="M10 40H310" stroke="currentColor" stroke-width="2"/>' +
+    '<path d="M10 28l12 12-12 12" fill="none" stroke="' + GREEN + '" stroke-width="2"/><text x="10" y="66" fill="' + GREEN + '">sequencing primer</text>' +
+    '<path d="M196 24V56" stroke="' + AMBER + '" stroke-width="1.8" stroke-dasharray="4 3"/><text x="170" y="68" fill="' + AMBER + '">cut</text>' +
+    '<path d="M24 22H196M24 18v8M196 18v8" stroke="currentColor" fill="none"/><text x="80" y="14">150\u2013250 bp to the cut</text>');
+  const spacerSvg = svg(320, 150,
+    ntBox(10, 12, 204, BLUE, "spacer, 20 nt (the guide)") + ntBox(214, 12, 40, RED, "NGG PAM") +
+    '<text x="10" y="42">5\u2032</text><text x="296" y="42">3\u2032</text>' +
+    '<text x="10" y="62" font-weight="600">Cloning oligos (U6 vector, BbsI or BsmBI)</text>' +
+    '<text x="10" y="80" fill="' + AMBER + '" font-family="ui-monospace,monospace">5\u2032-CACC</text><text x="62" y="80" fill="' + BLUE + '" font-family="ui-monospace,monospace">[G]+spacer</text><text x="150" y="80" opacity=".7">forward oligo</text>' +
+    '<text x="10" y="102" fill="' + AMBER + '" font-family="ui-monospace,monospace">5\u2032-AAAC</text><text x="62" y="102" fill="' + BLUE + '" font-family="ui-monospace,monospace">rev.comp(spacer)[+C]</text><text x="214" y="102" opacity=".7">reverse oligo</text>' +
+    '<text x="10" y="124" opacity=".8">Annealed, the 4-nt 5\u2032 overhangs CACC and AAAC match the</text><text x="10" y="138" opacity=".8">sticky ends of the digested vector; [G] is added when the spacer lacks a 5\u2032 G.</text>');
+
+  const CRISPR_EDIT_MANUAL = [
+    { id: "ce-workflow", title: "From two reads to an editing estimate",
+      text: "Amplify the target from an unedited control and from the edited pool with the same primers, sequence both, and load the two .ab1 reads with the 20-nt guide. The guide is located on either strand and the cut is placed 3 bp from the PAM.",
+      steps: [["Load", "the control and edited reads, or press Load demo traces."], ["Enter", "the 20-nt spacer without the PAM."], ["Check", "the aligned chromatograms and the fit quality (R\u00b2)."], ["Read", "the indel distribution, then export."]] },
+    { id: "ce-cut", title: "Why mixed peaks appear after the cut", svg: cutSvg,
+      text: "Cas9 cuts 3 bp upstream of the NGG PAM. Repair by end joining leaves a mixture of alleles that agree before the cut and carry different insertions or deletions after it, so the edited trace turns into overlapping peaks downstream of the cut." },
+    { id: "ce-amplicon", title: "Sequencing best practice", svg: ampSvg,
+      text: "Place the sequencing primer 150\u2013250 bp upstream of the cut so that the first 40\u201350 noisy bases are well clear of it and the edited read still has clean signal before the cut. Use the same primer for control and edited reads, and check the control first: if it is messy at the target, no decomposition can rescue it." },
+    { id: "ce-viewer", title: "Reading the chromatogram viewer",
+      text: "Top: control. Bottom: edited sample. The cut is the dashed line at 0, the blue band is the guide, the red band the PAM. Before the cut the two reads should be identical; after it the edited read shows extra peaks. The panel lists fit R\u00b2 and the pre-cut baseline noise." },
+    { id: "ce-indel", title: "Indel distribution and frame", text: "Bars give the share of each indel size from \u221220 to +20 bp. Orange bars are frameshifts (3n+1 or 3n+2), blue bars are in-frame (3n), grey is unedited. Only \u221210 to +10 bp are fitted; the other sizes are shown as not fitted, never as zero editing." },
+    { id: "ce-scope", title: "Limits", text: "A simplified peak-height model: inserted sequence is invisible, large deletions and knock-in products are not modelled, estimates below about 5% cannot be told from noise, and there is no significance test. Confirm important edits by amplicon sequencing." },
+  ];
+  const CRISPR_MANUAL = [
+    { id: "cr-workflow", title: "From a target sequence to cloning oligos",
+      steps: [["Paste", "the exon or region of interest (FASTA is accepted)."], ["Choose", "the nuclease: SpCas9 (5\u2032-NGG) or Cas12a (5\u2032-TTTV)."], ["Compare", "the rule-of-thumb on-target score, GC% and the mismatch specificity within your sequence."], ["Pick", "a guide, choose BbsI or BsmBI, and copy the oligo pair."]] },
+    { id: "cr-spacer", title: "Spacer, PAM and cloning overhangs", svg: spacerSvg,
+      text: "SpCas9 reads the NGG PAM directly 3\u2032 of the 20-nt spacer; Cas12a reads a 5\u2032 TTTV PAM. The two oligos anneal to a duplex whose CACC and AAAC overhangs fit the digested vector." },
+    { id: "cr-scores", title: "What the scores mean", text: "On-target is a rule-of-thumb (GC window, the base next to the PAM, poly-T), not a trained model. Specificity counts other NGG sites with 1\u20134 mismatches inside the sequence you pasted and weights each mismatch by position; it does not search a genome. Run a genome-wide check before you order guides." },
+    { id: "cr-scope", title: "Limits", text: "Mismatch weights are SpCas9 only, so Cas12a guides show GC and the on-target rule but no specificity value. Bulges and non-NGG PAMs are not scored." },
+  ];
+
+  const CRISPR_EDIT_METHODS = [
+    { id: "ce-m-align", title: "Guide location and cut site",
+      html: '<div class="gt-svg">' + cutSvg + "</div><p>The 20-nt guide is matched against the control read on both strands, allowing up to two mismatches. The cut is placed between the 17th and 18th base of the protospacer, 3 bp from the PAM, and the same position is found in the edited read by matching the 15 bases before it (offsets of up to &plusmn;10 are searched). Upstream of the cut the two reads should agree; below 80% agreement of the peak composition the result is flagged unreliable.</p>" +
+        ref("Brinkman EK, Chen T, Amendola M, van Steensel B. Easy quantitative assessment of genome editing by sequence trace decomposition. <i>Nucleic Acids Res</i> 2014;42(22):e168. " + doi("10.1093/nar/gku936")) },
+    { id: "ce-m-nnls", title: "Peak-height deconvolution by non-negative least squares",
+      html: "<p>At each base call after the cut the four channel heights (noise floor removed) are turned into fractions. The edited read <b>Y</b><sub>edit</sub> is modelled as a mixture of the control read shifted by &minus;10 to +10 bases, <b>X</b><sub>shifted</sub>, and the weights <b>w</b> are found with the Lawson&ndash;Hanson algorithm:</p>" +
+        eq("min<sub><b>w</b> &ge; 0</sub> &Vert; <b>Y</b><sub>edit</sub> &minus; <b>X</b><sub>shifted</sub><b>w</b> &Vert;<sub>2</sub><sup>2</sup>") +
+        "<p>The weights are then divided by their sum, so they are shares of the sequences. The first 10 bases after the cut are left out of the fit so that inserted bases, whose sequence is unknown, never enter it. Fit quality is the coefficient of determination R<sup>2</sup> of the fitted fractions.</p>" +
+        ref("Brinkman et al. 2014 (above). Hsiau T, Conant D, Rossi N, et al. Inference of CRISPR edits from Sanger trace data. <i>CRISPR J</i> 2019;2(6):394&ndash;407. " + doi("10.1089/crispr.2019.0029") + "<br>Lawson CL, Hanson RJ. <i>Solving Least Squares Problems</i>. Prentice-Hall, 1974.") },
+    { id: "ce-m-eff", title: "Total editing efficiency and frameshift fraction",
+      html: "<p>With <i>w</i><sub>0</sub> the normalised weight of the unshifted (wild-type) copy and <i>w</i><sub><i>k</i></sub> the weight of the copy shifted by <i>k</i> bases:</p>" +
+        eq("editing = 100% &minus; <i>w</i><sub>0</sub>") +
+        eq("frameshift = &sum;<sub><i>k</i> &#8802; 0 (mod 3)</sub> <i>w</i><sub><i>k</i></sub> &nbsp;&nbsp; in frame = &sum;<sub><i>k</i> &ne; 0, <i>k</i> &equiv; 0 (mod 3)</sub> <i>w</i><sub><i>k</i></sub>") +
+        "<p>An indel of length <i>k</i> shifts the reading frame unless it is a multiple of 3; sizes of the form 3<i>n</i>+1 and 3<i>n</i>+2 are frameshifts. Scope: this is a simplified, peak-height model of the idea in the references, not a validated reimplementation of either method; numbers are not interchangeable with those from a published pipeline, estimates below about 5% cannot be told from noise, and the distribution is only fitted from &minus;10 to +10 bp.</p>" +
+        ref(doi("10.1093/nar/gku936") + " &middot; " + doi("10.1089/crispr.2019.0029")) },
+  ];
+  const CRISPR_METHODS = [
+    { id: "cr-m-pam", title: "PAM scan and spacer extraction",
+      html: '<div class="gt-svg">' + spacerSvg + "</div><p>Both strands are scanned. For SpCas9 a site is a 20-nt spacer followed by 5&prime;-NGG; for Cas12a it is 5&prime;-TTTV (V = A, C or G) followed by the 20-nt spacer. Spacers containing ambiguous bases are skipped.</p>" },
+    { id: "cr-m-score", title: "On-target rule of thumb: GC window and position-specific bases",
+      html: "<p>The score starts at 50 and adds a GC-window term, a term for the base at position 20 of the spacer (next to the NGG PAM; SpCas9 only) and a poly-T penalty, clipped to 0&ndash;100:</p>" +
+        eq("<i>S</i> = 50 + <i>f</i><sub>GC</sub> + <i>f</i><sub>20</sub> + <i>f</i><sub>TTTT</sub>") +
+        "<p><i>f</i><sub>GC</sub> = +25 for 40&ndash;70% GC, +10 for 30&ndash;40% or 70&ndash;80%, &minus;20 outside; <i>f</i><sub>20</sub> = +15 for G, +5 for C, &minus;10 for T, 0 for A; <i>f</i><sub>TTTT</sub> = &minus;35 when the spacer contains TTTT (a U6 termination signal). Scope: these weights are a hand-set heuristic informed by the kinds of sequence features reported to influence Cas9 activity, not the trained model of the reference, and scores are not comparable with published ones.</p>" +
+        ref("Doench JG, Fusi N, Sullender M, et al. Optimized sgRNA design to maximize activity and minimize off-target effects of CRISPR-Cas9. <i>Nat Biotechnol</i> 2016;34(2):184&ndash;191. " + doi("10.1038/nbt.3437")) },
+    { id: "cr-m-off", title: "Mismatch penalty within your sequence",
+      html: "<p>Every other NGG site in the pasted sequence that differs from the guide at 1&ndash;4 positions is scored. Each mismatch at spacer position <i>p</i> is penalised by a position weight <i>W</i><sub><i>p</i></sub> that is larger near the PAM, so seed mismatches reduce activity most; with <i>n</i> mismatches and mean pairwise distance <i>d</i>:</p>" +
+        eq("<i>s</i> = 100 &middot; &prod;<sub><i>p</i></sub> (1 &minus; <i>W</i><sub><i>p</i></sub>) &middot; 1 / ((19 &minus; <i>d</i>)/19 &middot; 4 + 1) &middot; 1 / <i>n</i><sup>2</sup>") +
+        eq("specificity = 10000 / (100 + &sum; <i>s</i>)") +
+        "<p>Scope: SpCas9 only; the search covers only the sequence you pasted, so it cannot see off-target sites elsewhere in a genome, and it ignores bulges and non-NGG PAMs. A value of 100 means no similar site was found in the pasted sequence, not that the guide is specific genome-wide.</p>" +
+        ref("Hsu PD, Scott DA, Weinstein JA, et al. DNA targeting specificity of RNA-guided Cas9 nucleases. <i>Nat Biotechnol</i> 2013;31(9):827&ndash;832. " + doi("10.1038/nbt.2647")) },
+    { id: "cr-m-oligo", title: "Annealed cloning oligos",
+      html: "<p>For a U6-driven guide vector opened with BbsI or BsmBI the forward oligo is 5&prime;-CACC[G]+spacer-3&prime; and the reverse is 5&prime;-AAAC+reverse complement of the spacer[C]-3&prime;. The optional G/C pair is added only when the spacer does not begin with G. Both enzymes give the same overhangs on the common vectors, so the oligos are the same; check your vector&#39;s map for its own overhangs.</p>" },
+  ];
+  const methodsEl = (list) => {
+    const h = XK.ui.h;
+    return h("div", { class: "gt-methods" }, list.map((c) => h("section", { class: "gt-mcard gt-mcard-flat" }, h("h4", null, c.title), h("div", { class: "gt-html", html: c.html }))));
+  };
+
+  plain("crispr-edit", {
+    prepare: () => { const ready = document.querySelector(".ce-viewer svg"); if (!ready) clickText("Load demo traces")(); },
+    manualTitle: "Quick Manual", manual: CRISPR_EDIT_MANUAL,
+    steps: [
+      { target: ".ce-drops", title: "Load simulated or your own traces", text: "Drop the control and edited .ab1 reads here. If nothing is loaded, simulated wild-type and edited reads are used so you can follow the tour." },
+      { target: ".ce-viewer", title: "Compare control and edited chromatograms", text: "The two reads are aligned at the cut. Peaks match before the cut and overlap after it; the quality of the alignment and the pre-cut noise are listed below." },
+      { target: ".ce-guide-field", title: "Check the guide, PAM and cut site", text: "The 20-nt guide is found on either strand; the blue band marks the guide, the red band the PAM and the dashed line the cut 3 bp upstream of the PAM." },
+      { target: ".ce-indel", title: "Read the indel size distribution", text: "Orange bars are frameshifts, blue bars in-frame, grey is unedited. The frameshift percentage is in the results table." },
+      { target: ".ce-indel + .fig-bar", title: "Export the figure and data", text: "Download the indel plot as SVG or a 600 dpi PNG, or take the Source Data and a methods paragraph." },
+    ],
+  });
+  plain("crispr", {
+    manualTitle: "Quick Manual", manual: CRISPR_MANUAL,
+    steps: [
+      { target: ".cr-seq", title: "Enter the target sequence", text: "Paste the exon or region to edit; FASTA is accepted. A GFP example is loaded." },
+      { target: ".cr-nuclease", title: "Choose the nuclease", text: "SpCas9 looks for 5\u2032-NGG after the spacer, Cas12a for 5\u2032-TTTV before it. The table is rebuilt for the choice." },
+      { target: ".cr-results", title: "Compare scores", text: "The on-target score is a rule of thumb; specificity counts similar NGG sites inside your sequence only. Check a genome-wide tool before ordering." },
+      { target: ".cr-oligos", title: "Copy the cloning oligo pair", text: "Choose BbsI or BsmBI and copy the forward and reverse oligos, ready to anneal." },
+    ],
+  });
+
+  XK.tourContent = { fcs, fcsMethodsEl, FCS_METHODS, FCS_MANUAL, methodsEl, CRISPR_EDIT_MANUAL, CRISPR_MANUAL, CRISPR_EDIT_METHODS, CRISPR_METHODS };
 })(typeof window !== "undefined" ? window : globalThis);

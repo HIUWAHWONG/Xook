@@ -1093,7 +1093,7 @@ test("the viewer wires the smart gating tools, bench tools and shortcuts", () =>
   assert.doesNotMatch(src, /innerHTML\s*\+=/);
   const guide = fs.readFileSync(path.join(ROOT, "seo/guides/guide-flow-cytometry-gating-mfi.html"), "utf8");
   for (const re of [/10\.1002\/cyto\.a\.20092/, /Ramer/, /Douglas/, /Peucker/, /Maecker HT, Frey T/]) assert.match(guide, re, String(re));
-  assert.match(fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8").split("\n").slice(0, 8).join("\n"), /\[FCS flow cytometry analyzer\]\(#\/fcs-viewer\)/);
+  assert.match(fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8").split("\n").slice(0, 14).join("\n"), /\[FCS flow cytometry analyzer\]\(#\/fcs-viewer\)/);
 });
 
 // ---------- 5.13.0: 2D threshold line, unmixing, rolling-MAD QC, session ----------
@@ -1396,5 +1396,5 @@ test("the viewer is a compact workstation with marginals, live cutoff readout, u
   assert.ok(!src.includes("New gates are drawn inside the selected population (the arrow button)"));
   assert.ok(!/stepsEl, badgeEl/.test(src));
   assert.doesNotMatch(src, /innerHTML\s*\+=/);
-  assert.match(fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8").split("\n").slice(0, 6).join("\n"), /\[FCS flow cytometry analyzer\]\(#\/fcs-viewer\)/);
+  assert.match(fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8").split("\n").slice(0, 12).join("\n"), /\[FCS flow cytometry analyzer\]\(#\/fcs-viewer\)/);
 });

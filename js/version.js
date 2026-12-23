@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "6.1.0";
+  root.XK.version = "6.2.0";
   root.XK.updates = [
+    {
+      "version": "6.2.0",
+      "date": "2026-12-23",
+      "title": "Sanger CRISPR editing analyzer",
+      "text": "now shows aligned control and edited chromatograms with the 20-nt guide, PAM and cut site marked, fit R&sup2; and pre-cut background, and…",
+      "href": "#/crispr-edit"
+    },
     {
       "version": "6.1.0",
       "date": "2026-12-23",
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "adds Leiden community detection (Traag et al.",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "5.14.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "adds kNN community clustering (Louvain, no preset cluster number) beside the SOM, automatic marker-signature labels for every cluster (for…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer"];
+  root.XK.recentTools = ["crispr-edit","crispr","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
