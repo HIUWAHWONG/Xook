@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.14.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) adds kNN community clustering (Louvain, no preset cluster number) beside the SOM, automatic marker-signature labels for every cluster (for example C1: CD45+ CD3+), a principal-curve pseudotime trajectory with a marker-versus-pseudotime plot, and a Group Summary &amp; Hypothesis Test panel (mean &plusmn; SD, median and IQR, Welch, Mann&ndash;Whitney, ANOVA, Kruskal&ndash;Wallis) in the Batch statistics table.
+
 ## 5.13.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) adds a 2D Threshold Line (hover preview with Above / Below split, drag, type or arrow-key nudging, snap to FMO 99% or the density valley, apply to all samples), clickable spillover-matrix sliders with a live scatter preview, OLS / WLS spectral unmixing with an optional autofluorescence spectrum, a rolling-MAD Auto Time-QC with one-click cleanup, and full workspace sessions saved as .xook.json.

@@ -1466,7 +1466,52 @@
       studio: o.studio && typeof o.studio === "object" ? JSON.parse(JSON.stringify(o.studio)) : null, view: o.view && typeof o.view === "object" ? clean(o.view) : {}, meta: o.meta && typeof o.meta === "object" ? o.meta : {} };
   }
 
-  XK.fcsGate = { DEFAULT_COFACTOR, SUBSAMPLE_ABOVE, KINDS, transformFn, inverseFn, axisTicks, axisView, fmtLinear, quantile, sortedValues,
+  // ---------------------------------------------------------------- group summary and hypothesis tests
+  /**
+   * Compare groups of FCS samples on a set of metrics. items: [{name, values: {metric: number}}] with one entry per FCS
+   * sample (the replicate unit; events are never the unit). groupOf(name) gives the group of a sample (the caller passes
+   * XK.pipeData.groupNameOf, which strips a trailing replicate number). bio is XK.biostats, so the P values are the same
+   * code that runs in the Stat Test tool. Per metric: n, mean, SD, median and quartiles (linear interpolation) per group;
+   * two groups get Welch's t test and the Mann-Whitney U test, three or more get one-way ANOVA and Kruskal-Wallis.
+   * Nothing is corrected for the number of metrics tested.
+   */
+  function groupSummary(items, metrics, groupOf, bio) {
+    const order = [], seen = {};
+    for (const it of items) { const g = groupOf(it.name); if (seen[g] === undefined) { seen[g] = order.length; order.push(g); } }
+    const rows = [];
+    for (const metric of metrics) {
+      const vals = order.map(() => []);
+      for (const it of items) { const v = it.values[metric]; if (isFinite(v)) vals[seen[groupOf(it.name)]].push(v); }
+      const use = order.map((g, i) => i).filter((i) => vals[i].length);
+      const per = use.map((i) => {
+        const v = vals[i], n = v.length, mean = v.reduce((a, b) => a + b, 0) / n;
+        const sd = n > 1 ? Math.sqrt(v.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (n - 1)) : NaN;
+        const s = v.slice().sort((a, b) => a - b);
+        return { group: order[i], n, mean, sd, median: quantileSorted(s, 0.5), q1: quantileSorted(s, 0.25), q3: quantileSorted(s, 0.75), values: v };
+      });
+      const k = per.length, replicated = per.some((x) => x.n >= 2);
+      let param = null, rank = null;
+      if (!replicated) { /* one sample per group: no test is meaningful */ } else if (k === 2) {
+        const a = per[0].values, b = per[1].values, t = bio.ttest(a, b, "welch"), u = bio.mannWhitney(a, b);
+        param = { test: "Welch's t test", stat: t.t, df: t.df, p: t.p }; rank = { test: "Mann\u2013Whitney U test", stat: u.U, p: u.p, method: u.method };
+      } else if (k >= 3) {
+        const gs = per.map((x) => x.values), a = bio.oneWayAnova(gs), h = bio.kruskalWallis(gs);
+        param = { test: "One-way ANOVA", stat: a.F, df: a.df1 + ", " + a.df2, p: a.p }; rank = { test: "Kruskal\u2013Wallis test", stat: h.H, p: h.p };
+      }
+      rows.push({ metric, k, per, param, rank });
+    }
+    return { groups: order, rows };
+  }
+  /** CSV of a groupSummary result, one line per metric and group, with the tests on the first line of each metric. */
+  function groupSummaryCSV(res) {
+    const q = (v) => { const s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const f = (v) => (isFinite(v) ? +v.toPrecision(6) : "");
+    const out = [["Metric", "Group", "n", "Mean", "SD", "Median", "Q1", "Q3", "Parametric test", "Parametric P", "Rank test", "Rank P"].map(q).join(",")];
+    for (const r of res.rows) r.per.forEach((x, i) => out.push([r.metric, x.group, x.n, f(x.mean), f(x.sd), f(x.median), f(x.q1), f(x.q3), i === 0 && r.param ? r.param.test : "", i === 0 && r.param ? f(r.param.p) : "", i === 0 && r.rank ? r.rank.test : "", i === 0 && r.rank ? f(r.rank.p) : ""].map(q).join(",")));
+    return out.join("\n") + "\n";
+  }
+
+  XK.fcsGate = { groupSummary, groupSummaryCSV, DEFAULT_COFACTOR, SUBSAMPLE_ABOVE, KINDS, transformFn, inverseFn, axisTicks, axisView, fmtLinear, quantile, sortedValues,
     subsampleIndices, pointInPolygon, applyGate, gateMasks, booleanOp, boolLabel, BOOL_OPS, NOT_OP, channelStats, robustScale, stainIndex, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid, kdeGrid, contourRings, CONTOUR_LEVELS, ridgeOffsets,
     contourSegments, histogram, autoThreshold, spilloverFromSingleStains, spilloverSpreadingMatrix, ssmCSV, mapTemplate, compToJSON, compFromJSON, templateToJSON, templateFromJSON, templateParse,
     batchCSV, simulateTube, demoDatasets, TEMPLATE_SCHEMA, COMP_SCHEMA,

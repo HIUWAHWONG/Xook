@@ -31,7 +31,7 @@
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Data & plots",
-    needs: ["plot", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsfigure"],
+    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsfigure"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
@@ -44,7 +44,7 @@
         mfi: "", tool: "none", draft: null, metric: "pctParent", unit: "",
         tab: "plot", selGate: null, ptSize: 2, showLabels: true,
         fit: { mode: "off", chan: "", g1: "", gens: 8, p0Tube: "auto", p0: "", af: "" },
-        overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: false, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null },
+        overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: false, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "som", resolution: 0.5, traj: { root: 0, off: {}, marks: null } },
       };
       let svgEl = null, lastRows = [], statsStamp = 0;
       const cache = new Map();   // tube id -> {key, columns}
@@ -1890,6 +1890,63 @@
         }
         return rows;
       }
+      // ---------- group summary and hypothesis tests over the batch table ----------
+      /** Metrics per FCS sample (tagged Sample): % of parent and median MFI per gate, plus the derived columns. */
+      function groupItems(mfiC) {
+        const ok = new Set(state.tubes.filter((q) => q.role === "sample").map((q) => q.name)), byName = new Map(), metrics = [];
+        const put = (name, metric, v) => { if (!byName.has(name)) byName.set(name, {}); byName.get(name)[metric] = v; if (metrics.indexOf(metric) < 0) metrics.push(metric); };
+        for (const r of lastRows) {
+          if (!ok.has(r.sample) || r.ok === false) continue;
+          if (r.gate !== "All events") put(r.sample, r.gate + " \u00b7 % Parent", r.pctParent);
+          if (mfiC) put(r.sample, r.gate + " \u00b7 Median " + mfiC.label, r.median);
+        }
+        const dres = derivedResult();
+        if (dres) for (const r of dres.rows) if (ok.has(r.sample)) dres.names.forEach((n) => put(r.sample, n, r.values[n]));
+        const items = [];
+        byName.forEach((values, name) => items.push({ name, values }));
+        return { items, metrics };
+      }
+      function groupPanel(mfiC) {
+        const det = h("details", { class: "fcs-grp", open: state.grpOpen ? "open" : null }, h("summary", null, XK.ui.glyph("info", 14), h("span", null, "Group Summary & Hypothesis Test")));
+        const body = h("div", { class: "fcs-grp-body" });
+        det.appendChild(body);
+        const build = () => {
+          body.textContent = "";
+          const { items, metrics } = groupItems(mfiC), PD = XK.pipeData;
+          const names = items.map((i) => i.name), groups = new Set(names.map((n) => PD.groupNameOf(n)));
+          if (groups.size < 2 || !metrics.length) {
+            body.appendChild(h("p", { class: "fig-hint" }, "Groups come from the sample names: samples that differ only by a trailing number (Ctrl_1, Ctrl_2, Treated_1, Treated_2) form one group. Tag at least two groups as Sample, draw a gate, and this table compares them."));
+            return;
+          }
+          const res = G.groupSummary(items, metrics, PD.groupNameOf, XK.biostats);
+          const f = (v, d) => (isFinite(v) ? (Math.abs(v) >= 1000 ? v.toFixed(0) : +v.toPrecision(d || 3)).toString() : "\u2013");
+          const pCell = (t) => (t && isFinite(t.p) ? XK.biostats.fmtP(t.p) + " " + XK.biostats.fmtP(t.p, "stars") : "\u2013");
+          const cols = res.groups;
+          body.appendChild(h("p", { class: "fig-hint" }, "Each FCS sample is one replicate (events are never the unit). Mean \u00b1 SD and median (IQR) per group; two groups get Welch\u2019s t test and the Mann\u2013Whitney U test, three or more get one-way ANOVA and the Kruskal\u2013Wallis test, the same code as the Stat Test tool. Stars: ns P \u2265 0.05, * < 0.05, ** < 0.01, *** < 0.001, **** < 0.0001."));
+          body.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-table fcs-grp-table" },
+            h("thead", null, h("tr", null, h("th", null, "Metric"), cols.map((g) => h("th", null, g + " (mean \u00b1 SD)")), cols.map((g) => h("th", null, g + " median (IQR)")), h("th", null, "Parametric test"), h("th", null, "Rank test"))),
+            h("tbody", null, res.rows.map((r) => {
+              const at = (g) => r.per.find((x) => x.group === g);
+              return h("tr", null, h("th", null, r.metric),
+                cols.map((g) => { const x = at(g); return h("td", { style: "font-variant-numeric:tabular-nums" }, x ? f(x.mean) + (x.n > 1 ? " \u00b1 " + f(x.sd) : "") + " (n=" + x.n + ")" : "\u2013"); }),
+                cols.map((g) => { const x = at(g); return h("td", { style: "font-variant-numeric:tabular-nums" }, x ? f(x.median) + " (" + f(x.q1) + "\u2013" + f(x.q3) + ")" : "\u2013"); }),
+                h("td", { title: r.param ? r.param.test : "" }, pCell(r.param)), h("td", { title: r.rank ? r.rank.test : "" }, pCell(r.rank)));
+            })))));
+          body.appendChild(h("p", { class: "fig-hint" }, "Scope: a test appears only when at least one group has two or more samples. With only a few samples per group these P values are weak evidence (a rank test cannot go below about 0.03 with 3 vs 3 samples), nothing is corrected for the number of rows tested, and gates drawn on the same samples after looking at the data are exploratory."));
+          const payload = () => {
+            const datasets = res.rows.filter((r) => r.k >= 2).map((r) => ({ label: r.metric, yLabel: r.metric, unit: /% Parent/.test(r.metric) ? "%" : "none", groups: r.per.map((x) => ({ name: x.group, values: x.values })) }));
+            return PD.fromGroupDatasets(datasets, { pooled: true, note: "Group summary of the FCS workbench; each FCS sample is one replicate and names ending in a number are pooled into one group." });
+          };
+          body.appendChild(h("div", { class: "result-actions" },
+            btn("Group summary (.csv)", () => XK.data.download("fcs-group-summary.csv", G.groupSummaryCSV(res), "text/csv;charset=utf-8")),
+            btn("Send to Barplot", () => { const p = payload(); if (!p) { errorEl.textContent = "No metric has two groups with a replicate to send."; return; } XK.sendTo("barplot", p, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" }); }, "btn-arrow", "Open the bar plot with the first metric as one bar per group (mean with its spread)"),
+            btn("Send to Stat Test", () => { const p = payload(); if (!p) { errorEl.textContent = "No metric has two groups with a replicate to send."; return; } XK.sendTo("stat-test", p, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" }); }, "btn-arrow", "Open the Stat Test analyzer with every metric above; choose the test and post-hoc procedure there")));
+        };
+        det.addEventListener("toggle", () => { state.grpOpen = det.open; if (det.open) build(); });
+        if (state.grpOpen) build();
+        return det;
+      }
+
       function renderStats() {
         statsHost.textContent = "";
         if (!state.tubes.length) { lastRows = []; return; }
@@ -1945,6 +2002,7 @@
         statsHost.appendChild(h("div", { class: "result-actions" },
           btn("Batch Stats (.csv)", () => XK.data.download("fcs-batch-stats.csv", G.batchCSV(lastRows, mfiC && mfiC.label), "text/csv;charset=utf-8")),
           F.field("Barplot value", metric), sendBtn, testBtn, rocBtn));
+        statsHost.appendChild(groupPanel(mfiC));
         const last = state.gates.length ? state.gates.find((g) => g.id === state.activeGate) || state.gates[state.gates.length - 1] : null;
         if (t && last) {
           const r = rows.find((q) => q.sample === t.name && q.id === last.id);
@@ -2001,6 +2059,7 @@
         if (state.unmix.enabled && state.unmix.model) out.push("Spectral unmixing replaced compensation: reference spectra were taken from single-stain controls (median of positive minus median of negative events in every fluorescence detector, scaled to 1 in the stained channel)" + (state.unmix.model.af ? " plus the median spectrum of an unstained control as an autofluorescence component" : "") + ", and abundances were solved by " + (state.unmix.model.method === "wls" ? "weighted" : "ordinary") + " least squares" + (state.unmix.model.method === "wls" ? " with fixed per-detector weights" : "") + ", after the generalized unmixing model of Novo et al. (2013).");
         if (state.gates.some((g) => g.type === "time" && /^Time QC/.test(g.name))) out.push("Unsteady acquisition was screened with a rolling-window median and scaled MAD of the event rate and of each fluorescence channel median over time (50 bins, 11-bin window, 5 scaled MADs), and flagged stretches were excluded with a Time QC gate.");
         if (state.derived.length) out.push("Derived columns (" + state.derived.map((d) => d.name + " = " + d.expr + (d.control ? " relative to " + d.control : "")).join("; ") + ") were computed per FCS sample from event counts and gate statistics.");
+        if (state.grpOpen) out.push("Groups of FCS samples (names differing only by a trailing replicate number) were compared per gate and metric using each FCS sample as one replicate: Welch\u2019s t test and the Mann\u2013Whitney U test for two groups, one-way ANOVA and the Kruskal\u2013Wallis test for three or more, two-sided, without correction for the number of metrics compared.");
         return out;
       }
 
@@ -2408,7 +2467,12 @@
       clCap.value = "10000";
       const clK = sel("10", Array.from({ length: 15 }, (_, i) => ({ value: String(i + 6), label: String(i + 6) })), () => { state.cl.k = Number(clK.value); });
       clK.value = "10";
-      const clColour = sel("cluster", [{ value: "cluster", label: "SOM cluster" }], () => { state.cl.colour = clColour.value; draw(); });
+      const clColour = sel("cluster", [{ value: "cluster", label: "Cluster" }], () => { state.cl.colour = clColour.value; draw(); });
+      const clMethod = sel("som", [{ value: "som", label: "SOM grid (choose k)" }, { value: "knn", label: "kNN community graph (Louvain)" }], () => { state.cl.method = clMethod.value; syncMethod(); });
+      const clRes = sel("0.5", [["0.2", "0.2 (fewest clusters)"], ["0.5", "0.5 (default)"], ["1", "1.0"], ["1.5", "1.5"], ["2", "2.0 (most clusters)"]].map(([value, label]) => ({ value, label })), () => { state.cl.resolution = Number(clRes.value); });
+      clRes.value = "0.5";
+      const clKField = F.field("Clusters k", clK), clResField = F.field("Resolution", clRes);
+      function syncMethod() { clKField.hidden = state.cl.method !== "som"; clResField.hidden = state.cl.method !== "knn"; runBtn.textContent = state.cl.method === "knn" ? "Run UMAP + communities" : "Run SOM + UMAP"; }
       const clProg = h("p", { class: "hint", role: "status" });
       const clHost = h("div", { class: "card fcs-cl-res" });
       clHost.hidden = true;
@@ -2451,32 +2515,57 @@
             for (let i = 0; i < n; i++) if (sampleOf[i] === si) m[i * d + j] = f(col[rows[i]]);
           });
         });
-        const mat = { m, n, d }, kk = c.k;
+        const mat = { m, n, d }, kk = c.k, knn = c.method === "knn";
         c.busy = true; runBtn.disabled = true; stopBtn.hidden = false;
-        const so = CL.somJob(mat, { xdim: 10, ydim: 10, rlen: 10, seed: 1 });
-        const info = { names, tubes: used.map((q) => q.name), n, total, k: kk, comp: state.comp && used.every((q) => columnsOf(q).applied), gateId: state.activeGate, pop: state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "all events", cof: names.map((nm) => cofOf(chanOf(nm))) };
-        clJob = so;
-        CL.run(so, (p, l) => { clProg.textContent = l + " (" + Math.round(p * 50) + "%)"; })
-          .then((som) => {
-            const nodeCl = CL.metacluster(som, kk), cluster = new Int32Array(n);
-            for (let i = 0; i < n; i++) cluster[i] = nodeCl[som.assign[i]];
-            const kUsed = Math.max.apply(null, Array.from(cluster)) + 1;
+        const info = { names, short: names.map((nm) => { const ch = chanOf(nm); return (ch && (ch.stain || ch.name)) || nm; }), tubes: used.map((q) => q.name), n, total, k: kk, method: c.method, resolution: c.resolution, comp: state.comp && used.every((q) => columnsOf(q).applied), gateId: state.activeGate, pop: state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "all events", cof: names.map((nm) => cofOf(chanOf(nm))) };
+        const runUmap = (from, span) => {
+          const um = CL.umapJob(mat, { neighbors: 15, minDist: 0.1, seed: 42 });
+          clJob = um;
+          return CL.run(um, (p, l) => { clProg.textContent = l + " (" + Math.round((from + p * span) * 100) + "%)"; });
+        };
+        let chain;
+        if (knn) {
+          chain = runUmap(0, 0.9).then((u) => new Promise((resolve) => {
+            clProg.textContent = "Finding communities (92%)";
+            setTimeout(() => {
+              const cc = CL.communityCluster(u.knnIdx, n, u.neighbors, { resolution: c.resolution, seed: 7 });
+              resolve({ cluster: cc.cluster, kUsed: cc.k, u, extra: { modularity: cc.modularity } });
+            }, 0);
+          }));
+        } else {
+          const so = CL.somJob(mat, { xdim: 10, ydim: 10, rlen: 10, seed: 1 });
+          clJob = so;
+          chain = CL.run(so, (p, l) => { clProg.textContent = l + " (" + Math.round(p * 50) + "%)"; })
+            .then((som) => {
+              const nodeCl = CL.metacluster(som, kk), cluster = new Int32Array(n);
+              for (let i = 0; i < n; i++) cluster[i] = nodeCl[som.assign[i]];
+              return runUmap(0.5, 0.5).then((u) => ({ cluster, kUsed: Math.max.apply(null, Array.from(cluster)) + 1, u, extra: {} }));
+            });
+        }
+        chain
+          .then(({ cluster, kUsed, u, extra }) => {
             const summary = CL.summarize(mat, cluster, kUsed, Int32Array.from(sampleOf), used.length);
-            const um = CL.umapJob(mat, { neighbors: 15, minDist: 0.1, seed: 42 });
-            clJob = um;
-            return CL.run(um, (p, l) => { clProg.textContent = l + " (" + Math.round(50 + p * 50) + "%)"; }).then((u) => ({ cluster, kUsed, summary, u }));
-          })
-          .then(({ cluster, kUsed, summary, u }) => {
-            c.res = { info, mat, cluster, kUsed, summary, embedding: u.embedding, sampleOf: Int32Array.from(sampleOf), rows };
+            const thr = CL.markerThresholds(mat), pheno = CL.phenotypeLabels(summary.medians, thr, info.short);
+            c.res = Object.assign({ info, mat, cluster, kUsed, summary, thr, pheno, embedding: u.embedding, sampleOf: Int32Array.from(sampleOf), rows, traj: null }, extra);
             clProg.textContent = "Done: " + n.toLocaleString("en-US") + " events, " + kUsed + " clusters.";
-            setOptions(clColour, [{ value: "cluster", label: "SOM cluster" }].concat(names.map((nm) => ({ value: "m:" + nm, label: "Marker: " + chanOf(nm).label }))), c.colour);
+            setColourOptions();
             clColour.value = c.colour;
             fillHull();
+            fillTraj();
           })
           .catch((e) => { clProg.textContent = ""; if (!/Cancelled/.test(e.message)) errorEl.textContent = "Clustering failed: " + e.message; })
           .then(() => { c.busy = false; runBtn.disabled = false; stopBtn.hidden = true; clJob = null; draw(); renderCluster(); });
       }
-      const runBtn = btn("Run SOM + UMAP", () => runCluster(), "btn-primary", "Cluster with a 10 \u00d7 10 self-organizing map, then embed the same events in 2D with UMAP; runs in short slices so the page stays usable");
+      function setColourOptions() {
+        const r = state.cl.res, c = state.cl;
+        const opts = [{ value: "cluster", label: "Cluster" }];
+        if (r && r.traj) opts.push({ value: "pseudotime", label: "Pseudotime" });
+        if (r) r.info.names.forEach((nm) => opts.push({ value: "m:" + nm, label: "Marker: " + chanOf(nm).label }));
+        setOptions(clColour, opts, c.colour);
+        if (!opts.some((o) => o.value === c.colour)) c.colour = "cluster";
+      }
+      const runBtn = btn("Run SOM + UMAP", () => runCluster(), "btn-primary", "Cluster the events (a 10 \u00d7 10 self-organizing map, or communities of the kNN graph), then embed them in 2D with UMAP; runs in short slices so the page stays usable");
+      syncMethod();
       const stopBtn = btn("Cancel", () => { if (clJob) clJob.cancelled = true; });
       stopBtn.hidden = true;
       const hullCl = sel("0", [{ value: "0", label: "C1" }], () => {});
@@ -2487,18 +2576,74 @@
         const r = state.cl.res, keepX = hullX.value, keepY = hullY.value;
         const co = chanOptions().filter((o) => { const c = chanOf(o.value); return c && !c.isTime && !c.synthetic; });
         setOptions(hullX, co, keepX || state.xName); setOptions(hullY, co, keepY || state.yName);
-        setOptions(hullCl, r ? Array.from({ length: r.kUsed }, (_, i) => ({ value: String(i), label: "C" + (i + 1) })) : [{ value: "0", label: "C1" }], hullCl.value);
+        setOptions(hullCl, r ? Array.from({ length: r.kUsed }, (_, i) => ({ value: String(i), label: clip(r.pheno[i].label, 44) })) : [{ value: "0", label: "C1" }], hullCl.value);
         hullBtn.disabled = !r;
       }
       const hullBox = h("div", { class: "fcs-hull" }, h("p", { class: "fig-hint" }, "Cluster to gate"),
         h("div", { class: "fcs-opts1" }, F.field("Cluster", hullCl), F.field("X channel", hullX), F.field("Y channel", hullY)), h("p", { class: "tally-actions" }, hullBtn),
         h("p", { class: "fig-hint" }, "Scope: the convex hull of the clustered subsample, outliers included, so it over-covers a concave population. Tighten it by dragging its vertices."));
+      // ---- trajectory: principal curve pseudotime on the UMAP ----
+      const clip = (str, n) => (str.length > n ? str.slice(0, n - 1) + "\u2026" : str);
+      const trRoot = sel("0", [{ value: "0", label: "C1" }], () => { state.cl.traj.root = Number(trRoot.value); });
+      const trBoxes = h("div", { class: "fcs-cl-chans" });
+      const trBtn = btn("Fit Trajectory (Principal Curve)", () => fitTrajectory(), "", "Fit a smooth one-dimensional curve through the UMAP from the chosen root cluster and give every event a pseudotime between 0 and 1");
+      const trClear = btn("Clear trajectory", () => { const r = state.cl.res; if (!r) return; r.traj = null; if (state.cl.colour === "pseudotime") state.cl.colour = "cluster"; setColourOptions(); clColour.value = state.cl.colour; draw(); renderCluster(); });
+      trBtn.disabled = true;
+      function fillTraj() {
+        const r = state.cl.res, keepRoot = trRoot.value;
+        trBoxes.textContent = "";
+        setOptions(trRoot, r ? Array.from({ length: r.kUsed }, (_, i) => ({ value: String(i), label: clip(r.pheno[i].label, 44) })) : [{ value: "0", label: "C1" }], keepRoot);
+        if (r) for (let i = 0; i < r.kUsed; i++) {
+          const cb = h("input", { type: "checkbox" });
+          cb.setAttribute("data-no-remember", "1");
+          cb.checked = !state.cl.traj.off[i];
+          cb.addEventListener("change", () => { state.cl.traj.off[i] = !cb.checked; });
+          trBoxes.appendChild(h("label", { class: "fcs-concat-item", title: r.pheno[i].label }, cb, h("span", null, "C" + (i + 1))));
+        }
+        trBtn.disabled = !r;
+      }
+      function fitTrajectory() {
+        errorEl.textContent = "";
+        const r = state.cl.res, c = state.cl;
+        if (!r) return;
+        const root = Number(trRoot.value), n = r.info.n, keep = new Uint8Array(n);
+        let nKeep = 0;
+        for (let i = 0; i < n; i++) if (!c.traj.off[r.cluster[i]]) { keep[i] = 1; nKeep++; }
+        if (c.traj.off[root]) { errorEl.textContent = "The root cluster has to be on the path: tick it in the list."; return; }
+        if (nKeep < 50) { errorEl.textContent = "Fewer than 50 events lie on the chosen clusters."; return; }
+        const rx = [], ry = [];
+        for (let i = 0; i < n; i++) if (r.cluster[i] === root) { rx.push(r.embedding[i * 2]); ry.push(r.embedding[i * 2 + 1]); }
+        const med = (a) => { const v = a.slice().sort((p, q) => p - q); return v[Math.floor(v.length / 2)]; };
+        let fit = XK.fcsCluster.principalCurve(r.embedding, n, keep, { x: med(rx), y: med(ry) });
+        if (!fit) { errorEl.textContent = "The curve could not be fitted to these events."; return; }
+        const rp = []; for (let i = 0; i < n; i++) if (r.cluster[i] === root && isFinite(fit.pt[i])) rp.push(fit.pt[i]);
+        if (rp.length && med(rp) > 0.5) fit = XK.fcsCluster.reverseCurve(fit);
+        r.traj = { fit, root, keep, trends: {}, marks: null };
+        c.colour = "pseudotime";
+        setColourOptions(); clColour.value = c.colour;
+        draw(); renderCluster();
+      }
+      function trendOf(r, j) {
+        const t = r.traj;
+        if (!t.trends[j]) {
+          const vals = new Float64Array(r.info.n);
+          for (let i = 0; i < r.info.n; i++) vals[i] = r.mat.m[i * r.mat.d + j];
+          const tr = XK.fcsCluster.pseudotimeTrend(t.fit.pt, vals, 50, 0.06);
+          const ys = tr.y.filter(isFinite), lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+          t.trends[j] = { x: tr.x, y: tr.y, lo, hi, scaled: tr.y.map((v) => (hi > lo ? (v - lo) / (hi - lo) : 0.5)) };
+        }
+        return t.trends[j];
+      }
+      const trBox = h("div", { class: "fcs-hull" }, h("p", { class: "fig-hint" }, "Trajectory"),
+        h("div", { class: "fcs-opts1" }, F.field("Root (start) cluster", trRoot)), h("p", { class: "fig-hint" }, "Clusters on the path"), trBoxes,
+        h("p", { class: "tally-actions" }, trBtn, trClear),
+        h("p", { class: "fig-hint" }, "Scope: one unbranched curve through the clusters ticked above, fitted on the 2D UMAP (not on the original markers), so the order follows the embedding and changes with it. Untick clusters that belong to another lineage. Pseudotime is an ordering, not elapsed time."));
       const clPane = h("div", null, h("h3", null, "Dimensionality & Clustering"),
-        h("p", { class: "fig-hint" }, "SOM metaclustering and a 2D UMAP of asinh-transformed fluorescence channels, for the population selected in the gating path."),
-        F.field("Events from", clScope), F.field("Event cap (even subsample)", clCap), F.field("Clusters k", clK), h("p", { class: "fig-hint" }, "Channels"), clChanBox,
-        h("p", { class: "tally-actions" }, runBtn, stopBtn), clProg, F.field("Colour UMAP by", clColour), hullBox,
+        h("p", { class: "fig-hint" }, "SOM metaclustering or kNN community detection, plus a 2D UMAP of asinh-transformed fluorescence channels, for the population selected in the gating path."),
+        F.field("Events from", clScope), F.field("Event cap (even subsample)", clCap), F.field("Clustering method", clMethod), clKField, clResField, h("p", { class: "fig-hint" }, "Channels"), clChanBox,
+        h("p", { class: "tally-actions" }, runBtn, stopBtn), clProg, F.field("Colour UMAP by", clColour), hullBox, trBox,
         h("details", { class: "fig-hint fcs-scope", open: window.innerWidth >= 640 ? "open" : null }, h("summary", null, XK.ui.glyph("info", 14), h("span", null, "Scope and limits")),
-          h("span", { class: "fcs-scope-text" }, "Scope: a 10 \u00d7 10 SOM with Ward metaclustering and a UMAP of an even subsample (default 10,000 events), computed in this browser. UMAP shows neighbourhood structure only: distances between islands and island sizes are not quantitative, and the layout changes with the subsample. Clusters depend on k and the channels chosen, so treat them as a screening step, not a final phenotype call. Use it on compensated data.")));
+          h("span", { class: "fcs-scope-text" }, "Scope: a 10 \u00d7 10 SOM with Ward metaclustering, or Louvain communities of a shared-neighbour kNN graph (15 neighbours; our own implementation of Louvain, not Leiden, so no fixed k is needed but the resolution setting still decides how finely it splits), and a UMAP of an even subsample (default 10,000 events), computed in this browser. Phenotype labels call a marker + or \u2212 from the cluster median against an Otsu threshold and leave out markers without two separated populations. UMAP shows neighbourhood structure only: distances between islands and island sizes are not quantitative, and the layout changes with the subsample. Clusters depend on k and the channels chosen, so treat them as a screening step, not a final phenotype call. Use it on compensated data.")));
       function clusterSvg() {
         const c = state.cl, r = c.res;
         const svg = sv("svg", { xmlns: NS, width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img", "font-family": "Arial, Helvetica, sans-serif", class: "fcs-plot fcs-umap" });
@@ -2506,7 +2651,7 @@
         const g = sv("g", {});
         svg.appendChild(g);
         if (!r) {
-          g.appendChild(sv("text", { x: W / 2, y: H / 2, "text-anchor": "middle", "font-size": 14, fill: "#444" }, "Choose channels and click Run SOM + UMAP"));
+          g.appendChild(sv("text", { x: W / 2, y: H / 2, "text-anchor": "middle", "font-size": 14, fill: "#444" }, "Choose channels and run the clustering"));
           return svg;
         }
         const e = r.embedding, n = r.info.n;
@@ -2518,8 +2663,8 @@
         g.appendChild(sv("rect", { x: M.l, y: M.t, width: PW, height: PH, fill: "#fff", stroke: "#1a1a1a", "stroke-width": 1 }));
         g.appendChild(sv("text", { x: M.l + PW / 2, y: H - 14, "text-anchor": "middle", "font-size": 13, fill: "#111" }, "UMAP 1"));
         g.appendChild(sv("text", { x: 18, y: M.t + PH / 2, "text-anchor": "middle", "font-size": 13, fill: "#111", transform: "rotate(-90 18 " + (M.t + PH / 2) + ")" }, "UMAP 2"));
-        const byMarker = c.colour.indexOf("m:") === 0, mj = byMarker ? r.info.names.indexOf(c.colour.slice(2)) : -1;
-        const classes = byMarker ? 24 : r.kUsed, paths = Array.from({ length: classes }, () => []);
+        const byPt = c.colour === "pseudotime" && !!r.traj, byMarker = !byPt && c.colour.indexOf("m:") === 0, mj = byMarker ? r.info.names.indexOf(c.colour.slice(2)) : -1;
+        const graded = byMarker || byPt, classes = graded ? 24 : r.kUsed, paths = Array.from({ length: classes + 1 }, () => []);
         let lo = 0, hi = 1;
         if (byMarker && mj >= 0) {
           const v = []; for (let i = 0; i < n; i++) v.push(r.mat.m[i * r.mat.d + mj]);
@@ -2527,25 +2672,57 @@
         }
         for (let i = 0; i < n; i++) {
           let cl;
-          if (byMarker && mj >= 0) cl = Math.max(0, Math.min(classes - 1, Math.floor(((r.mat.m[i * r.mat.d + mj] - lo) / (hi - lo)) * classes)));
+          if (byPt) cl = isFinite(r.traj.fit.pt[i]) ? Math.max(0, Math.min(classes - 1, Math.floor(r.traj.fit.pt[i] * classes))) : classes;
+          else if (byMarker && mj >= 0) cl = Math.max(0, Math.min(classes - 1, Math.floor(((r.mat.m[i * r.mat.d + mj] - lo) / (hi - lo)) * classes)));
           else cl = r.cluster[i];
           paths[cl].push("M" + X(e[i * 2]).toFixed(1) + " " + Y(e[i * 2 + 1]).toFixed(1) + "h0");
         }
         const dots = sv("g", { "stroke-linecap": "round", "stroke-width": state.ptSize, fill: "none", class: "fcs-umap-dots" });
-        paths.forEach((p, k) => { if (p.length) dots.appendChild(sv("path", { d: p.join(""), stroke: byMarker ? ramp(k / (classes - 1)) : CL_PALETTE(k) })); });
+        paths.forEach((p, k) => { if (p.length) dots.appendChild(sv("path", { d: p.join(""), stroke: k === classes && graded ? "#cfcfcf" : graded ? ramp(k / (classes - 1)) : CL_PALETTE(k) })); });
         g.appendChild(dots);
-        if (byMarker) {
+        if (r.traj) {
+          const kn = r.traj.fit.knots, K = kn.length / 2, pts = [];
+          for (let k = 0; k < K; k++) pts.push(X(kn[k * 2]).toFixed(1) + "," + Y(kn[k * 2 + 1]).toFixed(1));
+          g.appendChild(sv("polyline", { points: pts.join(" "), fill: "none", stroke: "#fff", "stroke-width": 6, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+          g.appendChild(sv("polyline", { points: pts.join(" "), fill: "none", stroke: "#111", "stroke-width": 2.6, "stroke-linejoin": "round", "stroke-linecap": "round", class: "fcs-traj" }));
+          [0.2, 0.4, 0.6, 0.8, 0.98].forEach((fr) => {
+            const k = Math.max(1, Math.min(K - 1, Math.round(fr * (K - 1))));
+            const ax = X(kn[k * 2]), ay = Y(kn[k * 2 + 1]), bx = X(kn[(k - 1) * 2]), by = Y(kn[(k - 1) * 2 + 1]), a = Math.atan2(ay - by, ax - bx), sz = 9;
+            const pp = [[0, 0], [-sz, sz * 0.5], [-sz, -sz * 0.5]].map(([u, v]) => (ax + u * Math.cos(a) - v * Math.sin(a)).toFixed(1) + "," + (ay + u * Math.sin(a) + v * Math.cos(a)).toFixed(1));
+            g.appendChild(sv("polygon", { points: pp.join(" "), fill: "#111", stroke: "#fff", "stroke-width": 1 }));
+          });
+          g.appendChild(sv("circle", { cx: X(kn[0]), cy: Y(kn[1]), r: 5, fill: "#fff", stroke: "#111", "stroke-width": 2 }));
+          g.appendChild(sv("text", { x: X(kn[0]) + 8, y: Y(kn[1]) - 8, "font-size": 11, fill: "#111", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, "start"));
+        }
+        if (byPt) {
+          const bx = M.l + PW - 120, by = M.t + 12;
+          for (let k = 0; k < 24; k++) g.appendChild(sv("rect", { x: bx + k * 4, y: by, width: 4, height: 9, fill: ramp(k / 23) }));
+          g.appendChild(sv("text", { x: bx, y: by + 22, "font-size": 10, fill: "#333" }, "start"));
+          g.appendChild(sv("text", { x: bx + 96, y: by + 22, "text-anchor": "end", "font-size": 10, fill: "#333" }, "end"));
+          g.appendChild(sv("text", { x: bx + 96, y: by - 3, "text-anchor": "end", "font-size": 10, fill: "#333" }, "Pseudotime"));
+        } else if (byMarker) {
           const bx = M.l + PW - 120, by = M.t + 12;
           for (let k = 0; k < 24; k++) g.appendChild(sv("rect", { x: bx + k * 4, y: by, width: 4, height: 9, fill: ramp(k / 23) }));
           g.appendChild(sv("text", { x: bx, y: by + 22, "font-size": 10, fill: "#333" }, "low"));
           g.appendChild(sv("text", { x: bx + 96, y: by + 22, "text-anchor": "end", "font-size": 10, fill: "#333" }, "high"));
           g.appendChild(sv("text", { x: bx + 96, y: by - 3, "text-anchor": "end", "font-size": 10, fill: "#333" }, chanOf(c.colour.slice(2)).label));
         } else {
-          const cols = r.kUsed > 10 ? 2 : 1, per = Math.ceil(r.kUsed / cols);
-          for (let k = 0; k < r.kUsed; k++) {
-            const lx = M.l + PW - 62 * cols + Math.floor(k / per) * 58, ly = M.t + 16 + (k % per) * 14;
+          // Legend with the automatic phenotype of each cluster, on a white backing so it stays readable over the dots.
+          const shown = Math.min(r.kUsed, 18), lab = (k) => clip(r.pheno[k].label, 38), lw = Math.min(260, 20 + 5.6 * Math.max.apply(null, Array.from({ length: shown }, (_, k) => lab(k).length)));
+          g.appendChild(sv("rect", { x: M.l + PW - lw - 6, y: M.t + 4, width: lw + 2, height: shown * 14 + (r.kUsed > shown ? 18 : 8), fill: "#fff", "fill-opacity": 0.85, stroke: "#ddd" }));
+          for (let k = 0; k < shown; k++) {
+            const lx = M.l + PW - lw - 1, ly = M.t + 18 + k * 14;
             g.appendChild(sv("rect", { x: lx, y: ly - 9, width: 9, height: 9, fill: CL_PALETTE(k) }));
-            g.appendChild(sv("text", { x: lx + 13, y: ly, "font-size": 10.5, fill: "#222" }, "C" + (k + 1)));
+            g.appendChild(sv("text", { x: lx + 13, y: ly, "font-size": 10.5, fill: "#222" }, lab(k)));
+          }
+          if (r.kUsed > shown) g.appendChild(sv("text", { x: M.l + PW - lw - 1, y: M.t + 18 + shown * 14, "font-size": 10, fill: "#555" }, "+" + (r.kUsed - shown) + " more clusters (see the table)"));
+          // Cluster number at the median position of its events.
+          for (let k = 0; k < r.kUsed; k++) {
+            const xs = [], ys = [];
+            for (let i = 0; i < n; i++) if (r.cluster[i] === k) { xs.push(e[i * 2]); ys.push(e[i * 2 + 1]); }
+            if (xs.length < 5) continue;
+            xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
+            g.appendChild(sv("text", { x: X(xs[xs.length >> 1]), y: Y(ys[ys.length >> 1]) + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: "#111", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, "C" + (k + 1)));
           }
         }
         g.appendChild(sv("text", { x: M.l + PW, y: M.t - 7, "text-anchor": "end", "font-size": 11, fill: "#444" }, "UMAP \u00b7 " + n.toLocaleString("en-US") + " events \u00b7 " + r.info.pop));
@@ -2556,45 +2733,107 @@
         svgEl = svg; view = null; overlay = null;
         stage.appendChild(svg);
         const r = state.cl.res;
-        legendEl.textContent = r ? "UMAP of " + r.info.n.toLocaleString("en-US") + " of " + r.info.total.toLocaleString("en-US") + " events (an even subsample); SOM clusters are numbered by size. Samples: " + r.info.tubes.join(", ") + "." : "";
+        legendEl.textContent = r ? "UMAP of " + r.info.n.toLocaleString("en-US") + " of " + r.info.total.toLocaleString("en-US") + " events (an even subsample); " + (r.info.method === "knn" ? "communities" : "SOM clusters") + " are numbered by size. Samples: " + r.info.tubes.join(", ") + "." : "";
+      }
+      /** Median pseudotime per cluster (NaN for clusters left off the path). */
+      function clusterPseudotime(r) {
+        const by = Array.from({ length: r.kUsed }, () => []);
+        for (let i = 0; i < r.info.n; i++) if (isFinite(r.traj.fit.pt[i])) by[r.cluster[i]].push(r.traj.fit.pt[i]);
+        return by.map((v) => { if (!v.length) return NaN; v.sort((a, b) => a - b); return v[v.length >> 1]; });
       }
       function clusterCSVs() {
         const r = state.cl.res, q = (v) => { const s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
         const f = (v) => (isFinite(v) ? +v.toFixed(4) : "");
-        const med = [["Cluster", "Events", "% of events"].concat(r.info.names).map(q).join(",")].concat(r.summary.medians.map((row, i) => ["C" + (i + 1), r.summary.counts[i], f(r.summary.counts[i] / r.info.n * 100)].concat(row.map(f)).map(q).join(","))).join("\n") + "\n";
+        const tpt = r.traj ? clusterPseudotime(r) : null;
+        const med = [["Cluster", "Phenotype", "Events", "% of events"].concat(tpt ? ["Median pseudotime"] : []).concat(r.info.names).map(q).join(",")].concat(r.summary.medians.map((row, i) => ["C" + (i + 1), r.pheno[i].signature, r.summary.counts[i], f(r.summary.counts[i] / r.info.n * 100)].concat(tpt ? [f(tpt[i])] : []).concat(row.map(f)).map(q).join(","))).join("\n") + "\n";
         const fq = r.summary.freq ? [["Sample"].concat(r.summary.medians.map((_, i) => "C" + (i + 1) + " %")).map(q).join(",")].concat(r.summary.freq.map((row, s) => [r.info.tubes[s]].concat(row.map((v) => f(v))).map(q).join(","))).join("\n") + "\n" : "";
-        const emb = [["Sample", "UMAP1", "UMAP2", "Cluster"].concat(r.info.names).map(q).join(",")].concat(Array.from({ length: r.info.n }, (_, i) => [r.info.tubes[r.sampleOf[i]], f(r.embedding[i * 2]), f(r.embedding[i * 2 + 1]), "C" + (r.cluster[i] + 1)].concat(r.info.names.map((_, j) => f(r.mat.m[i * r.mat.d + j]))).map(q).join(","))).join("\n") + "\n";
-        return { med, fq, emb };
+        const emb = [["Sample", "UMAP1", "UMAP2", "Cluster"].concat(r.traj ? ["Pseudotime"] : []).concat(r.info.names).map(q).join(",")].concat(Array.from({ length: r.info.n }, (_, i) => [r.info.tubes[r.sampleOf[i]], f(r.embedding[i * 2]), f(r.embedding[i * 2 + 1]), "C" + (r.cluster[i] + 1)].concat(r.traj ? [f(r.traj.fit.pt[i])] : []).concat(r.info.names.map((_, j) => f(r.mat.m[i * r.mat.d + j]))).map(q).join(","))).join("\n") + "\n";
+        let trend = "";
+        if (r.traj) {
+          const rows = [["Pseudotime"].concat(r.info.short.map((nm) => nm + " (asinh, smoothed)")).map(q).join(",")];
+          const tr = r.info.names.map((_, j) => trendOf(r, j));
+          for (let i = 0; i < 50; i++) rows.push([f(tr[0].x[i])].concat(tr.map((x) => f(x.y[i]))).map(q).join(","));
+          trend = rows.join("\n") + "\n";
+        }
+        return { med, fq, emb, trend };
       }
       function renderCluster() {
         clHost.textContent = "";
         const r = state.cl.res, on = state.tab === "cluster" && !!r;
         clHost.hidden = !on;
         if (!on) return;
-        const CL = XK.fcsCluster, sc = CL.scaleColumns(r.summary.medians);
+        const CL = XK.fcsCluster, sc = CL.scaleColumns(r.summary.medians), tpt = r.traj ? clusterPseudotime(r) : null;
         clHost.appendChild(h("h3", null, "Cluster \u00d7 marker median expression"));
-        clHost.appendChild(h("p", { class: "fig-hint" }, "Median asinh-transformed value per SOM metacluster, shaded per marker from lowest (light) to highest (dark) cluster. Channels: " + r.info.names.join(", ") + "."));
+        clHost.appendChild(h("p", { class: "fig-hint" }, "Median asinh-transformed value per " + (r.info.method === "knn" ? "community" : "SOM metacluster") + ", shaded per marker from lowest (light) to highest (dark) cluster. Channels: " + r.info.names.join(", ") + "."));
         const cell = (v, raw) => h("td", { style: "font-variant-numeric:tabular-nums;text-align:right;background:hsl(215,70%," + Math.round(96 - 56 * v) + "%);color:" + (v > 0.55 ? "#fff" : "#111") }, isFinite(raw) ? (+raw.toFixed(2)).toString() : "\u2013");
         clHost.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-matrix fcs-heat" },
-          h("thead", null, h("tr", null, h("th", null, "Cluster"), h("th", null, "Events"), h("th", null, "%"), r.info.names.map((nm) => h("th", null, chanOf(nm) ? chanOf(nm).label : nm)))),
+          h("thead", null, h("tr", null, h("th", null, "Cluster"), h("th", null, "Phenotype"), h("th", null, "Events"), h("th", null, "%"), r.traj ? h("th", null, "Pseudotime") : null, r.info.names.map((nm) => h("th", null, chanOf(nm) ? chanOf(nm).label : nm)))),
           h("tbody", null, r.summary.medians.map((row, i) => h("tr", null,
             h("th", null, h("span", { class: "fcs-cl-dot", style: "background:" + CL_PALETTE(i) }), "C" + (i + 1)),
+            h("td", { style: "white-space:nowrap" }, r.pheno[i].signature || "\u2013"),
             h("td", { style: "text-align:right;font-variant-numeric:tabular-nums" }, r.summary.counts[i].toLocaleString("en-US")),
             h("td", { style: "text-align:right;font-variant-numeric:tabular-nums" }, (r.summary.counts[i] / r.info.n * 100).toFixed(1)),
+            r.traj ? h("td", { style: "text-align:right;font-variant-numeric:tabular-nums" }, isFinite(tpt[i]) ? tpt[i].toFixed(2) : "\u2013") : null,
             row.map((v, j) => cell(sc[i][j], v))))))));
+        const unres = r.info.short.filter((_, j) => !r.thr[j].resolved);
+        clHost.appendChild(h("p", { class: "fig-hint" }, "Phenotype: a marker is + when the cluster median is above that marker\u2019s Otsu threshold on the pooled events, \u2212 when below" + (unres.length ? "; left out because they do not split into two populations: " + unres.join(", ") : "") + ". An automatic label, not a validated immunophenotype; check borderline markers on a gated plot."));
         if (r.summary.freq && r.info.tubes.length > 0) {
           clHost.appendChild(h("h3", null, "Cluster frequency per sample (%)"));
           clHost.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-matrix" },
             h("thead", null, h("tr", null, h("th", null, "Sample"), r.summary.medians.map((_, i) => h("th", null, "C" + (i + 1))))),
             h("tbody", null, r.summary.freq.map((row, s) => h("tr", null, h("th", null, r.info.tubes[s]), row.map((v) => h("td", { style: "text-align:right;font-variant-numeric:tabular-nums" }, v.toFixed(1)))))))));
         }
+        if (r.traj) renderTrend(r);
         const dl = (name, key) => XK.data.download(name, clusterCSVs()[key], "text/csv;charset=utf-8");
-        clHost.appendChild(h("div", { class: "result-actions" }, btn("Cluster medians (.csv)", () => dl("fcs-cluster-medians.csv", "med")), r.summary.freq ? btn("Cluster frequencies (.csv)", () => dl("fcs-cluster-frequencies.csv", "fq")) : null, btn("UMAP coordinates (.csv)", () => dl("fcs-umap-coordinates.csv", "emb"))));
+        clHost.appendChild(h("div", { class: "result-actions" }, btn("Cluster medians (.csv)", () => dl("fcs-cluster-medians.csv", "med")), r.summary.freq ? btn("Cluster frequencies (.csv)", () => dl("fcs-cluster-frequencies.csv", "fq")) : null, btn("UMAP coordinates (.csv)", () => dl("fcs-umap-coordinates.csv", "emb")), r.traj ? btn("Marker trends (.csv)", () => dl("fcs-pseudotime-trends.csv", "trend")) : null));
+      }
+      function trendSvg(r, idxs) {
+        const TW = 640, TH = 280, m = { l: 52, r: 150, t: 16, b: 44 }, w = TW - m.l - m.r, hh = TH - m.t - m.b;
+        const svg = sv("svg", { xmlns: NS, width: TW, height: TH, viewBox: "0 0 " + TW + " " + TH, role: "img", "aria-label": "Marker expression against pseudotime", "font-family": "Arial, Helvetica, sans-serif", class: "fcs-plot fcs-trend" });
+        svg.appendChild(sv("rect", { width: TW, height: TH, fill: "#fff" }));
+        svg.appendChild(sv("rect", { x: m.l, y: m.t, width: w, height: hh, fill: "#fff", stroke: "#1a1a1a" }));
+        [0, 0.5, 1].forEach((v) => svg.appendChild(sv("text", { x: m.l + v * w, y: m.t + hh + 15, "text-anchor": "middle", "font-size": 11, fill: "#222" }, String(v))));
+        [0, 0.5, 1].forEach((v) => svg.appendChild(sv("text", { x: m.l - 6, y: m.t + hh - v * hh + 4, "text-anchor": "end", "font-size": 11, fill: "#222" }, String(v))));
+        svg.appendChild(sv("text", { x: m.l + w / 2, y: TH - 8, "text-anchor": "middle", "font-size": 12, fill: "#111" }, "Pseudotime (0 = root end)"));
+        svg.appendChild(sv("text", { x: 14, y: m.t + hh / 2, "text-anchor": "middle", "font-size": 12, fill: "#111", transform: "rotate(-90 14 " + (m.t + hh / 2) + ")" }, "Expression (scaled 0\u20131 per marker)"));
+        idxs.forEach((j, q) => {
+          const tr = trendOf(r, j), col = CL_PALETTE(j * 3 + 1), pts = tr.x.map((x, i) => (isFinite(tr.scaled[i]) ? (m.l + x * w).toFixed(1) + "," + (m.t + hh - tr.scaled[i] * hh).toFixed(1) : null)).filter(Boolean);
+          svg.appendChild(sv("polyline", { points: pts.join(" "), fill: "none", stroke: col, "stroke-width": 2.2, "stroke-linejoin": "round" }));
+          svg.appendChild(sv("rect", { x: m.l + w + 14, y: m.t + 6 + q * 16, width: 10, height: 10, fill: col }));
+          svg.appendChild(sv("text", { x: m.l + w + 29, y: m.t + 15 + q * 16, "font-size": 11, fill: "#222" }, r.info.short[j]));
+        });
+        return svg;
+      }
+      function renderTrend(r) {
+        const t = r.traj, d = r.mat.d;
+        if (!t.marks) {
+          const order = Array.from({ length: d }, (_, j) => j).map((j) => { const tr = trendOf(r, j); return [j, tr.hi - tr.lo]; }).sort((a, b) => b[1] - a[1]);
+          t.marks = {};
+          order.slice(0, 4).forEach(([j]) => { t.marks[j] = true; });
+        }
+        const holder = h("div", { class: "fcs-trend-wrap" });
+        const draw2 = () => { holder.textContent = ""; const idxs = Array.from({ length: d }, (_, j) => j).filter((j) => t.marks[j]); holder.appendChild(idxs.length ? trendSvg(r, idxs) : h("p", { class: "hint" }, "Tick at least one marker.")); };
+        const chips = h("div", { class: "fcs-cl-chans" }, Array.from({ length: d }, (_, j) => {
+          const cb = h("input", { type: "checkbox" });
+          cb.setAttribute("data-no-remember", "1");
+          cb.checked = !!t.marks[j];
+          cb.addEventListener("change", () => { t.marks[j] = cb.checked; draw2(); });
+          return h("label", { class: "fcs-concat-item" }, cb, h("span", null, r.info.short[j]));
+        }));
+        draw2();
+        clHost.appendChild(h("h3", null, "Marker expression vs. pseudotime"));
+        clHost.appendChild(h("p", { class: "fig-hint" }, "Local-linear kernel smooth (bandwidth 0.06) of each marker\u2019s asinh value against pseudotime, scaled to 0\u20131 per marker so trends of different brightness compare. The curve was fitted for " + t.keep.reduce((a, v) => a + v, 0).toLocaleString("en-US") + " events in " + t.fit.iterations + " iterations (mean squared distance to the curve " + t.fit.msd.toFixed(2) + " UMAP units\u00b2)."));
+        clHost.appendChild(chips); clHost.appendChild(holder);
+        clHost.appendChild(h("p", { class: "result-actions" }, btn("Trend plot (.svg)", () => { const idxs = Array.from({ length: d }, (_, j) => j).filter((j) => t.marks[j]); if (idxs.length) XK.data.download("fcs-pseudotime-trend.svg", new XMLSerializer().serializeToString(trendSvg(r, idxs)), "image/svg+xml"); })));
       }
       function clusterMethods() {
         const r = state.cl.res;
         if (!r) return [];
-        return ["High-dimensional analysis used " + r.info.n.toLocaleString("en-US") + " of " + r.info.total.toLocaleString("en-US") + " events (an even subsample of " + r.info.pop + ") from " + r.info.tubes.length + " FCS sample" + (r.info.tubes.length === 1 ? "" : "s") + ", " + r.info.names.join(", ") + " transformed with asinh(x / cofactor) (cofactor " + r.info.cof.join("/") + "). A 10 \u00d7 10 self-organizing map (Kohonen 1982; online training, 10 passes) was built and its nodes were merged into " + r.kUsed + " metaclusters by Ward agglomerative clustering, following the approach of Van Gassen et al. 2015 (not the FlowSOM software). A 2D UMAP (McInnes et al. 2018; 15 neighbours, minimum distance 0.1, exact neighbours, PCA initialisation) is a visualisation of local structure only; distances between islands are not quantitative."];
+        return ["High-dimensional analysis used " + r.info.n.toLocaleString("en-US") + " of " + r.info.total.toLocaleString("en-US") + " events (an even subsample of " + r.info.pop + ") from " + r.info.tubes.length + " FCS sample" + (r.info.tubes.length === 1 ? "" : "s") + ", " + r.info.names.join(", ") + " transformed with asinh(x / cofactor) (cofactor " + r.info.cof.join("/") + "). " + (r.info.method === "knn"
+          ? "Events were clustered without a preset cluster number: a shared-neighbour graph of the 15 nearest neighbours (edge weight = Jaccard overlap of the closed neighbourhoods) was partitioned by Louvain modularity optimisation (Blondel et al. 2008; resolution " + r.info.resolution + "; our own implementation, not the Leiden algorithm of Traag et al. 2019), disconnected communities were split, and communities under 0.2% of events were merged into their best-connected neighbour, giving " + r.kUsed + " communities (modularity " + r.modularity.toFixed(3) + ")."
+          : "A 10 \u00d7 10 self-organizing map (Kohonen 1982; online training, 10 passes) was built and its nodes were merged into " + r.kUsed + " metaclusters by Ward agglomerative clustering, following the approach of Van Gassen et al. 2015 (not the FlowSOM software).")
+          + " Each cluster was labelled automatically: a marker is called positive when the cluster median is above an Otsu threshold of the pooled events, and markers without two separated populations are not named. A 2D UMAP (McInnes et al. 2018; 15 neighbours, minimum distance 0.1, exact neighbours, PCA initialisation) is a visualisation of local structure only; distances between islands are not quantitative."
+          + (r.traj ? " A one-dimensional trajectory was fitted on the UMAP coordinates by a principal curve (Hastie and Stuetzle 1989; local-linear kernel smoother, span 10% of the curve length) starting from cluster C" + (r.traj.root + 1) + "; pseudotime is the normalised arc length of each event\u2019s projection onto the curve and is an ordering, not elapsed time." : "")];
       }
 
       // ---------- QC workspace: pairwise matrix, SSM heatmap, event rate ----------

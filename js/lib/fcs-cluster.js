@@ -8,6 +8,10 @@
  *     exact k-nearest neighbours, fuzzy simplicial set with a per-point smoothed kernel, probabilistic union, and
  *     stochastic gradient descent with negative sampling on the low-dimensional cross-entropy. The layout starts from the
  *     first two principal components rather than a spectral embedding.
+ *   - Louvain community detection (Blondel et al., J Stat Mech 2008) on a shared-neighbour kNN graph, with a connectivity
+ *     repair; Traag, Waltman and van Eck, Sci Rep 2019 (Leiden) describe the disconnected-community flaw it repairs.
+ *     This file implements Louvain, not Leiden.
+ *   - Principal curve (Hastie and Stuetzle, J Am Stat Assoc 1989) for one-dimensional pseudotime on the embedding.
  *
  * The heavy parts are written as jobs: job.step(budgetMs) does a slice of work and returns {done, progress, label}.
  * run(job, onProgress) drives a job in short slices on the browser's timer, so the page stays responsive.
@@ -352,7 +356,7 @@
         while (ep < epochs && now() - t0 < budget) epoch(ep++);
         return { done: ep >= epochs, progress: 0.4 + 0.6 * ep / epochs, label: "Optimising the layout" };
       },
-      result() { return { embedding: emb, n, neighbors: k, minDist, spread, epochs, a, b, edges: head ? head.length : 0 }; },
+      result() { return { embedding: emb, n, neighbors: k, minDist, spread, epochs, a, b, edges: head ? head.length : 0, knnIdx, knnDist }; },
     };
   }
 
@@ -371,5 +375,324 @@
     return mat;
   }
 
-  XK.fcsCluster = { run, runSync, subsample, buildMatrix, standardize, somJob, metacluster, summarize, scaleColumns, umapJob, fitAB, pca2 };
+  // ---------------------------------------------------------------- kNN community detection
+  /**
+   * Shared-neighbour graph from a k-nearest-neighbour table. Nodes i and j are joined when one is in the other's list;
+   * the weight is the Jaccard overlap of their closed neighbourhoods (the node plus its k neighbours), so a pair of
+   * neighbours always has weight > 0. Returns a symmetric CSR graph {n, off, nbr, w, self}.
+   */
+  function snnGraph(knnIdx, n, k) {
+    const edge = new Map(), mark = new Int32Array(n).fill(-1);
+    for (let i = 0; i < n; i++) {
+      mark[i] = i;
+      for (let q = 0; q < k; q++) { const j = knnIdx[i * k + q]; if (j >= 0) mark[j] = i; }
+      for (let q = 0; q < k; q++) {
+        const j = knnIdx[i * k + q];
+        if (j < 0 || j === i) continue;
+        const key = i < j ? i * n + j : j * n + i;
+        if (edge.has(key)) continue;
+        let inter = 1; // j is in both closed sets
+        for (let r = 0; r < k; r++) { const u = knnIdx[j * k + r]; if (u >= 0 && u !== j && mark[u] === i) inter++; }
+        // |closed(i)| = |closed(j)| = k + 1, so the union is 2 (k + 1) minus the overlap.
+        edge.set(key, inter / (2 * (k + 1) - inter));
+      }
+    }
+    const deg = new Int32Array(n);
+    edge.forEach((w, key) => { deg[Math.floor(key / n)]++; deg[key % n]++; });
+    const off = new Int32Array(n + 1);
+    for (let i = 0; i < n; i++) off[i + 1] = off[i] + deg[i];
+    const fill = off.slice(0, n), nbr = new Int32Array(off[n]), w = new Float64Array(off[n]);
+    edge.forEach((wt, key) => { const a = Math.floor(key / n), b = key % n; nbr[fill[a]] = b; w[fill[a]++] = wt; nbr[fill[b]] = a; w[fill[b]++] = wt; });
+    return { n, off, nbr, w, self: new Float64Array(n) };
+  }
+
+  /** Louvain modularity optimisation (Blondel et al. 2008: local moving, then aggregation, repeated) with a resolution gamma. */
+  function louvainLevels(g0, gamma, R) {
+    let g = g0, member = Int32Array.from({ length: g0.n }, (_, i) => i);
+    const strengthOf = (g, v) => { let s = g.self[v]; for (let e = g.off[v]; e < g.off[v + 1]; e++) s += g.w[e]; return s; };
+    for (let level = 0; level < 20; level++) {
+      const n = g.n, comm = Int32Array.from({ length: n }, (_, i) => i), kv = new Float64Array(n), tot = new Float64Array(n);
+      let m2 = 0;
+      for (let v = 0; v < n; v++) { kv[v] = strengthOf(g, v); tot[v] = kv[v]; m2 += kv[v]; }
+      if (!(m2 > 0)) break;
+      const order = Array.from({ length: n }, (_, i) => i), wTo = new Float64Array(n), touched = [];
+      let moved = true, any = false;
+      for (let pass = 0; pass < 50 && moved; pass++) {
+        moved = false;
+        for (let i = n - 1; i > 0; i--) { const j = R.int(i + 1), q = order[i]; order[i] = order[j]; order[j] = q; }
+        for (const v of order) {
+          const old = comm[v];
+          touched.length = 0;
+          for (let e = g.off[v]; e < g.off[v + 1]; e++) { const c = comm[g.nbr[e]]; if (wTo[c] === 0) touched.push(c); wTo[c] += g.w[e]; }
+          tot[old] -= kv[v];
+          let best = old, bestGain = (wTo[old] || 0) - gamma * kv[v] * tot[old] / m2;
+          for (const c of touched) { const gain = wTo[c] - gamma * kv[v] * tot[c] / m2; if (gain > bestGain + 1e-12) { bestGain = gain; best = c; } }
+          tot[best] += kv[v];
+          if (best !== old) { comm[v] = best; moved = true; any = true; }
+          for (const c of touched) wTo[c] = 0;
+        }
+      }
+      if (!any) break;
+      const id = new Int32Array(n).fill(-1);
+      let nc = 0;
+      for (let v = 0; v < n; v++) if (id[comm[v]] < 0) id[comm[v]] = nc++;
+      for (let i = 0; i < member.length; i++) member[i] = id[comm[member[i]]];
+      // Aggregate: one node per community; internal weight (both directions) becomes a self-loop.
+      const maps = Array.from({ length: nc }, () => new Map()), self = new Float64Array(nc);
+      for (let v = 0; v < n; v++) {
+        const a = id[comm[v]];
+        self[a] += g.self[v];
+        for (let e = g.off[v]; e < g.off[v + 1]; e++) {
+          const b = id[comm[g.nbr[e]]];
+          if (a === b) self[a] += g.w[e]; else maps[a].set(b, (maps[a].get(b) || 0) + g.w[e]);
+        }
+      }
+      const off = new Int32Array(nc + 1);
+      for (let c = 0; c < nc; c++) off[c + 1] = off[c] + maps[c].size;
+      const nbr = new Int32Array(off[nc]), w = new Float64Array(off[nc]);
+      for (let c = 0; c < nc; c++) { let p = off[c]; maps[c].forEach((wt, b) => { nbr[p] = b; w[p++] = wt; }); }
+      const same = nc === n;
+      g = { n: nc, off, nbr, w, self };
+      if (same) break;
+    }
+    return member;
+  }
+
+  /** Modularity of a partition on a CSR graph (with resolution gamma). */
+  function modularity(g, member, gamma) {
+    let m2 = 0;
+    const k = Math.max.apply(null, Array.from(member)) + 1, inW = new Float64Array(k), tot = new Float64Array(k);
+    for (let v = 0; v < g.n; v++) {
+      for (let e = g.off[v]; e < g.off[v + 1]; e++) { m2 += g.w[e]; tot[member[v]] += g.w[e]; if (member[g.nbr[e]] === member[v]) inW[member[v]] += g.w[e]; }
+    }
+    let q = 0;
+    for (let c = 0; c < k; c++) q += inW[c] / m2 - (gamma || 1) * (tot[c] / m2) * (tot[c] / m2);
+    return q;
+  }
+
+  /**
+   * Community clustering of a kNN graph: shared-neighbour weights, Louvain at resolution gamma, a connectivity repair
+   * (a community that is not one connected piece is split), and communities smaller than minSize merged into the
+   * neighbouring community they share the most weight with. Returns {cluster (0-based, numbered by decreasing size),
+   * k, modularity, resolution}. This is Louvain, not Leiden: the repair only removes disconnected communities, it does
+   * not carry Leiden's refinement guarantee (Traag et al. 2019).
+   */
+  function communityCluster(knnIdx, n, k, opts) {
+    const o = opts || {}, gamma = o.resolution > 0 ? o.resolution : 1, R = rng(o.seed || 7);
+    const g = snnGraph(knnIdx, n, k);
+    let member = louvainLevels(g, gamma, R);
+    // Split communities into connected components of the graph.
+    const comp = new Int32Array(n).fill(-1);
+    let nc = 0;
+    const stack = [];
+    for (let s = 0; s < n; s++) {
+      if (comp[s] >= 0) continue;
+      comp[s] = nc; stack.push(s);
+      while (stack.length) {
+        const v = stack.pop();
+        for (let e = g.off[v]; e < g.off[v + 1]; e++) { const u = g.nbr[e]; if (comp[u] < 0 && member[u] === member[s]) { comp[u] = nc; stack.push(u); } }
+      }
+      nc++;
+    }
+    member = comp;
+    const minSize = o.minSize != null ? o.minSize : Math.max(10, Math.round(n * 0.002));
+    for (let guard = 0; guard < 50; guard++) {
+      const size = new Int32Array(nc);
+      for (let i = 0; i < n; i++) size[member[i]]++;
+      let small = -1;
+      for (let c = 0; c < nc; c++) if (size[c] > 0 && size[c] < minSize && (small < 0 || size[c] < size[small])) small = c;
+      if (small < 0) break;
+      const link = new Map();
+      for (let v = 0; v < n; v++) if (member[v] === small) for (let e = g.off[v]; e < g.off[v + 1]; e++) { const c = member[g.nbr[e]]; if (c !== small) link.set(c, (link.get(c) || 0) + g.w[e]); }
+      let best = -1, bw = 0;
+      link.forEach((wt, c) => { if (wt > bw) { bw = wt; best = c; } });
+      if (best < 0) break; // isolated: nothing to merge into
+      for (let v = 0; v < n; v++) if (member[v] === small) member[v] = best;
+    }
+    const cnt = new Map();
+    for (let i = 0; i < n; i++) cnt.set(member[i], (cnt.get(member[i]) || 0) + 1);
+    const ids = Array.from(cnt.keys()).sort((a, b) => cnt.get(b) - cnt.get(a) || a - b), map = new Map(ids.map((c, r) => [c, r]));
+    const cluster = new Int32Array(n);
+    for (let i = 0; i < n; i++) cluster[i] = map.get(member[i]);
+    return { cluster, k: ids.length, modularity: modularity(g, cluster, gamma), resolution: gamma, edges: g.nbr.length / 2 };
+  }
+
+  // ---------------------------------------------------------------- automatic marker signatures
+  /**
+   * Positivity threshold per marker column of a transformed matrix: Otsu's threshold on a 64-bin histogram between the
+   * 0.1th and 99.9th percentiles. A column counts as resolved (two populations) only when the smoothed histogram has a
+   * valley at the threshold that is at most 70% of the lower of the two peaks and each side holds at least 1% of events;
+   * otherwise thr is NaN and the marker is left out of the labels.
+   */
+  function markerThresholds(mat) {
+    const { m, n, d } = mat, out = [];
+    for (let j = 0; j < d; j++) {
+      const v = new Float64Array(n);
+      for (let i = 0; i < n; i++) v[i] = m[i * d + j];
+      v.sort();
+      const lo = v[Math.floor(n * 0.001)], hi = v[Math.min(n - 1, Math.floor(n * 0.999))], B = 64;
+      if (!(hi > lo)) { out.push({ thr: NaN, resolved: false, frac: 0 }); continue; }
+      const hist = new Float64Array(B);
+      for (let i = 0; i < n; i++) { const x = m[i * d + j]; hist[Math.max(0, Math.min(B - 1, Math.floor((x - lo) / (hi - lo) * B)))]++; }
+      let sumAll = 0;
+      for (let b = 0; b < B; b++) sumAll += b * hist[b];
+      let w0 = 0, s0 = 0, best = -1, bestAt = 0;
+      for (let b = 0; b < B - 1; b++) {
+        w0 += hist[b]; s0 += b * hist[b];
+        const w1 = n - w0;
+        if (w0 === 0 || w1 === 0) continue;
+        const mu0 = s0 / w0, mu1 = (sumAll - s0) / w1, between = w0 * w1 * (mu0 - mu1) * (mu0 - mu1);
+        if (between > best) { best = between; bestAt = b; }
+      }
+      const sm = new Float64Array(B), kern = [1, 2, 3, 2, 1];
+      for (let b = 0; b < B; b++) { let s = 0, ws = 0; for (let q = -2; q <= 2; q++) { const c = b + q; if (c >= 0 && c < B) { s += kern[q + 2] * hist[c]; ws += kern[q + 2]; } } sm[b] = s / ws; }
+      let pl = 0, pr = 0;
+      for (let b = 0; b <= bestAt; b++) pl = Math.max(pl, sm[b]);
+      for (let b = bestAt + 1; b < B; b++) pr = Math.max(pr, sm[b]);
+      let valley = Infinity;
+      for (let b = Math.max(0, bestAt - 1); b <= Math.min(B - 1, bestAt + 1); b++) valley = Math.min(valley, sm[b]);
+      let nPos = 0;
+      for (let b = bestAt + 1; b < B; b++) nPos += hist[b];
+      const frac = nPos / n, thr = lo + (bestAt + 1) * (hi - lo) / B;
+      out.push({ thr, resolved: valley <= 0.7 * Math.min(pl, pr) && frac >= 0.01 && frac <= 0.99, frac });
+    }
+    return out;
+  }
+
+  /**
+   * Immunophenotype-style labels from per-cluster medians: "C1: CD45+ CD3+ CD4+ CD8-". A marker is called positive when the
+   * cluster median is above its threshold; markers whose threshold is unresolved are left out. names are the display names.
+   */
+  function phenotypeLabels(medians, thresholds, names) {
+    return medians.map((row, i) => {
+      const parts = [];
+      row.forEach((v, j) => { const t = thresholds[j]; if (t && t.resolved && isFinite(v)) parts.push(names[j] + (v > t.thr ? "+" : "-")); });
+      const sig = parts.join(" ");
+      return { id: "C" + (i + 1), signature: sig, label: "C" + (i + 1) + (sig ? ": " + sig : "") };
+    });
+  }
+
+  // ---------------------------------------------------------------- principal curve pseudotime
+  /**
+   * Principal curve through 2D points (Hastie and Stuetzle, J Am Stat Assoc 1989): start from the first principal axis,
+   * then alternate (1) projecting every point to its nearest place on the polyline, which gives an arc-length position,
+   * and (2) replacing the curve by a local-linear Gaussian-kernel smooth of x and y against that position, until the mean
+   * squared distance stops falling. pts: Float64Array/Float32Array xy pairs, n points; keep: optional Uint8Array mask
+   * (points with 0 are ignored and get NaN); root: {x, y} of the start of the lineage, used only to orient the curve.
+   * opts: {knots (60), span (0.1 of the curve length), iterations (20)}.
+   * Returns {knots (xy), pt (0..1 per point, NaN when ignored), dist (distance to the curve), length, iterations, msd}.
+   */
+  function principalCurve(pts, n, keep, root, opts) {
+    const o = opts || {}, K = o.knots || 60, span = o.span || 0.1, maxIt = o.iterations || 20;
+    const idx = [];
+    for (let i = 0; i < n; i++) if (!keep || keep[i]) idx.push(i);
+    const N = idx.length;
+    if (N < 10) return null;
+    let mx = 0, my = 0;
+    idx.forEach((i) => { mx += pts[i * 2]; my += pts[i * 2 + 1]; });
+    mx /= N; my /= N;
+    let sxx = 0, sxy = 0, syy = 0;
+    idx.forEach((i) => { const dx = pts[i * 2] - mx, dy = pts[i * 2 + 1] - my; sxx += dx * dx; sxy += dx * dy; syy += dy * dy; });
+    const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+    let ux = Math.cos(ang), uy = Math.sin(ang);
+    if (root && (root.x - mx) * ux + (root.y - my) * uy > 0) { ux = -ux; uy = -uy; }
+    let tmin = Infinity, tmax = -Infinity;
+    idx.forEach((i) => { const t = (pts[i * 2] - mx) * ux + (pts[i * 2 + 1] - my) * uy; tmin = Math.min(tmin, t); tmax = Math.max(tmax, t); });
+    let cx = new Float64Array(K), cy = new Float64Array(K);
+    for (let k = 0; k < K; k++) { const t = tmin + (tmax - tmin) * k / (K - 1); cx[k] = mx + ux * t; cy[k] = my + uy * t; }
+    const s = new Float64Array(N), cum = new Float64Array(K);
+    let prev = Infinity, msd = Infinity, L = 0, it = 0;
+    const project = () => {
+      cum[0] = 0;
+      for (let k = 1; k < K; k++) cum[k] = cum[k - 1] + Math.hypot(cx[k] - cx[k - 1], cy[k] - cy[k - 1]);
+      L = cum[K - 1];
+      let tot = 0;
+      for (let q = 0; q < N; q++) {
+        const px = pts[idx[q] * 2], py = pts[idx[q] * 2 + 1];
+        let bd = Infinity, bs = 0;
+        for (let k = 0; k < K - 1; k++) {
+          const ex = cx[k + 1] - cx[k], ey = cy[k + 1] - cy[k], len2 = ex * ex + ey * ey;
+          let t = len2 > 0 ? ((px - cx[k]) * ex + (py - cy[k]) * ey) / len2 : 0;
+          t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const dx = px - cx[k] - t * ex, dy = py - cy[k] - t * ey, d2 = dx * dx + dy * dy;
+          if (d2 < bd) { bd = d2; bs = cum[k] + t * Math.sqrt(len2); }
+        }
+        s[q] = bs; tot += bd;
+      }
+      return tot / N;
+    };
+    msd = project();
+    for (it = 1; it <= maxIt; it++) {
+      const h = Math.max(span * L, 1e-9), nx = new Float64Array(K), ny = new Float64Array(K);
+      let smin = Infinity, smax = -Infinity;
+      for (let q = 0; q < N; q++) { smin = Math.min(smin, s[q]); smax = Math.max(smax, s[q]); }
+      for (let k = 0; k < K; k++) {
+        const g = smin + (smax - smin) * k / (K - 1);
+        let S0 = 0, S1 = 0, S2 = 0, Tx = 0, Ty = 0, Ux = 0, Uy = 0;
+        for (let q = 0; q < N; q++) {
+          const z = (s[q] - g) / h;
+          if (z > 4 || z < -4) continue;
+          const w = Math.exp(-0.5 * z * z), dt = s[q] - g, px = pts[idx[q] * 2], py = pts[idx[q] * 2 + 1];
+          S0 += w; S1 += w * dt; S2 += w * dt * dt; Tx += w * px; Ty += w * py; Ux += w * dt * px; Uy += w * dt * py;
+        }
+        const den = S0 * S2 - S1 * S1;
+        if (S0 <= 0) { nx[k] = cx[k]; ny[k] = cy[k]; continue; }
+        if (Math.abs(den) < 1e-12 * S0 * S0 * h * h) { nx[k] = Tx / S0; ny[k] = Ty / S0; continue; }
+        nx[k] = (S2 * Tx - S1 * Ux) / den; ny[k] = (S2 * Ty - S1 * Uy) / den;
+      }
+      cx = nx; cy = ny;
+      msd = project();
+      if (Math.abs(prev - msd) <= 1e-3 * msd) break;
+      prev = msd;
+    }
+    const pt = new Float64Array(n).fill(NaN), dist = new Float64Array(n).fill(NaN);
+    // Recompute distances at the final curve.
+    for (let q = 0; q < N; q++) {
+      const px = pts[idx[q] * 2], py = pts[idx[q] * 2 + 1];
+      let bd = Infinity;
+      for (let k = 0; k < K - 1; k++) {
+        const ex = cx[k + 1] - cx[k], ey = cy[k + 1] - cy[k], len2 = ex * ex + ey * ey;
+        let t = len2 > 0 ? ((px - cx[k]) * ex + (py - cy[k]) * ey) / len2 : 0;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const dx = px - cx[k] - t * ex, dy = py - cy[k] - t * ey;
+        bd = Math.min(bd, dx * dx + dy * dy);
+      }
+      pt[idx[q]] = L > 0 ? s[q] / L : 0; dist[idx[q]] = Math.sqrt(bd);
+    }
+    const knots = new Float64Array(K * 2);
+    for (let k = 0; k < K; k++) { knots[k * 2] = cx[k]; knots[k * 2 + 1] = cy[k]; }
+    return { knots, pt, dist, length: L, iterations: Math.min(it, maxIt), msd };
+  }
+
+  /** Reverse a fitted curve so that pseudotime runs the other way (the start becomes the end). */
+  function reverseCurve(fit) {
+    const K = fit.knots.length / 2, knots = new Float64Array(K * 2);
+    for (let k = 0; k < K; k++) { knots[k * 2] = fit.knots[(K - 1 - k) * 2]; knots[k * 2 + 1] = fit.knots[(K - 1 - k) * 2 + 1]; }
+    return Object.assign({}, fit, { knots, pt: fit.pt.map((v) => (isFinite(v) ? 1 - v : v)) });
+  }
+
+  /**
+   * Smooth trend of a value against pseudotime (0..1): local-linear Gaussian kernel with bandwidth bw on a grid of
+   * `points` positions. pt may contain NaN (ignored). Returns {x, y}.
+   */
+  function pseudotimeTrend(pt, vals, points, bw) {
+    const P = points || 50, h = bw || 0.06, x = [], y = [];
+    for (let g = 0; g < P; g++) {
+      const gx = g / (P - 1);
+      let S0 = 0, S1 = 0, S2 = 0, T = 0, U = 0;
+      for (let i = 0; i < pt.length; i++) {
+        if (!isFinite(pt[i]) || !isFinite(vals[i])) continue;
+        const z = (pt[i] - gx) / h;
+        if (z > 4 || z < -4) continue;
+        const w = Math.exp(-0.5 * z * z), dt = pt[i] - gx;
+        S0 += w; S1 += w * dt; S2 += w * dt * dt; T += w * vals[i]; U += w * dt * vals[i];
+      }
+      const den = S0 * S2 - S1 * S1;
+      x.push(gx);
+      y.push(S0 <= 0 ? NaN : Math.abs(den) < 1e-12 * S0 * S0 * h * h ? T / S0 : (S2 * T - S1 * U) / den);
+    }
+    return { x, y };
+  }
+
+  XK.fcsCluster = { run, runSync, subsample, buildMatrix, standardize, somJob, metacluster, summarize, scaleColumns, umapJob, fitAB, pca2, snnGraph, communityCluster, markerThresholds, phenotypeLabels, principalCurve, reverseCurve, pseudotimeTrend };
 })(typeof globalThis !== "undefined" ? globalThis : this);
