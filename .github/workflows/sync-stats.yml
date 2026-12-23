@@ -1,0 +1,65 @@
+# Keeps data/stats.json in step with the live visit counter, so that a mirror of the site on a
+# restricted lab intranet (where /api/hits cannot be reached) still shows a recent number.
+#
+# Source of the number, first one that is set wins:
+#   STATS_ENDPOINT_URL  secret: a JSON URL returning {"visits": N} or {"views": N}
+#                       (for this site: https://xook.uk/api/hits, a GET never adds a visit)
+#   CF_API_TOKEN + CF_ZONE_TAG  secrets: Cloudflare Web Analytics via the GraphQL API
+# With neither set the job exits quietly and changes nothing. Never put a token in the repository.
+name: Sync stats
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch the count
+        env:
+          STATS_ENDPOINT_URL: ${{ secrets.STATS_ENDPOINT_URL }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_TAG: ${{ secrets.CF_ZONE_TAG }}
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const url = process.env.STATS_ENDPOINT_URL || (process.env.CF_API_TOKEN ? "" : "https://xook.uk/api/hits");
+            let n = null;
+            try {
+              if (url) {
+                const r = await fetch(url, { headers: { accept: "application/json" } });
+                const d = r.ok && r.status !== 204 ? await r.json() : null;
+                n = d && (typeof d.visits === "number" ? d.visits : d.views);
+              } else if (process.env.CF_ZONE_TAG) {
+                const end = new Date().toISOString().slice(0, 10);
+                const q = `{viewer{zones(filter:{zoneTag:"${process.env.CF_ZONE_TAG}"}){httpRequests1dGroups(limit:1000,filter:{date_gt:"2020-01-01",date_leq:"${end}"}){sum{pageViews}}}}}`;
+                const r = await fetch("https://api.cloudflare.com/client/v4/graphql", { method: "POST",
+                  headers: { authorization: "Bearer " + process.env.CF_API_TOKEN, "content-type": "application/json" }, body: JSON.stringify({ query: q }) });
+                const d = await r.json();
+                const g = d.data.viewer.zones[0].httpRequests1dGroups;
+                n = g.reduce((a, x) => a + x.sum.pageViews, 0);
+              }
+            } catch (e) { console.log("fetch failed: " + e.message); }
+            const cur = JSON.parse(fs.readFileSync("data/stats.json", "utf8"));
+            // Never replace a figure with something smaller or invalid: a counter only grows.
+            if (typeof n === "number" && Number.isFinite(n) && n >= cur.views && n !== cur.views) {
+              fs.writeFileSync("data/stats.json", JSON.stringify({ views: Math.round(n), updated: new Date().toISOString().slice(0, 10) }) + "\n");
+              console.log("views " + cur.views + " -> " + n);
+            } else console.log("no change (" + n + ")");
+          '
+      - name: Commit
+        run: |
+          git diff --quiet data/stats.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stats.json
+          git commit -m "Sync visit count"
+          git push origin HEAD:main
