@@ -196,7 +196,8 @@ await p.close();
 
 p = await open("gel-densitometry");
 await p.getByRole("button", { name: "Paste CSV/TSV" }).click();
-await p.fill("textarea.dt-text", ["Control\t255\t200", "Control\t250\t198", "Treated\t255\t201", "Treated\t254\t199"].join("\n"));
+await p.fill("textarea.dt-text", ["L1\tControl\tTarget\t255\t0", "L1\tControl\tGAPDH\t200\t0", "L2\tControl\tTarget\t250\t0", "L2\tControl\tGAPDH\t198\t0",
+  "L3\tTreated\tTarget\t255\t0", "L3\tTreated\tGAPDH\t201\t0", "L4\tTreated\tTarget\t254\t0", "L4\tTreated\tGAPDH\t199\t0"].join("\n"));
 await p.waitForTimeout(500);
 check("gel-densitometry", "saturated bands", await body(p), /saturated/i);
 await p.close();

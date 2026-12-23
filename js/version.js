@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.3.0";
+  root.XK.version = "5.4.0";
   root.XK.updates = [
+    {
+      "version": "5.4.0",
+      "date": "2026-12-22",
+      "title": "Western blot normalization",
+      "text": "takes one row per band (sample, group, protein, intensity, background), subtracts background, divides each target by the loading control in…",
+      "href": "#/gel-densitometry"
+    },
     {
       "version": "5.3.0",
       "date": "2026-12-22",
@@ -53,14 +60,7 @@
       "title": "Primer designer",
       "text": "now hands its amplicon to the gel simulator and the ligation calculator as well as the thermocycler, Cell count & seeding sends its plan to…",
       "href": "#/primer-designer"
-    },
-    {
-      "version": "4.8.0",
-      "date": "2026-12-22",
-      "title": "Primer designer",
-      "text": "hand-overs now arrive with a provenance pill (&ldquo;Imported from Primer designer &middot; Ta 61.5 °C, 840 bp&rdquo;) and unit-safe…",
-      "href": "#/primer-designer"
     }
   ];
-  root.XK.recentTools = ["stat-test","fcs-viewer"];
+  root.XK.recentTools = ["gel-densitometry","stat-test"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

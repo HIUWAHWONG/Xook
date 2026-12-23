@@ -55,6 +55,16 @@
         store.touch();
       }
 
+      // Replicate values by group (the gel densitometry hand-over): the table's own layout, so the bar plot keeps its SD bars, points and test.
+      const gv = piped && piped.payload && piped.payload.kind === "group-values" && piped.payload.datasets && piped.payload.datasets[0];
+      if (gv && XK.pipeData.groupsMatrix(gv)) {
+        dataField.setMatrix(XK.pipeData.groupsMatrix(gv));
+        Object.assign(st, { data: dataField.value, style: "bar", error: "sd", test: "auto", brackets: "sig", points: true, paired: false });
+        st.look = Object.assign({}, st.look, { yLabel: gv.yLabel || "Value", legend: false });
+        styleSel.value = st.style; errSel.value = st.error; testSel.value = st.test; brSel.value = st.brackets;
+        store.touch();
+      }
+
       const look = F.appearance(st.look, (v) => { st.look = v; store.touch(); draw(); }, {
         yLabel: "Response", noLegend: true,
         extraChecks: (v, redraw) => [
