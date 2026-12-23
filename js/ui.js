@@ -435,6 +435,11 @@
     back: "M13 8H3M7 4L3 8l4 4",
     close: "M4 4l8 8M12 4l-8 8",
     external: "M6 3.5H3.5v9h9V10M9 3h4v4M13 3L7.5 8.5",
+    swap: "M3 5.5h9.5M10 3l2.5 2.5L10 8M13 10.5H3.5M6 8l-2.5 2.5L6 13",
+    trash: "M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M7 7v4M9 7v4",
+    edit: "M3 13l.7-3L11 2.7a1.4 1.4 0 012 2L5.7 12 3 13zM9.8 3.9l2 2",
+    plus: "M8 3v10M3 8h10",
+    chevron: "M6 3.5L10.5 8 6 12.5",
   };
   function glyph(name, size) {
     const d = GLYPHS[name];

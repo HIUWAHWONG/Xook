@@ -138,12 +138,18 @@
     return null;
   }
 
-  /** Build the channel table from $PnN, $PnS, $PnB, $PnR, $PnE, $PnG. */
+  /**
+   * Build the channel table from $PnN, $PnS, $PnB, $PnR, $PnE, $PnG.
+   * `label` is what the interface shows: "$PnN \u00b7 $PnS" when a stain name ($PnS) exists and differs from
+   * the detector name, and the bare $PnN otherwise. A missing, empty or whitespace-only $PnS never leaves a
+   * trailing separator and the text "undefined" is never produced.
+   */
   function channelTable(params, n) {
     const out = [];
     for (let i = 1; i <= n; i++) {
       const name = kw(params, "P" + i + "N") || ("P" + i);
-      const stain = kw(params, "P" + i + "S") || "";
+      const stainRaw = kw(params, "P" + i + "S");
+      const stain = stainRaw == null ? "" : String(stainRaw).trim();
       const bitsRaw = String(kw(params, "P" + i + "B") || "").trim();
       const range = num(kw(params, "P" + i + "R"));
       const e = String(kw(params, "P" + i + "E") || "0,0").split(",").map(Number);
@@ -164,7 +170,11 @@
     return out;
   }
 
-  /** $SPILLOVER / $SPILL: "n,name1..namen,v11,v12,...,vnn", row-major. Returns null when absent or malformed. */
+  /**
+   * $SPILLOVER / $SPILL: "n,name1..namen,v11,v12,...,vnn", row-major, where row i holds the fraction of the
+   * signal of stain i that is seen in each detector j (the matrix S of the compensation equation below).
+   * Returns {names, matrix}, or null when the keyword is absent or malformed.
+   */
   function parseSpillover(params) {
     const raw = kw(params, "SPILLOVER") || kw(params, "SPILL");
     if (!raw) return null;
@@ -179,7 +189,11 @@
     return { names, matrix };
   }
 
-  /** Gauss-Jordan inverse with partial pivoting. Returns null for a singular or non-square matrix. */
+  /**
+   * Matrix inverse by Gauss-Jordan elimination with partial pivoting: [A | I] is reduced to [I | A^-1] by
+   * row operations, choosing in each column the row with the largest absolute pivot to limit round-off.
+   * Returns null for a non-square or (numerically) singular matrix, meaning a pivot below 1e-12.
+   */
   function invert(m) {
     const n = m.length;
     if (!n || m.some((r) => r.length !== n)) return null;
@@ -202,7 +216,9 @@
   }
 
   /**
-   * E_comp = E_raw x S^-1 for the channels the matrix names. `columns` is a list of Float32Array, one per
+   * Compensation: E_comp = E_raw x S^-1, where E_raw is the 1 x n row of linear values of the n channels the
+   * matrix names (one row per event), S the spillover matrix and S^-1 its inverse, so that
+   * E_comp[j] = sum over i of E_raw[i] x (S^-1)[i][j]. `columns` is a list of Float32Array, one per
    * channel; `channels` is the channel table. Returns a new list of columns (the others are shared, not copied)
    * and never touches the raw data. spill = {names, matrix} with names matching $PnN.
    */

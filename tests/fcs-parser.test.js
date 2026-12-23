@@ -337,6 +337,87 @@ test("starter gates and Time QC on the simulated demo tubes", () => {
   assert.ok(above / t.count > 0.1 && above / t.count < 0.4);
 });
 
+test("regression: an 11-channel FCS3.1 export with a form-feed delimiter, big-endian floats, $PnN-only names and a 4x4 $SPILLOVER", () => {
+  const names = ["FSC-A", "FSC-H", "FSC-W", "SSC-A", "SSC-H", "SSC-W", "FITC-A", "APC-A", "DAPI-A", "PE-A", "Time"];
+  const spill = "4,FITC-A,APC-A,DAPI-A,PE-A,1,0.02,0,0.1,0.01,1,0,0,0,0,1,0.003,0.15,0,0,1";
+  const rows = [];
+  for (let i = 0; i < 6; i++) rows.push(names.map((n, c) => (c === 10 ? i * 10 : 1000 * (c + 1) + i * 7 + 0.5)));
+  const buf = ab(buildFcs({ delim: "\x0c", dtype: "F", order: "4,3,2,1", channels: names.map((n) => ({ n })), rows, extra: { "$SPILLOVER": spill, "$CYT": "Regression cytometer" } }));
+  const d = F.parse(buf);
+  assert.strictEqual(d.version, "FCS3.1");
+  assert.strictEqual(d.delimiter, 0x0c);
+  assert.strictEqual(d.byteOrder, "4,3,2,1");
+  assert.strictEqual(d.dataType, "F");
+  assert.strictEqual(d.count, 6);
+  assert.deepStrictEqual(d.channels.map((c) => c.name), names);
+  // No $PnS anywhere: labels are the bare $PnN, with no separator and no "undefined".
+  assert.deepStrictEqual(d.channels.map((c) => c.label), names);
+  assert.ok(d.channels.every((c) => c.stain === "" && !/undefined|\u00b7/.test(c.label)));
+  assert.strictEqual(d.channels[10].isTime, true);
+  assert.strictEqual(d.columns[6][2], 7 * 1000 + 14 + 0.5);
+  assert.deepStrictEqual(d.spill.names, ["FITC-A", "APC-A", "DAPI-A", "PE-A"]);
+  assert.strictEqual(d.spill.matrix.length, 4);
+  assert.strictEqual(d.spill.matrix[0][1], 0.02);
+  assert.strictEqual(d.spill.matrix[3][0], 0.15);
+  const c = F.compensate(d.columns, d.channels, d.spill);
+  assert.ok(c.applied);
+  // E_comp x S = E_raw: multiplying back by the matrix recovers the raw values.
+  const idx = d.spill.names.map((n) => d.channels.findIndex((q) => q.name === n));
+  for (let e = 0; e < d.count; e++) for (let j = 0; j < 4; j++) {
+    let raw = 0;
+    for (let i = 0; i < 4; i++) raw += c.columns[idx[i]][e] * d.spill.matrix[i][j];
+    assert.ok(Math.abs(raw - d.columns[idx[j]][e]) < 0.5, "round trip in channel " + d.spill.names[j]);
+  }
+  // Channels outside the matrix are shared, not copied.
+  assert.strictEqual(c.columns[0], d.columns[0]);
+});
+
+test("a $PnS that is empty or blank gives the bare $PnN label", () => {
+  const d = F.parse(ab(buildFcs({ channels: [{ n: "FSC-A", s: " " }, { n: "FITC-A", s: "CD3" }, { n: "PE-A", s: "PE-A" }], rows: [[1, 2, 3]] })));
+  assert.deepStrictEqual(d.channels.map((c) => c.label), ["FSC-A", "FITC-A " + F.MIDDOT + " CD3", "PE-A"]);
+});
+
+test("gMFI, robust CV and Stain Index follow their definitions", () => {
+  // 1, 2, 4, 8, 16: geometric mean = (1 x 2 x 4 x 8 x 16)^(1/5) = 1024^(1/5) = 4; median 4; |x - 4| = 3,2,0,4,12 -> MAD 3.
+  const col = Float32Array.from([1, 2, 4, 8, 16]);
+  const s = G.channelStats(col, null);
+  assert.ok(Math.abs(s.gmean - 4) < 1e-9);
+  assert.strictEqual(s.median, 4);
+  assert.ok(Math.abs(s.rcv - (1.4826 * 3 / 4) * 100) < 1e-9);
+  // Events at or below zero stay out of the geometric mean; none positive gives NaN (shown as N/A).
+  const mixed = G.channelStats(Float32Array.from([-5, 0, 2, 8]), null);
+  assert.ok(Math.abs(mixed.gmean - 4) < 1e-9 && mixed.positive === 2);
+  assert.ok(isNaN(G.channelStats(Float32Array.from([-3, 0, -1]), null).gmean));
+  // A zero median leaves the robust CV undefined rather than infinite.
+  assert.ok(isNaN(G.channelStats(Float32Array.from([-1, 0, 1]), null).rcv));
+  // Stain Index: out = 0..8 step 1 over 9 values (median 4, MAD 2, rSD 2.9652), in = 20,22,24 (median 22).
+  const v = [0, 1, 2, 3, 4, 5, 6, 7, 8, 20, 22, 24];
+  const col2 = Float32Array.from(v);
+  const inMask = Uint8Array.from(v.map((x) => (x >= 20 ? 1 : 0)));
+  const si = G.stainIndex(col2, inMask, null);
+  assert.ok(Math.abs(si - (22 - 4) / (2 * 1.4826 * 2)) < 1e-9);
+  // The parent mask limits what counts as "out".
+  const parent = Uint8Array.from(v.map((x) => (x >= 2 && x <= 24 ? 1 : 0)));
+  const si2 = G.stainIndex(col2, inMask, parent);
+  assert.ok(Math.abs(si2 - (22 - 5) / (2 * 1.4826 * 2)) < 1e-9);
+  assert.ok(isNaN(G.stainIndex(col2, Uint8Array.from(v.map(() => 1)), null)), "nothing outside the gate");
+  assert.ok(isNaN(G.stainIndex(Float32Array.from([3, 3, 3, 9]), Uint8Array.from([0, 0, 0, 1]), null)), "zero spread outside");
+});
+
+test("tubeRows fills gMFI and rCV for every gate and the Stain Index for interval gates only", () => {
+  const col = Float32Array.from([1, 2, 3, 4, 5, 6, 7, 8, 100, 110, 120]);
+  const channels = [{ name: "FITC-A", isScatter: false, isTime: false }];
+  const gates = [
+    { id: "a", name: "Pos", type: "interval", parent: null, x: "FITC-A", tx: { kind: "linear" }, interval: { lo: 50, hi: 200 } },
+    { id: "b", name: "Box", type: "rect", parent: null, x: "FITC-A", y: "FITC-A", tx: { kind: "linear" }, ty: { kind: "linear" }, rect: { x0: 0, x1: 9, y0: 0, y1: 9 } },
+  ];
+  const rows = G.tubeRows("t", gates, [col], channels, col.length, 0);
+  assert.ok(isNaN(rows[0].si) && isNaN(rows[2].si));
+  assert.ok(isFinite(rows[1].si) && rows[1].si > 5);
+  assert.ok(isFinite(rows[1].gmean) && isFinite(rows[1].rcv));
+  assert.ok(/Geometric mean MFI,CV%,Robust CV%,Stain Index/.test(G.batchCSV(rows, "FITC-A").split("\n")[0]));
+});
+
 // ---- the site-wide legal guard ----
 // The forbidden words are assembled from fragments so that this file does not contain them.
 const j = (...p) => p.join("");

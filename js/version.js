@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.5.0";
+  root.XK.version = "5.5.1";
   root.XK.updates = [
+    {
+      "version": "5.5.1",
+      "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "now lets you edit gates after drawing them: drag the corners, edges, vertices or cross of the selected gate with live % parent and MFI…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "5.5.0",
       "date": "2026-12-23",
@@ -53,14 +60,7 @@
       "title": "Protocols & Guides",
       "text": "adds eight long methodology guides (qPCR design and MIQE, Western blot normalisation, Gibson vs Golden Gate vs ligation, SPRI bead size…",
       "href": "#/molarity"
-    },
-    {
-      "version": "5.0.0",
-      "date": "2026-12-22",
-      "title": "Multi-panel figure assembler",
-      "text": "places up to eight pinned figures on a Nature, Cell, Science or PNAS grid with the y-axis spines aligned, and exports one Illustrator-ready…",
-      "href": "#/figure-assembler"
     }
   ];
-  root.XK.recentTools = ["survival-analysis","roc-auc","gel-densitometry"];
+  root.XK.recentTools = ["fcs-viewer","survival-analysis","roc-auc"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
