@@ -37,7 +37,7 @@ test("Skip and Esc close without finishing; arrow keys navigate", () => {
 test("filterManual searches titles, text and shortcut keys", () => {
   const cards = TC.FCS_MANUAL;
   assert.strictEqual(GT.filterManual(cards, "").length, cards.length);
-  assert.deepStrictEqual(GT.filterManual(cards, "singlet").map((c) => c.id), ["gating"]);
+  assert.deepStrictEqual(GT.filterManual(cards, "singlet").map((c) => c.id), ["workflow", "gating"]);
   assert.ok(GT.filterManual(cards, "ctrl+z").some((c) => c.id === "keys"));
   assert.strictEqual(GT.filterManual(cards, "zzzz-none").length, 0);
 });
@@ -47,7 +47,7 @@ test("the FCS tour has the six requested steps and the manual cards (including t
   assert.deepStrictEqual(cfg.steps.map((s) => s.title), [
     "Load or switch FCS samples", "Switch plot styles and projections", "Apply compensation and asinh scaling",
     "Draw gates with live preview", "Run Cell Cycle, Proliferation and Leiden clustering", "Export figures or send to Stat Test"]);
-  assert.deepStrictEqual(cfg.manual.map((c) => c.id), ["gating", "styles", "comp", "heatmap", "override", "xookflow", "align", "keys"]);
+  assert.deepStrictEqual(cfg.manual.map((c) => c.id), ["workflow", "gating", "styles", "comp", "heatmap", "override", "xookflow", "align", "keys"]);
   assert.ok(cfg.manual.every((c) => /<svg/.test(c.svg)));
 });
 

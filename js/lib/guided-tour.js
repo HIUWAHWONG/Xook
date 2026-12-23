@@ -46,7 +46,7 @@
     if (!q) return cards.slice();
     const words = q.split(/\s+/);
     return cards.filter((c) => {
-      const hay = [c.title, c.text, (c.keys || []).map((k) => k.join(" ")).join(" "), String(c.html || "").replace(/<[^>]+>/g, " ")].join(" ").toLowerCase();
+      const hay = [c.title, c.text, (c.keys || []).map((k) => k.join(" ")).join(" "), [].concat(c.steps || [], c.bullets || []).map((k) => k.join(" ")).join(" "), String(c.html || "").replace(/<[^>]+>/g, " ")].join(" ").toLowerCase();
       return words.every((w) => hay.includes(w));
     });
   }
@@ -148,6 +148,12 @@
     return tour;
   }
 
+  /** Keeps aria-expanded on the Quick Manual button in step with the drawer (the CSS draws the active state from it). */
+  function markManualBtn(id, on) {
+    if (typeof document === "undefined") return;
+    document.querySelectorAll('.gt-manual-btn[data-gt="' + id + '"]').forEach((b) => b.setAttribute("aria-expanded", on ? "true" : "false"));
+  }
+
   function openManual(id) {
     const cfg = get(id);
     if (!cfg || !cfg.manual) return null;
@@ -162,10 +168,12 @@
       if (!cards.length) list.appendChild(h("p", { class: "muted" }, "Nothing in the manual matches \u201c" + search.value + "\u201d."));
       cards.forEach((c) => {
         const keys = c.keys ? h("table", { class: "gt-keys" }, h("tbody", null, c.keys.map((k) => h("tr", null, h("th", null, h("kbd", null, k[0])), h("td", null, k[1]))))) : null;
+        const lead = (items, tag) => h(tag, { class: "gt-steps" }, items.map((k) => h("li", null, h("strong", null, k[0]), " ", k[1])));
         list.appendChild(h("section", { class: "gt-mcard", id: "gt-" + c.id },
           h("h4", null, c.title),
           c.svg ? h("div", { class: "gt-svg", role: "img", "aria-label": c.title + " diagram", html: c.svg }) : null,
           c.text ? h("p", null, c.text) : null,
+          c.steps ? lead(c.steps, "ol") : null, c.bullets ? lead(c.bullets, "ul") : null,
           c.html ? h("div", { class: "gt-html", html: c.html }) : null, keys));
       });
     }
@@ -177,11 +185,12 @@
     function onKey(e) { if (e.key === "Escape" && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.value)) close(); }
     function close() {
       document.removeEventListener("keydown", onKey); window.removeEventListener("hashchange", close);
-      el.remove(); document.body.classList.remove("gt-manual-open"); drawer = null;
+      el.remove(); document.body.classList.remove("gt-manual-open"); drawer = null; markManualBtn(id, false);
     }
     x.addEventListener("click", close);
     document.addEventListener("keydown", onKey); window.addEventListener("hashchange", close);
     drawer = { id, close };
+    markManualBtn(id, true);
     fill();
     return el;
   }
@@ -200,6 +209,7 @@
     const mk = (label, title, fn) => {
       const b = h("button", { type: "button", class: "action gt-btn", title }, h("span", { class: "label" }, label));
       b.addEventListener("click", fn);
+      if (label === "Quick Manual") { b.classList.add("gt-manual-btn"); b.setAttribute("data-gt", id); b.setAttribute("aria-expanded", drawer && drawer.id === id ? "true" : "false"); }
       return b;
     };
     const first = bar.firstChild;

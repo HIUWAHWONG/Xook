@@ -25,16 +25,16 @@
   };
 
   // ---------- Quick Manual diagrams ----------
-  const gatingSvg = svg(300, 120,
+  const gatingSvg = svg(300, 132,
     '<rect x="6" y="6" width="130" height="92" fill="none" stroke="currentColor" opacity=".4"/>' +
     dots(60, 58, 50, 34, 90, BLUE, 3) + dots(112, 80, 10, 10, 14, RED, 5) +
     '<ellipse cx="62" cy="56" rx="48" ry="34" fill="none" stroke="' + AMBER + '" stroke-width="1.8"/>' +
-    '<text x="6" y="112">FSC-A vs SSC-A: gate cells, leave debris out</text>' +
+    '<text x="6" y="112">FSC-A vs SSC-A</text><text x="6" y="125" opacity=".7">gate cells, leave debris out</text>' +
     '<path d="M138 56h22" stroke="currentColor"/><path d="M155 52l6 4-6 4" fill="none" stroke="currentColor"/>' +
     '<rect x="164" y="6" width="130" height="92" fill="none" stroke="currentColor" opacity=".4"/>' +
     '<path d="M174 90L286 14" stroke="currentColor" opacity=".25"/>' + dots(224, 52, 36, 7, 70, BLUE, 11) + dots(236, 34, 5, 12, 12, RED, 9) +
     '<polygon points="176,84 284,12 284,28 176,96" fill="none" stroke="' + AMBER + '" stroke-width="1.8"/>' +
-    '<text x="164" y="112">FSC-A vs FSC-H: keep the diagonal singlets</text>');
+    '<text x="164" y="112">FSC-A vs FSC-H</text><text x="164" y="125" opacity=".7">keep the diagonal singlets</text>');
   const stylesSvg = svg(300, 100,
     '<rect x="4" y="4" width="88" height="70" fill="none" stroke="currentColor" opacity=".4"/>' + dots(48, 40, 24, 18, 120, BLUE, 2) + '<text x="4" y="90">Pseudocolor</text>' +
     '<rect x="106" y="4" width="88" height="70" fill="none" stroke="currentColor" opacity=".4"/>' +
@@ -42,14 +42,14 @@
     '<rect x="208" y="4" width="88" height="70" fill="none" stroke="currentColor" opacity=".4"/>' +
     '<path d="M212 72C226 72 232 30 244 26S256 60 266 66 280 72 292 72" fill="' + BLUE + '" opacity=".35" stroke="' + BLUE + '"/>' +
     '<path d="M262 6v66" stroke="' + RED + '" stroke-width="1.6" stroke-dasharray="4 3"/><text x="266" y="16" fill="' + RED + '">cutoff</text><text x="208" y="90">1D marginal cutoff</text>');
-  const compSvg = svg(300, 110,
+  const compSvg = svg(300, 122,
     '<path d="M6 80C26 80 32 20 50 20S72 80 96 80" fill="none" stroke="' + GREEN + '" stroke-width="1.8"/>' +
     '<path d="M54 80C72 80 80 38 98 38S120 80 144 80" fill="none" stroke="' + AMBER + '" stroke-width="1.8"/>' +
-    '<text x="8" y="96">stain A (own detector)</text><text x="62" y="108" fill="' + AMBER + '">spillover into detector B</text>' +
+    '<text x="8" y="96">stain A (own detector)</text><text x="62" y="108" fill="' + AMBER + '">spillover into B</text>' +
     '<path d="M164 80C180 80 188 74 200 70S214 40 224 30S238 24 244 24S262 72 286 80" fill="' + BLUE + '" opacity=".25" stroke="' + BLUE + '"/>' +
     '<path d="M164 80C176 80 184 30 196 26S212 62 224 78" fill="' + GREEN + '" opacity=".3" stroke="' + GREEN + '"/>' +
     '<path d="M214 10v70" stroke="' + RED + '" stroke-width="1.6" stroke-dasharray="4 3"/><text x="170" y="12" fill="' + RED + '">FMO 99th percentile</text>' +
-    '<text x="164" y="96">FMO (green) sets where positive begins</text>');
+    '<text x="164" y="96">FMO (green) sets where</text><text x="164" y="109">positive begins</text>');
   const keysSvg = svg(300, 60,
     '<rect x="6" y="8" width="60" height="22" rx="4" fill="none" stroke="currentColor"/><text x="14" y="23">Ctrl+Z</text><text x="72" y="23">undo</text>' +
     '<rect x="116" y="8" width="60" height="22" rx="4" fill="none" stroke="currentColor"/><text x="124" y="23">Ctrl+Y</text><text x="182" y="23">redo</text>' +
@@ -68,21 +68,55 @@
     '<path d="M20 90C50 90 60 30 130 28" fill="none" stroke="' + BLUE + '" stroke-width="1.6"/><path d="M20 90C40 70 70 36 130 26" fill="none" stroke="' + AMBER + '" stroke-width="1.6" stroke-dasharray="4 2"/>' +
     '<text x="140" y="34" font-size="8" fill="' + BLUE + '">batch 1</text><text x="140" y="46" font-size="8" fill="' + AMBER + '">batch 2</text>' +
     '<path d="M180 90C210 66 240 40 285 28" fill="none" stroke="' + GREEN + '" stroke-width="2"/><text x="184" y="104" font-size="8">aligned (goal)</text>');
+  const workflowSvg = svg(300, 56, [["1", "Load"], ["2", "Gate"], ["3", "Cutoff"], ["4", "Export"]].map((q, i) =>
+    '<rect x="' + (6 + i * 74) + '" y="8" width="62" height="34" rx="6" fill="none" stroke="' + (i === 2 ? BLUE : "currentColor") + '" stroke-width="1.4"/>' +
+    '<text x="' + (14 + i * 74) + '" y="29" font-weight="700">' + q[0] + "  " + q[1] + "</text>" + (i < 3 ? '<path d="M' + (69 + i * 74) + ' 25h10" stroke="currentColor"/>' : "")).join(""));
   const FCS_MANUAL = [
+    { id: "workflow", title: "Four steps from file to figure", svg: workflowSvg,
+      text: "The shortest route through a typical panel.",
+      bullets: [["Step 1 \u2014 Load & Compensate", "Drop .fcs files (or open a demo), tag single-stain, unstained and FMO samples, then switch on Apply Compensation."],
+        ["Step 2 \u2014 Gate Debris & Singlets", "Click Auto Gates, or draw a Polygon on FSC-A vs SSC-A and then FSC-A vs FSC-H."],
+        ["Step 3 \u2014 Set Threshold / Polygon Gates", "Use Threshold Line for a positive cutoff, or Rectangle, Polygon and Quadrant for populations."],
+        ["Step 4 \u2014 Export Stats & Figures", "Copy or download the statistics table, then pin plots to the Figure Tray or build a panel in Figure Studio."]] },
     { id: "gating", title: "Debris and singlet gating", svg: gatingSvg,
-      text: "Start with FSC-A vs SSC-A and gate the main cell cloud, which leaves out debris near the origin. Inside that gate, plot FSC-A vs FSC-H and keep the events on the diagonal, because doublets sit above it with a larger area for the same height. Each new gate is drawn inside the selected population and is evaluated on every loaded FCS sample." },
+      text: "Gate the live cells first, then keep single cells. Each new gate is drawn inside the selected population and is evaluated on every loaded FCS sample.",
+      steps: [["Plot FSC-A vs SSC-A", "and gate the main cell cloud; debris sits near the origin."],
+        ["Open the cells gate", "then plot FSC-A vs FSC-H inside it."],
+        ["Keep the diagonal", "doublets lie above it, with a larger area for the same height."]] },
     { id: "styles", title: "Pseudocolor, Contour and 1D cutoff lines", svg: stylesSvg,
-      text: "The Plot style pills switch between pseudocolor density, contour lines and 1D histograms. On a 1D plot, or on the 1D density projected along a 2D axis, the Threshold Line tool places a cutoff: click once for a horizontal line, again for a vertical one. The readout shows the share of events above and below it while you drag." },
+      text: "The Plot style pills change how density is drawn; the cutoff line works on 1D data and on the marginal projections.",
+      steps: [["Pick a style", "Pseudocolor, Contour or 1D histogram from the Plot style pills."],
+        ["Click Threshold Line", "once for a horizontal line, again for a vertical one."],
+        ["Drag the line", "the readout shows the share of events above and below as you move it."]] },
     { id: "comp", title: "Compensation and FMO controls", svg: compSvg,
-      text: "Tag single-stain, unstained and FMO samples with the role menu in the sample strip, then estimate a spillover matrix from the single stains (QC & Compensation) or use the one embedded in the file. The Apply Compensation switch applies it everywhere. An FMO sample sets the positive threshold: the line sits at its 99th percentile inside the same gate path. Estimates need bright, well separated single-stain controls." },
+      text: "Compensation removes spillover; an FMO control sets where positive begins.",
+      steps: [["Tag the controls", "with the role menu in the sample strip: single-stain, unstained, FMO."],
+        ["Estimate or reuse a matrix", "from the single stains (QC & Compensation) or the one embedded in the file."],
+        ["Switch on Apply Compensation", "and it applies to every plot, gate and statistic."],
+        ["Place the cutoff at the FMO", "the line sits at its 99th percentile inside the same gate path. Estimates need bright, well separated single-stain controls."]] },
     { id: "heatmap", title: "Cluster marker heatmap and differential abundance", svg: heatSvg,
-      text: "After clustering in Models & High-Dim, the Cluster x marker heatmap shows the median asinh value of every marker per cluster as a Z score (per marker by default, or per cluster), in diverging or viridis colours, with the exact median in each cell's hover text; export it as SVG or PNG. With two or more FCS samples clustered together, name each sample's group (for example Control, Treated) under Differential cluster abundance: the table gives each cluster's percentage per group, the log2 fold change against the reference group and Welch / Mann-Whitney P values (ANOVA / Kruskal-Wallis for three or more groups). Each sample is one replicate, a test needs two samples per group, and nothing is corrected for the number of clusters." },
+      text: "Run clustering first (Models & High-Dim); the heatmap and the abundance table then use that result.",
+      steps: [["Read the heatmap", "each cell is the cluster median asinh value as a Z score (per marker by default, or per cluster); hover for the exact median; export SVG or PNG."],
+        ["Name the groups", "with two or more clustered samples, type each sample's group (for example Control, Treated) under Differential cluster abundance."],
+        ["Read the table", "percentage per group, log2 fold change against the reference group, and Welch / Mann-Whitney P values (ANOVA / Kruskal-Wallis for three or more groups)."],
+        ["Mind the limits", "each sample is one replicate, a test needs two samples per group, and nothing is corrected for the number of clusters."]] },
     { id: "override", title: "Per-sample gate override", svg: overrideSvg,
-      text: "Select a gate and switch on Override for This Sample to move its boundary for the FCS sample on screen only; every other sample keeps the global gate. Edits then change the custom boundary, and a pin next to the gate in the Gates list marks gates that carry custom boundaries (filled when the open sample uses one). Revert to Global drops it. Saved gate templates keep only the global boundary; overrides travel in the .xookflow archive. Overriding a gate per sample is a manual judgement: record why, because it changes what a population means between samples." },
+      text: "Move one gate for one sample without touching the others.",
+      steps: [["Select the gate", "then switch on Override for This Sample."],
+        ["Edit the boundary", "only the sample on screen changes; every other sample keeps the global gate."],
+        ["Look for the pin", "in the Gates list it marks gates with custom boundaries (filled when the open sample uses one)."],
+        ["Revert to Global", "drops the custom boundary. Templates keep only the global gate; overrides travel in the .xookflow archive. Record why you overrode: it changes what a population means between samples."]] },
     { id: "xookflow", title: "Save and restore a .xookflow session", svg: flowSvg,
-      text: "Templates & Merge > Save Session (.xookflow) writes one gzip-compressed JSON file with the samples (and, if ticked, their events), roles, compensation or unmixing settings, axis transforms, global and per-sample gates, batch alignment, the clustering result and the Figure Studio layout. Load Session (.xookflow) restores samples that are inside the file and matches the others by name. The older .xook.json keeps settings only. Archives with events can be large; untick the events to share only settings and results." },
+      text: "One gzip file holds the whole analysis; the older .xook.json keeps settings only.",
+      steps: [["Save Session (.xookflow)", "in Templates & Merge writes samples (events optional), roles, compensation or unmixing, axis transforms, gates, batch alignment, clustering and Figure Studio."],
+        ["Load Session (.xookflow)", "restores samples inside the file and matches the others by name."],
+        ["Untick the events", "to share only settings and results; archives with events can be large."]] },
     { id: "align", title: "Batch alignment", svg: alignSvg,
-      text: "In QC & Compensation > Batch Alignment, give every FCS sample a batch name and tick the reference (control) sample of each batch. Each fluorescence channel is then mapped, in asinh space, so the reference quantiles of every batch land on their average, with a piecewise-linear or monotone-spline curve. Switch it on before a pooled UMAP and clustering so batch offsets do not become clusters. It is a simplified per-channel version of CytoNorm; it cannot repair a batch that lost a population, and the .fcs files are never changed." },
+      text: "A simplified per-channel version of CytoNorm; it cannot repair a batch that lost a population, and the .fcs files are never changed.",
+      steps: [["Name the batches", "in QC & Compensation > Batch Alignment, one batch name per FCS sample."],
+        ["Tick the references", "the control sample of each batch."],
+        ["Pick a curve", "each fluorescence channel is mapped in asinh space so reference quantiles land on their average (piecewise-linear or monotone spline)."],
+        ["Align before clustering", "switch it on before a pooled UMAP so batch offsets do not become clusters."]] },
     { id: "keys", title: "Keyboard shortcuts", svg: keysSvg,
       text: "Shortcuts work in the Analyze & Gate workspace when no text field has focus. Double-click a gate label to rename it; double-click (or Enter) closes a polygon while drawing. Delete or Backspace removes the selected gate, not a single vertex.",
       keys: [["Ctrl+Z / Ctrl+Y", "Undo / redo a gate edit"], ["Delete / Backspace", "Delete the selected gate"], ["R / P / L / E", "Rectangle, polygon, lasso, ellipse"], ["M", "Magnetic density gate"], ["\u2190 / \u2192", "Previous / next FCS sample"], ["\u2191 / \u2193", "Parent / child gate"], ["Space", "Toggle Compare Overlay"], ["Esc", "Cancel drawing, close popovers"], ["?", "Full shortcut list"]] },

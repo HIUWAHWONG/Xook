@@ -1381,9 +1381,15 @@ test("Leiden clusters feed automatic phenotype labels and are labelled", () => {
 });
 
 // ---------- 5.17.0: single-screen workstation ----------
+test("FCS polish: grouped toolbar, sample count badge, header above the plot and a centred dropzone", () => {
+  const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
+  for (const re of [/"FCS Samples \(" \+ state\.tubes\.length/, /Select \.fcs Files/, /Drop \.fcs files here/, /Processed locally in your browser \(never uploaded\)/, /fcs-tbg-history/, /fcs-quick-accent/, /sampleTitle/, /fcs-axisbar/]) assert.match(src, re, String(re));
+  for (const re of [/\.fcs-tbg-history \{ margin-left: auto/, /\.fcs-is-empty \.fcs-axis/, /\.fcs-axisbar/, /\.fcs-plotbox \.fcs-plot-title \{ display: none/]) assert.match(css, re, String(re));
+});
+
 test("the viewer is a compact workstation with marginals, live cutoff readout, undo and on-axis controls", () => {
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
-  for (const re of [/Loaded FCS samples/, /Clear All/, /Apply Compensation/, /role: "switch"/, /Auto Gates/, /Threshold Line/, /\\u21a9 Undo/, /\\u21aa Redo/, /Reset View & Axes/, /Reset All Gates/, /\\u2190 Parent/, /function marginalBand/, /function drawLive/, /In Gate /, /Above /, /fcs-dim/, /Boolean \/ Templates/, /fcs-plotbox/, /state\.marginals = !!on/]) assert.match(src, re, String(re));
+  for (const re of [/FCS Samples \(/, /btn\("Clear", /, /Apply Compensation/, /role: "switch"/, /Auto Gates/, /Threshold Line/, /\\u21a9 Undo/, /\\u21aa Redo/, /Reset View & Axes/, /Reset All Gates/, /\\u2190 Parent/, /function marginalBand/, /function drawLive/, /In Gate /, /Above /, /fcs-dim/, /Boolean \/ Templates/, /fcs-plotbox/, /state\.marginals = !!on/]) assert.match(src, re, String(re));
   assert.match(src, /marginals: true/);
   for (const re of [/\.fcs-plotbox/, /\.fcs-compbar/, /\.fcs-switch-track/, /\.fcs-seg-btn/, /\.fcs-gate-pct/, /minmax\(0, 270px\)/]) assert.match(css, re, String(re));
   // The step banner and the gate-list paragraph no longer sit on the page.
