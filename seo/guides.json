@@ -1,7 +1,7 @@
 {
  "guide-qpcr-experimental-design-miqe": {
   "h1": "Complete Guide to qPCR Experimental Design, Primer Efficiency & MIQE Compliance",
-  "title": "qPCR Experimental Design & MIQE Guide | Xook",
+  "title": "qPCR Experimental Design & MIQE Guide for Beginners | Xook",
   "description": "A methods guide to qPCR: RNA quality, primer validation, standard-curve efficiency, reference genes, ddCt and Pfaffl calculations, replicates and a MIQE checklist.",
   "topic": "Gene expression",
   "tools": [
@@ -112,7 +112,7 @@
  },
  "guide-flow-cytometry-gating-mfi": {
   "h1": "Flow Cytometry Gating, Compensation & MFI: A Methods Guide",
-  "title": "Flow Cytometry Gating & MFI Guide | Xook",
+  "title": "Flow Cytometry Gating Strategy & MFI Analysis Guide | Xook",
   "description": "A methods guide to flow cytometry analysis: Time QC, doublet exclusion, compensation maths, asinh scaling, FMO controls, gating templates and how to report MFI.",
   "topic": "Flow cytometry",
   "tools": [
@@ -138,7 +138,7 @@
  },
  "guide-kaplan-meier-survival-analysis": {
   "h1": "Kaplan-Meier Survival Analysis: Censoring, Log-Rank Test & Hazard Ratio",
-  "title": "Kaplan-Meier Survival Analysis Guide | Xook",
+  "title": "Kaplan-Meier Survival Analysis Guide (Log-Rank Test) | Xook",
   "description": "How to build and read a Kaplan-Meier curve: censoring, Greenwood confidence bands, median survival, the log-rank test and what a hazard ratio really says.",
   "topic": "Statistics",
   "tools": [
@@ -150,7 +150,7 @@
  },
  "guide-roc-curve-auc-biomarkers": {
   "h1": "ROC Curves & AUC for Biomarkers: DeLong Intervals, Youden Cutoff & Predictive Values",
-  "title": "ROC Curve & AUC Guide for Biomarkers | Xook",
+  "title": "ROC Curve & AUC Guide for Biomarker Evaluation | Xook",
   "description": "How to build and read a ROC curve: what AUC means, DeLong confidence intervals, choosing a cutoff with Youden's index and why predictive values depend on prevalence.",
   "topic": "Statistics",
   "tools": [

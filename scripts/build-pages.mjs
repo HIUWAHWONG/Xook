@@ -691,7 +691,7 @@ for (const slug of refSlugs) {
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")
     .replace(/{{HTML_LANG}}/g, EN.htmlLang)
-    .replace(/{{TITLE}}/g, esc(`${refSlugs.length} Reference Tables - DNA & Protein Ladders, Restriction Enzymes | Xook`))
+    .replace(/{{TITLE}}/g, esc(`${refSlugs.length} Reference Tables: DNA & Protein Ladders, Enzymes | Xook`))
     .replace(/{{DESCRIPTION}}/g, esc(`Quick reference: band sizes for ${refSlugs.length - 10} common DNA and protein ladders, and `
       + "recognition site, overhang, buffer and heat inactivation for 10 restriction enzymes."))
     .replace(/{{CANONICAL}}/g, SITE + "/reference")
@@ -820,7 +820,7 @@ for (const slug of guideSlugs) {
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")
     .replace(/{{HTML_LANG}}/g, EN.htmlLang)
-    .replace(/{{TITLE}}/g, esc("Protocols & Guides: Wet-Lab Methods | Xook"))
+    .replace(/{{TITLE}}/g, esc("Protocols & Guides: Wet-Lab Methods & Analysis | Xook"))
     .replace(/{{DESCRIPTION}}/g, esc(`${guideSlugs.length} long-form methodology guides: qPCR design, Western blot normalisation, cloning, SPRI bead selection, journal figures, lab automation, buffers, IC50 analysis, flow cytometry, statistics, survival and ROC analysis.`))
     .replace(/{{CANONICAL}}/g, SITE + "/guides")
     .replace(/{{SITE}}/g, SITE)
