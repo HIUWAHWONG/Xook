@@ -233,12 +233,12 @@
           + ") for the guide " + E.cleanGuide(guideIn.value).slice(0, 20) + " (" + res.site.strand + " strand; cut placed 3 bp from the PAM). "
           + "Downstream of the cut, the edited trace was modelled as a non-negative least-squares mixture of the control trace shifted by \u221210 to +10 bases, using peak heights at the base-call positions "
           + "(fit window of " + res.windowLength + " bases starting " + res.windowStart + " bases after the cut; fit R2 = " + res.r2.toFixed(2) + "). "
-          + "This is a simplified decomposition after the approach of " + cite("brinkman2014", "hsiau2019") + ", not a reimplementation of either method, and its values are not interchangeable with theirs. "
+          + "This is a simplified decomposition after the approach of " + cite("brinkman2014", "conant2022") + ", not a reimplementation of either method, and its values are not interchangeable with theirs. "
           + "Inserted sequence is not modelled, no significance test is applied, and estimates below about 5% cannot be distinguished from noise; key results should be confirmed by amplicon sequencing."]));
         results.appendChild(mRow.el);
 
         results.appendChild(hx("p", "<b>An estimate, not a validated pipeline.</b> This is a simplified decomposition after the approach of "
-          + "Brinkman et al. 2014 and Hsiau et al. 2019: it fits shifted copies of the control trace to the edited trace "
+          + "Brinkman et al. 2014 and Conant et al. 2022: it fits shifted copies of the control trace to the edited trace "
           + "downstream of the cut by non-negative least squares. It reads peak heights at the base-call positions only, fits indels from "
           + "&minus;10 to +10 bp (the plot axis is wider, and sizes outside the fit are marked not fitted), ignores inserted sequence and has no significance test. "
           + "Below about 5% it cannot tell editing from noise; confirm anything that matters by amplicon sequencing.", { class: "note" }));

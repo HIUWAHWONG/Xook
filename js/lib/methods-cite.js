@@ -67,8 +67,6 @@
       full: "Gibson, D. G. et al. Enzymatic assembly of DNA molecules up to several hundred kilobases. Nat. Methods 6, 343–345 (2009). doi:10.1038/nmeth.1318", doi: "10.1038/nmeth.1318" },
     conant2022: { short: "Conant et al., 2022",
       full: "Conant, D. et al. Inference of CRISPR edits from Sanger trace data. CRISPR J. 5, 123–130 (2022). doi:10.1089/crispr.2021.0113", doi: "10.1089/crispr.2021.0113" },
-    hsiau2019: { short: "Hsiau et al., 2019",
-      full: "Hsiau, T. et al. Inference of CRISPR edits from Sanger trace data. CRISPR J. 2, 394–407 (2019). doi:10.1089/crispr.2019.0029", doi: "10.1089/crispr.2019.0029" },
     doench2016: { short: "Doench et al., 2016",
       full: "Doench, J. G. et al. Optimized sgRNA design to maximize activity and minimize off-target effects of CRISPR-Cas9. Nat. Biotechnol. 34, 184–191 (2016). doi:10.1038/nbt.3437", doi: "10.1038/nbt.3437" },
     hsu2013: { short: "Hsu et al., 2013",

@@ -1,6 +1,6 @@
 /* Sanger CRISPR editing analysis: a simplified trace decomposition.
  *
- * Idea (Brinkman et al. 2014; Hsiau et al. 2019): a Cas9 cut is repaired into a mixture of
+ * Idea (Brinkman et al. 2014; Conant et al. 2022): a Cas9 cut is repaired into a mixture of
  * alleles that agree upstream of the cut and are shifted copies of the wild-type sequence downstream.
  * The edited Sanger trace is therefore, downstream of the cut, a weighted sum of the control trace
  * shifted by -10 ... +10 bases. Fitting those weights with non-negative least squares gives the indel

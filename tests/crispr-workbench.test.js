@@ -99,7 +99,7 @@ test("the two CRISPR tours and manuals are registered with the requested steps",
 
 test("method cards state formulas, scope and cite the supplied DOIs", () => {
   const edit = JSON.stringify(TC.CRISPR_EDIT_METHODS), guide = JSON.stringify(TC.CRISPR_METHODS);
-  ["10.1093/nar/gku936", "10.1089/crispr.2019.0029"].forEach((d) => assert.ok(edit.includes('href=\\"https://doi.org/' + d), d));
+  ["10.1093/nar/gku936", "10.1089/crispr.2021.0113"].forEach((d) => assert.ok(edit.includes('href=\\"https://doi.org/' + d), d));
   ["10.1038/nbt.3437", "10.1038/nbt.2647"].forEach((d) => assert.ok(guide.includes('href=\\"https://doi.org/' + d), d));
   assert.ok(/min<sub>/.test(edit) && /Lawson/.test(edit) && /frameshift/.test(edit) && /100% &minus;/.test(edit));
   assert.ok(/only the sequence you pasted|cannot see off-target sites elsewhere/.test(guide) && /not the trained model/.test(guide));
