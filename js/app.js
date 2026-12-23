@@ -1077,7 +1077,7 @@
   // ---------- Today's Bench Log ----------
   const BLOG = XK.benchLog;
   let logDate = BLOG.dateKey();
-  const logLabel = h("span", { class: "log-count" }, "Bench Log");
+  const logLabel = h("span", { class: "log-count", "data-short": "Log" }, "Bench Log");
   const logBtn = h("button", { type: "button", class: "log-btn", "aria-expanded": "false", "aria-controls": "log-panel",
     title: "Open your 7-day Bench Log", "aria-label": "Open your 7-day Bench Log" }, logLabel);
   const logList = h("div", { class: "tubes-list log-list" });
@@ -1154,6 +1154,7 @@
     const today = BLOG.dateKey();
     const n = BLOG.count(today);
     logLabel.textContent = n ? "Bench Log (" + n + ")" : "Bench Log";
+    logLabel.setAttribute("data-short", n ? "Log (" + n + ")" : "Log");
     logBtn.classList.toggle("has-tubes", n > 0);
     if (logPanel.hasAttribute("hidden")) return;
     const days = BLOG.dates();

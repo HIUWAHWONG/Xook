@@ -418,6 +418,81 @@
     return { nx, ny, grid: g, max, x0, x1, y0, y1 };
   }
 
+  /**
+   * Gaussian-smoothed 2D kernel density on an nx x ny grid, from every event passed in (not a display subsample).
+   * Events are binned, then blurred by a separable Gaussian of sigma = `sigma` bins (default 1.6) truncated at 3 sigma.
+   * Returns {nx, ny, grid, max, x0, x1, y0, y1, n} with grid in events per cell (a smoothed count).
+   */
+  function kdeGrid(xs, ys, x0, x1, y0, y1, nx, ny, sigma) {
+    const s = sigma > 0 ? sigma : 1.6;
+    const g = new Float32Array(nx * ny);
+    const sx = nx / (x1 - x0), sy = ny / (y1 - y0);
+    let n = 0;
+    for (let i = 0; i < xs.length; i++) {
+      const bx = Math.floor((xs[i] - x0) * sx), by = Math.floor((ys[i] - y0) * sy);
+      if (bx >= 0 && bx < nx && by >= 0 && by < ny) { g[by * nx + bx]++; n++; }
+    }
+    const r = Math.max(1, Math.ceil(3 * s)), k = new Float64Array(2 * r + 1);
+    let ks = 0;
+    for (let i = -r; i <= r; i++) { k[i + r] = Math.exp(-(i * i) / (2 * s * s)); ks += k[i + r]; }
+    for (let i = 0; i < k.length; i++) k[i] /= ks;
+    const tmp = new Float32Array(nx * ny);
+    for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+      let a = 0;
+      for (let j = -r; j <= r; j++) { const xx = x + j; if (xx >= 0 && xx < nx) a += g[y * nx + xx] * k[j + r]; }
+      tmp[y * nx + x] = a;
+    }
+    for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+      let a = 0;
+      for (let j = -r; j <= r; j++) { const yy = y + j; if (yy >= 0 && yy < ny) a += tmp[yy * nx + x] * k[j + r]; }
+      g[y * nx + x] = a;
+    }
+    let max = 0;
+    for (let i = 0; i < g.length; i++) if (g[i] > max) max = g[i];
+    return { nx, ny, grid: g, max, x0, x1, y0, y1, n };
+  }
+
+  /** Iso-density levels as fractions of the peak, used by the Contour and Filled Density plot types. */
+  const CONTOUR_LEVELS = [0.05, 0.1, 0.2, 0.4, 0.6, 0.8];
+
+  /**
+   * Closed iso-density rings at `level` (absolute density), in grid units: [[[x,y], ...], ...]. The grid is padded with a
+   * zero border first so that every ring closes, then marching-squares segments are chained end to end.
+   */
+  function contourRings(d, level) {
+    const nx = d.nx + 2, ny = d.ny + 2, grid = new Float32Array(nx * ny);
+    for (let y = 0; y < d.ny; y++) for (let x = 0; x < d.nx; x++) grid[(y + 1) * nx + x + 1] = d.grid[y * d.nx + x];
+    const segs = contourSegments({ nx, ny, grid }, level);
+    const key = (x, y) => Math.round(x * 1000) + "," + Math.round(y * 1000);
+    const ends = new Map();
+    segs.forEach((s, i) => {
+      [key(s[0], s[1]), key(s[2], s[3])].forEach((kk) => { if (!ends.has(kk)) ends.set(kk, []); ends.get(kk).push(i); });
+    });
+    const used = new Uint8Array(segs.length), rings = [];
+    const clamp = (p) => [Math.min(d.nx, Math.max(0, p[0] - 1)), Math.min(d.ny, Math.max(0, p[1] - 1))];
+    for (let i = 0; i < segs.length; i++) {
+      if (used[i]) continue;
+      used[i] = 1;
+      const pts = [[segs[i][0], segs[i][1]], [segs[i][2], segs[i][3]]];
+      for (;;) {
+        const tail = pts[pts.length - 1], cand = ends.get(key(tail[0], tail[1])) || [];
+        let nxt = -1;
+        for (const c of cand) if (!used[c]) { nxt = c; break; }
+        if (nxt < 0) break;
+        used[nxt] = 1;
+        const s = segs[nxt];
+        pts.push(key(s[0], s[1]) === key(tail[0], tail[1]) ? [s[2], s[3]] : [s[0], s[1]]);
+      }
+      if (pts.length > 2) rings.push(pts.map(clamp));
+    }
+    return rings;
+  }
+
+  /** Ridgeline layout: the vertical offset of sample k of n so each curve of height `h` (0..1) stacks with `step`. */
+  function ridgeOffsets(n, step) {
+    return Array.from({ length: n }, (_, k) => k * step);
+  }
+
   /** Marching-squares segments for one level of a density grid, in grid units: [[x1,y1,x2,y2], ...]. */
   function contourSegments(d, level) {
     const { nx, ny, grid } = d;
@@ -697,7 +772,7 @@
   }
 
   XK.fcsGate = { DEFAULT_COFACTOR, SUBSAMPLE_ABOVE, KINDS, transformFn, inverseFn, axisTicks, axisView, fmtLinear, quantile, sortedValues,
-    subsampleIndices, pointInPolygon, applyGate, gateMasks, booleanOp, boolLabel, BOOL_OPS, channelStats, robustScale, stainIndex, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid,
+    subsampleIndices, pointInPolygon, applyGate, gateMasks, booleanOp, boolLabel, BOOL_OPS, channelStats, robustScale, stainIndex, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid, kdeGrid, contourRings, CONTOUR_LEVELS, ridgeOffsets,
     contourSegments, histogram, autoThreshold, spilloverFromSingleStains, compToJSON, compFromJSON, templateToJSON, templateFromJSON,
     batchCSV, simulateTube, demoDatasets, TEMPLATE_SCHEMA, COMP_SCHEMA };
 })(typeof globalThis !== "undefined" ? globalThis : this);

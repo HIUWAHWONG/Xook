@@ -637,3 +637,55 @@ test("the demo dye tubes and cycle tubes are internally consistent", () => {
   const t = d.cycle.tubes[0].ds;
   assert.ok(t.channels.some((c) => c.name === "PI-A") && t.columns.every((c) => c.length === t.count));
 });
+
+test("kdeGrid builds a smoothed density from every event and conserves counts", () => {
+  const rnd = (() => { let a = 12345; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; })();
+  const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+  const xs = [], ys = [];
+  for (let i = 0; i < 20000; i++) { xs.push(50 + 8 * gauss()); ys.push(50 + 8 * gauss()); }
+  const d = G.kdeGrid(xs, ys, 0, 100, 0, 100, 80, 80);
+  assert.strictEqual(d.nx, 80);
+  assert.strictEqual(d.n, 20000);
+  let sum = 0, best = -1, bi = 0;
+  for (let i = 0; i < d.grid.length; i++) { sum += d.grid[i]; if (d.grid[i] > best) { best = d.grid[i]; bi = i; } }
+  assert.ok(Math.abs(sum - 20000) < 20, "smoothing keeps the total (edge loss only): " + sum);
+  assert.ok(Math.abs((bi % 80) - 40) <= 2 && Math.abs(Math.floor(bi / 80) - 40) <= 2, "the peak sits at the population centre");
+  assert.strictEqual(d.max, best);
+});
+
+test("contourRings returns closed nested rings that shrink with the level", () => {
+  const xs = [], ys = [];
+  for (let i = 0; i < 4000; i++) { const a = i * 2.399963, r = 12 * Math.sqrt((i % 1000) / 1000); xs.push(50 + r * Math.cos(a)); ys.push(50 + r * Math.sin(a)); }
+  const d = G.kdeGrid(xs, ys, 0, 100, 0, 100, 80, 80);
+  assert.deepStrictEqual(Array.from(G.CONTOUR_LEVELS), [0.05, 0.1, 0.2, 0.4, 0.6, 0.8]);
+  const area = (r) => { let a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; };
+  let prev = Infinity;
+  for (const lv of G.CONTOUR_LEVELS) {
+    const rings = G.contourRings(d, d.max * lv);
+    assert.ok(rings.length >= 1, "a ring exists at " + lv);
+    const first = rings[0], a = first[0], b = first[first.length - 1];
+    assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6, "ring is closed at " + lv);
+    const big = Math.max.apply(null, rings.map(area));
+    assert.ok(big < prev, "higher level encloses less area");
+    prev = big;
+  }
+});
+
+test("a density that touches the grid edge still yields a closed ring inside the plot box", () => {
+  const xs = [], ys = [];
+  for (let i = 0; i < 500; i++) { xs.push(1 + (i % 10) * 0.2); ys.push(1 + Math.floor(i / 50) * 0.2); }
+  const d = G.kdeGrid(xs, ys, 0, 100, 0, 100, 80, 80);
+  const rings = G.contourRings(d, d.max * 0.2);
+  assert.ok(rings.length >= 1);
+  for (const r of rings) for (const p of r) assert.ok(p[0] >= 0 && p[0] <= 80 && p[1] >= 0 && p[1] <= 80);
+});
+
+test("the viewer wires Plot type, staggered offset, the legend strip and the compact scope note", () => {
+  const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
+  assert.match(src, /value: "filled", label: "Filled density"/);
+  assert.match(src, /Contour \+ outliers/);
+  assert.match(src, /value: "stagger", label: "Staggered offset"/);
+  assert.match(src, /fcs-legend-strip/);
+  assert.match(css, /scroll-snap-type: x mandatory/);
+  assert.match(css, /\.fcs-scope > summary/);
+});

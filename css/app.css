@@ -1672,3 +1672,38 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .sync-badge[hidden] { display: none; }
 /* The drawers can now carry a batch bar and a guide card: keep them inside the window and let them scroll. */
 .tubes-panel, .log-panel { max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
+
+/* ---------- 5.8.0: FCS sample strip, toolbar and scope notes on phones and tablets; compact Log label ---------- */
+.fcs-scope > summary { display: none; }
+.fcs-scope-text { display: inline; }
+@media (max-width: 1024px) {
+  .fcs-strip { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scroll-padding: 0 12px; padding-right: 12px; overscroll-behavior-x: contain; }
+  .fcs-tube { scroll-snap-align: start; }
+}
+@media (max-width: 640px) {
+  .topbar { overflow-x: clip; }
+  .fcs-tube { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "dot name del" "meta meta role"; align-items: center;
+    column-gap: 8px; row-gap: 6px; min-width: 240px; max-width: 82vw; padding: 8px 10px; }
+  .fcs-tube-body, .fcs-tube-sub { display: contents; }
+  .fcs-tube-dot { grid-area: dot; margin-top: 0; }
+  .fcs-tube-name { grid-area: name; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+  .fcs-tube-edit { grid-area: name; width: 100%; }
+  .fcs-tube-del { grid-area: del; position: static; justify-self: end; }
+  .fcs-tube-meta { grid-area: meta; }
+  .fcs-tube-role { grid-area: role; justify-self: end; width: auto; max-width: none; flex: none; min-height: 32px; padding-right: 22px; }
+  .fcs-stripwrap { flex-wrap: wrap; }
+  .fcs-stripwrap .fcs-strip { flex: 1 1 100%; }
+  .fcs-add { align-self: flex-start; }
+  .fcs-toolbar .btn, .fcs-tools .btn, .fcs-tabs .fcs-tab, .fcs-add { min-height: 36px; }
+  .fcs-toolbar, .fcs-tools { max-width: 100%; }
+  /* Verbose model-scope paragraphs fold behind a small info toggle so samples and plots stay above the fold. */
+  .fcs-scope > summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-height: 32px; color: var(--accent); font-size: 13px; list-style: none; }
+  .fcs-scope > summary::-webkit-details-marker { display: none; }
+  .fcs-scope[open] > summary { margin-bottom: 4px; }
+  .fcs-scope-text { display: block; }
+}
+@media (max-width: 380px) {
+  /* Ultra-narrow phones: the Bench Log button shows a compact "Log" label (the full name stays in the aria-label). */
+  .log-btn .log-count { font-size: 0; }
+  .log-btn .log-count::before { content: attr(data-short); font-size: 12.5px; }
+}
