@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-Xook has 78 free browser-based calculators and tools, 12 methodology guides, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+Xook has 78 free browser-based calculators and tools, 15 methodology guides, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
 
 ## Solutions & buffers
 
@@ -117,6 +117,9 @@ Xook has 78 free browser-based calculators and tools, 12 methodology guides, 40 
 - [Laboratory Buffer Preparation: Henderson-Hasselbalch, Temperature Drift & Ionic Strength](https://xook.uk/guide-buffer-preparation-ph-ionic-strength): Henderson-Hasselbalch calculations with worked phosphate and Tris examples, the temperature drift of pH, ionic strength and bench practice for buffers.
 - [Cell Culture Seeding Density, Hemocytometer Viability & 4PL Dose-Response IC50 Analysis](https://xook.uk/guide-cell-culture-seeding-viability-ic50): Haemocytometer counts, trypan blue viability, seeding volumes, doubling time, dose series design and four-parameter logistic IC50 fitting.
 - [Flow Cytometry Gating, Compensation & MFI: A Methods Guide](https://xook.uk/guide-flow-cytometry-gating-mfi): A methods guide to flow cytometry analysis: Time QC, doublet exclusion, compensation maths, asinh scaling, FMO controls, gating templates and how to report MFI.
+- [Stain Index & Antibody Titration: Choosing the Optimal Antibody Concentration](https://xook.uk/guide-stain-index-antibody-titration): How to calculate the Stain Index, run an antibody titration, pick the optimal concentration and tell signal-to-noise from nonspecific background, with a quick calculator.
+- [Spectral Unmixing, Autofluorescence & Spillover Spreading in Panel Design](https://xook.uk/guide-spectral-unmixing-autofluorescence): Full-spectrum unmixing with OLS and WLS, autofluorescence extraction from unstained controls, the spillover spreading matrix and a table for troubleshooting compensation.
+- [High-Dimensional Cytometry: asinh Cofactors, UMAP, Leiden Clustering & Pseudotime](https://xook.uk/guide-high-dimensional-umap-leiden-cytometry): Choose asinh cofactors, run UMAP, compare Louvain and Leiden for rare subsets, label clusters by marker signature and order cells along a principal-curve trajectory.
 - [Choosing a Statistical Test: Normality, Welch vs Student t Test & Multiple Comparisons](https://xook.uk/guide-biostatistics-test-selection): How to pick a t test, ANOVA or rank test: checking normality and variance, Welch vs Student, small-sample limits and Tukey, Dunnett or Dunn corrections.
 - [Kaplan-Meier Survival Analysis: Censoring, Log-Rank Test & Hazard Ratio](https://xook.uk/guide-kaplan-meier-survival-analysis): How to build and read a Kaplan-Meier curve: censoring, Greenwood confidence bands, median survival, the log-rank test and what a hazard ratio really says.
 - [ROC Curves & AUC for Biomarkers: DeLong Intervals, Youden Cutoff & Predictive Values](https://xook.uk/guide-roc-curve-auc-biomarkers): How to build and read a ROC curve: what AUC means, DeLong confidence intervals, choosing a cutoff with Youden's index and why predictive values depend on prevalence.

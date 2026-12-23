@@ -1,0 +1,108 @@
+<p class="lead">An antibody that is too dilute gives a dim, poorly separated population; one that is too concentrated gives more background, uses more reagent and can stain the negative cells nonspecifically. A titration finds the concentration at which the positive population is as far from the negative one as it can get, measured against the spread of the negative cells. The Stain Index is the number most laboratories use to read that result. This guide explains what the index measures, how to run and read a titration, where the index misleads, and how to compute it for a whole panel in the <a href="fcs-viewer-calculator">FCS flow cytometry analyzer</a>. It is one of four guides on flow cytometry analysis; the others cover <a href="guide-flow-cytometry-gating-mfi.html">gating and MFI</a>, <a href="guide-spectral-unmixing-autofluorescence.html">spectral unmixing</a> and <a href="guide-high-dimensional-umap-leiden-cytometry.html">high-dimensional analysis</a>.</p>
+
+<h2>Why titrate at all</h2>
+<p>The concentration printed on a datasheet is a starting point set by the manufacturer for a typical cell number and a typical antigen density. Your cells may carry more or less antigen, your staining volume and cell number may differ, and a conjugate can lose activity as it ages. The aim of a titration is not the brightest signal, because signal keeps rising as antibody is added until the antigen is saturated. The aim is the best <em>separation</em>: the concentration that places the positive population farthest above the negative one while the negative cloud stays tight. Beyond that point more antibody adds background faster than it adds signal, and in a multicolour panel the extra background also spreads into neighbouring detectors.</p>
+
+<h2>The Stain Index</h2>
+<p>The Stain Index was introduced to compare fluorochrome conjugates by how well each separates positive from negative cells (Maecker et al., 2004). For a stained sample, take the central intensity of the positive population, the central intensity of the negative population, and the spread of the negative population:</p>
+<p style="text-align:center">SI = (MFI<sub>pos</sub> &minus; MFI<sub>neg</sub>) / (2 &times; rSD<sub>neg</sub>)</p>
+<p>The numerator is the distance between the two populations. The denominator is twice the standard deviation of the negative cells, so SI counts how many &ldquo;two-sigma widths&rdquo; of the negative cloud fit between the populations. A large distance is not enough on its own: if the negative cloud is broad, the populations overlap and the index falls. That is why a high concentration, with its raised and widened background, often scores lower than a moderate one.</p>
+<p>The Xook analyzer uses the median for the central value and a robust standard deviation, rSD = 1.4826 &times; MAD (the median absolute deviation from the median), for the spread. The constant makes the MAD equal to the standard deviation of a normal distribution, and the median and MAD are far less moved than the mean and SD by a few bright events or debris. This is a common variant of the published index, which used the standard deviation; the two agree when the negative population is close to normal and differ when it has a tail. State which you used. All values are taken on compensated, linear intensities, never on the displayed axis scale, so changing the asinh cofactor does not change the index.</p>
+
+<h2>Quick Stain Index calculator</h2>
+<p>Enter the medians and the negative spread for up to six dilutions of one antibody. The row with the highest index is marked. The numbers stay in your browser.</p>
+<div class="card" id="si-quick">
+<table class="tk-table" id="si-table">
+<thead><tr><th>Dilution or &micro;g/mL</th><th>Positive median</th><th>Negative median</th><th>rSD negative</th><th>Stain Index</th></tr></thead>
+<tbody></tbody></table>
+<p class="hint" id="si-note">Fill the first columns; the index is computed as you type. Use compensated linear values from the same gate on each tube.</p>
+</div>
+<script>
+(function () {
+  var body = document.querySelector("#si-table tbody");
+  if (!body) return;
+  var rows = [];
+  function cell(input) { var td = document.createElement("td"); td.appendChild(input); return td; }
+  function field(type, label) {
+    var i = document.createElement("input");
+    i.type = type; i.setAttribute("aria-label", label); i.style.width = "100%"; i.autocomplete = "off";
+    if (type === "number") { i.step = "any"; i.inputMode = "decimal"; }
+    return i;
+  }
+  function update() {
+    var best = -Infinity, bestRow = null;
+    rows.forEach(function (r) {
+      var pos = parseFloat(r.pos.value), neg = parseFloat(r.neg.value), sd = parseFloat(r.sd.value);
+      var ok = isFinite(pos) && isFinite(neg) && isFinite(sd) && sd > 0;
+      r.out.textContent = ok ? ((pos - neg) / (2 * sd)).toFixed(1) : "\u2013";
+      r.tr.style.fontWeight = "";
+      if (ok && (pos - neg) / (2 * sd) > best) { best = (pos - neg) / (2 * sd); bestRow = r; }
+    });
+    if (bestRow) bestRow.tr.style.fontWeight = "700";
+    var note = document.getElementById("si-note");
+    if (note) note.textContent = bestRow
+      ? "Highest index: " + (bestRow.lab.value || "row " + (rows.indexOf(bestRow) + 1)) + " (" + best.toFixed(1) + "). Check the plot before choosing, and prefer the lowest concentration whose index is close to the maximum."
+      : "Fill the first columns; the index is computed as you type. Use compensated linear values from the same gate on each tube.";
+  }
+  for (var n = 0; n < 6; n++) {
+    var r = { tr: document.createElement("tr"), lab: field("text", "Dilution " + (n + 1)), pos: field("number", "Positive median " + (n + 1)),
+      neg: field("number", "Negative median " + (n + 1)), sd: field("number", "Negative rSD " + (n + 1)), out: document.createElement("td") };
+    [r.lab, r.pos, r.neg, r.sd].forEach(function (f) { r.tr.appendChild(cell(f)); f.addEventListener("input", update); });
+    r.tr.appendChild(r.out); r.out.textContent = "\u2013";
+    body.appendChild(r.tr); rows.push(r);
+  }
+})();
+</script>
+<p>This is a calculator for a number you already have. To get the medians and the negative spread from files, load each titration tube into the analyzer, draw an interval gate on the stained channel and read the value from <strong>QC &amp; Compensation &rarr; Stain Index (SI) Table</strong>, or from the Stain Index column of the batch statistics. <a class="btn primary" href="fcs-viewer-calculator">Open the FCS analyzer</a></p>
+
+<h2>Running a titration</h2>
+<ol>
+<li><strong>Pick the cells.</strong> Use the sample type of the real experiment, with a population that expresses the target and one that does not. Stimulated and resting cells, or a knock-out line, are good pairs. If no clear negative exists, an FMO or unstained control defines one, but the index then reflects background rather than a true negative population.</li>
+<li><strong>Dilute in series.</strong> Twofold dilutions across 8 points starting at about four times the datasheet concentration cover the range. Keep the cell number and the staining volume identical in every tube, because antibody is consumed by cells: the concentration that matters is the one at the end of staining, with the same cells per millilitre as the real experiment.</li>
+<li><strong>Treat all tubes alike.</strong> Same incubation time and temperature, same wash, same fixation, same acquisition settings. Record the voltage or gain; a change in detector setting changes both medians and the spread.</li>
+<li><strong>Gate the same way.</strong> Apply one gating template to every tube so that only the antibody concentration varies: time, cells, singlets, live cells and then the parent of the marker.</li>
+<li><strong>Compute and plot.</strong> Plot SI against concentration on a log axis. The curve rises, flattens and often falls.</li>
+</ol>
+
+<h2>Choosing the concentration</h2>
+<p>Choose the lowest concentration whose index is close to the maximum, not the single highest point. The top of the curve is usually flat, so two or three dilutions score nearly the same. The cheapest of them saves reagent, lowers the nonspecific signal, and leaves headroom for tubes with more cells. A drop on the right side of the curve is the signature of excess antibody: the negative median and spread rise. A curve that keeps rising to the highest concentration means the range was too narrow, and the titration must be extended.</p>
+<table class="tk-table">
+<thead><tr><th>What you see</th><th>Likely meaning</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>SI peaks, then falls</td><td>Excess antibody raises background and the negative spread</td><td>Use the dilution at or just above the peak</td></tr>
+<tr><td>SI rises across the whole range</td><td>The top concentration is still sub-saturating</td><td>Extend the series to higher concentrations</td></tr>
+<tr><td>SI is low at every point</td><td>Low antigen density, a weak fluorochrome or a poor negative</td><td>Consider a brighter fluorochrome or another clone</td></tr>
+<tr><td>Positive median is flat but negative spread grows</td><td>Saturation reached, nonspecific binding increasing</td><td>Move to the first saturating dilution</td></tr>
+<tr><td>SI differs between replicates</td><td>Few events or an unstable gate</td><td>Acquire more events and use a fixed gate</td></tr>
+</tbody></table>
+
+<h2>Signal-to-noise versus nonspecific background</h2>
+<p>The Stain Index is a signal-to-noise ratio in which the noise is the spread of the negative cells. It cannot tell whether that spread is instrument noise, autofluorescence, spillover from other fluorochromes or nonspecific antibody binding, and these have different remedies. Instrument noise is set by the detector and does not depend on the antibody. Spillover from other dyes changes with the panel, which is why a conjugate titrated alone can behave differently in the full panel; see the guide on <a href="guide-spectral-unmixing-autofluorescence.html">spillover and autofluorescence</a>. Nonspecific binding rises with antibody concentration and can be reduced by blocking Fc receptors, by washing, or by using less antibody, which is exactly what the titration finds.</p>
+<p>Because the index divides by the negative spread, a dim reagent with a very tight negative cloud can score above a bright one with a wide cloud. That is a legitimate comparison for sensitivity, but a rare population still needs a clear gap, so look at the plot as well as the number.</p>
+
+<h2>Limits of the index</h2>
+<ul>
+<li>It describes <em>separation</em>, not positivity. A positive gate should still be set with an FMO control (Maecker and Trotter, 2006).</li>
+<li>It depends on the negative population you choose. If the &ldquo;negative&rdquo; contains weakly positive cells, the spread is inflated and the index drops; state the gate you used.</li>
+<li>It is computed per detector setting. Two instruments or two voltages give different numbers for the same reagent, so compare indices only within one setup.</li>
+<li>A population with fewer than a few hundred events gives a noisy median and spread; quote the event count.</li>
+<li>Where the positive population is not a separate peak but a shoulder, the median of a gate is partly decided by where the gate was drawn.</li>
+<li>It says nothing about the biology: a higher index does not mean a higher frequency of positive cells.</li>
+</ul>
+
+<h2>Using the index to compare fluorochromes and set up a panel</h2>
+<p>Because the index is built from a distance and a spread, the same antibody on different fluorochromes can be compared directly, provided every tube was acquired at its own optimised detector setting. This is how bright fluorochromes are assigned to dim antigens: a low-density target gets the conjugate with the highest index, an abundant target can use a dimmer dye. In a multicolour panel the full-panel index is always the one that matters, since spreading from other colours raises the negative spread of each detector. The spillover spreading matrix quantifies that effect (Nguyen et al., 2013) and is computed in the same QC tab as the Stain Index table.</p>
+
+<h2>What to report</h2>
+<p>A methods section should give the antibody clone and conjugate, the dilutions tested, the final concentration chosen, the cell number and volume at staining, the instrument and detector settings, the gating path, the definition of the negative population, and how the index was computed (median and robust SD or mean and SD). The Copy Methods button of the analyzer writes the parts the software knows and leaves square brackets for the rest.</p>
+
+<h2>Scope of the calculation</h2>
+<p>The Stain Index here is a descriptive statistic computed from the events of two gated populations. It is not a binding model, does not estimate affinity or saturation, and is only comparable between tubes that were stained, acquired and gated in the same way. For Research Use Only (RUO): the analyzer is not a diagnostic device and has not been validated for clinical decisions.</p>
+
+<h2 id="references">References</h2>
+<ol>
+  <li>Maecker HT, Frey T, Nomura LE, Trotter J. Selecting fluorochrome conjugates for maximum sensitivity. <em>Cytometry Part A</em>. 2004;62A(2):169&ndash;173. doi:<a href="https://doi.org/10.1002/cyto.a.20092" rel="noopener">10.1002/cyto.a.20092</a></li>
+  <li>Maecker HT, Trotter J. Flow cytometry controls, instrument setup, and the determination of positivity. <em>Cytometry Part A</em>. 2006;69A(9):1037&ndash;1042. doi:<a href="https://doi.org/10.1002/cyto.a.20333" rel="noopener">10.1002/cyto.a.20333</a></li>
+  <li>Nguyen R, Perfetto S, Mahnke YD, Chattopadhyay P, Roederer M. Quantifying spillover spreading for comparing instrument performance and aiding in multicolor panel design. <em>Cytometry Part A</em>. 2013;83(3):306&ndash;315. doi:<a href="https://doi.org/10.1002/cyto.a.22251" rel="noopener">10.1002/cyto.a.22251</a></li>
+  <li>Cossarizza A, Chang HD, Radbruch A, et al. Guidelines for the use of flow cytometry and cell sorting in immunological studies (second edition). <em>European Journal of Immunology</em>. 2019;49(10):1457&ndash;1973. doi:<a href="https://doi.org/10.1002/eji.201970107" rel="noopener">10.1002/eji.201970107</a></li>
+</ol>

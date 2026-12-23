@@ -149,8 +149,12 @@ const verifyTag = verifyTokens
   .join("\n");
 
 const ROOT_REFS = ["manifest.webmanifest", "favicon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png", "icons/og-image.png"];
+// The support link is configured once, in js/lib/site-config.js; the static footers read it from there.
+const SUPPORT_URL = (read("js/lib/site-config.js").match(/var XOOK_SUPPORT_URL = "([^"]+)"/) || [])[1];
+if (!SUPPORT_URL) throw new Error("js/lib/site-config.js must define XOOK_SUPPORT_URL");
 const fingerprintHtml = (html, locale = EN) => {
   let out = html
+    .replace(/{{SUPPORT_URL}}/g, esc(SUPPORT_URL))
     .replace(/{{UP}}/g, locale.up)
     .replace('src="js/contact.js"', `src="${locale.up}js/contact.js"`)
     .replace('href="css/app.css"', `href="${localeAsset("css/app.css", locale)}"`)
@@ -275,6 +279,9 @@ const guideSlugs = Object.keys(GUIDES);
 const guideFile = (slug) => slug + ".html";
 const guideUrl = (slug) => SITE + "/" + slug;
 const GUIDE_DATE = "2026-12-22";
+// A guide written later than the first batch names its own date in seo/guides.json ("updated").
+const guideDate = (g) => g.updated || GUIDE_DATE;
+const guideUpdated = (g) => { const d = new Date(guideDate(g) + "T00:00:00Z"); return `${d.getUTCDate()} ${d.toLocaleString("en-GB", { month: "long", timeZone: "UTC" })} ${d.getUTCFullYear()}`; };
 
 // A shelf of the guides for the home page, written into the HTML so a crawler that runs no script sees it.
 function guideShelf(locale) {
@@ -424,7 +431,7 @@ for (const locale of LOCALES) {
     if (REFERENCE_TOOLS.includes(t.id)) info.push(referenceLinks(t.id, locale));
     const myGuides = guideSlugs.filter((g) => GUIDES[g].tools.includes(t.id));
     if (myGuides.length) {
-      info.push(`<h2>Guides that use this tool</h2>`, "<p>" + myGuides.map((g) => `<a href="${locale.up}${g}.html">${esc(GUIDES[g].h1)}</a>`).join("<br>") + "</p>");
+      info.push(`<h2>${myGuides.some((g) => GUIDES[g].cluster) ? "Related Methodology Guides" : "Guides that use this tool"}</h2>`, "<p>" + myGuides.map((g) => `<a href="${locale.up}${g}.html">${esc(GUIDES[g].h1)}</a>`).join("<br>") + "</p>");
     }
     info.push(`<p>${esc(S(locale, "tool.privacy"))}</p>`);
     info.push(`<h2>${esc(S(locale, "tool.related", { category: t.category.toLowerCase() }))}</h2>`,
@@ -707,7 +714,7 @@ for (const slug of refSlugs) {
 
 /* ---------------- methodology guides ----------------
  *
- * Twelve long-form guides (seo/guides/<slug>.html, metadata in seo/guides.json) and the hub that lists
+ * Long-form guides (seo/guides/<slug>.html, metadata in seo/guides.json) and the hub that lists
  * them. A guide is a TechArticle: a byline, a reading time, a table of contents built from its
  * headings, its own references, and links both ways to the calculators it explains. The text is
  * written in the source file; the page only adds the frame, so a number is never typed twice.
@@ -737,12 +744,17 @@ function guideBody(slug) {
     `<p class="guide-topic">${esc(g.topic)} &middot; Protocols &amp; Guides</p>`,
     `<h1 class="seo-h1">${esc(g.h1)}</h1>`,
     `<p class="guide-byline">Compiled by the <a href="about.html#editorial-policy">Xook Maintainer</a> &middot; Based on peer-reviewed molecular &amp; cell biology protocols</p>`,
-    `<p class="guide-meta"><span>${mins} min read</span> &middot; <span>${words.toLocaleString("en-US")} words</span> &middot; <span>Updated 22 December 2026</span></p>`,
+    `<p class="guide-meta"><span>${mins} min read</span> &middot; <span>${words.toLocaleString("en-US")} words</span> &middot; <span>Updated ${guideUpdated(g)}</span></p>`,
     `<nav class="guide-toc" aria-label="Contents"><h2 class="guide-toc-title">Contents</h2><ol>`
       + toc.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join("") + `</ol></nav>`,
     body,
     "<h2 id=\"calculators-for-this-guide\">Calculators for this guide</h2>",
     `<div class="tool-index"><p>${g.tools.map(toolLink).filter(Boolean).join(" &middot; ")}</p></div>`,
+    ...(g.cluster ? [
+      "<h2 id=\"related-methodology-guides\">Related Methodology Guides</h2>",
+      `<div class="recipe-grid">` + guideSlugs.filter((x) => x !== slug && GUIDES[x].cluster === g.cluster)
+        .map((x) => `<a class="recipe-card" href="${x}.html"><b>${esc(GUIDES[x].h1)}</b><span>${esc(GUIDES[x].description)}</span></a>`).join("\n") + `</div>`,
+    ] : []),
     `<p class="hint">Editorial note: this guide is compiled by the Xook Maintainer, is not itself peer reviewed, and cites published sources so that you can check it. Spotted a mistake? Tell us on the <a href="contact.html">contact page</a>. See the <a href="about.html#editorial-policy">editorial policy</a> and the <a href="terms.html">research disclaimer</a>.</p>`,
     "<h2 id=\"more-guides\">More guides</h2>",
     "<ul>\n" + others.map((o) => `  <li><a href="${o}.html">${esc(GUIDES[o].h1)}</a></li>`).join("\n") + "\n</ul>",
@@ -757,7 +769,7 @@ for (const slug of guideSlugs) {
   const jsonld = {
     "@context": "https://schema.org", "@type": "TechArticle", headline: g.h1, name: g.h1, description: g.description,
     url: guideUrl(slug), mainEntityOfPage: guideUrl(slug), inLanguage: EN.htmlLang,
-    datePublished: GUIDE_DATE, dateModified: GUIDE_DATE, wordCount: words,
+    datePublished: guideDate(g), dateModified: guideDate(g), wordCount: words,
     timeRequired: "PT" + Math.max(1, Math.round(words / READ_WPM)) + "M", articleSection: g.topic,
     proficiencyLevel: "Expert",
     author: { "@type": "Organization", name: "Xook Maintainer", url: SITE + "/about.html" },
@@ -795,7 +807,7 @@ for (const slug of guideSlugs) {
       itemListElement: guideSlugs.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: GUIDES[s].h1, url: guideUrl(s) })) },
   };
   const body = `<h1>Protocols &amp; Guides</h1>\n`
-    + `<p class="lead">Twelve long-form methodology guides for the wet lab and the analysis that follows it: experimental design, `
+    + `<p class="lead">${guideSlugs.length} long-form methodology guides for the wet lab and the analysis that follows it: experimental design, `
     + `normalisation, cloning, sequencing library clean-up, figures, automation, buffers, cell-based assays, flow cytometry, choosing a statistical test, survival curves and diagnostic ROC analysis. Each gives concrete `
     + `concentrations and equations, worked examples with real numbers, a troubleshooting table and a list of published references, `
     + `and links to the Xook calculators that do the arithmetic.</p>\n`

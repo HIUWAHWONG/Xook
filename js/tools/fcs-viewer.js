@@ -3485,6 +3485,18 @@
         });
         tabBtns[k] = b; tabBar.appendChild(b);
       });
+      // A quiet, dismissible note under the results. The link comes from js/lib/site-config.js; dismissal is remembered on this device only.
+      const SUPPORT_KEY = "xk.support.fcs.dismissed";
+      function supportStrip() {
+        let gone = false;
+        try { gone = localStorage.getItem(SUPPORT_KEY) === "1"; } catch (e) { /* storage blocked: show the note each time */ }
+        const url = (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook";
+        const strip = h("p", { class: "support-strip", hidden: gone },
+          "Xook runs 100% locally in your browser with open biostatistical methods and zero data uploads. If it saved you time on a figure or experiment, consider supporting ongoing tool development ",
+          h("a", { href: url, target: "_blank", rel: "noopener noreferrer", title: (XK.site && XK.site.supportLabel) || "Support Xook Development" }, "\u2192"),
+          h("button", { type: "button", class: "support-strip-x", "aria-label": "Dismiss", title: "Dismiss", onclick: () => { strip.hidden = true; try { localStorage.setItem(SUPPORT_KEY, "1"); } catch (e) { /* ignore */ } } }, "\u00d7"));
+        return strip;
+      }
       const exportBar = F.exportBar(exportSvg, "fcs-plot", [], { source: () => sourceData() });
       exportBar.classList.add("fcs-loaded-only");
       [crumbs, statusEl, legendEl].forEach((n) => n.classList.add("fcs-loaded-only"));
@@ -3589,7 +3601,7 @@
       const wrap = F.frame(root, {
         controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, panes.models, panes.fit, panes.cluster, panes.studio)],
         stage: [stripWrap, errorEl, stepsEl, badgeEl, h("div", { class: "fcs-sticky" }, crumbs, toolbar, thrBar, statusEl, stage, legendEl), sparkHost, qcHost, helpBox],
-        below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
+        below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el), supportStrip()), how),
       });
       wrap.classList.add("fcs-wrap");
       applyTab();

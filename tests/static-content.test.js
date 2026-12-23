@@ -36,9 +36,9 @@ test("the trust pages exist, say something, and every page links them in its foo
   }
 });
 
-test("the home page source links all twelve guides and carries an editorial overview", () => {
+test("the home page source links all guides and carries an editorial overview", () => {
   const html = read("index.html");
-  assert.strictEqual(guideSlugs.length, 12);
+  assert.strictEqual(guideSlugs.length, 15);
   for (const g of guideSlugs) assert.ok(html.includes(`href="${g}.html"`), "index.html does not link " + g);
   assert.ok(words(html) >= 900, "the home page source is thin");
   assert.ok(/<h2>Our mission/.test(html) && /How methods are verified/.test(html));

@@ -120,7 +120,49 @@
    "flow-cytometry-mfi",
    "flow-panel",
    "barplot"
-  ]
+  ],
+  "cluster": "flow"
+ },
+ "guide-stain-index-antibody-titration": {
+  "h1": "Stain Index & Antibody Titration: Choosing the Optimal Antibody Concentration",
+  "title": "Stain Index & Antibody Titration Guide | Xook",
+  "description": "How to calculate the Stain Index, run an antibody titration, pick the optimal concentration and tell signal-to-noise from nonspecific background, with a quick calculator.",
+  "topic": "Flow cytometry",
+  "cluster": "flow",
+  "tools": [
+   "fcs-viewer",
+   "flow-cytometry-mfi",
+   "flow-panel",
+   "antibody"
+  ],
+  "updated": "2026-12-23"
+ },
+ "guide-spectral-unmixing-autofluorescence": {
+  "h1": "Spectral Unmixing, Autofluorescence & Spillover Spreading in Panel Design",
+  "title": "Spectral Unmixing & Autofluorescence Guide | Xook",
+  "description": "Full-spectrum unmixing with OLS and WLS, autofluorescence extraction from unstained controls, the spillover spreading matrix and a table for troubleshooting compensation.",
+  "topic": "Flow cytometry",
+  "cluster": "flow",
+  "tools": [
+   "fcs-viewer",
+   "flow-panel",
+   "flow-cytometry-mfi"
+  ],
+  "updated": "2026-12-23"
+ },
+ "guide-high-dimensional-umap-leiden-cytometry": {
+  "h1": "High-Dimensional Cytometry: asinh Cofactors, UMAP, Leiden Clustering & Pseudotime",
+  "title": "High-Dimensional Cytometry UMAP & Leiden Guide | Xook",
+  "description": "Choose asinh cofactors, run UMAP, compare Louvain and Leiden for rare subsets, label clusters by marker signature and order cells along a principal-curve trajectory.",
+  "topic": "Flow cytometry",
+  "cluster": "flow",
+  "tools": [
+   "fcs-viewer",
+   "pca",
+   "heatmap",
+   "stat-test"
+  ],
+  "updated": "2026-12-23"
  },
  "guide-biostatistics-test-selection": {
   "h1": "Choosing a Statistical Test: Normality, Welch vs Student t Test & Multiple Comparisons",

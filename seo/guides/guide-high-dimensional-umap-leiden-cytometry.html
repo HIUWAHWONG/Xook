@@ -1,0 +1,64 @@
+<p class="lead">Once a panel has more than about ten markers, drawing every two-dimensional gate becomes slow and subjective, and populations that differ in a combination of markers are easy to miss. High-dimensional analysis embeds the cells in two dimensions, groups them by similarity and names the groups from their markers. This guide covers the choices that decide whether such an analysis can be trusted: the asinh cofactor, the neighbourhood graph, UMAP, the choice between Louvain and Leiden community detection for rare subsets, automatic phenotype labels and principal-curve pseudotime. Every step is available in the <strong>Models &amp; High-Dim</strong> workspace of the <a href="fcs-viewer-calculator">FCS flow cytometry analyzer</a>. Related guides: <a href="guide-flow-cytometry-gating-mfi.html">gating and MFI</a>, <a href="guide-stain-index-antibody-titration.html">Stain Index and titration</a> and <a href="guide-spectral-unmixing-autofluorescence.html">spillover and autofluorescence</a>.</p>
+
+<h2>Clean the data first</h2>
+<p>None of the methods below repairs bad input. Remove debris, doublets and dead cells, check the Time channel, and compensate or unmix before embedding. Select the population to analyse by gating, then choose the markers to use; scatter channels and Time are normally left out because they describe the instrument run, not the cell type. Subsample evenly when there are millions of events: the analyzer draws an even subsample of the chosen parent, and its methods text states how many events were used.</p>
+
+<h2>Choosing the asinh cofactor</h2>
+<p>Distances between cells are computed on transformed values, so the transform is part of the result. The inverse hyperbolic sine, asinh(x / c), is linear near zero and logarithmic far from it; the cofactor c sets where the change happens. Too small a cofactor stretches the dim and negative events into a wide cloud that looks like biology but is noise; too large a cofactor flattens real differences between dim populations. There is no universal value, because the right one depends on the scale the instrument writes values on and on the noise of each detector. The numbers below are common starting points to check, not rules.</p>
+<table class="tk-table">
+<thead><tr><th>Cofactor</th><th>Typical starting point for</th><th>How to check</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>Mass cytometry, where counts are small</td><td>Negative events form one tight group near zero</td></tr>
+<tr><td>150</td><td>Conventional fluorescence cytometers with a standard data scale</td><td>Unstained cells sit near zero with a symmetric spread</td></tr>
+<tr><td>500</td><td>Fluorescence detectors with a wider or more sensitive scale, or a noisy negative cloud</td><td>A negative cloud that is still stretched at 150 becomes compact</td></tr>
+<tr><td>6000</td><td>Spectral instruments whose values extend to several hundred thousand</td><td>As above; the bright populations are still separated and the negative cloud is not split</td></tr>
+</tbody></table>
+<p>To choose, plot a bivariate view of a dim marker against a marker the cells lack, using the unstained control or an FMO. Raise the cofactor until the negative events form a single compact cloud around zero, and stop before populations that are known to differ begin to merge. Use the same cofactor for the same detector in every file of an experiment, and write it in the methods. The analyzer applies a global cofactor with a per-channel override and prints the values used in its methods text.</p>
+
+<h2>From cells to a graph</h2>
+<p>The analysis starts by finding, for every cell, its nearest neighbours in the transformed marker space. This k-nearest-neighbour graph is the basis of both the embedding and the clustering. The number of neighbours is a trade-off: a small k follows fine local structure and risks fragmenting a population into noise, a large k smooths over small groups. A setting around 15 is common; for rare populations, check that the structure you care about survives a change of k.</p>
+
+<h2>UMAP</h2>
+<p>Uniform Manifold Approximation and Projection (McInnes et al., 2018) builds a weighted version of that graph and finds a two-dimensional layout in which the weights are respected. Points near each other in the plot were near each other in the marker space, and this local information is reliable. Global layout is not: the distance between two clusters, their relative sizes and the empty space between them carry little meaning, and a different random seed can move clusters around. Never read a drawing as a measurement; use it to look, and put conclusions on numbers (frequencies, marker medians) computed from the clusters. The analyzer fixes the seed so that a result can be reproduced, and reports it.</p>
+
+<h2>Louvain versus Leiden</h2>
+<p>A community is a group of cells with many more connections inside it than expected by chance. Louvain (Blondel et al., 2008) finds communities by repeatedly moving single cells to the neighbour community that most increases a quality score, the modularity, and then merging communities into super-nodes. It is fast and widely used, but it can produce communities that are internally disconnected, and the problem grows with the number of iterations. Leiden (Traag et al., 2019) adds a refinement step that guarantees every community is connected and gives a better quality score for the same graph, which matters for rare subsets, where one badly connected community can swallow a small group of real cells.</p>
+<table class="tk-table">
+<thead><tr><th>Question</th><th>Louvain</th><th>Leiden</th></tr></thead>
+<tbody>
+<tr><td>Guarantee of connected communities</td><td>No</td><td>Yes</td></tr>
+<tr><td>Stability between runs</td><td>Can vary with node order</td><td>More stable, still seed dependent</td></tr>
+<tr><td>Best use</td><td>Quick first look</td><td>Rare subsets and final figures</td></tr>
+<tr><td>Control of the number of groups</td><td>Resolution parameter</td><td>Resolution parameter</td></tr>
+</tbody></table>
+<p>Both methods take a resolution parameter instead of a cluster count. A higher resolution gives more and smaller communities. Start with the default, then raise it until a population you know splits, and lower it if a single known population shatters into pieces. The Xook analyzer offers the SOM grid, Louvain and Leiden, merges tiny communities into their nearest neighbour, and shows the sizes. Rare subsets of a few dozen cells are often below the resolution of any clustering: confirm a rare cluster by gating it in the original markers, not only by its colour on the plot.</p>
+
+<h2>Automatic marker signatures</h2>
+<p>After clustering, the analyzer names each cluster by its markers. For every marker it finds a threshold between low and high expression, using Otsu&rsquo;s criterion with a check that the histogram has a valley, and then writes a label such as &ldquo;CD3+ CD4+ CD8&minus;&rdquo; for the markers that the cluster sits clearly on one side of. A marker with no clear valley is left out of the label rather than guessed. The label is a summary of medians, not a proof of identity: an intermediate marker may be omitted, a population that is positive in only half of its cells is labelled by its median, and the label is only as good as the panel. Inspect the heat map of cluster medians before naming a population in a paper.</p>
+
+<h2>Pseudotime trajectories</h2>
+<p>If cells form a continuum, such as differentiation or an activation series, a trajectory orders them along a path. The analyzer fits a principal curve (Hastie and Stuetzle, 1989) through the cells of the clusters you choose, starting from a root cluster, and assigns each cell a position along the curve, scaled to run from zero to one. Marker medians can then be plotted against it. This is an ordering of snapshots, not a measurement of time. It assumes that cells really lie on one path without branches, that the root is chosen correctly, and that the markers carry the process; a branching tree needs a different method, and a population mixture will still produce a line. Use pseudotime to describe a pattern and then test it with a time-course or a perturbation.</p>
+
+<h2>A sound workflow</h2>
+<ol>
+<li>Clean, compensate and gate to the population of interest.</li>
+<li>Choose markers and one cofactor per detector; record both.</li>
+<li>Run UMAP and a community method; vary the resolution and k and check what is stable.</li>
+<li>Confirm each important cluster by gating it in conventional plots.</li>
+<li>Compare clusters across samples by frequency and marker median, with the group tests of the analyzer, and keep the multiple comparisons in mind.</li>
+<li>Write the methods text with the software, the seed, the cofactors, the number of events and the parameters. The Copy Methods button does this for the settings it knows.</li>
+</ol>
+<p><a class="btn primary" href="fcs-viewer-calculator">Open Models &amp; High-Dim</a></p>
+
+<h2>Scope and limits</h2>
+<p>Clusters and trajectories are exploratory. The groups depend on the markers, the transform, the graph and the resolution, and a different choice can give a different partition of the same cells. Statistics between groups assume that samples, not cells, are the replicates; thousands of cells from one animal are one observation. For Research Use Only (RUO): the analysis is not validated for diagnostic use.</p>
+
+<h2 id="references">References</h2>
+<ol>
+  <li>McInnes L, Healy J, Melville J. UMAP: Uniform Manifold Approximation and Projection for dimension reduction. 2018. arXiv:<a href="https://arxiv.org/abs/1802.03426" rel="noopener">1802.03426</a></li>
+  <li>McInnes L, Healy J, Saul N, Grossberger L. UMAP: Uniform Manifold Approximation and Projection. <em>Journal of Open Source Software</em>. 2018. doi:<a href="https://doi.org/10.21105/joss.00861" rel="noopener">10.21105/joss.00861</a></li>
+  <li>Traag VA, Waltman L, van Eck NJ. From Louvain to Leiden: guaranteeing well-connected communities. <em>Scientific Reports</em>. 2019;9:5233. doi:<a href="https://doi.org/10.1038/s41598-019-41695-z" rel="noopener">10.1038/s41598-019-41695-z</a></li>
+  <li>Blondel VD, Guillaume J-L, Lambiotte R, Lefebvre E. Fast unfolding of communities in large networks. <em>Journal of Statistical Mechanics: Theory and Experiment</em>. 2008;2008(10):P10008. doi:<a href="https://doi.org/10.1088/1742-5468/2008/10/P10008" rel="noopener">10.1088/1742-5468/2008/10/P10008</a></li>
+  <li>Hastie T, Stuetzle W. Principal curves. <em>Journal of the American Statistical Association</em>. 1989;84(406):502&ndash;516. doi:<a href="https://doi.org/10.2307/2289936" rel="noopener">10.2307/2289936</a></li>
+  <li>Bendall SC, Simonds EF, Qiu P, et al. Single-cell mass cytometry of differential immune and drug responses across a human hematopoietic continuum. <em>Science</em>. 2011;332(6030):687&ndash;696. doi:<a href="https://doi.org/10.1126/science.1198704" rel="noopener">10.1126/science.1198704</a></li>
+</ol>
