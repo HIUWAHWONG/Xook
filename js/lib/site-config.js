@@ -7,7 +7,7 @@
  * title. Nothing here is sent anywhere; the link is a plain anchor the visitor may follow. */
 (function (root) {
   "use strict";
-  var XOOK_SUPPORT_URL = "https://ko-fi.com/xookuk";
+  var XOOK_SUPPORT_URL = "https://ko-fi.com/xook";
   var XOOK_SUPPORT_LABEL = "Support Xook Development";
   root.XOOK_SUPPORT_URL = XOOK_SUPPORT_URL;
   root.XOOK_SUPPORT_LABEL = XOOK_SUPPORT_LABEL;
