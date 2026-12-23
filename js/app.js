@@ -159,7 +159,7 @@
   }
   function favButton(id, withLabel) {
     const b = h("button", { type: "button", class: "fav-btn" + (withLabel ? " action" : ""), "data-fav": id },
-      h("span", { class: "icon", "aria-hidden": "true", html: ICON.star }), withLabel ? h("span", { class: "label" }) : null,
+      h("span", { class: "icon", "aria-hidden": "true", html: ICON.pin }), withLabel ? h("span", { class: "label" }) : null,
       h("span", { class: "star-count", hidden: true, "aria-label": "Total stars" }));
     b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); toggleFavorite(id); });
     syncFavButton(b);
@@ -189,7 +189,7 @@
       hay.indexOf(w) >= 0 || ((w === "new" || w === "updated") && recent.includes(tool.id)));
   }
   // Each tool has a line icon (js/icons.js); the two-letter symbol is the fallback.
-  const ICON_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+  const ICON_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
   // The home page's backdrop: the tools' own icons, stripped of their tiles, scattered and faded.
   // Positions come from a golden-ratio walk rather than random numbers, so the arrangement is the
   // same on every visit and spreads evenly however wide the page is.
@@ -336,16 +336,20 @@
   }
   XK.noteBadge = noteBadge;
 
+  // Shown for a tool that has no entry in js/icons.js yet (tests/home-minimal.test.js keeps that list empty).
+  const FALLBACK_ART = '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 12h7M12 8.5v7"/>';
   function tile(t, cls) {
     const art = (XK.icons || {})[t.id];
     const el = h("span", { class: "tile " + catInfo(t.category).cls + (cls ? " " + cls : ""), "aria-hidden": "true" });
     if (art) el.innerHTML = "<svg " + ICON_ATTRS + ">" + art + "</svg>";
-    else el.textContent = t.symbol || t.title.slice(0, 2);
+    else el.innerHTML = "<svg " + ICON_ATTRS + ">" + FALLBACK_ART + "</svg>";   // every tool gets a line icon, even a new one
     return el;
   }
 
   const ICON = {
     star: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    // Favorites: a quiet outline bookmark (14px); css/app.css tints it blue when on or hovered.
+    pin: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6.5 3.5h11v17L12 16.5l-5.5 4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
     link: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     reset: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     print: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 9V3.5h10V9M7 17.5H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9.5h14a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-2M7 14h10v6.5H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
@@ -473,6 +477,29 @@
         h("a", { class: "btn btn-primary walk-go", href: w.href }, "Try this workflow \u2192")))));
   }
 
+  // The Flow & Cytometry tab is a shelf across categories, not a category of its own.
+  const FLOW_IDS = ["fcs-viewer", "flow-panel", "flow-cytometry-mfi"];
+  // Faint monochrome schematics for the two flagship cards (decorative, hidden from assistive tech).
+  const FEATURE_ART = {
+    "fcs-viewer": '<svg viewBox="0 0 160 110" aria-hidden="true"><path d="M14 8v90h138"/><ellipse cx="88" cy="56" rx="42" ry="24" transform="rotate(-24 88 56)"/><g fill="currentColor" stroke="none"><circle cx="78" cy="60" r="1.6"/><circle cx="92" cy="50" r="1.6"/><circle cx="100" cy="58" r="1.6"/><circle cx="84" cy="68" r="1.6"/><circle cx="70" cy="52" r="1.6"/><circle cx="106" cy="42" r="1.6"/><circle cx="52" cy="82" r="1.6"/><circle cx="126" cy="26" r="1.6"/></g></svg>',
+    "sequence-converter": '<svg viewBox="0 0 160 110" aria-hidden="true"><path d="M12 30c18 0 18 50 36 50s18-50 36-50 18 50 36 50 18-50 28-50"/><path d="M12 80c18 0 18-50 36-50s18 50 36 50 18-50 36-50 18 50 28 50"/><path d="M30 55h6M66 55h6M102 55h6M138 55h6"/></svg>',
+  };
+  /** Two editorial cards above the grid: the flagship tools, with a hairline border and a quiet schematic. */
+  function featuredCards() {
+    const picks = ["fcs-viewer", "sequence-converter"].map(byId).filter(Boolean);
+    if (!picks.length) return null;
+    return h("section", { class: "home-group home-featured", "aria-label": "Featured tools" },
+      h("div", { class: "feature-grid" }, picks.map((t) => h("a", { class: "feature-card", href: "#/" + t.id },
+        h("span", { class: "feature-art", "aria-hidden": "true", html: FEATURE_ART[t.id] || "" }),
+        tile(t, "tile-lg"),
+        h("span", { class: "feature-text" },
+          h("span", { class: "feature-kicker" }, "Featured"),
+          h("span", { class: "feature-title" }, t.title),
+          h("span", { class: "feature-sum" }, t.summary),
+          h("span", { class: "feature-go" }, "Open tool \u2192")),
+        favButton(t.id)))));
+  }
+
   function card(t) {
     return h("a", { class: "tool-card", href: "#/" + t.id },
       tile(t), h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, t.title), h("span", { class: "tool-card-sum" }, t.summary)),
@@ -495,6 +522,12 @@
       if (d) return d < 0 ? -1 : 1;
     }
     return 0;
+  }
+  // Changelog bullets carry HTML entities; the capsule writes plain text, so decode them first.
+  function decodeEntities(str) {
+    const el = document.createElement("textarea");
+    el.innerHTML = String(str).replace(/</g, "&lt;");
+    return el.value;
   }
   function updateCapsule() {
     const list = (XK.updates || []).filter((u) => u && u.href && u.title);
@@ -520,8 +553,8 @@
       badge.textContent = fresh ? "NEW" : "v" + u.version;
       badge.classList.toggle("is-new", fresh);
       badge.title = u.date ? "Version " + u.version + " · " + u.date : "Version " + u.version;
-      title.textContent = u.title;
-      text.textContent = u.text;
+      title.textContent = decodeEntities(u.title);
+      text.textContent = decodeEntities(u.text);
       body.setAttribute("href", u.href);
     }
     function show(n) {
@@ -571,8 +604,13 @@
 
   function homePage() {
     const q = search.value.trim();
+    // One row: All, Favorites, the flow cytometry shelf, then the real categories (the four most
+    // sought first), then links to the static recipe, guide and reference pages.
+    const lead = ["Cloning & PCR", "Sequences", "Solutions & buffers", "Data & plots"];
+    const cats = categories();
+    const ordered = lead.filter((c) => cats.includes(c)).concat(cats.filter((c) => !lead.includes(c)));
     const chips = h("div", { class: "chips", role: "tablist", "aria-label": "Filter by category" },
-      [["all", "All tools"]].concat(favorites.length ? [["fav", "Favorites"]] : []).concat(categories().map((c) => [c, c])).map(([k, label]) => {
+      [["all", "All"], ["fav", "Favorites"], ["flow", "Flow & Cytometry"]].concat(ordered.map((c) => [c, c])).map(([k, label]) => {
         const b = h("button", { type: "button", class: "chip" + (filter === k ? " is-active" : ""), role: "tab", "aria-selected": filter === k ? "true" : "false" }, label);
         b.addEventListener("click", () => { filter = k; route(); });
         return b;
@@ -582,7 +620,7 @@
     if (XK.recipeCount) {
       chips.appendChild(h("a", { class: "chip chip-link", href: (XK.root || "") + "recipes.html",
         title: "Standard bench recipes with quantities for 100 mL, 500 mL and 1 L" },
-        "Lab recipes (" + XK.recipeCount + ")"));
+        "Recipes (" + XK.recipeCount + ")"));
     }
     // The long methodology guides are static pages too.
     if (XK.guideCount) {
@@ -603,6 +641,8 @@
     if (q) {
       section("Results", tools.filter((t) => matches(t, q)));
     } else if (filter === "all") {
+      const feat = featuredCards();
+      if (feat) sections.push(feat);
       const own = favorites.concat(recent.filter((id) => !favorites.includes(id)));
       const picks = own.concat((XK.mostUsed || []).filter((id) => !own.includes(id)))
         .map(byId).filter(Boolean).slice(0, 9);
@@ -616,6 +656,9 @@
       for (const c of categories()) section(c, tools.filter((t) => t.category === c), catInfo(c).blurb);
     } else if (filter === "fav") {
       section("Favorites", favorites.map(byId).filter(Boolean));
+      if (!favorites.length) sections.push(h("p", { class: "muted home-empty" }, "Nothing pinned yet. Use the bookmark icon on any tool card to keep it here."));
+    } else if (filter === "flow") {
+      section("Flow & Cytometry", FLOW_IDS.map(byId).filter(Boolean), "Gating, panels, compensation and MFI");
     } else {
       section(filter, tools.filter((t) => t.category === filter), catInfo(filter).blurb);
     }
@@ -633,8 +676,11 @@
               badgeRow(() => { have.badges = true; sync(); }),
               divider, visitCount({ bare: true, onShown: () => { have.count = true; sync(); } }));
           })()),
-        // Only on an unfiltered, unsearched home page.
-        !q && filter === "all" ? updateCapsule() : null),
+        // The count is the real length of the manifest, so it can never drift from the tool list.
+        h("div", { class: "hero-line" },
+          h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools for flow cytometry, molecular cloning, and bench math."),
+          // Only on an unfiltered, unsearched home page.
+          !q && filter === "all" ? updateCapsule() : null)),
       chips,
       sections.length ? sections : h("p", { class: "muted" }, "No tool matches “" + q + "”."),
       !q && filter === "all" ? h("aside", { class: "support-banner", "aria-label": "Support Xook" },
@@ -1400,6 +1446,7 @@
     const wantLog = id === "log";
     if (id === "badges") {
       current = null;
+      document.body.classList.remove("is-home");
       main.innerHTML = "";
       main.appendChild(badgePage());
       main.appendChild(footer());
@@ -1420,6 +1467,7 @@
     // renders after that, so the values have to be put somewhere that outlives the hash.
     XK.linkParams = values;
     main.innerHTML = "";
+    document.body.classList.toggle("is-home", !t);   // the home page gets the white canvas (css/app.css)
     main.appendChild(t ? toolPage(t, { state: shared, values }) : homePage());
     main.appendChild(footer());
     document.title = t ? t.title + " · Xook" : "Xook · Free lab calculators and tools";

@@ -27,7 +27,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=78ac04e8fd">
+  <link rel="stylesheet" href="css/app.css?v=78c6c46e35">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Enrichment dot & bar plot (Xook)","url":"https://xook.uk/enrichment-plot-calculator","inLanguage":"en","keywords":"GO enrichment KEGG dot plot GSEA clusterProfiler Metascape DAVID Enrichr g:Profiler Galaxy DESeq2 pathway bubble plot rich factor gene ratio lollipop bar plot FDR","description":"Paste a GO or KEGG enrichment table from g:Profiler, Enrichr, DAVID, clusterProfiler or Metascape and get a bubble or bar plot as SVG or 300 dpi PNG, in your browser.","softwareVersion":"6.10.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.","Data & plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Data & plots","item":"https://xook.uk/#cat-data-plots"},{"@type":"ListItem","position":3,"name":"Enrichment dot & bar plot","item":"https://xook.uk/enrichment-plot-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which exports can I paste?","acceptedAnswer":{"@type":"Answer","text":"Tab or comma separated tables from g:Profiler, Enrichr, DAVID, clusterProfiler and Metascape. Columns are matched by header name, so a table from another tool works if it has a term column, a count or ratio, and a P or FDR column. A GeneRatio can be a fraction such as 15/200 or a decimal such as 0.075."}},{"@type":"Question","name":"I only have a Galaxy DESeq2 result. Can I plot it?","acceptedAnswer":{"@type":"Answer","text":"Not directly: a Galaxy DESeq2 table lists genes, not enriched terms. Take its significant genes (the \u003ca href=\"#/de-analysis\">differential expression tool\u003c/a> can copy a list for g:Profiler), run them through g:Profiler, Enrichr or DAVID, then paste that enrichment export here."}},{"@type":"Question","name":"Does this run the enrichment test?","acceptedAnswer":{"@type":"Answer","text":"No. It only draws results you already have. Run the test upstream with a stated background gene set and a multiple-testing correction, then paste the table here. Nothing is uploaded."}},{"@type":"Question","name":"Why is a term missing from the plot?","acceptedAnswer":{"@type":"Answer","text":"Either its FDR is at or above the threshold, or it is outside the top N after sorting. The note under the figure says how many terms passed."}},{"@type":"Question","name":"Can I use the figure in a paper?","acceptedAnswer":{"@type":"Answer","text":"Yes. Download SVG for editing in a vector program, or the 300 dpi PNG. State in the legend that point area shows gene count and colour shows &minus;log\u003csub>10\u003c/sub>(FDR), and which tool and background produced the table."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -86,48 +86,48 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=78ac04e8fd"></script>
-  <script src="js/lib/units.js?v=78ac04e8fd"></script>
-  <script src="js/lib/legacy-keys.js?v=78ac04e8fd"></script>
-  <script src="js/lib/bench-log.js?v=78ac04e8fd"></script>
-  <script src="js/lib/bench-mode.js?v=78ac04e8fd"></script>
-  <script src="js/lib/bench.js?v=78ac04e8fd"></script>
-  <script src="js/lib/command-palette.js?v=78ac04e8fd"></script>
-  <script src="js/lib/feedback.js?v=78ac04e8fd"></script>
-  <script src="js/lib/guardrails.js?v=78ac04e8fd"></script>
-  <script src="js/lib/guided-tour.js?v=78ac04e8fd"></script>
-  <script src="js/lib/labdata.js?v=78ac04e8fd"></script>
-  <script src="js/lib/methods-cite.js?v=78ac04e8fd"></script>
-  <script src="js/lib/nucleic.js?v=78ac04e8fd"></script>
-  <script src="js/lib/onboarding.js?v=78ac04e8fd"></script>
-  <script src="js/lib/pipe-payloads.js?v=78ac04e8fd"></script>
-  <script src="js/lib/pipe-units.js?v=78ac04e8fd"></script>
-  <script src="js/lib/pipe.js?v=78ac04e8fd"></script>
-  <script src="js/lib/plate.js?v=78ac04e8fd"></script>
-  <script src="js/lib/qr.js?v=78ac04e8fd"></script>
-  <script src="js/lib/quick-guide.js?v=78ac04e8fd"></script>
-  <script src="js/lib/seq.js?v=78ac04e8fd"></script>
-  <script src="js/lib/share.js?v=78ac04e8fd"></script>
-  <script src="js/lib/site-config.js?v=78ac04e8fd"></script>
-  <script src="js/lib/solutions.js?v=78ac04e8fd"></script>
-  <script src="js/lib/star-counts.js?v=78ac04e8fd"></script>
-  <script src="js/lib/testimonials.js?v=78ac04e8fd"></script>
-  <script src="js/lib/tour-content.js?v=78ac04e8fd"></script>
-  <script src="js/lib/tubes.js?v=78ac04e8fd"></script>
-  <script src="js/ui.js?v=78ac04e8fd"></script>
-  <script src="js/icons.js?v=78ac04e8fd"></script>
-  <script src="js/ads.js?v=78ac04e8fd"></script>
-  <script src="js/store.js?v=78ac04e8fd"></script>
-  <script src="js/tools-manifest.js?v=78ac04e8fd"></script>
+  <script src="js/version.js?v=78c6c46e35"></script>
+  <script src="js/lib/units.js?v=78c6c46e35"></script>
+  <script src="js/lib/legacy-keys.js?v=78c6c46e35"></script>
+  <script src="js/lib/bench-log.js?v=78c6c46e35"></script>
+  <script src="js/lib/bench-mode.js?v=78c6c46e35"></script>
+  <script src="js/lib/bench.js?v=78c6c46e35"></script>
+  <script src="js/lib/command-palette.js?v=78c6c46e35"></script>
+  <script src="js/lib/feedback.js?v=78c6c46e35"></script>
+  <script src="js/lib/guardrails.js?v=78c6c46e35"></script>
+  <script src="js/lib/guided-tour.js?v=78c6c46e35"></script>
+  <script src="js/lib/labdata.js?v=78c6c46e35"></script>
+  <script src="js/lib/methods-cite.js?v=78c6c46e35"></script>
+  <script src="js/lib/nucleic.js?v=78c6c46e35"></script>
+  <script src="js/lib/onboarding.js?v=78c6c46e35"></script>
+  <script src="js/lib/pipe-payloads.js?v=78c6c46e35"></script>
+  <script src="js/lib/pipe-units.js?v=78c6c46e35"></script>
+  <script src="js/lib/pipe.js?v=78c6c46e35"></script>
+  <script src="js/lib/plate.js?v=78c6c46e35"></script>
+  <script src="js/lib/qr.js?v=78c6c46e35"></script>
+  <script src="js/lib/quick-guide.js?v=78c6c46e35"></script>
+  <script src="js/lib/seq.js?v=78c6c46e35"></script>
+  <script src="js/lib/share.js?v=78c6c46e35"></script>
+  <script src="js/lib/site-config.js?v=78c6c46e35"></script>
+  <script src="js/lib/solutions.js?v=78c6c46e35"></script>
+  <script src="js/lib/star-counts.js?v=78c6c46e35"></script>
+  <script src="js/lib/testimonials.js?v=78c6c46e35"></script>
+  <script src="js/lib/tour-content.js?v=78c6c46e35"></script>
+  <script src="js/lib/tubes.js?v=78c6c46e35"></script>
+  <script src="js/ui.js?v=78c6c46e35"></script>
+  <script src="js/icons.js?v=78c6c46e35"></script>
+  <script src="js/ads.js?v=78c6c46e35"></script>
+  <script src="js/store.js?v=78c6c46e35"></script>
+  <script src="js/tools-manifest.js?v=78c6c46e35"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=78ac04e8fd"></script>
-  <script src="js/lib/figui.js?v=78ac04e8fd"></script>
-  <script src="js/lib/grid.js?v=78ac04e8fd"></script>
-  <script src="js/lib/datatable.js?v=78ac04e8fd"></script>
-  <script src="js/lib/enrichment.js?v=78ac04e8fd"></script>
-  <script src="js/tools/enrichment-plot.js?v=78ac04e8fd"></script>
+  <script src="js/lib/plot.js?v=78c6c46e35"></script>
+  <script src="js/lib/figui.js?v=78c6c46e35"></script>
+  <script src="js/lib/grid.js?v=78c6c46e35"></script>
+  <script src="js/lib/datatable.js?v=78c6c46e35"></script>
+  <script src="js/lib/enrichment.js?v=78c6c46e35"></script>
+  <script src="js/tools/enrichment-plot.js?v=78c6c46e35"></script>
 
-  <script src="js/app.js?v=78ac04e8fd"></script>
+  <script src="js/app.js?v=78c6c46e35"></script>
 </body>
 </html>

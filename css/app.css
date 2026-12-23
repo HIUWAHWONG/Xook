@@ -2410,3 +2410,125 @@ ol.gt-steps li strong::after { content: ":"; }
 .wb-diagram .wbd-l4 { fill: #8e5bd0; opacity: .45; }
 .wb-diagram .wbd-l5 { fill: var(--accent); opacity: .85; }
 .wb-diagram svg { max-height: 270px; }
+
+/* ---------- minimalist home (appended; later rules win) ----------
+   Three colours do the work: white, deep slate and one electric blue. Category colours are gone from the
+   tiles; a tile is a quiet rounded square with a 1.6px line icon. Tool pages keep their layout. */
+:root {
+  --mx-side: #F8FAFC; --mx-canvas: #FFFFFF; --mx-line: #E2E8F0; --mx-ink: #0F172A; --mx-muted: #64748B;
+  --mx-chip: #F1F5F9; --mx-chip-hi: #EFF6FF; --mx-blue: #0066FF; --mx-blue-line: #93C5FD; --mx-faint: #94A3B8;
+  --side: var(--mx-side);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mx-side: #14161b; --mx-canvas: #0e1014; --mx-line: #262a33; --mx-ink: #f1f5f9; --mx-muted: #94a3b8;
+    --mx-chip: #1b1f27; --mx-chip-hi: #172338; --mx-blue: #4c8dff; --mx-blue-line: #2f5bb0; --mx-faint: #64748b;
+  }
+}
+.sidebar { background: var(--mx-side); border-right: 1px solid var(--mx-line); }
+body.is-home, body.is-home .main { background: var(--mx-canvas); }
+body.is-home .main { padding-top: 52px; }   /* clears the floating Support / Tubes dock */
+.is-home .page { max-width: 1120px; }
+
+/* Tiles: one monochrome family everywhere. */
+.tile { background: var(--mx-chip); color: var(--mx-ink); border: 0; }
+.tile svg { width: 56%; height: 56%; }
+.nav-item .tile { width: 30px; height: 30px; border-radius: 8px; }
+.nav-item:hover .tile, .nav-item.is-active .tile { background: var(--mx-chip-hi); color: var(--mx-blue); }
+.nav-item.is-active { background: var(--mx-chip-hi); color: var(--mx-blue); }
+.home .tool-card .tile { width: 36px; height: 36px; border-radius: 10px; }
+.tool-card:hover .tile, .feature-card:hover .tile { background: var(--mx-chip-hi); color: var(--mx-blue); }
+.tile-lg { width: 44px; height: 44px; border-radius: 12px; }
+
+/* Favorites: a 14px outline bookmark, blue only when pinned or hovered. */
+.fav-btn { color: var(--mx-faint); }
+.fav-btn svg path { fill: none; }
+.fav-btn:hover, .fav-btn:focus-visible { color: var(--mx-blue); }
+.fav-btn.is-on { color: var(--mx-blue); }
+.fav-btn.is-on svg path { fill: rgba(0, 102, 255, .16); }
+.action.fav-btn.is-on { color: var(--mx-blue); border-color: var(--mx-blue); }
+
+/* Hero: one compact block. */
+.is-home .hero { padding: 0 0 6px; }
+.is-home .hero h1 { font-size: 32px; line-height: 1.15; letter-spacing: -.025em; margin: 0; color: var(--mx-ink); }
+.is-home .hero-top { margin-bottom: 6px; align-items: flex-end; }
+.is-home .hero-status { height: auto; padding: 0; background: none; border: 0; color: var(--mx-muted); }
+.hero-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.hero-sub { margin: 0; flex: 0 1 auto; min-width: 0; color: var(--mx-muted); font-size: 15px; line-height: 1.5; }
+.hero-line .uc-wrap { flex: none; }
+.hero-line .update-capsule { margin: 0; padding: 3px 4px 3px 4px; font-size: 12.5px; background: var(--mx-canvas); border-color: var(--mx-line); }
+.hero-line .update-capsule:hover, .hero-line .update-capsule:focus-within { border-color: var(--mx-blue); }
+.hero-line .uc-text { display: none; }
+.hero-line .uc-title { max-width: 26ch; font-weight: 600; }
+.hero-line .uc-badge.is-new { background: var(--mx-blue); }
+.hero-line .uc-body:hover .uc-title { color: var(--mx-blue); }
+
+/* One category row: tabs scroll sideways instead of stacking. */
+.is-home .chips { flex-wrap: nowrap; overflow-x: auto; gap: 2px; margin: 16px 0 0; border-bottom: 1px solid var(--mx-line);
+  scrollbar-width: thin; scrollbar-color: var(--mx-line) transparent; }
+.is-home .chips::-webkit-scrollbar { height: 4px; }
+.is-home .chips::-webkit-scrollbar-thumb { background: var(--mx-line); border-radius: 4px; }
+.is-home .chip { flex: none; font-size: 13.5px; padding: 9px 12px; color: var(--mx-muted); }
+.is-home .chip:hover { color: var(--mx-ink); }
+.is-home .chip.is-active { color: var(--mx-ink); border-bottom-color: var(--mx-blue); }
+.is-home .chip-link { border: 0; border-bottom: 2px solid transparent; }
+.is-home .chip-link:hover { color: var(--mx-blue); border-bottom-color: transparent; }
+.is-home .chips .chip-link:first-of-type { margin-left: auto; }
+.home-empty { margin: 28px 0; }
+
+/* Section headings. */
+.is-home .group-head { margin: 32px 0 12px; }
+.is-home .group-title { font-size: 12px; letter-spacing: .08em; color: var(--mx-muted); }
+.is-home .group-note { font-size: 13px; color: var(--mx-faint); }
+
+/* Featured pair. */
+.home-featured { margin-top: 24px; }
+.feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.feature-card { position: relative; overflow: hidden; display: flex; align-items: flex-start; gap: 16px; min-height: 156px; padding: 22px 56px 22px 22px;
+  border: 1px solid var(--mx-line); border-radius: 14px; background: var(--mx-canvas); color: var(--mx-ink);
+  transition: border-color .15s ease, box-shadow .15s ease; }
+.feature-card:hover { border-color: var(--mx-blue-line); box-shadow: 0 10px 28px -16px rgba(0, 102, 255, .35); }
+.feature-art { position: absolute; right: -8px; bottom: -6px; width: 170px; color: var(--mx-blue); opacity: .11; pointer-events: none; }
+.feature-art svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.feature-text { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.feature-kicker { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mx-blue); }
+.feature-title { font-size: 18px; font-weight: 650; letter-spacing: -.015em; }
+.feature-sum { font-size: 14px; line-height: 1.5; color: var(--mx-muted); max-width: 36ch;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.feature-go { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--mx-blue); }
+.feature-card .fav-btn { position: absolute; right: 14px; top: 14px; opacity: 0; transition: opacity .12s ease; }
+.feature-card:hover .fav-btn, .feature-card .fav-btn.is-on, .feature-card .fav-btn:focus-visible { opacity: 1; }
+@media (hover: none) { .feature-card .fav-btn { opacity: 1; } }
+
+/* Uniform three-column tool cards. */
+.home .cards, .home .cards-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.home .tool-card { min-height: 100px; padding: 18px 44px 18px 18px; gap: 14px; border: 1px solid var(--mx-line); border-radius: 12px;
+  box-shadow: none; background: var(--mx-canvas); }
+.home .tool-card:hover { transform: none; border-color: var(--mx-blue-line); box-shadow: 0 10px 24px -16px rgba(0, 102, 255, .3); }
+.home .tool-card-title { font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: var(--mx-ink); margin-bottom: 3px; }
+.home .tool-card-sum { font-size: 13.5px; line-height: 1.45; color: var(--mx-muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.home .tool-card .fav-btn { right: 12px; top: 14px; }
+.home-chains .chain-card { min-height: 0; }
+.walk-card { border-color: var(--mx-line); background: var(--mx-canvas); box-shadow: none; }
+.walk-title { color: var(--mx-ink); }
+.support-banner { border-color: var(--mx-line); background: var(--mx-side); color: var(--mx-ink); }
+@media (prefers-color-scheme: dark) { .support-banner { background: var(--mx-side); border-color: var(--mx-line); color: var(--mx-ink); } }
+@media (max-width: 1000px) {
+  .home .cards, .home .cards-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) { body.is-home .main { padding-top: 22px; } }
+@media (max-width: 760px) {
+  body.is-home .main { padding-top: 18px; }
+  .is-home .hero-top { align-items: flex-start; }
+  .is-home .hero h1 { font-size: 28px; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .feature-card { min-height: 0; padding-right: 48px; }
+  .feature-art { display: none; }
+  .feature-sum { -webkit-line-clamp: 2; max-width: none; }
+  .hero-line .update-capsule { width: auto; }
+}
+@media (max-width: 600px) {
+  .home .cards, .home .cards-quick { grid-template-columns: 1fr; }
+  .home .tool-card { min-height: 0; }
+}
