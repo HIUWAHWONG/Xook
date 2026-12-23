@@ -431,6 +431,7 @@
   /** A 1.5px stroke monochrome icon (inherits the text colour), built with DOM nodes; unknown names give an empty span. */
   const GLYPHS = {
     check: "M3.5 8.5l3 3 6-7",
+    pin: "M6 2.5h4l-.7 4 2 2.2H4.7l2-2.2zM8 8.7V13.5",
     arrow: "M3 8h10M9 4l4 4-4 4",
     back: "M13 8H3M7 4L3 8l4 4",
     close: "M4 4l8 8M12 4l-8 8",

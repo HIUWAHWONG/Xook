@@ -746,6 +746,7 @@
       if (g.type !== "interval" && g.type !== "time" && typeof g.y !== "string") throw new Error("Gate '" + g.name + "' needs a Y channel.");
       if (g.thr && !(["x", "y"].includes(g.thr.axis) && isFinite(g.thr.v) && typeof g.thr.id === "string" && g.type === "rect")) throw new Error("Gate '" + g.name + "' has invalid threshold settings.");
     }
+    validateOverrides(o.gates);
     for (const g of o.gates) if (g.parent && !ids.has(g.parent)) throw new Error("Gate '" + g.name + "' points at a parent that is not in the template.");
     for (const g of o.gates) if (g.type === "bool" && (!ids.has(g.a) || !ids.has(g.b) || g.a === g.id || g.b === g.id)) throw new Error("Boolean gate '" + g.name + "' points at a gate that is not in the template.");
     return o.gates;
@@ -1440,7 +1441,7 @@
    * columns and Figure Studio layout. `s` fields: samples[{name, role, stain}], gates, axes, comp, unmix, derived, studio, view, activeGate, meta.
    */
   function sessionToJSON(s) {
-    return JSON.stringify({ schema: SESSION_SCHEMA, meta: s.meta || {}, samples: s.samples || [], gates: s.gates || [], activeGate: s.activeGate || null, axes: s.axes || {}, comp: s.comp || null, unmix: s.unmix || null, derived: s.derived || [], studio: s.studio || null, view: s.view || {} }, null, 2);
+    return JSON.stringify({ schema: SESSION_SCHEMA, meta: s.meta || {}, samples: s.samples || [], gates: s.gates || [], activeGate: s.activeGate || null, axes: s.axes || {}, comp: s.comp || null, unmix: s.unmix || null, derived: s.derived || [], studio: s.studio || null, view: s.view || {}, align: s.align || null }, null, 2);
   }
   /** Read and validate a session; throws a readable Error on a foreign or damaged file. */
   function sessionParse(text) {
@@ -1449,7 +1450,7 @@
     if (!o || o.schema !== SESSION_SCHEMA) throw new Error("Not an Xook workspace session (.xook.json).");
     const gates = templateFromJSON(JSON.stringify({ schema: TEMPLATE_SCHEMA, gates: Array.isArray(o.gates) ? o.gates : [] }));
     const ROLE = ["sample", "fmo", "unstained", "single"];
-    const samples = (Array.isArray(o.samples) ? o.samples : []).filter((s) => s && typeof s.name === "string").map((s) => ({ name: s.name, role: ROLE.includes(s.role) ? s.role : "sample", stain: typeof s.stain === "string" ? s.stain : null }));
+    const samples = (Array.isArray(o.samples) ? o.samples : []).filter((s) => s && typeof s.name === "string").map((s) => ({ name: s.name, role: ROLE.includes(s.role) ? s.role : "sample", stain: typeof s.stain === "string" ? s.stain : null, group: typeof s.group === "string" ? s.group : "", batch: typeof s.batch === "string" ? s.batch : "", ref: !!s.ref }));
     const num = (v) => typeof v === "number" && isFinite(v);
     const ax = o.axes && typeof o.axes === "object" ? o.axes : {};
     const clean = (m) => { const r = {}; if (m && typeof m === "object") for (const k of Object.keys(m)) if (typeof m[k] === "string" || num(m[k])) r[k] = m[k]; return r; };
@@ -1463,7 +1464,92 @@
     if (o.unmix && typeof o.unmix === "object") unmix = { enabled: !!o.unmix.enabled, method: o.unmix.method === "wls" ? "wls" : "ols", af: !!o.unmix.af };
     const derived = (Array.isArray(o.derived) ? o.derived : []).filter((d) => d && typeof d.name === "string" && typeof d.expr === "string").map((d) => Object.assign({ name: d.name, expr: d.expr, control: typeof d.control === "string" ? d.control : "" }, typeof d.kind === "string" ? { kind: d.kind } : {}));
     return { gates, activeGate: typeof o.activeGate === "string" ? o.activeGate : null, samples, axes: { kind: clean(ax.kind), cof: clean(ax.cof), globalCof: num(ax.globalCof) && ax.globalCof > 0 ? ax.globalCof : null }, comp, unmix, derived,
-      studio: o.studio && typeof o.studio === "object" ? JSON.parse(JSON.stringify(o.studio)) : null, view: o.view && typeof o.view === "object" ? clean(o.view) : {}, meta: o.meta && typeof o.meta === "object" ? o.meta : {} };
+      studio: o.studio && typeof o.studio === "object" ? JSON.parse(JSON.stringify(o.studio)) : null, view: o.view && typeof o.view === "object" ? clean(o.view) : {}, align: o.align && typeof o.align === "object" ? { enabled: !!o.align.enabled, method: o.align.method === "spline" ? "spline" : "linear", nq: Math.min(201, Math.max(11, Math.round(Number(o.align.nq)) || 101)) } : null, meta: o.meta && typeof o.meta === "object" ? o.meta : {} };
+  }
+
+
+  // ---------------------------------------------------------------- 6.0: per-sample gate overrides and the .xookflow archive
+  const GEOM_KEYS = ["rect", "interval", "poly", "ellipse", "quad"];
+  /** Deep copy of the geometry fields of a gate (the part a per-sample override replaces). */
+  function gateGeom(g) { const o = {}; GEOM_KEYS.forEach((k) => { if (g[k] !== undefined) o[k] = JSON.parse(JSON.stringify(g[k])); }); return o; }
+  /** Gates as one sample sees them: a gate with an override for `tubeId` takes that geometry, every other sample keeps the global one. */
+  function applyGateOverrides(gates, tubeId) {
+    if (!gates.some((g) => g.ovr && g.ovr[tubeId])) return gates;
+    return gates.map((g) => (g.ovr && g.ovr[tubeId] ? Object.assign({}, g, g.ovr[tubeId]) : g));
+  }
+  /** Names of the sample ids that carry an override of gate g. */
+  const overrideIds = (g) => (g && g.ovr ? Object.keys(g.ovr) : []);
+  /** Check the ovr field of every gate: only known geometry keys of the gate's own type, finite numbers. Throws a readable Error. */
+  function validateOverrides(gates) {
+    for (const g of gates) {
+      if (g.ovr === undefined) continue;
+      if (!g.ovr || typeof g.ovr !== "object" || Array.isArray(g.ovr) || g.type === "bool" || g.thr) throw new Error("Gate '" + g.name + "' has invalid per-sample overrides.");
+      for (const id of Object.keys(g.ovr)) {
+        const o = g.ovr[id], key = g.type === "time" ? "interval" : g.type;
+        if (!o || typeof o !== "object" || Object.keys(o).some((k) => !GEOM_KEYS.includes(k)) || !o[key]) throw new Error("Gate '" + g.name + "' has an override with the wrong geometry.");
+        const probe = Object.assign({}, g, { ovr: undefined }, o);
+        const ok = key === "rect" ? [probe.rect.x0, probe.rect.x1, probe.rect.y0, probe.rect.y1].every(isFinite)
+          : key === "poly" ? Array.isArray(probe.poly) && probe.poly.length >= 3 && probe.poly.every((p) => Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1]))
+          : key === "quad" ? isFinite(probe.quad.sx) && isFinite(probe.quad.sy) && [1, 2, 3, 4].includes(probe.quad.q)
+          : key === "ellipse" ? [probe.ellipse.cx, probe.ellipse.cy, probe.ellipse.rx, probe.ellipse.ry, probe.ellipse.angle].every(isFinite)
+          : isFinite(probe.interval.lo) && isFinite(probe.interval.hi);
+        if (!ok) throw new Error("Gate '" + g.name + "' has an override with invalid geometry.");
+      }
+    }
+  }
+
+  const FLOW_SCHEMA = "xook.flow/1";
+  const TA = { Float32Array, Float64Array, Int32Array, Uint32Array, Int16Array, Uint16Array, Uint8Array, Int8Array };
+  function bytesToB64(u8) {
+    let s = ""; const CH = 0x8000;
+    for (let i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+    return btoa(s);
+  }
+  function b64ToBytes(b64) { const s = atob(b64), u8 = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i); return u8; }
+  /** Plain-JSON copy of a value: typed arrays become {$ta, b64} (little-endian bytes), NaN and +-Infinity become {$num}. */
+  function flowEncode(v) {
+    if (v === null || v === undefined) return v === undefined ? null : v;
+    if (typeof v === "number") return isFinite(v) ? v : { $num: String(v) };
+    if (typeof v !== "object") return v;
+    if (ArrayBuffer.isView(v)) return { $ta: v.constructor.name, b64: bytesToB64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) };
+    if (Array.isArray(v)) return v.map(flowEncode);
+    const o = {}; for (const k of Object.keys(v)) { const e = flowEncode(v[k]); if (v[k] !== undefined) o[k] = e; }
+    return o;
+  }
+  function flowDecode(v) {
+    if (v === null || typeof v !== "object") return v;
+    if (Array.isArray(v)) return v.map(flowDecode);
+    if (typeof v.$ta === "string" && typeof v.b64 === "string") {
+      const C = TA[v.$ta]; if (!C) throw new Error("Unknown array type in the session file.");
+      const u8 = b64ToBytes(v.b64), buf = u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
+      if (buf.byteLength % C.BYTES_PER_ELEMENT) throw new Error("A stored array in the session file is cut short.");
+      return new C(buf);
+    }
+    if (typeof v.$num === "string" && Object.keys(v).length === 1) return Number(v.$num);
+    const o = {}; for (const k of Object.keys(v)) o[k] = flowDecode(v[k]); return o;
+  }
+  /** Serialise to the bytes of a .xookflow file: the JSON text, gzip-compressed where the platform has CompressionStream. */
+  async function flowPack(obj) {
+    const text = JSON.stringify(Object.assign({ schema: FLOW_SCHEMA }, flowEncode(obj))), raw = new TextEncoder().encode(text);
+    if (typeof CompressionStream === "undefined") return raw;
+    const cs = new CompressionStream("gzip"), w = cs.writable.getWriter();
+    w.write(raw).catch(() => {}); w.close().catch(() => {});
+    return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+  }
+  /** Read the bytes of a .xookflow file (gzip or plain JSON) back into an object; throws a readable Error on a foreign or damaged file. */
+  async function flowUnpack(bytes) {
+    let u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    if (u8.length > 2 && u8[0] === 0x1f && u8[1] === 0x8b) {
+      if (typeof DecompressionStream === "undefined") throw new Error("This browser cannot unpack gzip files.");
+      try { const ds = new DecompressionStream("gzip"), w = ds.writable.getWriter(); w.write(u8).catch(() => {}); w.close().catch(() => {}); u8 = new Uint8Array(await new Response(ds.readable).arrayBuffer()); }
+      catch (e) { throw new Error("The .xookflow file is damaged (it could not be unpacked)."); }
+    }
+    let o;
+    try { o = JSON.parse(new TextDecoder().decode(u8)); } catch (e) { throw new Error("That file is not a valid .xookflow archive."); }
+    if (!o || o.schema !== FLOW_SCHEMA || !o.session) throw new Error("Not an Xook .xookflow archive.");
+    const dec = flowDecode(o);
+    const gates = sessionParse(JSON.stringify(Object.assign({ schema: SESSION_SCHEMA }, dec.session)));
+    return Object.assign({}, dec, { session: gates });
   }
 
   // ---------------------------------------------------------------- group summary and hypothesis tests
@@ -1517,5 +1603,5 @@
     batchCSV, simulateTube, demoDatasets, TEMPLATE_SCHEMA, COMP_SCHEMA,
     pointInEllipse, ellipsePolygon, quadRays, quadSector, rayToBox, rdp, rdpClosed, convexHull, polygonArea, densityPeak, magneticContour, adaptShift,
     histogramValley, autoSplit, channelStainIndex, flowAnomaly, formulaEval, formulaRefs, derivedColumns, absoluteCountExpr,
-    thresholdRects, setThreshold, thresholdSplit, kde1D, kdeValley, rollingMadQC, solveLinear, unmixingMatrix, buildUnmixing, applyUnmixing, SESSION_SCHEMA, sessionToJSON, sessionParse };
+    thresholdRects, setThreshold, thresholdSplit, kde1D, kdeValley, rollingMadQC, solveLinear, unmixingMatrix, buildUnmixing, applyUnmixing, SESSION_SCHEMA, sessionToJSON, sessionParse, GEOM_KEYS, gateGeom, applyGateOverrides, overrideIds, validateOverrides, FLOW_SCHEMA, flowEncode, flowDecode, flowPack, flowUnpack };
 })(typeof globalThis !== "undefined" ? globalThis : this);

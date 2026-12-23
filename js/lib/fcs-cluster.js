@@ -813,5 +813,149 @@
     return { x, y };
   }
 
-  XK.fcsCluster = { run, runSync, subsample, buildMatrix, standardize, somJob, metacluster, summarize, scaleColumns, umapJob, fitAB, pca2, snnGraph, leidenLevels, communityCluster, markerThresholds, phenotypeLabels, principalCurve, reverseCurve, pseudotimeTrend };
+
+  // ---------------------------------------------------------------- 6.0: marker heatmap, differential abundance, batch alignment
+  /**
+   * Z-score the cluster x marker median matrix. mode "col" standardises every marker across clusters (default), "row"
+   * standardises every cluster across markers, "none" keeps the medians. Columns or rows without spread become 0.
+   * Returns {z, mean, sd} where mean/sd belong to the standardised axis.
+   */
+  function zscoreMatrix(medians, mode) {
+    const k = medians.length, d = k ? medians[0].length : 0, z = medians.map((r) => r.slice());
+    if (mode === "none") return { z, mean: [], sd: [] };
+    const stat = (vals) => {
+      const v = vals.filter(isFinite), n = v.length;
+      if (!n) return [0, 0];
+      const m = v.reduce((a, b) => a + b, 0) / n;
+      return [m, n > 1 ? Math.sqrt(v.reduce((a, b) => a + (b - m) * (b - m), 0) / (n - 1)) : 0];
+    };
+    const mean = [], sd = [];
+    if (mode === "row") {
+      for (let i = 0; i < k; i++) { const [m, s] = stat(medians[i]); mean.push(m); sd.push(s); for (let j = 0; j < d; j++) z[i][j] = isFinite(medians[i][j]) && s > 0 ? (medians[i][j] - m) / s : 0; }
+    } else {
+      for (let j = 0; j < d; j++) { const [m, s] = stat(medians.map((r) => r[j])); mean.push(m); sd.push(s); for (let i = 0; i < k; i++) z[i][j] = isFinite(medians[i][j]) && s > 0 ? (medians[i][j] - m) / s : 0; }
+    }
+    return { z, mean, sd };
+  }
+
+  /** Diverging blue-white-red colour for a z score clipped to +-limit, and a viridis-style colour for a 0..1 value. */
+  function divergingColour(z, limit) {
+    const t = Math.max(-1, Math.min(1, (isFinite(z) ? z : 0) / (limit || 2)));
+    const lo = [49, 104, 168], mid = [247, 247, 247], hi = [196, 60, 54], a = t < 0 ? lo : hi, f = Math.abs(t);
+    const c = mid.map((m, i) => Math.round(m + (a[i] - m) * f));
+    return "rgb(" + c.join(",") + ")";
+  }
+  const VIRIDIS = [[68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]];
+  function viridisColour(v) {
+    const t = Math.max(0, Math.min(1, isFinite(v) ? v : 0)) * (VIRIDIS.length - 1), i = Math.min(VIRIDIS.length - 2, Math.floor(t)), f = t - i;
+    return "rgb(" + VIRIDIS[i].map((c, q) => Math.round(c + (VIRIDIS[i + 1][q] - c) * f)).join(",") + ")";
+  }
+
+  /**
+   * Differential cluster abundance. freq[s][c] is the percentage of sample s that falls in cluster c (the unit of
+   * replication is the FCS sample, never the event); groupOf[s] its group label. For every cluster: mean and SD of the
+   * percentage per group, log2 fold change of each later group over the reference group (the first group unless `ref` is
+   * given; a pseudo-count of 0.01 percentage points keeps empty clusters finite), and for two groups the Welch t test and the
+   * Mann-Whitney U test, for three or more one-way ANOVA and Kruskal-Wallis (XK.biostats). A test needs at least two
+   * samples in every compared group; otherwise p is null. Nothing is corrected for the number of clusters.
+   */
+  function differentialAbundance(freq, groupOf, bio, ref) {
+    const groups = []; groupOf.forEach((g) => { if (groups.indexOf(g) < 0) groups.push(g); });
+    const refG = ref && groups.indexOf(ref) >= 0 ? ref : groups[0], PSEUDO = 0.01;
+    const k = freq.length ? freq[0].length : 0, rows = [];
+    for (let c = 0; c < k; c++) {
+      const per = groups.map((g) => { const v = []; freq.forEach((r, s) => { if (groupOf[s] === g && isFinite(r[c])) v.push(r[c]); }); const n = v.length, mean = n ? v.reduce((a, b) => a + b, 0) / n : NaN; return { group: g, n, mean, sd: n > 1 ? Math.sqrt(v.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (n - 1)) : NaN, values: v }; });
+      const rp = per.find((x) => x.group === refG), lfc = per.filter((x) => x.group !== refG).map((x) => ({ group: x.group, log2fc: isFinite(x.mean) && isFinite(rp.mean) ? Math.log2((x.mean + PSEUDO) / (rp.mean + PSEUDO)) : NaN }));
+      let param = null, rank = null;
+      const ok = per.length >= 2 && per.every((x) => x.n >= 2);
+      if (ok && bio) {
+        if (per.length === 2) {
+          const t = bio.ttest(per[0].values, per[1].values, "welch"), u = bio.mannWhitney(per[0].values, per[1].values);
+          param = { test: "Welch's t test", p: t.p }; rank = { test: "Mann-Whitney U test", p: u.p };
+        } else {
+          const gs = per.map((x) => x.values), a = bio.oneWayAnova(gs), hh = bio.kruskalWallis(gs);
+          param = { test: "One-way ANOVA", p: a.p }; rank = { test: "Kruskal-Wallis test", p: hh.p };
+        }
+      }
+      rows.push({ cluster: c, per, log2fc: lfc, param, rank });
+    }
+    return { groups, ref: refG, rows };
+  }
+  function differentialCSV(res, names) {
+    const q = (v) => { const s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const head = ["Cluster"]; res.groups.forEach((g) => head.push(g + " mean %", g + " SD", g + " n"));
+    res.groups.filter((g) => g !== res.ref).forEach((g) => head.push("log2FC " + g + " vs " + res.ref)); head.push("Welch or ANOVA p", "Mann-Whitney or Kruskal-Wallis p");
+    const f = (v) => (isFinite(v) ? +v.toPrecision(5) : "");
+    const lines = [head.map(q).join(",")];
+    res.rows.forEach((r) => {
+      const row = [names ? names[r.cluster] : "C" + (r.cluster + 1)];
+      r.per.forEach((x) => row.push(f(x.mean), f(x.sd), x.n));
+      r.log2fc.forEach((x) => row.push(f(x.log2fc))); row.push(r.param ? f(r.param.p) : "", r.rank ? f(r.rank.p) : "");
+      lines.push(row.map(q).join(","));
+    });
+    return lines.join("\n") + "\n";
+  }
+
+  /** Quantile sketch: nq values at p = 0, 1/(nq-1), ..., 1 (type-7 interpolation) of the finite entries of `values`. */
+  function quantileSketch(values, nq) {
+    const v = []; for (let i = 0; i < values.length; i++) if (isFinite(values[i])) v.push(values[i]);
+    v.sort((a, b) => a - b);
+    const out = [], n = v.length; if (!n) return out;
+    for (let i = 0; i < nq; i++) { const h = (n - 1) * i / (nq - 1), lo = Math.floor(h), hi = Math.min(n - 1, lo + 1); out.push(v[lo] + (h - lo) * (v[hi] - v[lo])); }
+    return out;
+  }
+  /**
+   * Monotone map through knots (xs[i] -> ys[i]). method "linear" is piecewise linear; "spline" is a monotone cubic Hermite
+   * spline (Fritsch-Carlson), which keeps order and has no overshoot. Equal xs are merged. Beyond the first or last knot the
+   * map is a shift (slope 1), so extreme events keep their distance from the end quantile.
+   */
+  function monotoneMap(xs, ys, method) {
+    const X = [], Y = [];
+    for (let i = 0; i < xs.length; i++) { if (X.length && xs[i] - X[X.length - 1] < 1e-12) { Y[Y.length - 1] = (Y[Y.length - 1] + ys[i]) / 2; continue; } X.push(xs[i]); Y.push(ys[i]); }
+    const n = X.length;
+    if (n < 2) { const sh = n ? Y[0] - X[0] : 0; return (x) => x + sh; }
+    const dl = [], m = new Array(n);
+    for (let i = 0; i < n - 1; i++) dl.push((Y[i + 1] - Y[i]) / (X[i + 1] - X[i]));
+    if (method === "spline") {
+      m[0] = dl[0]; m[n - 1] = dl[n - 2];
+      for (let i = 1; i < n - 1; i++) m[i] = dl[i - 1] * dl[i] <= 0 ? 0 : (dl[i - 1] + dl[i]) / 2;
+      for (let i = 0; i < n - 1; i++) {
+        if (dl[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+        const a = m[i] / dl[i], b = m[i + 1] / dl[i], s = a * a + b * b;
+        if (s > 9) { const tau = 3 / Math.sqrt(s); m[i] = tau * a * dl[i]; m[i + 1] = tau * b * dl[i]; }
+      }
+    }
+    return (x) => {
+      if (!isFinite(x)) return x;
+      if (x <= X[0]) return x + (Y[0] - X[0]);
+      if (x >= X[n - 1]) return x + (Y[n - 1] - X[n - 1]);
+      let lo = 0, hi = n - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (X[mid] <= x) lo = mid; else hi = mid; }
+      const hh = X[hi] - X[lo];
+      if (method !== "spline") return Y[lo] + dl[lo] * (x - X[lo]);
+      const t = (x - X[lo]) / hh, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * Y[lo] + (t3 - 2 * t2 + t) * hh * m[lo] + (-2 * t3 + 3 * t2) * Y[hi] + (t3 - t2) * hh * m[hi];
+    };
+  }
+  /**
+   * Batch alignment model for one channel. refs: {batch: values of the reference sample(s) pooled, transformed (asinh)}.
+   * The goal distribution is the mean of the batches' quantile curves; every batch gets a monotone map from its own
+   * reference quantiles to that goal (a simplified, per-channel form of the spline alignment of CytoNorm, which also
+   * splits the cells into clusters first). Returns {goal, batches: {batch: {q, map}}}.
+   */
+  function alignmentModel(refs, nq, method) {
+    nq = nq || 101;
+    const names = Object.keys(refs), qs = {};
+    names.forEach((b) => { qs[b] = quantileSketch(refs[b], nq); });
+    const use = names.filter((b) => qs[b].length === nq);
+    if (!use.length) return { goal: [], batches: {} };
+    const goal = Array.from({ length: nq }, (_, i) => use.reduce((a, b) => a + qs[b][i], 0) / use.length);
+    const batches = {};
+    use.forEach((b) => { batches[b] = { q: qs[b], map: monotoneMap(qs[b], goal, method) }; });
+    return { goal, batches };
+  }
+  /** Apply a map to a column in place of a copy. */
+  function alignValues(values, map) { const out = new Float32Array(values.length); for (let i = 0; i < values.length; i++) out[i] = map(values[i]); return out; }
+
+  XK.fcsCluster = { zscoreMatrix, divergingColour, viridisColour, differentialAbundance, differentialCSV, quantileSketch, monotoneMap, alignmentModel, alignValues, run, runSync, subsample, buildMatrix, standardize, somJob, metacluster, summarize, scaleColumns, umapJob, fitAB, pca2, snnGraph, leidenLevels, communityCluster, markerThresholds, phenotypeLabels, principalCurve, reverseCurve, pseudotimeTrend };
 })(typeof globalThis !== "undefined" ? globalThis : this);

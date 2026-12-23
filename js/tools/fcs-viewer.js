@@ -50,6 +50,7 @@
         mfi: "", tool: "none", draft: null, metric: "pctParent", unit: "",
         tab: "plot", selGate: null, ptSize: 2, showLabels: true,
         fit: { mode: "off", chan: "", g1: "", gens: 8, p0Tube: "auto", p0: "", af: "" },
+        align: { enabled: false, method: "linear", nq: 101, model: null, key: 0, note: "" },
         overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: true, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "leiden", resolution: 0.5, traj: { root: 0, off: {}, marks: null } },
       };
       let svgEl = null, lastRows = [], statsStamp = 0;
@@ -81,7 +82,7 @@
         const ch = t.ds.channels;
         return u.model.detectors.every((d, k) => ch[d] && ch[d].name === u.model.detNames[k]) ? u.model : null;
       }
-      function columnsOf(t) {
+      function columnsBase(t) {
         const un = unmixFor(t);
         if (un) {
           const ukey = "unmix|" + state.unmixKey, uh = cache.get(t.id);
@@ -104,6 +105,53 @@
         cache.set(t.id, entry);
         return entry;
       }
+      // ---------- batch alignment (quantile / spline) applied after compensation ----------
+      const alignCache = new Map();
+      /** Columns of a sample after compensation or unmixing and, when switched on, the batch alignment of its channels. */
+      function columnsOf(t) {
+        const b = columnsBase(t), al = state.align;
+        if (!al.enabled || !al.model || !t.batch) return b;
+        const maps = Object.keys(al.model).filter((nm) => al.model[nm].batches[t.batch] && chanIndex(t.ds, nm) >= 0);
+        if (!maps.length) return b;
+        const key = b.key + "|al" + al.key, hit = alignCache.get(t.id);
+        if (hit && hit.key === key && hit.ds === t.ds) return hit;
+        const columns = b.columns.slice();
+        maps.forEach((nm) => {
+          const i = chanIndex(t.ds, nm), cof = al.model[nm].cof, f = G.transformFn("asinh", cof), inv = G.inverseFn("asinh", cof), map = al.model[nm].batches[t.batch].map, src = b.columns[i], out = new Float32Array(src.length);
+          for (let e = 0; e < src.length; e++) out[e] = inv(map(f(src[e])));
+          columns[i] = out;
+        });
+        const entry = Object.assign({}, b, { key, columns, aligned: true, ds: t.ds });
+        alignCache.set(t.id, entry);
+        return entry;
+      }
+      /** Fit the alignment: pool the reference samples of every batch (asinh space), build one quantile map per fluorescence channel. */
+      function buildAlign() {
+        const al = state.align, CL = XK.fcsCluster;
+        const tagged = state.tubes.filter((q) => q.batch), batches = Array.from(new Set(tagged.map((q) => q.batch)));
+        const refsOf = (b) => tagged.filter((q) => q.batch === b && q.ref);
+        const lacking = batches.filter((b) => !refsOf(b).length);
+        if (batches.length < 2) { al.note = "Give at least two batches a name in the table first."; return false; }
+        if (lacking.length) { al.note = "Tick a reference sample for every batch (missing: " + lacking.join(", ") + ")."; return false; }
+        const refTubes = tagged.filter((q) => q.ref), first = refTubes[0];
+        const names = first.ds.channels.filter((c) => !c.isScatter && !c.isTime && !c.synthetic && refTubes.every((q) => chanIndex(q.ds, c.name) >= 0)).map((c) => c.name);
+        if (!names.length) { al.note = "The reference samples share no fluorescence channel."; return false; }
+        const model = {}, CAP = 120000;
+        names.forEach((nm) => {
+          const cof = cofOf(chanOf(nm) || { name: nm }), f = G.transformFn("asinh", cof), refs = {};
+          batches.forEach((b) => {
+            const vals = [];
+            refsOf(b).forEach((q) => { const col = columnsBase(q).columns[chanIndex(q.ds, nm)], stepN = Math.max(1, Math.ceil(col.length * refsOf(b).length / CAP)); for (let e = 0; e < col.length; e += stepN) vals.push(f(col[e])); });
+            refs[b] = vals;
+          });
+          const m = CL.alignmentModel(refs, al.nq, al.method);
+          if (Object.keys(m.batches).length === batches.length) model[nm] = { cof, goal: m.goal, batches: m.batches };
+        });
+        if (!Object.keys(model).length) { al.note = "Not enough reference events to build the alignment."; return false; }
+        al.model = model; al.key++; al.note = "Fitted on " + Object.keys(model).length + " channels, " + batches.length + " batches (" + batches.join(", ") + ").";
+        alignCache.clear();
+        return true;
+      }
       const thrSortedCache = new Map();
       const invalidate = () => { maskCache.clear(); thrSortedCache.clear(); };
       /** Effective threshold value (axis space) of a threshold gate for the active sample: its own override, else the shared one. */
@@ -111,12 +159,25 @@
       const thrGroup = (q) => state.gates.filter((g) => g.thr && g.thr.id === q.thr.id);
       /** The gates as seen by one sample: threshold lines carry per-sample overrides (set by the snap buttons). */
       function gatesFor(t) {
-        if (!state.gates.some((g) => g.thr && g.thr.per && g.thr.per[t.id] != null)) return state.gates;
-        return state.gates.map((g) => {
+        const base = G.applyGateOverrides(state.gates, t.id);
+        if (!base.some((g) => g.thr && g.thr.per && g.thr.per[t.id] != null)) return base;
+        return base.map((g) => {
           if (!(g.thr && g.thr.per && g.thr.per[t.id] != null)) return g;
           const r = G.thresholdRects(g.thr.axis, g.thr.per[t.id]);
           return Object.assign({}, g, { rect: g.thr.side === "pos" ? r.pos : r.neg });
         });
+      }
+      /**
+       * Per-sample gate overrides: run fn with the active sample's own geometry swapped into the gates, so that drawing, the handles
+       * and dragging work on it unchanged; whatever fn does to that geometry is stored back and the global geometry is restored.
+       */
+      function withOv(fn) {
+        const t = activeTube(), hit = t ? state.gates.filter((g) => g.ovr && g.ovr[t.id]) : [];
+        if (!hit.length) return fn();
+        const saved = hit.map((g) => G.gateGeom(g));
+        hit.forEach((g, i) => { G.GEOM_KEYS.forEach((k) => { delete g[k]; }); Object.assign(g, JSON.parse(JSON.stringify(g.ovr[t.id]))); });
+        try { return fn(); }
+        finally { hit.forEach((g, i) => { g.ovr[t.id] = G.gateGeom(g); G.GEOM_KEYS.forEach((k) => { delete g[k]; }); Object.assign(g, saved[i]); }); }
       }
 
       // ---------- masks ----------
@@ -133,7 +194,7 @@
 
       // ---------- file input ----------
       function addTube(ds, name, role) {
-        const t = { id: "t" + state.nextId++, name: name || ds.name || "tube", ds, role: role || "sample", stain: -1, notes: ds.warnings || [] };
+        const t = { id: "t" + state.nextId++, name: name || ds.name || "tube", ds, role: role || "sample", stain: -1, group: "", batch: "", ref: false, notes: ds.warnings || [] };
         state.tubes.push(t);
         if (state.active < 0) state.active = 0;
         return t;
@@ -597,6 +658,14 @@
         const el = gateList.querySelector('[data-gate="' + id + '"] input[type="text"]');
         if (el) { el.focus(); el.select(); }
       }
+      /** A pin next to a gate that has its own boundary for one or more samples; filled when the sample on screen uses it. */
+      function pinBadge(g) {
+        const ids = G.overrideIds(g); if (!ids.length) return null;
+        const t = activeTube(), here = !!(t && g.ovr[t.id]);
+        const names = ids.map((id) => (state.tubes.find((o) => o.id === id) || {}).name).filter(Boolean);
+        const b = h("span", { class: "fcs-pin" + (here ? " is-here" : ""), title: "Custom boundary on " + names.join(", ") + (here ? " (this sample)" : "") + "; other samples use the global gate", "aria-label": "Sample-specific boundary" }, XK.ui.glyph("pin", 13));
+        return b;
+      }
       function renderGateList() {
         gateList.textContent = "";
         if (!state.gates.length) { gateList.appendChild(h("p", { class: "fcs-nogates" }, "No gates yet")); fillBoolSelects(); return; }
@@ -627,7 +696,7 @@
           const typeLabel = g.type === "time" ? "Time QC" : g.type === "bool" ? (G.BOOL_OPS[g.op] || "NOT") : g.type;
           const pct = h("span", { class: "fcs-gate-pct", "data-pct": g.id, title: typeLabel + (g.type === "bool" ? ": share of all events" : ": % of the parent population") }, "");
           const row = h("div", { class: "fcs-gate" + (g.id === state.activeGate ? " is-active" : "") + (g.id === state.selGate ? " is-selected" : ""), "data-gate": g.id, style: "padding-left:" + (g.type === "bool" ? 0 : depth(g) * 12) + "px", title: g.type === "bool" ? G.boolLabel(g, state.gates) : null },
-            color, nm, pct, h("span", { class: "fcs-gate-acts" }, g.type === "bool" ? null : btn("+ NOT", () => complementOf(g.id), "fcs-not fcs-hover", "Create the complement of " + g.name + ": every event of its parent that is not in it"), go, bg, del));
+            color, nm, pinBadge(g), pct, h("span", { class: "fcs-gate-acts" }, g.type === "bool" ? null : btn("+ NOT", () => complementOf(g.id), "fcs-not fcs-hover", "Create the complement of " + g.name + ": every event of its parent that is not in it"), go, bg, del));
           gateList.appendChild(row);
         }
         updateGatePcts();
@@ -693,7 +762,7 @@
         invalidate(); refreshAll();
         statusEl.textContent = "Time QC keeps " + s.keptBins + " of " + s.bins + " time bins whose event rate is within 0.5\u20131.5\u00d7 the median. Check it in the histogram view of the Time channel.";
       }, "", "Keep the longest stretch of the run with a steady event rate, to drop clogs and bubbles");
-      const tplExport = btn("Save Gate Template", () => { if (!state.gates.length) { errorEl.textContent = "Draw a gate first."; return; } XK.data.download("fcs-gating-template.json", G.templateToJSON(state.gates.map((g) => (g.thr && g.thr.per ? Object.assign({}, g, { thr: { axis: g.thr.axis, v: g.thr.v, id: g.thr.id, side: g.thr.side } }) : g)), { software: "Xook " + (XK.version || ""), active: state.activeGate, axes: { kind: state.kind, cof: state.cof, globalCof: state.globalCof } }), "application/json;charset=utf-8"); }, "", "Save the gate hierarchy, channels, geometry and axis transforms as an open .json file");
+      const tplExport = btn("Save Gate Template", () => { if (!state.gates.length) { errorEl.textContent = "Draw a gate first."; return; } XK.data.download("fcs-gating-template.json", G.templateToJSON(state.gates.map((g) => { const c = g.ovr ? Object.assign({}, g) : g; if (g.ovr) delete c.ovr; return c.thr && c.thr.per ? Object.assign({}, c, { thr: { axis: c.thr.axis, v: c.thr.v, id: c.thr.id, side: c.thr.side } }) : c; }), { software: "Xook " + (XK.version || ""), active: state.activeGate, axes: { kind: state.kind, cof: state.cof, globalCof: state.globalCof } }), "application/json;charset=utf-8"); }, "", "Save the gate hierarchy, channels, geometry and axis transforms as an open .json file");
       const tplFile = h("input", { type: "file", accept: ".json,application/json", hidden: "hidden" });
       tplFile.setAttribute("data-no-remember", "1");
       tplFile.addEventListener("change", () => {
@@ -860,7 +929,8 @@
       }
 
       let overlay = null, view = null;
-      function draw() {
+      function draw() { withOv(drawCore); }
+      function drawCore() {
         stage.textContent = "";
         svgEl = null; view = null;
         setMargins(false);
@@ -1246,7 +1316,34 @@
         thrChanged();
       }
       function thrChanged() { invalidate(); redraw(); renderThrBar(); }
+      // ---------- per-sample gate override bar ----------
+      const ovrBar = h("div", { class: "fcs-ovrbar fcs-loaded-only", hidden: "hidden" });
+      /** Switch the selected gate's custom boundary for the active sample on or off (a quadrant cross moves as one group). */
+      function setOverride(q, on) {
+        const t = activeTube(); if (!t) return;
+        (q.type === "quad" ? quadGroup(q) : [q]).forEach((g) => {
+          if (on) { g.ovr = g.ovr || {}; if (!g.ovr[t.id]) g.ovr[t.id] = G.gateGeom(g); }
+          else if (g.ovr) { delete g.ovr[t.id]; if (!Object.keys(g.ovr).length) delete g.ovr; }
+        });
+        invalidate(); refreshAll();
+        statusEl.textContent = on ? "Override on: edits to " + q.name + " now move only the boundary used for " + t.name + "." : "Reverted to the global boundary of " + q.name + " for " + t.name + ".";
+      }
+      function renderOvrBar() {
+        const q = state.gates.find((g) => g.id === state.selGate), t = activeTube();
+        ovrBar.hidden = !q || !t || q.thr || q.type === "bool" || state.tab === "studio" || state.tab === "cluster" || state.tab === "fit" || state.tab === "comp";
+        ovrBar.textContent = "";
+        if (ovrBar.hidden) return;
+        const on = !!(q.ovr && q.ovr[t.id]);
+        const cb = h("input", { type: "checkbox", role: "switch", class: "fcs-switch-in", "aria-label": "Override for this sample" });
+        cb.setAttribute("data-no-remember", "1"); cb.checked = on;
+        cb.addEventListener("change", () => setOverride(q, cb.checked));
+        const names = state.tubes.filter((o) => q.ovr && q.ovr[o.id]).map((o) => o.name);
+        ovrBar.append(h("label", { class: "fcs-switch", title: "Move this gate for the sample on screen only; every other sample keeps the global boundary" }, cb, h("span", { class: "fcs-switch-track", "aria-hidden": "true" }), h("span", null, "Override for This Sample")),
+          btn("Revert to Global", () => setOverride(q, false), "fcs-ovr-revert", "Drop this sample\u2019s custom boundary and use the global gate again"),
+          h("span", { class: "fig-hint fcs-ovr-note" }, on ? "Custom boundary for " + t.name + ". " : "Global boundary. ", names.length ? "Pinned on " + names.length + " sample" + (names.length === 1 ? "" : "s") + ": " + names.join(", ") + "." : ""));
+      }
       function renderThrBar() {
+        renderOvrBar();
         const q = selThr(), t = activeTube();
         thrBar.hidden = !q || !t || state.tab === "studio" || state.tab === "cluster" || state.tab === "fit" || state.tab === "comp";
         if (thrBar.hidden) return;
@@ -1515,7 +1612,7 @@
       function beginDrag(e, q, sp) {
         if (!view || !svgEl) return;
         const members = q.type === "quad" ? quadGroup(q) : q.thr ? thrGroup(q) : [q];
-        const snap = members.map((g) => JSON.parse(JSON.stringify({ rect: g.rect, poly: g.poly, interval: g.interval, quad: g.quad, ellipse: g.ellipse })));
+        const snap = withOv(() => members.map((g) => JSON.parse(JSON.stringify({ rect: g.rect, poly: g.poly, interval: g.interval, quad: g.quad, ellipse: g.ellipse }))));
         drag = { q, members, snap, sp, thrV0: q.thr ? thrEff(q) : 0, start: pointerData(svgEl, e), cx: e.clientX, cy: e.clientY, moved: false };
         window.addEventListener("pointermove", onDragMove);
         window.addEventListener("pointerup", onDragEnd);
@@ -1576,7 +1673,8 @@
         if (!drag || !svgEl || !view) return;
         if (!drag.moved && Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) < 3) return;
         drag.moved = true;
-        applyDrag(drag, pointerData(svgEl, e));
+        const pd = pointerData(svgEl, e);
+        withOv(() => applyDrag(drag, pd));
         if (!dragFrame) dragFrame = requestAnimationFrame(() => {
           dragFrame = 0;
           maskCache.clear();
@@ -1846,7 +1944,7 @@
         const chain = []; let g = state.gates.find((q) => q.id === state.activeGate);
         for (let d = 0; g && d < 64; d++) { chain.unshift(g); g = state.gates.find((q) => q.id === g.parent); }
         const tmp = Object.assign({}, shape, { id: "__live", name: "live" });
-        const ms = G.gateMasks(chain.map((q) => Object.assign({}, q)).concat([tmp]), columnsOf(t).columns, t.ds.channels, t.ds.count);
+        const ms = G.gateMasks(chain.map((q) => Object.assign({}, q, q.ovr && q.ovr[t.id])).concat([tmp]), columnsOf(t).columns, t.ds.channels, t.ds.count);
         const m = ms.get("__live"), pm = state.activeGate ? ms.get(state.activeGate) : null;
         liveCache = { key, at: now, res: m ? { n: m.count, of: pm ? pm.count : t.ds.count } : null };
         return liveCache.res;
@@ -3000,12 +3098,91 @@
         }
         return { med, fq, emb, trend };
       }
+      // ---------- 6.0: cluster x marker Z-score heatmap and differential abundance ----------
+      /** Z-score heatmap of the cluster medians (asinh values) as one SVG: rows = clusters, columns = markers; exact values in the hover title. */
+      function clusterHeatSvg(r, mode, palette) {
+        const CL = XK.fcsCluster, zs = CL.zscoreMatrix(r.summary.medians, mode), k = r.kUsed, d = r.mat.d, LIM = 2;
+        const cw = 44, chh = 24, left = 150, top = 96, W = left + d * cw + 70, H = top + k * chh + 20;
+        const svg = sv("svg", { xmlns: NS, width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Cluster by marker median expression heatmap", "font-family": "Arial, Helvetica, sans-serif", class: "fcs-plot fcs-clheat" });
+        svg.appendChild(sv("rect", { width: W, height: H, fill: "#fff" }));
+        const colour = (z) => (palette === "viridis" ? CL.viridisColour((Math.max(-LIM, Math.min(LIM, z)) + LIM) / (2 * LIM)) : CL.divergingColour(z, LIM));
+        r.info.short.forEach((nm, j) => svg.appendChild(sv("text", { x: left + j * cw + cw / 2, y: top - 8, "font-size": 11, fill: "#222", "text-anchor": "start", transform: "rotate(-45 " + (left + j * cw + cw / 2) + " " + (top - 8) + ")" }, nm)));
+        for (let i = 0; i < k; i++) {
+          svg.appendChild(sv("text", { x: left - 8, y: top + i * chh + chh / 2 + 4, "font-size": 11, fill: "#222", "text-anchor": "end" }, "C" + (i + 1) + (r.pheno[i].signature ? "  " + r.pheno[i].signature.slice(0, 18) : "")));
+          for (let j = 0; j < d; j++) {
+            const z = zs.z[i][j], v = r.summary.medians[i][j];
+            const cell = sv("rect", { x: left + j * cw, y: top + i * chh, width: cw - 1, height: chh - 1, fill: colour(z), stroke: "#fff", "stroke-width": 0.5 });
+            cell.appendChild(sv("title", {}, "C" + (i + 1) + " / " + r.info.short[j] + ": median asinh " + (isFinite(v) ? v.toFixed(3) : "n/a") + ", z = " + z.toFixed(2)));
+            svg.appendChild(cell);
+            svg.appendChild(sv("text", { x: left + j * cw + cw / 2 - 0.5, y: top + i * chh + chh / 2 + 3.5, "font-size": 9.5, fill: Math.abs(z) > 1.2 ? "#fff" : "#222", "text-anchor": "middle" }, z.toFixed(1)));
+          }
+        }
+        const lx = left + d * cw + 18;
+        for (let q = 0; q < 40; q++) svg.appendChild(sv("rect", { x: lx, y: top + q * 3, width: 12, height: 3, fill: colour(LIM - (q / 39) * 2 * LIM) }));
+        [[LIM, "+" + LIM], [0, "0"], [-LIM, "\u2212" + LIM]].forEach(([v, lab]) => svg.appendChild(sv("text", { x: lx + 17, y: top + (LIM - v) / (2 * LIM) * 117 + 4, "font-size": 10, fill: "#222" }, lab)));
+        svg.appendChild(sv("text", { x: lx, y: top - 8, "font-size": 10, fill: "#222" }, mode === "row" ? "row z" : mode === "none" ? "asinh" : "z"));
+        return svg;
+      }
+      function clusterHeatCard(r) {
+        const c = state.cl, card = h("div", { class: "card fcs-clheat-card" }, h("h3", null, "Cluster \u00d7 marker Z-score heatmap"));
+        const modeSel = sel(c.heatMode || "col", [{ value: "col", label: "Z-score per marker (columns)" }, { value: "row", label: "Z-score per cluster (rows)" }], () => { c.heatMode = modeSel.value; paint(); });
+        const palSel = sel(c.heatPal || "diverging", [{ value: "diverging", label: "Diverging (blue\u2013red)" }, { value: "viridis", label: "Viridis" }], () => { c.heatPal = palSel.value; paint(); });
+        const stage = h("div", { class: "fig-stage fcs-clheat-stage" });
+        let cur = null;
+        const bar = F.exportBar(() => cur, "fcs-cluster-marker-heatmap", []);
+        function paint() { stage.textContent = ""; cur = clusterHeatSvg(r, c.heatMode || "col", c.heatPal || "diverging"); stage.appendChild(cur); }
+        paint();
+        card.append(h("p", { class: "fig-hint" }, "Median asinh value of every marker per " + (r.info.method !== "som" ? "community" : "SOM metacluster") + ", standardised to a Z score (values beyond \u00b12 share the end colour). Hover a cell for the exact median. Z scores compare clusters with each other; they are not absolute expression."),
+          h("div", { class: "fcs-opts2" }, F.field("Scaling", modeSel), F.field("Colours", palSel)), stage, bar);
+        return card;
+      }
+      /** Differential abundance: per-cluster percentage of each sample, grouped, with log2 fold change and the group tests. */
+      function abundanceCard(r) {
+        const c = state.cl, CL = XK.fcsCluster, PD = XK.pipeData, card = h("div", { class: "card fcs-da-card" }, h("h3", null, "Differential cluster abundance"));
+        const tubes = r.info.tubes.map((nm) => state.tubes.find((q) => q.name === nm));
+        if (!r.summary.freq || r.info.tubes.length < 2) { card.appendChild(h("p", { class: "fig-hint" }, "Load two or more FCS samples and run the clustering on All samples to compare cluster percentages between groups.")); return card; }
+        const gOf = (nm, i) => (tubes[i] && tubes[i].group) || PD.groupNameOf(nm);
+        const body = h("div", { class: "fcs-da-body" });
+        const inputs = h("div", { class: "fcs-da-groups" }, r.info.tubes.map((nm, i) => {
+          const inp = F.textInput((tubes[i] && tubes[i].group) || "", gOf(nm, i), () => { if (tubes[i]) tubes[i].group = inp.value.trim(); build(); });
+          inp.setAttribute("aria-label", "Group of " + nm);
+          return h("label", { class: "fcs-da-g" }, h("span", null, nm), inp);
+        }));
+        function build() {
+          body.textContent = "";
+          const groupOf = r.info.tubes.map((nm, i) => gOf(nm, i)), groups = Array.from(new Set(groupOf));
+          if (groups.length < 2) { body.appendChild(h("p", { class: "fig-hint" }, "Name at least two groups above (for example Control and Treated); samples that differ only by a trailing number share a group by default.")); return; }
+          if (!groups.includes(c.daRef)) c.daRef = groups.includes("Control") ? "Control" : groups[0];
+          const refSel = sel(c.daRef, groups.map((g) => ({ value: g, label: g })), () => { c.daRef = refSel.value; build(); });
+          const res = CL.differentialAbundance(r.summary.freq, groupOf, XK.biostats, c.daRef);
+          r.da = res;
+          const f = (v, dd) => (isFinite(v) ? +v.toFixed(dd == null ? 2 : dd) : "\u2013");
+          const pC = (t) => (t && isFinite(t.p) ? XK.biostats.fmtP(t.p) + " " + XK.biostats.fmtP(t.p, "stars") : "\u2013");
+          const others = groups.filter((g) => g !== res.ref);
+          body.appendChild(h("div", { class: "fcs-opts2" }, F.field("Reference group", refSel)));
+          body.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-matrix fcs-da-table" },
+            h("thead", null, h("tr", null, h("th", null, "Cluster"), h("th", null, "Phenotype"), groups.map((g) => h("th", null, g + " % (mean \u00b1 SD, n)")), others.map((g) => h("th", null, "log\u2082 FC " + g + " / " + res.ref)), h("th", null, groups.length === 2 ? "Welch t test" : "ANOVA"), h("th", null, groups.length === 2 ? "Mann\u2013Whitney U" : "Kruskal\u2013Wallis"))),
+            h("tbody", null, res.rows.map((row) => h("tr", null,
+              h("th", null, h("span", { class: "fcs-cl-dot", style: "background:" + CL_PALETTE(row.cluster) }), "C" + (row.cluster + 1)),
+              h("td", { style: "white-space:nowrap" }, r.pheno[row.cluster].signature || "\u2013"),
+              row.per.map((x) => h("td", { style: "font-variant-numeric:tabular-nums" }, f(x.mean) + (x.n > 1 ? " \u00b1 " + f(x.sd) : "") + " (" + x.n + ")")),
+              row.log2fc.map((x) => h("td", { style: "text-align:right;font-variant-numeric:tabular-nums;font-weight:" + (Math.abs(x.log2fc) >= 1 ? 600 : 400) }, f(x.log2fc))),
+              h("td", { title: row.param ? row.param.test : "" }, pC(row.param)), h("td", { title: row.rank ? row.rank.test : "" }, pC(row.rank))))))));
+          body.appendChild(h("p", { class: "fig-hint" }, "Scope: each FCS sample is one replicate (events are never the unit) and a test needs at least two samples in every group. A pseudo-count of 0.01 percentage points keeps empty clusters finite in the fold change. Clusters were found on the pooled events, and no correction is made for the number of clusters tested, so treat small P values as exploratory. With 3 vs 3 samples a rank test cannot go below about 0.1 (two-sided)."));
+          body.appendChild(h("div", { class: "result-actions" }, btn("Differential abundance (.csv)", () => XK.data.download("fcs-differential-abundance.csv", CL.differentialCSV(res, res.rows.map((x) => "C" + (x.cluster + 1))), "text/csv;charset=utf-8"))));
+        }
+        card.append(h("p", { class: "fig-hint" }, "Percent of each sample in every cluster, compared between groups. Name the group of each sample:"), inputs, body);
+        build();
+        return card;
+      }
       function renderCluster() {
         clHost.textContent = "";
         const r = state.cl.res, on = state.tab === "cluster" && !!r;
         clHost.hidden = !on;
         if (!on) return;
         const CL = XK.fcsCluster, sc = CL.scaleColumns(r.summary.medians), tpt = r.traj ? clusterPseudotime(r) : null;
+        clHost.appendChild(clusterHeatCard(r));
+        clHost.appendChild(abundanceCard(r));
         clHost.appendChild(h("h3", null, "Cluster \u00d7 marker median expression"));
         clHost.appendChild(h("p", { class: "fig-hint" }, "Median asinh-transformed value per " + (r.info.method !== "som" ? "community" : "SOM metacluster") + ", shaded per marker from lowest (light) to highest (dark) cluster. Channels: " + r.info.names.join(", ") + "."));
         const cell = (v, raw) => h("td", { style: "font-variant-numeric:tabular-nums;text-align:right;background:hsl(215,70%," + Math.round(96 - 56 * v) + "%);color:" + (v > 0.55 ? "#fff" : "#111") }, isFinite(raw) ? (+raw.toFixed(2)).toString() : "\u2013");
@@ -3332,6 +3509,40 @@
           invalidate(); return true;
         } catch (e) { state.unmix.enabled = false; state.unmix.model = null; state.unmixKey = "u" + (++state.mat.seq); invalidate(); errorEl.textContent = e.message; return false; }
       }
+      /** Batch Alignment panel: batch names and reference samples, method, fit / switch on, per-channel shift table. */
+      function alignCard() {
+        const al = state.align, CL = XK.fcsCluster;
+        const card = h("div", { class: "card fcs-qc-card fcs-aligncard" }, h("h3", null, "Batch alignment (quantile / spline)"));
+        card.appendChild(h("p", { class: "fig-hint" }, "Give each FCS sample a batch name and tick one or more reference (control) samples per batch, ideally the same biological control stained in every batch. Each fluorescence channel is mapped, in asinh space, so that the reference quantiles of every batch land on their common average; all samples of a batch are moved by the same monotone curve. Run it before a pooled UMAP and clustering."));
+        const rows = state.tubes.map((q) => {
+          const b = F.textInput(q.batch, "e.g. B1", () => { q.batch = b.value.trim(); al.model = null; al.enabled = false; al.key++; renderQC(); });
+          b.setAttribute("aria-label", "Batch of " + q.name);
+          const r = h("input", { type: "checkbox", "aria-label": "Reference sample " + q.name }); r.setAttribute("data-no-remember", "1"); r.checked = !!q.ref;
+          r.addEventListener("change", () => { q.ref = r.checked; al.model = null; al.enabled = false; al.key++; });
+          return h("tr", null, h("th", null, q.name), h("td", null, b), h("td", { style: "text-align:center" }, r));
+        });
+        card.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-matrix" }, h("thead", null, h("tr", null, h("th", null, "Sample"), h("th", null, "Batch"), h("th", null, "Reference"))), h("tbody", null, rows))));
+        const methodSel = sel(al.method, [{ value: "linear", label: "Piecewise linear" }, { value: "spline", label: "Monotone cubic spline" }], () => { al.method = methodSel.value; al.model = null; al.enabled = false; al.key++; });
+        const nqSel = sel(String(al.nq), [["51", "51 quantiles"], ["101", "101 quantiles"], ["201", "201 quantiles"]].map(([value, label]) => ({ value, label })), () => { al.nq = Number(nqSel.value); al.model = null; al.enabled = false; al.key++; });
+        const status = h("p", { class: "hint", role: "status" }, al.note || "");
+        const on = F.checkbox("Apply alignment to every plot, gate and clustering", al.enabled, (e) => {
+          if (e.target.checked) { if (!buildAlign()) { e.target.checked = false; al.enabled = false; } else al.enabled = true; } else al.enabled = false;
+          al.key++; invalidate(); alignCache.clear(); refreshAll(); renderQC();
+        });
+        on.querySelector("input").setAttribute("data-no-remember", "1");
+        card.appendChild(h("div", { class: "fcs-opts2" }, F.field("Curve", methodSel), F.field("Quantiles", nqSel)));
+        card.appendChild(h("div", { class: "tally-actions" }, on, btn("Refit", () => { if (buildAlign()) { al.key++; invalidate(); alignCache.clear(); refreshAll(); } renderQC(); }, "", "Rebuild the alignment from the current batch names, references, curve and cofactors")));
+        card.appendChild(status);
+        if (al.model) {
+          const batches = Array.from(new Set(state.tubes.filter((q) => q.batch).map((q) => q.batch))), chs = Object.keys(al.model);
+          const med = (a) => a[(a.length - 1) >> 1];
+          card.appendChild(h("p", { class: "fig-hint" }, "Shift of each batch at the median of the reference distribution (asinh units; 0 means that batch already matched the common average):"));
+          card.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-matrix" }, h("thead", null, h("tr", null, h("th", null, "Channel"), batches.map((b) => h("th", null, b)))),
+            h("tbody", null, chs.map((nm) => { const m = al.model[nm], c = chanOf(nm); return h("tr", null, h("th", null, c ? c.label : nm), batches.map((b) => { const bm = m.batches[b]; const v = bm ? bm.map(med(bm.q)) - med(bm.q) : NaN; return h("td", { style: "text-align:right;font-variant-numeric:tabular-nums" }, isFinite(v) ? v.toFixed(2) : "\u2013"); })); })))));
+        }
+        card.appendChild(h("p", { class: "fig-hint fcs-scope-text" }, "Scope: a simplified, per-channel form of the spline alignment used by CytoNorm (Van Gassen et al. 2020), which also clusters the cells first and aligns each cluster separately. This version assumes the reference sample is comparable across batches and cannot repair a batch that lost a population or a channel; check the result against the unaligned plots. Alignment changes the displayed and clustered values (and so gates, statistics and exports), not the .fcs files."));
+        return card;
+      }
       function unmixCard() {
         const card = h("div", { class: "card fcs-qc-card fcs-unmixcard" }, h("h3", null, "Spectral unmixing (OLS / WLS)"));
         const u = state.unmix, singles = state.tubes.filter((q) => q.role === "single" && q.stain >= 0), unst = state.tubes.find((q) => q.role === "unstained");
@@ -3368,7 +3579,7 @@
         fillQcChans();
         const view = state.qcView || "matrix";
         const viewBar = h("div", { class: "fcs-modelpills fcs-qcviews", role: "group", "aria-label": "QC view" });
-        [["matrix", "Compensation Matrix"], ["ssm", "SSM Heatmap"], ["si", "Stain Index (SI) Table"], ["pair", "N\u00d7N Pairwise Matrix"], ["rate", "Event Rate Time QC"]].forEach(([k, label]) => {
+        [["matrix", "Compensation Matrix"], ["ssm", "SSM Heatmap"], ["si", "Stain Index (SI) Table"], ["pair", "N\u00d7N Pairwise Matrix"], ["rate", "Event Rate Time QC"], ["align", "Batch Alignment"]].forEach(([k, label]) => {
           const b = h("button", { type: "button", class: "fcs-pill" + (k === view ? " is-on" : ""), "aria-pressed": k === view ? "true" : "false" }, label);
           b.addEventListener("click", () => { state.qcView = k; renderQC(); });
           viewBar.appendChild(b);
@@ -3376,6 +3587,7 @@
         qcHost.appendChild(viewBar);
         if (view === "matrix") { qcHost.appendChild(matrixCard()); qcHost.appendChild(unmixCard()); return; }
         if (view === "si") { qcHost.appendChild(stainIndexCard(t)); return; }
+        if (view === "align") { qcHost.appendChild(alignCard()); return; }
         const pw = view === "pair" ? pairwiseSvg(t) : null;
         qcPairSvg = pw;
         const pairBar = F.exportBar(() => qcPairSvg, "fcs-pairwise-matrix", []);
@@ -3772,10 +3984,14 @@
       function sessionSnapshot() {
         const byId = new Map(state.tubes.map((q) => [q.id, q.name]));
         const gates = JSON.parse(JSON.stringify(state.gates));
-        gates.forEach((g) => { if (g.thr && g.thr.per) { const o = {}; Object.keys(g.thr.per).forEach((k) => { if (byId.has(k)) o[byId.get(k)] = g.thr.per[k]; }); g.thr.per = o; } });
+        gates.forEach((g) => {
+          if (g.thr && g.thr.per) { const o = {}; Object.keys(g.thr.per).forEach((k) => { if (byId.has(k)) o[byId.get(k)] = g.thr.per[k]; }); g.thr.per = o; }
+          if (g.ovr) { const o = {}; Object.keys(g.ovr).forEach((k) => { if (byId.has(k)) o[byId.get(k)] = g.ovr[k]; }); if (Object.keys(o).length) g.ovr = o; else delete g.ovr; }
+        });
         return {
           meta: { software: "Xook " + (XK.version || ""), note: "Settings only; no events are stored. Load the same .fcs files, then load this session." },
-          samples: state.tubes.map((q) => ({ name: q.name, role: q.role, stain: q.stain >= 0 && q.ds.channels[q.stain] ? q.ds.channels[q.stain].name : null })),
+          samples: state.tubes.map((q) => ({ name: q.name, role: q.role, stain: q.stain >= 0 && q.ds.channels[q.stain] ? q.ds.channels[q.stain].name : null, group: q.group || "", batch: q.batch || "", ref: !!q.ref })),
+          align: { enabled: state.align.enabled, method: state.align.method, nq: state.align.nq },
           gates, activeGate: state.activeGate,
           axes: { kind: state.kind, cof: state.cof, globalCof: state.globalCof },
           comp: { on: state.comp, source: state.compSource, matrix: state.compSource === "custom" ? state.custom : null, note: state.customNote },
@@ -3797,12 +4013,13 @@
         se.samples.forEach((sm) => {
           const q = state.tubes.find((o) => o.name === sm.name);
           if (!q) return;
-          matched++; q.role = sm.role; q.stain = sm.stain ? chanIndex(q.ds, sm.stain) : -1;
+          matched++; q.role = sm.role; q.stain = sm.stain ? chanIndex(q.ds, sm.stain) : -1; q.group = sm.group || ""; q.batch = sm.batch || ""; q.ref = !!sm.ref;
         });
         if (se.samples.length && matched < se.samples.length) notes.push((se.samples.length - matched) + " saved sample" + (se.samples.length - matched === 1 ? "" : "s") + " not loaded (" + se.samples.filter((sm) => !state.tubes.some((o) => o.name === sm.name)).map((sm) => sm.name).join(", ") + ")");
         const m = t0 ? G.mapTemplate(se.gates, t0.ds.channels) : { gates: se.gates, missing: [], renamed: 0 };
         const idOf = new Map(state.tubes.map((q) => [q.name, q.id]));
         m.gates.forEach((g) => { if (g.thr && g.thr.per) { const o = {}; Object.keys(g.thr.per).forEach((k) => { if (idOf.has(k)) o[idOf.get(k)] = g.thr.per[k]; }); g.thr.per = o; if (!Object.keys(o).length) delete g.thr.per; } });
+        m.gates.forEach((g) => { if (g.ovr) { const o = {}; Object.keys(g.ovr).forEach((k) => { if (idOf.has(k)) o[idOf.get(k)] = g.ovr[k]; }); if (Object.keys(o).length) g.ovr = o; else delete g.ovr; } });
         state.gates = m.gates; state.selGate = null;
         state.activeGate = se.activeGate && m.gates.some((g) => g.id === se.activeGate) ? se.activeGate : null;
         state.gateSeq = Math.max(state.gateSeq, m.gates.length + 1);
@@ -3816,6 +4033,10 @@
         if (se.unmix) {
           state.unmix.method = se.unmix.method; state.unmix.af = se.unmix.af; state.unmix.enabled = false; state.unmix.model = null;
           if (se.unmix.enabled) { if (buildUnmix()) notes.push("unmixing rebuilt from the tagged controls"); else notes.push("unmixing could not be rebuilt (tag the Single-Stain and Unstained samples)"); }
+        }
+        if (se.align) {
+          const al = state.align; al.method = se.align.method; al.nq = se.align.nq; al.enabled = false; al.model = null; al.key++; alignCache.clear();
+          if (se.align.enabled) { if (buildAlign()) al.enabled = true; else notes.push("batch alignment could not be rebuilt (" + al.note + ")"); }
         }
         state.derived = se.derived.slice();
         if (se.studio) Object.assign(state.studio, se.studio);
@@ -3840,9 +4061,72 @@
         r.onload = () => { try { applySession(G.sessionParse(String(r.result))); } catch (e) { errorEl.textContent = e.message; } };
         r.readAsText(f); sesFile.value = "";
       });
+      // ---------- .xookflow: the whole analysis in one gzip-compressed JSON file ----------
+      const CL_KEYS = ["method", "resolution", "k", "cap", "colour", "chans", "heatMode", "heatPal", "daRef"];
+      const evBox = F.checkbox("Include the events (larger file)", true, () => {});
+      evBox.querySelector("input").setAttribute("data-no-remember", "1");
+      async function saveFlow() {
+        errorEl.textContent = "";
+        if (!state.tubes.length && !state.gates.length) { errorEl.textContent = "Open an FCS sample or draw a gate first."; return; }
+        const total = state.tubes.reduce((a, q) => a + q.ds.count * q.ds.channels.length * 4, 0);
+        let events = null, note = "";
+        if (evBox.querySelector("input").checked) {
+          if (total > 200e6) note = " Events left out: they would exceed 200 MB, so only settings, gates and results were saved.";
+          else events = state.tubes.map((q) => ({ name: q.name, role: q.role, ds: q.ds }));
+        }
+        const cl = state.cl, res = cl.res ? Object.assign({}, cl.res) : null;
+        const clusterOut = { settings: {}, res };
+        CL_KEYS.forEach((k) => { if (cl[k] !== undefined) clusterOut.settings[k] = cl[k]; });
+        statusEl.textContent = "Packing the session\u2026";
+        try {
+          const bytes = await G.flowPack({ meta: { software: "Xook " + (XK.version || ""), saved: new Date().toISOString(), note: events ? "Contains the events of each FCS sample." : "No events stored; load the same .fcs files, then this archive." }, session: JSON.parse(G.sessionToJSON(sessionSnapshot())), events, cluster: clusterOut });
+          XK.data.download("fcs-analysis.xookflow", new Blob([bytes], { type: "application/gzip" }));
+          statusEl.textContent = "Saved fcs-analysis.xookflow (" + (bytes.length / 1048576 < 0.1 ? Math.round(bytes.length / 1024) + " KB" : (bytes.length / 1048576).toFixed(1) + " MB") + (events ? ", with events" : ", without events") + ")." + note;
+        } catch (e) { statusEl.textContent = ""; errorEl.textContent = "Could not save the session: " + e.message; }
+      }
+      function clusterOk(r) {
+        if (!r || !r.mat || !(r.mat.m instanceof Float32Array) || !(r.cluster instanceof Int32Array) || !r.summary || !Array.isArray(r.summary.medians) || !r.info || !Array.isArray(r.info.names)) return false;
+        return r.mat.m.length === r.mat.n * r.mat.d && r.cluster.length === r.mat.n && r.info.names.length === r.mat.d && r.summary.medians.length === r.kUsed && r.embedding instanceof Float32Array && r.embedding.length === 2 * r.mat.n;
+      }
+      async function loadFlowBytes(bytes) {
+        errorEl.textContent = "";
+        const u8 = new Uint8Array(bytes);
+        let isFlow = u8.length > 2 && u8[0] === 0x1f && u8[1] === 0x8b;
+        if (!isFlow) { try { const o = JSON.parse(new TextDecoder().decode(u8)); isFlow = !!(o && o.schema === G.FLOW_SCHEMA); if (!isFlow) { applySession(G.sessionParse(new TextDecoder().decode(u8))); return; } } catch (e) { errorEl.textContent = e.message; return; } }
+        const fl = await G.flowUnpack(u8), notes = [];
+        let added = 0;
+        (fl.events || []).forEach((ev) => {
+          if (!ev || !ev.ds || !Array.isArray(ev.ds.columns) || !Array.isArray(ev.ds.channels) || state.tubes.some((q) => q.name === ev.name)) return;
+          if (!ev.ds.columns.every((c) => c instanceof Float32Array && c.length === ev.ds.count) || ev.ds.columns.length !== ev.ds.channels.length) return;
+          addTube(ev.ds, String(ev.name), ev.role || "sample"); added++;
+        });
+        if (added) { cache.clear(); alignCache.clear(); invalidate(); afterTubes(!state.xName); notes.push(added + " sample" + (added === 1 ? "" : "s") + " restored from the archive"); }
+        applySession(fl.session);
+        const c = state.cl;
+        if (fl.cluster && fl.cluster.settings) CL_KEYS.forEach((k) => { if (fl.cluster.settings[k] !== undefined) c[k] = fl.cluster.settings[k]; });
+        clMethod.value = c.method; clRes.value = String(c.resolution); clK.value = String(c.k); clCap.value = String(c.cap); syncMethod(); fillCluster();
+        if (fl.cluster && fl.cluster.res) {
+          if (clusterOk(fl.cluster.res) && fl.cluster.res.info.tubes.every((nm) => state.tubes.some((q) => q.name === nm))) {
+            c.res = fl.cluster.res; setColourOptions(); clColour.value = c.colour; fillHull(); fillTraj(); notes.push("clustering result restored");
+          } else notes.push("the saved clustering result was damaged or needs samples that are not loaded, so it was left out");
+        }
+        refreshAll(); draw(); renderCluster();
+        statusEl.textContent += (notes.length ? " " + notes.join("; ") + "." : "");
+      }
+      const flowExport = btn("Save Session (.xookflow)", saveFlow, "", "Save the whole analysis (samples with their events, compensation, axes, global and per-sample gates, clustering and Figure Studio) as one compressed file");
+      const flowFile = h("input", { type: "file", accept: ".xookflow,.json,application/gzip,application/json", hidden: "hidden" });
+      flowFile.setAttribute("data-no-remember", "1");
+      flowFile.addEventListener("change", () => {
+        const f = flowFile.files && flowFile.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { loadFlowBytes(r.result).catch((e) => { errorEl.textContent = e.message; }); };
+        r.readAsArrayBuffer(f); flowFile.value = "";
+      });
+      const flowImport = btn("Load Session (.xookflow)", () => flowFile.click(), "", "Resume a saved .xookflow analysis; samples inside the file are restored, samples already open are matched by name");
       const sesImport = btn("Load Session", () => sesFile.click(), "", "Resume a saved analysis on the FCS samples now loaded (matched by sample name)");
       const mergeMenu = popover("Templates & Merge", "fcs-mergemenu",
-        h("h4", { class: "fcs-pop-h" }, "Workspace session"), h("p", { class: "tally-actions" }, sesExport, sesImport, sesFile), concatHost);
+        h("h4", { class: "fcs-pop-h" }, "Workspace archive"), h("p", { class: "tally-actions" }, flowExport, flowImport, flowFile), evBox,
+        h("h4", { class: "fcs-pop-h" }, "Settings only"), h("p", { class: "tally-actions" }, sesExport, sesImport, sesFile), concatHost);
       // Plot header: back-to-parent button, population breadcrumb, then the quick plot-style switch and the Marginals toggle.
       const parentBtn = btn("\u2190 Parent", () => stepGate(-1), "fcs-parentbtn", "Back to the parent population (Up arrow)");
       const plotHead = h("div", { class: "fcs-plothead fcs-loaded-only" }, parentBtn, crumbs, h("span", { class: "fcs-plothead-r" }, axesMenu, hintTip, marginBtn, quickSeg));
@@ -3903,7 +4187,7 @@
       root.appendChild(tabBar);
       const wrap = F.frame(root, {
         controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, panes.models, panes.fit, panes.cluster, panes.studio)],
-        stage: [stripWrap, compBar, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox],
+        stage: [stripWrap, compBar, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox],
         below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el), supportStrip()), how),
       });
       wrap.classList.add("fcs-wrap");

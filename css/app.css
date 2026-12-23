@@ -2074,3 +2074,19 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .fcs-pillmore[open] .fcs-pillmore-sum { color: var(--accent); }
 .fcs-pillmore .fcs-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 5px; }
 .fcs-cl-legend text { font-variant-numeric: tabular-nums; }
+
+/* ---- FCS 6.0: per-sample gate override, pin badge, batch alignment, heatmap and abundance cards ---- */
+.fcs-ovrbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 6px; font-size: 13px; }
+.fcs-ovrbar[hidden] { display: none; }
+.fcs-ovrbar .fcs-ovr-note { margin: 0; flex: 1 1 220px; }
+.fcs-pin { display: inline-flex; align-items: center; color: var(--muted, #6b7280); margin: 0 2px; flex: none; }
+.fcs-pin.is-here { color: #e07b00; }
+.fcs-pin .glyph { display: block; }
+.fcs-aligncard .fcs-opts2 { margin: 8px 0; }
+.fcs-aligncard input[type="text"] { min-width: 90px; margin: 0; }
+.fcs-clheat-stage { overflow-x: auto; max-width: 100%; }
+.fcs-clheat-stage svg.fcs-clheat { width: auto; max-width: min(100%, 780px); height: auto; }
+.fcs-da-groups { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 10px; }
+.fcs-da-g { display: flex; flex-direction: column; gap: 2px; font-size: 12px; min-width: 120px; }
+.fcs-da-g input { margin: 0; }
+.fcs-da-table td, .fcs-da-table th { white-space: nowrap; }

@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.19.0";
+  root.XK.version = "6.0.0";
   root.XK.updates = [
+    {
+      "version": "6.0.0",
+      "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "adds four advanced modules: a cluster × marker Z-score heatmap (SVG and PNG export, exact medians on hover) with a differential cluster…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "5.19.0",
       "date": "2026-12-23",
@@ -52,13 +59,6 @@
       "date": "2026-12-23",
       "title": "FCS flow cytometry analyzer",
       "text": "adds a 2D Threshold Line (hover preview with Above / Below split, drag, type or arrow-key nudging, snap to FMO 99% or the density valley…",
-      "href": "#/fcs-viewer"
-    },
-    {
-      "version": "5.12.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "is regrouped into four tabs: Analyze & Gate, QC & Compensation (matrix, SSM heatmap, Stain Index, pairwise matrix, event-rate QC as…",
       "href": "#/fcs-viewer"
     }
   ];

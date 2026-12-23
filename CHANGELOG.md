@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.0.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) adds four advanced modules: a cluster &times; marker Z-score heatmap (SVG and PNG export, exact medians on hover) with a differential cluster abundance table (log2 fold change, Welch and Mann&ndash;Whitney P values per group); per-sample gate overrides with a pin in the Gates list; a self-contained .xookflow session archive (samples with events, gates, results and Figure Studio in one gzip file); and quantile or spline batch alignment of reference samples before pooled clustering. The Quick Manual and How it&#39;s calculated cards document all four.
+
 ## 5.19.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) is tidier and smarter by default: the 2D drawing toolbar now hides in Models &amp; High-Dim and Figure Studio so plots gain vertical space; Plot style in the left rail is one compact row (Pseudocolor, Contour, Zebra, KDE) plus a &ldquo;More 1D/Time&rdquo; dropdown; High-Dim channel ticks start with flat or unstained channels unticked (over 95% of events at or below zero, or almost no spread) and a note says which; Leiden resolution now starts at 0.5; the UMAP cluster legend moved into a multi-column footer under the plot so it never overlaps the C-numbers; and Cell Cycle (DNA) shows a plain notice when the chosen channel has almost no signal. Also in this release (from PR #55): a table-header MFI selector, a Bench Log toast and selector, and corrected Figure Studio title spacing and gate-label overlaps.
