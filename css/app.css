@@ -2169,3 +2169,46 @@ ol.gt-steps li strong::after { content: ":"; }
 .ce-metrics .note { margin: .25rem 0 .75rem; }
 .ce-how, .cr-how { margin-top: 1rem; }
 .ce-how > summary, .cr-how > summary { cursor: pointer; font-weight: 600; }
+
+/* FCS 6.4 header: two flush 32px toolbar rows (breadcrumb + history, then gating tools + view + axis pills), monochrome hairlines. */
+.fcs-page .hero-art, .fcs-page .tool-head::before, .fcs-page .tool-head::after { display: none !important; }
+.fcs-page .tool-head { background: none; }
+.fcs-pane-plot { display: none !important; }
+.fcs-wrap .fcs-tbrow { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; min-height: 40px; margin: 0 0 4px; padding: 4px 6px; background: var(--panel, #fff); border: 1px solid var(--line, #d5d9e0); border-radius: 8px; }
+.fcs-tbrow .btn, .fcs-tbrow .fcs-pop-sum, .fcs-tbrow .fcs-gatemenu-sum, .fcs-tbrow select, .fcs-tbrow .fcs-axis { box-sizing: border-box; height: 32px; min-height: 32px; padding-top: 0; padding-bottom: 0; font-size: 12.5px; line-height: 1; border-radius: 6px; }
+.fcs-tbrow .btn, .fcs-tbrow .fcs-pop-sum, .fcs-tbrow .fcs-gatemenu-sum { background: transparent; border: 1px solid var(--line, #d5d9e0); color: var(--text); display: inline-flex; align-items: center; gap: 4px; padding-left: 10px; padding-right: 10px; }
+.fcs-tbrow .btn:hover, .fcs-tbrow .fcs-pop-sum:hover { background: var(--accent-soft); }
+.fcs-tbrow .btn.is-on, .fcs-tbrow .fcs-quick.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.fcs-tbrow .fcs-quick-accent { border: 1px solid var(--accent); color: var(--accent); font-weight: 600; }
+.fcs-tbrow .fcs-quick-accent::before { content: none; }
+.fcs-tbrow .fcs-quick-accent.is-on { background: var(--accent); color: #fff; }
+.fcs-tbrow .fcs-anomaly { color: var(--text); }
+.fcs-wrap .fcs-tbrow .fcs-tbgroup { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; min-width: 0; }
+.fcs-tbrow .fcs-tbg-gate { flex: 1 1 auto; flex-wrap: wrap; }
+.fcs-tbrow .fcs-tbg-view { flex: none; justify-content: flex-end; }
+.fcs-tbrow .fcs-plothead-r { gap: 6px; }
+.fcs-tbrow .fcs-stylesel { width: auto; max-width: 150px; padding: 0 6px; border: 1px solid var(--line, #d5d9e0); background: transparent; color: var(--text); }
+.fcs-tbrow .fcs-axis { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 0; grid-area: auto; padding: 0; overflow: hidden; border: 1px solid var(--line, #d5d9e0); background: transparent; }
+.fcs-tbrow .fcs-axis-tag { display: inline-flex; align-items: center; height: 100%; padding: 0 8px; border-right: 1px solid var(--line, #d5d9e0); background: var(--accent-soft); }
+.fcs-tbrow .fcs-axis select { width: auto; height: 100% !important; min-height: 0 !important; border: 0; border-right: 1px solid var(--line, #d5d9e0); border-radius: 0; background: transparent; padding: 0 4px !important; max-width: 110px; flex: none; }
+.fcs-tbrow .fcs-axis select:last-child { border-right: 0; max-width: 64px; }
+.fcs-tbrow .fcs-axis-x select:first-of-type { max-width: 110px; }
+.fcs-tbrow .fcs-swap { padding: 0 8px; }
+.fcs-tbrow .fcs-sampletitle { height: 32px; display: inline-flex; align-items: center; }
+.fcs-tbrow .fcs-crumb { height: 32px; display: inline-flex; align-items: center; padding-top: 0; padding-bottom: 0; }
+.fcs-wrap .fcs-plothead.fcs-tbrow { flex-wrap: nowrap; }
+.fcs-wrap .fcs-plotbox, .fcs-ws-gate .fcs-plotbox { display: block; }
+.fcs-compbar { min-height: 32px; border-radius: 8px; margin: 0 0 4px; }
+.fcs-axis-y.is-off { visibility: hidden; }
+@media (max-width: 900px) {
+  .fcs-wrap .fcs-tbrow { flex-wrap: wrap; }
+  .fcs-tbrow .fcs-tbg-view, .fcs-tbrow .fcs-plothead-r { flex-wrap: wrap; }
+}
+.fcs-tbrow .btn, .fcs-tbrow .fcs-pop-sum, .fcs-tbrow .fcs-gatemenu-sum { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.fcs-wrap .fcs-toolbar.fcs-tbrow { flex-wrap: wrap; row-gap: 4px; }
+.fcs-tbrow .fcs-tbg-gate { flex: 0 1 auto; flex-wrap: nowrap; }
+.fcs-tbrow .fcs-tbg-view { margin-left: auto; flex-wrap: nowrap; }
+.fcs-tbrow .fcs-stylesel { max-width: 124px; text-overflow: ellipsis; }
+.fcs-tbrow .fcs-axis select { max-width: 86px; }
+.fcs-tbrow .fcs-axis select:last-child { max-width: 56px; }
+.fcs-tbrow .fcs-axis select:last-child { max-width: none; width: auto; padding-right: 2px !important; }

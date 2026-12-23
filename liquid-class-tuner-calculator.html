@@ -27,7 +27,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=b4aa8387fe">
+  <link rel="stylesheet" href="css/app.css?v=d12485021e">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Liquid class tuner (Xook)","url":"https://xook.uk/liquid-class-tuner-calculator","inLanguage":"en","keywords":"liquid class pipetting parameters viscous glycerol ethanol tween foaming genomic dna reverse pipetting pre-wet air gap blow out touch tip flow rate aspirate dispense delay opentrons pylabrobot robot liquid handler tip size master mix viscosity temperature","description":"Get a bench technique card and robot flow rates, air gap, blow-out and delays for glycerol, ethanol, Tween or genomic DNA, then apply them to your Opentrons script.","softwareVersion":"6.4.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Tune pipetting for viscous, volatile or foaming liquids: a bench technique card and robot flow rates, air gap and delays.","Simulations & workflows","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Simulations & workflows","item":"https://xook.uk/#cat-simulations-workflows"},{"@type":"ListItem","position":3,"name":"Liquid class tuner","item":"https://xook.uk/liquid-class-tuner-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a liquid class?","acceptedAnswer":{"@type":"Answer","text":"A liquid class is a named set of pipetting parameters for one kind of liquid: aspirate and dispense flow rate, air gap, blow-out, touch-tip and delays. Liquid handlers such as Hamilton and Tecan ship them for water, serum and DMSO; for Opentrons you set the same values by hand in the protocol."}},{"@type":"Question","name":"When should I use reverse pipetting?","acceptedAnswer":{"@type":"Answer","text":"Use reverse pipetting for thick liquids (50% glycerol, enzyme master mixes, genomic DNA) and for foaming liquids (Tween-20, SDS). You draw more than you need and dispense only to the first stop, which avoids the film and bubbles that forward pipetting leaves behind."}},{"@type":"Question","name":"How do I pipette 80% ethanol without dripping?","acceptedAnswer":{"@type":"Answer","text":"Pre-wet the tip three times so the air inside is saturated with vapour, then draw a small air gap after the liquid and move quickly. The tuner gives an air gap of about 10% of the tip and a blow-out for the last drop."}},{"@type":"Question","name":"How does the Apply to Robot Compiler button work?","acceptedAnswer":{"@type":"Answer","text":"It saves the profile in your browser under the name shown and marks it as the one to apply. The robot protocol compiler then uses it for every worklist row with an empty Liquid_Class, writing the flow rates, delays and air gap into both the Opentrons and the PyLabRobot script. A row that names another profile keeps its own."}},{"@type":"Question","name":"Can I trust the numbers for a new liquid?","acceptedAnswer":{"@type":"Answer","text":"Treat them as a starting point. Weigh ten dispenses on a balance, compare with the target volume and adjust the flow rate or the delay; a custom liquid lets you enter your own viscosity, surface tension, volatility and foaming."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -100,45 +100,45 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=b4aa8387fe"></script>
-  <script src="js/lib/units.js?v=b4aa8387fe"></script>
-  <script src="js/lib/legacy-keys.js?v=b4aa8387fe"></script>
-  <script src="js/lib/bench-log.js?v=b4aa8387fe"></script>
-  <script src="js/lib/bench-mode.js?v=b4aa8387fe"></script>
-  <script src="js/lib/bench.js?v=b4aa8387fe"></script>
-  <script src="js/lib/command-palette.js?v=b4aa8387fe"></script>
-  <script src="js/lib/feedback.js?v=b4aa8387fe"></script>
-  <script src="js/lib/guardrails.js?v=b4aa8387fe"></script>
-  <script src="js/lib/guided-tour.js?v=b4aa8387fe"></script>
-  <script src="js/lib/labdata.js?v=b4aa8387fe"></script>
-  <script src="js/lib/methods-cite.js?v=b4aa8387fe"></script>
-  <script src="js/lib/nucleic.js?v=b4aa8387fe"></script>
-  <script src="js/lib/onboarding.js?v=b4aa8387fe"></script>
-  <script src="js/lib/pipe-payloads.js?v=b4aa8387fe"></script>
-  <script src="js/lib/pipe-units.js?v=b4aa8387fe"></script>
-  <script src="js/lib/pipe.js?v=b4aa8387fe"></script>
-  <script src="js/lib/plate.js?v=b4aa8387fe"></script>
-  <script src="js/lib/qr.js?v=b4aa8387fe"></script>
-  <script src="js/lib/quick-guide.js?v=b4aa8387fe"></script>
-  <script src="js/lib/seq.js?v=b4aa8387fe"></script>
-  <script src="js/lib/share.js?v=b4aa8387fe"></script>
-  <script src="js/lib/site-config.js?v=b4aa8387fe"></script>
-  <script src="js/lib/solutions.js?v=b4aa8387fe"></script>
-  <script src="js/lib/star-counts.js?v=b4aa8387fe"></script>
-  <script src="js/lib/testimonials.js?v=b4aa8387fe"></script>
-  <script src="js/lib/tour-content.js?v=b4aa8387fe"></script>
-  <script src="js/lib/tubes.js?v=b4aa8387fe"></script>
-  <script src="js/ui.js?v=b4aa8387fe"></script>
-  <script src="js/icons.js?v=b4aa8387fe"></script>
-  <script src="js/ads.js?v=b4aa8387fe"></script>
-  <script src="js/store.js?v=b4aa8387fe"></script>
-  <script src="js/tools-manifest.js?v=b4aa8387fe"></script>
+  <script src="js/version.js?v=d12485021e"></script>
+  <script src="js/lib/units.js?v=d12485021e"></script>
+  <script src="js/lib/legacy-keys.js?v=d12485021e"></script>
+  <script src="js/lib/bench-log.js?v=d12485021e"></script>
+  <script src="js/lib/bench-mode.js?v=d12485021e"></script>
+  <script src="js/lib/bench.js?v=d12485021e"></script>
+  <script src="js/lib/command-palette.js?v=d12485021e"></script>
+  <script src="js/lib/feedback.js?v=d12485021e"></script>
+  <script src="js/lib/guardrails.js?v=d12485021e"></script>
+  <script src="js/lib/guided-tour.js?v=d12485021e"></script>
+  <script src="js/lib/labdata.js?v=d12485021e"></script>
+  <script src="js/lib/methods-cite.js?v=d12485021e"></script>
+  <script src="js/lib/nucleic.js?v=d12485021e"></script>
+  <script src="js/lib/onboarding.js?v=d12485021e"></script>
+  <script src="js/lib/pipe-payloads.js?v=d12485021e"></script>
+  <script src="js/lib/pipe-units.js?v=d12485021e"></script>
+  <script src="js/lib/pipe.js?v=d12485021e"></script>
+  <script src="js/lib/plate.js?v=d12485021e"></script>
+  <script src="js/lib/qr.js?v=d12485021e"></script>
+  <script src="js/lib/quick-guide.js?v=d12485021e"></script>
+  <script src="js/lib/seq.js?v=d12485021e"></script>
+  <script src="js/lib/share.js?v=d12485021e"></script>
+  <script src="js/lib/site-config.js?v=d12485021e"></script>
+  <script src="js/lib/solutions.js?v=d12485021e"></script>
+  <script src="js/lib/star-counts.js?v=d12485021e"></script>
+  <script src="js/lib/testimonials.js?v=d12485021e"></script>
+  <script src="js/lib/tour-content.js?v=d12485021e"></script>
+  <script src="js/lib/tubes.js?v=d12485021e"></script>
+  <script src="js/ui.js?v=d12485021e"></script>
+  <script src="js/icons.js?v=d12485021e"></script>
+  <script src="js/ads.js?v=d12485021e"></script>
+  <script src="js/store.js?v=d12485021e"></script>
+  <script src="js/tools-manifest.js?v=d12485021e"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/figui.js?v=b4aa8387fe"></script>
-  <script src="js/lib/liquid-class.js?v=b4aa8387fe"></script>
-  <script src="js/tools/liquid-class-tuner.js?v=b4aa8387fe"></script>
+  <script src="js/lib/figui.js?v=d12485021e"></script>
+  <script src="js/lib/liquid-class.js?v=d12485021e"></script>
+  <script src="js/tools/liquid-class-tuner.js?v=d12485021e"></script>
 
-  <script src="js/app.js?v=b4aa8387fe"></script>
+  <script src="js/app.js?v=d12485021e"></script>
 </body>
 </html>
