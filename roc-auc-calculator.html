@@ -27,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=b4aa8387fe">
+  <link rel="stylesheet" href="css/app.css?v=c2fdd2a48f">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"ROC Curve & AUC Analyzer (Xook)","url":"https://xook.uk/roc-auc-calculator","inLanguage":"en","keywords":"roc curve auc area under curve receiver operating characteristic sensitivity specificity youden index optimal cutoff threshold biomarker diagnostic delong hanley mcneil confusion matrix ppv npv likelihood ratio fisher exact flow cytometry plate reader classifier","description":"Draw a ROC curve from control and case values. Get AUC with DeLong 95% CI, the Youden optimal cutoff, sensitivity, specificity, PPV, NPV and Fisher exact P.","softwareVersion":"6.4.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Draws a ROC curve, reports AUC with DeLong confidence interval and the Youden cutoff, and gives a live confusion matrix at any threshold.","Data & plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Data & plots","item":"https://xook.uk/#cat-data-plots"},{"@type":"ListItem","position":3,"name":"ROC Curve & AUC Analyzer","item":"https://xook.uk/roc-auc-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does an AUC of 0.8 mean?","acceptedAnswer":{"@type":"Answer","text":"If you pick one case and one control at random, the case has the higher value 80% of the time. It measures how well the marker ranks cases above controls. It does not say which cutoff to use, and it says nothing about prevalence or calibration."}},{"@type":"Question","name":"Why is my AUC below 0.5?","acceptedAnswer":{"@type":"Answer","text":"The marker is lower in the group you called cases. Either the columns are the wrong way round or lower values indicate disease; set the direction to &ldquo;Lower values indicate cases&rdquo; and the AUC becomes 1 minus the previous value."}},{"@type":"Question","name":"How is the optimal cutoff chosen?","acceptedAnswer":{"@type":"Answer","text":"By Youden&rsquo;s index, J = sensitivity + specificity &minus; 1, the largest vertical gap between the curve and the diagonal. It treats a missed case and a false alarm as equally costly. If they are not, move the cutoff slider to the sensitivity or specificity you need."}},{"@type":"Question","name":"What is the difference between the DeLong and Hanley&ndash;McNeil intervals?","acceptedAnswer":{"@type":"Answer","text":"DeLong&rsquo;s makes no assumption about the shape of the distributions and is computed from the data. Hanley&ndash;McNeil assumes a particular distribution shape and is a good approximation only when that holds. Report DeLong unless you have a reason not to."}},{"@type":"Question","name":"Why is the confidence interval cut off at 1?","acceptedAnswer":{"@type":"Answer","text":"The interval is AUC &plusmn; 1.96 SE, which can exceed 1 when the AUC is high; it is clipped to 1. Near 1 the normal approximation is poor, so treat the upper limit as &ldquo;close to 1&rdquo; and the lower limit as the informative one."}},{"@type":"Question","name":"Why do PPV and NPV change when I enter a prevalence?","acceptedAnswer":{"@type":"Answer","text":"Predictive values depend on how common the condition is. In a study that sampled cases and controls separately, the share of cases in the data is set by the design, so the page lets you enter the real prevalence and recalculates by Bayes&rsquo; rule. Leave it blank only if the sample reflects the population."}},{"@type":"Question","name":"Can I compare two markers?","acceptedAnswer":{"@type":"Answer","text":"Not on this page. Comparing two AUCs measured on the same subjects needs a paired DeLong test, because the curves are correlated. Comparing overlapping confidence intervals is not a valid substitute."}},{"@type":"Question","name":"Is the cutoff validated?","acceptedAnswer":{"@type":"Answer","text":"No. The cutoff is estimated from the same samples that are scored, so sensitivity and specificity at that cutoff are optimistic, especially with small groups. Confirm on an independent set or cross-validate."}},{"@type":"Question","name":"Can I use flow cytometry or plate reader data?","acceptedAnswer":{"@type":"Answer","text":"Yes. Send events from a negative and a positive tube from the FCS analyzer, or replicate wells of named control groups from the plate reader analyzer, and the values arrive here with their unit. Remember that events from one tube or wells from one plate are not independent biological samples."}},{"@type":"Question","name":"Is my data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Everything is calculated in your browser. The Share link stores the pasted values in the link itself."}},{"@type":"Question","name":"Do the two groups need the same size?","acceptedAnswer":{"@type":"Answer","text":"No. The ROC curve and AUC do not depend on balance, although the interval depends on both group sizes. Predictive values depend on the case fraction, so enter the real prevalence if the sizes were chosen by design."}},{"@type":"Question","name":"Can I use more than two columns?","acceptedAnswer":{"@type":"Answer","text":"Paste as many columns as you like and choose which one holds the controls and which the cases; the others are ignored. That is handy when data arrive from the FCS analyzer with one column per tube."}},{"@type":"Question","name":"Can I save the figure for a journal?","acceptedAnswer":{"@type":"Answer","text":"Use the Figure size menu to pick a Nature, Cell or Science column width, then export SVG or PNG at 300, 600 or 1000 dpi. The Source Data file lists every point of the curve with its cutoff."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"ROC Curve & AUC Analyzer (Xook)","url":"https://xook.uk/roc-auc-calculator","inLanguage":"en","keywords":"roc curve auc area under curve receiver operating characteristic sensitivity specificity youden index optimal cutoff threshold biomarker diagnostic delong hanley mcneil confusion matrix ppv npv likelihood ratio fisher exact flow cytometry plate reader classifier","description":"Draw a ROC curve from control and case values. Get AUC with DeLong 95% CI, the Youden optimal cutoff, sensitivity, specificity, PPV, NPV and Fisher exact P.","softwareVersion":"6.5.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Draws a ROC curve, reports AUC with DeLong confidence interval and the Youden cutoff, and gives a live confusion matrix at any threshold.","Data & plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Data & plots","item":"https://xook.uk/#cat-data-plots"},{"@type":"ListItem","position":3,"name":"ROC Curve & AUC Analyzer","item":"https://xook.uk/roc-auc-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does an AUC of 0.8 mean?","acceptedAnswer":{"@type":"Answer","text":"If you pick one case and one control at random, the case has the higher value 80% of the time. It measures how well the marker ranks cases above controls. It does not say which cutoff to use, and it says nothing about prevalence or calibration."}},{"@type":"Question","name":"Why is my AUC below 0.5?","acceptedAnswer":{"@type":"Answer","text":"The marker is lower in the group you called cases. Either the columns are the wrong way round or lower values indicate disease; set the direction to &ldquo;Lower values indicate cases&rdquo; and the AUC becomes 1 minus the previous value."}},{"@type":"Question","name":"How is the optimal cutoff chosen?","acceptedAnswer":{"@type":"Answer","text":"By Youden&rsquo;s index, J = sensitivity + specificity &minus; 1, the largest vertical gap between the curve and the diagonal. It treats a missed case and a false alarm as equally costly. If they are not, move the cutoff slider to the sensitivity or specificity you need."}},{"@type":"Question","name":"What is the difference between the DeLong and Hanley&ndash;McNeil intervals?","acceptedAnswer":{"@type":"Answer","text":"DeLong&rsquo;s makes no assumption about the shape of the distributions and is computed from the data. Hanley&ndash;McNeil assumes a particular distribution shape and is a good approximation only when that holds. Report DeLong unless you have a reason not to."}},{"@type":"Question","name":"Why is the confidence interval cut off at 1?","acceptedAnswer":{"@type":"Answer","text":"The interval is AUC &plusmn; 1.96 SE, which can exceed 1 when the AUC is high; it is clipped to 1. Near 1 the normal approximation is poor, so treat the upper limit as &ldquo;close to 1&rdquo; and the lower limit as the informative one."}},{"@type":"Question","name":"Why do PPV and NPV change when I enter a prevalence?","acceptedAnswer":{"@type":"Answer","text":"Predictive values depend on how common the condition is. In a study that sampled cases and controls separately, the share of cases in the data is set by the design, so the page lets you enter the real prevalence and recalculates by Bayes&rsquo; rule. Leave it blank only if the sample reflects the population."}},{"@type":"Question","name":"Can I compare two markers?","acceptedAnswer":{"@type":"Answer","text":"Not on this page. Comparing two AUCs measured on the same subjects needs a paired DeLong test, because the curves are correlated. Comparing overlapping confidence intervals is not a valid substitute."}},{"@type":"Question","name":"Is the cutoff validated?","acceptedAnswer":{"@type":"Answer","text":"No. The cutoff is estimated from the same samples that are scored, so sensitivity and specificity at that cutoff are optimistic, especially with small groups. Confirm on an independent set or cross-validate."}},{"@type":"Question","name":"Can I use flow cytometry or plate reader data?","acceptedAnswer":{"@type":"Answer","text":"Yes. Send events from a negative and a positive tube from the FCS analyzer, or replicate wells of named control groups from the plate reader analyzer, and the values arrive here with their unit. Remember that events from one tube or wells from one plate are not independent biological samples."}},{"@type":"Question","name":"Is my data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Everything is calculated in your browser. The Share link stores the pasted values in the link itself."}},{"@type":"Question","name":"Do the two groups need the same size?","acceptedAnswer":{"@type":"Answer","text":"No. The ROC curve and AUC do not depend on balance, although the interval depends on both group sizes. Predictive values depend on the case fraction, so enter the real prevalence if the sizes were chosen by design."}},{"@type":"Question","name":"Can I use more than two columns?","acceptedAnswer":{"@type":"Answer","text":"Paste as many columns as you like and choose which one holds the controls and which the cases; the others are ignored. That is handy when data arrive from the FCS analyzer with one column per tube."}},{"@type":"Question","name":"Can I save the figure for a journal?","acceptedAnswer":{"@type":"Answer","text":"Use the Figure size menu to pick a Nature, Cell or Science column width, then export SVG or PNG at 300, 600 or 1000 dpi. The Source Data file lists every point of the curve with its cutoff."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/roc-auc");</script>
 </head>
@@ -102,50 +102,50 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=b4aa8387fe"></script>
-  <script src="js/lib/units.js?v=b4aa8387fe"></script>
-  <script src="js/lib/legacy-keys.js?v=b4aa8387fe"></script>
-  <script src="js/lib/bench-log.js?v=b4aa8387fe"></script>
-  <script src="js/lib/bench-mode.js?v=b4aa8387fe"></script>
-  <script src="js/lib/bench.js?v=b4aa8387fe"></script>
-  <script src="js/lib/command-palette.js?v=b4aa8387fe"></script>
-  <script src="js/lib/feedback.js?v=b4aa8387fe"></script>
-  <script src="js/lib/guardrails.js?v=b4aa8387fe"></script>
-  <script src="js/lib/guided-tour.js?v=b4aa8387fe"></script>
-  <script src="js/lib/labdata.js?v=b4aa8387fe"></script>
-  <script src="js/lib/methods-cite.js?v=b4aa8387fe"></script>
-  <script src="js/lib/nucleic.js?v=b4aa8387fe"></script>
-  <script src="js/lib/onboarding.js?v=b4aa8387fe"></script>
-  <script src="js/lib/pipe-payloads.js?v=b4aa8387fe"></script>
-  <script src="js/lib/pipe-units.js?v=b4aa8387fe"></script>
-  <script src="js/lib/pipe.js?v=b4aa8387fe"></script>
-  <script src="js/lib/plate.js?v=b4aa8387fe"></script>
-  <script src="js/lib/qr.js?v=b4aa8387fe"></script>
-  <script src="js/lib/quick-guide.js?v=b4aa8387fe"></script>
-  <script src="js/lib/seq.js?v=b4aa8387fe"></script>
-  <script src="js/lib/share.js?v=b4aa8387fe"></script>
-  <script src="js/lib/site-config.js?v=b4aa8387fe"></script>
-  <script src="js/lib/solutions.js?v=b4aa8387fe"></script>
-  <script src="js/lib/star-counts.js?v=b4aa8387fe"></script>
-  <script src="js/lib/testimonials.js?v=b4aa8387fe"></script>
-  <script src="js/lib/tour-content.js?v=b4aa8387fe"></script>
-  <script src="js/lib/tubes.js?v=b4aa8387fe"></script>
-  <script src="js/ui.js?v=b4aa8387fe"></script>
-  <script src="js/icons.js?v=b4aa8387fe"></script>
-  <script src="js/ads.js?v=b4aa8387fe"></script>
-  <script src="js/store.js?v=b4aa8387fe"></script>
-  <script src="js/tools-manifest.js?v=b4aa8387fe"></script>
+  <script src="js/version.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/units.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/legacy-keys.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/bench-log.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/bench-mode.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/bench.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/command-palette.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/feedback.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/guardrails.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/guided-tour.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/labdata.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/methods-cite.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/nucleic.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/onboarding.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/pipe-payloads.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/pipe-units.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/pipe.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/plate.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/qr.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/quick-guide.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/seq.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/share.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/site-config.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/solutions.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/star-counts.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/testimonials.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/tour-content.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/tubes.js?v=c2fdd2a48f"></script>
+  <script src="js/ui.js?v=c2fdd2a48f"></script>
+  <script src="js/icons.js?v=c2fdd2a48f"></script>
+  <script src="js/ads.js?v=c2fdd2a48f"></script>
+  <script src="js/store.js?v=c2fdd2a48f"></script>
+  <script src="js/tools-manifest.js?v=c2fdd2a48f"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=b4aa8387fe"></script>
-  <script src="js/lib/stats.js?v=b4aa8387fe"></script>
-  <script src="js/lib/biostats.js?v=b4aa8387fe"></script>
-  <script src="js/lib/roc.js?v=b4aa8387fe"></script>
-  <script src="js/lib/figui.js?v=b4aa8387fe"></script>
-  <script src="js/lib/grid.js?v=b4aa8387fe"></script>
-  <script src="js/lib/datatable.js?v=b4aa8387fe"></script>
-  <script src="js/tools/roc-auc.js?v=b4aa8387fe"></script>
+  <script src="js/lib/plot.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/stats.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/biostats.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/roc.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/figui.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/grid.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/datatable.js?v=c2fdd2a48f"></script>
+  <script src="js/tools/roc-auc.js?v=c2fdd2a48f"></script>
 
-  <script src="js/app.js?v=b4aa8387fe"></script>
+  <script src="js/app.js?v=c2fdd2a48f"></script>
 </body>
 </html>

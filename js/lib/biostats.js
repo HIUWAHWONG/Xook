@@ -450,6 +450,32 @@
     return { pairs, anova: a, df: a.df2, test: "Dunnett's test" };
   }
 
+  // ---------- multiple-testing correction ----------
+  /** Adjusted p values in the order given: "bonferroni", "holm" (step-down) or "bh" (Benjamini-Hochberg false discovery rate); "none" returns them unchanged. */
+  function adjustP(ps, method) {
+    if (method === "bonferroni") return ps.map((p) => Math.min(1, p * ps.length));
+    if (method === "holm") return S.holm(ps);
+    if (method === "bh" || method === "fdr") return S.benjaminiHochberg(ps);
+    return ps.slice();
+  }
+  /** All three corrections at once, for a table that shows them side by side. */
+  function adjustAll(ps) { return { bonferroni: adjustP(ps, "bonferroni"), holm: adjustP(ps, "holm"), bh: adjustP(ps, "bh") }; }
+  const ADJUST_NAMES = { bonferroni: "Bonferroni", holm: "Holm\u2013Bonferroni", bh: "Benjamini\u2013Hochberg FDR", none: "no" };
+
+  /** Every pair compared with a two-sided Welch's t test; the family is corrected with `adjust` (default Holm). Raw and all three adjusted p values are kept. */
+  function pairwiseWelch(groups, adjust) {
+    adjust = adjust || "holm";
+    const idx = []; groups.forEach((g, i) => { if (g.length > 1) idx.push(i); });
+    const out = [];
+    for (let x = 0; x < idx.length; x++) for (let y = x + 1; y < idx.length; y++) {
+      const i = idx[x], j = idx[y], r = ttest(groups[i], groups[j], "welch");
+      out.push({ i, j, diff: mean(groups[i]) - mean(groups[j]), p: r.p });
+    }
+    const all = adjustAll(out.map((o) => o.p)), pick = adjustP(out.map((o) => o.p), adjust);
+    out.forEach((o, n) => { o.pBonferroni = all.bonferroni[n]; o.pHolm = all.holm[n]; o.pBH = all.bh[n]; o.padj = pick[n]; });
+    return { pairs: out, test: "Pairwise Welch's t tests", adjust };
+  }
+
   // ---------- Dunn's test after Kruskal-Wallis ----------
   /** adjust: "holm" (default) | "bonferroni" | "none". Uses the tie-corrected variance of the rank sums. */
   function dunn(groups, adjust) {
@@ -469,8 +495,8 @@
       out.push({ i, j, diff: mr[i] - mr[j], z, p: twoSidedZ(z) });
     }
     const raw = out.map((o) => o.p);
-    const adj = adjust === "none" ? raw : adjust === "bonferroni" ? raw.map((p) => Math.min(1, p * raw.length)) : S.holm(raw);
-    out.forEach((o, n) => { o.padj = adj[n]; });
+    const adj = adjustP(raw, adjust), all = adjustAll(raw);
+    out.forEach((o, n) => { o.padj = adj[n]; o.pBonferroni = all.bonferroni[n]; o.pHolm = all.holm[n]; o.pBH = all.bh[n]; });
     return { pairs: out, test: "Dunn's test", adjust };
   }
 
@@ -591,7 +617,7 @@
   // ---------- one entry point for the tool ----------
   const TEST_NAMES = { student: "Student's t test", welch: "Welch's t test", paired: "Paired t test", mannwhitney: "Mann-Whitney U test",
     wilcoxon: "Wilcoxon signed-rank test", anova: "One-way ANOVA", "welch-anova": "Welch's ANOVA", "bf-anova": "Brown-Forsythe ANOVA", kruskal: "Kruskal-Wallis test" };
-  const POST_NAMES = { tukey: "Tukey's HSD", dunnett: "Dunnett's test", dunn: "Dunn's test", gameshowell: "Games-Howell test", none: "none" };
+  const POST_NAMES = { tukey: "Tukey's HSD", dunnett: "Dunnett's test", dunn: "Dunn's test", pairt: "Pairwise Welch's t tests", gameshowell: "Games-Howell test", none: "none" };
 
   /**
    * analyze({groups: [{name, values}], paired, test: "auto" | key, post: "auto" | key | "none", control: index, dunnAdjust})
@@ -627,6 +653,7 @@
       if (post === null || post === undefined) post = "tukey";
       // A post-hoc procedure must belong to the family of the omnibus test.
       if (test === "kruskal" && post !== "dunn" && post !== "none") post = "dunn";
+      if (post === "pairt" && test === "kruskal") post = "dunn";
       if (test !== "kruskal" && post === "dunn") post = test === "welch-anova" || test === "bf-anova" ? "gameshowell" : "tukey";
       if ((test === "welch-anova" || test === "bf-anova") && (post === "tukey" || post === "dunnett")) post = "gameshowell";
     }
@@ -645,11 +672,12 @@
       if (post === "tukey") pairs = tukeyHSD(vals).pairs;
       else if (post === "gameshowell") pairs = gamesHowell(vals).pairs;
       else if (post === "dunn") pairs = dunn(vals, cfg.dunnAdjust || "holm").pairs;
+      else if (post === "pairt") pairs = pairwiseWelch(vals, cfg.dunnAdjust || "holm").pairs;
       else if (post === "dunnett") pairs = dunnett(vals, cfg.control || 0).pairs;
     }
     return { names, values: vals, k, paired, describe, normality, normal, variance, equalVar, advice, test, testName: TEST_NAMES[test], main,
       post: k >= 3 ? post : null, postName: k >= 3 ? POST_NAMES[post] : null, pairs, control: post === "dunnett" ? (cfg.control || 0) : null,
-      dunnAdjust: post === "dunn" ? (cfg.dunnAdjust || "holm") : null, overridden: !!(cfg.test && cfg.test !== "auto" && cfg.test !== advice.test) };
+      dunnAdjust: post === "dunn" || post === "pairt" ? (cfg.dunnAdjust || "holm") : null, overridden: !!(cfg.test && cfg.test !== "auto" && cfg.test !== advice.test) };
   }
 
   // ---------- formatting and the methods paragraph ----------
@@ -690,7 +718,8 @@
     if (rep.k >= 3 && rep.post && rep.post !== "none") {
       const postText = { tukey: "Tukey's honestly significant difference test (Tukey\u2013Kramer for unequal group sizes)" + c("tukey"),
         gameshowell: "the Games\u2013Howell test" + c("gameshowell"), dunnett: "Dunnett's test against the control group " + rep.names[rep.control] + c("dunnett"),
-        dunn: "Dunn's test with " + (rep.dunnAdjust === "bonferroni" ? "Bonferroni" : rep.dunnAdjust === "none" ? "no" : "Holm") + " adjustment" + c("dunn", rep.dunnAdjust === "holm" ? "holm" : "") };
+        dunn: "Dunn's test with " + ADJUST_NAMES[rep.dunnAdjust || "holm"] + " adjustment" + c("dunn", rep.dunnAdjust === "holm" ? "holm" : rep.dunnAdjust === "bh" ? "bh" : ""),
+        pairt: "pairwise two-sided Welch's t tests" + c("welch") + " with " + ADJUST_NAMES[rep.dunnAdjust || "holm"] + " adjustment" + c(rep.dunnAdjust === "holm" ? "holm" : rep.dunnAdjust === "bh" ? "bh" : "") };
       out.push("Pairwise comparisons used " + postText[rep.post] + ", and the reported P values are adjusted for multiple comparisons.");
     }
     out.push("Tests were two-sided and P < 0.05 was considered significant. " + (opts.approx || ""));
@@ -699,7 +728,7 @@
 
   XK.biostats = {
     gammq, chi2SF, normSF, shapiroWilk, levene, ttest, mannWhitney, wilcoxon, oneWayAnova, welchAnova, brownForsytheAnova, kruskalWallis,
-    tukeyP, tukeyHSD, gamesHowell, dunnett, dunn, twoWayAnova, twoWayPost, advise, analyze, fmtP, methodsText, rankAll,
+    adjustP, adjustAll, pairwiseWelch, ADJUST_NAMES, tukeyP, tukeyHSD, gamesHowell, dunnett, dunn, twoWayAnova, twoWayPost, advise, analyze, fmtP, methodsText, rankAll,
     TEST_NAMES, POST_NAMES,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.biostats;

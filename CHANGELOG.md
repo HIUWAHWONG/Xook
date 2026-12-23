@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.5.0 (2026-12-23)
+
+- [Stat Test](#/stat-test) and the [bar &amp; dot plot](#/barplot) now offer Bonferroni, Holm&ndash;Bonferroni and Benjamini&ndash;Hochberg FDR corrections: Dunn and pairwise Welch t tests list the raw P with all three adjusted columns side by side, Tukey HSD and Dunn are selectable in the bar plot, and significance brackets (*, **, ***, ns) use the adjustment you pick. Adjusted values are checked against statsmodels and SciPy.
+- [Kaplan&ndash;Meier survival](#/survival-analysis), [ROC / AUC](#/roc-auc), the bar plot and Stat Test share the published Okabe&ndash;Ito colour-blind-safe palette, and every figure size menu gains single-column (85 mm) and full-width (175 mm) vector presets.
+* Sprint summary: 6.2.0 added the CRISPR chromatogram and sgRNA workbenches, 6.3.0 the DE heatmap/MA plot, gel lane profiles and guided tours for DE, bar plot and plate reader, 6.4.0 the plasmid map, primer and Gibson diagnostics, and 6.5.0 adds multiple-testing correction and unified figure standards. The existing Copy Legend and Copy Methods text now names the correction used.
+
 ## 6.4.0 (2026-12-23)
 
 - [In-silico cloning simulator](#/cloning-sim) now draws the assembled plasmid as a circular or linear SVG map with base coordinates, cut positions, insert junctions and the reading frame, beside a virtual gel with a 1 kb Plus, 1 kb or 100 bp ladder, a 5-step Guided Tour, a Quick Manual and literature cards (REBASE); [PCR &amp; qPCR primer designer](#/primer-designer) and [Gibson cloning primers](#/gibson) add hairpin, self-dimer and cross-dimer &Delta;G diagnostics, nearest-neighbour Tm for the Gibson annealing region, a bulk oligo order CSV, tours, manuals and formula cards.

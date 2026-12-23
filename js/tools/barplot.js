@@ -8,19 +8,19 @@
 
   XK.registerTool({
     id: "barplot",
-    method: "<p>Two groups: Welch&#39;s t test (unequal variances, Welch&ndash;Satterthwaite df; Welch, <em>Biometrika</em> 34, 28&ndash;35, 1947), paired t test, or Mann&ndash;Whitney U (normal approximation with tie and continuity correction). More than two groups: one-way ANOVA, then pairwise comparisons with Holm&ndash;Bonferroni correction (Holm, <em>Scand. J. Stat.</em> 6, 65&ndash;70, 1979). Error bars show what the option on screen says.</p><p class=\"note\">Scope: with very small n the p value is only as good as the normality assumption (t tests) or the normal approximation (Mann&ndash;Whitney).</p>",
+    method: "<p>Two groups: Welch&#39;s t test (unequal variances, Welch&ndash;Satterthwaite df; Welch, <em>Biometrika</em> 34, 28&ndash;35, 1947), paired t test, or Mann&ndash;Whitney U (normal approximation with tie and continuity correction). More than two groups: one-way ANOVA, then pairwise comparisons with Holm&ndash;Bonferroni correction by default (Holm, <em>Scand. J. Stat.</em> 6, 65&ndash;70, 1979), or Bonferroni, Benjamini&ndash;Hochberg false discovery rate (<em>J. R. Stat. Soc. B</em> 57, 289&ndash;300, 1995), Tukey&rsquo;s HSD or Dunn&rsquo;s rank-based test. Error bars show what the option on screen says.</p><p class=\"note\">Scope: with very small n the p value is only as good as the normality assumption (t tests) or the normal approximation (Mann&ndash;Whitney).</p>",
     title: "Bar & dot plot",
     symbol: "Bp",
     category: "Data & plots",
-    needs: ["plot", "stats", "figui", "grid", "datatable"],
+    needs: ["plot", "stats", "biostats", "figui", "grid", "datatable"],
     remember: false,
     summary: "Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export.",
     keywords: "bar chart graph error bars sem sd 95 ci dot plot scatter box plot column significance asterisk p value t test anova mann whitney holm figure svg",
     render(root) {
       const F = XK.figui, S = XK.stats, P = XK.plot;
       const store = XK.store("barplot", {
-        data: DEFAULT, style: "bar", error: "sd", points: true, test: "auto", brackets: "sig", paired: false,
-        look: { yLabel: "Response (% of control)", palette: "bright", legend: false },
+        data: DEFAULT, style: "bar", error: "sd", points: true, test: "auto", correction: "holm", brackets: "sig", paired: false,
+        look: { yLabel: "Response (% of control)", palette: "okabe", legend: false },
       });
       const st = store.data;
 
@@ -40,8 +40,12 @@
       const errSel = F.select(st.error, [{ value: "sd", label: "SD" }, { value: "sem", label: "SEM" }, { value: "ci", label: "95% CI" }, { value: "none", label: "None" }],
         (e) => { st.error = e.target.value; store.touch(); draw(); });
       const testSel = F.select(st.test, [{ value: "auto", label: "Automatic" }, { value: "t", label: "t test" },
-        { value: "mann-whitney", label: "Mann-Whitney" }, { value: "none", label: "None" }],
+        { value: "mann-whitney", label: "Mann-Whitney" }, { value: "tukey", label: "Tukey HSD (3+ groups)" },
+        { value: "dunn", label: "Dunn (3+ groups, rank-based)" }, { value: "none", label: "None" }],
         (e) => { st.test = e.target.value; store.touch(); draw(); });
+      const corrSel = F.select(st.correction, [{ value: "holm", label: "Holm\u2013Bonferroni" }, { value: "bonferroni", label: "Bonferroni" },
+        { value: "bh", label: "Benjamini\u2013Hochberg (FDR)" }, { value: "none", label: "None" }],
+        (e) => { st.correction = e.target.value; store.touch(); draw(); });
       const brSel = F.select(st.brackets, [{ value: "sig", label: "Significant only" }, { value: "all", label: "All pairs" }, { value: "none", label: "None" }],
         (e) => { st.brackets = e.target.value; store.touch(); draw(); });
 
@@ -80,7 +84,7 @@
             h("p", { class: "fig-hint" }, "One column per group; the top row holds the names. Paste a block straight from a spreadsheet."),
             h("div", { class: "fig-opts" },
               F.field("Style", styleSel), F.field("Error bars", errSel),
-              F.field("Test", testSel), F.field("Brackets", brSel))),
+              F.field("Test", testSel), F.field("Correction", corrSel), F.field("Brackets", brSel))),
           look.el,
         ],
         stage: [stage, F.exportBar(() => stage.firstChild, "figure", [], { source: () => source }), errorEl, readout],
@@ -108,11 +112,22 @@
         // ---- tests ----
         let overall = null, pairs = [];
         if (st.test !== "none" && groups.filter((g) => g.length > 1).length >= 2) {
+          const B = XK.biostats, k3 = groups.length > 2;
           const opts = { test: st.test === "mann-whitney" ? "mann-whitney" : undefined, paired: st.paired && st.test !== "mann-whitney" };
-          if (groups.length > 2) overall = S.anova(groups);
-          pairs = S.pairwise(groups, Object.assign({ correction: groups.length > 2 ? "holm" : "none" }, opts));
+          if (k3) overall = S.anova(groups);
+          if (k3 && st.test === "tukey") {
+            pairs = B.tukeyHSD(groups).pairs.map((p) => ({ i: p.i, j: p.j, p: p.p, padj: p.padj, test: "Tukey HSD" }));
+          } else if (k3 && st.test === "dunn") {
+            pairs = B.dunn(groups, st.correction).pairs.map((p) => ({ i: p.i, j: p.j, p: p.p, padj: p.padj, test: "Dunn" }));
+          } else {
+            pairs = S.pairwise(groups, Object.assign({ correction: "none" }, opts));
+            if (k3) { const adj = B.adjustP(pairs.map((p) => p.p), st.correction); pairs.forEach((p, n) => { p.padj = adj[n]; }); }
+          }
         }
         const shown = st.brackets === "none" ? [] : pairs.filter((p) => st.brackets === "all" || p.padj < 0.05);
+        const nativePost = groups.length > 2 && st.test === "tukey";
+        const adjName = nativePost ? "Tukey" : { holm: "Holm\u2013Bonferroni", bonferroni: "Bonferroni", bh: "Benjamini\u2013Hochberg FDR", none: "no" }[st.correction];
+        const adjShort = nativePost ? "Tukey" : { holm: "Holm", bonferroni: "Bonferroni", bh: "BH", none: "unadjusted" }[st.correction];
 
         // ---- axis range ----
         const all = [].concat(...groups);
@@ -165,7 +180,8 @@
         // ---- Source Data and legend: only what was computed and drawn above ----
         {
           const mw = st.test === "mann-whitney", pairedT = st.paired && !mw;
-          const kind = mw ? "two-sided Mann\u2013Whitney U tests (normal approximation with tie and continuity correction)"
+          const dn = groups.length > 2 && st.test === "dunn", tk = nativePost;
+          const kind = tk ? "Tukey\u2019s honestly significant difference test" : dn ? "Dunn\u2019s rank-based test" : mw ? "two-sided Mann\u2013Whitney U tests (normal approximation with tie and continuity correction)"
             : pairedT ? "two-sided paired t tests" : "two-sided Welch\u2019s t tests (unequal variances)";
           const barsDrawn = st.style !== "box" && st.error !== "none" && groups.some((g) => g.length > 1);
           source = {
@@ -176,9 +192,9 @@
             errorBar: barsDrawn ? { sd: "SD", sem: "SEM", ci: "95% CI" }[st.error] : "none",
             tests: (overall ? [{ label: "All groups", test: "One-way ANOVA", p: overall.p, n: all.length }] : [])
               .concat(pairs.map((p) => ({ label: names[p.i] + " vs " + names[p.j], test: p.test || "", p: p.p, padj: p.padj }))),
-            testText: !pairs.length ? "" : (groups.length > 2 ? "A one-way ANOVA across all groups was followed by pairwise comparisons with " + kind + " and Holm\u2013Bonferroni correction."
+            testText: !pairs.length ? "" : (groups.length > 2 ? "A one-way ANOVA across all groups was followed by pairwise comparisons with " + kind + " and " + adjName + (tk ? " adjustment." : " correction.")
               : "The two groups were compared with " + kind.replace(/tests/, "test").replace(/^two/, "a two") + "."),
-            starKey: pairs.length && st.brackets !== "none" ? "*P < 0.05, **P < 0.01, ***P < 0.001, ****P < 0.0001; ns, not significant" + (groups.length > 2 ? " (Holm-adjusted P)." : ".") : "",
+            starKey: pairs.length && st.brackets !== "none" ? "*P < 0.05, **P < 0.01, ***P < 0.001, ****P < 0.0001; ns, not significant" + (groups.length > 2 ? " (" + adjShort + "-adjusted P)." : ".") : "",
           };
         }
 
@@ -207,10 +223,12 @@
           if (!pairs.length) stat = "No statistical test was applied.";
           else {
             const mw = st.test === "mann-whitney", pairedT = st.paired && !mw;
-            const kind = mw ? "two-sided Mann\u2013Whitney U tests (normal approximation with tie and continuity correction) " + cite("mannwhitney")
+            const tk = nativePost, dn = groups.length > 2 && st.test === "dunn";
+            const kind = tk ? "Tukey\u2019s honestly significant difference test (Tukey\u2013Kramer for unequal group sizes)" : dn ? "Dunn\u2019s rank-based test " + cite("dunn")
+              : mw ? "two-sided Mann\u2013Whitney U tests (normal approximation with tie and continuity correction) " + cite("mannwhitney")
               : pairedT ? "two-sided paired t tests" : "two-sided Welch\u2019s t tests (unequal variances) " + cite("welch");
             stat = (groups.length > 2
-              ? "A one-way ANOVA across all groups was calculated, and groups were compared pairwise with " + kind + " with Holm\u2013Bonferroni correction " + cite("holm") + "."
+              ? "A one-way ANOVA across all groups was calculated, and groups were compared pairwise with " + kind + (tk ? " with Tukey adjustment" : " with " + adjName + " correction" + ({ holm: " " + cite("holm"), bh: " " + cite("bh") }[st.correction] || "")) + "."
               : "The two groups were compared with a " + kind.replace(/tests/, "test") + ".")
             + " Significance is marked * P < 0.05, ** P < 0.01, *** P < 0.001, **** P < 0.0001; ns, not significant"
               + (st.brackets === "none" ? " (brackets not drawn)." : st.brackets === "all" ? " (all pairs shown)." : " (significant pairs shown).");
@@ -227,7 +245,7 @@
         if (pairs.length) {
           readout.appendChild(h("div", { class: "table-wrap", style: "margin-top:10px" }, h("table", null,
             h("thead", null, h("tr", null, h("th", null, "Comparison"), h("th", null, "Test"), h("th", null, "p"),
-              h("th", null, pairs[0].padj !== pairs[0].p ? "p (Holm)" : " "))),
+              h("th", null, pairs[0].padj !== pairs[0].p ? "p (" + adjShort + ")" : " "))),
             h("tbody", null, pairs.map((p) => h("tr", null,
               h("td", null, names[p.i] + " vs " + names[p.j]),
               h("td", null, p.test || "—"),
@@ -235,7 +253,7 @@
               h("td", null, p.padj !== p.p ? fmtP(p.padj) + " " + S.stars(p.padj) : S.stars(p.p))))))));
           readout.appendChild(h("p", { class: "fig-hint" },
             groups.length > 2
-              ? "With more than two groups the pairwise p values are corrected by the Holm method. Report the test, n, and what the error bars show."
+              ? "With more than two groups the pairwise p values are adjusted (" + adjName + "); the brackets use the adjusted value. Report the test, n, and what the error bars show."
               : "Report the test, n, and what the error bars show."));
         }
       }

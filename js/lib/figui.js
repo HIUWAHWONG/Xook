@@ -179,6 +179,8 @@
     cell_double: { label: "Cell double column (174 mm)", width_mm: 174, font: ARIAL, tick_pt: 7, label_pt: 8, title_pt: 8.5, stroke_pt: 1.0, panel_case: "upper", panel_pt: 9 },
     science_single: { label: "Science single column (57 mm)", width_mm: 57, font: HELV, tick_pt: 5.5, label_pt: 6.5, title_pt: 7, stroke_pt: 0.6, panel_case: "upper", panel_pt: 10 },
     science_double: { label: "Science full width (184 mm)", width_mm: 184, font: HELV, tick_pt: 6.5, label_pt: 7.5, title_pt: 8, stroke_pt: 0.75, panel_case: "upper", panel_pt: 10 },
+    xook_single: { label: "Single column (85 mm)", width_mm: 85, font: ARIAL, tick_pt: 6.5, label_pt: 7.5, title_pt: 8, stroke_pt: 0.75, panel_case: "upper", panel_pt: 9 },
+    xook_full: { label: "Full width (175 mm)", width_mm: 175, font: ARIAL, tick_pt: 7, label_pt: 8, title_pt: 8.5, stroke_pt: 0.85, panel_case: "upper", panel_pt: 9 },
     pnas_single: { label: "PNAS single column (87 mm)", width_mm: 87, derived: true },
     pnas_double: { label: "PNAS double column (178 mm)", width_mm: 178, derived: true },
     elsevier_single: { label: "Elsevier single column (90 mm)", width_mm: 90, derived: true },

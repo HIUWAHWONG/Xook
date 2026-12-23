@@ -19,24 +19,24 @@
     { value: "mannwhitney", label: "Mann-Whitney U" }, { value: "wilcoxon", label: "Wilcoxon signed-rank" },
     { value: "anova", label: "One-way ANOVA" }, { value: "welch-anova", label: "Welch's ANOVA" }, { value: "bf-anova", label: "Brown-Forsythe ANOVA" }, { value: "kruskal", label: "Kruskal-Wallis" }];
   const POST_OPTIONS = [{ value: "auto", label: "Automatic" }, { value: "tukey", label: "Tukey's HSD (all pairs)" }, { value: "dunnett", label: "Dunnett (vs control)" },
-    { value: "gameshowell", label: "Games-Howell (all pairs)" }, { value: "dunn", label: "Dunn (rank-based)" }, { value: "none", label: "None" }];
+    { value: "gameshowell", label: "Games-Howell (all pairs)" }, { value: "dunn", label: "Dunn (rank-based)" }, { value: "pairt", label: "Pairwise Welch t tests" }, { value: "none", label: "None" }];
 
   XK.registerTool({
     id: "stat-test",
-    method: "<p>Assumptions are checked first: the Shapiro&ndash;Wilk test on each group (on the paired differences for a paired design), using Royston&rsquo;s approximation to W and its normal transformation for the P value, and the Brown&ndash;Forsythe test (Levene&rsquo;s test on distances from the median) for equal variances. The advisor then proposes a test from the number of groups, the design, normality and variance, and every choice can be overridden.</p><p>Two groups: Student&rsquo;s, Welch&rsquo;s or paired t test (two-sided, with the 95% confidence interval of the difference), Mann&ndash;Whitney U (exact distribution when there are no ties and n<sub>1</sub>&nbsp;+&nbsp;n<sub>2</sub>&nbsp;&le;&nbsp;40, otherwise the normal approximation with tie and continuity corrections) and the Wilcoxon signed-rank test (exact for n&nbsp;&le;&nbsp;50 without ties; zero differences are dropped). Three or more groups: one-way ANOVA, Welch&rsquo;s ANOVA, the Brown&ndash;Forsythe ANOVA (F*) or Kruskal&ndash;Wallis (tie-corrected H against the chi-square distribution), followed by Tukey&ndash;Kramer, Games&ndash;Howell, Dunnett (exact multivariate t, any group sizes) or Dunn (Holm adjusted) comparisons. Two factors: a Type III two-way ANOVA with sum-to-zero coding and simple-effect comparisons that use the pooled error with &Scaron;&iacute;d&aacute;k, Tukey or Bonferroni adjustment.</p><p class=\"note\">Scope: the Tukey, Games&ndash;Howell and Dunnett P values come from numerical integration of the studentized range and multivariate t distributions (accurate to about 10<sup>&minus;6</sup>); the Kruskal&ndash;Wallis and Dunn P values and the large-sample rank tests rely on normal and chi-square approximations that are rough below about five values per group. With fewer than eight values per group the normality and variance checks cannot show that an assumption holds. Repeated-measures designs with three or more conditions are not covered.</p>",
+    method: "<p>Assumptions are checked first: the Shapiro&ndash;Wilk test on each group (on the paired differences for a paired design), using Royston&rsquo;s approximation to W and its normal transformation for the P value, and the Brown&ndash;Forsythe test (Levene&rsquo;s test on distances from the median) for equal variances. The advisor then proposes a test from the number of groups, the design, normality and variance, and every choice can be overridden.</p><p>Two groups: Student&rsquo;s, Welch&rsquo;s or paired t test (two-sided, with the 95% confidence interval of the difference), Mann&ndash;Whitney U (exact distribution when there are no ties and n<sub>1</sub>&nbsp;+&nbsp;n<sub>2</sub>&nbsp;&le;&nbsp;40, otherwise the normal approximation with tie and continuity corrections) and the Wilcoxon signed-rank test (exact for n&nbsp;&le;&nbsp;50 without ties; zero differences are dropped). Three or more groups: one-way ANOVA, Welch&rsquo;s ANOVA, the Brown&ndash;Forsythe ANOVA (F*) or Kruskal&ndash;Wallis (tie-corrected H against the chi-square distribution), followed by Tukey&ndash;Kramer, Games&ndash;Howell, Dunnett (exact multivariate t, any group sizes), Dunn or pairwise Welch t comparisons. For Dunn and pairwise t tests the table lists the raw P with the Bonferroni, Holm&ndash;Bonferroni and Benjamini&ndash;Hochberg (false discovery rate) adjustments side by side, and the brackets use the one you select. Two factors: a Type III two-way ANOVA with sum-to-zero coding and simple-effect comparisons that use the pooled error with &Scaron;&iacute;d&aacute;k, Tukey or Bonferroni adjustment.</p><p class=\"note\">Scope: the Tukey, Games&ndash;Howell and Dunnett P values come from numerical integration of the studentized range and multivariate t distributions (accurate to about 10<sup>&minus;6</sup>); the Kruskal&ndash;Wallis and Dunn P values and the large-sample rank tests rely on normal and chi-square approximations that are rough below about five values per group. With fewer than eight values per group the normality and variance checks cannot show that an assumption holds. Repeated-measures designs with three or more conditions are not covered.</p>",
     title: "Stat Test Analyzer",
     symbol: "St",
     category: "Data & plots",
     needs: ["plot", "stats", "biostats", "figui", "grid", "datatable"],
     remember: false,
     summary: "Checks normality and variance, recommends a t test, ANOVA or rank test with post-hoc comparisons, and draws the figure with P values.",
-    keywords: "statistics hypothesis test t test welch student paired mann whitney wilcoxon anova welch anova kruskal wallis tukey dunnett dunn games howell shapiro wilk normality levene brown forsythe two-way anova post hoc multiple comparisons p value significance asterisk bracket violin box scatter bar",
+    keywords: "statistics hypothesis test t test welch student paired mann whitney wilcoxon anova welch anova kruskal wallis tukey dunnett dunn bonferroni holm benjamini hochberg fdr multiple testing correction games howell shapiro wilk normality levene brown forsythe two-way anova post hoc multiple comparisons p value significance asterisk bracket violin box scatter bar",
     render(root) {
       const F = XK.figui, S = XK.stats, P = XK.plot, B = XK.biostats, PD = XK.pipeData;
       const store = XK.store("stat-test", {
         design: "one", data: ONE_DEFAULT, data2: TWO_DEFAULT, paired: false, test: "auto", post: "auto", control: "", dunnAdjust: "holm",
         pStyle: "exact", plot: "scatter", error: "sd", brackets: "sig", scope: "B within A", method: "sidak",
-        look: { yLabel: "Response", palette: "bright", legend: false },
+        look: { yLabel: "Response", palette: "okabe", legend: false },
       });
       const st = store.data;
 
@@ -66,7 +66,7 @@
       const testSel = F.select(st.test, TEST_OPTIONS, upd("test"));
       const postSel = F.select(st.post, POST_OPTIONS, upd("post"));
       const controlSel = F.select(st.control, [{ value: "", label: "First group" }], upd("control"));
-      const dunnSel = F.select(st.dunnAdjust, [{ value: "holm", label: "Holm" }, { value: "bonferroni", label: "Bonferroni" }, { value: "none", label: "None" }], upd("dunnAdjust"));
+      const dunnSel = F.select(st.dunnAdjust, [{ value: "holm", label: "Holm" }, { value: "bonferroni", label: "Bonferroni" }, { value: "bh", label: "Benjamini\u2013Hochberg (FDR)" }, { value: "none", label: "None" }], upd("dunnAdjust"));
       const pairedBox = F.checkbox("Paired (same subject in both groups)", st.paired, upd("paired"));
       const plotSel = F.select(st.plot, [{ value: "scatter", label: "Scatter with mean" }, { value: "bar", label: "Bars with points" }, { value: "box", label: "Box plot" }, { value: "violin", label: "Violin with points" }], upd("plot"));
       const errSel = F.select(st.error, [{ value: "sd", label: "SD" }, { value: "sem", label: "SEM" }, { value: "ci", label: "95% CI" }, { value: "none", label: "None" }], upd("error"));
@@ -75,7 +75,7 @@
       const scopeSel = F.select(st.scope, [{ value: "B within A", label: "Levels of B within each A" }, { value: "A within B", label: "Levels of A within each B" }, { value: "all", label: "All cells" }], upd("scope"));
       const methodSel = F.select(st.method, [{ value: "sidak", label: "\u0160\u00edd\u00e1k" }, { value: "tukey", label: "Tukey" }, { value: "bonferroni", label: "Bonferroni" }], upd("method"));
 
-      const oneOpts = h("div", { class: "fig-opts" }, F.field("Test", testSel), F.field("Post-hoc comparisons", postSel), F.field("Control group (Dunnett)", controlSel), F.field("Dunn adjustment", dunnSel));
+      const oneOpts = h("div", { class: "fig-opts" }, F.field("Test", testSel), F.field("Post-hoc comparisons", postSel), F.field("Control group (Dunnett)", controlSel), F.field("Correction (Dunn / pairwise t)", dunnSel));
       const twoOpts = h("div", { class: "fig-opts" }, F.field("Compare", scopeSel), F.field("Adjustment", methodSel));
       const pairWrap = h("div", { class: "fig-checks" }, pairedBox);
       const datasetSel = F.select("0", [{ value: "0", label: "" }], (e) => applyDataset(+e.target.value));
@@ -267,7 +267,7 @@
           errorBar: st.plot !== "box" && st.error !== "none" ? { sd: "SD", sem: "SEM", ci: "95% CI" }[st.error] : "none",
           tests: [{ label: k === 2 ? names[0] + " vs " + names[1] : "All groups", test: rep.testName, p: mainP, n: all.length }]
             .concat(k >= 3 ? rep.pairs.map((p) => ({ label: names[p.i] + " vs " + names[p.j], test: rep.postName, p: p.p, padj: p.padj })) : []),
-          testText: rep.testName + (k >= 3 && rep.postName ? ", then " + rep.postName : "") + " (two-sided).",
+          testText: rep.testName + (k >= 3 && rep.postName ? ", then " + rep.postName + (rep.dunnAdjust ? " with " + B.ADJUST_NAMES[rep.dunnAdjust] + " adjustment" : "") : "") + " (two-sided).",
           starKey: "*P < 0.05, **P < 0.01, ***P < 0.001, ****P < 0.0001; ns, not significant" + (k >= 3 ? " (adjusted P)." : "."),
           comments: ["Normality (Shapiro-Wilk): " + rep.normality.map((r) => r.name + " W = " + fmtN(r.W) + ", P = " + pCell(r.p)).join("; "),
             rep.variance ? "Equal variances (Brown-Forsythe): F = " + fmtN(rep.variance.F) + ", P = " + pCell(rep.variance.p) : ""].filter(Boolean),
@@ -299,10 +299,17 @@
         else line = rep.testName + ": F(" + m.df1 + ", " + (Number.isInteger(m.df2) ? m.df2 : m.df2.toFixed(2)) + ") = " + fmtN(m.F) + ", " + B.fmtP(m.p);
         readout.appendChild(h("p", null, line + "."));
         if (k >= 3 && rep.pairs.length) {
-          const adj = rep.post === "dunn" ? "P (" + (rep.dunnAdjust === "none" ? "unadjusted" : rep.dunnAdjust === "holm" ? "Holm" : "Bonferroni") + ")" : "Adjusted P";
           readout.appendChild(h("p", { class: "fig-hint" }, rep.postName + (rep.post === "dunnett" ? " against " + names[rep.control] : "") + ":"));
-          readout.appendChild(tbl(["Comparison", rep.post === "dunn" ? "Rank-mean difference" : "Mean difference", adj, ""],
-            rep.pairs.map((p) => ({ cells: [names[p.i] + " vs " + names[p.j], fmtN(p.diff), pCell(p.padj), B.fmtP(p.padj, "stars")], cls: p.padj < 0.05 ? null : null }))));
+          if (rep.post === "dunn" || rep.post === "pairt") {
+            // Raw P and the three corrections side by side; the stars and brackets use the chosen one.
+            const chosen = { bonferroni: "Bonferroni", holm: "Holm", bh: "BH (FDR)", none: "raw" }[rep.dunnAdjust];
+            readout.appendChild(tbl(["Comparison", rep.post === "dunn" ? "Rank-mean difference" : "Mean difference", "Raw P", "Bonferroni", "Holm", "BH (FDR)", "Stars (" + chosen + ")"],
+              rep.pairs.map((p) => ({ cells: [names[p.i] + " vs " + names[p.j], fmtN(p.diff), pCell(p.p), pCell(p.pBonferroni), pCell(p.pHolm), pCell(p.pBH), B.fmtP(p.padj, "stars")] }))));
+            readout.appendChild(h("p", { class: "fig-hint" }, "Bonferroni multiplies each P by the number of comparisons; Holm is its step-down refinement and controls the same family-wise error rate with more power; Benjamini\u2013Hochberg controls the false discovery rate and is the most permissive, so use it for exploratory screens."));
+          } else {
+            readout.appendChild(tbl(["Comparison", "Mean difference", "Adjusted P", ""],
+              rep.pairs.map((p) => ({ cells: [names[p.i] + " vs " + names[p.j], fmtN(p.diff), pCell(p.padj), B.fmtP(p.padj, "stars")] }))));
+          }
         }
         readout.appendChild(h("p", { class: "fig-hint" }, "Scope: " + SCOPE));
         methodsRow.set(() => XK.methodsCite.build((cite) => [B.methodsText(rep, { approx: "" }, safeCite(cite)) + (st.plot === "box" ? " Boxes show the median and quartiles, with whiskers to the minimum and maximum." : "")]));
