@@ -11,7 +11,7 @@ const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
 const root = {};
-for (const f of ["fcs-parser", "fcs-gate", "fcs-fit", "fcs-cluster", "fcs-figure", "pipe-payloads"]) new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/" + f + ".js"), "utf8"))(root);
+for (const f of ["stats", "biostats", "fcs-parser", "fcs-gate", "fcs-fit", "fcs-cluster", "fcs-figure", "pipe-payloads"]) new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/" + f + ".js"), "utf8"))(root);
 const F = root.XK.fcs, G = root.XK.fcsGate, FIT = root.XK.fcsFit, CL = root.XK.fcsCluster, FG = root.XK.fcsFigure, PD = root.XK.pipeData;
 
 /**
@@ -1219,4 +1219,96 @@ test("workspace session (.xook.json) round-trips and rejects foreign files", () 
   assert.throws(() => G.sessionParse("{}"), /workspace session/);
   assert.throws(() => G.sessionParse("nope"), /valid JSON/);
   assert.throws(() => G.sessionParse(G.sessionToJSON(Object.assign({}, s, { gates: [{ id: "x" }] }))), /malformed/);
+});
+
+// ---------------------------------------------------------------- 5.14.0: kNN communities, phenotype labels, pseudotime, group tests
+function lcgR(seed) { let a = seed >>> 0; const u = () => { a = (Math.imul(a, 1664525) + 1013904223) >>> 0; return a / 4294967296; }; return { u, g: () => Math.sqrt(-2 * Math.log(u() + 1e-12)) * Math.cos(2 * Math.PI * u()) }; }
+
+test("kNN community clustering recovers separated populations without a preset k", () => {
+  const R = lcgR(5), n = 1500, d = 4, m = new Float32Array(n * d), truth = [];
+  for (let i = 0; i < n; i++) { const c = i % 3; truth.push(c); for (let j = 0; j < d; j++) m[i * d + j] = R.g() * 0.6 + (j === c ? 4 : 0); }
+  const um = CL.runSync(CL.umapJob({ m, n, d }, { neighbors: 15, epochs: 30 }));
+  const cc = CL.communityCluster(um.knnIdx, n, 15, { resolution: 0.2, seed: 7 });
+  assert.strictEqual(cc.k, 3);
+  // Every community holds one true population only.
+  for (let c = 0; c < cc.k; c++) { const set = new Set(); for (let i = 0; i < n; i++) if (cc.cluster[i] === c) set.add(truth[i]); assert.strictEqual(set.size, 1); }
+  assert.ok(cc.modularity > 0.5);
+  // Higher resolution never gives fewer communities here, and the numbering is by decreasing size.
+  assert.ok(CL.communityCluster(um.knnIdx, n, 15, { resolution: 1.5, seed: 7 }).k >= cc.k);
+  const sizes = new Array(cc.k).fill(0); for (let i = 0; i < n; i++) sizes[cc.cluster[i]]++;
+  for (let c = 1; c < cc.k; c++) assert.ok(sizes[c - 1] >= sizes[c]);
+  // Same input, same seed, same answer.
+  assert.deepStrictEqual(Array.from(CL.communityCluster(um.knnIdx, n, 15, { resolution: 0.2, seed: 7 }).cluster), Array.from(cc.cluster));
+});
+
+test("automatic phenotype strings follow Otsu thresholds and skip unresolved markers", () => {
+  const R = lcgR(11), n = 2000, d = 3, m = new Float32Array(n * d), cl = new Int32Array(n);
+  // Marker 0: two populations (clusters 0/1 positive, 2 negative). Marker 1: separates cluster 1. Marker 2: one broad population.
+  for (let i = 0; i < n; i++) { const c = i % 3; cl[i] = c; m[i * d] = (c < 2 ? 4.5 : 0.2) + R.g() * 0.4; m[i * d + 1] = (c === 1 ? 4 : 0.1) + R.g() * 0.4; m[i * d + 2] = R.g(); }
+  const mat = { m, n, d }, thr = CL.markerThresholds(mat);
+  assert.ok(thr[0].resolved && thr[0].thr > 1 && thr[0].thr < 4);
+  assert.ok(thr[1].resolved);
+  assert.ok(!thr[2].resolved);
+  const lab = CL.phenotypeLabels(CL.summarize(mat, cl, 3).medians, thr, ["CD45", "CD3", "CD19"]);
+  assert.deepStrictEqual(lab.map((x) => x.label), ["C1: CD45+ CD3-", "C2: CD45+ CD3+", "C3: CD45- CD3-"]);
+  assert.strictEqual(lab[0].signature, "CD45+ CD3-");
+});
+
+test("principal curve pseudotime orders events along a curved lineage", () => {
+  const R = lcgR(3), N = 1500, pts = new Float32Array(N * 2), ang = [];
+  for (let i = 0; i < N; i++) { const a = Math.PI * R.u(); ang.push(a); pts[i * 2] = Math.cos(a) * 5 + R.g() * 0.3; pts[i * 2 + 1] = Math.sin(a) * 5 + R.g() * 0.3; }
+  const fit = CL.principalCurve(pts, N, null, { x: 5, y: 0 });
+  const rank = (a) => { const o = a.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]), r = []; o.forEach((p, k) => { r[p[1]] = k; }); return r; };
+  const ra = rank(ang), rp = rank(Array.from(fit.pt));
+  let sd = 0; for (let i = 0; i < N; i++) sd += (ra[i] - rp[i]) ** 2;
+  const rho = 1 - 6 * sd / (N * (N * N - 1));
+  // The root is the (5, 0) end, i.e. angle 0, so pseudotime rises with the angle.
+  assert.ok(rho > 0.99, "rank correlation " + rho);
+  assert.ok(Math.min.apply(null, Array.from(fit.pt)) >= 0 && Math.max.apply(null, Array.from(fit.pt)) <= 1 + 1e-9);
+  assert.ok(fit.msd < 0.3);
+  // Reversing flips the order; events outside the keep mask get NaN.
+  const rev = CL.reverseCurve(fit);
+  assert.ok(Math.abs(rev.pt[0] - (1 - fit.pt[0])) < 1e-12);
+  const keep = new Uint8Array(N).fill(1); keep[0] = 0;
+  assert.ok(Number.isNaN(CL.principalCurve(pts, N, keep, { x: 5, y: 0 }).pt[0]));
+  // A trend of a marker that rises with pseudotime is increasing.
+  const tr = CL.pseudotimeTrend(fit.pt, Array.from(fit.pt, (v) => 2 * v), 20, 0.06);
+  assert.ok(tr.y[19] > tr.y[0] + 1.5);
+});
+
+test("group summary uses the Stat Test engine and matches SciPy for Welch, Mann-Whitney, ANOVA and Kruskal-Wallis", () => {
+  const a = [12.1, 13.4, 11.8, 12.9, 13.0], b = [14.2, 15.1, 13.9, 14.8, 15.5, 14.4], c = [16.0, 15.2, 17.1, 16.4];
+  const mk = (nm, v) => v.map((x, i) => ({ name: nm + "_" + (i + 1), values: { M: x, Other: x * 2 } }));
+  const two = G.groupSummary(mk("Ctrl", a).concat(mk("Treated", b)), ["M", "Other"], PD.groupNameOf, root.XK.biostats);
+  assert.deepStrictEqual(two.groups, ["Ctrl", "Treated"]);
+  const r = two.rows[0];
+  // SciPy 1.x: ttest_ind(equal_var=False) t = -5.228869693974234, df = 8.20053739704202, p = 0.0007332451597761592; mannwhitneyu U = 0, p = 0.004329004329004329.
+  assert.ok(Math.abs(r.param.stat - -5.228869693974234) < 1e-9 && Math.abs(r.param.df - 8.20053739704202) < 1e-9);
+  assert.ok(Math.abs(r.param.p - 0.0007332451597761592) < 1e-9, "Welch p " + r.param.p);
+  assert.strictEqual(r.rank.stat, 0);
+  assert.ok(Math.abs(r.rank.p - 0.004329004329004329) < 1e-12, "MWU p " + r.rank.p);
+  assert.strictEqual(root.XK.biostats.fmtP(r.param.p, "stars"), "***");
+  assert.strictEqual(root.XK.biostats.fmtP(0.2, "stars"), "ns");
+  // Descriptives: mean +- SD and median (IQR, linear interpolation).
+  assert.ok(Math.abs(r.per[0].mean - 12.64) < 1e-9 && Math.abs(r.per[0].sd - Math.sqrt(0.443)) < 1e-9);
+  assert.strictEqual(r.per[0].median, 12.9);
+  assert.strictEqual(r.per[0].q1, 12.1); assert.strictEqual(r.per[0].q3, 13.0);
+  // Three groups: one-way ANOVA F = 31.42460207930808, p = 1.6981042703430096e-05; Kruskal-Wallis H = 11.895833333333343, p = 0.00261127501178684.
+  const three = G.groupSummary(mk("Ctrl", a).concat(mk("Treated", b), mk("High", c)), ["M"], PD.groupNameOf, root.XK.biostats).rows[0];
+  assert.strictEqual(three.k, 3);
+  assert.ok(Math.abs(three.param.stat - 31.42460207930808) < 1e-8 && Math.abs(three.param.p - 1.6981042703430096e-05) < 1e-10);
+  assert.ok(Math.abs(three.rank.stat - 11.895833333333343) < 1e-9 && Math.abs(three.rank.p - 0.00261127501178684) < 1e-10);
+  assert.ok(/^Metric,Group,n,Mean/.test(G.groupSummaryCSV(two)));
+  assert.strictEqual(G.groupSummaryCSV(two).trim().split("\n").length, 1 + 2 * 2);
+  // One group only: no test is reported.
+  assert.strictEqual(G.groupSummary(mk("Ctrl", a), ["M"], PD.groupNameOf, root.XK.biostats).rows[0].param, null);
+});
+
+test("the new clustering, trajectory and group-test text names its sources and no third-party software", () => {
+  const src = fs.readFileSync(path.join(ROOT, "js/lib/fcs-cluster.js"), "utf8") + fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8");
+  assert.ok(/Traag/.test(src) && /Hastie/.test(src) && /Blondel/.test(src));
+  const guide = fs.readFileSync(path.join(ROOT, "guide-flow-cytometry-gating-mfi.html"), "utf8");
+  for (const k of ["Traag", "Hastie", "Novo", "Welch", "Mann"]) assert.ok(guide.includes(k), k);
+  const re = new RegExp(FORBIDDEN.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "i");
+  assert.ok(!re.test(src + guide));
 });

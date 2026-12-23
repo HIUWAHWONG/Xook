@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.13.0";
+  root.XK.version = "5.14.0";
   root.XK.updates = [
+    {
+      "version": "5.14.0",
+      "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "adds kNN community clustering (Louvain, no preset cluster number) beside the SOM, automatic marker-signature labels for every cluster (for…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "5.13.0",
       "date": "2026-12-23",
@@ -53,13 +60,6 @@
       "title": "Stat Test",
       "text": "and the bar plot now take a whole set of Active Tubes at once: tick two or more saved tubes in the drawer and send them on, where names…",
       "href": "#/stat-test"
-    },
-    {
-      "version": "5.6.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "now fits DNA-content cell cycle histograms (Sub-G1, G0/G1, S, G2/M, G2/G1 ratio and G1 CV) and dye-dilution proliferation (generations…",
-      "href": "#/fcs-viewer"
     }
   ];
   root.XK.recentTools = ["fcs-viewer"];
