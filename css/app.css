@@ -78,7 +78,7 @@ code, .seq, kbd { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospa
 
 /* ---------- sidebar ---------- */
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); padding: 22px 6px 2px; }
-.brand-mark { --xm-a: #0066ff; --xm-b: #06b6d4; --xm-bg: #ffffff; --xm-border: #e2e8f0;
+.brand-mark { --xm-a: #0b4f8a; --xm-b: #0284c7; --xm-bg: #ffffff; --xm-border: #e2e8f0;
   width: 34px; height: 34px; display: grid; place-items: center; flex: none; }
 .brand-mark svg { display: block; width: 34px; height: 34px; }
 @media (prefers-color-scheme: dark) { .brand-mark { --xm-a: #38bdf8; --xm-b: #3b82f6; --xm-bg: #0b0f19; --xm-border: #1e293b; } }

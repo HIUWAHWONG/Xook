@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><title>Xook</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Xook</title>
 <style>
-.bg{fill:#FFFFFF;stroke:#E2E8F0}.a{stop-color:#0066FF}.b{stop-color:#06B6D4}
+.bg{fill:#FFFFFF;stroke:#E2E8F0}.a{stop-color:#0B4F8A}.b{stop-color:#0284C7}
 @media (prefers-color-scheme:dark){.bg{fill:#0B0F19;stroke:#1E293B}.a{stop-color:#38BDF8}.b{stop-color:#3B82F6}}
 </style>
-<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="40" y2="0"><stop class="a" offset="0"/><stop class="b" offset="1"/></linearGradient></defs>
-<rect class="bg" x=".5" y=".5" width="47" height="47" rx="11" stroke-width="1"/>
-<g fill="none" stroke="url(#g)" stroke-width="2.2"><circle cx="12" cy="18.2" r="4.4"/><circle cx="24" cy="18.2" r="4.4"/><circle cx="36" cy="18.2" r="4.4"/></g><rect x="8" y="28.7" width="32" height="6" rx="3" fill="url(#g)"/>
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="130" y1="0" x2="382" y2="0"><stop class="a" offset="0"/><stop class="b" offset="1"/></linearGradient></defs>
+<rect class="bg" x="5" y="5" width="502" height="502" rx="118" stroke-width="10"/>
+<g fill="none" stroke="url(#g)" stroke-width="11"><circle cx="156" cy="204" r="23"/><circle cx="256" cy="204" r="23"/><circle cx="356" cy="204" r="23"/></g><rect x="130" y="282" width="252" height="46" rx="23" fill="url(#g)"/>
 </svg>
