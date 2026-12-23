@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.15.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) adds Leiden community detection (Traag et al. 2019) beside SOM Grid and Louvain in Models &amp; High-Dim, as the recommended default for rare-cell discovery, with an adjustable resolution &gamma; (0.2&ndash;2.5); communities stay connected and feed the automatic phenotype labels and the principal-curve trajectory.
+
 ## 5.14.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) adds kNN community clustering (Louvain, no preset cluster number) beside the SOM, automatic marker-signature labels for every cluster (for example C1: CD45+ CD3+), a principal-curve pseudotime trajectory with a marker-versus-pseudotime plot, and a Group Summary &amp; Hypothesis Test panel (mean &plusmn; SD, median and IQR, Welch, Mann&ndash;Whitney, ANOVA, Kruskal&ndash;Wallis) in the Batch statistics table.

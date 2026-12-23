@@ -8,9 +8,10 @@
  *     exact k-nearest neighbours, fuzzy simplicial set with a per-point smoothed kernel, probabilistic union, and
  *     stochastic gradient descent with negative sampling on the low-dimensional cross-entropy. The layout starts from the
  *     first two principal components rather than a spectral embedding.
- *   - Louvain community detection (Blondel et al., J Stat Mech 2008) on a shared-neighbour kNN graph, with a connectivity
- *     repair; Traag, Waltman and van Eck, Sci Rep 2019 (Leiden) describe the disconnected-community flaw it repairs.
- *     This file implements Louvain, not Leiden.
+ *   - Louvain community detection (Blondel et al., J Stat Mech 2008) and Leiden community detection (Traag, Waltman and
+ *     van Eck, Sci Rep 2019;9:5233: queue-based local moving, randomised refinement into well-connected sub-communities,
+ *     aggregation) on a shared-neighbour kNN graph. Both keep a final connectivity repair as a safeguard; Leiden is written
+ *     here from the paper, with modularity at resolution gamma as the quality function.
  *   - Principal curve (Hastie and Stuetzle, J Am Stat Assoc 1989) for one-dimensional pseudotime on the embedding.
  *
  * The heavy parts are written as jobs: job.step(budgetMs) does a slice of work and returns {done, progress, label}.
@@ -458,6 +459,125 @@
     return member;
   }
 
+  /**
+   * Leiden community detection (Traag, Waltman and van Eck, Sci Rep 2019;9:5233) with the same quality function as the
+   * Louvain code above (modularity with resolution gamma). Each level has three phases: (1) fast local moving with a
+   * node queue (a node may also move to an empty community), (2) refinement, in which every coarse community is
+   * re-partitioned from singletons by merging only well-connected nodes into well-connected sub-communities (randomly,
+   * with probability proportional to exp(gain / theta), theta = 0.01), so each refined community is one connected
+   * piece, and (3) aggregation of the refined communities into super-nodes that start inside their coarse community.
+   * Levels repeat until the partition no longer changes. Returns the community id of every original node.
+   */
+  function leidenLevels(g0, gamma, R, theta) {
+    const TH = theta > 0 ? theta : 0.01;
+    let g = g0;
+    const member = Int32Array.from({ length: g0.n }, (_, i) => i);
+    let comm = Int32Array.from({ length: g0.n }, (_, i) => i);
+    const strengthOf = (gr, v) => { let s = gr.self[v]; for (let e = gr.off[v]; e < gr.off[v + 1]; e++) s += gr.w[e]; return s; };
+    const result = () => { const out = new Int32Array(g0.n); for (let i = 0; i < g0.n; i++) out[i] = comm[member[i]]; return out; };
+    for (let level = 0; level < 30; level++) {
+      const n = g.n, kv = new Float64Array(n), tot = new Float64Array(n), size = new Int32Array(n);
+      let m2 = 0;
+      for (let v = 0; v < n; v++) { kv[v] = strengthOf(g, v); m2 += kv[v]; }
+      if (!(m2 > 0)) break;
+      for (let v = 0; v < n; v++) { tot[comm[v]] += kv[v]; size[comm[v]]++; }
+      const free = [];
+      for (let c = n - 1; c >= 0; c--) if (size[c] === 0) free.push(c);
+      // Phase 1: fast local moving with a queue.
+      const queue = Array.from({ length: n }, (_, i) => i), inQ = new Uint8Array(n).fill(1), wTo = new Float64Array(n), touched = [];
+      for (let i = n - 1; i > 0; i--) { const j = R.int(i + 1), q = queue[i]; queue[i] = queue[j]; queue[j] = q; }
+      let head = 0, pops = 0;
+      while (head < queue.length && pops++ < 60 * n) {
+        const v = queue[head++]; inQ[v] = 0;
+        if (head > 4096 && head * 2 > queue.length) { queue.splice(0, head); head = 0; }
+        const old = comm[v];
+        touched.length = 0;
+        for (let e = g.off[v]; e < g.off[v + 1]; e++) { const c = comm[g.nbr[e]]; if (wTo[c] === 0) touched.push(c); wTo[c] += g.w[e]; }
+        tot[old] -= kv[v]; size[old]--;
+        let best = old, bestGain = (wTo[old] || 0) - gamma * kv[v] * tot[old] / m2;
+        for (const c of touched) { const gain = wTo[c] - gamma * kv[v] * tot[c] / m2; if (gain > bestGain + 1e-12) { bestGain = gain; best = c; } }
+        if (bestGain < -1e-12 && size[old] > 0 && free.length) {
+          // Staying costs more than a community of its own (gain 0).
+          best = free.pop(); bestGain = 0;
+        }
+        if (best !== old && size[old] === 0 && best >= 0) free.push(old);
+        tot[best] += kv[v]; size[best]++;
+        for (const c of touched) wTo[c] = 0;
+        if (best !== old) {
+          comm[v] = best;
+          for (let e = g.off[v]; e < g.off[v + 1]; e++) { const u = g.nbr[e]; if (comm[u] !== best && !inQ[u]) { inQ[u] = 1; queue.push(u); } }
+        }
+      }
+      // Renumber the coarse communities.
+      const cid = new Int32Array(n).fill(-1);
+      let nc = 0;
+      for (let v = 0; v < n; v++) if (cid[comm[v]] < 0) cid[comm[v]] = nc++;
+      for (let v = 0; v < n; v++) comm[v] = cid[comm[v]];
+      if (nc === n) break; // every node is its own community: converged
+      // Phase 2: refinement inside each coarse community.
+      const ref = Int32Array.from({ length: n }, (_, i) => i), rTot = Float64Array.from(kv), rSize = new Int32Array(n).fill(1), cTot = new Float64Array(nc);
+      for (let v = 0; v < n; v++) cTot[comm[v]] += kv[v];
+      // rExt[r]: weight between refined community r and the rest of its coarse community.
+      const rExt = new Float64Array(n);
+      for (let v = 0; v < n; v++) for (let e = g.off[v]; e < g.off[v + 1]; e++) if (comm[g.nbr[e]] === comm[v]) rExt[v] += g.w[e];
+      const order = Array.from({ length: n }, (_, i) => i), wR = new Float64Array(n), cand = [], prob = [];
+      for (let i = n - 1; i > 0; i--) { const j = R.int(i + 1), q = order[i]; order[i] = order[j]; order[j] = q; }
+      for (const v of order) {
+        if (rSize[ref[v]] !== 1) continue;
+        const C = comm[v];
+        if (!(rExt[v] >= gamma * kv[v] * (cTot[C] - kv[v]) / m2 - 1e-12)) continue;
+        touched.length = 0;
+        for (let e = g.off[v]; e < g.off[v + 1]; e++) { const u = g.nbr[e]; if (comm[u] !== C) continue; const r = ref[u]; if (r === v) continue; if (wR[r] === 0) touched.push(r); wR[r] += g.w[e]; }
+        cand.length = 0; prob.length = 0;
+        let maxG = -Infinity;
+        for (const r of touched) {
+          if (!(rExt[r] >= gamma * rTot[r] * (cTot[C] - rTot[r]) / m2 - 1e-12)) continue;
+          const gain = (wR[r] - gamma * kv[v] * rTot[r] / m2) / m2;
+          if (gain >= 0) { cand.push(r); prob.push(gain); if (gain > maxG) maxG = gain; }
+        }
+        let pick = -1;
+        if (cand.length) {
+          let s = 0;
+          for (let i = 0; i < cand.length; i++) { prob[i] = Math.exp((prob[i] - maxG) / TH); s += prob[i]; }
+          let x = R.u() * s;
+          for (let i = 0; i < cand.length; i++) { x -= prob[i]; if (x <= 0 || i === cand.length - 1) { pick = cand[i]; break; } }
+        }
+        if (pick >= 0) {
+          const wvr = wR[pick];
+          rExt[pick] = rExt[pick] + rExt[v] - 2 * wvr;
+          rTot[pick] += kv[v]; rSize[pick]++; rSize[v] = 0;
+          ref[v] = pick;
+        }
+        for (const r of touched) wR[r] = 0;
+      }
+      // Renumber refined communities.
+      const rid = new Int32Array(n).fill(-1);
+      let nr = 0;
+      for (let v = 0; v < n; v++) if (rid[ref[v]] < 0) rid[ref[v]] = nr++;
+      for (let v = 0; v < n; v++) ref[v] = rid[ref[v]];
+      // Phase 3: aggregate the refined communities; each super-node starts in the coarse community of its members.
+      const nextComm = new Int32Array(nr), maps = Array.from({ length: nr }, () => new Map()), self = new Float64Array(nr);
+      for (let v = 0; v < n; v++) {
+        const a = ref[v];
+        nextComm[a] = comm[v];
+        self[a] += g.self[v];
+        for (let e = g.off[v]; e < g.off[v + 1]; e++) {
+          const b = ref[g.nbr[e]];
+          if (a === b) self[a] += g.w[e]; else maps[a].set(b, (maps[a].get(b) || 0) + g.w[e]);
+        }
+      }
+      for (let i = 0; i < member.length; i++) member[i] = ref[member[i]];
+      if (nr === n) break; // refinement merged nothing: the aggregate graph would be identical
+      const off = new Int32Array(nr + 1);
+      for (let c = 0; c < nr; c++) off[c + 1] = off[c] + maps[c].size;
+      const nbr = new Int32Array(off[nr]), w = new Float64Array(off[nr]);
+      for (let c = 0; c < nr; c++) { let p = off[c]; maps[c].forEach((wt, b) => { nbr[p] = b; w[p++] = wt; }); }
+      g = { n: nr, off, nbr, w, self };
+      comm = nextComm;
+    }
+    return result();
+  }
+
   /** Modularity of a partition on a CSR graph (with resolution gamma). */
   function modularity(g, member, gamma) {
     let m2 = 0;
@@ -474,13 +594,12 @@
    * Community clustering of a kNN graph: shared-neighbour weights, Louvain at resolution gamma, a connectivity repair
    * (a community that is not one connected piece is split), and communities smaller than minSize merged into the
    * neighbouring community they share the most weight with. Returns {cluster (0-based, numbered by decreasing size),
-   * k, modularity, resolution}. This is Louvain, not Leiden: the repair only removes disconnected communities, it does
-   * not carry Leiden's refinement guarantee (Traag et al. 2019).
+   * k, modularity, resolution}. opts.method is "louvain" (default) or "leiden" (refinement phase, Traag et al. 2019).
    */
   function communityCluster(knnIdx, n, k, opts) {
     const o = opts || {}, gamma = o.resolution > 0 ? o.resolution : 1, R = rng(o.seed || 7);
     const g = snnGraph(knnIdx, n, k);
-    let member = louvainLevels(g, gamma, R);
+    let member = o.method === "leiden" ? leidenLevels(g, gamma, R) : louvainLevels(g, gamma, R);
     // Split communities into connected components of the graph.
     const comp = new Int32Array(n).fill(-1);
     let nc = 0;
@@ -514,7 +633,7 @@
     const ids = Array.from(cnt.keys()).sort((a, b) => cnt.get(b) - cnt.get(a) || a - b), map = new Map(ids.map((c, r) => [c, r]));
     const cluster = new Int32Array(n);
     for (let i = 0; i < n; i++) cluster[i] = map.get(member[i]);
-    return { cluster, k: ids.length, modularity: modularity(g, cluster, gamma), resolution: gamma, edges: g.nbr.length / 2 };
+    return { cluster, k: ids.length, modularity: modularity(g, cluster, gamma), resolution: gamma, method: o.method === "leiden" ? "leiden" : "louvain", edges: g.nbr.length / 2 };
   }
 
   // ---------------------------------------------------------------- automatic marker signatures
@@ -694,5 +813,5 @@
     return { x, y };
   }
 
-  XK.fcsCluster = { run, runSync, subsample, buildMatrix, standardize, somJob, metacluster, summarize, scaleColumns, umapJob, fitAB, pca2, snnGraph, communityCluster, markerThresholds, phenotypeLabels, principalCurve, reverseCurve, pseudotimeTrend };
+  XK.fcsCluster = { run, runSync, subsample, buildMatrix, standardize, somJob, metacluster, summarize, scaleColumns, umapJob, fitAB, pca2, snnGraph, leidenLevels, communityCluster, markerThresholds, phenotypeLabels, principalCurve, reverseCurve, pseudotimeTrend };
 })(typeof globalThis !== "undefined" ? globalThis : this);
