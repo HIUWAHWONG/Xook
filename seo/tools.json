@@ -2065,6 +2065,14 @@
    [
     "Is this suitable for clinical reporting?",
     "No. It is a lightweight workbench for checking files, drawing gates and reporting a handful of tubes. It has not been validated as a clinical or regulated analysis system."
+   ],
+   [
+    "Can it fit a cell cycle histogram or CFSE dilution?",
+    "Yes. The Fit tab deconvolves a linear DNA-dye histogram into Sub-G1, G0/G1, S and G2/M with the G2/G1 ratio and G1 CV, and fits CFSE or cell tracker dilution as halving-intensity peaks for generations 0 to 8 with the Division Index, Proliferation Index and % Divided. Both are model estimates: gate singlets first, and use an undivided control for proliferation."
+   ],
+   [
+    "What are the backgate overlay and Boolean gates for?",
+    "The backgate overlay draws a downstream gate&#39;s events on the parent scatter plot so you can see whether an early gate clipped them. Boolean gates combine two gates with AND, OR or AND NOT, are evaluated on every tube and appear in the batch statistics table."
    ]
   ],
   "related": [

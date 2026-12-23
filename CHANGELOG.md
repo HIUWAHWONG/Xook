@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.6.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) now fits DNA-content cell cycle histograms (Sub-G1, G0/G1, S, G2/M, G2/G1 ratio and G1 CV) and dye-dilution proliferation (generations 0&ndash;8 with Division Index, Proliferation Index and % Divided), adds a backgate overlay for any gate and Boolean AND, OR and AND NOT gates that flow into the batch table, and sends the fitted values to the bar plot and Stat Test analyzer.
+
 ## 5.5.1 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) now lets you edit gates after drawing them: drag the corners, edges, vertices or cross of the selected gate with live % parent and MFI, rename and recolour it, show or hide on-plot labels, swap X and Y, set the point size and press Delete to remove it. The left panel is 310 px wide with Plot, Compensation and Gates tabs and the plot stays in view. Tubes are renamed, tagged and removed from a compact strip. The table adds geometric mean MFI, robust CV% and, for 1D interval gates, the Stain Index.

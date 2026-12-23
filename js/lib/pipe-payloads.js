@@ -88,6 +88,40 @@
   }
 
 
+  // ---- fcs-viewer model fits -> barplot / stat-test ----
+  /**
+   * Values of a cell cycle or proliferation fit for the bar plot. rows: [{sample, values:{label: number}}];
+   * spec: {labels, yLabel, unit, metric}. One bar group per sample and series per label; the unit is declared.
+   */
+  function fromFitStats(rows, spec) {
+    spec = spec || {};
+    const samples = [], genes = [], fold = {};
+    for (const r of rows || []) for (const l of spec.labels || []) {
+      const v = r && r.values ? r.values[l] : NaN;
+      if (!isFinite(v)) continue;
+      if (!samples.includes(r.sample)) samples.push(r.sample);
+      if (!genes.includes(l)) genes.push(l);
+      (fold[l] = fold[l] || {})[r.sample] = v;
+    }
+    if (!samples.length || !genes.length) return null;
+    return { kind: "fit-stats", samples, genes, fold, metric: spec.metric || "fit", calibrator: "", yLabel: spec.yLabel || "Value", units: { fold: spec.unit || "none" } };
+  }
+  /**
+   * Fitted values as test datasets, one per label; tubes whose names end in a number are pooled into groups.
+   * defs: [{label, yLabel, unit}].
+   */
+  function fromFitGroups(rows, defs) {
+    const datasets = [];
+    let pooled = false;
+    for (const d of defs || []) {
+      const g = groupReplicates((rows || []).map((r) => ({ name: r.sample, value: r.values ? r.values[d.label] : NaN })));
+      if (!g) continue;
+      pooled = pooled || g.pooled;
+      datasets.push({ label: d.label, yLabel: d.yLabel, unit: d.unit, groups: g.groups });
+    }
+    return fromGroupDatasets(datasets, { pooled, note: "Each tube is one replicate of a model fit; tubes whose names end in a number are pooled into one group. The values are model estimates, not direct counts." });
+  }
+
   // ---- replicate values -> stat-test ----
   // A trailing number marks a replicate: "Ctrl_1", "Ctrl 2", "Ctrl-3", "Ctrl4" and "Ctrl rep 5" all belong to group "Ctrl".
   const REP_SUFFIX = /^(.*?[^\s_\-.\d])[\s_\-.]*(?:rep(?:licate)?[\s_\-.]*)?\d+$/i;
@@ -574,13 +608,14 @@
       out.push(p.datasets.length + " dataset" + (p.datasets.length === 1 ? "" : "s"), d.groups.length + " groups, n = " + n + (d.unit ? " (" + d.unit + ")" : ""));
       return out.join(", ");
     }
+    if (p.kind === "fit-stats") { out.push(p.samples.length + " samples \u00d7 " + p.genes.length + " fitted values", p.yLabel || "model fit"); return out.join(", "); }
     if (p.kind === "gate-stats") { out.push(p.samples.length + " samples \u00d7 " + p.genes.length + " gates", p.metric === "pctTotal" ? "% of total events" : "% of parent"); return out.join(", "); }
     if (p.samples && p.genes) out.push(p.samples.length + " samples \u00d7 " + p.genes.length + " genes");
     if (p.rows && p.control) out.push(p.rows.length + " doses");
     return out.join(", ");
   }
 
-  XK.pipeData = { summarize, thin, fromValueGroups, groupNameOf, groupReplicates, fromGroupDatasets, groupsMatrix, fromGateGroups, fromQpcrGroups, fromWellGroups, withUnits, pairTa, fromPcrConditions, pcrFill, fromPlateSamples, ampliconFill, fromSeeding, seedingFill, fromPlateDoses, doseSeriesFill,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, fromGateStats, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
+  XK.pipeData = { summarize, thin, fromValueGroups, groupNameOf, groupReplicates, fromGroupDatasets, groupsMatrix, fromGateGroups, fromFitStats, fromFitGroups, fromQpcrGroups, fromWellGroups, withUnits, pairTa, fromPcrConditions, pcrFill, fromPlateSamples, ampliconFill, fromSeeding, seedingFill, fromPlateDoses, doseSeriesFill,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, fromGateStats, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
   XK.pipeSendRow = sendRow;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipeData;
 })(typeof globalThis !== "undefined" ? globalThis : this);

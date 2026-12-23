@@ -31,18 +31,19 @@
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Data & plots",
-    needs: ["plot", "figui", "grid", "fcs", "fcsgate"],
+    needs: ["plot", "figui", "grid", "fcs", "fcsgate", "fcsfit"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across tubes, compensate and report counts, % parent and MFI.",
-    keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics",
+    keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
     render(root) {
-      const F = XK.figui, P = XK.fcs, G = XK.fcsGate;
+      const F = XK.figui, P = XK.fcs, G = XK.fcsGate, FIT = XK.fcsFit;
       const state = {
         tubes: [], active: -1, nextId: 1, gates: [], activeGate: null, gateSeq: 0,
         xName: "", yName: "", mode: "pseudocolor", norm: "mode", globalCof: 150,
         kind: {}, cof: {}, comp: false, compSource: "embedded", custom: null, customNote: "",
         mfi: "", tool: "none", draft: null, metric: "pctParent", unit: "",
         tab: "plot", selGate: null, ptSize: 2, showLabels: true,
+        fit: { mode: "off", chan: "", g1: "", gens: 8, p0Tube: "auto", p0: "", af: "" },
       };
       let svgEl = null, lastRows = [], statsStamp = 0;
       const cache = new Map();   // tube id -> {key, columns}
@@ -122,7 +123,8 @@
         }
       }
       function loadDemo(id) {
-        const d = G.demoDatasets()[id];
+        const d = G.demoDatasets()[id] || FIT.demoDatasets()[id];
+        state.fit.mode = "off"; fitModeSel.value = "off";
         state.tubes = []; state.active = -1; state.gates = []; state.activeGate = null; state.nextId = 1; state.gateSeq = 0;
         state.custom = null; cache.clear(); invalidate();
         d.tubes.forEach((t) => addTube(t.ds, t.name, t.role));
@@ -130,6 +132,7 @@
         compBox.querySelector("input").checked = state.comp;
         state.demoNote = d.note;
         afterTubes(true);
+        if (d.fit) { if (d.fit.p0Tube >= 0 && state.tubes[d.fit.p0Tube]) { state.fit.p0Tube = state.tubes[d.fit.p0Tube].id; } setFitMode(d.fit.mode, d.fit.chan); }
       }
       function afterTubes(fresh) {
         const t = activeTube();
@@ -189,6 +192,7 @@
       function fillSelects() {
         const o = chanOptions();
         setOptions(xSel, o, state.xName); setOptions(ySel, o, state.yName); setOptions(mfiSel, o, state.mfi);
+        fillFitSelects();
         syncKinds();
       }
       function syncKinds() {
@@ -378,7 +382,7 @@
       function removeGate(id) {
         const kill = new Set([id]);
         let grew = true;
-        while (grew) { grew = false; for (const g of state.gates) if (!kill.has(g.id) && kill.has(g.parent)) { kill.add(g.id); grew = true; } }
+        while (grew) { grew = false; for (const g of state.gates) if (!kill.has(g.id) && (kill.has(g.parent) || (g.type === "bool" && (kill.has(g.a) || kill.has(g.b))))) { kill.add(g.id); grew = true; } }
         const parent = (state.gates.find((g) => g.id === id) || {}).parent || null;
         state.gates = state.gates.filter((g) => !kill.has(g.id));
         if (kill.has(state.activeGate)) state.activeGate = parent;
@@ -406,6 +410,7 @@
       function revealGate(id, keepFocus) {
         const g = state.gates.find((q) => q.id === id);
         if (!g) return;
+        if (g.type === "bool") { state.selGate = id; state.tab = "gates"; applyTab(); renderGateList(); updateDeleteBtn(); return; }
         state.activeGate = g.parent || null;
         const cx = chanOf(g.x), cy = g.y ? chanOf(g.y) : null;
         if (cx) { state.xName = cx.name; if (g.tx) { state.kind[cx.name] = g.tx.kind; if (g.tx.kind === "asinh" && g.tx.cof > 0) state.cof[cx.name] = g.tx.cof; } }
@@ -426,7 +431,7 @@
       }
       function renderGateList() {
         gateList.textContent = "";
-        if (!state.gates.length) { gateList.appendChild(h("p", { class: "fig-hint" }, "No gates yet. Use Quick-Suggest Starter Gates or pick a drawing tool.")); return; }
+        if (!state.gates.length) { gateList.appendChild(h("p", { class: "fig-hint" }, "No gates yet. Use Quick-Suggest Starter Gates or pick a drawing tool.")); fillBoolSelects(); return; }
         const depth = (g) => { let d = 0, p = g; while (p && p.parent && d < 20) { p = state.gates.find((x) => x.id === p.parent); d++; } return d; };
         const order = [];
         const walk = (pid) => state.gates.filter((g) => (g.parent || null) === pid).forEach((g) => { order.push(g); walk(g.id); });
@@ -436,7 +441,7 @@
           nm.setAttribute("aria-label", "Name of gate " + g.name);
           nm.addEventListener("focus", () => {
             const cx = chanOf(state.xName), cy = chanOf(state.yName);
-            if (cx && view && !gateShown(g, cx, cy)) { revealGate(g.id, true); return; }
+            if (g.type !== "bool" && cx && view && !gateShown(g, cx, cy)) { revealGate(g.id, true); return; }
             if (state.selGate !== g.id) { state.selGate = g.id; updateDeleteBtn(); gateList.querySelectorAll(".fcs-gate").forEach((r) => r.classList.toggle("is-selected", r.getAttribute("data-gate") === g.id)); draw(); }
           });
           const color = h("input", { type: "color", class: "fcs-gate-color", value: g.color || "#111111", title: "Outline colour of this gate", "aria-label": "Colour of gate " + g.name });
@@ -448,11 +453,17 @@
           edit.setAttribute("aria-label", "Rename gate " + g.name);
           const del = btn(XK.ui.glyph("trash", 14), () => { state.selGate = g.id; deleteSelected(); }, "fcs-gate-del fcs-icon", "Delete this gate and its children");
           del.setAttribute("aria-label", "Delete gate " + g.name);
-          const row = h("div", { class: "fcs-gate" + (g.id === state.activeGate ? " is-active" : "") + (g.id === state.selGate ? " is-selected" : ""), "data-gate": g.id, style: "margin-left:" + depth(g) * 14 + "px" },
-            go, color, nm, h("span", { class: "fcs-gate-type" }, g.type === "time" ? "Time QC" : g.type), edit, del);
+          const bg = btn(XK.ui.glyph("layers", 14), () => { g.backgate = !g.backgate; if (!g.backgate) delete g.backgate; renderGateList(); draw(); }, "fcs-icon fcs-bg" + (g.backgate ? " is-on" : ""),
+            "Backgate overlay: draw this gate\u2019s events in an accent colour on every scatter plot, to check that the parent gates did not clip them");
+          bg.setAttribute("aria-pressed", g.backgate ? "true" : "false");
+          bg.setAttribute("aria-label", "Backgate overlay for " + g.name);
+          const typeLabel = g.type === "time" ? "Time QC" : g.type === "bool" ? G.BOOL_OPS[g.op] : g.type;
+          const row = h("div", { class: "fcs-gate" + (g.id === state.activeGate ? " is-active" : "") + (g.id === state.selGate ? " is-selected" : ""), "data-gate": g.id, style: "margin-left:" + (g.type === "bool" ? 0 : depth(g) * 14) + "px", title: g.type === "bool" ? G.boolLabel(g, state.gates) : null },
+            go, color, nm, h("span", { class: "fcs-gate-type" }, typeLabel), bg, edit, del);
           gateList.appendChild(row);
         }
-        gateList.appendChild(h("p", { class: "fig-hint" }, "New gates are drawn inside the selected population (the arrow button). Click a gate on the plot to select and edit it."));
+        gateList.appendChild(h("p", { class: "fig-hint" }, "New gates are drawn inside the selected population (the arrow button). Click a gate on the plot to select and edit it. The layers button turns on the backgate overlay for that gate."));
+        fillBoolSelects();
       }
       function renderCrumbs() {
         crumbs.textContent = "";
@@ -514,6 +525,32 @@
       });
       const tplImport = btn("Import template (.json)", () => tplFile.click());
 
+      // ---------- Boolean gates (set algebra on two populations) ----------
+      const boolOp = sel("and", Object.keys(G.BOOL_OPS).map((k) => ({ value: k, label: G.BOOL_OPS[k] })), () => {});
+      const boolA = sel("", [], () => {}), boolB = sel("", [], () => {});
+      const boolName = F.textInput("", "auto name", () => {});
+      boolName.setAttribute("aria-label", "Name of the Boolean gate");
+      function fillBoolSelects() {
+        const o = state.gates.map((g) => ({ value: g.id, label: g.name }));
+        const keepA = boolA.value, keepB = boolB.value;
+        setOptions(boolA, o, keepA); setOptions(boolB, o, keepB);
+        if (o.length > 1 && boolA.value === boolB.value) boolB.value = o.find((x) => x.value !== boolA.value).value;
+        boolCreate.disabled = o.length < 2;
+      }
+      const boolCreate = btn("Create Boolean gate", () => {
+        errorEl.textContent = "";
+        if (!boolA.value || !boolB.value || boolA.value === boolB.value) { errorEl.textContent = "Choose two different gates for the Boolean gate."; return; }
+        const g = { id: gid(), type: "bool", op: boolOp.value, a: boolA.value, b: boolB.value, parent: null, name: "" };
+        g.name = uniqueName(boolName.value.trim() || G.boolLabel(g, state.gates));
+        state.gates.push(g);
+        boolName.value = "";
+        invalidate(); refreshAll();
+        statusEl.textContent = "Boolean gate added. It is evaluated on every tube, so it appears in the batch statistics table; % Parent is the share of all events.";
+      }, "btn-primary", "Combine two gates event by event: AND keeps events in both, OR keeps events in either, AND NOT keeps events in A that are not in B");
+      const boolCard = h("div", { class: "fcs-bool" }, h("h3", null, "Boolean gate"),
+        h("div", { class: "fcs-opts1" }, F.field("Gate A", boolA), F.field("Operation", boolOp), F.field("Gate B", boolB), F.field("Name", boolName)),
+        h("p", { class: "tally-actions" }, boolCreate));
+
       // ---------- plotting ----------
       const stage = h("div", { class: "fig-stage fcs-stage" });
       const legendEl = h("p", { class: "fig-hint" });
@@ -571,6 +608,7 @@
           stage.appendChild(h("div", { class: "fcs-empty" }, drop, demoRow));
           return;
         }
+        if (state.fit.mode !== "off") { drawFit(t); return; }
         const cols = columnsOf(t).columns;
         const cx = chanOf(state.xName), cy = chanOf(state.yName);
         if (!cx || !cy) return;
@@ -638,6 +676,7 @@
             paths.forEach((p, c) => { if (p.length) dots.appendChild(sv("path", { d: p.join(""), stroke: ramp(c / (CLASSES - 1)) })); });
             g.appendChild(dots);
           }
+          drawBackgates(g, t, cols, idx, xi, yi, ax, ay);
           fmoLines(g, t, cx, cy, ax, ay, view);
         }
         g.appendChild(sv("text", { x: M.l + PW, y: M.t - 7, "text-anchor": "end", "font-size": 11, fill: "#444" },
@@ -660,6 +699,37 @@
         legendEl.textContent = t.ds.count > G.SUBSAMPLE_ABOVE
           ? "Drawing " + shown.toLocaleString("en-US") + " of " + t.ds.count.toLocaleString("en-US") + " events (an even subsample). Counts, percentages and MFI use every event."
           : "All " + t.ds.count.toLocaleString("en-US") + " events are drawn.";
+      }
+
+      const BG_COLOURS = ["#e6007e", "#00a6d6", "#f5a000", "#7a2cff"];
+      /**
+       * Backgate overlay: the events of every gate whose layers button is on, drawn in an accent colour on top of the
+       * current scatter plot (from the same deterministic subsample). The legend says how many of the gate's events
+       * lie outside the population shown, which is exactly what a too-tight parent gate would clip.
+       */
+      function drawBackgates(g, t, cols, idx, xi, yi, ax, ay) {
+        const list = state.gates.filter((q) => q.backgate);
+        if (!list.length) return;
+        const masks = masksFor(t), pop = popMask(t, state.activeGate);
+        list.forEach((q, k) => {
+          const m = masks.get(q.id);
+          if (!m) return;
+          const col = BG_COLOURS[k % BG_COLOURS.length];
+          const parts = [];
+          for (let j = 0; j < idx.length; j++) {
+            const e = idx[j];
+            if (!m.mask[e]) continue;
+            const a = ax.f(cols[xi][e]), b = ay.f(cols[yi][e]);
+            if (a >= ax.lo && a <= ax.hi && b >= ay.lo && b <= ay.hi) parts.push("M" + view.X(a).toFixed(1) + " " + view.Y(b).toFixed(1) + "h0");
+          }
+          if (parts.length) g.appendChild(sv("path", { d: parts.join(""), fill: "none", stroke: col, "stroke-width": state.ptSize + 1, "stroke-linecap": "round" }));
+          let out = 0;
+          if (pop) for (let i = 0; i < t.ds.count; i++) if (m.mask[i] && !pop[i]) out++;
+          const ly = M.t + 16 + k * 15;
+          g.appendChild(sv("circle", { cx: M.l + 12, cy: ly - 4, r: 4.5, fill: col }));
+          g.appendChild(sv("text", { x: M.l + 22, y: ly, "font-size": 11, fill: "#222" },
+            "Backgate: " + q.name + " (" + m.count.toLocaleString("en-US") + " events" + (pop ? ", " + (m.count ? (100 * out / m.count).toFixed(1) : "0.0") + "% outside this population" : "") + ")"));
+        });
       }
 
       /** FMO ghost: the 99th percentile of the FMO tube (inside the same gate path) as a dashed line, plus a faint contour. */
@@ -1006,16 +1076,285 @@
           }
         }
         methodsRow.set(() => methodsText());
+        renderFit();
       }
       const methodsRow = XK.methodsCite.row();
+      /** Methods sentences for the fit that is on screen: the model as the code applies it, and where it stops being valid. */
+      function fitMethods() {
+        const f = state.fit, t = activeTube();
+        if (f.mode === "off" || !t) return [];
+        const res = fitResult(t), c = chanOf(f.chan), ch = c ? c.label : f.chan;
+        if (f.mode === "cycle") return ["DNA content (" + ch + ", linear) of the selected population was deconvolved by weighted non-negative least squares on a 256-bin histogram into a Gaussian G0/G1 peak, a Gaussian G2/M peak (mean ratio to G1 bounded to 1.8\u20132.2) and an S-phase component modelled as a flat density between the two means broadened by a Gaussian whose width rises linearly from the G1 to the G2/M width (a zero-order polynomial in the sense of Dean and Jett; not the Watson pragmatic model). Sub-G1 was counted directly as events below the G1 mean minus three SD, and phase shares are shares of the modelled G1 + S + G2/M population"
+          + (res && res.ok ? " (G1 CV " + res.cv1.toFixed(1) + "%, G2/G1 ratio " + res.ratio.toFixed(3) + ")" : "") + ". The fit is a model estimate and assumes singlets, stoichiometric DNA staining and a single diploid population."];
+        return ["Dye dilution (" + ch + ") of the selected population was fitted in log10 space with a mixture of Gaussian peaks of equal width centred at I_af + (P0 \u2212 I_af) / 2^k for generations k = 0\u2026" + f.gens + " (P0 the undivided peak, I_af the autofluorescence), with non-negative event counts N_k from weighted least squares. Division Index = \u03a3 k N_k/2^k / \u03a3 N_k/2^k, Proliferation Index = the same sum over k \u2265 1 only, and % Divided = the share of N_k/2^k in k \u2265 1"
+          + (res && res.ok ? " (peak width " + res.sigma.toFixed(3) + " log10 units)" : "") + ". Generations closer together than two peak widths are not resolved, so their split is model-assigned."];
+      }
       function methodsText() {
         const ts = state.tubes, t = activeTube();
         return XK.methodsCite.build(() => [
           "Flow cytometry list-mode files (" + (t ? t.ds.version : "FCS") + ", " + ts.length + " tube" + (ts.length === 1 ? "" : "s") + ") were read and analysed in the browser with Xook. "
           + (state.comp ? "Compensation was applied as E_comp = E_raw \u00d7 S\u207b\u00b9 using " + (state.compSource === "custom" ? (state.customNote.indexOf("imported") === 0 ? "an imported matrix" : "a spillover matrix estimated from single-stain controls (median of positive minus negative events)") : "the $SPILLOVER matrix stored in each file") + ". " : "No compensation was applied. ")
           + "Axes were displayed as " + [...new Set(Object.values(state.kind).concat(["asinh"]))].join("/") + " (asinh cofactor " + state.globalCof + " unless set per channel); the transforms change the display and gate geometry only, and MFI is reported on linear values.",
-          "Gates (" + (state.gates.map((g) => g.name + " [" + g.type + "]").join(", ") || "none") + ") were drawn on a reference tube and applied unchanged to every tube. Counts, % parent, % total, mean, median and geometric mean MFI (events above zero), CV (SD / mean) and robust CV (1.4826 \u00d7 MAD / median) were calculated from all events, and the Stain Index [(median in \u2212 median out) / (2 \u00d7 robust SD out)] for 1D interval gates; at most 25,000 events per plot were drawn, chosen by a fixed stratified subsample. [Name the cytometer, fluorochromes and acquisition settings.]",
-        ]);
+          "Gates (" + (state.gates.map((g) => g.name + " [" + (g.type === "bool" ? G.boolLabel(g, state.gates) : g.type) + "]").join(", ") || "none") + ") were drawn on a reference tube and applied unchanged to every tube. Counts, % parent, % total, mean, median and geometric mean MFI (events above zero), CV (SD / mean) and robust CV (1.4826 \u00d7 MAD / median) were calculated from all events, and the Stain Index [(median in \u2212 median out) / (2 \u00d7 robust SD out)] for 1D interval gates; at most 25,000 events per plot were drawn, chosen by a fixed stratified subsample. [Name the cytometer, fluorochromes and acquisition settings.]",
+        ].concat(fitMethods()));
+      }
+
+      // ---------- model fits: cell cycle and dye-dilution proliferation ----------
+      const fitHost = h("div", { class: "card fcs-fit-res" });
+      const debounce = (fn, ms) => { let tm = 0; return () => { clearTimeout(tm); tm = setTimeout(fn, ms); }; };
+      const FIT_GUESS = { cycle: /(^|[^A-Za-z])(PI|DAPI|7-?AAD|HOECHST|DRAQ5|DYECYCLE|PROPIDIUM|DNA)/i, prolif: /(CFSE|CELLTRACE|CTV|CFDA|FITC|VIOLET|EDU)/i };
+      const fitModeSel = sel("off", [{ value: "off", label: "Off (gating view)" }, { value: "cycle", label: "Cell cycle fit (DNA content)" }, { value: "prolif", label: "Proliferation fit (dye dilution)" }], () => setFitMode(fitModeSel.value));
+      const fitChan = sel("", [], () => { state.fit.chan = fitChan.value; refreshFit(); });
+      const g1In = numIn("", "auto", debounce(() => { state.fit.g1 = g1In.value; refreshFit(); }, 350));
+      const gensSel = sel("8", [4, 5, 6, 7, 8].map((n) => ({ value: String(n), label: String(n) })), () => { state.fit.gens = Number(gensSel.value); refreshFit(); });
+      const p0Sel = sel("auto", [{ value: "auto", label: "Auto-detect (brightest peak)" }], () => { state.fit.p0Tube = p0Sel.value; refreshFit(); });
+      const p0In = numIn("", "none", debounce(() => { state.fit.p0 = p0In.value; refreshFit(); }, 350));
+      const afIn = numIn("", "auto", debounce(() => { state.fit.af = afIn.value; refreshFit(); }, 350));
+      const cycleOpts = h("div", { class: "fcs-opts1" }, F.field("G1 peak position (channel units, blank = auto)", g1In));
+      const prolifOpts = h("div", { class: "fcs-opts1" }, F.field("Generations (maximum)", gensSel), F.field("Undivided peak from", p0Sel), F.field("Undivided peak intensity (overrides tube)", p0In),
+        F.field("Autofluorescence (blank = Unstained tube, else 0)", afIn));
+      const fitScope = h("p", { class: "fig-hint" });
+      const fitPane = h("div", null, h("h3", null, "Model fits"), F.field("Fit", fitModeSel), F.field("Channel", fitChan), cycleOpts, prolifOpts, fitScope);
+      cycleOpts.hidden = true; prolifOpts.hidden = true;
+      const FIT_SCOPE = {
+        off: "Cell cycle and dye-dilution fits work on the population selected in the gating path, so gate singlets first.",
+        cycle: "Scope: a Gaussian G0/G1 and G2/M plus a Gaussian-broadened flat S-phase, fitted to a linear DNA histogram. It is a model, not a count: it needs a clean singlet gate and a CV under about 8%, and it does not separate G0 from G1 or resolve aneuploid populations.",
+        prolif: "Scope: halving-intensity Gaussian peaks of equal width in log10 space. It needs a bright undivided peak (ideally an undivided control) and resolves only the first generations; later ones merge into the autofluorescence and are model-assigned.",
+      };
+      function fillFitSelects() {
+        const t = activeTube();
+        const chs = t ? t.ds.channels.filter((c) => !c.isScatter && !c.isTime) : [];
+        setOptions(fitChan, chs.map((c) => ({ value: c.name, label: c.label })), state.fit.chan);
+        if (chs.length && !chs.some((c) => c.name === state.fit.chan)) { state.fit.chan = fitChan.value || chs[0].name; fitChan.value = state.fit.chan; }
+        setOptions(p0Sel, [{ value: "auto", label: "Auto-detect (brightest peak)" }].concat(state.tubes.map((q) => ({ value: q.id, label: "Tube: " + q.name }))), state.fit.p0Tube);
+        if (!state.tubes.some((q) => q.id === state.fit.p0Tube)) { state.fit.p0Tube = "auto"; p0Sel.value = "auto"; }
+      }
+      function guessFitChannel(mode) {
+        const t = activeTube(); if (!t) return "";
+        const chs = t.ds.channels.filter((c) => !c.isScatter && !c.isTime);
+        const hit = chs.find((c) => FIT_GUESS[mode].test(c.name + " " + (c.stain || "")));
+        return (hit || chs[0] || {}).name || "";
+      }
+      function setFitMode(mode, chan) {
+        state.fit.mode = mode; fitModeSel.value = mode;
+        if (mode !== "off") state.fit.chan = chan || guessFitChannel(mode);
+        fillFitSelects();
+        cycleOpts.hidden = mode !== "cycle"; prolifOpts.hidden = mode !== "prolif";
+        fitScope.textContent = FIT_SCOPE[mode];
+        root.classList.toggle("fcs-fit-on", mode !== "off");
+        toolbar.hidden = mode !== "off"; stepsEl.hidden = mode !== "off";
+        if (mode !== "off") { state.tab = "fit"; applyTab(); statusEl.textContent = ""; }
+        refreshAll();
+      }
+      function refreshFit() { draw(); renderFit(); }
+
+      const fitCache = new Map();
+      const medianPositive = (q, chName, mask) => {
+        const i = chanIndex(q.ds, chName); if (i < 0) return NaN;
+        const col = columnsOf(q).columns[i], vals = [];
+        for (let k = 0; k < col.length; k++) if ((!mask || mask[k]) && col[k] > 0) vals.push(col[k]);
+        if (vals.length < 20) return NaN;
+        vals.sort((a, b) => a - b);
+        return vals[Math.floor(vals.length / 2)];
+      };
+      /** The model fit of one tube under the current settings (cached): {ok, kind, hist, ...} or {ok:false, reason}. */
+      function fitResult(t) {
+        const f = state.fit;
+        if (f.mode === "off" || !t) return null;
+        const ref = state.tubes.find((q) => q.id === f.p0Tube);
+        const key = [t.id, columnsOf(t).key, f.mode, f.chan, f.g1, f.gens, f.p0Tube, ref ? columnsOf(ref).key : "", f.p0, f.af, state.activeGate, JSON.stringify(state.gates), state.tubes.length].join("|");
+        const hit = fitCache.get(t.id);
+        if (hit && hit.key === key) return hit.res;
+        const ci = chanIndex(t.ds, f.chan);
+        let res;
+        if (ci < 0) res = { ok: false, reason: "This tube has no " + (f.chan || "selected") + " channel." };
+        else {
+          const col = columnsOf(t).columns[ci], mask = popMask(t, state.activeGate);
+          if (f.mode === "cycle") {
+            const rg = FIT.linearRange(col, mask), hst = FIT.histLinear(col, mask, rg[0], rg[1], 256);
+            const g1 = Number(f.g1);
+            res = FIT.fitCellCycle(hst, { g1Guess: g1 > 0 ? g1 : undefined });
+            res.kind = "cycle"; res.hist = hst;
+            if (res.ok && (t.ds.channels[ci].log && t.ds.channels[ci].log.decades > 0)) res.warnings.unshift("This channel is stored on a log scale in the file; a DNA content fit needs a linear channel.");
+          } else {
+            const rg = FIT.log10Range(col, mask);
+            if (!rg) res = { ok: false, reason: "Too few events above zero in this channel." };
+            else {
+              const hst = FIT.histLog10(col, mask, rg[0], rg[1], 200);
+              const unst = state.tubes.find((q) => q.role === "unstained" && q !== t);
+              let af = Number(f.af);
+              if (!(af > 0)) { const m = unst ? medianPositive(unst, f.chan, null) : NaN; af = m > 0 ? m : 0; }
+              let p0 = Number(f.p0);
+              if (!(p0 > 0) && ref) p0 = medianPositive(ref, f.chan, popMask(ref, state.activeGate));
+              res = FIT.fitProliferation(hst, { gens: f.gens, af, p0: p0 > 0 ? p0 : undefined });
+              res.kind = "prolif"; res.hist = hst;
+              if (!res.ok) res.hist = hst;
+            }
+          }
+        }
+        fitCache.set(t.id, { key, res });
+        return res;
+      }
+      const GEN_COLOURS = ["#1f3a93", "#2b6cb0", "#1b9aaa", "#2e9e6b", "#8ab33d", "#d9b21f", "#d98a1f", "#d9531f", "#a8324a"];
+      const CYCLE_COLOURS = { g1: "#2b6cb0", s: "#2e9e6b", g2: "#d98a1f" };
+      function drawFit(t) {
+        const f = state.fit, res = fitResult(t), c = chanOf(f.chan);
+        const svg = sv("svg", { xmlns: NS, width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img", "font-family": "Arial, Helvetica, sans-serif", class: "fcs-plot" });
+        svg.appendChild(sv("rect", { width: W, height: H, fill: "#ffffff" }));
+        const g = sv("g", {});
+        svg.appendChild(g);
+        svgEl = svg; view = null; overlay = null;
+        const popName = state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "All events";
+        if (!res || !res.hist) {
+          g.appendChild(sv("text", { x: W / 2, y: H / 2, "text-anchor": "middle", "font-size": 14, fill: "#444" }, "No fit for this tube"));
+          legendEl.textContent = res ? res.reason : "";
+          stage.appendChild(svg);
+          return;
+        }
+        const hst = res.hist, bins = hst.bins, w = (hst.hi - hst.lo) / bins, cyc = res.kind === "cycle";
+        const ax = { lo: hst.lo, hi: hst.hi, ticks: cyc ? G.axisTicks("linear", 0, hst.lo, hst.hi) : G.axisTicks("log10", 150, hst.lo, hst.hi) };
+        let ymax = 1;
+        for (let i = 0; i < bins; i++) ymax = Math.max(ymax, hst.counts[i], res.ok ? res.curves.total[i] : 0);
+        ymax *= 1.12;
+        const ay = { lo: 0, hi: ymax, ticks: G.axisTicks("linear", 0, 0, ymax) };
+        const sc = drawAxes(g, ax, ay, (c ? c.label : f.chan) + (cyc ? "" : " (log10 axis)"), "Events per bin", false);
+        const X = sc.X, Y = sc.Y;
+        let d = "M" + X(hst.lo).toFixed(1) + "," + Y(0).toFixed(1);
+        for (let i = 0; i < bins; i++) d += "L" + X(hst.lo + i * w).toFixed(1) + "," + Y(hst.counts[i]).toFixed(1) + "L" + X(hst.lo + (i + 1) * w).toFixed(1) + "," + Y(hst.counts[i]).toFixed(1);
+        g.appendChild(sv("path", { d: d + "L" + X(hst.hi).toFixed(1) + "," + Y(0).toFixed(1) + "Z", fill: "#dfe3e8", stroke: "#8a93a0", "stroke-width": 0.8 }));
+        g.appendChild(sv("text", { x: M.l + PW, y: M.t - 7, "text-anchor": "end", "font-size": 11, fill: "#444" }, t.name + " \u00b7 " + popName + " \u00b7 " + (cyc ? "cell cycle fit" : "proliferation fit")));
+        if (!res.ok) {
+          g.appendChild(sv("text", { x: M.l + PW / 2, y: M.t + 30, "text-anchor": "middle", "font-size": 12, fill: "#a33" }, "Fit not available: " + res.reason.slice(0, 90)));
+          legendEl.textContent = res.reason;
+          stage.appendChild(svg);
+          return;
+        }
+        const curve = (arr) => Array.from(arr).map((v, i) => (i ? "L" : "M") + X(res.curves.x[i]).toFixed(1) + "," + Y(v).toFixed(1)).join("");
+        const area = (arr) => curve(arr) + "L" + X(res.curves.x[bins - 1]).toFixed(1) + "," + Y(0).toFixed(1) + "L" + X(res.curves.x[0]).toFixed(1) + "," + Y(0).toFixed(1) + "Z";
+        const items = [];
+        if (cyc) {
+          [["g1", "G0/G1", res.pct.g1], ["s", "S", res.pct.s], ["g2", "G2/M", res.pct.g2]].forEach(([k, label, pct]) => {
+            g.appendChild(sv("path", { d: area(res.curves[k]), fill: CYCLE_COLOURS[k], "fill-opacity": 0.3, stroke: CYCLE_COLOURS[k], "stroke-width": 1.2 }));
+            items.push({ colour: CYCLE_COLOURS[k], text: label + "  " + pct.toFixed(1) + "%" });
+          });
+          const cut = res.subG1.cut;
+          if (cut > hst.lo && cut < hst.hi) g.appendChild(sv("line", { x1: X(cut), x2: X(cut), y1: M.t, y2: M.t + PH, stroke: "#8e3b9a", "stroke-width": 1.2, "stroke-dasharray": "5 3" }));
+          items.push({ colour: "#8e3b9a", text: "Sub-G1  " + res.subG1.pct.toFixed(1) + "% of events" });
+        } else {
+          res.curves.gens.forEach((arr, k) => {
+            const col = GEN_COLOURS[k % GEN_COLOURS.length];
+            g.appendChild(sv("path", { d: area(arr), fill: col, "fill-opacity": 0.25, stroke: col, "stroke-width": 1.2 }));
+            const gg = res.generations[k];
+            items.push({ colour: col, text: "Gen " + k + "  " + gg.pct.toFixed(1) + "%" });
+          });
+        }
+        g.appendChild(sv("path", { d: curve(res.curves.total), fill: "none", stroke: "#111", "stroke-width": 1.8 }));
+        items.push({ colour: "#111", text: "Model total" });
+        // Legend goes over the emptier half of the plot.
+        let left = 0, right = 0;
+        for (let i = 0; i < bins; i++) { if (i < bins / 2) left += hst.counts[i]; else right += hst.counts[i]; }
+        const lw = 150, lh = items.length * 14 + 8, lx = right <= left ? M.l + PW - lw - 6 : M.l + 8, ly = M.t + 6;
+        g.appendChild(sv("rect", { x: lx, y: ly, width: lw, height: lh, rx: 4, fill: "#ffffff", "fill-opacity": 0.88, stroke: "#c9ced6" }));
+        items.forEach((it, k) => {
+          g.appendChild(sv("rect", { x: lx + 7, y: ly + 6 + k * 14, width: 10, height: 9, fill: it.colour }));
+          g.appendChild(sv("text", { x: lx + 23, y: ly + 14 + k * 14, "font-size": 11, fill: "#222", style: "font-variant-numeric: tabular-nums" }, it.text));
+        });
+        legendEl.textContent = "Fit on " + res.n.toLocaleString("en-US") + " events of " + popName + ". Chi-square per degree of freedom " + f1(res.quality.chi2red, 2) + ", residual RMS " + f1(res.quality.rmsPct, 2) + "% of the tallest bin.";
+        stage.appendChild(svg);
+      }
+
+      const fitSend = { prolif: "gens" };
+      /** Reported values of one fit, keyed by their column label (percentages, ratios and indices). */
+      function fitValues(res) {
+        if (!res || !res.ok) return null;
+        if (res.kind === "cycle") return { "Sub-G1": res.subG1.pct, "G0/G1": res.pct.g1, "S": res.pct.s, "G2/M": res.pct.g2, "G2/G1 ratio": res.ratio, "G1 CV%": res.cv1 };
+        const o = {};
+        res.generations.forEach((g) => { o["Gen " + g.k] = g.pct; });
+        o["Division Index"] = res.metrics.di; o["Proliferation Index"] = res.metrics.pi; o["% Divided"] = res.metrics.pctDivided;
+        return o;
+      }
+      function fitTubes() {
+        const s = state.tubes.filter((q) => q.role === "sample");
+        return s.length ? s : (activeTube() ? [activeTube()] : []);
+      }
+      function fitCSV(rows, labels) {
+        const q = (v) => { const x = String(v == null ? "" : v); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+        const lines = [["Sample", "Events", "Fit status"].concat(labels, ["Chi-square / dof"]).map(q).join(",")];
+        rows.forEach((r) => lines.push([r.t.name, r.res && r.res.n ? r.res.n : "", r.res && r.res.ok ? "ok" : (r.res ? r.res.reason : "")].concat(labels.map((l) => (r.vals && isFinite(r.vals[l]) ? +r.vals[l].toFixed(4) : "")), [r.res && r.res.ok && isFinite(r.res.quality.chi2red) ? +r.res.quality.chi2red.toFixed(3) : ""]).map(q).join(",")));
+        const c = chanOf(state.fit.chan);
+        lines.push("", q("Channel: " + (c ? c.label : state.fit.chan)), q(state.fit.mode === "cycle"
+          ? "Model: Gaussian G0/G1 and G2/M plus Gaussian-broadened flat S phase; phases are shares of G1+S+G2/M; Sub-G1 is the share of all events below G1 mean minus 3 SD"
+          : "Model: halving-intensity Gaussian mixture in log10 space, equal widths; Division Index, Proliferation Index and % Divided from N_k / 2^k"));
+        return lines.join("\n") + "\n";
+      }
+      function renderFit() {
+        fitHost.textContent = "";
+        const f = state.fit, on = f.mode !== "off" && state.tubes.length > 0;
+        fitHost.hidden = !on;
+        if (!on) return;
+        const cyc = f.mode === "cycle";
+        const rows = fitTubes().map((q) => { const res = fitResult(q); return { t: q, res, vals: fitValues(res) }; });
+        const labels = cyc ? ["Sub-G1", "G0/G1", "S", "G2/M", "G2/G1 ratio", "G1 CV%"] : (function () { const n = rows.find((r) => r.res && r.res.ok); const k = n ? n.res.gens : f.gens; const a = []; for (let i = 0; i <= k; i++) a.push("Gen " + i); return a.concat(["Division Index", "Proliferation Index", "% Divided"]); })();
+        const head = ["Sample", "Events"].concat(labels.map((l) => (/^(Gen |Sub-G1|G0|S$|G2\/M)/.test(l) ? l + " %" : l)), ["\u03c7\u00b2/dof"]);
+        fitHost.appendChild(h("h3", null, cyc ? "Cell cycle fit" : "Proliferation fit"));
+        const c = chanOf(f.chan);
+        fitHost.appendChild(h("p", { class: "fig-hint" }, "Channel: " + (c ? c.label : f.chan) + ". " + (cyc
+          ? "G0/G1, S and G2/M are shares of the modelled cell cycle population; Sub-G1 is the share of all events below the G1 mean minus 3 SD."
+          : "Generation shares are shares of the events in the fit. Division Index, Proliferation Index and % Divided use N_k / 2^k, so they refer to the original cells.")));
+        fitHost.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-table" },
+          h("thead", null, h("tr", null, head.map((x) => h("th", null, x)))),
+          h("tbody", null, rows.map((r) => (r.vals
+            ? h("tr", null, h("td", null, r.t.name), h("td", { style: "font-variant-numeric:tabular-nums" }, r.res.n.toLocaleString("en-US")),
+              labels.map((l) => h("td", { style: "font-variant-numeric:tabular-nums" }, na(r.vals[l], /ratio|Index/.test(l) ? 3 : 1))),
+              h("td", { style: "font-variant-numeric:tabular-nums" }, na(r.res.quality.chi2red, 2)))
+            : h("tr", { class: "is-missing" }, h("td", null, r.t.name), h("td", { colspan: head.length - 1 }, r.res ? r.res.reason : "No fit"))))))));
+        const warn = [];
+        rows.forEach((r) => { if (r.res && r.res.ok) r.res.warnings.forEach((w) => { const m = r.t.name + ": " + w; if (!warn.includes(m)) warn.push(m); }); });
+        if (warn.length) fitHost.appendChild(h("details", { class: "fcs-notes" }, h("summary", null, warn.length + " note" + (warn.length === 1 ? "" : "s") + " on this fit"), h("ul", null, warn.map((w) => h("li", null, w)))));
+        const good = rows.filter((r) => r.vals);
+        const sendSel = F.select(fitSend.prolif, [{ value: "gens", label: "Generation percentages (%)" }, { value: "di", label: "Division Index" }, { value: "pi", label: "Proliferation Index" }, { value: "div", label: "% Divided" }], () => { fitSend.prolif = sendSel.value; });
+        const sendBar = btn("Send Fit to Barplot", () => {
+          let spec;
+          if (cyc) spec = { labels: ["Sub-G1", "G0/G1", "S", "G2/M"], yLabel: "% of cells", unit: "%", metric: "cell-cycle" };
+          else if (fitSend.prolif === "gens") spec = { labels: labels.filter((l) => /^Gen /.test(l)), yLabel: "% of events in generation", unit: "%", metric: "generation" };
+          else { const m = { di: "Division Index", pi: "Proliferation Index", div: "% Divided" }[fitSend.prolif]; spec = { labels: [m], yLabel: m, unit: fitSend.prolif === "div" ? "%" : "", metric: "proliferation" }; }
+          const payload = XK.pipeData.fromFitStats(good.map((r) => ({ sample: r.t.name, values: r.vals })), spec);
+          if (!payload) { errorEl.textContent = "There is no successful fit to send yet."; return; }
+          XK.sendTo("barplot", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
+        }, "btn-primary btn-arrow", "Open the bar plot with the fitted values, one bar per sample; units travel with the numbers");
+        const sendTest = btn("Send Fit to Stat Test", () => {
+          const defs = cyc
+            ? [["Sub-G1", "% of all events", "%"], ["G0/G1", "% of cycling cells", "%"], ["S", "% of cycling cells", "%"], ["G2/M", "% of cycling cells", "%"]]
+            : [["Division Index", "Division Index (mean divisions of original cells)", "divisions"], ["Proliferation Index", "Proliferation Index (mean divisions of dividing cells)", "divisions"], ["% Divided", "% of original cells that divided", "%"]];
+          const payload = XK.pipeData.fromFitGroups(good.map((r) => ({ sample: r.t.name, values: r.vals })), defs.map((x) => ({ label: x[0], yLabel: x[1], unit: x[2] })));
+          if (!payload) { errorEl.textContent = "A test needs at least two groups with replicates: load several tubes whose names end in a number (Control_1, Control_2, Treated_1, Treated_2) and fit them."; return; }
+          XK.sendTo("stat-test", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
+        }, "btn-arrow", "Open the Stat Test analyzer with the fitted values; tubes whose names end in a number are pooled into one group");
+        fitHost.appendChild(h("div", { class: "result-actions" },
+          btn("Fit Results (.csv)", () => XK.data.download(cyc ? "fcs-cell-cycle-fit.csv" : "fcs-proliferation-fit.csv", fitCSV(rows, labels), "text/csv;charset=utf-8")),
+          cyc ? null : F.field("Barplot value", sendSel), sendBar, sendTest));
+        const at = activeTube(), ar = rows.find((r) => r.t === at) || (at ? { t: at, res: fitResult(at), vals: fitValues(fitResult(at)) } : null);
+        if (ar && ar.vals) {
+          const bar = XK.formulaBar(cyc
+            ? "Cell cycle fit, " + at.name + ": Sub-G1 " + f1(ar.vals["Sub-G1"], 1) + "%, G0/G1 " + f1(ar.vals["G0/G1"], 1) + "%, S " + f1(ar.vals["S"], 1) + "%, G2/M " + f1(ar.vals["G2/M"], 1) + "%, G2/G1 " + f1(ar.vals["G2/G1 ratio"], 3) + ", G1 CV " + f1(ar.vals["G1 CV%"], 1) + "%"
+            : "Proliferation fit, " + at.name + ": Division Index " + f1(ar.vals["Division Index"], 2) + ", Proliferation Index " + na(ar.vals["Proliferation Index"], 2) + ", " + f1(ar.vals["% Divided"], 1) + "% divided");
+          if (bar) fitHost.appendChild(bar);
+        }
+      }
+      /** Source Data for the fit figure: histogram bins and model curves of the active tube. */
+      function fitSource() {
+        const t = activeTube(), res = t ? fitResult(t) : null;
+        if (!res || !res.hist) return { columns: ["Note"], rows: [["No fit for this tube"]], comments: [] };
+        const hst = res.hist, w = (hst.hi - hst.lo) / hst.bins, rnd = (v) => (isFinite(v) ? +v.toFixed(4) : "");
+        const cols = ["Bin centre (" + (res.kind === "cycle" ? "linear" : "log10") + ")", "Events"];
+        const comp = res.ok ? (res.kind === "cycle" ? [["G0/G1", res.curves.g1], ["S", res.curves.s], ["G2/M", res.curves.g2]] : res.curves.gens.map((a, k) => ["Gen " + k, a])) : [];
+        comp.forEach((c) => cols.push("Model " + c[0])); if (res.ok) cols.push("Model total");
+        const rows = [];
+        for (let i = 0; i < hst.bins; i++) rows.push([rnd(hst.lo + (i + 0.5) * w), hst.counts[i]].concat(comp.map((c) => rnd(c[1][i])), res.ok ? [rnd(res.curves.total[i])] : []));
+        const notes = ["Tube: " + t.name, "Channel: " + state.fit.chan, "Model: " + (res.kind === "cycle" ? "Gaussian G0/G1 and G2/M plus Gaussian-broadened flat S phase" : "halving-intensity Gaussian mixture, equal widths in log10 space")];
+        if (res.ok && res.kind === "cycle") notes.push("G1 mean " + rnd(res.mu1) + ", G1 SD " + rnd(res.sigma1) + ", G2/G1 " + rnd(res.ratio), "Sub-G1 % of events " + rnd(res.subG1.pct));
+        if (res.ok && res.kind === "prolif") notes.push("Undivided peak " + rnd(res.p0) + ", autofluorescence " + rnd(res.af) + ", width " + rnd(res.sigma) + " log10", "Division Index " + rnd(res.metrics.di) + ", Proliferation Index " + rnd(res.metrics.pi) + ", % Divided " + rnd(res.metrics.pctDivided));
+        return { columns: cols, rows, comments: notes };
       }
 
       // ---------- how it is calculated ----------
@@ -1062,8 +1401,9 @@
       }
 
       // ---------- frame ----------
-      const demoRow = h("p", { class: "tally-actions fcs-demos" }, btn("Demo: PBMC + FMO (simulated)", () => loadDemo("pbmc"), "btn-primary"), btn("Demo: Annexin V / PI (simulated)", () => loadDemo("apoptosis")));
-      const tabDefs = [["plot", "Plot"], ["comp", "Compensation"], ["gates", "Gates"]];
+      const demoRow = h("p", { class: "tally-actions fcs-demos" }, btn("Demo: PBMC + FMO (simulated)", () => loadDemo("pbmc"), "btn-primary"), btn("Demo: Annexin V / PI (simulated)", () => loadDemo("apoptosis")),
+        btn("Demo: Cell cycle (simulated)", () => loadDemo("cycle")), btn("Demo: CFSE dilution (simulated)", () => loadDemo("dye")));
+      const tabDefs = [["plot", "Plot"], ["comp", "Compensation"], ["gates", "Gates"], ["fit", "Fit"]];
       const tabBar = h("div", { class: "fcs-tabs", role: "tablist", "aria-label": "Control panel" });
       const tabBtns = {};
       const panes = {
@@ -1073,8 +1413,9 @@
           h("div", { class: "fcs-opts2" }, F.field("X cofactor", xCof), F.field("Y cofactor", yCof)),
           h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), F.field("MFI channel", mfiSel), ptSlider.el, labelsBox)),
         comp: h("section", { class: "card fcs-pane", role: "tabpanel" }, compCard, tubeCard),
-        gates: h("section", { class: "card fcs-pane", role: "tabpanel" }, h("h3", null, "Gates"), gateList,
+        gates: h("section", { class: "card fcs-pane", role: "tabpanel" }, h("h3", null, "Gates"), gateList, boolCard,
           h("p", { class: "tally-actions" }, tplExport, tplImport, tplFile)),
+        fit: h("section", { class: "card fcs-pane", role: "tabpanel" }, fitPane),
       };
       function applyTab() {
         tabDefs.forEach(([k]) => { const on = state.tab === k; tabBtns[k].setAttribute("aria-selected", on ? "true" : "false"); tabBtns[k].classList.toggle("is-on", on); panes[k].hidden = !on; });
@@ -1092,13 +1433,14 @@
       stepsEl.classList.add("fcs-loaded-only");
       badgeEl.classList.add("fcs-loaded-only");
       const wrap = F.frame(root, {
-        controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, tabBar, panes.plot, panes.comp, panes.gates)],
+        controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, tabBar, panes.plot, panes.comp, panes.gates, panes.fit)],
         stage: [stripWrap, errorEl, stepsEl, badgeEl, h("div", { class: "fcs-sticky" }, crumbs, toolbar, statusEl, stage, legendEl)],
-        below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
+        below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, fitHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
       });
       wrap.classList.add("fcs-wrap");
       applyTab();
       function sourceData() {
+        if (state.fit.mode !== "off") return fitSource();
         const f = (v) => (isFinite(v) ? +v.toFixed(4) : "");
         return { columns: ["Sample", "Gate", "Events", "% Parent", "% Total", "Mean MFI", "Median MFI", "Geometric mean MFI", "CV%", "Robust CV%", "Stain Index"],
           rows: lastRows.map((r) => [r.sample, r.gate, r.events, f(r.pctParent), f(r.pctTotal), f(r.mean), f(r.median), f(r.gmean), f(r.cv), f(r.rcv), f(r.si)]),

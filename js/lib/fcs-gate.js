@@ -175,6 +175,21 @@
     return { mask, ok: true };
   }
 
+  // ---- Boolean gates: set algebra on two populations ----
+  const BOOL_OPS = { and: "AND", or: "OR", andnot: "AND NOT" };
+  /** One event under a Boolean operation: and = A and B; or = A or B; andnot = A and not B (a and b are 0 or 1). */
+  function booleanOp(op, a, b) {
+    if (op === "and") return a && b ? 1 : 0;
+    if (op === "or") return a || b ? 1 : 0;
+    if (op === "andnot") return a && !b ? 1 : 0;
+    return 0;
+  }
+  /** Text of a Boolean gate, e.g. "Blast AND NOT Dead". */
+  function boolLabel(g, gates) {
+    const nm = (id) => { const q = (gates || []).find((x) => x.id === id); return q ? q.name : "?"; };
+    return nm(g.a) + " " + (BOOL_OPS[g.op] || "?") + " " + nm(g.b);
+  }
+
   /** Masks for every gate of a template over one tube, parents first. Returns Map id -> {mask, count, ok}. */
   function gateMasks(gates, columns, channels, count) {
     const byId = new Map(gates.map((g) => [g.id, g]));
@@ -182,6 +197,22 @@
     const run = (g, depth) => {
       if (out.has(g.id)) return out.get(g.id);
       if (depth > 64) throw new Error("Gate hierarchy is too deep or loops back on itself.");
+      if (g.type === "bool") {
+        // A Boolean gate combines two other gates event by event; it has no parent, so its % Parent is of all events.
+        const ga = byId.get(g.a), gb = byId.get(g.b);
+        const ra = ga ? run(ga, depth + 1) : null, rb = gb ? run(gb, depth + 1) : null;
+        const mask = new Uint8Array(count);
+        let n = 0;
+        if (ra && rb) {
+          for (let i = 0; i < count; i++) {
+            const hit = booleanOp(g.op, ra.mask[i], rb.mask[i]);
+            if (hit) { mask[i] = 1; n++; }
+          }
+        }
+        const be = { mask, count: n, ok: !!(ra && rb && ra.ok && rb.ok), reason: ra && rb ? (ra.ok && rb.ok ? undefined : "an operand gate uses a channel this tube lacks") : "operand gate missing", parentCount: count };
+        out.set(g.id, be);
+        return be;
+      }
       const parent = g.parent && byId.get(g.parent) ? run(byId.get(g.parent), depth + 1) : null;
       const r = applyGate(g, columns, channels, count, parent ? parent.mask : null);
       let n = 0;
@@ -527,9 +558,13 @@
     if (!o || o.schema !== TEMPLATE_SCHEMA || !Array.isArray(o.gates)) throw new Error("Not an Xook gating template (.json).");
     const ids = new Set();
     for (const g of o.gates) {
-      if (!g || typeof g.id !== "string" || typeof g.name !== "string" || !["rect", "poly", "quad", "interval", "time"].includes(g.type) || typeof g.x !== "string") throw new Error("A gate in the template is malformed.");
+      if (!g || typeof g.id !== "string" || typeof g.name !== "string" || !["rect", "poly", "quad", "interval", "time", "bool"].includes(g.type) || (g.type !== "bool" && typeof g.x !== "string")) throw new Error("A gate in the template is malformed.");
       if (ids.has(g.id)) throw new Error("Duplicate gate id in the template.");
       ids.add(g.id);
+      if (g.type === "bool") {
+        if (!BOOL_OPS[g.op] || typeof g.a !== "string" || typeof g.b !== "string") throw new Error("Boolean gate '" + g.name + "' needs an operation and two operand gates.");
+        continue;
+      }
       const ok = g.type === "rect" ? g.rect && [g.rect.x0, g.rect.x1, g.rect.y0, g.rect.y1].every(isFinite)
         : g.type === "poly" ? Array.isArray(g.poly) && g.poly.length >= 3 && g.poly.every((p) => Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1]))
         : g.type === "quad" ? g.quad && isFinite(g.quad.sx) && isFinite(g.quad.sy) && [1, 2, 3, 4].includes(g.quad.q)
@@ -538,6 +573,7 @@
       if (g.type !== "interval" && g.type !== "time" && typeof g.y !== "string") throw new Error("Gate '" + g.name + "' needs a Y channel.");
     }
     for (const g of o.gates) if (g.parent && !ids.has(g.parent)) throw new Error("Gate '" + g.name + "' points at a parent that is not in the template.");
+    for (const g of o.gates) if (g.type === "bool" && (!ids.has(g.a) || !ids.has(g.b) || g.a === g.id || g.b === g.id)) throw new Error("Boolean gate '" + g.name + "' points at a gate that is not in the template.");
     return o.gates;
   }
 
@@ -661,7 +697,7 @@
   }
 
   XK.fcsGate = { DEFAULT_COFACTOR, SUBSAMPLE_ABOVE, KINDS, transformFn, inverseFn, axisTicks, axisView, fmtLinear, quantile, sortedValues,
-    subsampleIndices, pointInPolygon, applyGate, gateMasks, channelStats, robustScale, stainIndex, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid,
+    subsampleIndices, pointInPolygon, applyGate, gateMasks, booleanOp, boolLabel, BOOL_OPS, channelStats, robustScale, stainIndex, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid,
     contourSegments, histogram, autoThreshold, spilloverFromSingleStains, compToJSON, compFromJSON, templateToJSON, templateFromJSON,
     batchCSV, simulateTube, demoDatasets, TEMPLATE_SCHEMA, COMP_SCHEMA };
 })(typeof globalThis !== "undefined" ? globalThis : this);
