@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.5.1 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) now lets you edit gates after drawing them: drag the corners, edges, vertices or cross of the selected gate with live % parent and MFI, rename and recolour it, show or hide on-plot labels, swap X and Y, set the point size and press Delete to remove it. The left panel is 310 px wide with Plot, Compensation and Gates tabs and the plot stays in view. Tubes are renamed, tagged and removed from a compact strip. The table adds geometric mean MFI, robust CV% and, for 1D interval gates, the Stain Index.
+
 ## 5.5.0 (2026-12-23)
 
 - [Kaplan&ndash;Meier survival analysis](#/survival-analysis) reads one row per subject (time, status 1 or 0, group) and draws step curves with censor ticks, optional 95% bands and a number-at-risk table aligned under the time axis. It reports median survival with its interval, the log-rank (Mantel&ndash;Cox) test, Holm-adjusted pairwise tests and the log-rank hazard ratio with its 95% interval, with a Statistical Analysis paragraph, Source Data and two simulated sample data sets. The numbers are checked against lifelines and SciPy.

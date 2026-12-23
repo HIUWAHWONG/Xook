@@ -16,6 +16,10 @@
   const SUBSAMPLE_ABOVE = 25000;
 
   // ---- axis transforms: Linear, Log10 and asinh(x / cofactor), nothing else ----
+  // asinh(x / c) = ln( x / c + sqrt( (x / c)^2 + 1 ) ). It is linear near 0 (slope 1 / c), so negative and
+  // near-zero compensated values stay visible, and logarithmic for x much larger than c. The cofactor c
+  // sets where the change happens (150 is a common starting point for fluorescence). Display only: MFI and
+  // gate membership statistics use the transformed value only when the gate was drawn on that axis.
   const KINDS = ["linear", "log10", "asinh"];
   function transformFn(kind, cofactor) {
     const cof = cofactor > 0 ? cofactor : DEFAULT_COFACTOR;
@@ -118,6 +122,12 @@
   }
 
   // ---- geometry ----
+  /**
+   * Ray-casting point-in-polygon test (even-odd rule): a horizontal ray from (x, y) towards +x is crossed by
+   * the edges of the polygon; the point is inside when the number of crossings is odd. Edge i-j counts when
+   * its endpoints lie on opposite sides of the ray's height and the crossing is to the right of the point.
+   * Points exactly on an edge may fall either way.
+   */
   function pointInPolygon(x, y, poly) {
     let inside = false;
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -185,35 +195,85 @@
   }
 
   // ---- statistics on every event of a population ----
+  /**
+   * Robust scale of a sorted sample: MAD = median(|x_i - median|), and rSD = 1.4826 x MAD, the factor that makes
+   * the MAD equal the standard deviation for normally distributed data. Returns {median, mad, rsd}.
+   */
+  function robustScale(sorted) {
+    const n = sorted.length;
+    if (!n) return { median: NaN, mad: NaN, rsd: NaN };
+    const med = quantileSorted(sorted, 0.5);
+    const dev = new Float64Array(n);
+    for (let i = 0; i < n; i++) dev[i] = Math.abs(sorted[i] - med);
+    dev.sort();
+    const mad = quantileSorted(dev, 0.5);
+    return { median: med, mad, rsd: 1.4826 * mad };
+  }
+
+  /**
+   * Summary of one population in one channel (all values are the compensated, linear event values).
+   *   mean    = sum(x) / n
+   *   median  = 50th percentile (linear interpolation)
+   *   cv      = SD / |mean| x 100, with the n-1 sample SD
+   *   gmean   = geometric mean MFI = exp( (1/k) x sum ln(x_i) ) over the k events with x_i > 0; NaN when k = 0
+   *             (events at or below zero, common after compensation, cannot enter a logarithm and are excluded)
+   *   rcv     = robust CV% = 1.4826 x MAD / median x 100, MAD = median(|x_i - median|); NaN when the median is 0
+   */
   function channelStats(col, mask) {
     const s = sortedValues(col, mask);
     const n = s.length;
-    if (!n) return { n: 0, mean: NaN, median: NaN, cv: NaN };
-    let sum = 0;
-    for (let i = 0; i < n; i++) sum += s[i];
+    if (!n) return { n: 0, mean: NaN, median: NaN, cv: NaN, gmean: NaN, rcv: NaN, positive: 0 };
+    let sum = 0, logSum = 0, pos = 0;
+    for (let i = 0; i < n; i++) { sum += s[i]; if (s[i] > 0) { logSum += Math.log(s[i]); pos++; } }
     const mean = sum / n;
     let ss = 0;
     for (let i = 0; i < n; i++) ss += (s[i] - mean) * (s[i] - mean);
     const sd = n > 1 ? Math.sqrt(ss / (n - 1)) : NaN;
-    return { n, mean, median: quantileSorted(s, 0.5), cv: mean !== 0 && isFinite(sd) ? (sd / Math.abs(mean)) * 100 : NaN };
+    const rs = robustScale(s);
+    return { n, mean, median: rs.median, cv: mean !== 0 && isFinite(sd) ? (sd / Math.abs(mean)) * 100 : NaN,
+      gmean: pos ? Math.exp(logSum / pos) : NaN, positive: pos,
+      rcv: rs.median !== 0 ? (1.4826 * rs.mad) / Math.abs(rs.median) * 100 : NaN };
+  }
+
+  /**
+   * Stain Index of a gated (positive) population against the rest of its parent in the same channel:
+   *   SI = (median_in - median_out) / (2 x rSD_out),  rSD_out = 1.4826 x MAD_out.
+   * `inMask` marks the gate, `parentMask` the parent population (null = every event); "out" is the parent
+   * events outside the gate. Returns NaN when either side is empty or the spread of the outside is zero.
+   */
+  function stainIndex(col, inMask, parentMask) {
+    const outMask = new Uint8Array(col.length);
+    let nOut = 0;
+    for (let i = 0; i < col.length; i++) if ((!parentMask || parentMask[i]) && !inMask[i]) { outMask[i] = 1; nOut++; }
+    if (!nOut) return NaN;
+    const a = robustScale(sortedValues(col, inMask)), b = robustScale(sortedValues(col, outMask));
+    if (!isFinite(a.median) || !(b.rsd > 0)) return NaN;
+    return (a.median - b.median) / (2 * b.rsd);
   }
 
   /**
    * Batch rows for one tube: one per gate, plus the "All events" root. mfiChannel: dataset channel index
-   * (or -1). Returns [{gate, events, pctParent, pctTotal, mean, median, cv}].
+   * (or -1). Returns [{gate, events, pctParent, pctTotal, mean, median, cv, gmean, rcv, si}]. `si` is set only
+   * for 1D interval gates (the Stain Index of the interval's own channel against the rest of the parent).
    */
   function tubeRows(tubeName, gates, columns, channels, count, mfiChannel) {
     const masks = gateMasks(gates, columns, channels, count);
     const col = mfiChannel >= 0 ? columns[mfiChannel] : null;
     const rows = [];
-    const stat = (mask) => (col ? channelStats(col, mask) : { mean: NaN, median: NaN, cv: NaN });
+    const stat = (mask) => (col ? channelStats(col, mask) : { mean: NaN, median: NaN, cv: NaN, gmean: NaN, rcv: NaN });
     const allStat = stat(null);
-    rows.push({ sample: tubeName, gate: "All events", events: count, pctParent: 100, pctTotal: 100, mean: allStat.mean, median: allStat.median, cv: allStat.cv });
+    rows.push({ sample: tubeName, gate: "All events", events: count, pctParent: 100, pctTotal: 100, mean: allStat.mean, median: allStat.median, cv: allStat.cv, gmean: allStat.gmean, rcv: allStat.rcv, si: NaN });
     for (const g of gates) {
       const m = masks.get(g.id), s = stat(m.mask);
+      let si = NaN;
+      if (m.ok && g.type === "interval") {
+        const xi = channels.findIndex((c) => c.name === g.x);
+        const pm = g.parent && masks.get(g.parent) ? masks.get(g.parent).mask : null;
+        if (xi >= 0) si = stainIndex(columns[xi], m.mask, pm);
+      }
       rows.push({ sample: tubeName, gate: g.name, id: g.id, events: m.count,
         pctParent: m.parentCount ? (m.count / m.parentCount) * 100 : NaN,
-        pctTotal: count ? (m.count / count) * 100 : NaN, mean: s.mean, median: s.median, cv: s.cv, ok: m.ok });
+        pctTotal: count ? (m.count / count) * 100 : NaN, mean: s.mean, median: s.median, cv: s.cv, gmean: s.gmean, rcv: s.rcv, si, ok: m.ok });
     }
     return rows;
   }
@@ -484,9 +544,9 @@
   // ---- batch statistics as CSV ----
   const csvCell = (v) => { const s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   function batchCSV(rows, channelLabel) {
-    const head = ["Sample", "Gate", "Events", "% Parent", "% Total", "Mean MFI", "Median MFI", "CV%"];
+    const head = ["Sample", "Gate", "Events", "% Parent", "% Total", "Mean MFI", "Median MFI", "Geometric mean MFI", "CV%", "Robust CV%", "Stain Index"];
     const f = (v, d) => (isFinite(v) ? String(+v.toFixed(d)) : "");
-    const lines = [head.join(",")].concat(rows.map((r) => [r.sample, r.gate, r.events, f(r.pctParent, 3), f(r.pctTotal, 3), f(r.mean, 2), f(r.median, 2), f(r.cv, 2)].map(csvCell).join(",")));
+    const lines = [head.join(",")].concat(rows.map((r) => [r.sample, r.gate, r.events, f(r.pctParent, 3), f(r.pctTotal, 3), f(r.mean, 2), f(r.median, 2), f(r.gmean, 2), f(r.cv, 2), f(r.rcv, 2), f(r.si, 3)].map(csvCell).join(",")));
     if (channelLabel) lines.push("", csvCell("MFI channel: " + channelLabel));
     return lines.join("\n") + "\n";
   }
@@ -601,7 +661,7 @@
   }
 
   XK.fcsGate = { DEFAULT_COFACTOR, SUBSAMPLE_ABOVE, KINDS, transformFn, inverseFn, axisTicks, axisView, fmtLinear, quantile, sortedValues,
-    subsampleIndices, pointInPolygon, applyGate, gateMasks, channelStats, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid,
+    subsampleIndices, pointInPolygon, applyGate, gateMasks, channelStats, robustScale, stainIndex, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid,
     contourSegments, histogram, autoThreshold, spilloverFromSingleStains, compToJSON, compFromJSON, templateToJSON, templateFromJSON,
     batchCSV, simulateTube, demoDatasets, TEMPLATE_SCHEMA, COMP_SCHEMA };
 })(typeof globalThis !== "undefined" ? globalThis : this);
