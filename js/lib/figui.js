@@ -669,9 +669,9 @@
     },
     clear() { basket.write([]); },
     /** The "+ Pin to Figure" button with a live count badge. getSVG() gives the figure, getState() its state. */
-    pinButton(getSVG, getState, basename) {
+    pinButton(getSVG, getState, basename, label) {
       const badge = h("span", { class: "fig-badge", "aria-label": "Figures pinned" }, String(basket.count()));
-      const b = h("button", { type: "button", class: "btn fig-pin" }, "+ Pin to Figure", badge);
+      const b = h("button", { type: "button", class: "btn fig-pin" }, label || "+ Pin to Figure", badge);
       const sync = () => { badge.textContent = String(basket.count()); badge.hidden = false; };
       if (typeof window !== "undefined" && window.addEventListener) {
         window.addEventListener("xk-basket", () => { if (b.isConnected) sync(); });
@@ -821,7 +821,7 @@
         catch (e) { if (XK.toast) XK.toast("Could not copy: select the legend in the readout instead"); }
       }));
     }
-    if (XK.figbasket && XK.figbasket.pinButton) buttons.push(XK.figbasket.pinButton(() => prepared(), () => stateNow(), basename));
+    if (XK.figbasket && XK.figbasket.pinButton) buttons.push(XK.figbasket.pinButton(() => prepared(), () => stateNow(), basename, opts.pinLabel));
     buttons.push(importBtn, fileIn);
 
     const bar = h("div", { class: "fig-bar" }, h("div", { class: "fig-actions" }, ...buttons), pill, drawer);

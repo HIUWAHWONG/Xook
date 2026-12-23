@@ -1720,3 +1720,54 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .fcs-cl-res .table-wrap { overflow-x: auto; }
 .fcs-compview { display: flex; gap: 6px; flex-wrap: wrap; }
 .fcs-pane .btn[hidden] { display: none; }
+
+/* ---------- FCS five workspaces, plot-type pills, QC and Figure Studio ---------- */
+.fcs-wsbar { position: relative; margin: 0 0 12px; overflow-x: auto; scrollbar-width: thin; }
+.fcs-wsbar .fcs-tab { flex: 1 0 auto; padding: 9px 12px; }
+.fcs-pillbox { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; }
+.fcs-pillgroup { display: flex; flex-direction: column; gap: 4px; }
+.fcs-pill-title { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 8px 0 4px; display: block; }
+.fcs-pillgroup .fcs-pill-title { margin: 0; }
+.fcs-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fcs-pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 12.5px; padding: 5px 9px; border-radius: 999px; cursor: pointer; min-height: 30px; }
+.fcs-pill svg { flex: 0 0 16px; }
+.fcs-pill:hover { border-color: var(--accent); }
+.fcs-pill.is-on { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.fcs-layoutcards { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.fcs-layoutcard { display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 8px 10px; cursor: pointer; font: inherit; }
+.fcs-layoutcard:hover { border-color: var(--accent); }
+.fcs-layoutcard.is-on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.fcs-lc-text { display: flex; flex-direction: column; min-width: 0; }
+.fcs-lc-text b { font-size: 13px; }
+.fcs-lc-text small { color: var(--muted); font-size: 11.5px; }
+.fcs-qc, .fcs-ws-qc .fcs-sticky, .fcs-ws-qc .fcs-below > .fcs-loaded-only, .fcs-ws-studio .fcs-below > .fcs-loaded-only { display: none; }
+.fcs-ws-qc .fcs-qc { display: block; }
+.fcs-qc-card { margin-bottom: 12px; }
+.fcs-qc-card .fig-stage { overflow-x: auto; }
+.fcs-ws-studio .fcs-sticky > :not(.fcs-stage) { display: none; }
+.fcs-ws-studio .fcs-sticky { position: static !important; max-height: none; }
+.fcs-ws-studio .fcs-stage { background: transparent; border: 0; padding: 0; }
+.fcs-studio { display: flex; flex-direction: column; gap: 10px; }
+.fcs-studio-head { position: sticky; top: 8px; z-index: 3; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.fcs-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
+.fcs-zoomlbl { min-width: 44px; text-align: center; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fcs-studio-head .fig-bar { flex: 1 1 320px; max-width: 560px; background: var(--panel); }
+.fcs-paper { background: #e9ecf1; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; overflow: auto; max-height: calc(100vh - 220px); min-height: 200px; }
+.fcs-paper-inner { background: #fff; margin: 0 auto; box-shadow: 0 1px 6px rgba(0,0,0,.18); padding: 4px; box-sizing: content-box; max-width: none; }
+.fcs-paper-inner svg { display: block; width: 100%; height: auto; max-width: none; }
+.fcs-paper-inner .hint { padding: 16px; color: #333; }
+.fcs-studio.is-full { position: fixed; inset: 0; z-index: 200; background: var(--bg, #fff); padding: 12px; overflow: auto; }
+.fcs-studio.is-full .fcs-paper { max-height: none; }
+.fcs-legend-text p { margin: 0 0 8px; white-space: pre-wrap; user-select: text; }
+@media (min-width: 901px) {
+  .fcs-ws-studio .fcs-wrap { grid-template-columns: minmax(0, 280px) minmax(0, 1fr); }
+}
+@media (max-width: 1024px) {
+  .fcs-paper { max-height: none; padding: 8px; }
+}
+@media (max-width: 640px) {
+  .fcs-wsbar .fcs-tab { padding: 9px 10px; font-size: 12.5px; }
+  .fcs-studio-head .fig-bar { flex-basis: 100%; max-width: none; }
+  .fcs-studio-head { position: static; }
+}
+.fcs-wrap [hidden], .fcs-opts1 > [hidden] { display: none !important; }

@@ -11,8 +11,8 @@ const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
 const root = {};
-for (const f of ["fcs-parser", "fcs-gate", "fcs-fit", "fcs-cluster", "pipe-payloads"]) new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/" + f + ".js"), "utf8"))(root);
-const F = root.XK.fcs, G = root.XK.fcsGate, FIT = root.XK.fcsFit, CL = root.XK.fcsCluster, PD = root.XK.pipeData;
+for (const f of ["fcs-parser", "fcs-gate", "fcs-fit", "fcs-cluster", "fcs-figure", "pipe-payloads"]) new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/" + f + ".js"), "utf8"))(root);
+const F = root.XK.fcs, G = root.XK.fcsGate, FIT = root.XK.fcsFit, CL = root.XK.fcsCluster, FG = root.XK.fcsFigure, PD = root.XK.pipeData;
 
 /**
  * Build an FCS file. o: {version, delim, dtype, order, channels:[{n,s,b,r,e,g}], rows, extra, headerData, tot}.
@@ -788,5 +788,96 @@ test("UMAP fits the reference curve, keeps two clusters apart and runs as a resu
 
 test("the viewer wires the template buttons, compare overlay, concatenation, SSM and the UMAP + SOM tab", () => {
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8");
-  for (const re of [/Save Gate Template/, /Load Gate Template/, /Compare Overlay/, /Concatenate/, /Spillover Spreading \(SSM\)/, /UMAP \+ SOM/, /Run SOM \+ UMAP/, /fcs-cmp-contours/]) assert.match(src, re);
+  for (const re of [/Save Gate Template/, /Load Gate Template/, /Compare Overlay/, /Concatenate/, /Spillover Spreading \(SSM\)/, /4\. High-Dim/, /Run SOM \+ UMAP/, /fcs-cmp-contours/]) assert.match(src, re);
+});
+
+// ---- 5.10.0: Figure Studio geometry, gating tree, legend ----
+const GATES = [
+  { id: "a", name: "Cells", type: "poly", parent: null, x: "FSC-A", y: "SSC-A", tx: { kind: "linear", cof: 150 }, ty: { kind: "linear", cof: 150 } },
+  { id: "b", name: "Singlets", type: "poly", parent: "a", x: "FSC-A", y: "FSC-H", tx: { kind: "linear", cof: 150 }, ty: { kind: "linear", cof: 150 } },
+  { id: "c", name: "CD3+", type: "quad", parent: "b", x: "FITC-A", y: "PE-A", tx: { kind: "asinh", cof: 150 }, ty: { kind: "asinh", cof: 150 }, quad: { sx: 1, sy: 1, q: 1 } },
+  { id: "d", name: "CD3-", type: "quad", parent: "b", x: "FITC-A", y: "PE-A", tx: { kind: "asinh", cof: 150 }, ty: { kind: "asinh", cof: 150 }, quad: { sx: 1, sy: 1, q: 2 } },
+  { id: "e", name: "Live", type: "interval", parent: "c", x: "APC-A", tx: { kind: "asinh", cof: 150 }, interval: { lo: 0, hi: 1 } },
+  { id: "f", name: "Both", type: "bool", parent: null, op: "and", a: "c", b: "e" },
+];
+
+test("figure helpers: panel letters, Marker (Fluorochrome) labels and modal scaling", () => {
+  assert.deepStrictEqual([0, 1, 25, 26, 27].map(FG.panelLetter), ["A", "B", "Z", "AA", "AB"]);
+  assert.strictEqual(FG.axisLabel({ name: "FITC-A", stain: "CD3" }), "CD3 (FITC)");
+  assert.strictEqual(FG.axisLabel({ name: "FSC-A", stain: "" }), "FSC-A");
+  assert.strictEqual(FG.axisLabel({ name: "PE-A", stain: "PE-A" }), "PE-A");
+  const m = FG.modal([1, 4, 2]);
+  assert.deepStrictEqual(Array.from(m), [25, 100, 50]);
+  assert.deepStrictEqual(Array.from(FG.modal([0, 0])), [0, 0]);
+  assert.ok(Math.abs(FG.widthPx(85) - 321.26) < 0.05);
+});
+
+test("gating hierarchy becomes panel nodes: quadrants share one panel, booleans get none", () => {
+  const nodes = FG.panelNodes(GATES);
+  assert.strictEqual(nodes.length, 4);
+  const quad = nodes.find((n) => n.gateIds.includes("c"));
+  assert.deepStrictEqual(quad.gateIds, ["c", "d"]);
+  assert.strictEqual(nodes.find((n) => n.gateIds.includes("a")).parent, null);
+  assert.strictEqual(nodes.find((n) => n.gateIds.includes("b")).parent, nodes.find((n) => n.gateIds.includes("a")).id);
+  assert.ok(nodes.every((n) => !n.gateIds.includes("f")));
+});
+
+test("the gating strip follows the path to the active gate and then the first child", () => {
+  const ids = (a) => a.map((n) => n.gateIds[0]);
+  assert.deepStrictEqual(ids(FG.stripNodes(GATES, "b")), ["a", "b", "c", "e"]);
+  assert.deepStrictEqual(ids(FG.stripNodes(GATES, "a")), ["a", "b", "c", "e"]);
+  assert.deepStrictEqual(ids(FG.stripNodes(GATES, null)), ["a", "b", "c", "e"]);
+  assert.deepStrictEqual(FG.stripNodes([], null), []);
+});
+
+test("strip layout wraps by print width and keeps a constant panel width", () => {
+  for (const [mm, per] of [[85, 2], [115, 3], [175, 4]]) {
+    const L = FG.stripLayout(5, mm);
+    assert.strictEqual(L.cols, per);
+    assert.strictEqual(L.rows, Math.ceil(5 / per));
+    assert.ok(Math.abs(L.width - FG.widthPx(mm)) < 1e-9);
+    const last = L.panels[per - 1];
+    assert.ok(last.x + last.w <= L.width + 1e-6);
+  }
+  assert.strictEqual(FG.stripLayout(2, 175).cellW, FG.stripLayout(4, 175).cellW);
+  const L = FG.stripLayout(3, 175);
+  assert.strictEqual(L.connectors.length, 2);
+});
+
+test("tree layout: depth is the column, a parent sits level with its first child, connectors reach every child", () => {
+  const nodes = [{ id: "r", parent: null }, { id: "c1", parent: "r" }, { id: "c2", parent: "r" }, { id: "g1", parent: "c1" }];
+  const L = FG.treeLayout(nodes, 175);
+  const at = (id) => L.panels.find((p) => p.id === id);
+  assert.strictEqual(L.cols, 3);
+  assert.strictEqual(L.rows, 2);
+  assert.strictEqual(at("r").row, at("c1").row);
+  assert.strictEqual(at("c1").row, at("g1").row);
+  assert.strictEqual(at("c2").row, 1);
+  assert.strictEqual(at("g1").col, 2);
+  assert.strictEqual(L.connectors.length, 3);
+  assert.ok(L.connectors.every((c) => /^M[\d.]+,[\d.]+H[\d.]+V[\d.]+H[\d.]+$/.test(c.d)));
+  assert.ok(at("g1").x + at("g1").w <= L.width + 1e-6);
+});
+
+test("matrix layout is 1 x N or 2 x N with identical cells", () => {
+  const a = FG.matrixLayout(6, 1, 175), b = FG.matrixLayout(6, 2, 175), c = FG.matrixLayout(5, 2, 175);
+  assert.deepStrictEqual([a.cols, a.rows], [6, 1]);
+  assert.deepStrictEqual([b.cols, b.rows], [3, 2]);
+  assert.deepStrictEqual([c.cols, c.rows], [3, 2]);
+  assert.ok(b.cellW > a.cellW);
+  assert.ok(new Set(b.panels.map((p) => p.w)).size === 1);
+});
+
+test("the MIFlowCyt legend states the facts on screen and brackets what a file cannot know", () => {
+  const txt = FG.legend({ layout: "strip", widthMm: 175, panels: 3, samples: [{ name: "Donor A", events: 20000 }], gates: [{ name: "Singlets", parent: "Cells", pctParent: 94.8, events: 1 }],
+    channels: ["CD3 (FITC)"], transforms: ["FITC-A asinh(x / 150)"], compensation: "none applied", modal: false, stats: { pct: true, median: true }, mfiChannel: "FITC-A" });
+  for (const re of [/Donor A/, /20,000 events/, /Singlets \(of Cells\), 94\.8% of parent/, /asinh\(x \/ 150\)/, /Xook \(xook\.uk\)/, /\[instrument and configuration\]/, /MIFlowCyt/, /Median is the median fluorescence/]) assert.match(txt, re);
+  assert.doesNotMatch(txt, /Histograms are normalised/);
+  assert.match(FG.legend({ layout: "matrix", widthMm: 85, panels: 4, samples: [], modal: true, stats: {} }), /Histograms are normalised to their peak/);
+});
+
+test("the viewer wires the five workspaces, plot pills, Figure Studio and the QC tools", () => {
+  const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
+  for (const re of [/1\. Gate & Plot/, /2\. QC & Comp/, /3\. Fit/, /4\. High-Dim/, /5\. Figure Studio/, /Staggered Ridgeline/, /Time Kinetics/, /KDE Heatmap/, /Zebra/, /CDF/, /Sequential Gating Strip/, /Hierarchical Gating Tree/, /Synchronized Sample Matrix/, /N \\u00d7 N pairwise channel matrix/, /Event-rate time QC/, /Send to Figure Assembler/, /MIFlowCyt methods and figure legend/, /Backgate Overlay/]) assert.match(src, re);
+  for (const re of [/\.fcs-paper\b/, /\.fcs-layoutcard/, /\.fcs-pill\b/, /fcs-ws-studio/]) assert.match(css, re);
 });

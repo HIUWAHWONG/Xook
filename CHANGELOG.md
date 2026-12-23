@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.10.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) is reorganised into five task workspaces (Gate &amp; Plot, QC &amp; Comp, Fit, High-Dim, Figure Studio) with plot-type pills and three new views (Zebra, KDE heatmap, CDF, Time Kinetics). QC &amp; Comp adds an N &times; N pairwise channel matrix, an SSM heatmap and event-rate QC. Figure Studio lays out a gating strip, a gating tree or a synchronised sample matrix at 85, 115 or 175 mm, with Marker (Fluorochrome) labels, in-plot gate statistics, panel letters, SVG and 600 dpi PNG export, a hand-off to the Figure Assembler and a copyable MIFlowCyt methods and figure legend.
+
 ## 5.9.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) adds five open-method modules: Save and Load Gate Template (.json, with axis settings and channel matching), a two-sample Compare Overlay in contrasting contours, Concatenate for pooled samples with a Sample_Index channel, a Spillover Spreading Matrix (SSM) diagnostic with CSV export, and a UMAP + SOM tab (self-organizing map metaclustering, cluster &times; marker heatmap and a 2D UMAP, computed in short slices so the page stays responsive). The page and the gating guide gain an Open Methodology section listing every method and its source.

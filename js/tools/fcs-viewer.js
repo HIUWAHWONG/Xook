@@ -31,7 +31,7 @@
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Data & plots",
-    needs: ["plot", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster"],
+    needs: ["plot", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsfigure"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
@@ -171,9 +171,47 @@
       const ptSlider = F.slider("Point size", { min: 1, max: 4, step: 0.5, value: 2, format: (v) => v + " px", onChange: (v) => { state.ptSize = v; draw(); } });
       const labelsBox = F.checkbox("Show gate labels", true, (e) => { state.showLabels = e.target.checked; draw(); });
       const ySel = sel("", [], () => { state.yName = ySel.value; syncKinds(); redraw(); });
-      const modeSel = sel("pseudocolor", [{ value: "pseudocolor", label: "Pseudocolor density" }, { value: "contour", label: "Contour + outliers" }, { value: "filled", label: "Filled density" }, { value: "hist", label: "Overlaid histogram (all FCS samples)" }], () => { state.mode = modeSel.value; redraw(); });
+      const modeSel = sel("pseudocolor", [{ value: "pseudocolor", label: "Pseudocolor density" }, { value: "contour", label: "Contour + outliers" }, { value: "filled", label: "Filled density" }, { value: "zebra", label: "Zebra (banded density)" }, { value: "kde", label: "KDE heatmap" }, { value: "hist", label: "Overlaid histogram (all FCS samples)" }, { value: "cdf", label: "Cumulative distribution (CDF)" }, { value: "kinetics", label: "Time kinetics (median vs time)" }], () => { state.mode = modeSel.value; redraw(); });
       const layoutSel = sel("overlap", [{ value: "overlap", label: "Overlapped" }, { value: "stagger", label: "Staggered offset" }], () => { state.layout = layoutSel.value; redraw(); });
       const layoutField = F.field("Histogram layout", layoutSel);
+      // ---------- plot-type pills with mini icons ----------
+      const ICON = {
+        pseudocolor: () => [["circle", { cx: 5, cy: 11, r: 1.6, fill: "#2b6cb0" }], ["circle", { cx: 8, cy: 8, r: 1.6, fill: "#2e9e6b" }], ["circle", { cx: 10, cy: 6, r: 1.6, fill: "#d98a1f" }], ["circle", { cx: 7, cy: 9.5, r: 1.6, fill: "#d9534f" }], ["circle", { cx: 12, cy: 4.5, r: 1.2, fill: "#2b6cb0" }]],
+        contour: () => [["ellipse", { cx: 8, cy: 8, rx: 6.5, ry: 4.5, fill: "none", stroke: "#2b6cb0", "stroke-width": 1.2 }], ["ellipse", { cx: 8, cy: 8, rx: 3.8, ry: 2.4, fill: "none", stroke: "#2e9e6b", "stroke-width": 1.2 }], ["circle", { cx: 14, cy: 2.5, r: 0.9, fill: "#333" }]],
+        zebra: () => [["ellipse", { cx: 8, cy: 8, rx: 6.5, ry: 4.8, fill: "#8f8f8f", stroke: "#222", "stroke-width": 0.8 }], ["ellipse", { cx: 8, cy: 8, rx: 4.4, ry: 3.2, fill: "#fff", stroke: "#222", "stroke-width": 0.8 }], ["ellipse", { cx: 8, cy: 8, rx: 2.2, ry: 1.6, fill: "#8f8f8f", stroke: "#222", "stroke-width": 0.8 }]],
+        kde: () => [["rect", { x: 2, y: 2, width: 12, height: 12, fill: "#2b6cb0", "fill-opacity": 0.25 }], ["rect", { x: 4.5, y: 4.5, width: 7, height: 7, fill: "#2e9e6b", "fill-opacity": 0.7 }], ["rect", { x: 6.5, y: 6.5, width: 3, height: 3, fill: "#d9534f" }]],
+        stagger: () => [["path", { d: "M1 14 Q4 4 7 14 M1 8 Q5 -1 9 8", fill: "none", stroke: "#2b6cb0", "stroke-width": 1.3 }], ["path", { d: "M5 14 Q9 7 13 14", fill: "none", stroke: "#d9534f", "stroke-width": 1.3 }]],
+        overlap: () => [["path", { d: "M1 14 Q5 1 9 14", fill: "#2b6cb0", "fill-opacity": 0.3, stroke: "#2b6cb0", "stroke-width": 1.2 }], ["path", { d: "M5 14 Q9 3 15 14", fill: "#d9534f", "fill-opacity": 0.3, stroke: "#d9534f", "stroke-width": 1.2 }]],
+        cdf: () => [["path", { d: "M1.5 14 C6 14 6 2 14.5 2", fill: "none", stroke: "#2b6cb0", "stroke-width": 1.5 }], ["path", { d: "M1.5 14 C8 14 9 4 14.5 2", fill: "none", stroke: "#d9534f", "stroke-width": 1.2 }]],
+        kinetics: () => [["path", { d: "M1.5 10 L5 9 L8 6 L11 7 L14.5 3", fill: "none", stroke: "#2e9e6b", "stroke-width": 1.5 }], ["path", { d: "M1 14.5 H15 M1.5 14.5 V1.5", fill: "none", stroke: "#555", "stroke-width": 0.8 }]],
+      };
+      const PILLS_2D = [["pseudocolor", "Pseudocolor", "pseudocolor"], ["contour", "Contour + Outliers", "contour"], ["zebra", "Zebra", "zebra"], ["kde", "KDE Heatmap", "kde"]];
+      const PILLS_1D = [["hist", "Staggered Ridgeline", "stagger", "stagger"], ["hist", "Overlapped", "overlap", "overlap"], ["cdf", "CDF", "cdf"], ["kinetics", "Time Kinetics", "kinetics"]];
+      const pillBtns = [];
+      function pillGroup(title, defs) {
+        const row = h("div", { class: "fcs-pills", role: "group", "aria-label": title });
+        defs.forEach(([mode, label, icon, layout]) => {
+          const ic = sv("svg", { viewBox: "0 0 16 16", width: 16, height: 16, "aria-hidden": "true", focusable: "false" });
+          ICON[icon]().forEach(([tag, a]) => ic.appendChild(sv(tag, a)));
+          const b = h("button", { type: "button", class: "fcs-pill" }, ic, h("span", null, label));
+          b.addEventListener("click", () => {
+            state.mode = mode; modeSel.value = mode;
+            if (layout) { state.layout = layout; layoutSel.value = layout; }
+            redraw();
+          });
+          pillBtns.push({ b, mode, layout });
+          row.appendChild(b);
+        });
+        return h("div", { class: "fcs-pillgroup" }, h("span", { class: "fcs-pill-title" }, title), row);
+      }
+      function syncPills() {
+        pillBtns.forEach(({ b, mode, layout }) => {
+          const on = state.mode === mode && (!layout || state.layout === layout);
+          b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+      const pillBox = h("div", { class: "fcs-pillbox" }, pillGroup("2D plots", PILLS_2D), pillGroup("1D and time", PILLS_1D));
+      const bgQuick = F.checkbox("Backgate Overlay (all gates)", false, (e) => { state.gates.forEach((q) => { if (q.type !== "bool") q.backgate = e.target.checked; }); renderGateList(); redraw(); });
       const KIND_OPTS = [{ value: "linear", label: "Linear" }, { value: "log10", label: "Log10" }, { value: "asinh", label: "asinh(x / cofactor)" }];
       const xKind = sel("asinh", KIND_OPTS, () => { const c = chanOf(state.xName); if (c) state.kind[c.name] = xKind.value; redraw(); });
       const yKind = sel("asinh", KIND_OPTS, () => { const c = chanOf(state.yName); if (c) state.kind[c.name] = yKind.value; redraw(); });
@@ -422,8 +460,8 @@
         if (cx) { state.xName = cx.name; if (g.tx) { state.kind[cx.name] = g.tx.kind; if (g.tx.kind === "asinh" && g.tx.cof > 0) state.cof[cx.name] = g.tx.cof; } }
         if (cy) { state.yName = cy.name; if (g.ty) { state.kind[cy.name] = g.ty.kind; if (g.ty.kind === "asinh" && g.ty.cof > 0) state.cof[cy.name] = g.ty.cof; } }
         const oneD = g.type === "interval" || g.type === "time";
-        if (oneD && state.mode !== "hist") { state.mode = "hist"; modeSel.value = "hist"; }
-        if (!oneD && state.mode === "hist") { state.mode = "pseudocolor"; modeSel.value = "pseudocolor"; }
+        if (oneD && !is1D(state.mode)) { state.mode = "hist"; modeSel.value = "hist"; }
+        if (!oneD && is1D(state.mode)) { state.mode = "pseudocolor"; modeSel.value = "pseudocolor"; }
         state.selGate = id; state.tool = "none";
         Object.keys(toolBtns).forEach((k) => toolBtns[k].classList.remove("is-on"));
         statusEl.textContent = EDIT_HINT;
@@ -579,12 +617,13 @@
         const v = G.axisView(col, sp.kind, sp.cof, c.range);
         return { sp, f: G.transformFn(sp.kind, sp.cof), lo: v[0], hi: v[1], ticks: G.axisTicks(sp.kind, sp.cof, v[0], v[1]) };
       }
-      function tickLabel(parent, tk, x, y, anchor) {
-        const t = sv("text", { x, y, "text-anchor": anchor, "font-size": 11, fill: "#222", style: "font-variant-numeric: tabular-nums" });
+      function tickLabel(parent, tk, x, y, anchor, fs) {
+        fs = fs || 11;
+        const t = sv("text", { x, y, "text-anchor": anchor, "font-size": fs, fill: "#222", style: "font-variant-numeric: tabular-nums" });
         if (tk.text !== undefined) t.textContent = tk.text;
         else {
           t.appendChild(document.createTextNode((tk.sign < 0 ? "\u2212" : "") + "10"));
-          t.appendChild(sv("tspan", { dy: -5, "font-size": 8 }, String(tk.exp)));
+          t.appendChild(sv("tspan", { dy: -fs * 0.45, "font-size": fs * 0.73 }, String(tk.exp)));
         }
         parent.appendChild(t);
       }
@@ -609,6 +648,72 @@
       const CMP_COLOURS = ["#4a5f8f", "#c0173a"];
       const ramp = (t) => "hsl(" + Math.round(240 - 240 * t) + ",85%," + Math.round(52 - 6 * t) + "%)";
 
+      const is1D = (m) => m === "hist" || m === "cdf";
+      /**
+       * Paint the density layer of a 2D plot into g. xs/ys are the plotted events in display space, dens the kernel density of
+       * the whole parent population, box the plot rectangle. Shared by the main plot and the Figure Studio panels.
+       */
+      function paintDensity(g, o) {
+        const { mode, xs, ys, dens, ax, ay, X, Y, box, pt } = o;
+        const gx = (px) => (box.l + (px / dens.nx) * box.w).toFixed(1), gy = (py) => (box.t + box.h - (py / dens.ny) * box.h).toFixed(1);
+        const ringsD = (rings) => rings.map((r) => r.map((p, k) => (k ? "L" : "M") + gx(p[0]) + "," + gy(p[1])).join("") + "Z").join("");
+        const LV = G.CONTOUR_LEVELS;
+        const binOf = (a, b) => [Math.min(dens.nx - 1, Math.floor(((a - ax.lo) / (ax.hi - ax.lo)) * dens.nx)), Math.min(dens.ny - 1, Math.floor(((b - ay.lo) / (ay.hi - ay.lo)) * dens.ny))];
+        const outliers = () => {
+          // Events whose local density is below the lowest (5% of peak) contour.
+          const floor = dens.max * LV[0], dots = [];
+          for (let k = 0; k < xs.length; k++) { const bn = binOf(xs[k], ys[k]); if (dens.grid[bn[1] * dens.nx + bn[0]] < floor) dots.push("M" + X(xs[k]).toFixed(1) + " " + Y(ys[k]).toFixed(1) + "h0"); }
+          if (dots.length) g.appendChild(sv("path", { d: dots.join(""), fill: "none", stroke: "#333", "stroke-opacity": 0.75, "stroke-width": Math.max(1.5, pt - 0.5), "stroke-linecap": "round", class: "fcs-outliers" }));
+        };
+        if (mode === "filled") {
+          const fg = sv("g", { class: "fcs-filled" });
+          LV.forEach((lv, k) => {
+            const d = ringsD(G.contourRings(dens, dens.max * lv));
+            if (d) fg.appendChild(sv("path", { d, fill: ramp(k / (LV.length - 1)), "fill-rule": "evenodd", stroke: "none" }));
+          });
+          g.appendChild(fg);
+        } else if (mode === "zebra") {
+          // Alternating light and dark iso-density bands: density reads in black and white, with sparse events as dots.
+          const zg = sv("g", { class: "fcs-zebra" });
+          LV.forEach((lv, k) => {
+            const d = ringsD(G.contourRings(dens, dens.max * lv));
+            if (d) zg.appendChild(sv("path", { d, fill: k % 2 ? "#ffffff" : "#8f8f8f", "fill-rule": "evenodd", stroke: "#222", "stroke-width": 0.6, "stroke-linejoin": "round" }));
+          });
+          g.appendChild(zg);
+          outliers();
+        } else if (mode === "kde") {
+          // Smoothed density as a heatmap: one square per grid cell, grouped by colour class into a few paths.
+          const CLASSES = 24, paths = Array.from({ length: CLASSES }, () => []);
+          const cw = box.w / dens.nx, ch = box.h / dens.ny;
+          for (let by = 0; by < dens.ny; by++) for (let bx = 0; bx < dens.nx; bx++) {
+            const v = dens.grid[by * dens.nx + bx] / dens.max;
+            if (!(v > 0.01)) continue;
+            const c = Math.min(CLASSES - 1, Math.floor(Math.sqrt(v) * CLASSES));
+            paths[c].push("M" + (box.l + bx * cw).toFixed(1) + " " + (box.t + box.h - (by + 1) * ch).toFixed(1) + "h" + (cw + 0.3).toFixed(2) + "v" + (ch + 0.3).toFixed(2) + "h-" + (cw + 0.3).toFixed(2) + "z");
+          }
+          const kg = sv("g", { class: "fcs-kde", stroke: "none" });
+          paths.forEach((p, c) => { if (p.length) kg.appendChild(sv("path", { d: p.join(""), fill: ramp(c / (CLASSES - 1)) })); });
+          g.appendChild(kg);
+        } else if (mode === "contour") {
+          const cg = sv("g", { class: "fcs-contours" });
+          LV.forEach((lv, k) => {
+            const d = ringsD(G.contourRings(dens, dens.max * lv));
+            if (d) cg.appendChild(sv("path", { d, fill: "none", stroke: ramp(0.1 + (k / (LV.length - 1)) * 0.9), "stroke-width": 1.3, "stroke-linejoin": "round" }));
+          });
+          g.appendChild(cg);
+          outliers();
+        } else {
+          const CLASSES = 22, paths = Array.from({ length: CLASSES }, () => []);
+          for (let k = 0; k < xs.length; k++) {
+            const bn = binOf(xs[k], ys[k]);
+            const c = Math.min(CLASSES - 1, Math.floor(Math.sqrt(dens.grid[bn[1] * dens.nx + bn[0]] / dens.max) * CLASSES));
+            paths[c].push("M" + X(xs[k]).toFixed(1) + " " + Y(ys[k]).toFixed(1) + "h0");
+          }
+          const dots = sv("g", { "stroke-linecap": "round", "stroke-width": pt, fill: "none" });
+          paths.forEach((p, c) => { if (p.length) dots.appendChild(sv("path", { d: p.join(""), stroke: ramp(c / (CLASSES - 1)) })); });
+          g.appendChild(dots);
+        }
+      }
       function redraw(rescale) {
         void rescale;
         invalidate();
@@ -629,11 +734,19 @@
           stage.appendChild(h("div", { class: "fcs-empty" }, drop, demoRow));
           return;
         }
+        if (state.tab === "studio") { renderStudio(); return; }
+        if (state.tab === "comp") { renderQC(); return; }
         if (state.tab === "cluster") { drawCluster(); return; }
         if (state.fit.mode !== "off") { drawFit(t); return; }
         const cols = columnsOf(t).columns;
-        layoutField.hidden = state.mode !== "hist";
-        cmpField.hidden = state.mode === "hist";
+        layoutField.hidden = true;
+        syncPills();
+        cmpField.hidden = is1D(state.mode) || state.mode === "kinetics";
+        if (state.mode === "kinetics" && !t.ds.channels.some((c) => c.isTime)) {
+          stage.appendChild(h("div", { class: "fcs-empty" }, h("p", { class: "hint" }, "Time Kinetics needs a Time channel, and this FCS sample has none. Pick another plot type.")));
+          legendEl.textContent = "";
+          return;
+        }
         const cx = chanOf(state.xName), cy = chanOf(state.yName);
         if (!cx || !cy) return;
         const xi = chanIndex(t.ds, cx.name), yi = chanIndex(t.ds, cy.name);
@@ -643,20 +756,23 @@
         svg.appendChild(g);
         const mask = popMask(t, state.activeGate);
         const popName = state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "All events";
-        const ax = axisFor(t, cols[xi], cx);
+        let ax = axisFor(t, cols[xi], cx);
         let ay;
-        if (state.mode === "hist") {
+        if (is1D(state.mode)) {
+          const cdf = state.mode === "cdf";
           ay = { lo: 0, hi: state.norm === "mode" ? 1.08 : 1, ticks: [] };
-          const sc = drawAxes(g, ax, { lo: 0, hi: 1, ticks: [] }, cx.label, state.norm === "mode" ? "Normalised to mode" : "Normalised to unit area", true);
+          const sc = cdf ? drawAxes(g, ax, { lo: 0, hi: 1.08, ticks: [0, 0.5, 1].map((v) => ({ pos: v, major: true, text: v === 1 ? "1.0" : String(v) })) }, cx.label, "Cumulative fraction of events", false)
+            : drawAxes(g, ax, { lo: 0, hi: 1, ticks: [] }, cx.label, state.norm === "mode" ? "Normalised to mode" : "Normalised to unit area", true);
           view = { ax, ay: { lo: 0, hi: 1 }, X: sc.X, Y: sc.Y, hist: true };
           const hs = [];
           state.tubes.forEach((q, i) => {
             const qx = chanIndex(q.ds, cx.name); if (qx < 0) return;
             const qm = popMask(q, state.activeGate);
-            const hist = G.histogram(columnsOf(q).columns[qx], qm, ax.f, ax.lo, ax.hi, 160, state.norm);
+            let hist = G.histogram(columnsOf(q).columns[qx], qm, ax.f, ax.lo, ax.hi, 160, cdf ? "area" : state.norm);
+            if (cdf) { let run = 0; const acc = Float64Array.from(hist, (v) => (run += v)); hist = acc.map((v) => v / (run || 1)); }
             hs.push({ q, i, hist });
           });
-          const stag = state.layout === "stagger" && hs.length > 1;
+          const stag = !cdf && state.layout === "stagger" && hs.length > 1;
           const top = Math.max.apply(null, hs.map((o) => Math.max.apply(null, Array.from(o.hist)))) || 1;
           const step = top * 0.62, offs = hs.map((o, k) => (stag ? k * step : 0));
           view.ay = { lo: 0, hi: stag ? top * 1.08 + step * (hs.length - 1) : top * 1.08 };
@@ -666,7 +782,7 @@
             const o = hs[k], off = offs[k], col = TUBE_COLOURS[o.i % TUBE_COLOURS.length];
             const d = Array.from(o.hist).map((v, j) => (j ? "L" : "M") + (M.l + ((j + 0.5) / 160) * PW).toFixed(1) + "," + view.Y(v + off).toFixed(1)).join("");
             const base = view.Y(off).toFixed(1);
-            g.appendChild(sv("path", { d: d + "L" + (M.l + PW) + "," + base + "L" + M.l + "," + base + "Z", fill: stag ? col : col, "fill-opacity": stag ? 0.35 : (o.i === state.active ? 0.22 : 0.1), stroke: "none" }));
+            if (!cdf) g.appendChild(sv("path", { d: d + "L" + (M.l + PW) + "," + base + "L" + M.l + "," + base + "Z", fill: col, "fill-opacity": stag ? 0.35 : (o.i === state.active ? 0.22 : 0.1), stroke: "none" }));
             g.appendChild(sv("path", { d, fill: "none", stroke: col, "stroke-width": o.i === state.active ? 2 : 1.4 }));
             if (stag) {
               g.appendChild(sv("line", { x1: M.l, x2: M.l + PW, y1: base, y2: base, stroke: col, "stroke-opacity": 0.35, "stroke-width": 0.8 }));
@@ -685,6 +801,38 @@
             g.appendChild(sv("text", { x: lx + 15, y: ly, "font-size": 11, fill: "#222" }, o.q.name + (o.q.role === "fmo" ? " (FMO)" : "")));
           });
           fmoLines(g, t, cx, null, ax, null, view);
+        } else if (state.mode === "kinetics") {
+          // Median of the Y channel in equal time bins, one line per FCS sample: drift, clogs and bleaching show as slopes or steps.
+          const ti = t.ds.channels.findIndex((c) => c.isTime);
+          const series = [];
+          let tmax = 0;
+          state.tubes.forEach((q, i) => {
+            const qt = q.ds.channels.findIndex((c) => c.isTime), qy = chanIndex(q.ds, cy.name);
+            if (qt < 0 || qy < 0) return;
+            const qc = columnsOf(q).columns, qm = popMask(q, state.activeGate), step = q.ds.timeStep > 0 ? q.ds.timeStep : 1;
+            let lo = Infinity, hi = -Infinity;
+            for (let e = 0; e < q.ds.count; e++) { const v = qc[qt][e]; if (v < lo) lo = v; if (v > hi) hi = v; }
+            if (!(hi > lo)) return;
+            const BN = 60, bins = Array.from({ length: BN }, () => []);
+            for (let e = 0; e < q.ds.count; e++) { if (qm && !qm[e]) continue; bins[Math.min(BN - 1, Math.floor(((qc[qt][e] - lo) / (hi - lo)) * BN))].push(qc[qy][e]); }
+            const pts = [];
+            bins.forEach((b, k) => { if (b.length >= 20) { b.sort((u, v) => u - v); pts.push([((k + 0.5) / BN) * (hi - lo) * step, b[b.length >> 1]]); } });
+            tmax = Math.max(tmax, (hi - lo) * step);
+            series.push({ q, i, pts });
+          });
+          ax = { sp: { kind: "linear", cof: 1 }, f: (v) => v, lo: 0, hi: tmax > 0 ? tmax : 1, ticks: G.axisTicks("linear", 1, 0, tmax > 0 ? tmax : 1) };
+          ay = axisFor(t, cols[yi], cy);
+          const sc = drawAxes(g, ax, ay, "Time (s)", cy.label + " (median per time bin)", false);
+          view = { ax, ay, X: sc.X, Y: sc.Y, kinetics: true };
+          series.forEach((o, k) => {
+            const col = TUBE_COLOURS[o.i % TUBE_COLOURS.length];
+            const d = o.pts.map((p, j) => (j ? "L" : "M") + sc.X(p[0]).toFixed(1) + "," + sc.Y(Math.max(ay.lo, Math.min(ay.hi, ay.f(p[1])))).toFixed(1)).join("");
+            if (d) g.appendChild(sv("path", { d, fill: "none", stroke: col, "stroke-width": o.i === state.active ? 2 : 1.4 }));
+            const lx = M.l + 12, ly = M.t + 16 + k * 15;
+            g.appendChild(sv("rect", { x: lx, y: ly - 9, width: 10, height: 10, fill: col }));
+            g.appendChild(sv("text", { x: lx + 15, y: ly, "font-size": 11, fill: "#222" }, o.q.name));
+          });
+          void ti;
         } else {
           ay = axisFor(t, cols[yi], cy);
           const sc = drawAxes(g, ax, ay, cx.label, cy.label, false);
@@ -735,37 +883,8 @@
               g.appendChild(sv("rect", { x: lx, y: ly - 9, width: 10, height: 10, fill: col }));
               g.appendChild(sv("text", { x: lx + 15, y: ly, "font-size": 11, fill: "#222" }, q.name + " (" + cnt.toLocaleString("en-US") + " events)"));
             });
-          } else if (state.mode === "filled") {
-            const fg = sv("g", { class: "fcs-filled" });
-            LV.forEach((lv, k) => {
-              const d = ringsD(G.contourRings(dens, dens.max * lv));
-              if (d) fg.appendChild(sv("path", { d, fill: ramp(k / (LV.length - 1)), "fill-rule": "evenodd", stroke: "none" }));
-            });
-            g.appendChild(fg);
-          } else if (state.mode === "contour") {
-            const cg = sv("g", { class: "fcs-contours" });
-            LV.forEach((lv, k) => {
-              const d = ringsD(G.contourRings(dens, dens.max * lv));
-              if (d) cg.appendChild(sv("path", { d, fill: "none", stroke: ramp(0.1 + (k / (LV.length - 1)) * 0.9), "stroke-width": 1.3, "stroke-linejoin": "round" }));
-            });
-            g.appendChild(cg);
-            // Outliers: events whose local density is below the lowest (5% of peak) contour.
-            const floor = dens.max * LV[0], dots = [];
-            for (let k = 0; k < xs.length; k++) {
-              const bx = Math.min(dens.nx - 1, Math.floor(((xs[k] - ax.lo) / (ax.hi - ax.lo)) * dens.nx)), by = Math.min(dens.ny - 1, Math.floor(((ys[k] - ay.lo) / (ay.hi - ay.lo)) * dens.ny));
-              if (dens.grid[by * dens.nx + bx] < floor) dots.push("M" + view.X(xs[k]).toFixed(1) + " " + view.Y(ys[k]).toFixed(1) + "h0");
-            }
-            if (dots.length) g.appendChild(sv("path", { d: dots.join(""), fill: "none", stroke: "#333", "stroke-opacity": 0.75, "stroke-width": Math.max(1.5, state.ptSize - 0.5), "stroke-linecap": "round", class: "fcs-outliers" }));
           } else {
-            const CLASSES = 22, paths = Array.from({ length: CLASSES }, () => []);
-            for (let k = 0; k < xs.length; k++) {
-              const bx = Math.min(dens.nx - 1, Math.floor(((xs[k] - ax.lo) / (ax.hi - ax.lo)) * dens.nx)), by = Math.min(dens.ny - 1, Math.floor(((ys[k] - ay.lo) / (ay.hi - ay.lo)) * dens.ny));
-              const c = Math.min(CLASSES - 1, Math.floor(Math.sqrt(dens.grid[by * dens.nx + bx] / dens.max) * CLASSES));
-              paths[c].push("M" + view.X(xs[k]).toFixed(1) + " " + view.Y(ys[k]).toFixed(1) + "h0");
-            }
-            const dots = sv("g", { "stroke-linecap": "round", "stroke-width": state.ptSize, fill: "none" });
-            paths.forEach((p, c) => { if (p.length) dots.appendChild(sv("path", { d: p.join(""), stroke: ramp(c / (CLASSES - 1)) })); });
-            g.appendChild(dots);
+            paintDensity(g, { mode: state.mode, xs, ys, dens, ax, ay, X: view.X, Y: view.Y, box: { l: M.l, t: M.t, w: PW, h: PH }, pt: state.ptSize });
           }
           drawBackgates(g, t, cols, idx, xi, yi, ax, ay);
           fmoLines(g, t, cx, cy, ax, ay, view);
@@ -774,7 +893,7 @@
           t.name + " \u00b7 " + popName + (state.comp && columnsOf(t).applied ? " \u00b7 compensated" : "")));
         overlay = sv("g", { class: "fcs-overlay" });
         svg.appendChild(overlay);
-        const hit = sv("rect", { x: M.l, y: M.t, width: PW, height: PH, fill: "transparent", class: "fcs-hit", style: "cursor:" + (state.tool === "none" ? "default" : "crosshair") });
+        const hit = sv("rect", { x: M.l, y: M.t, width: PW, height: PH, fill: "transparent", class: "fcs-hit", style: view.kinetics ? "pointer-events:none" : "cursor:" + (state.tool === "none" ? "default" : "crosshair") });
         svg.appendChild(hit);
         wirePointer(hit, svg);
         const gateLayer = sv("g", { class: "fcs-gate-layer", style: state.tool === "none" ? "" : "pointer-events:none" });
@@ -854,7 +973,7 @@
       function gateShown(q, cx, cy) {
         const same = (a, b) => a && b && a.kind === b.kind && (a.kind !== "asinh" || Math.abs(a.cof - b.cof) < 1e-9);
         if ((q.parent || null) !== (state.activeGate || null)) return false;
-        if (q.x !== cx.name) return false;
+        if (q.x !== cx.name || view.kinetics) return false;
         if (view.hist) { if (q.type !== "interval" && q.type !== "time") return false; }
         else if (q.y !== (cy && cy.name)) return false;
         if (!same(q.tx, spec(cx)) || (!view.hist && q.ty && !same(q.ty, spec(cy)))) return false;
@@ -1775,15 +1894,434 @@
         return ["High-dimensional analysis used " + r.info.n.toLocaleString("en-US") + " of " + r.info.total.toLocaleString("en-US") + " events (an even subsample of " + r.info.pop + ") from " + r.info.tubes.length + " FCS sample" + (r.info.tubes.length === 1 ? "" : "s") + ", " + r.info.names.join(", ") + " transformed with asinh(x / cofactor) (cofactor " + r.info.cof.join("/") + "). A 10 \u00d7 10 self-organizing map (Kohonen 1982; online training, 10 passes) was built and its nodes were merged into " + r.kUsed + " metaclusters by Ward agglomerative clustering, following the approach of Van Gassen et al. 2015 (not the FlowSOM software). A 2D UMAP (McInnes et al. 2018; 15 neighbours, minimum distance 0.1, exact neighbours, PCA initialisation) is a visualisation of local structure only; distances between islands are not quantitative."];
       }
 
+      // ---------- QC workspace: pairwise matrix, SSM heatmap, event rate ----------
+      const qcHost = h("div", { class: "fcs-qc" });
+      const qcChanBox = h("div", { class: "fcs-cl-chans" });
+      state.qc = { chans: null };
+      let qcPairSvg = null;
+      function qcDefaultChans(t) {
+        const ok = t.ds.channels.filter((c) => !c.isTime && !c.synthetic);
+        const fl = ok.filter((c) => !c.isScatter), sc = ok.filter((c) => c.isScatter);
+        return sc.slice(0, 1).concat(fl.slice(0, 4)).map((c) => c.name);
+      }
+      function fillQcChans() {
+        qcChanBox.textContent = "";
+        const t = activeTube();
+        if (!t) return;
+        if (!state.qc.chans) state.qc.chans = qcDefaultChans(t);
+        t.ds.channels.filter((c) => !c.isTime && !c.synthetic).forEach((c) => {
+          const cb = h("input", { type: "checkbox" });
+          cb.setAttribute("data-no-remember", "1");
+          cb.checked = state.qc.chans.includes(c.name);
+          cb.addEventListener("change", () => {
+            const set = new Set(state.qc.chans);
+            if (cb.checked) set.add(c.name); else set.delete(c.name);
+            if (set.size > 6) { set.delete(c.name); cb.checked = false; statusEl.textContent = "The pairwise matrix shows at most 6 channels."; }
+            state.qc.chans = t.ds.channels.map((q) => q.name).filter((n) => set.has(n));
+            renderQC();
+          });
+          qcChanBox.appendChild(h("label", { class: "fcs-concat-item" }, cb, h("span", null, FIG.axisLabel(c))));
+        });
+      }
+      /** N x N pairwise channel matrix: histograms on the diagonal, 2D pseudocolour density off it. */
+      function pairwiseSvg(t) {
+        const chans = (state.qc.chans || []).map((n) => chanIndex(t.ds, n)).filter((i) => i >= 0);
+        if (chans.length < 2) return null;
+        const N = chans.length, cell = Math.max(96, Math.min(150, Math.floor(660 / N))), pad = 44, Wd = pad + N * cell + 8, Ht = Wd;
+        const svg = sv("svg", { xmlns: NS, width: Wd, height: Ht, viewBox: "0 0 " + Wd + " " + Ht, role: "img", "font-family": "Arial, Helvetica, sans-serif", class: "fcs-plot fcs-pairwise" });
+        svg.appendChild(sv("rect", { width: Wd, height: Ht, fill: "#ffffff" }));
+        const cols = columnsOf(t).columns, mask = popMask(t, state.activeGate);
+        const axes = chans.map((ci) => axisSpec(cols[ci], t.ds.channels[ci], spec(t.ds.channels[ci])));
+        const idx = G.subsampleIndices(t.ds.count, 2500);
+        chans.forEach((cj, row) => chans.forEach((ci, col) => {
+          const g = sv("g", {});
+          svg.appendChild(g);
+          const box = { l: pad + col * cell + 3, t: row * cell + 4, w: cell - 6, h: cell - 8 };
+          g.appendChild(sv("rect", { x: box.l, y: box.t, width: box.w, height: box.h, fill: "#fff", stroke: "#1a1a1a", "stroke-width": 0.8 }));
+          const ax = axes[col], ay = axes[row];
+          const X = (v) => box.l + ((v - ax.lo) / (ax.hi - ax.lo)) * box.w, Y = (v) => box.t + box.h - ((v - ay.lo) / (ay.hi - ay.lo)) * box.h;
+          if (row === col) {
+            const hist = G.histogram(cols[ci], mask, ax.f, ax.lo, ax.hi, 64, "mode");
+            const d = Array.from(hist).map((v, k) => (k ? "L" : "M") + (box.l + ((k + 0.5) / 64) * box.w).toFixed(1) + "," + (box.t + box.h - v * (box.h - 6)).toFixed(1)).join("");
+            g.appendChild(sv("path", { d: d + "L" + (box.l + box.w) + "," + (box.t + box.h) + "L" + box.l + "," + (box.t + box.h) + "Z", fill: "#2b6cb0", "fill-opacity": 0.25, stroke: "#2b6cb0", "stroke-width": 1 }));
+          } else {
+            const xs = [], ys = [], ex = [], ey = [];
+            for (let e = 0; e < t.ds.count; e++) {
+              if (mask && !mask[e]) continue;
+              const a = ax.f(cols[ci][e]), b = ay.f(cols[cj][e]);
+              if (a >= ax.lo && a <= ax.hi && b >= ay.lo && b <= ay.hi) { ex.push(a); ey.push(b); }
+            }
+            for (let k = 0; k < idx.length; k++) {
+              const e = idx[k];
+              if (mask && !mask[e]) continue;
+              const a = ax.f(cols[ci][e]), b = ay.f(cols[cj][e]);
+              if (a >= ax.lo && a <= ax.hi && b >= ay.lo && b <= ay.hi) { xs.push(a); ys.push(b); }
+            }
+            const dens = G.kdeGrid(ex, ey, ax.lo, ax.hi, ay.lo, ay.hi, 48, 48);
+            if (dens.max > 0) paintDensity(g, { mode: "pseudocolor", xs, ys, dens, ax, ay, X, Y, box, pt: 1.2 });
+          }
+          if (row === N - 1) g.appendChild(sv("text", { x: box.l + box.w / 2, y: Ht - 0, "text-anchor": "middle", "font-size": 9.5, fill: "#111", transform: "translate(0,-2)" }, FIG.axisLabel(t.ds.channels[ci])));
+          if (col === 0) g.appendChild(sv("text", { x: 12, y: box.t + box.h / 2, "text-anchor": "middle", "font-size": 9.5, fill: "#111", transform: "rotate(-90 12 " + (box.t + box.h / 2) + ")" }, FIG.axisLabel(t.ds.channels[cj])));
+        }));
+        return svg;
+      }
+      /** Spillover spreading matrix as an annotated heatmap, from the matrix computed in the Compensation panel. */
+      function ssmHeatSvg(r) {
+        const n = r.names.length, cell = Math.max(34, Math.min(64, Math.floor(620 / n))), pad = 96, Wd = pad + n * cell + 10, Ht = pad + n * cell + 10;
+        const svg = sv("svg", { xmlns: NS, width: Wd, height: Ht, viewBox: "0 0 " + Wd + " " + Ht, role: "img", "font-family": "Arial, Helvetica, sans-serif", class: "fcs-plot fcs-ssm-heat" });
+        svg.appendChild(sv("rect", { width: Wd, height: Ht, fill: "#ffffff" }));
+        let mx = 0;
+        r.matrix.forEach((row) => row.forEach((v) => { if (isFinite(v) && v > mx) mx = v; }));
+        r.matrix.forEach((row, i) => row.forEach((v, j) => {
+          const f = isFinite(v) && mx > 0 ? v / mx : 0;
+          svg.appendChild(sv("rect", { x: pad + j * cell, y: pad + i * cell, width: cell - 1, height: cell - 1, fill: "hsl(8,75%," + Math.round(97 - 52 * f) + "%)" }));
+          svg.appendChild(sv("text", { x: pad + j * cell + cell / 2, y: pad + i * cell + cell / 2 + 3.5, "text-anchor": "middle", "font-size": 10, fill: f > 0.6 ? "#fff" : "#111" }, isFinite(v) ? (+v.toFixed(2)).toString() : "\u2013"));
+        }));
+        r.names.forEach((nm, k) => {
+          svg.appendChild(sv("text", { x: pad - 6, y: pad + k * cell + cell / 2 + 3.5, "text-anchor": "end", "font-size": 10, fill: "#111" }, nm));
+          svg.appendChild(sv("text", { x: pad + k * cell + cell / 2, y: pad - 6, "text-anchor": "start", "font-size": 10, fill: "#111", transform: "rotate(-45 " + (pad + k * cell + cell / 2) + " " + (pad - 6) + ")" }, nm));
+        });
+        return svg;
+      }
+      /** Events per second in equal time bins, per FCS sample; bins outside 50-200% of the sample's median rate are marked. */
+      function eventRateSvg() {
+        const series = [];
+        let tmax = 0, rmax = 0;
+        state.tubes.forEach((q, i) => {
+          const qt = q.ds.channels.findIndex((c) => c.isTime);
+          if (qt < 0) return;
+          const col = q.ds.columns[qt], step = q.ds.timeStep > 0 ? q.ds.timeStep : 1;
+          let lo = Infinity, hi = -Infinity;
+          for (let e = 0; e < q.ds.count; e++) { const v = col[e]; if (v < lo) lo = v; if (v > hi) hi = v; }
+          if (!(hi > lo)) return;
+          const BN = 50, cnt = new Array(BN).fill(0), bw = ((hi - lo) / BN) * step;
+          for (let e = 0; e < q.ds.count; e++) cnt[Math.min(BN - 1, Math.floor(((col[e] - lo) / (hi - lo)) * BN))]++;
+          const rate = cnt.map((c) => c / bw), sorted = rate.slice().sort((a, b) => a - b), med = sorted[BN >> 1];
+          const flags = rate.map((v) => med > 0 && (v < 0.5 * med || v > 2 * med));
+          tmax = Math.max(tmax, (hi - lo) * step); rmax = Math.max(rmax, Math.max.apply(null, rate));
+          series.push({ q, i, rate, med, flags, span: (hi - lo) * step });
+        });
+        if (!series.length) return null;
+        const Wd = 640, Ht = 300, m = { l: 66, t: 14, r: 14, b: 44 }, pw = Wd - m.l - m.r, ph = Ht - m.t - m.b;
+        const svg = sv("svg", { xmlns: NS, width: Wd, height: Ht, viewBox: "0 0 " + Wd + " " + Ht, role: "img", "font-family": "Arial, Helvetica, sans-serif", class: "fcs-plot fcs-eventrate" });
+        svg.appendChild(sv("rect", { width: Wd, height: Ht, fill: "#ffffff" }));
+        svg.appendChild(sv("rect", { x: m.l, y: m.t, width: pw, height: ph, fill: "#fff", stroke: "#1a1a1a" }));
+        const top = rmax * 1.15 || 1, X = (v) => m.l + (v / tmax) * pw, Y = (v) => m.t + ph - (v / top) * ph;
+        G.axisTicks("linear", 1, 0, tmax).forEach((tk) => { svg.appendChild(sv("line", { x1: X(tk.pos), x2: X(tk.pos), y1: m.t + ph, y2: m.t + ph + 5, stroke: "#1a1a1a" })); svg.appendChild(sv("text", { x: X(tk.pos), y: m.t + ph + 18, "text-anchor": "middle", "font-size": 11, fill: "#222" }, tk.text)); });
+        G.axisTicks("linear", 1, 0, top).forEach((tk) => { if (tk.pos > top) return; svg.appendChild(sv("line", { x1: m.l - 5, x2: m.l, y1: Y(tk.pos), y2: Y(tk.pos), stroke: "#1a1a1a" })); svg.appendChild(sv("text", { x: m.l - 8, y: Y(tk.pos) + 4, "text-anchor": "end", "font-size": 11, fill: "#222" }, tk.text)); });
+        svg.appendChild(sv("text", { x: m.l + pw / 2, y: Ht - 8, "text-anchor": "middle", "font-size": 12.5, fill: "#111" }, "Time (s)"));
+        svg.appendChild(sv("text", { x: 16, y: m.t + ph / 2, "text-anchor": "middle", "font-size": 12.5, fill: "#111", transform: "rotate(-90 16 " + (m.t + ph / 2) + ")" }, "Events per second"));
+        series.forEach((o, k) => {
+          const colr = TUBE_COLOURS[o.i % TUBE_COLOURS.length], BN = o.rate.length;
+          const d = o.rate.map((v, j) => (j ? "L" : "M") + X(((j + 0.5) / BN) * o.span).toFixed(1) + "," + Y(v).toFixed(1)).join("");
+          svg.appendChild(sv("path", { d, fill: "none", stroke: colr, "stroke-width": 1.5 }));
+          o.rate.forEach((v, j) => { if (o.flags[j]) svg.appendChild(sv("circle", { cx: X(((j + 0.5) / BN) * o.span), cy: Y(v), r: 3.2, fill: "#fff", stroke: "#c23b3b", "stroke-width": 1.4 })); });
+          const lx = m.l + 12, ly = m.t + 16 + k * 15;
+          svg.appendChild(sv("rect", { x: lx, y: ly - 9, width: 10, height: 10, fill: colr }));
+          svg.appendChild(sv("text", { x: lx + 15, y: ly, "font-size": 11, fill: "#222" }, o.q.name + " (median " + f1(o.med, 0) + " ev/s, " + o.flags.filter(Boolean).length + " flagged)"));
+        });
+        return svg;
+      }
+      let qcBars = null;
+      function renderQC() {
+        qcHost.textContent = "";
+        const t = activeTube();
+        if (!t) return;
+        fillQcChans();
+        const pw = pairwiseSvg(t);
+        qcPairSvg = pw;
+        const pairBar = F.exportBar(() => qcPairSvg, "fcs-pairwise-matrix", []);
+        qcHost.appendChild(h("div", { class: "card fcs-qc-card" }, h("h3", null, "N \u00d7 N pairwise channel matrix"),
+          h("p", { class: "fig-hint" }, "Histograms on the diagonal and pseudocolour density off it, for " + t.name + " (" + (state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "all events") + "). Pick up to 6 channels in the panel on the left; use it to spot channel pairs that correlate through spillover."),
+          pw ? h("div", { class: "fig-stage" }, pw) : h("p", { class: "hint" }, "Tick at least two channels."), pw ? pairBar : null,
+          h("details", { class: "fig-hint fcs-scope", open: window.innerWidth >= 640 ? "open" : null }, h("summary", null, XK.ui.glyph("info", 14), h("span", null, "Scope and limits")),
+            h("span", { class: "fcs-scope-text" }, "Scope: an overview of at most 2,500 drawn events per panel, with density from every event of the population. It shows relationships by eye and does not estimate spillover; use the Compensation panel for that."))));
+        const ssmHost = h("div", { class: "card fcs-qc-card" }, h("h3", null, "Spillover and SSM heatmap"));
+        if (state.ssm) {
+          const hv = ssmHeatSvg(state.ssm);
+          ssmHost.append(h("div", { class: "fig-stage" }, hv), F.exportBar(() => hv, "fcs-ssm-heatmap", []),
+            h("p", { class: "fig-hint" }, "Spillover Spreading Matrix after Nguyen et al., Cytometry Part A 2013 (doi:10.1002/cyto.a.22251): row = stain, column = detector; darker cells mean more spreading error. Computed on " + (state.ssm.compensated ? "compensated" : "uncompensated") + " single-stain controls."));
+        } else ssmHost.append(h("p", { class: "fig-hint" }, "Tag two or more FCS samples as Single-Stain controls, choose each stained channel, then use Compensation panel \u2192 Spillover Spreading (SSM) \u2192 Compute. The heatmap appears here."));
+        qcHost.appendChild(ssmHost);
+        const er = eventRateSvg();
+        const erHost = h("div", { class: "card fcs-qc-card" }, h("h3", null, "Event-rate time QC"));
+        if (er) erHost.append(h("div", { class: "fig-stage" }, er), F.exportBar(() => er, "fcs-event-rate", []),
+          h("p", { class: "fig-hint" }, "Events per second in 50 equal time bins for every FCS sample. Red rings mark bins below half or above twice that sample's median rate (clogs, bubbles, pressure changes). Scope: a steady rate says nothing about signal drift; use Time Kinetics in Gate & Plot for that. Time is in seconds from $TIMESTEP when the file gives it."));
+        else erHost.append(h("p", { class: "fig-hint" }, "None of the loaded FCS samples has a Time channel."));
+        qcHost.appendChild(erHost);
+      }
+
+      // ---------- Figure Studio ----------
+      const FIG = XK.fcsFigure;
+      state.studio = { layout: "strip", mm: 175, rows: 1, panelType: "density", letters: true, stats: true, median: false, marker: true, pop: undefined, zoom: "fit", full: false };
+      let studioSvg = null;
+      const studioHost = h("div", { class: "fcs-studio" });
+      const paperHost = h("div", { class: "fcs-paper" });
+      const legendBox = h("div", { class: "card fcs-legend-card" });
+      const axisSpec = (col, c, sp) => {
+        const v = G.axisView(col, sp.kind, sp.cof, c.range);
+        return { sp, f: G.transformFn(sp.kind, sp.cof), lo: v[0], hi: v[1], ticks: G.axisTicks(sp.kind, sp.cof, v[0], v[1]) };
+      };
+      const specMatches = (a, b) => FIG.sameSpec(a || null, b || null);
+      /** Parent-population panel spec for one gate-hierarchy node of the active sample. */
+      function nodePanel(t, node) {
+        const gs = node.gateIds.map((id) => state.gates.find((q) => q.id === id)).filter(Boolean);
+        const first = gs[0], hist = first.type === "interval" || first.type === "time";
+        const pm = state.mode;
+        return { t, parentGate: node.parentGate, x: node.x, y: node.y, tx: node.tx, ty: node.ty, hist, gates: gs, mode: hist ? "hist" : (["pseudocolor", "contour", "filled", "zebra", "kde"].includes(pm) ? pm : "pseudocolor"),
+          title: node.parentGate ? (state.gates.find((q) => q.id === node.parentGate) || {}).name || "Population" : "All events" };
+      }
+      function drawPanel(root, p, r, ctx) {
+        const fs = ctx.fs, ml = Math.round(fs * 3.9), mb = Math.round(fs * 3.4), mt = Math.round(fs * 1.9), mr = 6;
+        const box = { l: r.x + ml, t: r.y + mt, w: r.w - ml - mr, h: r.h - mt - mb };
+        const g = sv("g", { class: "fcs-panel" });
+        root.appendChild(g);
+        const t = p.t, cols = columnsOf(t).columns;
+        const xi = chanIndex(t.ds, p.x), yi = p.y ? chanIndex(t.ds, p.y) : -1;
+        const label = (c) => (ctx.marker ? FIG.axisLabel(c) : c.name);
+        if (p.title) {
+          const room = Math.max(6, Math.floor((r.w - fs * 2.4) / (fs * 0.56)));
+          const tt = p.title.length > room ? p.title.slice(0, room - 1) + "\u2026" : p.title;
+          g.appendChild(sv("text", { x: r.x + r.w / 2, y: r.y + fs * 1.15, "text-anchor": "middle", "font-size": fs, "font-weight": 700, fill: "#111" }, tt));
+        }
+        if (ctx.letters) g.appendChild(sv("text", { x: r.x + 1, y: r.y + fs * 1.15, "font-size": fs * 1.35, "font-weight": 700, fill: "#111" }, FIG.panelLetter(ctx.index)));
+        const hist = p.hist || p.mode === "hist";
+        if (xi < 0 || (!hist && yi < 0)) { g.appendChild(sv("text", { x: box.l + box.w / 2, y: box.t + box.h / 2, "text-anchor": "middle", "font-size": fs, fill: "#666" }, "channel not in this sample")); return; }
+        const cx = t.ds.channels[xi], cy = yi >= 0 ? t.ds.channels[yi] : null;
+        const ax = p.ax || axisSpec(cols[xi], cx, p.tx || spec(cx));
+        const ay = hist ? { lo: 0, hi: 105, ticks: [0, 50, 100].map((v) => ({ pos: v, major: true, text: String(v) })) } : (p.ay || axisSpec(cols[yi], cy, p.ty || spec(cy)));
+        const X = (v) => box.l + ((v - ax.lo) / (ax.hi - ax.lo)) * box.w, Y = (v) => box.t + box.h - ((v - ay.lo) / (ay.hi - ay.lo)) * box.h;
+        g.appendChild(sv("rect", { x: box.l, y: box.t, width: box.w, height: box.h, fill: "#fff", stroke: "#1a1a1a", "stroke-width": 0.8 }));
+        const mask = p.parentGate ? popMask(t, p.parentGate) : null;
+        if (hist) {
+          const hs = FIG.modal(G.histogram(cols[xi], mask, ax.f, ax.lo, ax.hi, 100, "mode"));
+          const d = Array.from(hs).map((v, k) => (k ? "L" : "M") + (box.l + ((k + 0.5) / 100) * box.w).toFixed(1) + "," + Y(v).toFixed(1)).join("");
+          g.appendChild(sv("path", { d: d + "L" + (box.l + box.w) + "," + Y(0) + "L" + box.l + "," + Y(0) + "Z", fill: "#2b6cb0", "fill-opacity": 0.25, stroke: "#2b6cb0", "stroke-width": 1 }));
+        } else {
+          const idx = G.subsampleIndices(t.ds.count, 6000), xs = [], ys = [], ex = [], ey = [];
+          for (let e = 0; e < t.ds.count; e++) {
+            if (mask && !mask[e]) continue;
+            const a = ax.f(cols[xi][e]), b = ay.f(cols[yi][e]);
+            if (a >= ax.lo && a <= ax.hi && b >= ay.lo && b <= ay.hi) { ex.push(a); ey.push(b); }
+          }
+          for (let k = 0; k < idx.length; k++) {
+            const e = idx[k];
+            if (mask && !mask[e]) continue;
+            const a = ax.f(cols[xi][e]), b = ay.f(cols[yi][e]);
+            if (a >= ax.lo && a <= ax.hi && b >= ay.lo && b <= ay.hi) { xs.push(a); ys.push(b); }
+          }
+          const dens = G.kdeGrid(ex, ey, ax.lo, ax.hi, ay.lo, ay.hi, KDE_BINS, KDE_BINS);
+          if (dens.max > 0) paintDensity(g, { mode: p.mode, xs, ys, dens, ax, ay, X, Y, box, pt: 1.3 });
+        }
+        // axes
+        const gf = fs - 1.3;
+        for (const tk of ax.ticks) {
+          const x = X(tk.pos);
+          g.appendChild(sv("line", { x1: x, x2: x, y1: box.t + box.h, y2: box.t + box.h + (tk.major ? 3.5 : 2), stroke: "#1a1a1a", "stroke-width": 0.7 }));
+          if (tk.major) tickLabel(g, tk, x, box.t + box.h + gf + 4, "middle", gf);
+        }
+        for (const tk of ay.ticks) {
+          const y = Y(tk.pos);
+          g.appendChild(sv("line", { x1: box.l - (tk.major ? 3.5 : 2), x2: box.l, y1: y, y2: y, stroke: "#1a1a1a", "stroke-width": 0.7 }));
+          if (tk.major) tickLabel(g, tk, box.l - 5, y + gf * 0.35, "end", gf);
+        }
+        g.appendChild(sv("text", { x: box.l + box.w / 2, y: r.y + r.h - 2, "text-anchor": "middle", "font-size": fs, fill: "#111" }, label(cx)));
+        g.appendChild(sv("text", { x: r.x + fs * 0.9, y: box.t + box.h / 2, "text-anchor": "middle", "font-size": fs, fill: "#111", transform: "rotate(-90 " + (r.x + fs * 0.9) + " " + (box.t + box.h / 2) + ")" }, hist ? "% of max" : label(cy)));
+        // gates with their statistics
+        const masks = masksFor(t), mi = ctx.mfi >= 0 ? ctx.mfi : -1;
+        const stat = (q) => {
+          const m = masks.get(q.id);
+          const pc = m && m.parentCount ? (m.count / m.parentCount) * 100 : NaN;
+          const lines = [];
+          if (ctx.stats) lines.push(q.name + " " + (isFinite(pc) ? (pc >= 99.995 ? "100" : pc.toFixed(1)) : "n/a") + "%");
+          if (ctx.median && mi >= 0 && m) { const cs = G.channelStats(cols[mi], m.mask); lines.push("Median " + f1(cs.median, 0)); }
+          return lines;
+        };
+        const put = (lines, x, y, anchor, col) => {
+          lines.forEach((ln, k) => {
+            const est = ln.length * (fs - 1.5) * 0.56;
+            let tx = x;
+            if (anchor === "start") tx = Math.max(box.l + 2, Math.min(x, box.l + box.w - est - 2)); else tx = Math.min(box.l + box.w - 2, Math.max(x, box.l + est + 2));
+            g.appendChild(sv("text", { x: tx, y: y + k * (fs - 0.5), "text-anchor": anchor, "font-size": fs - 1.5, fill: col, style: "paint-order:stroke;stroke:#fff;stroke-width:2.2px;stroke-linejoin:round" }, ln));
+          });
+        };
+        const drawn = new Set();
+        for (const q of p.gates) {
+          if (!hist && q.y !== p.y) continue;
+          if (!specMatches(q.tx, p.tx || spec(cx)) || (!hist && q.ty && !specMatches(q.ty, p.ty || spec(cy)))) continue;
+          const col = q.color || "#111111", st = { stroke: col, "stroke-width": 1.1, fill: col, "fill-opacity": 0.05 };
+          let lx = 0, ly = 0, anchor = "start";
+          if (q.type === "rect") { g.appendChild(sv("rect", Object.assign({ x: X(q.rect.x0), y: Y(q.rect.y1), width: X(q.rect.x1) - X(q.rect.x0), height: Y(q.rect.y0) - Y(q.rect.y1) }, st))); lx = X(q.rect.x0) + 2; ly = Y(q.rect.y1) + fs; }
+          else if (q.type === "poly") { g.appendChild(sv("polygon", Object.assign({ points: q.poly.map((pt) => X(pt[0]).toFixed(1) + "," + Y(pt[1]).toFixed(1)).join(" ") }, st))); const top = q.poly.reduce((a, b) => (b[1] > a[1] ? b : a)); lx = X(top[0]); ly = Y(top[1]) - 3; }
+          else if (q.type === "interval" || q.type === "time") { g.appendChild(sv("rect", Object.assign({ x: X(q.interval.lo), y: box.t + 2, width: Math.max(1, X(q.interval.hi) - X(q.interval.lo)), height: box.h - 2 }, st))); lx = X(q.interval.lo) + 2; ly = box.t + fs + 2; }
+          else if (q.type === "quad") {
+            const key = q.parent + "|" + q.quad.sx + "|" + q.quad.sy;
+            if (!drawn.has(key)) {
+              drawn.add(key);
+              g.appendChild(sv("line", { x1: X(q.quad.sx), x2: X(q.quad.sx), y1: box.t, y2: box.t + box.h, stroke: col, "stroke-width": 1.1 }));
+              g.appendChild(sv("line", { x1: box.l, x2: box.l + box.w, y1: Y(q.quad.sy), y2: Y(q.quad.sy), stroke: col, "stroke-width": 1.1 }));
+            }
+            const n = q.quad.q, left = n === 1 || n === 4, top = n === 1 || n === 2;
+            anchor = left ? "start" : "end"; lx = left ? box.l + 3 : box.l + box.w - 3; ly = top ? box.t + fs : box.t + box.h - 4 - (stat(q).length - 1) * (fs - 0.5);
+          } else continue;
+          put(stat(q), lx, ly, anchor, "#111");
+        }
+      }
+      function arrowHead(root, x, y) { root.appendChild(sv("path", { d: "M" + (x - 5) + "," + (y - 3.5) + "L" + x + "," + y + "L" + (x - 5) + "," + (y + 3.5), fill: "none", stroke: "#555", "stroke-width": 1 })); }
+
+      /** Build the figure for the current Studio settings. Returns {svg, info, note} or {empty}. */
+      function buildFigure() {
+        const S = state.studio, t = activeTube();
+        const fs = 9.3;
+        let L, panels = [], note = "", samples = [t];
+        if (S.layout === "strip" || S.layout === "tree") {
+          const nodes = S.layout === "strip" ? FIG.stripNodes(state.gates, state.activeGate) : FIG.panelNodes(state.gates);
+          if (!nodes.length) return { empty: "Draw at least one gate in Gate & Plot (or use Quick-Suggest Starter Gates), then come back: the Studio lays your gating hierarchy out as a figure." };
+          L = S.layout === "strip" ? FIG.stripLayout(nodes.length, S.mm) : FIG.treeLayout(nodes, S.mm);
+          panels = nodes.map((n) => nodePanel(t, n));
+        } else {
+          const cx = chanOf(state.xName), cy = chanOf(state.yName);
+          if (!cx || (!cy && S.panelType === "density")) return { empty: "Choose X and Y channels in Gate & Plot first." };
+          samples = state.tubes.filter((q) => chanIndex(q.ds, cx.name) >= 0 && (S.panelType === "hist" || chanIndex(q.ds, cy.name) >= 0));
+          if (!samples.length) return { empty: "No loaded FCS sample has the selected channels." };
+          const popId = S.pop === undefined ? state.activeGate : (S.pop || null);
+          const hist = S.panelType === "hist";
+          const t0 = samples.includes(t) ? t : samples[0];
+          const c0 = columnsOf(t0).columns;
+          const ax = axisSpec(c0[chanIndex(t0.ds, cx.name)], t0.ds.channels[chanIndex(t0.ds, cx.name)], spec(cx));
+          const ay = hist ? null : axisSpec(c0[chanIndex(t0.ds, cy.name)], t0.ds.channels[chanIndex(t0.ds, cy.name)], spec(cy));
+          const gs = state.gates.filter((q) => (q.parent || null) === popId && q.type !== "bool" && q.x === cx.name && (hist ? (q.type === "interval" || q.type === "time") : q.y === (cy && cy.name)));
+          const mode = hist ? "hist" : (["pseudocolor", "contour", "filled", "zebra", "kde"].includes(state.mode) ? state.mode : "pseudocolor");
+          const popName = popId ? (state.gates.find((q) => q.id === popId) || {}).name : "All events";
+          L = FIG.matrixLayout(samples.length, S.rows, S.mm);
+          panels = samples.map((q) => ({ t: q, parentGate: popId, x: cx.name, y: hist ? null : cy.name, tx: spec(cx), ty: hist ? null : spec(cy), ax, ay, hist, gates: gs, mode, title: q.name }));
+          if (L.cellW < 90) note = "Panels are narrow at this width: choose a wider print width or 2 rows.";
+          void popName;
+        }
+        const Wd = L.width, Ht = Math.ceil(L.height + 6);
+        const svg = sv("svg", { xmlns: NS, width: S.mm + "mm", height: (Ht / FIG.MM).toFixed(2) + "mm", viewBox: "0 0 " + Wd + " " + Ht, role: "img", "font-family": "Arial, Helvetica, sans-serif", class: "fcs-plot fcs-figure" });
+        svg.appendChild(sv("rect", { width: Wd, height: Ht, fill: "#ffffff" }));
+        const body = sv("g", { transform: "translate(0,3)" });
+        svg.appendChild(body);
+        const mfi = state.mfi ? chanIndex(t.ds, state.mfi) : -1;
+        L.connectors.forEach((c) => {
+          if (c.type === "arrow") { body.appendChild(sv("line", { x1: c.x1, x2: c.x2 - 5, y1: c.y, y2: c.y, stroke: "#555", "stroke-width": 1 })); arrowHead(body, c.x2, c.y); }
+          else { body.appendChild(sv("path", { d: c.d, fill: "none", stroke: "#555", "stroke-width": 1 })); arrowHead(body, c.arrow.x, c.arrow.y); }
+        });
+        panels.forEach((p, i) => {
+          const pm = Object.assign({}, p);
+          drawPanel(body, pm, L.panels[i], { fs, index: i, letters: S.letters, stats: S.stats, median: S.median, marker: S.marker, mfi: pm.t === t ? mfi : (state.mfi ? chanIndex(pm.t.ds, state.mfi) : -1) });
+        });
+        // facts for the legend
+        const chanSet = [], tfSet = [], gateInfo = [], seenG = new Set();
+        panels.forEach((p) => {
+          [p.x, p.y].forEach((n) => { if (!n) return; const c = p.t.ds.channels.find((q) => q.name === n); if (c) { const lb = S.marker ? FIG.axisLabel(c) : c.name; if (!chanSet.includes(lb)) chanSet.push(lb); } });
+          [[p.x, p.tx], [p.y, p.ty]].forEach(([n, sp]) => { if (!n) return; const c = p.t.ds.channels.find((q) => q.name === n); const s2 = sp || (c ? spec(c) : null); if (!c || !s2) return; const txt = c.name + " " + (s2.kind === "asinh" ? "asinh(x / " + s2.cof + ")" : s2.kind === "log10" ? "log10" : "linear"); if (!tfSet.includes(txt)) tfSet.push(txt); });
+          const mk = masksFor(p.t);
+          p.gates.forEach((q) => { if (seenG.has(q.id)) return; seenG.add(q.id); const m = mk.get(q.id); const par = q.parent ? (state.gates.find((x) => x.id === q.parent) || {}).name : "all events"; gateInfo.push({ name: q.name, parent: par, pctParent: m && m.parentCount ? (m.count / m.parentCount) * 100 : NaN, events: m ? m.count : 0 }); });
+        });
+        const cmx = compMatrix(t);
+        const info = { layout: S.layout, widthMm: S.mm, panels: panels.length, samples: samples.map((q) => ({ name: q.name, events: q.ds.count })), gates: gateInfo, channels: chanSet, transforms: tfSet,
+          compensation: state.comp && cmx && columnsOf(t).applied ? (state.compSource === "embedded" ? "the spillover matrix stored in each file ($SPILLOVER) was applied to the linear values" : "an imported or single-stain-derived matrix was applied to the linear values") : "none applied (raw detector values)",
+          modal: panels.some((p) => p.hist), stats: { pct: S.stats, median: S.median }, mfiChannel: state.mfi, software: "Xook (xook.uk)" };
+        return { svg, info, note };
+      }
+
+      const studioZoomLbl = h("span", { class: "fcs-zoomlbl" });
+      function applyZoom() {
+        const S = state.studio, inner = paperHost.firstChild;
+        if (!inner) return;
+        const W0 = FIG.widthPx(S.mm);
+        inner.style.width = S.zoom === "fit" ? "100%" : Math.round(W0 * S.zoom) + "px";
+        studioZoomLbl.textContent = S.zoom === "fit" ? "Fit" : Math.round(S.zoom * 100) + "%";
+        studioHost.classList.toggle("is-full", S.full);
+      }
+      const zbtn = (label, fn, title) => { const b = h("button", { type: "button", class: "btn", title: title || null, "aria-label": title || label }, label); b.addEventListener("click", fn); return b; };
+      const studioBar = F.exportBar(() => studioSvg, "fcs-figure", [], { pinLabel: "Send to Figure Assembler \u2192" });
+      const legendBody = h("div", { class: "fcs-legend-text" });
+      let legendPlain = "";
+      const studioHead = h("div", { class: "fcs-studio-head" },
+        h("div", { class: "fcs-zoom", role: "group", "aria-label": "Zoom" },
+          zbtn("Fit", () => { state.studio.zoom = "fit"; applyZoom(); }, "Fit to width"), zbtn("100%", () => { state.studio.zoom = 1; applyZoom(); }, "True size"),
+          zbtn("+", () => { const z = state.studio.zoom === "fit" ? 1 : state.studio.zoom; state.studio.zoom = Math.min(4, +(z * 1.25).toFixed(3)); applyZoom(); }, "Zoom in"),
+          zbtn("\u2212", () => { const z = state.studio.zoom === "fit" ? 1 : state.studio.zoom; state.studio.zoom = Math.max(0.25, +(z / 1.25).toFixed(3)); applyZoom(); }, "Zoom out"), studioZoomLbl,
+          zbtn("Fullscreen", () => { state.studio.full = !state.studio.full; applyZoom(); }, "Full-screen preview (Esc to leave)")),
+        studioBar);
+      const copyLegend = btn("Copy Legend", async () => {
+        try { await navigator.clipboard.writeText(legendPlain); toast("Legend copied"); } catch (e) { toast("Could not copy: select the legend text instead"); }
+      }, "btn-primary");
+      legendBox.append(h("h3", null, "MIFlowCyt methods and figure legend"), legendBody, h("p", { class: "tally-actions" }, copyLegend),
+        h("p", { class: "fig-hint" }, "Generated from the files and settings on screen. Square brackets mark what an FCS file cannot tell Xook; fill them in before you submit."));
+      studioHost.append(studioHead, paperHost, legendBox);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.studio.full) { state.studio.full = false; applyZoom(); } });
+      function renderStudio() {
+        stage.textContent = "";
+        stage.appendChild(studioHost);
+        paperHost.textContent = "";
+        studioSvg = null;
+        let res;
+        try { res = buildFigure(); } catch (e) { res = { empty: "Could not build this figure: " + e.message }; }
+        if (res.empty) { paperHost.appendChild(h("div", { class: "fcs-paper-inner" }, h("p", { class: "hint" }, res.empty))); legendBody.textContent = ""; legendPlain = ""; applyZoom(); return; }
+        studioSvg = res.svg;
+        paperHost.appendChild(h("div", { class: "fcs-paper-inner" }, res.svg));
+        legendPlain = FIG.legend(res.info);
+        legendBody.textContent = "";
+        legendPlain.split("\n\n").forEach((para) => legendBody.appendChild(h("p", null, para)));
+        if (res.note) legendBody.appendChild(h("p", { class: "fig-hint" }, res.note));
+        applyZoom();
+      }
+      const studioChanged = () => { if (state.tab === "studio") renderStudio(); };
+      const layoutCards = h("div", { class: "fcs-layoutcards", role: "group", "aria-label": "Figure layout" });
+      const LAYOUTS = [
+        ["strip", "Sequential Gating Strip", "All Events \u2192 Cells \u2192 Singlets \u2192 Target", [["rect", { x: 1, y: 6, width: 6, height: 6 }], ["rect", { x: 9, y: 6, width: 6, height: 6 }], ["rect", { x: 17, y: 6, width: 6, height: 6 }], ["path", { d: "M7.5 9H8.8M15.5 9H16.8" }]]],
+        ["tree", "Hierarchical Gating Tree", "Branches with connector lines", [["rect", { x: 1, y: 8, width: 6, height: 6 }], ["rect", { x: 16, y: 2, width: 6, height: 6 }], ["rect", { x: 16, y: 14, width: 6, height: 6 }], ["path", { d: "M7 11H11V5H16M11 11V17H16" }]]],
+        ["matrix", "Synchronized Sample Matrix", "1\u00d7N or 2\u00d7N, locked axes", [["rect", { x: 1, y: 2, width: 6, height: 6 }], ["rect", { x: 9, y: 2, width: 6, height: 6 }], ["rect", { x: 17, y: 2, width: 6, height: 6 }], ["rect", { x: 1, y: 11, width: 6, height: 6 }], ["rect", { x: 9, y: 11, width: 6, height: 6 }], ["rect", { x: 17, y: 11, width: 6, height: 6 }]]],
+      ];
+      const layoutBtns = LAYOUTS.map(([k, name, desc, shapes]) => {
+        const ic = sv("svg", { viewBox: "0 0 24 22", width: 36, height: 30, "aria-hidden": "true", focusable: "false", fill: "none", stroke: "currentColor", "stroke-width": 1.2 });
+        shapes.forEach(([tag, a]) => ic.appendChild(sv(tag, a)));
+        const b = h("button", { type: "button", class: "fcs-layoutcard", "data-layout": k }, ic, h("span", { class: "fcs-lc-text" }, h("b", null, name), h("small", null, desc)));
+        b.addEventListener("click", () => { state.studio.layout = k; syncStudioControls(); studioChanged(); });
+        layoutCards.appendChild(b);
+        return [k, b];
+      });
+      const widthRow = h("div", { class: "fcs-pills fcs-widths", role: "group", "aria-label": "Print width" });
+      const widthBtns = FIG.WIDTHS.map((w) => {
+        const b = h("button", { type: "button", class: "fcs-pill" }, h("span", null, w.label));
+        b.addEventListener("click", () => { state.studio.mm = w.mm; syncStudioControls(); studioChanged(); });
+        widthRow.appendChild(b);
+        return [w.mm, b];
+      });
+      const rowsSel = sel("1", [{ value: "1", label: "1 \u00d7 N (one row)" }, { value: "2", label: "2 \u00d7 N (two rows)" }], () => { state.studio.rows = Number(rowsSel.value); studioChanged(); });
+      const ptypeSel = sel("density", [{ value: "density", label: "2D density (X and Y channels)" }, { value: "hist", label: "Histogram, modal 100% (X channel)" }], () => { state.studio.panelType = ptypeSel.value; studioChanged(); });
+      const popSel = sel("", [{ value: "", label: "All events" }], () => { state.studio.pop = popSel.value; studioChanged(); });
+      const matrixFields = h("div", { class: "fcs-opts1" }, F.field("Matrix rows", rowsSel), F.field("Panel type", ptypeSel), F.field("Population shown", popSel));
+      const chk = (label, key) => F.checkbox(label, state.studio[key], (e) => { state.studio[key] = e.target.checked; studioChanged(); });
+      const studioPane = h("section", { class: "card fcs-pane fcs-studio-pane", role: "tabpanel" }, h("h3", null, "Figure Studio"), layoutCards, matrixFields,
+        h("p", { class: "fcs-pill-title" }, "Print width"), widthRow,
+        h("div", { class: "fig-checks" }, chk("Marker (Fluorochrome) axis labels", "marker"), chk("Gate name + % parent", "stats"), chk("Median MFI of gate", "median"), chk("Panel letters A, B, C\u2026", "letters")),
+        h("p", { class: "fig-hint" }, "Strip and tree use the active FCS sample and the gates you drew; the matrix uses every loaded sample with the X and Y channels, scales and gates of Gate & Plot. 2D panels follow the 2D plot pill you picked there."));
+      studioPane.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"));
+      function syncStudioControls() {
+        const S = state.studio;
+        layoutBtns.forEach(([k, b]) => { b.classList.toggle("is-on", S.layout === k); b.setAttribute("aria-pressed", S.layout === k ? "true" : "false"); });
+        widthBtns.forEach(([mm, b]) => { b.classList.toggle("is-on", S.mm === mm); b.setAttribute("aria-pressed", S.mm === mm ? "true" : "false"); });
+        matrixFields.hidden = S.layout !== "matrix";
+        setOptions(popSel, [{ value: "", label: "All events" }].concat(state.gates.filter((q) => q.type !== "bool").map((q) => ({ value: q.id, label: q.name }))), S.pop === undefined ? (state.activeGate || "") : S.pop);
+      }
+
       // ---------- frame ----------
       const demoRow = h("p", { class: "tally-actions fcs-demos" }, btn("Demo: PBMC + FMO (simulated)", () => loadDemo("pbmc"), "btn-primary"), btn("Demo: Annexin V / PI (simulated)", () => loadDemo("apoptosis")),
         btn("Demo: Cell cycle (simulated)", () => loadDemo("cycle")), btn("Demo: CFSE dilution (simulated)", () => loadDemo("dye")));
-      const tabDefs = [["plot", "Plot"], ["comp", "Compensation"], ["gates", "Gates"], ["fit", "Fit"], ["cluster", "UMAP + SOM"]];
-      const tabBar = h("div", { class: "fcs-tabs", role: "tablist", "aria-label": "Control panel" });
+      // Five task-oriented workspaces. state.tab keeps the finer-grained id the rest of the tool uses
+      // (plot and gates share the Gate & Plot workspace).
+      const WS = [["gate", "1. Gate & Plot", "plot"], ["qc", "2. QC & Comp", "comp"], ["fit", "3. Fit", "fit"], ["highdim", "4. High-Dim", "cluster"], ["studio", "5. Figure Studio", "studio"]];
+      const WS_OF = { plot: "gate", gates: "gate", comp: "qc", fit: "fit", cluster: "highdim", studio: "studio" };
+      const tabBar = h("div", { class: "fcs-tabs fcs-wsbar fcs-loaded-only", role: "tablist", "aria-label": "Workspace" });
       const tabBtns = {};
       const panes = {
         plot: h("section", { class: "card fcs-pane", role: "tabpanel" }, h("h3", null, "Plot"),
-          h("div", { class: "fcs-opts1" }, F.field("Plot type", modeSel), layoutField, cmpField, F.field("X channel", xSel), h("div", { class: "fcs-swaprow" }, swapBtn), F.field("Y channel", ySel),
+          pillBox, h("div", { class: "fcs-opts1" }, Object.assign(F.field("Plot type", modeSel), { hidden: true }), layoutField, cmpField, bgQuick, F.field("X channel", xSel), h("div", { class: "fcs-swaprow" }, swapBtn), F.field("Y channel", ySel),
             F.field("X scale", xKind), F.field("Y scale", yKind)),
           h("div", { class: "fcs-opts2" }, F.field("X cofactor", xCof), F.field("Y cofactor", yCof)),
           h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), F.field("MFI channel", mfiSel), ptSlider.el, labelsBox)),
@@ -1792,14 +2330,24 @@
           h("p", { class: "tally-actions" }, tplExport, tplImport, tplFile)),
         fit: h("section", { class: "card fcs-pane", role: "tabpanel" }, fitPane),
         cluster: h("section", { class: "card fcs-pane", role: "tabpanel" }, clPane),
+        studio: studioPane,
       };
       function applyTab() {
-        tabDefs.forEach(([k]) => { const on = state.tab === k; tabBtns[k].setAttribute("aria-selected", on ? "true" : "false"); tabBtns[k].classList.toggle("is-on", on); panes[k].hidden = !on; });
+        const ws = WS_OF[state.tab] || "gate";
+        WS.forEach(([k]) => { const on = ws === k; tabBtns[k].setAttribute("aria-selected", on ? "true" : "false"); tabBtns[k].classList.toggle("is-on", on); });
+        panes.plot.hidden = panes.gates.hidden = ws !== "gate";
+        panes.comp.hidden = ws !== "qc"; panes.fit.hidden = ws !== "fit"; panes.cluster.hidden = ws !== "highdim"; panes.studio.hidden = ws !== "studio";
+        WS.forEach(([k]) => root.classList.toggle("fcs-ws-" + k, ws === k));
         if (typeof clHost !== "undefined") renderCluster();
       }
-      tabDefs.forEach(([k, label]) => {
+      WS.forEach(([k, label, rep]) => {
         const b = h("button", { type: "button", role: "tab", class: "fcs-tab" }, label);
-        b.addEventListener("click", () => { const was = state.tab; state.tab = k; applyTab(); if (was === "cluster" || k === "cluster") draw(); });
+        b.addEventListener("click", () => {
+          if (WS_OF[state.tab] === k) return;
+          state.tab = rep; applyTab();
+          if (k === "studio") syncStudioControls();
+          draw();
+        });
         tabBtns[k] = b; tabBar.appendChild(b);
       });
       const exportBar = F.exportBar(exportSvg, "fcs-plot", [], { source: () => sourceData() });
@@ -1809,9 +2357,10 @@
       const toolbar = h("div", { class: "fcs-toolbar fcs-loaded-only" }, starterBtn, timeBtn, toolRow, deleteBtn);
       stepsEl.classList.add("fcs-loaded-only");
       badgeEl.classList.add("fcs-loaded-only");
+      root.appendChild(tabBar);
       const wrap = F.frame(root, {
-        controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, tabBar, panes.plot, panes.comp, panes.gates, panes.fit, panes.cluster)],
-        stage: [stripWrap, concatHost, errorEl, stepsEl, badgeEl, h("div", { class: "fcs-sticky" }, crumbs, toolbar, statusEl, stage, legendEl)],
+        controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, panes.fit, panes.cluster, panes.studio)],
+        stage: [stripWrap, concatHost, errorEl, stepsEl, badgeEl, h("div", { class: "fcs-sticky" }, crumbs, toolbar, statusEl, stage, legendEl), qcHost],
         below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
       });
       wrap.classList.add("fcs-wrap");

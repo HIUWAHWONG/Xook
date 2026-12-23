@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.9.0";
+  root.XK.version = "5.10.0";
   root.XK.updates = [
+    {
+      "version": "5.10.0",
+      "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "is reorganised into five task workspaces (Gate & Plot, QC & Comp, Fit, High-Dim, Figure Studio) with plot-type pills and three new views…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "5.9.0",
       "date": "2026-12-23",
@@ -53,13 +60,6 @@
       "title": "ROC curve & AUC analyzer",
       "text": "draws the ROC curve for a control and a case column, reports AUC with DeLong and Hanley&ndash;McNeil intervals and a test against 0.5…",
       "href": "#/roc-auc"
-    },
-    {
-      "version": "5.4.0",
-      "date": "2026-12-22",
-      "title": "Western blot normalization",
-      "text": "takes one row per band (sample, group, protein, intensity, background), subtracts background, divides each target by the loading control in…",
-      "href": "#/gel-densitometry"
     }
   ];
   root.XK.recentTools = ["fcs-viewer"];
