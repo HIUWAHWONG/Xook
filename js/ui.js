@@ -457,8 +457,64 @@
     return svg;
   }
 
+  // ---- Compact workbench: pills, unit pills and a two-column layout with a schematic above the result ----
+  /** A row of pill buttons. options: [{value, label, title}]; set(value) marks the active one; onPick(value) runs on a click. */
+  function pills(label, options, onPick, cls) {
+    const el = h("div", { class: "wb-pills" + (cls ? " " + cls : ""), role: "group", "aria-label": label });
+    const btns = options.map((o) => {
+      const b = h("button", { type: "button", class: "wb-pill", title: o.title || "", "data-v": o.value, "aria-pressed": "false" }, o.label);
+      b.addEventListener("click", () => onPick(o.value));
+      el.appendChild(b);
+      return b;
+    });
+    return { el, btns, set(v) {
+      btns.forEach((b) => { const on = b.dataset.v === String(v); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    } };
+  }
+
+  /**
+   * Unit pills for a numberField: the unit menu stays in the DOM (Share links, saved inputs and the Bench Log read it)
+   * but is hidden, and the pills drive it. A unit outside `list` that arrives from a Share link gets its own pill.
+   */
+  function unitPills(field, list) {
+    const sel = field.select;
+    if (!sel) return null;
+    field.el.classList.add("wb-unit");
+    let group = null;
+    const render = () => {
+      const cur = sel.value, opts = list.includes(cur) ? list : list.concat([cur]);
+      const next = pills(sel.getAttribute("aria-label") || "Unit", opts.map((u) => ({ value: u, label: u === "% (w/v)" ? "%" : u, title: u === "% (w/v)" ? "% (w/v)" : "" })), (u) => {
+        sel.value = u; sel.dispatchEvent(new Event("change", { bubbles: true }));
+      }, "wb-unitpills");
+      next.set(cur);
+      // Units outside the pills stay reachable through the menu behind a "more" pill.
+      if (Array.from(sel.options).some((o) => !opts.includes(o.value))) {
+        const more = h("button", { type: "button", class: "wb-pill wb-more", title: "More units", "aria-label": "More units", "aria-expanded": String(field.el.classList.contains("wb-more-open")) }, "\u2026");
+        more.addEventListener("click", () => { const on = field.el.classList.toggle("wb-more-open"); more.setAttribute("aria-expanded", String(on)); });
+        next.el.appendChild(more);
+      }
+      if (group) group.el.replaceWith(next.el); else field.el.querySelector(".input-group").after(next.el);
+      group = next;
+    };
+    sel.addEventListener("change", render);
+    render();
+    return { sync: render };
+  }
+
+  /** layout() with a schematic slot above the result, a two-column workbench grid and the compact page header. */
+  function workbench(rootEl, opts) {
+    const result = layout(rootEl, opts);
+    const card = result.parentNode;
+    card.parentNode.classList.add("wb-grid");
+    const diagram = h("div", { class: "wb-diagram" });
+    card.insertBefore(diagram, result);
+    // The shared page header is tightened for these tools only (see the .wb-page rules in app.css).
+    setTimeout(() => { const pg = rootEl.closest && rootEl.closest(".page"); if (pg) pg.classList.add("wb-page"); }, 0);
+    return { result, diagram };
+  }
+
   XK.ui = { theme, h, glyph, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton,
-    formulaBar, metricsFromFormula, benchAlerts, seqClean };
+    formulaBar, metricsFromFormula, benchAlerts, seqClean, pills, unitPills, workbench };
   // Also on XK itself: tools reach for these by name, and they are not only part of a result.
   XK.formulaBar = formulaBar;
   XK.metricsFromFormula = metricsFromFormula;

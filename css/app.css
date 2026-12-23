@@ -2240,13 +2240,21 @@ ol.gt-steps li strong::after { content: ":"; }
 
 /* DNA/RNA sequence converter workspace: compact header, 42/58 split, strand diagram and dense output cards. */
 .sc-page .tool-head { margin-bottom: 10px; gap: 12px; align-items: center; }
+.wb-page .tool-head { margin-bottom: 10px; gap: 12px; align-items: center; }
 .sc-page .tool-head .tile { width: 38px; height: 38px; font-size: 14px; border-radius: 10px; }
+.wb-page .tool-head .tile { width: 38px; height: 38px; font-size: 14px; border-radius: 10px; }
 .sc-page .tool-head h1 { font-size: 22px; margin: 0; }
+.wb-page .tool-head h1 { font-size: 22px; margin: 0; }
 .sc-page .tool-head .lead { font-size: 13px; margin: 2px 0 0; }
+.wb-page .tool-head .lead { font-size: 13px; margin: 2px 0 0; }
 .sc-page .tool-head .crumb { font-size: 11px; }
+.wb-page .tool-head .crumb { font-size: 11px; }
 .sc-page .page-art, .sc-page .tool-head::before, .sc-page .tool-head::after { display: none !important; }
+.wb-page .page-art, .wb-page .tool-head::before, .wb-page .tool-head::after { display: none !important; }
 .sc-page .tool-head { background: none; }
+.wb-page .tool-head { background: none; }
 .sc-page .back { margin-bottom: 6px; }
+.wb-page .back { margin-bottom: 6px; }
 .sc-grid { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); gap: 14px; align-items: start; }
 .sc-input, .sc-out { padding: 14px 16px 16px; min-width: 0; }
 .sc-labelbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 6px; }
@@ -2292,6 +2300,7 @@ ol.gt-steps li strong::after { content: ":"; }
 @media (max-width: 860px) {
   .sc-grid { grid-template-columns: minmax(0, 1fr); }
   .sc-page .tool-head .lead { display: none; }
+  .wb-page .tool-head .lead { display: none; }
 }
 @media (max-width: 560px) {
   .sc-cards { grid-template-columns: minmax(0, 1fr); }
@@ -2339,3 +2348,57 @@ ol.gt-steps li strong::after { content: ":"; }
 .fcs-preview h3, .fcs-quickactions h3 { font-size: 13px; }
 .fcs-preview, .fcs-quickactions { padding: 12px 14px; }
 @media (max-width: 900px) { .fcs-wrap .fcs-plothead.fcs-tbrow { flex-wrap: wrap; } .fcs-plothead .fcs-plothead-r { flex-wrap: wrap; } }
+
+/* ---- Compact two-column workbench: stock dilution, serial dilution and centrifuge speed ---- */
+.wb-page .tool-head { margin-bottom: 10px; }
+.wb-grid { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); align-items: start; gap: 14px; }
+.wb-grid > .card { padding: 14px 16px 16px; min-width: 0; }
+.wb-grid .card-title { font-size: 12px; margin: 0 0 8px; }
+.wb-grid .field { margin-bottom: 10px; }
+.wb-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.wb-pill { font: inherit; font-size: 11.5px; line-height: 1.2; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; min-height: 26px; }
+.wb-pill:hover { border-color: var(--accent); color: var(--accent); }
+.wb-pill.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+.wb-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wb-pill-sub { display: block; font-size: 10px; opacity: .75; }
+.wb-row { margin-bottom: 10px; }
+.wb-row .wb-pills { margin-top: 4px; }
+.wb-rowlabel { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.wb-unit .input-group select { display: none; }
+.wb-unit.wb-more-open .input-group select { display: block; }
+.wb-unit .input-group.has-unit input { border-radius: inherit; }
+.wb-diagram { margin: 0 0 8px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; background: var(--panel); overflow-x: auto; }
+.wb-diagram svg { display: block; width: 100%; height: auto; max-height: 250px; color: var(--text); min-width: 300px; }
+.wb-diagram .wbd-t { font: 11.5px system-ui, sans-serif; fill: currentColor; }
+.wb-diagram .wbd-s { font: 10.5px system-ui, sans-serif; fill: var(--accent); font-weight: 600; }
+.wb-diagram .wbd-b { font-weight: 700; }
+.wb-diagram .wbd-note { font: 10px system-ui, sans-serif; fill: var(--muted); }
+.wb-diagram .wbd-tube { fill: none; stroke: currentColor; stroke-width: 1.4; opacity: .8; }
+.wb-diagram .wbd-tubefill { fill: var(--soft-gray, transparent); stroke: none; }
+.wb-diagram .wbd-stock { fill: var(--accent); opacity: .85; }
+.wb-diagram .wbd-liquid { opacity: .35; }
+.wb-diagram .wbd-dil { fill: var(--accent); opacity: .22; }
+.wb-diagram .wbd-arrow { fill: none; stroke: var(--muted); stroke-width: 1.4; color: var(--muted); }
+.wb-diagram .wbd-arrow2 { stroke-dasharray: 4 3; }
+.wb-diagram .wbd-axis { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 8 3 2 3; }
+.wb-diagram .wbd-dim { stroke: var(--muted); stroke-width: 1.2; }
+.wb-diagram .wbd-dim.wbd-max { stroke: var(--accent); stroke-width: 1.8; }
+.wb-diagram .wbd-guide { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; }
+.wb-diagram .wbd-dot { fill: var(--accent); stroke: var(--panel); stroke-width: 1; }
+.wb-diagram .wbd-callout { fill: var(--soft-gray, transparent); stroke: var(--line); }
+.wb-page .result .steps { margin: 8px 0; padding: 8px 12px 8px 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft-gray, transparent); font-size: 14px; }
+.wb-page .result .steps li { margin: 3px 0; }
+.wb-page .result .table-wrap { max-height: 280px; overflow: auto; }
+.wb-page .result .table-wrap th, .wb-page .result .table-wrap td { padding: 4px 8px; font-size: 12.5px; white-space: nowrap; }
+.wb-note-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wb-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.wb-sumcell { display: flex; flex-direction: column; gap: 1px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.wb-sumname { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.wb-sumcell b { font-size: 15px; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) {
+  .wb-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .wb-summary { grid-template-columns: minmax(0, 1fr); }
+}
+.wb-page .result .table-wrap th { white-space: normal; font-size: 11px; }

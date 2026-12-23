@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.8.0 (2026-12-23)
+
+- The [Stock dilution (C1V1)](#/dilution) calculator is now a compact two-column workbench: C1, V1, C2 and V2 with unit pills and Solve-for pills on the left, and a live mixing schematic (stock + diluent into the final tube, liquid heights proportional to the volumes) above a bench card that says exactly what to pipette.
+- The [Serial dilution](#/serial-dilution) calculator gains 1:2, 1:5, 1:10 and Custom factor pills, a tube-cascade schematic with transfer arrows and a concentration under every tube, and a tube-by-tube table with transfer and diluent volumes and a Copy CSV button.
+- The [Centrifuge speed](#/centrifuge) calculator gains an RPM &rarr; RCF / RCF &rarr; RPM switch, cm/mm radius pills, one-click spins (300, 12,000 and 16,000 &times; g), an optional r<sub>min</sub> field, a rotor cross-section schematic and a side-by-side summary of the force at r<sub>max</sub>, r<sub>av</sub> and r<sub>min</sub>. All formulas are unchanged.
+
 ## 6.7.0 (2026-12-23)
 
 - The [DNA/RNA sequence converter](#/sequence-converter) is now a compact two-column workspace: sequence and a three-card input-strand selector (coding DNA, template DNA, single-stranded RNA) on the left, a clickable strand and base-pairing diagram with copy and FASTA output cards on the right, and Frame +1/+2/+3/All translation pills.
