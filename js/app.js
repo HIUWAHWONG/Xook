@@ -338,9 +338,14 @@
 
   // Shown for a tool that has no entry in js/icons.js yet (tests/home-minimal.test.js keeps that list empty).
   const FALLBACK_ART = '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 12h7M12 8.5v7"/>';
+  // Four soft tints group the categories on the home page: flow and raw-file parsers, cloning and
+  // sequences, solutions and cell culture, then data and lab management.
+  const TINT_IDS = { "fcs-viewer": "flow", "flow-panel": "flow", "flow-cytometry-mfi": "flow", "ab1-viewer": "flow", "plate-reader-parser": "flow" };
+  const TINT_CAT = { "Cloning & PCR": "clone", "Sequences": "clone", "DNA, RNA & protein": "clone", "Solutions & buffers": "sol", "Cell culture & bench": "sol" };
+  const tintOf = (t) => TINT_IDS[t.id] || ((XK.parserGroup || []).indexOf(t.id) >= 0 ? "flow" : 0) || TINT_CAT[t.category] || "data";
   function tile(t, cls) {
     const art = (XK.icons || {})[t.id];
-    const el = h("span", { class: "tile " + catInfo(t.category).cls + (cls ? " " + cls : ""), "aria-hidden": "true" });
+    const el = h("span", { class: "tile " + catInfo(t.category).cls + (cls ? " " + cls : ""), "data-tint": tintOf(t), "aria-hidden": "true" });
     if (art) el.innerHTML = "<svg " + ICON_ATTRS + ">" + art + "</svg>";
     else el.innerHTML = "<svg " + ICON_ATTRS + ">" + FALLBACK_ART + "</svg>";   // every tool gets a line icon, even a new one
     return el;
@@ -355,8 +360,8 @@
     print: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 9V3.5h10V9M7 17.5H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9.5h14a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-2M7 14h10v6.5H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     flask: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 3h6M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.2 15h9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     // The mark is a Maya bar-and-dot numeral: three hollow nodes over a capped bar, which is eight (a monoline "data bus").
-    // Colours come from the --xm-* variables in css/app.css, so one string serves both themes. Source: scripts/render-brand.mjs.
-    mark: '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="0.5" y="0.5" width="31" height="31" rx="8" fill="var(--xm-bg)" stroke="var(--xm-border)"/><g fill="var(--xm-a)"><circle cx="8.2" cy="11.5" r="3.2"/><circle cx="16" cy="11.5" r="3.2"/><circle cx="23.8" cy="11.5" r="3.2"/><rect x="4.5" y="18.5" width="23" height="5.2" rx="2.6"/></g></svg>',
+    // Solid royal blue with white strokes, in both themes. Source: scripts/render-brand.mjs.
+    mark: '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#0066FF"/><g fill="#FFFFFF"><circle cx="8.2" cy="11.5" r="3.2"/><circle cx="16" cy="11.5" r="3.2"/><circle cx="23.8" cy="11.5" r="3.2"/><rect x="4.5" y="18.5" width="23" height="5.2" rx="2.6"/></g></svg>',
     // A microcentrifuge tube: a capped cone, which is what the rack holds.
     tube: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 3.2h8M9 3.2v4.3l2.1 12a1 1 0 0 0 1.8 0L15 7.5V3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     chevron: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 10l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -476,6 +481,28 @@
         h("p", { class: "walk-tools" }, names(w)),
         h("a", { class: "btn btn-primary walk-go", href: w.href }, "Try this workflow \u2192")))));
   }
+
+  // Decorative, text-free backdrop for the home hero: a hairline coordinate grid, a DNA double helix
+  // and UMAP-style clusters. Right-anchored; CSS fades it out towards the headline.
+  const HERO_BACKDROP = (() => {
+    let helix1 = "", helix2 = "", rungs = "";
+    for (let i = 0; i <= 40; i++) {
+      const x = 560 + i * 8.5, a = i * 0.42;
+      const y1 = 120 + Math.sin(a) * 38, y2 = 120 - Math.sin(a) * 38;
+      helix1 += (i ? "L" : "M") + x.toFixed(1) + " " + y1.toFixed(1);
+      helix2 += (i ? "L" : "M") + x.toFixed(1) + " " + y2.toFixed(1);
+      if (i % 3 === 0) rungs += "M" + x.toFixed(1) + " " + y1.toFixed(1) + "V" + y2.toFixed(1);
+    }
+    const dots = (cx, cy, col, pts) => '<g fill="' + col + '" fill-opacity=".34">' + pts.map(([dx, dy, r]) => '<circle cx="' + (cx + dx) + '" cy="' + (cy + dy) + '" r="' + r + '"/>').join("") + "</g>";
+    const blob = [[-14, 6, 3], [-6, -10, 2.6], [4, 4, 3.2], [12, -6, 2.4], [-2, 14, 2.8], [16, 12, 2.2], [-18, -4, 2.2], [6, -16, 2.4], [-10, 18, 2]];
+    return '<svg viewBox="0 0 1000 240" preserveAspectRatio="xMaxYMid slice" focusable="false">' +
+      '<defs><pattern id="hb-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#0F172A" fill-opacity=".5"/></pattern></defs>' +
+      '<rect width="1000" height="240" fill="url(#hb-grid)" opacity=".08"/>' +
+      '<path d="M0 60H1000M0 180H1000M720 0V240" stroke="#0F172A" stroke-opacity=".04" fill="none"/>' +
+      '<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="' + helix1 + '" stroke="#0066FF" stroke-opacity=".18"/><path d="' + helix2 + '" stroke="#06B6D4" stroke-opacity=".18"/><path d="' + rungs + '" stroke="#0D9488" stroke-opacity=".12"/></g>' +
+      dots(780, 60, "#0066FF", blob) + dots(870, 190, "#06B6D4", blob.map(([x, y, r]) => [-x, y, r])) + dots(930, 90, "#0D9488", blob.slice(0, 7)) +
+      "</svg>";
+  })();
 
   // The Flow & Cytometry tab is a shelf across categories, not a category of its own.
   const FLOW_IDS = ["fcs-viewer", "flow-panel", "flow-cytometry-mfi"];
@@ -664,8 +691,9 @@
     }
     return h("div", { class: "page home" },
       h("header", { class: "hero" },
+        h("div", { class: "hero-backdrop", "aria-hidden": "true", html: HERO_BACKDROP }),
         h("div", { class: "hero-top" },
-          h("h1", null, "Read the number. Get it right."),
+          h("h1", null, "Read the number. ", h("span", { class: "hero-accent" }, "Get it right.")),
           (() => {
             // The divider separates two things, so it shows only when both are on screen: no badges
             // or no count (offline, intranet, no cached file) leaves no dangling "|".

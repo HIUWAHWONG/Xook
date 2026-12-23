@@ -27,3 +27,9 @@ test("featured cards stay outside .tool-card so smoke card counts hold", () => {
   assert.match(app, /class: "feature-card"/);
   assert.ok(!/feature-card tool-card/.test(app));
 });
+test("hero backdrop is decorative and the four tints are defined", () => {
+  const app = read("js/app.js"), css = read("css/app.css");
+  assert.match(app, /class: "hero-backdrop", "aria-hidden": "true"/);
+  assert.match(css, /\.hero-backdrop \{[^}]*pointer-events: none/);
+  for (const c of ["#EFF6FF", "#F0FDFA", "#EEF2FF", "#FFFBEB", "#0D9488", "#4F46E5", "#D97706", "#BFDBFE"]) assert.ok(css.includes(c), c);
+});
