@@ -434,5 +434,39 @@
   /** Find the first channel whose name matches a pattern (case-insensitive). */
   function findChannel(ds, re) { return ds.channels.findIndex((c) => re.test(c.name)); }
 
-  XK.fcs = { parse, parseText, parseSpillover, invert, compensate, findChannel, bitsFor, byteOrder, MIDDOT };
+  /**
+   * Concatenate samples into one virtual dataset. items: [{name, ds}]. Only channels (matched by $PnN) that every sample
+   * carries are kept, in the first sample's order, and a synthetic "Sample_Index" channel (1..k, the sample's position in
+   * items) is appended. Per-channel values are copied as acquired; no scaling is applied.
+   * Returns a dataset shaped like parse() output, with sampleNames and sampleCounts.
+   */
+  function concatenate(items) {
+    if (!items || items.length < 2) throw new Error("Select at least two FCS samples to concatenate.");
+    const first = items[0].ds;
+    const keep = first.channels.filter((c) => items.every((it) => it.ds.channels.some((q) => q.name === c.name)));
+    if (!keep.length) throw new Error("The selected FCS samples share no channel names.");
+    const total = items.reduce((a, it) => a + it.ds.count, 0);
+    const cols = keep.map(() => new Float32Array(total)), idxCol = new Float32Array(total);
+    let at = 0;
+    items.forEach((it, s) => {
+      keep.forEach((c, j) => { cols[j].set(it.ds.columns[it.ds.channels.findIndex((q) => q.name === c.name)], at); });
+      idxCol.fill(s + 1, at, at + it.ds.count);
+      at += it.ds.count;
+    });
+    const channels = keep.map((c, j) => Object.assign({}, c, { index: j }));
+    channels.push({ index: channels.length, name: "Sample_Index", stain: "", label: "Sample_Index", bits: 32, range: items.length, log: { decades: 0, offset: 0 }, gain: 1, datatype: "F", isTime: false, isScatter: false, synthetic: true });
+    cols.push(idxCol);
+    // The spillover matrix is kept only when every sample carries the same one.
+    const sp = first.spill && items.every((it) => it.ds.spill && JSON.stringify(it.ds.spill) === JSON.stringify(first.spill)) ? first.spill : null;
+    const dropped = first.channels.length - keep.length;
+    return {
+      version: "concatenated", params: {}, channels, columns: cols, count: total, spill: sp, timeStep: first.timeStep || 1,
+      name: "Concatenated", cytometer: first.cytometer || "", date: "", dataSource: "concatenated", delimiter: "", byteOrder: "", dataType: "F",
+      warnings: dropped > 0 ? [dropped + " channel(s) were not present in every sample and were left out."] : [],
+      concatenated: true, sampleNames: items.map((it) => it.name), sampleCounts: items.map((it) => it.ds.count),
+      simulated: items.every((it) => it.ds.simulated),
+    };
+  }
+
+  XK.fcs = { concatenate, parse, parseText, parseSpillover, invert, compensate, findChannel, bitsFor, byteOrder, MIDDOT };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -11,8 +11,8 @@ const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
 const root = {};
-for (const f of ["fcs-parser", "fcs-gate", "fcs-fit", "pipe-payloads"]) new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/" + f + ".js"), "utf8"))(root);
-const F = root.XK.fcs, G = root.XK.fcsGate, FIT = root.XK.fcsFit, PD = root.XK.pipeData;
+for (const f of ["fcs-parser", "fcs-gate", "fcs-fit", "fcs-cluster", "pipe-payloads"]) new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/" + f + ".js"), "utf8"))(root);
+const F = root.XK.fcs, G = root.XK.fcsGate, FIT = root.XK.fcsFit, CL = root.XK.fcsCluster, PD = root.XK.pipeData;
 
 /**
  * Build an FCS file. o: {version, delim, dtype, order, channels:[{n,s,b,r,e,g}], rows, extra, headerData, tot}.
@@ -688,4 +688,105 @@ test("the viewer wires Plot type, staggered offset, the legend strip and the com
   assert.match(src, /fcs-legend-strip/);
   assert.match(css, /scroll-snap-type: x mandatory/);
   assert.match(css, /\.fcs-scope > summary/);
+});
+
+// ---- 5.9.0: gating template round trip, concatenation, SSM, SOM and UMAP ----
+function mkDs(name, n, shift, seed) {
+  const d = G.demoDatasets().pbmc.tubes[0].ds;
+  const cols = d.columns.map((c) => Float32Array.from(c.subarray(0, n)));
+  return { ds: Object.assign({}, d, { columns: cols, count: n, name }), name, shift, seed };
+}
+
+test("a gating template keeps the hierarchy, channels, geometry and axis settings through a JSON round trip", () => {
+  const gates = [
+    { id: "a", name: "Cells", type: "rect", x: "FSC-A", y: "SSC-A", tx: { kind: "linear", cof: 150 }, ty: { kind: "linear", cof: 150 }, rect: { x0: 1, x1: 9, y0: 2, y1: 8 }, parent: null },
+    { id: "b", name: "Lymph", type: "poly", x: "FSC-A", y: "SSC-A", poly: [[0, 0], [5, 0], [5, 5]], parent: "a" },
+  ];
+  const text = G.templateToJSON(gates, { axes: { kind: { "FSC-A": "linear" }, cof: { "FL1-A": 300 }, globalCof: 200 } });
+  const tp = G.templateParse(text);
+  assert.deepStrictEqual(tp.gates, gates);
+  assert.strictEqual(tp.axes.cof["FL1-A"], 300);
+  assert.strictEqual(tp.axes.globalCof, 200);
+  assert.throws(() => G.templateParse("{}"));
+  // Channels are matched on a new sample by name ignoring case and hyphens.
+  const m = G.mapTemplate(gates, [{ name: "fsc a", stain: "" }, { name: "SSC-A", stain: "" }]);
+  assert.strictEqual(m.gates[0].x, "fsc a");
+  assert.deepStrictEqual(m.missing, []);
+  const miss = G.mapTemplate(gates, [{ name: "SSC-A", stain: "" }]);
+  assert.deepStrictEqual(miss.missing, ["FSC-A"]);
+});
+
+test("concatenation appends every event and a Sample_Index channel", () => {
+  const a = mkDs("A", 400), b = mkDs("B", 300);
+  const c = F.concatenate([{ name: "A", ds: a.ds }, { name: "B", ds: b.ds }]);
+  assert.strictEqual(c.count, 700);
+  const si = c.channels[c.channels.length - 1];
+  assert.strictEqual(si.name, "Sample_Index");
+  const col = c.columns[c.columns.length - 1];
+  assert.strictEqual(col[0], 1); assert.strictEqual(col[399], 1); assert.strictEqual(col[400], 2); assert.strictEqual(col[699], 2);
+  assert.strictEqual(c.columns[0][400], b.ds.columns[0][0]);
+  assert.deepStrictEqual(c.sampleCounts, [400, 300]);
+  assert.throws(() => F.concatenate([{ name: "A", ds: a.ds }]));
+});
+
+test("the spillover spreading matrix is zero without extra spread and grows with it, with the square-root denominator", () => {
+  const n = 2000, R = (function () { let s = 7; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; })();
+  const gauss = () => { const u = R() || 1e-9, v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const chans = [{ name: "A", stain: "" }, { name: "B", stain: "" }];
+  const mk = (primary, spreadB) => {
+    const a = new Float32Array(n), b = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const pos = i % 2 === 0; a[i] = (pos ? primary : 0) + gauss() * 30; b[i] = gauss() * (pos ? spreadB : 30); }
+    return [a, b];
+  };
+  const flat = G.spilloverSpreadingMatrix([{ name: "sA", channel: 0, columns: mk(10000, 30), count: n }], null, chans, {});
+  assert.ok(Number.isNaN(flat.matrix[0][0]));
+  const stains = [{ name: "sA", channel: 0, columns: mk(10000, 300), count: n }, { name: "sB", channel: 1, columns: mk(10000, 30).reverse(), count: n }];
+  const r = G.spilloverSpreadingMatrix(stains, null, chans, {});
+  // sigma_pos ~ 300, sigma_neg ~ 30, MFI difference ~ 10000: sqrt(300^2 - 30^2) / sqrt(10000) ~ 2.98
+  assert.ok(Math.abs(r.matrix[0][1] - 2.98) < 0.35, "SSM(A->B) = " + r.matrix[0][1]);
+  assert.ok(flat.matrix[0].every((v) => Number.isNaN(v) || v < 0.2));
+  assert.match(G.ssmCSV(r), /^Stain \\ Detector,A,B/);
+});
+
+test("SOM clustering returns correctly shaped output and separates two well-spread populations", () => {
+  const n = 600, d = 3, m = new Float32Array(n * d);
+  for (let i = 0; i < n; i++) for (let j = 0; j < d; j++) m[i * d + j] = (i < n / 2 ? 0 : 6) + ((i * 7919 + j * 104729) % 1000) / 1000;
+  const mat = { m, n, d };
+  const som = CL.runSync(CL.somJob(mat, { xdim: 5, ydim: 5, rlen: 8, seed: 3 }));
+  assert.strictEqual(som.k, 25); assert.strictEqual(som.assign.length, n); assert.strictEqual(som.code.length, 25 * d);
+  const nodeCl = CL.metacluster(som, 2);
+  assert.strictEqual(nodeCl.length, 25);
+  const cl = Int32Array.from(som.assign, (b) => nodeCl[b]);
+  assert.strictEqual(new Set(Array.from(cl)).size, 2);
+  assert.ok(Array.from(cl.subarray(0, n / 2)).every((v) => v === cl[0]));
+  assert.ok(Array.from(cl.subarray(n / 2)).every((v) => v === cl[n - 1]) && cl[0] !== cl[n - 1]);
+  const sm = CL.summarize(mat, cl, 2, Int32Array.from({ length: n }, (_, i) => (i < 400 ? 0 : 1)), 2);
+  assert.strictEqual(sm.medians.length, 2); assert.strictEqual(sm.medians[0].length, d);
+  assert.strictEqual(sm.freq.length, 2);
+  assert.ok(Math.abs(sm.freq[0].reduce((a, b) => a + b, 0) - 100) < 1e-6);
+  // Same seed, same result.
+  const again = CL.runSync(CL.somJob(mat, { xdim: 5, ydim: 5, rlen: 8, seed: 3 }));
+  assert.deepStrictEqual(Array.from(again.assign), Array.from(som.assign));
+});
+
+test("UMAP fits the reference curve, keeps two clusters apart and runs as a resumable job", async () => {
+  const ab = CL.fitAB(1, 0.1);
+  assert.ok(Math.abs(ab.a - 1.577) < 0.08 && Math.abs(ab.b - 0.895) < 0.04, "a=" + ab.a + " b=" + ab.b);
+  const n = 300, d = 4, m = new Float32Array(n * d);
+  for (let i = 0; i < n; i++) for (let j = 0; j < d; j++) m[i * d + j] = (i < n / 2 ? 0 : 8) + ((i * 7919 + j * 104729) % 997) / 997;
+  const mat = { m, n, d };
+  const progress = [];
+  const res = await CL.run(CL.umapJob(mat, { neighbors: 10, epochs: 120, seed: 5 }), (p) => progress.push(p), 2);
+  assert.strictEqual(res.embedding.length, n * 2);
+  assert.ok(Array.from(res.embedding).every(isFinite));
+  assert.ok(progress.length > 3 && progress[progress.length - 1] === 1, "ran in several slices");
+  const cen = (a, b) => { let x = 0, y = 0; for (let i = a; i < b; i++) { x += res.embedding[i * 2]; y += res.embedding[i * 2 + 1]; } return [x / (b - a), y / (b - a)]; };
+  const c1 = cen(0, n / 2), c2 = cen(n / 2, n);
+  const within = (a, b, c) => { let s = 0; for (let i = a; i < b; i++) s += Math.hypot(res.embedding[i * 2] - c[0], res.embedding[i * 2 + 1] - c[1]); return s / (b - a); };
+  assert.ok(Math.hypot(c1[0] - c2[0], c1[1] - c2[1]) > 2 * Math.max(within(0, n / 2, c1), within(n / 2, n, c2)), "clusters stay separated");
+});
+
+test("the viewer wires the template buttons, compare overlay, concatenation, SSM and the UMAP + SOM tab", () => {
+  const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8");
+  for (const re of [/Save Gate Template/, /Load Gate Template/, /Compare Overlay/, /Concatenate/, /Spillover Spreading \(SSM\)/, /UMAP \+ SOM/, /Run SOM \+ UMAP/, /fcs-cmp-contours/]) assert.match(src, re);
 });

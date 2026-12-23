@@ -1707,3 +1707,16 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
   .log-btn .log-count { font-size: 0; }
   .log-btn .log-count::before { content: attr(data-short); font-size: 12.5px; }
 }
+
+/* FCS: compare overlay, concatenation, SSM and UMAP + SOM tab */
+.fcs-concat { margin: 8px 0; padding: 8px 12px; }
+.fcs-concat > summary { cursor: pointer; font-weight: 600; }
+.fcs-concat-list, .fcs-cl-chans { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; margin: 8px 0; }
+.fcs-cl-chans { grid-template-columns: minmax(0, 1fr); max-height: 220px; overflow-y: auto; }
+.fcs-concat-item { display: flex; align-items: center; gap: 6px; font-size: 13px; min-width: 0; }
+.fcs-concat-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fcs-cl-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+.fcs-cl-res[hidden], .fcs-concat[hidden] { display: none !important; }
+.fcs-cl-res .table-wrap { overflow-x: auto; }
+.fcs-compview { display: flex; gap: 6px; flex-wrap: wrap; }
+.fcs-pane .btn[hidden] { display: none; }
