@@ -278,10 +278,11 @@
       + 'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
       + '<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>';
     const show = (n) => {
-      if (!(n >= 0)) return;
+      if (typeof n !== "number" || !(n >= 0)) return;
       el.innerHTML = EYE + "<b>" + n.toLocaleString() + "</b>"
         + (bare ? "" : "<span>" + (n === 1 ? "visit" : "visits") + "</span>");
       el.removeAttribute("hidden");
+      if (opts && opts.onShown) opts.onShown();
     };
     let cached = null;
     try { cached = JSON.parse(localStorage.getItem("xk-visits") || "null"); } catch (e) { /* private mode */ }
@@ -291,14 +292,27 @@
       || (XK.devIgnored && XK.devIgnored());   // ?dev=1 browsers read the figure, never add to it
     const method = counted ? "GET" : "POST";
     if (method === "POST") visitPosted = true;
-    const ask = (retry) => fetch("/api/hits", { method, headers: { accept: "application/json" }, cache: "no-store" })
-      .then((r) => (r.ok && r.status !== 204 ? r.json() : null))
-      .then((d) => {
-        if (!d || typeof d.visits !== "number") return;
-        show(d.visits);
-        try { localStorage.setItem("xk-visits", JSON.stringify({ n: d.visits, day: today })); } catch (e) { /* ignore */ }
-      })
-      .catch(() => { if (retry) setTimeout(() => ask(false), 1500); });  // one retry: a cold start can be slow
+    // The live endpoint gets 1500 ms. On a restricted lab network it is unreachable or slow, so the
+    // static data/stats.json (refreshed by the sync-stats workflow) is read instead. If neither gives
+    // a number the counter stays hidden and so does the divider beside it.
+    const fallback = () => fetch((XK.root || "") + "data/stats.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d && typeof d.views === "number" && !el.dataset.live) show(d.views); })
+      .catch(() => { /* no fallback either: stay hidden */ });
+    const ask = (retry) => {
+      const ctl = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = setTimeout(() => { if (ctl) ctl.abort(); fallback(); }, 1500);
+      return fetch("/api/hits", { method, headers: { accept: "application/json" }, cache: "no-store", signal: ctl ? ctl.signal : undefined })
+        .then((r) => (r.ok && r.status !== 204 ? r.json() : null))
+        .then((d) => {
+          clearTimeout(timer);
+          if (!d || typeof d.visits !== "number") { fallback(); return; }
+          el.dataset.live = "1";
+          show(d.visits);
+          try { localStorage.setItem("xk-visits", JSON.stringify({ n: d.visits, day: today })); } catch (e) { /* ignore */ }
+        })
+        .catch(() => { clearTimeout(timer); if (retry && !ctl) setTimeout(() => ask(false), 1500); else fallback(); });
+    };
     ask(true);
     return el;
   }
@@ -611,10 +625,14 @@
         h("div", { class: "hero-top" },
           h("h1", null, "Read the number. Get it right."),
           (() => {
+            // The divider separates two things, so it shows only when both are on screen: no badges
+            // or no count (offline, intranet, no cached file) leaves no dangling "|".
             const divider = h("span", { class: "status-div", "aria-hidden": "true", hidden: "" });
+            const have = { badges: false, count: false };
+            const sync = () => { if (have.badges && have.count) divider.removeAttribute("hidden"); else divider.setAttribute("hidden", ""); };
             return h("div", { class: "hero-status" },
-              badgeRow(() => divider.removeAttribute("hidden")),
-              divider, visitCount({ bare: true }));
+              badgeRow(() => { have.badges = true; sync(); }),
+              divider, visitCount({ bare: true, onShown: () => { have.count = true; sync(); } }));
           })()),
         // Only on an unfiltered, unsearched home page.
         !q && filter === "all" ? updateCapsule() : null),
