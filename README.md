@@ -156,7 +156,7 @@ Xook is growing from a zero-login wet-lab calculator suite into a browser-based 
 
 | Phase | Status | What it covers |
 | --- | --- | --- |
-| **1. Bench-side calculator & simulation suite** | Live | 66 zero-login tools for molecular biology, cloning, buffer recipes and statistical plotting. Offline PWA, a 7-day `Bench Log` with one-click ELN Markdown export, and a `Tube` rack & QR label generator. |
+| **1. Bench-side calculator & simulation suite** | Live | 78 zero-login tools for molecular biology, cloning, buffer recipes and statistical plotting. Offline PWA, a 7-day `Bench Log` with one-click ELN Markdown export, and a `Tube` rack & QR label generator. |
 | **2. Plate mapping & standardized worklist middleware** | Live | Interactive 96/384-well plate layout designer with guided human pipetting mode. SPRI magnetic bead cleanup and fragment size-selection simulator. Vendor-neutral transfer worklist export (`CSV` and structured `JSON`). |
 | **3. Physical lab automation & robot protocol compiler** | Live (4.4) | Interactive SBS deck layout designer and visual dry-run simulator (pipette volume-bound and tip-count validation). One-click compilation to executable **Opentrons Python Protocol API** and hardware-agnostic **PyLabRobot** scripts. Structured protocol schema export (`LabOP` / `MCP`-compatible JSON) for reproducible self-driving lab workflows. The schema export is still planned. |
 | **4. Closed-loop lab automation** | Live (4.5) | Design (plate map) → liquid tuning (`Liquid class tuner`) → robot execution (compiler) → plate reader QC (`Plate reader analyzer`, linear and 4PL standard curves, replicate CV flags) → cherry-pick worklist back to the compiler. Thermal profiles (`Thermocycler profile builder`) feed the same robots. |
