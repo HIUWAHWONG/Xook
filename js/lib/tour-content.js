@@ -379,13 +379,13 @@
       html: "<p>At each base call after the cut the four channel heights (noise floor removed) are turned into fractions. The edited read <b>Y</b><sub>edit</sub> is modelled as a mixture of the control read shifted by &minus;10 to +10 bases, <b>X</b><sub>shifted</sub>, and the weights <b>w</b> are found with the Lawson&ndash;Hanson algorithm:</p>" +
         eq("min<sub><b>w</b> &ge; 0</sub> &Vert; <b>Y</b><sub>edit</sub> &minus; <b>X</b><sub>shifted</sub><b>w</b> &Vert;<sub>2</sub><sup>2</sup>") +
         "<p>The weights are then divided by their sum, so they are shares of the sequences. The first 10 bases after the cut are left out of the fit so that inserted bases, whose sequence is unknown, never enter it. Fit quality is the coefficient of determination R<sup>2</sup> of the fitted fractions.</p>" +
-        ref("Brinkman et al. 2014 (above). Hsiau T, Conant D, Rossi N, et al. Inference of CRISPR edits from Sanger trace data. <i>CRISPR J</i> 2019;2(6):394&ndash;407. " + doi("10.1089/crispr.2019.0029") + "<br>Lawson CL, Hanson RJ. <i>Solving Least Squares Problems</i>. Prentice-Hall, 1974.") },
+        ref("Brinkman et al. 2014 (above). Conant D, Hsiau T, Rossi N, et al. Inference of CRISPR edits from Sanger trace data. <i>CRISPR J</i> 2022;5(1):123&ndash;130. " + doi("10.1089/crispr.2021.0113") + "<br>Lawson CL, Hanson RJ. <i>Solving Least Squares Problems</i>. Prentice-Hall, 1974.") },
     { id: "ce-m-eff", title: "Total editing efficiency and frameshift fraction",
       html: "<p>With <i>w</i><sub>0</sub> the normalised weight of the unshifted (wild-type) copy and <i>w</i><sub><i>k</i></sub> the weight of the copy shifted by <i>k</i> bases:</p>" +
         eq("editing = 100% &minus; <i>w</i><sub>0</sub>") +
         eq("frameshift = &sum;<sub><i>k</i> &#8802; 0 (mod 3)</sub> <i>w</i><sub><i>k</i></sub> &nbsp;&nbsp; in frame = &sum;<sub><i>k</i> &ne; 0, <i>k</i> &equiv; 0 (mod 3)</sub> <i>w</i><sub><i>k</i></sub>") +
         "<p>An indel of length <i>k</i> shifts the reading frame unless it is a multiple of 3; sizes of the form 3<i>n</i>+1 and 3<i>n</i>+2 are frameshifts. Scope: this is a simplified, peak-height model of the idea in the references, not a validated reimplementation of either method; numbers are not interchangeable with those from a published pipeline, estimates below about 5% cannot be told from noise, and the distribution is only fitted from &minus;10 to +10 bp.</p>" +
-        ref(doi("10.1093/nar/gku936") + " &middot; " + doi("10.1089/crispr.2019.0029")) },
+        ref(doi("10.1093/nar/gku936") + " &middot; " + doi("10.1089/crispr.2021.0113")) },
   ];
   const CRISPR_METHODS = [
     { id: "cr-m-pam", title: "PAM scan and spacer extraction",
