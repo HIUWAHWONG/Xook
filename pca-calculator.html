@@ -27,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=18228efa63">
+  <link rel="stylesheet" href="css/app.css?v=cd55f18f28">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"PCA analysis (Xook)","url":"https://xook.uk/pca-calculator","inLanguage":"en","keywords":"pca principal component analysis rna-seq sample clustering qc scatter plot","description":"Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering. Free, no sign-up, runs in your browser.","softwareVersion":"6.0.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering.","Data & plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Data & plots","item":"https://xook.uk/#cat-data-plots"},{"@type":"ListItem","position":3,"name":"PCA analysis","item":"https://xook.uk/pca-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I apply log2 first?","acceptedAnswer":{"@type":"Answer","text":"Yes for counts, TPM or FPKM &mdash; the tool offers a log2(x + 1) transform. Without it a handful of very highly expressed genes dominate the components."}},{"@type":"Question","name":"Why do my replicates not cluster?","acceptedAnswer":{"@type":"Answer","text":"Common causes are a batch or processing-date effect, a swapped sample, or very low library complexity in one sample."}},{"@type":"Question","name":"How many genes or features does PCA need?","acceptedAnswer":{"@type":"Answer","text":"Enough to capture the variation you care about; thousands of genes after removing near-constant ones is typical. Very few features give an unstable analysis."}},{"@type":"Question","name":"What does a low PC1 percentage mean?","acceptedAnswer":{"@type":"Answer","text":"That no single direction dominates; the variation is spread over many components, as happens with noisy data or many small effects. Look at further components and at the loadings."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"PCA analysis (Xook)","url":"https://xook.uk/pca-calculator","inLanguage":"en","keywords":"pca principal component analysis rna-seq sample clustering qc scatter plot","description":"Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering. Free, no sign-up, runs in your browser.","softwareVersion":"6.1.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering.","Data & plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Data & plots","item":"https://xook.uk/#cat-data-plots"},{"@type":"ListItem","position":3,"name":"PCA analysis","item":"https://xook.uk/pca-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I apply log2 first?","acceptedAnswer":{"@type":"Answer","text":"Yes for counts, TPM or FPKM &mdash; the tool offers a log2(x + 1) transform. Without it a handful of very highly expressed genes dominate the components."}},{"@type":"Question","name":"Why do my replicates not cluster?","acceptedAnswer":{"@type":"Answer","text":"Common causes are a batch or processing-date effect, a swapped sample, or very low library complexity in one sample."}},{"@type":"Question","name":"How many genes or features does PCA need?","acceptedAnswer":{"@type":"Answer","text":"Enough to capture the variation you care about; thousands of genes after removing near-constant ones is typical. Very few features give an unstable analysis."}},{"@type":"Question","name":"What does a low PC1 percentage mean?","acceptedAnswer":{"@type":"Answer","text":"That no single direction dominates; the variation is spread over many components, as happens with noisy data or many small effects. Look at further components and at the loadings."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/pca");</script>
 </head>
@@ -95,48 +95,48 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=18228efa63"></script>
-  <script src="js/lib/units.js?v=18228efa63"></script>
-  <script src="js/lib/legacy-keys.js?v=18228efa63"></script>
-  <script src="js/lib/bench-log.js?v=18228efa63"></script>
-  <script src="js/lib/bench-mode.js?v=18228efa63"></script>
-  <script src="js/lib/bench.js?v=18228efa63"></script>
-  <script src="js/lib/command-palette.js?v=18228efa63"></script>
-  <script src="js/lib/feedback.js?v=18228efa63"></script>
-  <script src="js/lib/guardrails.js?v=18228efa63"></script>
-  <script src="js/lib/guided-tour.js?v=18228efa63"></script>
-  <script src="js/lib/labdata.js?v=18228efa63"></script>
-  <script src="js/lib/methods-cite.js?v=18228efa63"></script>
-  <script src="js/lib/nucleic.js?v=18228efa63"></script>
-  <script src="js/lib/onboarding.js?v=18228efa63"></script>
-  <script src="js/lib/pipe-payloads.js?v=18228efa63"></script>
-  <script src="js/lib/pipe-units.js?v=18228efa63"></script>
-  <script src="js/lib/pipe.js?v=18228efa63"></script>
-  <script src="js/lib/plate.js?v=18228efa63"></script>
-  <script src="js/lib/qr.js?v=18228efa63"></script>
-  <script src="js/lib/quick-guide.js?v=18228efa63"></script>
-  <script src="js/lib/seq.js?v=18228efa63"></script>
-  <script src="js/lib/share.js?v=18228efa63"></script>
-  <script src="js/lib/site-config.js?v=18228efa63"></script>
-  <script src="js/lib/solutions.js?v=18228efa63"></script>
-  <script src="js/lib/star-counts.js?v=18228efa63"></script>
-  <script src="js/lib/testimonials.js?v=18228efa63"></script>
-  <script src="js/lib/tour-content.js?v=18228efa63"></script>
-  <script src="js/lib/tubes.js?v=18228efa63"></script>
-  <script src="js/ui.js?v=18228efa63"></script>
-  <script src="js/icons.js?v=18228efa63"></script>
-  <script src="js/ads.js?v=18228efa63"></script>
-  <script src="js/store.js?v=18228efa63"></script>
-  <script src="js/tools-manifest.js?v=18228efa63"></script>
+  <script src="js/version.js?v=cd55f18f28"></script>
+  <script src="js/lib/units.js?v=cd55f18f28"></script>
+  <script src="js/lib/legacy-keys.js?v=cd55f18f28"></script>
+  <script src="js/lib/bench-log.js?v=cd55f18f28"></script>
+  <script src="js/lib/bench-mode.js?v=cd55f18f28"></script>
+  <script src="js/lib/bench.js?v=cd55f18f28"></script>
+  <script src="js/lib/command-palette.js?v=cd55f18f28"></script>
+  <script src="js/lib/feedback.js?v=cd55f18f28"></script>
+  <script src="js/lib/guardrails.js?v=cd55f18f28"></script>
+  <script src="js/lib/guided-tour.js?v=cd55f18f28"></script>
+  <script src="js/lib/labdata.js?v=cd55f18f28"></script>
+  <script src="js/lib/methods-cite.js?v=cd55f18f28"></script>
+  <script src="js/lib/nucleic.js?v=cd55f18f28"></script>
+  <script src="js/lib/onboarding.js?v=cd55f18f28"></script>
+  <script src="js/lib/pipe-payloads.js?v=cd55f18f28"></script>
+  <script src="js/lib/pipe-units.js?v=cd55f18f28"></script>
+  <script src="js/lib/pipe.js?v=cd55f18f28"></script>
+  <script src="js/lib/plate.js?v=cd55f18f28"></script>
+  <script src="js/lib/qr.js?v=cd55f18f28"></script>
+  <script src="js/lib/quick-guide.js?v=cd55f18f28"></script>
+  <script src="js/lib/seq.js?v=cd55f18f28"></script>
+  <script src="js/lib/share.js?v=cd55f18f28"></script>
+  <script src="js/lib/site-config.js?v=cd55f18f28"></script>
+  <script src="js/lib/solutions.js?v=cd55f18f28"></script>
+  <script src="js/lib/star-counts.js?v=cd55f18f28"></script>
+  <script src="js/lib/testimonials.js?v=cd55f18f28"></script>
+  <script src="js/lib/tour-content.js?v=cd55f18f28"></script>
+  <script src="js/lib/tubes.js?v=cd55f18f28"></script>
+  <script src="js/ui.js?v=cd55f18f28"></script>
+  <script src="js/icons.js?v=cd55f18f28"></script>
+  <script src="js/ads.js?v=cd55f18f28"></script>
+  <script src="js/store.js?v=cd55f18f28"></script>
+  <script src="js/tools-manifest.js?v=cd55f18f28"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/grid.js?v=18228efa63"></script>
-  <script src="js/lib/datatable.js?v=18228efa63"></script>
-  <script src="js/lib/stats.js?v=18228efa63"></script>
-  <script src="js/lib/plot.js?v=18228efa63"></script>
-  <script src="js/lib/figui.js?v=18228efa63"></script>
-  <script src="js/tools/pca.js?v=18228efa63"></script>
+  <script src="js/lib/grid.js?v=cd55f18f28"></script>
+  <script src="js/lib/datatable.js?v=cd55f18f28"></script>
+  <script src="js/lib/stats.js?v=cd55f18f28"></script>
+  <script src="js/lib/plot.js?v=cd55f18f28"></script>
+  <script src="js/lib/figui.js?v=cd55f18f28"></script>
+  <script src="js/tools/pca.js?v=cd55f18f28"></script>
 
-  <script src="js/app.js?v=18228efa63"></script>
+  <script src="js/app.js?v=cd55f18f28"></script>
 </body>
 </html>
