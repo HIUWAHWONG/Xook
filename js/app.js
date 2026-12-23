@@ -677,6 +677,8 @@
     const piping = !!(XK.pipe && XK.pipe.hasPipe(t.id));
     XK.lastResult = null;
     try { t.render(body); } catch (e) { body.appendChild(h("p", { class: "error" }, "This tool failed to load: " + e.message)); return; }
+    // Guided Tour and Quick Manual buttons for the complex workbenches that registered a tour.
+    if (XK.guidedTour) { XK.guidedTour.closeAll(); XK.guidedTour.mount(t.id, body); }
     // A tool that draws its own page can still state its formula and scope: t.method is trusted static HTML.
     if (t.method) body.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"), h("div", { class: "method-body", html: t.method })));
     renderTubes();
