@@ -27,7 +27,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=c2fdd2a48f">
+  <link rel="stylesheet" href="css/app.css?v=0c6e09fef1">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Plate reader analyzer (Xook)","url":"https://xook.uk/plate-reader-analyzer-calculator","inLanguage":"en","keywords":"plate reader analyzer 96 well 384 well absorbance fluorescence standard curve 4pl four parameter logistic linear regression r2 blank subtraction replicate cv bca protein assay elisa od600 growth curve interpolation cherry pick worklist threshold hit picking opentrons robot closed loop","description":"Paste a 96 or 384-well plate, subtract blanks, fit a linear or 4PL standard curve, flag high-CV replicates and export a cherry-pick worklist for your robot.","softwareVersion":"6.5.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Fit a linear or 4PL standard curve to a 96 or 384-well plate, read samples, flag noisy replicates and cherry-pick wells for the robot.","Simulations & workflows","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Simulations & workflows","item":"https://xook.uk/#cat-simulations-workflows"},{"@type":"ListItem","position":3,"name":"Plate reader analyzer","item":"https://xook.uk/plate-reader-analyzer-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can it analyse a 384-well plate?","acceptedAnswer":{"@type":"Answer","text":"Yes. Paste a 16 &times; 24 grid and the tool switches to the 384-well layout. A partly filled plate is padded, and a header row of column numbers or a first column of row letters is removed automatically."}},{"@type":"Question","name":"Should I use a linear or a 4PL standard curve?","acceptedAnswer":{"@type":"Answer","text":"Use the model your assay specifies. A BCA protein assay over a short range is usually linear or quadratic; an ELISA is usually a 4PL curve. The tool shows R&sup2; for both so you can compare, and does not extrapolate samples beyond the highest and lowest standard."}},{"@type":"Question","name":"How are high-CV wells flagged?","acceptedAnswer":{"@type":"Answer","text":"Wells sharing a name are replicates. If their CV is above the limit (15% by default) the group is flagged. With three or more replicates the well furthest from the median is named as the outlier; with two replicates both are flagged, because there is no telling which one is wrong. Nothing is removed automatically."}},{"@type":"Question","name":"How does the cherry-pick worklist reach my robot?","acceptedAnswer":{"@type":"Answer","text":"Choose a filter such as concentration above 1000 or OD600 above 0.6, then press Send Cherry-Pick to Robot Compiler. The compiler opens with one transfer per well from Plate_1 into Plate_2, and exports an Opentrons or PyLabRobot script. The worklist can also be downloaded as CSV or JSON."}},{"@type":"Question","name":"Can I use the layout from the plate map designer?","acceptedAnswer":{"@type":"Answer","text":"Yes. The plate map designer has a Plate Reader Analyzer button that sends the layout, with blanks, controls and standard concentrations, as the well map. Then paste the readings from the reader."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -95,46 +95,46 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/units.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/legacy-keys.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/bench-log.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/bench-mode.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/bench.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/command-palette.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/feedback.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/guardrails.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/guided-tour.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/labdata.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/methods-cite.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/nucleic.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/onboarding.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/pipe-payloads.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/pipe-units.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/pipe.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/plate.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/qr.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/quick-guide.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/seq.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/share.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/site-config.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/solutions.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/star-counts.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/testimonials.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/tour-content.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/tubes.js?v=c2fdd2a48f"></script>
-  <script src="js/ui.js?v=c2fdd2a48f"></script>
-  <script src="js/icons.js?v=c2fdd2a48f"></script>
-  <script src="js/ads.js?v=c2fdd2a48f"></script>
-  <script src="js/store.js?v=c2fdd2a48f"></script>
-  <script src="js/tools-manifest.js?v=c2fdd2a48f"></script>
+  <script src="js/version.js?v=0c6e09fef1"></script>
+  <script src="js/lib/units.js?v=0c6e09fef1"></script>
+  <script src="js/lib/legacy-keys.js?v=0c6e09fef1"></script>
+  <script src="js/lib/bench-log.js?v=0c6e09fef1"></script>
+  <script src="js/lib/bench-mode.js?v=0c6e09fef1"></script>
+  <script src="js/lib/bench.js?v=0c6e09fef1"></script>
+  <script src="js/lib/command-palette.js?v=0c6e09fef1"></script>
+  <script src="js/lib/feedback.js?v=0c6e09fef1"></script>
+  <script src="js/lib/guardrails.js?v=0c6e09fef1"></script>
+  <script src="js/lib/guided-tour.js?v=0c6e09fef1"></script>
+  <script src="js/lib/labdata.js?v=0c6e09fef1"></script>
+  <script src="js/lib/methods-cite.js?v=0c6e09fef1"></script>
+  <script src="js/lib/nucleic.js?v=0c6e09fef1"></script>
+  <script src="js/lib/onboarding.js?v=0c6e09fef1"></script>
+  <script src="js/lib/pipe-payloads.js?v=0c6e09fef1"></script>
+  <script src="js/lib/pipe-units.js?v=0c6e09fef1"></script>
+  <script src="js/lib/pipe.js?v=0c6e09fef1"></script>
+  <script src="js/lib/plate.js?v=0c6e09fef1"></script>
+  <script src="js/lib/qr.js?v=0c6e09fef1"></script>
+  <script src="js/lib/quick-guide.js?v=0c6e09fef1"></script>
+  <script src="js/lib/seq.js?v=0c6e09fef1"></script>
+  <script src="js/lib/share.js?v=0c6e09fef1"></script>
+  <script src="js/lib/site-config.js?v=0c6e09fef1"></script>
+  <script src="js/lib/solutions.js?v=0c6e09fef1"></script>
+  <script src="js/lib/star-counts.js?v=0c6e09fef1"></script>
+  <script src="js/lib/testimonials.js?v=0c6e09fef1"></script>
+  <script src="js/lib/tour-content.js?v=0c6e09fef1"></script>
+  <script src="js/lib/tubes.js?v=0c6e09fef1"></script>
+  <script src="js/ui.js?v=0c6e09fef1"></script>
+  <script src="js/icons.js?v=0c6e09fef1"></script>
+  <script src="js/ads.js?v=0c6e09fef1"></script>
+  <script src="js/store.js?v=0c6e09fef1"></script>
+  <script src="js/tools-manifest.js?v=0c6e09fef1"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/figui.js?v=c2fdd2a48f"></script>
-  <script src="js/lib/plate-analysis.js?v=c2fdd2a48f"></script>
-  <script src="js/tools/plate-reader-analyzer.js?v=c2fdd2a48f"></script>
+  <script src="js/lib/plot.js?v=0c6e09fef1"></script>
+  <script src="js/lib/figui.js?v=0c6e09fef1"></script>
+  <script src="js/lib/plate-analysis.js?v=0c6e09fef1"></script>
+  <script src="js/tools/plate-reader-analyzer.js?v=0c6e09fef1"></script>
 
-  <script src="js/app.js?v=c2fdd2a48f"></script>
+  <script src="js/app.js?v=0c6e09fef1"></script>
 </body>
 </html>

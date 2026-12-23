@@ -29,6 +29,13 @@
     {
       "version": "6.3.0",
       "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "trims its Analyze & Gate header to two toolbar rows: breadcrumb with Undo, Redo, Reset and Axes & Display, then gating tools with the…",
+      "href": "#/fcs-viewer"
+    },
+    {
+      "version": "6.3.0",
+      "date": "2026-12-23",
       "title": "DE analysis & volcano",
       "text": "now draws a MA plot and a clustered Z-score heatmap of the top genes beside the volcano plot, with live |log2FC| and FDR sliders…",
       "href": "#/de-analysis"
@@ -52,13 +59,6 @@
       "date": "2026-12-23",
       "title": "FCS flow cytometry analyzer",
       "text": "adds four advanced modules: a cluster × marker Z-score heatmap (SVG and PNG export, exact medians on hover) with a differential cluster…",
-      "href": "#/fcs-viewer"
-    },
-    {
-      "version": "5.19.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "is tidier and smarter by default: the 2D drawing toolbar now hides in Models & High-Dim and Figure Studio so plots gain vertical space…",
       "href": "#/fcs-viewer"
     }
   ];
