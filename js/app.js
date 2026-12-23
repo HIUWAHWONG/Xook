@@ -1294,6 +1294,7 @@
         h("a", { href: (XK.root || "") + "privacy.html" }, "Privacy Policy"),
         h("a", { href: (XK.root || "") + "terms.html" }, "Terms of Use"),
         h("a", { href: (XK.root || "") + "contact.html" }, "Contact"),
+        h("a", { class: "support-link", href: (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook", target: "_blank", rel: "noopener noreferrer", title: (XK.site && XK.site.supportLabel) || "Support Xook Development" }, "Support Open Tools"),
         h("a", { href: REPO, target: "_blank", rel: "noopener" }, "GitHub"),
         h("a", { href: "https://github.com/HIUWAHWONG/HPDFTool", target: "_blank", rel: "noopener" }, "HPDFTool")));
   }

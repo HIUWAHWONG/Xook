@@ -1,0 +1,62 @@
+<p class="lead">In a multicolour panel every fluorochrome is seen by more than one detector, and every cell is dimly fluorescent on its own. Two corrections deal with this: compensation or unmixing removes the overlap between the dyes, and an autofluorescence term removes what the cells themselves emit. When a population looks smeared, tilted or oddly positive, the question is always which of these is responsible. This guide sets out the model behind full-spectrum unmixing, compares ordinary and weighted least squares, explains how an autofluorescence spectrum is extracted from an unstained control, shows how the spillover spreading matrix guides panel design, and ends with a table for troubleshooting under- and over-compensation. Each step can be reproduced in the <strong>QC &amp; Compensation</strong> tab of the <a href="fcs-viewer-calculator">FCS flow cytometry analyzer</a>. Related guides: <a href="guide-flow-cytometry-gating-mfi.html">gating and MFI</a>, <a href="guide-stain-index-antibody-titration.html">Stain Index and titration</a> and <a href="guide-high-dimensional-umap-leiden-cytometry.html">high-dimensional analysis</a>.</p>
+
+<h2>Compensation and unmixing are the same linear model</h2>
+<p>A detector measures a weighted sum of the light from every dye. If the signature of dye <em>j</em> across <em>m</em> detectors is a column of a matrix E, and a is the vector of true dye abundances in one cell, the measured vector is y = E a plus noise. Conventional compensation is the special case in which there are as many detectors as dyes, each dye is assigned to one peak detector, and E is a square spillover matrix that is inverted. Full-spectrum instruments record many more detectors than dyes, so E has more rows than columns and the equation cannot be inverted exactly. It is solved instead by least squares (Novo et al., 2013), which finds the abundances that best explain the measured spectrum. The extra detectors are a benefit: they carry information that distinguishes dyes with similar peaks and allow an additional autofluorescence term to be fitted rather than ignored.</p>
+
+<h2>OLS versus WLS</h2>
+<p>Ordinary least squares (OLS) minimises the sum of squared differences between the measured and the modelled spectrum, treating every detector as equally reliable. It is the right choice when the noise is similar in all detectors. Fluorescence counting noise is not: it follows Poisson statistics, so a detector with a large signal has a larger absolute error than a dim one. Weighted least squares (WLS) gives each detector a weight inversely proportional to its expected variance, so bright detectors count for less and dim, quiet detectors for more. In the analyzer the weights are fixed for each detector, 1 divided by the background variance of the unstained control plus the mean signal of that detector, a simple shot-noise-like model that is the same for every event.</p>
+<table class="tk-table">
+<thead><tr><th>Property</th><th>OLS</th><th>WLS</th></tr></thead>
+<tbody>
+<tr><td>Assumption</td><td>Equal noise in every detector</td><td>Noise grows with the signal in a detector</td></tr>
+<tr><td>Speed</td><td>One precomputed matrix for all events</td><td>Also one precomputed matrix, built from the fixed detector weights</td></tr>
+<tr><td>Strength</td><td>Simple, easy to reproduce and to explain</td><td>Less distortion where one bright detector carries much of the signal</td></tr>
+<tr><td>Weakness</td><td>Bright detectors can pull the fit and widen dim populations</td><td>Weights are a model per detector, not per event; a poor control gives a poor weighting</td></tr>
+<tr><td>Typical use</td><td>First pass, well separated dyes</td><td>Crowded panels, bright populations next to dim ones</td></tr>
+</tbody></table>
+<p>Neither method fixes a bad control. Both need reference spectra measured with the same instrument settings, with the same fluorochrome and the same sample type, as described in the next sections. Switching from OLS to WLS and looking at whether the populations tighten is a legitimate check, but if the choice changes a biological conclusion, say so in the methods and show both.</p>
+
+<h2>Reference spectra from single-stain controls</h2>
+<p>Each single-stain control gives the signature of one dye: the median of the positive events minus the median of the negative events in every detector, divided by its largest value. A few rules keep the signature honest. The positive population must be at least as bright as the dye will be in the experiment, because a dim control gives a noisy signature; the control must use the very same fluorochrome (tandem dyes differ between lots and drift with age and light exposure); and it must be treated like the samples, with the same fixation, because fixation changes some spectra. Beads and cells can behave differently for the same dye, so use the carrier that matches the sample when the spectrum matters.</p>
+
+<h2>Autofluorescence extraction from an unstained control</h2>
+<p>Cells emit light without any label, mainly from flavins and NAD(P)H, and more in larger, more granular or activated cells. In a conventional panel this appears as a smear across the blue and green detectors and raises the background of dim markers there. In full-spectrum analysis it can be treated as one more &ldquo;dye&rdquo;. The autofluorescence signature is taken from an unstained control of the same cell type, handled the same way as the stained samples, and added as an extra column of E. The solver then assigns a separate abundance to it for every event, and that component is removed from the dyes.</p>
+<p>Two cautions apply. First, a single autofluorescence spectrum is an average: cell types with different autofluorescence, such as macrophages and lymphocytes in the same tube, are better handled by extracting one signature per population from gated unstained events than by one signature for the tube. Second, the extracted spectrum is only valid if the unstained control is a true negative. If it carries residual stain, the component will subtract real signal. In the analyzer, switching autofluorescence on takes the median of the events in the chosen unstained sample, and the result is a model of that control, not a measurement of every cell in every tube.</p>
+
+<h2>The spillover spreading matrix</h2>
+<p>Unmixing removes the average overlap, but it cannot remove the counting noise that came with it. The extra spread this adds to the negative population of a detector is the spillover spreading, and the matrix of these values for every pair of dyes is the spillover spreading matrix (SSM) of Nguyen et al. (2013). Each entry is computed from single-stain controls as the square root of the increase in variance of the compensated negative population in the detector, relative to the brightness of the dye that causes it. A large entry in row <em>C</em>, column <em>P</em> warns that a bright dye <em>C</em> will degrade the sensitivity of the detector for dye <em>P</em>. Panel design uses it in two ways: keep strongly interacting pairs off markers that must resolve a dim population, and put the dyes with large entries on markers that are bright or expressed on separate cell types. The matrix is not a pass or fail test; it ranks pairs and is calculated on your own instrument and settings.</p>
+
+<h2>Troubleshooting under- and over-compensation</h2>
+<p>The fastest check is a bivariate plot of two dyes on compensated, asinh-scaled axes. After correct compensation the positive population is aligned with the axes and the median of the positive population in the second channel equals the median of the negative population. Look at the tilt of the population, not at its spread: spread is partly unavoidable noise, tilt is a correction error.</p>
+<table class="tk-table">
+<thead><tr><th>Symptom on the plot</th><th>Likely cause</th><th>What to check in the analyzer</th></tr></thead>
+<tbody>
+<tr><td>Positive population tilts up and to the right</td><td>Under-compensation: spillover not fully subtracted</td><td>Spillover matrix entry for this pair; control brightness; same gain as samples</td></tr>
+<tr><td>Positive population dips below the negative one</td><td>Over-compensation: too much subtracted</td><td>Control dimmer than the stain, a wrong negative, or a matrix from other settings</td></tr>
+<tr><td>Negative population is broad and fans out below zero</td><td>Spillover spreading, not a matrix error</td><td>SSM heatmap; consider another fluorochrome or antigen assignment</td></tr>
+<tr><td>Everything looks double-positive in one region</td><td>Autofluorescence on large or activated cells</td><td>Unstained control of the same cells; switch autofluorescence extraction on</td></tr>
+<tr><td>Fix for one pair breaks another</td><td>Manual edits of single entries in a coupled matrix</td><td>Recompute from controls rather than adjusting by eye</td></tr>
+<tr><td>Result changes between lots of a tandem dye</td><td>Degraded or different tandem, so a different spectrum</td><td>Re-acquire the single-stain control for that lot</td></tr>
+<tr><td>Unmixed populations differ between OLS and WLS</td><td>Noisy reference spectrum or bright detector dominating</td><td>Check the spectrum shape; repeat the control with more events</td></tr>
+</tbody></table>
+<p>The spillover matrix sliders in the analyzer let you see a correction change the plot while you move a value. They are for understanding and for checking a suspicion, not for tuning a matrix until a plot looks right: an adjusted value that is not backed by a control has no basis in the data. <a class="btn primary" href="fcs-viewer-calculator">Open QC &amp; Compensation</a></p>
+
+<h2>Panel design to keep the problem small</h2>
+<ul>
+<li>Give dim or unknown antigens to bright dyes with low spreading into their detector, and abundant antigens to dyes with high spreading.</li>
+<li>Keep markers that are co-expressed on the same cells away from dyes with large mutual spreading, since a double-positive population is hardest to resolve.</li>
+<li>Run an FMO for every marker with a continuous distribution; the FMO shows what spreading and autofluorescence do to the gate.</li>
+<li>Record the settings: detector voltages or gains, control type (cells or beads), lot of each tandem dye.</li>
+<li>Re-acquire controls whenever a setting, a lot or the fixation changes.</li>
+</ul>
+
+<h2>Scope and limits</h2>
+<p>Unmixing, an autofluorescence term and the SSM are models of the instrument and the controls. The result is only as valid as the reference spectra: it needs controls acquired with the same settings as the sample, it cannot recover information that was never above noise, and it does not replace FMO controls for positivity. Extraction from one unstained tube assumes all cells share one autofluorescence spectrum. For Research Use Only (RUO); the analyzer is not validated for clinical use.</p>
+
+<h2 id="references">References</h2>
+<ol>
+  <li>Novo D, Gregori G, Rajwa B. Generalized unmixing model for multispectral flow cytometry utilizing nonsquare compensation matrices. <em>Cytometry Part A</em>. 2013;83(5):508&ndash;520. doi:<a href="https://doi.org/10.1002/cyto.a.22272" rel="noopener">10.1002/cyto.a.22272</a></li>
+  <li>Nguyen R, Perfetto S, Mahnke YD, Chattopadhyay P, Roederer M. Quantifying spillover spreading for comparing instrument performance and aiding in multicolor panel design. <em>Cytometry Part A</em>. 2013;83(3):306&ndash;315. doi:<a href="https://doi.org/10.1002/cyto.a.22251" rel="noopener">10.1002/cyto.a.22251</a></li>
+  <li>Roederer M. Spectral compensation for flow cytometry: visualization artifacts, limitations, and caveats. <em>Cytometry</em>. 2001;45(3):194&ndash;205. doi:<a href="https://doi.org/10.1002/1097-0320(20011101)45:3%3C194::AID-CYTO1163%3E3.0.CO;2-C" rel="noopener">10.1002/1097-0320(20011101)45:3&lt;194::AID-CYTO1163&gt;3.0.CO;2-C</a></li>
+  <li>Maecker HT, Trotter J. Flow cytometry controls, instrument setup, and the determination of positivity. <em>Cytometry Part A</em>. 2006;69A(9):1037&ndash;1042. doi:<a href="https://doi.org/10.1002/cyto.a.20333" rel="noopener">10.1002/cyto.a.20333</a></li>
+</ol>

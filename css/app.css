@@ -1847,3 +1847,10 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .fcs-matprev-host svg { max-width: 100%; height: auto; }
 .fcs-autoqc { margin-top: 12px; }
 @media (max-width: 640px) { .fcs-thrbar input.fcs-thr-input { width: 90px; } }
+
+/* Community support note (FCS analyzer) and the footer link: understated, no popups. */
+.support-strip { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 0; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.support-strip[hidden] { display: none; }
+.support-strip a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.support-strip-x { margin-left: auto; border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.site-footer a.support-link { color: var(--accent); }

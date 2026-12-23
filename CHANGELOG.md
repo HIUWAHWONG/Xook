@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.16.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) gains three new methodology guides (Stain Index &amp; antibody titration with a quick calculator, spectral unmixing &amp; autofluorescence, and high-dimensional UMAP &amp; Leiden analysis), a Related Methodology Guides link mesh across all four flow cytometry guides, a dismissible support note, and a &ldquo;Support Open Tools&rdquo; footer link whose address is set once in js/lib/site-config.js.
+
 ## 5.15.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) adds Leiden community detection (Traag et al. 2019) beside SOM Grid and Louvain in Models &amp; High-Dim, as the recommended default for rare-cell discovery, with an adjustable resolution &gamma; (0.2&ndash;2.5); communities stay connected and feed the automatic phenotype labels and the principal-curve trajectory.
