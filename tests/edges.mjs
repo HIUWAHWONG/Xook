@@ -39,12 +39,13 @@ const check = (slug, label, text, want) => {
 let p = await open("ligation");
 const fill = async (page, sel, v) => { await page.fill(sel, v); await page.waitForTimeout(250); };
 const inputs = await p.locator(".field input[type=number], .field input").all();
-await fill(p, ".field input >> nth=0", "0");
+const fillL = async (page, label, v) => { await page.getByRole("textbox", { name: label, exact: true }).fill(v); await page.waitForTimeout(250); };
+await fillL(p, "Vector length (bp)", "0");
 check("ligation", "vector length 0", await body(p), /greater than zero/i);
-await fill(p, ".field input >> nth=0", "5400");
-await fill(p, ".field input >> nth=1", "-50");
+await fillL(p, "Vector length (bp)", "5400");
+await fillL(p, "Vector mass (ng)", "-50");
 check("ligation", "negative vector mass", await body(p), /greater than zero/i);
-await fill(p, ".field input >> nth=1", "50");
+await fillL(p, "Vector mass (ng)", "50");
 check("ligation", "formula bar present", await body(p), /Insert \(ng\) = vector 50 ng/);
 await p.close();
 
@@ -70,14 +71,14 @@ await p.close();
 
 // pcr-mix: zero reactions, over-filled reaction
 p = await open("pcr-mix");
-await fill(p, ".field input >> nth=0", "0");
+await fillL(p, "Reactions", "0");
 check("pcr-mix", "zero reactions", await body(p), /whole number of 1 or more/i);
-await fill(p, ".field input >> nth=0", "10");
-// Fields are Reactions, Extra %, Reaction volume, Template - the volume is the third.
-await fill(p, ".field input >> nth=2", "2");
+await fillL(p, "Reactions", "10");
+await p.getByRole("group", { name: "Reaction volume" }).getByRole("button", { name: "Custom" }).click();
+await fillL(p, "Reaction volume", "2");
 // masterMix itself rejects this, so the message is the library's, not the tool's.
 check("pcr-mix", "components exceed reaction volume", await body(p), /add up to more than the reaction volume/i);
-await fill(p, ".field input >> nth=2", "25");
+await fillL(p, "Reaction volume", "25");
 await fill(p, '.component-row input >> nth=1', "-3");
 check("pcr-mix", "negative component volume", await body(p), /volume of zero or more/i);
 await p.close();
@@ -852,7 +853,7 @@ await rf.goto(`${base}/ecori-restriction-enzyme-reference.html`, { waitUntil: "n
 const cta = await rf.getByRole("link", { name: /restriction calculator/ }).getAttribute("href");
 await rf.goto(`${base}/${cta}.html`, { waitUntil: "networkidle" });
 await rf.waitForTimeout(500);
-if (cta !== "restriction-calculator" || !(await rf.getByRole("button", { name: /Scan Sites/ }).count())) { console.log(`  !! reference / the button did not lead to the restriction calculator (${cta})`); bad++; }
+if (cta !== "restriction-calculator" || !(await rf.getByLabel("Enzyme 1", { exact: true }).count())) { console.log(`  !! reference / the button did not lead to the restriction calculator (${cta})`); bad++; }
 else console.log("  ok reference / the EcoRI page leads to the restriction calculator");
 await rf.close();
 

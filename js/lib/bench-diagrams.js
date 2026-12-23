@@ -162,6 +162,6 @@
     return rows.map((r) => r.map(q).join(",")).join("\n");
   }
 
-  XK.benchDiagrams = { esc, dilution, serial, centrifuge, csv, empty };
+  XK.benchDiagrams = { esc, dilution, serial, centrifuge, csv, empty, tubePath, fill, text, n1, arrowDefs };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.benchDiagrams;
 })(typeof globalThis !== "undefined" ? globalThis : this);

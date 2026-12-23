@@ -381,6 +381,7 @@
       }
 
       // ---------- tube strip ----------
+      let stripActs = null;
       const strip = h("div", { class: "fcs-strip", role: "tablist", "aria-label": "FCS samples" });
       const tubeCard = h("div", { class: "fcs-tubecard" });
       function removeTube(i) {
@@ -399,9 +400,10 @@
       function renderStrip() {
         strip.textContent = "";
         stripTitle.textContent = "FCS Samples (" + state.tubes.length + ")";
-        stripPrev.hidden = stripNext.hidden = state.tubes.length < 4;
+        const LIMIT = 8, over = state.tubes.length > LIMIT;
         state.tubes.forEach((t, i) => {
           const active = i === state.active;
+          if (over && !state.stripAll && i >= LIMIT && !active) return;
           const dot = h("span", { class: "fcs-tube-dot", style: "background:" + TUBE_COLOURS[i % TUBE_COLOURS.length] });
           let nameEl;
           if (t.renaming) {
@@ -418,18 +420,27 @@
             nameEl = h("button", { type: "button", class: "fcs-tube-name", title: active ? "Click to rename this FCS sample" : "Open this FCS sample" }, t.name);
             nameEl.addEventListener("click", (e) => { e.stopPropagation(); if (active) { t.renaming = true; renderStrip(); } else { state.active = i; afterTubes(false); } });
           }
-          const role = sel(t.role, ROLES.map((r) => ({ value: r[0], label: r[1] })), () => setRole(t, role.value));
-          role.className = "fcs-tube-role";
-          role.setAttribute("aria-label", "Role of FCS sample " + t.name);
-          role.addEventListener("click", (e) => e.stopPropagation());
-          const del = h("button", { type: "button", class: "fcs-tube-del", title: "Remove FCS sample " + t.name, "aria-label": "Remove FCS sample " + t.name }, XK.ui.glyph("close", 12));
-          del.addEventListener("click", (e) => { e.stopPropagation(); removeTube(i); });
-          const pill = h("div", { class: "fcs-tube" + (active ? " is-active" : ""), role: "tab", tabindex: "0", "aria-selected": active ? "true" : "false" },
-            dot, h("div", { class: "fcs-tube-body" }, nameEl, h("div", { class: "fcs-tube-sub" }, h("span", { class: "fcs-tube-meta" }, t.ds.count.toLocaleString("en-US") + " ev."), role)), del);
+          // Progressive disclosure: only the active chip carries the role selector and the remove button.
+          let role = null, del = null;
+          if (active) {
+            role = sel(t.role, ROLES.map((r) => ({ value: r[0], label: r[1] })), () => setRole(t, role.value));
+            role.className = "fcs-tube-role";
+            role.setAttribute("aria-label", "Role of FCS sample " + t.name);
+            role.addEventListener("click", (e) => e.stopPropagation());
+            del = h("button", { type: "button", class: "fcs-tube-del", title: "Remove FCS sample " + t.name, "aria-label": "Remove FCS sample " + t.name }, XK.ui.glyph("close", 12));
+            del.addEventListener("click", (e) => { e.stopPropagation(); removeTube(i); });
+          }
+          const pill = h("div", { class: "fcs-tube" + (active ? " is-active" : ""), role: "tab", tabindex: "0", "aria-selected": active ? "true" : "false", title: t.name + " (" + t.ds.count.toLocaleString("en-US") + " events)" },
+            dot, nameEl, role, del);
           pill.addEventListener("click", () => { if (!active) { state.active = i; afterTubes(false); } });
           pill.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === pill && !active) { e.preventDefault(); state.active = i; afterTubes(false); } });
           strip.appendChild(pill);
         });
+        if (over) {
+          const tg = btn(state.stripAll ? "Collapse" : "Show all (" + state.tubes.length + ")", () => { state.stripAll = !state.stripAll; renderStrip(); }, "fcs-strip-toggle", state.stripAll ? "Show only the first 8 FCS samples" : "Show all " + state.tubes.length + " FCS samples");
+          strip.appendChild(tg);
+        }
+        if (stripActs) strip.appendChild(stripActs);
         fillCmp(); renderConcat();
       }
       function renderTubeCard() {
@@ -4305,11 +4316,9 @@
         cache.clear(); invalidate(); histReset(); applyTab(); refreshAll();
       }, "fcs-clearbtn", "Remove every FCS sample and gate from this workspace");
       const stripTitle = h("span", { class: "fcs-strip-title" }, "FCS Samples (0)");
-      const stepStrip = (dir) => strip.scrollBy({ left: dir * Math.max(180, strip.clientWidth * 0.6), behavior: "smooth" });
-      const stripPrev = btn("\u2039", () => stepStrip(-1), "fcs-strip-arrow", "Scroll to earlier FCS samples");
-      const stripNext = btn("\u203a", () => stepStrip(1), "fcs-strip-arrow", "Scroll to later FCS samples");
-      stripPrev.setAttribute("aria-label", "Previous FCS samples"); stripNext.setAttribute("aria-label", "Next FCS samples");
-      const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, stripTitle, stripPrev, strip, stripNext, h("span", { class: "fcs-strip-acts" }, addBtn, addIn, clearBtn, mergeMenu));
+      // Add / Clear / Templates & Merge stay pinned at the end of the wrapping chip row.
+      stripActs = h("span", { class: "fcs-strip-acts" }, addBtn, addIn, clearBtn, mergeMenu);
+      const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, stripTitle, strip);
       // ---------- slim compensation bar with an inline switch ----------
       const compInput = h("input", { type: "checkbox", role: "switch", class: "fcs-switch-in", "aria-label": "Apply compensation" });
       compInput.setAttribute("data-no-remember", "1");
