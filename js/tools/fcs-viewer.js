@@ -3961,7 +3961,7 @@
       function supportStrip() {
         let gone = false;
         try { gone = localStorage.getItem(SUPPORT_KEY) === "1"; } catch (e) { /* storage blocked: show the note each time */ }
-        const url = (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook";
+        const url = (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xookuk";
         const strip = h("p", { class: "support-strip", hidden: gone },
           "Xook runs 100% locally in your browser with open biostatistical methods and zero data uploads. If it saved you time on a figure or experiment, consider supporting ongoing tool development ",
           h("a", { href: url, target: "_blank", rel: "noopener noreferrer", title: (XK.site && XK.site.supportLabel) || "Support Xook Development" }, "\u2192"),
