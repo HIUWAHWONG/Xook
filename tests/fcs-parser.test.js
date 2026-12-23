@@ -1396,5 +1396,5 @@ test("the viewer is a compact workstation with marginals, live cutoff readout, u
   assert.ok(!src.includes("New gates are drawn inside the selected population (the arrow button)"));
   assert.ok(!/stepsEl, badgeEl/.test(src));
   assert.doesNotMatch(src, /innerHTML\s*\+=/);
-  assert.match(fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8").split("\n").slice(0, 12).join("\n"), /\[FCS flow cytometry analyzer\]\(#\/fcs-viewer\)/);
+  assert.match(fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8").split("## 5.18.0")[0], /\[FCS flow cytometry analyzer\]\(#\/fcs-viewer\)/);
 });

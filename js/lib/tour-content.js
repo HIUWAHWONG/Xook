@@ -275,19 +275,35 @@
       { id: "scope", title: "Limits", text: "Comparing two correlated curves and covariate-adjusted ROC analysis are not included." },
     ],
   });
+  const GEL_METHODS = [
+    { id: "gel-m-bg", title: "Background: local lane or rolling baseline",
+      html: "<p>For a lane profile (intensity along the lane) the band is the sum over the pixels you select. The background under it is either a straight line between the mean of a few pixels at each edge of the band (local lane background) or a rolling baseline: a minimum filter followed by a maximum filter over a window wider than the band (a one-dimensional rolling ball), smoothed slightly. The baseline never rises above the profile:</p>" +
+        eq("net = &sum;<sub><i>i</i>&isin;band</sub> ( <i>I</i><sub><i>i</i></sub> &minus; <i>B</i><sub><i>i</i></sub> )") +
+        "<p>The table receives the raw sum as Intensity and the baseline sum as Background, so net = intensity &minus; background as before. Scope: the choice of model changes the numbers; use the same model, window and band width for every lane of a blot. A rolling window narrower than the band removes real signal.</p>" +
+        ref("Sternberg SR. Biomedical image processing. <i>Computer</i> 1983;16(1):22&ndash;34. " + doi("10.1109/MC.1983.1654163")) },
+    { id: "gel-m-norm", title: "Loading-control normalisation",
+      html: eq("ratio<sub><i>l</i></sub> = net<sub>target,<i>l</i></sub> / net<sub>loading,<i>l</i></sub>") + eq("fold<sub><i>l</i></sub> = ratio<sub><i>l</i></sub> / mean(ratio of control group)") +
+        "<p>Each lane is divided by its own loading control, then scaled so that the control group averages 1.00. SD uses <i>n</i>&minus;1 and SEM = SD/&radic;<i>n</i>; the unit of replication is the lane (one biological sample), never the band.</p>" },
+    { id: "gel-m-linear", title: "Linearity: Beer&ndash;Lambert and detector range",
+      html: "<p>Densitometry assumes the signal is proportional to the amount of protein. For transmitted light the Beer&ndash;Lambert law gives absorbance <i>A</i> = <i>&epsilon;cl</i> = &minus;log<sub>10</sub>(<i>I</i>/<i>I</i><sub>0</sub>), linear in <i>c</i> only at moderate absorbance; film and digital detectors saturate at the top and lose the signal in the noise at the bottom.</p>" +
+        "<p>Scope: stay inside the linear range of both the target and the loading control (a dilution series of one sample shows it), avoid saturated pixels, and treat ratios as relative, not absolute, amounts.</p>" +
+        ref("Gassmann M, Grenacher B, Rohde B, Vogel J. Quantifying Western blots: pitfalls of densitometry. <i>Electrophoresis</i> 2009;30(11):1845&ndash;1855. " + doi("10.1002/elps.200800720") + "<br>Taylor SC, Posch A. The design of a quantitative Western blot experiment. <i>BioMed Res Int</i> 2014;2014:361590. " + doi("10.1155/2014/361590")) },
+  ];
   plain("gel-densitometry", {
     prepare: clickText("Load sample blot (simulated)"),
     steps: [
       { target: sel.data, title: "Paste band intensities", text: "One row per band: sample, group, protein, intensity and optional background. A simulated blot is loaded for this tour." },
-      { target: sel.side + " .field:nth-of-type(n+3)", title: "Pick loading control and control group", text: "Each target is background-subtracted, divided by the loading control of the same lane, then expressed as fold change against the control group." },
+      { target: ".gd-profile", title: "Or measure a band from a lane profile", text: "Paste a lane profile, set the band window and choose a rolling baseline or a local lane background. The band is added to the table as intensity and background." },
+      { target: sel.side + " .field:nth-of-type(n+3)", title: "Pick loading control and control group", text: "Each target is background-subtracted, divided by the loading control of the same lane, then expressed as fold change against the control group (= 1.00)." },
       { target: sel.stage, title: "Read the figure", text: "The figure shows the fold change of the chosen target by group, with the spread of the replicates." },
-      { target: sel.bar, title: "Export", text: "Download the figure or Source Data." },
-      { target: ".fig-main .btn-arrow", title: "Send to Stat Test or the bar plot", text: "Hand the replicate fold changes to Stat Test for a hypothesis test, or to the bar plot for a custom figure." },
+      { target: ".fig-main .btn-arrow", title: "Send normalized ratios on", text: "Hand the replicate fold changes to Stat Test for a hypothesis test, or to the bar plot for a custom figure." },
     ],
     manual: [
       { id: "format", title: "Table format", text: "Columns: Sample, Group, Protein, Intensity, Background. Use the same lane name for a target and its loading control." },
       { id: "norm", title: "Normalisation", text: "Corrected intensity = intensity \u2212 background; ratio = target / loading control in the same lane; fold change = ratio / mean ratio of the control group." },
-      { id: "scope", title: "Limits", text: "Band intensities must be inside the linear range of the detection method. Xook normalises numbers you give it; it does not quantify an image." },
+      { id: "profile", title: "Lane profile and background", text: "Select the band window on a pasted lane profile. Rolling baseline follows a sloping background; local lane background draws a line between the band edges. Use one model and one band width for the whole blot." },
+      { id: "linear", title: "Linearity", text: "Signal is only proportional to protein inside the linear range of the detector (Beer\u2013Lambert holds at moderate absorbance). Saturated bands read low. Check a dilution series of one sample." },
+      { id: "scope", title: "Limits", text: "Xook normalises numbers you give it; it does not find bands in an image. A phospho/total ratio needs the total band as the loading control." },
     ],
   });
   plain("qpcr-plate", {
@@ -414,5 +430,92 @@
     ],
   });
 
-  XK.tourContent = { fcs, fcsMethodsEl, FCS_METHODS, FCS_MANUAL, methodsEl, CRISPR_EDIT_MANUAL, CRISPR_MANUAL, CRISPR_EDIT_METHODS, CRISPR_METHODS };
+
+  // ---------- DE analysis, bar plot and plate reader ----------
+  const volcanoSvg = svg(300, 170,
+    '<path d="M30 140H280M30 140V10" stroke="currentColor" fill="none" opacity=".5"/>' +
+    '<path d="M95 14V140M215 14V140" stroke="currentColor" stroke-dasharray="4 3" opacity=".6"/><path d="M30 96H280" stroke="' + AMBER + '" stroke-dasharray="4 3"/>' +
+    '<text x="34" y="92" fill="' + AMBER + '">&minus;log10 FDR = 1.3 (FDR 0.05)</text><text x="60" y="154">&minus;log2FC cut</text><text x="196" y="154">+log2FC cut</text><text x="125" y="166">log2 fold change</text>' +
+    dots(250, 40, 26, 22, 12, RED, 2.6) + dots(60, 40, 26, 22, 12, BLUE, 2.6) + dots(155, 125, 40, 12, 40, "#8a94a6", 2.2));
+  const barSvg = svg(300, 120,
+    '<path d="M30 100H280" stroke="currentColor" opacity=".5"/><rect x="50" y="60" width="40" height="40" fill="' + BLUE + '" opacity=".8"/><rect x="130" y="30" width="40" height="70" fill="' + RED + '" opacity=".8"/><rect x="210" y="50" width="40" height="50" fill="' + GREEN + '" opacity=".8"/>' +
+    '<path d="M150 22V28M70 52V68M230 40V60" stroke="currentColor"/><path d="M70 16H150M70 16v6M150 16v6" stroke="currentColor" fill="none"/><text x="104" y="12">**</text>' +
+    '<path d="M30 112H125" stroke="' + AMBER + '"/><text x="30" y="119" font-size="8">85 mm = single column</text>');
+  const fourplSvg = svg(300, 150,
+    '<path d="M30 130H280M30 130V12" stroke="currentColor" fill="none" opacity=".5"/>' +
+    '<path d="M30 124C90 122 120 118 150 72S210 22 280 20" fill="none" stroke="' + BLUE + '" stroke-width="2"/>' +
+    '<path d="M30 20H280" stroke="' + AMBER + '" stroke-dasharray="3 3" opacity=".7"/><path d="M30 124H280" stroke="' + AMBER + '" stroke-dasharray="3 3" opacity=".7"/>' +
+    '<text x="34" y="16" fill="' + AMBER + '">d (top)</text><text x="34" y="140" fill="' + AMBER + '">a (bottom)</text><path d="M150 72V130" stroke="' + RED + '" stroke-dasharray="3 3"/><text x="154" y="100" fill="' + RED + '">c (midpoint)</text><text x="120" y="148">concentration (log scale)</text>');
+  const plateSvg = svg(300, 110,
+    Array.from({ length: 4 }, (_, r) => Array.from({ length: 8 }, (_, c) => '<circle cx="' + (24 + c * 22) + '" cy="' + (20 + r * 20) + '" r="7" fill="' + (c === 0 ? "#8a94a6" : c < 4 ? BLUE : c < 7 ? GREEN : RED) + '" opacity=".75"/>').join("")).join("") +
+    '<text x="12" y="104" font-size="8">grey blank &middot; blue standards &middot; green samples &middot; red controls</text>');
+
+  const DE_METHODS = [
+    { id: "de-m-fc", title: "log2 fold change and Welch t test",
+      html: '<div class="gt-svg">' + volcanoSvg + "</div>" + eq("log2FC = mean<sub>treated</sub>(<i>x</i>&prime;) &minus; mean<sub>control</sub>(<i>x</i>&prime;), <i>x</i>&prime; = log<sub>2</sub>(<i>x</i> + 1)") +
+        eq("<i>t</i> = (<i>m</i><sub>2</sub> &minus; <i>m</i><sub>1</sub>) / &radic;(<i>s</i><sub>1</sub><sup>2</sup>/<i>n</i><sub>1</sub> + <i>s</i><sub>2</sub><sup>2</sup>/<i>n</i><sub>2</sub>)") +
+        "<p>Each gene gets its own two-sided Welch test. Scope: this is a quick look. It does no library-size normalisation, models no count dispersion and borrows no information across genes, so with three replicates it is far less reliable than a count-based model.</p>" +
+        ref("Love MI, Huber W, Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2. <i>Genome Biol</i> 2014;15:550. " + doi("10.1186/s13059-014-0550-8")) },
+    { id: "de-m-fdr", title: "Benjamini&ndash;Hochberg FDR",
+      html: "<p>With <i>m</i> genes sorted by P value <i>p</i><sub>(1)</sub> &le; &hellip; &le; <i>p</i><sub>(m)</sub>, the adjusted value is:</p>" +
+        eq("<i>q</i><sub>(<i>i</i>)</sub> = min<sub><i>j</i> &ge; <i>i</i></sub> ( <i>m</i> &middot; <i>p</i><sub>(<i>j</i>)</sub> / <i>j</i> ), capped at 1") +
+        "<p>Genes with FDR at or below the cutoff and |log2FC| at or above the cutoff are called up or down. The guarantee holds for independent or positively dependent tests; a threshold chosen after looking at the plot is no longer a pre-specified one.</p>" +
+        ref("Benjamini Y, Hochberg Y. Controlling the false discovery rate: a practical and powerful approach to multiple testing. <i>J R Stat Soc B</i> 1995;57(1):289&ndash;300. " + doi("10.1111/j.2517-6161.1995.tb02031.x")) },
+    { id: "de-m-heat", title: "MA plot and clustered heatmap",
+      html: eq("M = log2FC, &nbsp; A = (mean<sub>1</sub>(<i>x</i>&prime;) + mean<sub>2</sub>(<i>x</i>&prime;)) / 2") + eq("<i>z</i><sub><i>gj</i></sub> = (<i>x</i>&prime;<sub><i>gj</i></sub> &minus; mean<sub><i>g</i></sub>) / SD<sub><i>g</i></sub>") +
+        "<p>The MA plot shows whether fold changes depend on expression level. The heatmap shows the chosen top genes (significant ones first, by adjusted P) as per-gene Z scores; rows are ordered by average-linkage clustering on Euclidean distance, and samples stay in group order. Scope: the ordering is for reading, not a test.</p>" },
+  ];
+  const DE_MANUAL = [
+    { id: "volcano", title: "Volcano plot thresholds", svg: volcanoSvg, text: "Vertical dashed lines are the |log2FC| cutoff, the horizontal line is the FDR cutoff. Genes beyond both are coloured and named. Move the two sliders to see the call change without re-running the test." },
+    { id: "formula", title: "log2FC and Benjamini\u2013Hochberg FDR", text: "log2FC = mean(treated) \u2212 mean(control) on the log2(x + 1) scale. FDR: sort the P values, multiply each by m / rank, then take the running minimum from the largest rank down. Reference: Benjamini & Hochberg 1995, doi:10.1111/j.2517-6161.1995.tb02031.x." },
+    { id: "ma", title: "MA plot", text: "Mean log2 expression (A) against log2 fold change (M). A funnel that opens toward low A is normal for noisy low counts; a curve that drifts from zero suggests the matrix needs normalising first." },
+    { id: "heat", title: "Heatmap and highlighting", text: "Pick how many top genes to show. Click a point in either plot, or a heatmap row, to ring and name that gene everywhere; type gene names to highlight a list. Export each figure as SVG or a 600 dpi PNG." },
+    { id: "scope", title: "Limits", text: "Not a count-based model: no dispersion shrinkage, batch or covariate terms. Use it to explore; use a count-based package for the published analysis. DOIs are as supplied and were not checked online." },
+  ];
+  plain("de-analysis", {
+    prepare: () => { if (!document.querySelector(".de-cut") || document.querySelector(".de-cut").closest(".card").style.display === "none") clickText("Load Demo Data")(); },
+    manual: DE_MANUAL,
+    steps: [
+      { target: ".tk-w > .card:first-child", title: "Check the sample groups", text: "The expression matrix and the Control and Treat column lists define the two groups. The demo matrix is loaded for this tour." },
+      { target: ".de-cut", title: "Set |log2FC| and FDR", text: "Drag the sliders, or type values; the calls and all three figures update at once." },
+      { target: ".tk-w .fig-stage", title: "Read the volcano plot", text: "Red genes are up, blue down. Click a point to ring and name that gene in every figure." },
+      { target: ".de-heat", title: "Compare in the heatmap", text: "The top genes as per-gene Z scores, clustered. The MA plot above it shows fold change against expression level." },
+      { target: ".tk-w .fig-bar", title: "Export figures and the gene table", text: "Download SVG or a 600 dpi PNG for each figure, copy the gene list to g:Profiler, or export the results CSV." },
+    ],
+  });
+
+  const BARPLOT_MANUAL = [
+    { id: "bp-format", title: "Data and error bars", text: "One column per group, group name in the top row. Error bars can be SD (spread of the data), SEM (precision of the mean) or 95% CI; say which one in the legend." },
+    { id: "bp-width", title: "Journal figure widths", svg: barSvg, text: "Set Size to a journal preset so the figure is built at print size. In Xook: Cell single column 85 mm and double 174 mm; Nature single 89 mm, 1.5 column 120 mm and double 183 mm. Check the current author guidelines of your journal." },
+    { id: "bp-colour", title: "Colour-blind-safe choices", text: "Red and green alone are hard to tell apart for many readers. Xook\u2019s palettes are not validated as colour-blind safe, so vary lightness (the Ocean or Grey palette), keep the individual data points visible, and label groups directly. The Okabe\u2013Ito set is a published safe palette (Wong, Nat Methods 2011, doi:10.1038/nmeth.1618, entered from memory and not checked online)." },
+    { id: "bp-brackets", title: "Significance brackets", text: "Automatic picks Welch\u2019s t test for two groups and ANOVA with Holm-corrected pairwise tests for more. Brackets show only significant pairs unless you ask for all." },
+  ];
+  plain("barplot", {
+    manual: BARPLOT_MANUAL,
+    steps: [
+      { target: ".fig-data", title: "Paste or load group values", text: "One column per group with the name on top; the demo values are already loaded." },
+      { target: ".fig-data .fig-opts", title: "Switch SD or SEM and the data dots", text: "Choose the error bar type, the bar, dot or box style, and tick Show every data point in the appearance panel." },
+      { target: ".fig-data .fig-opts", title: "Add pairwise significance brackets", text: "Pick the test and show significant pairs or all pairs; brackets and stars follow." },
+      { target: ".fig-bar", title: "Export a journal-ready vector figure", text: "Choose a journal size preset, then download SVG or a 600 dpi PNG, with Source Data and a methods paragraph." },
+    ],
+  });
+
+  const PLATE_MANUAL = [
+    { id: "pr-4pl", title: "4-parameter logistic curve", svg: fourplSvg, text: "y = d + (a \u2212 d) / (1 + (x / c)^b), with a the response at zero concentration, d at infinite concentration, c the midpoint (the IC50 or EC50 when the curve runs from 100% to 0%) and b the slope. Needs 5 or more standards over 4 or more concentrations." },
+    { id: "pr-layout", title: "Plate layout tips", svg: plateSvg, text: "Run standards and samples in duplicate or triplicate, put blanks in every block, avoid the outer wells if edge effects show, and keep samples inside the range of the standards: out-of-range wells are not extrapolated." },
+    { id: "pr-map", title: "Well map", text: "B = blank, a number = standard concentration, Ctrl = control, anything else = sample name. Wells with the same name are replicates." },
+    { id: "pr-send", title: "Hand-overs", text: "Send replicate wells to Stat Test or ROC / AUC, send concentrations to the protein assay tool, or send a cherry-pick worklist to the robot compiler." },
+  ];
+  plain("plate-reader-analyzer", {
+    manual: PLATE_MANUAL,
+    steps: [
+      { target: "#pa-map", title: "Assign blank, standard and sample wells", text: "B marks blanks, numbers mark standards, other names are samples. A demo plate is loaded." },
+      { target: "#pa-model", title: "Fit the standard curve", text: "Auto uses a 4-parameter logistic fit with five or more standards, otherwise a straight line. R\u00b2 and the other fit are shown." },
+      { target: ".fig-stage", title: "Inspect the curve", text: "Blue circles are standards, diamonds are samples read back on the curve; red marks flagged wells." },
+      { target: ".fig-main .card:nth-last-child(3)", title: "Read back-calculated concentrations", text: "Each replicate group has its mean, CV and concentration; out-of-range wells are flagged, not extrapolated. For a dose series the midpoint c of the fit is the IC50." },
+      { target: ".fig-main .btn-arrow", title: "Push results on", text: "Send replicate wells to Stat Test, or onward to ROC / AUC; the plate reader values can also go to the bar plot through Stat Test." },
+    ],
+  });
+
+  XK.tourContent = { fcs, fcsMethodsEl, FCS_METHODS, FCS_MANUAL, methodsEl, CRISPR_EDIT_MANUAL, CRISPR_MANUAL, CRISPR_EDIT_METHODS, CRISPR_METHODS, DE_METHODS, GEL_METHODS };
 })(typeof window !== "undefined" ? window : globalThis);

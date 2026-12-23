@@ -151,7 +151,7 @@ test("6.0 wiring: version, changelog, manual cards and no forbidden words", () =
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
   const log = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
   assert.match(log, /## 6\.0\.0[\s\S]*\[FCS flow cytometry analyzer\]\(#\/fcs-viewer\)/);
-  assert.strictEqual(pkg.version, "6.2.0");
+  assert.strictEqual(pkg.version, log.match(/^## (\d+\.\d+\.\d+)/m)[1]);
   const tc = fs.readFileSync(path.join(ROOT, "js/lib/tour-content.js"), "utf8");
   ["heatmap", "override", "xookflow", "align"].forEach((id) => assert.ok(tc.includes('id: "' + id + '"'), id));
   assert.ok(tc.includes("10.1002/cyto.a.23904"));

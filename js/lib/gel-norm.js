@@ -165,6 +165,73 @@
     return p ? Object.assign(p, { units: { values: "fold" } }) : null;
   }
 
-  XK.gelNorm = { HEADER, SAMPLE_ROWS, SAMPLE_TEXT, parse, stats, normalize, sourceRows, SOURCE_COLUMNS, datasets, toPayload, guessLoading };
+  // ---------- Lane profile: band integration with a background model ----------
+  const clampIdx = (i, n) => Math.max(0, Math.min(n - 1, i));
+
+  /** Parse a pasted lane profile: numbers separated by newlines, commas, tabs or spaces (with two columns, position and value, the last one is the value). */
+  function parseProfile(text) {
+    const out = [];
+    for (const line of String(text || "").split(/\r?\n/)) {
+      const t = line.trim().split(/[\s,;]+/).filter(Boolean);
+      if (!t.length) continue;
+      const v = parseFloat(t[t.length - 1]);
+      if (isFinite(v)) out.push(v);
+    }
+    return out;
+  }
+
+  /**
+   * Rolling baseline: the morphological opening of the profile (a minimum filter then a maximum filter over a flat
+   * window of `win` pixels, the one-dimensional counterpart of a rolling ball) followed by a short moving average.
+   * It follows the slowly varying lane background and cannot rise above the profile. win should be wider than the
+   * widest band.
+   */
+  function rollingBaseline(profile, win) {
+    const n = profile.length, h = Math.max(1, Math.floor((win || 15) / 2));
+    if (!n) return [];
+    const ero = profile.map((_, i) => { let m = Infinity; for (let k = i - h; k <= i + h; k++) m = Math.min(m, profile[clampIdx(k, n)]); return m; });
+    const open = ero.map((_, i) => { let m = -Infinity; for (let k = i - h; k <= i + h; k++) m = Math.max(m, ero[clampIdx(k, n)]); return m; });
+    const sm = Math.max(1, Math.floor(h / 2));
+    return open.map((_, i) => { let s = 0, c = 0; for (let k = i - sm; k <= i + sm; k++) { s += open[clampIdx(k, n)]; c++; } return Math.min(profile[i], s / c); });
+  }
+
+  /** Local lane background: a straight line between the mean of `edge` pixels just left of the band and just right of it. */
+  function localBaseline(profile, lo, hi, edge) {
+    const n = profile.length, e = Math.max(1, edge || 3);
+    const mean = (a, b) => { let s = 0, c = 0; for (let i = Math.max(0, a); i <= Math.min(n - 1, b); i++) { s += profile[i]; c++; } return c ? s / c : 0; };
+    const l = mean(lo - e, lo - 1) || mean(lo, lo + e - 1), r = mean(hi + 1, hi + e) || mean(hi - e + 1, hi);
+    const w = hi - lo || 1;
+    return profile.map((v, i) => Math.min(v, l + (r - l) * ((i - lo) / w)));
+  }
+
+  /**
+   * Integrate one band. method "none" (zero background), "local" (line between the band edges) or "rolling".
+   * Returns {raw, background, net, baseline} where raw = sum of the profile over [lo, hi], background = sum of the
+   * baseline over the same pixels and net = raw - background (never below zero).
+   */
+  function integrateBand(profile, lo, hi, method, opts) {
+    opts = opts || {};
+    lo = Math.max(0, Math.floor(lo)); hi = Math.min(profile.length - 1, Math.floor(hi));
+    if (!(hi >= lo)) return { error: "The band window is empty." };
+    const width = hi - lo + 1;
+    const baseline = method === "rolling" ? rollingBaseline(profile, opts.window || Math.max(15, width * 2 + 1))
+      : method === "local" ? localBaseline(profile, lo, hi, opts.edge || 3) : profile.map(() => 0);
+    let raw = 0, bg = 0;
+    for (let i = lo; i <= hi; i++) { raw += profile[i]; bg += Math.min(profile[i], baseline[i]); }
+    return { raw, background: bg, net: Math.max(0, raw - bg), baseline, lo, hi };
+  }
+
+  /** Simulated lane profile: a sloping background with two Gaussian bands. Not a measurement. */
+  const SAMPLE_PROFILE = (() => {
+    const out = [];
+    for (let i = 0; i < 120; i++) {
+      const bg = 900 - 4 * i + 300 * Math.exp(-Math.pow((i - 100) / 18, 2));
+      const b1 = 5200 * Math.exp(-Math.pow((i - 38) / 5, 2)), b2 = 2100 * Math.exp(-Math.pow((i - 78) / 5.5, 2));
+      out.push(Math.round(bg + b1 + b2 + 40 * Math.sin(i * 1.7)));
+    }
+    return out;
+  })();
+
+  XK.gelNorm = { parseProfile, rollingBaseline, localBaseline, integrateBand, SAMPLE_PROFILE, HEADER, SAMPLE_ROWS, SAMPLE_TEXT, parse, stats, normalize, sourceRows, SOURCE_COLUMNS, datasets, toPayload, guessLoading };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.gelNorm;
 })(typeof globalThis !== "undefined" ? globalThis : this);

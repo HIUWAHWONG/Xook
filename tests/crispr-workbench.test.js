@@ -118,7 +118,7 @@ test("no commercial software names in the CRISPR code, copy, changelog or tests"
 });
 
 test("6.2.0 wiring: version, changelog link, lazy lib", () => {
-  assert.strictEqual(JSON.parse(read("package.json")).version, "6.2.0");
+  assert.strictEqual(JSON.parse(read("package.json")).version, read("CHANGELOG.md").match(/^## (\d+\.\d+\.\d+)/m)[1]);
   assert.ok(/^## 6\.2\.0/m.test(read("CHANGELOG.md")) && /\(#\/crispr-edit\)/.test(read("CHANGELOG.md").split("## 6.1.0")[0]));
   assert.ok(/crisprguide: "js\/lib\/crispr-guide\.js"/.test(read("js/app.js")) && /crisprguide: "js\/lib\/crispr-guide\.js"/.test(read("scripts/build-pages.mjs")));
 });
