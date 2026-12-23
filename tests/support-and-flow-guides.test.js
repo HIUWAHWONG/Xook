@@ -73,7 +73,7 @@ test("6.6.0: header pill, home banner, FCS cards and guide callouts all point at
   assert.ok(/class: "support-pill"/.test(app) && /support-banner/.test(app) && /Buy Xook a Coffee on Ko-fi/.test(app));
   assert.ok(/{{SUPPORT_ICON}}/.test(read("scripts/static-template.html")));
   const fcs = read("js/tools/fcs-viewer.js");
-  assert.ok(/support-card/.test(fcs) && fcs.indexOf("exportBar, supportStrip(false)") > 0 && /panes\.studio, supportStrip\(true\)/.test(fcs));
+  assert.ok(/support-card/.test(fcs) && fcs.indexOf("exportBar, supportStrip(false)") > 0 && /panes\.studio, (quickActions, )?supportStrip\(true\)/.test(fcs));
   for (const g of FLOW) {
     const html = read(g + ".html");
     assert.strictEqual((html.match(/class="guide-support"/g) || []).length, 2, g + " mid and end callouts");

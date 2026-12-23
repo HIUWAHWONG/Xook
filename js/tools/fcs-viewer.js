@@ -310,6 +310,9 @@
           b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
         });
         quickBtns2.forEach(([mode, b]) => { const on = state.mode === mode; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+        let moreOn = false;
+        moreBtns.forEach(({ b, mode, layout }) => { const on = state.mode === mode && (!layout || state.layout === layout); b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); if (on) moreOn = true; });
+        moreSum.classList.toggle("is-on", moreOn);
       }
       // Compact Plot style: four 2D styles in one segmented row, the 1D and time styles in a "More" dropdown.
       const pillMore = h("details", { class: "fcs-pillmore" }, h("summary", { class: "fcs-pillmore-sum" }, "More 1D/Time \u25be"));
@@ -328,6 +331,22 @@
         quickSeg.appendChild(b);
         return [mode, b];
       });
+      // "More" menu of the segmented plot-style pills: KDE, Histogram, ECDF first, then the remaining 1D and time styles.
+      const MORE_STYLES = [["kde", "KDE", null], ["hist", "Histogram (overlay)", "overlap"], ["hist", "Ridgeline histogram", "stagger"], ["cdf", "ECDF", null], ["kinetics", "Time kinetics", null], ["filled", "Filled density", null]];
+      const moreSum = h("summary", { class: "fcs-seg-btn fcs-seg-more", title: "More plot styles: KDE, Histogram, ECDF, Time kinetics" }, "More \u25be");
+      const morePanel = h("div", { class: "fcs-gatemenu-panel fcs-stylemore-panel" });
+      const styleMore = h("details", { class: "fcs-gatemenu fcs-stylemore" }, moreSum, morePanel);
+      const moreBtns = MORE_STYLES.map(([mode, label, layout]) => {
+        const b = h("button", { type: "button", class: "fcs-menuitem btn", "aria-pressed": "false" }, label);
+        b.addEventListener("click", () => {
+          state.mode = mode; modeSel.value = mode;
+          if (layout) { state.layout = layout; layoutSel.value = layout; }
+          styleMore.open = false; redraw();
+        });
+        morePanel.appendChild(b);
+        return { b, mode, layout };
+      });
+      quickSeg.appendChild(styleMore);
       const bgQuick = F.checkbox("Backgate Overlay (all gates)", false, (e) => { state.gates.forEach((q) => { if (q.type !== "bool") q.backgate = e.target.checked; }); renderGateList(); redraw(); });
       const KIND_OPTS = [{ value: "linear", label: "Lin" }, { value: "log10", label: "Log" }, { value: "asinh", label: "asinh" }];
       const xKind = sel("asinh", KIND_OPTS, () => { const c = chanOf(state.xName); if (c) state.kind[c.name] = xKind.value; redraw(); });
@@ -557,7 +576,7 @@
         const cur = TOOLS.find((q) => q[0] === id);
         toolSummary.firstChild.textContent = cur && !QUICK_IDS.includes(id) ? cur[1] : "More";
         toolRow.classList.toggle("is-active", id !== "none" && !QUICK_IDS.includes(id));
-        if (quickTools.thr) quickTools.thr.firstChild.textContent = id === "thrv" ? "Threshold \u2502" : id === "thrh" ? "Threshold \u2500" : "Threshold Line";
+        if (quickTools.thr) quickTools.thr.firstChild.textContent = id === "thrv" ? "Threshold Cutoff \u2502" : id === "thrh" ? "Threshold Cutoff \u2500" : "Threshold Cutoff";
         magnetOpts.hidden = id !== "magnet";
         setHint(TOOL_HINTS[id] || EDIT_HINT);
         statusEl.textContent = "";
@@ -671,9 +690,15 @@
         const b = h("span", { class: "fcs-pin" + (here ? " is-here" : ""), title: "Custom boundary on " + names.join(", ") + (here ? " (this sample)" : "") + "; other samples use the global gate", "aria-label": "Sample-specific boundary" }, XK.ui.glyph("pin", 13));
         return b;
       }
+      /** Dashed empty-state box with a one-click starter (the same Cells and Singlets scaffold as Auto Gates). */
+      function emptyGates() {
+        const b = btn("+ Auto-Gate Cells & Singlets", () => starterBtn.click(), "btn-primary fcs-empty-go", "Add starter Cells (FSC-A / SSC-A) and Singlets (FSC-A / FSC-H) gates scaled to this file");
+        b.disabled = !state.tubes.length;
+        return h("div", { class: "fcs-nogates fcs-emptybox" }, h("p", null, "No gates yet"), h("p", { class: "fig-hint" }, "Draw one on the plot, or start from a first guess:"), b);
+      }
       function renderGateList() {
         gateList.textContent = "";
-        if (!state.gates.length) { gateList.appendChild(h("p", { class: "fcs-nogates" }, "No gates yet")); fillBoolSelects(); return; }
+        if (!state.gates.length) { gateList.appendChild(emptyGates()); fillBoolSelects(); return; }
         const depth = (g) => { let d = 0, p = g; while (p && p.parent && d < 20) { p = state.gates.find((x) => x.id === p.parent); d++; } return d; };
         const order = [];
         const walk = (pid) => state.gates.filter((g) => (g.parent || null) === pid).forEach((g) => { order.push(g); walk(g.id); });
@@ -937,7 +962,8 @@
       }
 
       let overlay = null, view = null;
-      function draw() { withOv(drawCore); }
+      let pvReady = false;
+      function draw() { withOv(drawCore); if (pvReady) updatePreview(); }
       function drawCore() {
         stage.textContent = "";
         svgEl = null; view = null;
@@ -1576,7 +1602,8 @@
       }
 
       // ---------- flow anomaly scan ----------
-      const anomalyEl = h("button", { type: "button", class: "btn fcs-anomaly", hidden: "hidden" }, "\u26a0\ufe0e Flow Anomaly");
+      const ANOMALY_TIP = "Detect and gate out unstable flow rate / clogs over Time";
+      const anomalyEl = h("button", { type: "button", class: "btn fcs-anomaly", hidden: "hidden", title: ANOMALY_TIP }, "\u26a0\ufe0e Flow Rate QC");
       function anomalyOf(t) {
         if (t.anomaly !== undefined) return t.anomaly;
         const ds = t.ds, ti = ds.channels.findIndex((c) => c.isTime);
@@ -1592,7 +1619,8 @@
         const trimmed = state.gates.some((g) => g.type === "time" && /^Time QC/.test(g.name));
         const show = !!(a && a.flag && a.keep && !trimmed);
         anomalyEl.hidden = !show;
-        if (show) anomalyEl.title = "Unsteady acquisition: " + a.bins.length + " of " + a.nb + " time bins flagged (" + a.reasons.join(", ") + "). Click to keep the steady stretches with a Time QC gate.";
+        anomalyEl.title = ANOMALY_TIP;
+        if (show) anomalyEl.title = ANOMALY_TIP + ". Unsteady acquisition: " + a.bins.length + " of " + a.nb + " time bins flagged (" + a.reasons.join(", ") + "). Click to keep the steady stretches with a Time QC gate.";
       }
       /** Add a Time QC gate that keeps every steady stretch of the active sample (Auto Time-QC); returns the gate or null. */
       function cleanTimeAnomalies() {
@@ -3937,7 +3965,7 @@
       function applyTab() {
         const ws = WS_OF[state.tab] || "gate";
         WS.forEach(([k]) => { const on = ws === k; tabBtns[k].setAttribute("aria-selected", on ? "true" : "false"); tabBtns[k].classList.toggle("is-on", on); });
-        panes.plot.hidden = panes.gates.hidden = ws !== "gate";
+        panes.plot.hidden = panes.gates.hidden = previewCard.hidden = ws !== "gate";
         sparkHost.hidden = ws !== "gate";
         panes.comp.hidden = ws !== "qc"; panes.models.hidden = ws !== "models"; panes.fit.hidden = state.tab !== "fit"; panes.cluster.hidden = state.tab !== "cluster"; panes.studio.hidden = ws !== "studio";
         modelPills.forEach(([k, b]) => { const on = k === (state.tab === "cluster" ? "highdim" : state.fit.mode); b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
@@ -3956,6 +3984,92 @@
         });
         tabBtns[k] = b; tabBar.appendChild(b);
       });
+      // ---------- Active Population Preview (left rail): live counts and channel median bars ----------
+      const pv = { name: h("span", { class: "fcs-pv-name" }, "All events"), ev: h("b", null, "\u2013"), par: h("b", null, "\u2013"), tot: h("b", null, "\u2013"), bars: h("div", { class: "fcs-pv-bars" }), rows: new Map(), chanKey: "", last: "", at: 0, timer: 0 };
+      const pvCell = (label, el) => h("div", { class: "fcs-pv-cell" }, el, h("span", null, label));
+      const previewCard = h("section", { class: "card fcs-pane fcs-preview", "aria-label": "Active population preview" },
+        h("h3", null, "Active Population Preview ", tipOf("Live numbers for the selected gate (or all events). Bars show each fluorescence channel\u2019s median on its own axis scale, from a fixed sample of up to 8,000 events, and move while you drag a gate; exact MFI values are in Batch statistics.")),
+        pv.name, h("div", { class: "fcs-pv-stats" }, pvCell("Events", pv.ev), pvCell("% of Parent", pv.par), pvCell("% of Total", pv.tot)), pv.bars,
+        h("p", { class: "fig-hint fcs-pv-note" }, "Medians of a fixed 8,000-event sample; exact values in Batch statistics."));
+      const pvAxis = new Map();
+      pvReady = true;
+      function pvBuildBars(t, cols) {
+        pv.bars.textContent = ""; pv.rows.clear();
+        t.ds.channels.forEach((c, i) => {
+          if (c.isScatter || c.isTime || c.synthetic) return;
+          const fill = h("span", { class: "fcs-pv-fill" }), val = h("span", { class: "fcs-pv-val" }, "\u2013");
+          const row = h("div", { class: "fcs-pv-row", title: c.label + ": median on the " + (spec(c).kind) + " axis" }, h("span", { class: "fcs-pv-lab" }, c.label.split(" \u00b7 ").pop()), h("span", { class: "fcs-pv-track" }, fill), val);
+          pv.bars.appendChild(row); pv.rows.set(i, { fill, val, c });
+        });
+        if (!pv.rows.size) pv.bars.appendChild(h("p", { class: "fig-hint" }, "No fluorescence channels in this file."));
+      }
+      /** Fill the preview from a mask (null = every event); n and of are the exact counts. */
+      function pvPaint(t, name, mask, n, of) {
+        const cs = columnsOf(t), cols = cs.columns;
+        pv.name.textContent = name;
+        pv.ev.textContent = nfmt(n);
+        pv.par.textContent = pctTxt(of ? (n / of) * 100 : NaN);
+        pv.tot.textContent = pctTxt(t.ds.count ? (n / t.ds.count) * 100 : NaN);
+        const ck = t.id + "|" + cs.key;
+        if (pv.chanKey !== ck) { pv.chanKey = ck; pvBuildBars(t, cols); }
+        const idx = G.subsampleIndices(t.ds.count, 8000);
+        pv.rows.forEach((r, i) => {
+          const vals = []; const col = cols[i];
+          for (let k = 0; k < idx.length; k++) { const e = idx[k]; if (!mask || mask[e]) vals.push(col[e]); }
+          if (!vals.length) { r.fill.style.width = "0%"; r.val.textContent = "\u2013"; return; }
+          const sorted = Float64Array.from(vals).sort(), h2 = sorted.length >> 1, med = sorted.length % 2 ? sorted[h2] : (sorted[h2 - 1] + sorted[h2]) / 2;
+          const sp = spec(r.c), ak = ck + "|" + r.c.name + "|" + sp.kind + sp.cof;
+          let ax = pvAxis.get(ak); if (!ax) { ax = axisFor(t, col, r.c); pvAxis.set(ak, ax); if (pvAxis.size > 400) pvAxis.delete(pvAxis.keys().next().value); }
+          const frac = Math.max(0, Math.min(1, (ax.f(med) - ax.lo) / ((ax.hi - ax.lo) || 1)));
+          r.fill.style.width = (frac * 100).toFixed(1) + "%"; r.val.textContent = fmtRaw(med);
+        });
+      }
+      /** Preview of the selected gate; throttled to about ten updates a second, with a trailing update so the last position always lands. */
+      function updatePreview() {
+        const t = activeTube();
+        if (!t || !state.tubes.length) { pv.last = ""; return; }
+        const gid0 = state.selGate || state.activeGate, g = gid0 ? state.gates.find((q) => q.id === gid0) : null;
+        const key = t.id + "|" + columnsOf(t).key + "|" + (g ? g.id : "") + "|" + JSON.stringify(state.gates) + "|" + JSON.stringify(g && g.ovr && g.ovr[t.id] || 0) + "|" + state.kind[state.mfi] + state.globalCof;
+        if (key === pv.last) return;
+        const run = () => {
+          pv.timer = 0; pv.at = Date.now(); pv.last = key;
+          const ms = masksFor(t), m = g ? ms.get(g.id) : null, pm = g && g.parent ? ms.get(g.parent) : null;
+          if (g && !m) return;
+          pvPaint(t, g ? g.name : "All events", m ? m.mask : null, m ? m.count : t.ds.count, g ? (pm ? pm.count : t.ds.count) : t.ds.count);
+        };
+        const wait = 90 - (Date.now() - pv.at);
+        if (wait <= 0 && !pv.timer) run(); else if (!pv.timer) pv.timer = setTimeout(run, Math.max(10, wait));
+      }
+      // ---------- Quick Actions (left rail) ----------
+      /** Re-apply the current gate hierarchy to every loaded sample through the template mapper and warn about unmapped channels. */
+      function applyGatesToAll() {
+        errorEl.textContent = "";
+        if (!state.tubes.length) { errorEl.textContent = "Open an FCS sample first."; return; }
+        if (!state.gates.length) { errorEl.textContent = "Draw a gate or click Auto Gates first; there is no gate template to apply."; return; }
+        const keepActive = state.activeGate, keepSel = state.selGate;
+        const base = state.gates.map((g) => { const c = Object.assign({}, g); delete c.ovr; if (c.thr && c.thr.per) c.thr = { axis: c.thr.axis, v: c.thr.v, id: c.thr.id, side: c.thr.side }; return c; });
+        const had = state.gates.reduce((a, g) => a + G.overrideIds(g).length, 0);
+        const bad = state.tubes.map((q) => ({ q, m: G.mapTemplate(base, q.ds.channels) })).filter((r) => r.m.missing.length);
+        applyTemplate({ gates: base, axes: { kind: state.kind, cof: state.cof, globalCof: state.globalCof } });
+        if (state.gates.some((g) => g.id === keepActive)) state.activeGate = keepActive;
+        if (state.gates.some((g) => g.id === keepSel)) state.selGate = keepSel;
+        refreshAll();
+        const ok = state.tubes.length - bad.length;
+        statusEl.textContent = "Gate template applied to " + ok + " of " + state.tubes.length + " FCS sample" + (state.tubes.length === 1 ? "" : "s") + (had ? "; " + had + " sample-specific boundar" + (had === 1 ? "y was" : "ies were") + " reset to the shared gates (Undo restores them)" : "") + ".";
+        if (bad.length) errorEl.textContent = "Warning: some channels could not be mapped. " + bad.map((r) => r.q.name + " lacks " + r.m.missing.join(", ")).join("; ") + ". Gates on those channels are not evaluated in those samples.";
+      }
+      function exportGateStats() {
+        errorEl.textContent = "";
+        if (!state.tubes.length || !state.gates.length) { errorEl.textContent = "Draw at least one gate on an FCS sample first."; return; }
+        const mfiC = chanOf(state.mfi);
+        if (!lastRows.length) lastRows = computeRows();
+        XK.data.download("fcs-batch-stats.csv", G.batchCSV(lastRows, mfiC && mfiC.label), "text/csv;charset=utf-8");
+        statusEl.textContent = "Saved fcs-batch-stats.csv (" + lastRows.length + " rows).";
+      }
+      const quickActions = h("section", { class: "card fcs-quickactions", "aria-label": "Quick actions" }, h("h3", null, "Quick Actions"),
+        btn("Apply Gates to All Tubes", applyGatesToAll, "fcs-qa", "Apply the current gate hierarchy to every loaded FCS sample using the gate-template channel mapping; warns when channels cannot be mapped"),
+        btn("Export Gate Stats (.csv)", exportGateStats, "fcs-qa", "Download counts, % parent, % total and MFI for every sample and gate"),
+        btn("Save Session (.xookflow)", () => saveFlow(), "fcs-qa", "Save the whole analysis as one compressed .xookflow file"));
       // Always-visible support cards (soft blue, no popup): one right under the Figure Studio export bar, one at the foot of the left controls.
       // The link comes from js/lib/site-config.js. Nothing is sent anywhere; it is a plain anchor.
       function supportStrip(compact) {
@@ -4158,7 +4272,7 @@
       toolPanel.appendChild(timeBtn);
       toolPanel.appendChild(btn("Keyboard shortcuts  (?)", () => { toolRow.open = false; helpBox.hidden = !helpBox.hidden; }, "fcs-menuitem", "Show the list of keyboard shortcuts"));
       const quickBtn = (id, label, title, fn) => { const b = btn(label, fn || (() => setTool(state.tool === id ? "none" : id)), "fcs-quick", title); b.setAttribute("aria-pressed", "false"); quickTools[id] = b; return b; };
-      const thrQuick = quickBtn("thr", "Threshold Line", "Horizontal or vertical cutoff line: click once for a horizontal (Y) line, again for a vertical (X) line, a third time to switch it off", () => setTool(state.tool === "none" ? "thrh" : state.tool === "thrh" ? "thrv" : "none"));
+      const thrQuick = quickBtn("thr", "Threshold Cutoff", "Horizontal or vertical cutoff line (Threshold Line): click once for a horizontal (Y) line, again for a vertical (X) line, a third time to switch it off", () => setTool(state.tool === "none" ? "thrh" : state.tool === "thrh" ? "thrv" : "none"));
       thrQuick.classList.add("fcs-quick-accent");
       const plotHead = h("div", { class: "fcs-plothead fcs-tbrow fcs-loaded-only" }, parentBtn, sampleTitle, crumbs, h("span", { class: "fcs-plothead-r" }, undoBtn, redoBtn, resetMenu, axesMenu, hintTip));
       // ---------- unified axis pills: [ Y | channel | scale ] swap [ X | channel | scale ] ----------
@@ -4170,9 +4284,16 @@
       deleteBtn.classList.add("fcs-menuitem");
       toolPanel.appendChild(deleteBtn);
       modeSel.setAttribute("aria-label", "Plot style"); modeSel.classList.add("fcs-stylesel");
+      modeSel.hidden = true; // the plot style is chosen with the segmented pills; the select stays as the shared state holder
+      starterBtn.classList.add("fcs-tool-primary"); thrQuick.classList.add("fcs-tool-primary");
       const toolbar = h("div", { class: "fcs-toolbar fcs-tbrow fcs-loaded-only" },
-        h("div", { class: "fcs-tbgroup fcs-tbg-gate", role: "group", "aria-label": "Gating tools" }, starterBtn, quickBtn("rect", "Rectangle", "Draw a rectangle gate (R)"), quickBtn("poly", "Polygon", "Draw a polygon gate (P)"), quickBtn("quad", "Quadrant", "Place a quadrant cross with one click"), thrQuick, toolRow),
-        h("div", { class: "fcs-tbgroup fcs-tbg-view", role: "group", "aria-label": "View and axes" }, marginBtn, anomalyEl, modeSel, yAxisCtl, swapBtn, xAxisCtl));
+        h("div", { class: "fcs-tbgroup fcs-tbg-gate", role: "group", "aria-label": "Gating tools" }, starterBtn, quickBtn("rect", "Rectangle", "Draw a rectangle gate (R)"), quickBtn("poly", "Polygon", "Draw a polygon gate (P)"), quickBtn("quad", "Quadrant", "Place a quadrant cross with one click"), toolRow),
+        h("div", { class: "fcs-tbgroup fcs-tbg-view", role: "group", "aria-label": "Axes and cutoff" }, modeSel, yAxisCtl, swapBtn, xAxisCtl, thrQuick));
+      // Row 3: one-click plot styles and view toggles; wraps onto a second line on narrow screens instead of overflowing.
+      quickSeg.classList.add("fcs-seg-style");
+      const styleRow = h("div", { class: "fcs-toolbar fcs-tbrow fcs-stylerow fcs-loaded-only" },
+        h("div", { class: "fcs-tbgroup fcs-tbg-style", role: "group", "aria-label": "Plot style" }, quickSeg),
+        h("div", { class: "fcs-tbgroup fcs-tbg-qc", role: "group", "aria-label": "View options" }, marginBtn, anomalyEl));
       // ---------- samples header card: roles, counts, add / clear ----------
       let clearArmed = 0;
       const clearBtn = btn("Clear", () => {
@@ -4199,8 +4320,8 @@
       stepsEl.classList.add("fcs-loaded-only");
       root.appendChild(tabBar);
       const wrap = F.frame(root, {
-        controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, panes.models, panes.fit, panes.cluster, panes.studio, supportStrip(true))],
-        stage: [stripWrap, compBar, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox],
+        controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, previewCard, panes.models, panes.fit, panes.cluster, panes.studio, quickActions, supportStrip(true))],
+        stage: [stripWrap, compBar, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, styleRow, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox],
         below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, supportStrip(false), fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
       });
       wrap.classList.add("fcs-wrap");
@@ -4211,7 +4332,7 @@
       XK.guidedTour.register("fcs-viewer", XK.tourContent.fcs({
         ensure: () => { if (!state.tubes.length) loadDemo("pbmc"); },
         goTo: (ws) => { if (tabBtns[ws] && WS_OF[state.tab] !== ws) tabBtns[ws].click(); },
-        samples: () => stripWrap, plotStyle: () => modeSel, comp: () => compBar, tools: () => toolbar, workspaces: () => tabBar, exportBar: () => exportBar,
+        samples: () => stripWrap, plotStyle: () => styleRow, comp: () => compBar, tools: () => toolbar, workspaces: () => tabBar, exportBar: () => exportBar,
       }));
       function sourceData() {
         if (state.fit.mode !== "off") return fitSource();

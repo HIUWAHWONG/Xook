@@ -3,14 +3,21 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "6.6.0";
+  root.XK.version = "6.7.0";
   root.XK.updates = [
     {
-      "version": "6.6.0",
+      "version": "6.7.0",
       "date": "2026-12-23",
       "title": "DNA/RNA sequence converter",
       "text": "The is now a compact two-column workspace: sequence and a three-card input-strand selector (coding DNA, template DNA, single-stranded RNA)…",
       "href": "#/sequence-converter"
+    },
+    {
+      "version": "6.7.0",
+      "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "gets a richer left rail and a clearer toolbar: an Active Population Preview card shows events, % of parent, % of total and live median bars…",
+      "href": "#/fcs-viewer"
     },
     {
       "version": "6.6.0",
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "trims its Analyze & Gate header to two toolbar rows: breadcrumb with Undo, Redo, Reset and Axes & Display, then gating tools with the…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "6.3.0",
-      "date": "2026-12-23",
-      "title": "DE analysis & volcano",
-      "text": "now draws a MA plot and a clustered Z-score heatmap of the top genes beside the volcano plot, with live |log2FC| and FDR sliders…",
-      "href": "#/de-analysis"
     }
   ];
-  root.XK.recentTools = ["sequence-converter","fcs-viewer","stat-test","barplot","survival-analysis","roc-auc"];
+  root.XK.recentTools = ["sequence-converter","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
