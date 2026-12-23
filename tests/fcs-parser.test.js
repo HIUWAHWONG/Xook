@@ -11,8 +11,8 @@ const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
 const root = {};
-for (const f of ["fcs-parser", "fcs-gate"]) new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/" + f + ".js"), "utf8"))(root);
-const F = root.XK.fcs, G = root.XK.fcsGate;
+for (const f of ["fcs-parser", "fcs-gate", "fcs-fit", "pipe-payloads"]) new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/" + f + ".js"), "utf8"))(root);
+const F = root.XK.fcs, G = root.XK.fcsGate, FIT = root.XK.fcsFit, PD = root.XK.pipeData;
 
 /**
  * Build an FCS file. o: {version, delim, dtype, order, channels:[{n,s,b,r,e,g}], rows, extra, headerData, tot}.
@@ -422,7 +422,7 @@ test("tubeRows fills gMFI and rCV for every gate and the Stain Index for interva
 // The forbidden words are assembled from fragments so that this file does not contain them.
 const j = (...p) => p.join("");
 const FORBIDDEN = [j("flow", "jo"), j("fcs ", "express"), j("cyto", "bank"), j("graph", "pad"), j("pri", "sm"), j("snap", "gene"), j("bench", "ling"),
-  j("logi", "cle"), j("gene", "ious"), j("kalu", "za"), j("flor", "eada"), j("om", "iq"), j("cell", "engine"), j("flow", "logic"), j("vector ", "nti"), j(".w", "sp"), j(".pz", "fx"), j("sp", "ss"), j("med", "calc"), j("image", "j"), j("image ", "lab"), j("odys", "sey"), j("fi", "ji")];
+  j("logi", "cle"), j("gene", "ious"), j("kalu", "za"), j("flor", "eada"), j("om", "iq"), j("cell", "engine"), j("flow", "logic"), j("vector ", "nti"), j(".w", "sp"), j(".pz", "fx"), j("sp", "ss"), j("med", "calc"), j("image", "j"), j("image ", "lab"), j("odys", "sey"), j("fi", "ji"), j("mod", "fit")];
 const SKIP_DIRS = new Set(["node_modules", ".git"]);
 const TEXT_EXT = /\.(html|js|mjs|json|md|txt|css|webmanifest|cff|xml|yml|yaml|svg)$/i;
 
@@ -459,4 +459,181 @@ test("the FCS workbench offers only the open transforms and open file formats", 
     assert.ok(/\.fcs/.test(src) && /\.csv/.test(src) && /\.json/.test(src));
     assert.ok(!/\.(xlsx|docx|pptx|pdf)\b/.test(src));
   }
+});
+
+// ---- 5.6.0: Boolean gates, backgating, cell cycle and proliferation fits ----
+function seeded(seed) {
+  let a = seed >>> 0;
+  const u = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const normal = () => { let x = 0; while (x === 0) x = u(); return Math.sqrt(-2 * Math.log(x)) * Math.cos(2 * Math.PI * u()); };
+  return { u, normal };
+}
+const CH2 = [{ name: "FSC-A" }, { name: "SSC-A" }];
+/** A 10 x 10 grid of events (100 events), x = column, y = row, so every rectangle gate has an exactly known count. */
+function gridEvents() {
+  const xs = new Float32Array(100), ys = new Float32Array(100);
+  for (let i = 0; i < 100; i++) { xs[i] = i % 10; ys[i] = Math.floor(i / 10); }
+  return [xs, ys];
+}
+const rect = (id, name, x0, x1, y0, y1, parent) => ({ id, name, type: "rect", parent: parent || null, x: "FSC-A", y: "SSC-A", tx: { kind: "linear" }, ty: { kind: "linear" }, rect: { x0, x1, y0, y1 } });
+
+test("Boolean gates follow set algebra: AND, OR and AND NOT", () => {
+  const cols = gridEvents();
+  // A = columns 0-5 (60 events), B = rows 3-9 (70 events); A AND B = 6 x 7 = 42.
+  const gates = [rect("a", "A", 0, 5, 0, 9), rect("b", "B", 0, 9, 3, 9)];
+  const mk = (op) => gates.concat([{ id: "z", name: "Z", type: "bool", op, a: "a", b: "b", parent: null }]);
+  const count = (op) => G.gateMasks(mk(op), cols, CH2, 100).get("z").count;
+  assert.strictEqual(count("and"), 42);
+  assert.strictEqual(count("or"), 60 + 70 - 42);
+  assert.strictEqual(count("andnot"), 60 - 42);
+  // Inclusion-exclusion and De Morgan style identities on the exact masks.
+  const m = G.gateMasks(mk("or"), cols, CH2, 100), a = m.get("a").mask, b = m.get("b").mask, or = m.get("z").mask;
+  for (let i = 0; i < 100; i++) assert.strictEqual(or[i], a[i] || b[i] ? 1 : 0);
+  assert.strictEqual(G.booleanOp("andnot", 1, 0), 1);
+  assert.strictEqual(G.booleanOp("andnot", 1, 1), 0);
+  assert.strictEqual(G.booleanOp("and", 0, 1), 0);
+  assert.strictEqual(G.booleanOp("nonsense", 1, 1), 0);
+});
+
+test("a Boolean gate counts against all events, respects parents of its operands, and flags a missing channel", () => {
+  const cols = gridEvents();
+  const gates = [rect("a", "A", 0, 5, 0, 9), rect("c", "C", 0, 9, 0, 4, "a"), { id: "z", name: "Z", type: "bool", op: "and", a: "c", b: "a", parent: null }];
+  const z = G.gateMasks(gates, cols, CH2, 100).get("z");
+  assert.strictEqual(z.count, 30);            // C sits inside A, so C AND A = C = 6 x 5
+  assert.strictEqual(z.parentCount, 100);
+  const rows = G.tubeRows("t", gates, cols, CH2, 100, -1);
+  const rz = rows.find((r) => r.gate === "Z");
+  assert.strictEqual(rz.events, 30); assert.ok(Math.abs(rz.pctParent - 30) < 1e-9 && Math.abs(rz.pctTotal - 30) < 1e-9);
+  // Same template on a tube that lacks SSC-A: the operand gates select nothing and the Boolean gate says so.
+  const odd = G.tubeRows("u", gates, [cols[0]], [{ name: "FSC-A" }], 100, -1).find((r) => r.gate === "Z");
+  assert.strictEqual(odd.events, 0); assert.strictEqual(odd.ok, false);
+  // An operand that does not exist.
+  const bad = G.gateMasks([{ id: "z", name: "Z", type: "bool", op: "or", a: "x", b: "y", parent: null }], cols, CH2, 100).get("z");
+  assert.strictEqual(bad.ok, false); assert.strictEqual(bad.count, 0);
+});
+
+test("backgating: a child gate's events are a subset of its parent, and events a tight parent gate clips are countable", () => {
+  const cols = gridEvents();
+  // A tight parent (columns 2-7) with a child (rows 0-2) that was meant to include columns 0-9 of those rows.
+  const gates = [rect("p", "Parent", 2, 7, 0, 9), rect("c", "Child", 2, 7, 0, 2, "p"), rect("wide", "Wide child", 0, 9, 0, 2)];
+  const m = G.gateMasks(gates, cols, CH2, 100);
+  const p = m.get("p").mask, c = m.get("c").mask, w = m.get("wide").mask;
+  for (let i = 0; i < 100; i++) assert.ok(!c[i] || p[i], "child events lie inside the parent");
+  assert.strictEqual(m.get("c").count, 18);
+  let outside = 0;
+  for (let i = 0; i < 100; i++) if (w[i] && !p[i]) outside++;
+  assert.strictEqual(outside, 12);            // 30 events in the wide child minus 18 inside the parent
+});
+
+test("gating templates round-trip Boolean gates and reject broken ones", () => {
+  const gates = [rect("a", "A", 0, 5, 0, 9), rect("b", "B", 0, 9, 3, 9), { id: "z", name: "A AND NOT B", type: "bool", op: "andnot", a: "a", b: "b", parent: null, backgate: true }];
+  const back = G.templateFromJSON(G.templateToJSON(gates));
+  assert.deepStrictEqual(back[2], gates[2]);
+  assert.strictEqual(G.boolLabel(gates[2], gates), "A AND NOT B");
+  assert.throws(() => G.templateFromJSON(G.templateToJSON([Object.assign({}, gates[2], { op: "xor" })])), /operation/);
+  assert.throws(() => G.templateFromJSON(G.templateToJSON([gates[0], Object.assign({}, gates[2], { b: "gone" })])), /not in the template/);
+});
+
+test("cell cycle fit recovers a synthetic diploid / S / G2M mixture with a Sub-G1 tail", () => {
+  const R = seeded(5), mu = 50000, cv = 0.05, mix = { sub: 0.04, g1: 0.5, s: 0.3 }, vals = [];
+  for (let i = 0; i < 60000; i++) {
+    const r = R.u();
+    if (r < mix.sub) vals.push(mu * (0.2 + 0.6 * R.u()));
+    else if (r < mix.sub + mix.g1) vals.push(mu * (1 + cv * R.normal()));
+    else if (r < mix.sub + mix.g1 + mix.s) vals.push(mu * (1 + R.u()) * (1 + cv * R.normal()));
+    else vals.push(2 * mu * (1 + cv * R.normal()));
+  }
+  const rg = FIT.linearRange(vals, null), res = FIT.fitCellCycle(FIT.histLinear(vals, null, rg[0], rg[1], 256));
+  assert.ok(res.ok);
+  assert.ok(Math.abs(res.mu1 - mu) / mu < 0.01, "G1 mean " + res.mu1);
+  assert.ok(Math.abs(res.cv1 - 5) < 0.4, "G1 CV " + res.cv1);
+  assert.ok(Math.abs(res.ratio - 2) < 0.02, "G2/G1 " + res.ratio);
+  // Truth among the cycling cells (everything but Sub-G1): G1 .5/.96, S .3/.96, G2/M .16/.96.
+  assert.ok(Math.abs(res.pct.g1 - 100 * 0.5 / 0.96) < 1.5, "G1 " + res.pct.g1);
+  assert.ok(Math.abs(res.pct.s - 100 * 0.3 / 0.96) < 1.5, "S " + res.pct.s);
+  assert.ok(Math.abs(res.pct.g2 - 100 * 0.16 / 0.96) < 1.5, "G2/M " + res.pct.g2);
+  assert.ok(Math.abs(res.pct.g1 + res.pct.s + res.pct.g2 - 100) < 1e-9);
+  assert.ok(Math.abs(res.subG1.pct - 4) < 0.6, "Sub-G1 " + res.subG1.pct);
+  assert.ok(res.quality.chi2red < 2);
+  assert.strictEqual(res.warnings.length, 0);
+});
+
+test("cell cycle fit refuses a tiny sample and a flat histogram", () => {
+  const few = FIT.histLinear([1, 2, 3, 4, 5], null, 0, 10, 256);
+  assert.strictEqual(FIT.fitCellCycle(few).ok, false);
+  assert.strictEqual(FIT.fitCellCycle(FIT.histLinear(new Float32Array(2000), null, 0, 10, 256)).ok, false);
+});
+
+test("divisionMetrics equals the exact N_k / 2^k sums", () => {
+  // N = 100, 80, 160, 320 gives precursors 100, 40, 40, 40 (sum 220; weighted sum 0 + 40 + 80 + 120 = 240).
+  const m = FIT.divisionMetrics([100, 80, 160, 320]);
+  assert.strictEqual(m.precursors, 220);
+  assert.ok(Math.abs(m.di - 240 / 220) < 1e-12);
+  assert.ok(Math.abs(m.pi - 240 / 120) < 1e-12);
+  assert.ok(Math.abs(m.pctDivided - 100 * 120 / 220) < 1e-12);
+  assert.ok(Math.abs(m.pctEventsDivided - 100 * 560 / 660) < 1e-12);
+  // A population that was undivided has DI 0 and no Proliferation Index.
+  const u = FIT.divisionMetrics([500, 0, 0]);
+  assert.strictEqual(u.di, 0); assert.ok(isNaN(u.pi)); assert.strictEqual(u.pctDivided, 0);
+  // Every cell doubled exactly once: N = [0, 2n]: P = [0, n], DI = PI = 1, 100% divided.
+  const d = FIT.divisionMetrics([0, 2000]);
+  assert.strictEqual(d.di, 1); assert.strictEqual(d.pi, 1); assert.strictEqual(d.pctDivided, 100);
+  // The generation centres halve the dye on top of the autofluorescence.
+  assert.deepStrictEqual(FIT.generationCentres(10300, 300, 3), [10300, 5300, 2800, 1550]);
+});
+
+test("proliferation fit on an exact (noise-free) halving mixture reproduces the generation counts and indices", () => {
+  // Build the expected histogram analytically from the same Gaussian bin masses, then fit it.
+  const af = 300, p0 = 60000, sd = 0.07, N = [8000, 6000, 9000, 12000, 9000, 5000, 2000], bins = 240, lo = 2.2, hi = 4.9, w = (hi - lo) / bins;
+  const counts = new Float64Array(bins);
+  FIT.generationCentres(p0, af, N.length - 1).forEach((c, k) => {
+    const mu = Math.log10(c);
+    for (let i = 0; i < bins; i++) counts[i] += N[k] * (FIT.normCdf((lo + (i + 1) * w - mu) / sd) - FIT.normCdf((lo + i * w - mu) / sd));
+  });
+  const h = { counts, lo, hi, bins, below: 0, above: 0, n: N.reduce((a, b) => a + b, 0), nonpositive: 0 };
+  const res = FIT.fitProliferation(h, { gens: 8, af, p0 });
+  assert.ok(res.ok);
+  const truth = FIT.divisionMetrics(N);
+  res.generations.slice(0, N.length).forEach((g, k) => assert.ok(Math.abs(g.n - N[k]) / N[k] < 0.01, "generation " + k + ": " + g.n));
+  assert.ok(Math.abs(res.sigma - sd) < 0.002);
+  assert.ok(Math.abs(res.metrics.di - truth.di) < 0.01, "DI " + res.metrics.di + " vs " + truth.di);
+  assert.ok(Math.abs(res.metrics.pi - truth.pi) < 0.01);
+  assert.ok(Math.abs(res.metrics.pctDivided - truth.pctDivided) < 0.3);
+  // The closed form for these counts.
+  const P = N.map((n, k) => n / Math.pow(2, k));
+  const di = P.reduce((a, v, k) => a + k * v, 0) / P.reduce((a, v) => a + v, 0);
+  assert.ok(Math.abs(truth.di - di) < 1e-12);
+  assert.ok(res.generations[7].n < 50 && res.generations[8].n < 50, "empty generations stay empty");
+});
+
+test("proliferation fit finds the undivided peak by itself on a sampled mixture", () => {
+  const R = seeded(9), N = [3000, 2500, 4000, 3500, 1500], vals = [];
+  N.forEach((n, k) => { for (let i = 0; i < n; i++) vals.push(Math.pow(10, Math.log10(100 + 40000 / Math.pow(2, k)) + 0.06 * R.normal())); });
+  const rg = FIT.log10Range(vals, null), res = FIT.fitProliferation(FIT.histLog10(vals, null, rg[0], rg[1], 200), { gens: 8, af: 100 });
+  assert.ok(res.ok);
+  assert.ok(Math.abs(res.p0 - 40100) / 40100 < 0.03, "P0 " + res.p0);
+  const truth = FIT.divisionMetrics(N);
+  assert.ok(Math.abs(res.metrics.di - truth.di) < 0.05, "DI " + res.metrics.di + " vs " + truth.di);
+  assert.ok(Math.abs(res.metrics.pi - truth.pi) < 0.05);
+  assert.ok(res.warnings.some((w) => /brightest peak/.test(w)));
+});
+
+test("fit hand-overs carry declared units and replicate groups", () => {
+  const rows = [["Ctrl_1", 55], ["Ctrl_2", 53], ["Drug_1", 35], ["Drug_2", 33]].map((r) => ({ sample: r[0], values: { "G0/G1": r[1], S: 100 - r[1] } }));
+  const bar = PD.fromFitStats(rows, { labels: ["G0/G1", "S"], yLabel: "% of cells", unit: "%", metric: "cell-cycle" });
+  assert.strictEqual(bar.units.fold, "%"); assert.strictEqual(bar.yLabel, "% of cells");
+  assert.deepStrictEqual(bar.samples, ["Ctrl_1", "Ctrl_2", "Drug_1", "Drug_2"]); assert.strictEqual(bar.fold["G0/G1"].Drug_2, 33);
+  assert.ok(/4 samples/.test(PD.summarize(bar)));
+  const test2 = PD.fromFitGroups(rows, [{ label: "G0/G1", yLabel: "% of cycling cells", unit: "%" }]);
+  assert.strictEqual(test2.kind, "group-values"); assert.deepStrictEqual(test2.datasets[0].groups.map((g) => g.name), ["Ctrl", "Drug"]);
+  assert.strictEqual(test2.datasets[0].unit, "%");
+  assert.strictEqual(PD.fromFitStats([], { labels: ["S"] }), null);
+  assert.strictEqual(PD.fromFitGroups([{ sample: "a", values: { S: 1 } }], [{ label: "S" }]), null);
+});
+
+test("the demo dye tubes and cycle tubes are internally consistent", () => {
+  const d = FIT.demoDatasets();
+  assert.ok(d.cycle.tubes.length === 4 && d.dye.tubes.some((t) => t.role === "unstained"));
+  const t = d.cycle.tubes[0].ds;
+  assert.ok(t.channels.some((c) => c.name === "PI-A") && t.columns.every((c) => c.length === t.count));
 });

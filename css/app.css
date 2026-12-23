@@ -1642,3 +1642,15 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .fcs-table tr.is-missing td { color: var(--muted); }
 .fcs-matrix td, .fcs-matrix th { font-size: 12px; padding: 3px 8px; }
 .fcs-notes ul { margin: 6px 0 0 18px; font-size: 12.5px; }
+
+/* FCS 5.6.0: backgate toggle, Boolean gate composer and model-fit results */
+.fcs-gate .fcs-bg.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.fcs-gate-type { min-width: 56px; }
+.fcs-bool { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--field-line); }
+.fcs-wrap .fcs-toolbar[hidden], .fcs-wrap .fcs-steps[hidden], .fcs-fit-res[hidden] { display: none !important; }
+.fcs-fit-res .table-wrap { overflow-x: auto; }
+.fcs-gate { flex-wrap: wrap; row-gap: 4px; }
+.fcs-gate input[type="text"] { flex: 1 1 calc(100% - 120px); min-width: 90px; }
+.fcs-gate .fcs-gate-type { margin-left: 42px; }
+.fcs-bool .tally-actions { margin-top: 10px; }
+.fcs-opts1[hidden], .fcs-opts2[hidden] { display: none !important; }

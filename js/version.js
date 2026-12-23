@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.5.1";
+  root.XK.version = "5.6.0";
   root.XK.updates = [
+    {
+      "version": "5.6.0",
+      "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "now fits DNA-content cell cycle histograms (Sub-G1, G0/G1, S, G2/M, G2/G1 ratio and G1 CV) and dye-dilution proliferation (generations…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "5.5.1",
       "date": "2026-12-23",
@@ -53,14 +60,7 @@
       "title": "Gene Venn diagram",
       "text": "The page no longer crashes on load (no longer crashes on load from rendering (&ldquo;Cannot read properties of null&rdquo;); the export bar…",
       "href": "#/venn"
-    },
-    {
-      "version": "5.1.0",
-      "date": "2026-12-22",
-      "title": "Protocols & Guides",
-      "text": "adds eight long methodology guides (qPCR design and MIQE, Western blot normalisation, Gibson vs Golden Gate vs ligation, SPRI bead size…",
-      "href": "#/molarity"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer","survival-analysis","roc-auc"];
+  root.XK.recentTools = ["fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
