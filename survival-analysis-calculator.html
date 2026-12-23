@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kaplan-Meier Survival Curve &amp; Log-Rank Test | Xook</title>
+  <meta name="description" content="Plot Kaplan-Meier survival curves with censor ticks and number at risk. Get median survival, log-rank P value and hazard ratio with 95% CI. Runs in your browser.">
+  <link rel="canonical" href="https://xook.uk/survival-analysis-calculator">
+  
+  <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
+  <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xook">
+  <meta property="og:title" content="Kaplan-Meier Survival Curve &amp; Log-Rank Test | Xook">
+  <meta property="og:description" content="Plot Kaplan-Meier survival curves with censor ticks and number at risk. Get median survival, log-rank P value and hazard ratio with 95% CI. Runs in your browser.">
+  <meta property="og:url" content="https://xook.uk/survival-analysis-calculator">
+  <meta property="og:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kaplan-Meier Survival Curve &amp; Log-Rank Test | Xook">
+  <meta name="twitter:description" content="Plot Kaplan-Meier survival curves with censor ticks and number at risk. Get median survival, log-rank P value and hazard ratio with 95% CI. Runs in your browser.">
+  <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xook">
+  <link rel="stylesheet" href="css/app.css?v=1bb20861a1">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Kaplan-Meier Survival Analysis (Xook)","url":"https://xook.uk/survival-analysis-calculator","inLanguage":"en","keywords":"kaplan meier survival curve log-rank mantel cox hazard ratio median survival censored overall survival progression-free survival pfs os event time greenwood confidence interval number at risk xenograft mouse survival time to event","description":"Plot Kaplan-Meier survival curves with censor ticks and number at risk. Get median survival, log-rank P value and hazard ratio with 95% CI. Runs in your browser.","softwareVersion":"5.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Plots Kaplan-Meier curves with censor ticks, confidence bands and a number-at-risk table, and reports median survival, the log-rank test and the hazard ratio.","Data & plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Data & plots","item":"https://xook.uk/#cat-data-plots"},{"@type":"ListItem","position":3,"name":"Kaplan-Meier Survival Analysis","item":"https://xook.uk/survival-analysis-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What do status 1 and status 0 mean?","acceptedAnswer":{"@type":"Answer","text":"Status 1 means the event happened at that time (death, endpoint reached, relapse). Status 0 means the subject was censored: it was still event-free when last seen, for example because the study ended or the subject was lost to follow-up. Words such as dead, event, alive and censored are also understood, and any other code is reported as a skipped row."}},{"@type":"Question","name":"What is censoring and why does it matter?","acceptedAnswer":{"@type":"Answer","text":"A censored subject is known to have survived at least until the censoring time, but what happened afterwards is not known. Kaplan&ndash;Meier uses that information while the subject is under observation and then drops the subject from the risk set. The method is valid only when censoring is unrelated to the outcome: if animals that look sick are removed early and recorded as censored, the curve will be too optimistic."}},{"@type":"Question","name":"Why is my median &ldquo;not reached&rdquo;?","acceptedAnswer":{"@type":"Answer","text":"The median is the first time the curve falls to 0.5. If fewer than half of the subjects in a group had an event during follow-up, the curve never gets there and no median can be estimated. Report it as not reached and give the survival at a fixed time (type a time in the &ldquo;Report survival at time&rdquo; box) rather than inventing a value."}},{"@type":"Question","name":"Which confidence band should I use?","acceptedAnswer":{"@type":"Answer","text":"The default, the log-log band, stays within 0 and 1 and behaves better when survival is near 0 or 1 or few subjects remain at risk. The plain band is simpler and is what many older papers show. State which one you used. Either is only approximate with fewer than about five events."}},{"@type":"Question","name":"What does a hazard ratio of 0.5 mean?","acceptedAnswer":{"@type":"Answer","text":"At any moment, a subject in that group has half the rate of the event of a subject in the reference group who is still event-free. It is not &ldquo;half as likely to die over the study&rdquo; and it is not a ratio of medians. It describes the curves well only if the hazards stay in constant proportion over time."}},{"@type":"Question","name":"Is the hazard ratio the same as from a Cox model?","acceptedAnswer":{"@type":"Answer","text":"No. This page reports the log-rank estimate exp((O &minus; E)/V), which uses the same quantities as the test, so its interval agrees with the P value. A Cox model uses a partial likelihood and can adjust for covariates; the two are usually close for moderate effects and can differ for large ones."}},{"@type":"Question","name":"Does the log-rank test work if the curves cross?","acceptedAnswer":{"@type":"Answer","text":"It can fail. The test gives every event equal weight and is built to detect a consistent difference in hazard; if one group does better early and worse later, the differences cancel and P can be large despite clearly different curves. Look at the plot first."}},{"@type":"Question","name":"How many animals do I need per group?","acceptedAnswer":{"@type":"Answer","text":"There is no fixed number; what matters is the number of events. With fewer than about five events per group the median and the band are very uncertain. For planning, work from the expected difference in median survival or hazard ratio and a power calculation, not from the P value you hope to see."}},{"@type":"Question","name":"Can I use this for time to a lab event, not death?","acceptedAnswer":{"@type":"Answer","text":"Yes. Any time-to-event outcome works: time to tumour volume limit, relapse, seizure, culture overgrowth, seed germination (event = germinated). Define the event and the time origin before looking at the curves."}},{"@type":"Question","name":"Is my data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The analysis runs in your browser. The Share link stores the pasted table in the link itself, so do not share a link that contains data you want to keep private."}},{"@type":"Question","name":"Can I compare more than two groups?","acceptedAnswer":{"@type":"Answer","text":"Yes. The overall log-rank test has k &minus; 1 degrees of freedom, and the page adds pairwise log-rank tests with a Holm adjustment over the number of pairs. The hazard ratios are all reported against the reference group you choose."}},{"@type":"Question","name":"Can I save the figure for a journal?","acceptedAnswer":{"@type":"Answer","text":"Use the Figure size menu to pick a Nature, Cell or Science column width, then export SVG or PNG at 300, 600 or 1000 dpi. The Source Data file lists every step of every curve."}},{"@type":"Question","name":"What happens to rows with an unusable time or status?","acceptedAnswer":{"@type":"Answer","text":"They are left out and listed under the table with the row number and reason, so nothing is silently changed. Check the list before you trust the numbers."}}]}]</script>
+  <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
+  <script>if(!location.hash)history.replaceState(null,"","#/survival-analysis");</script>
+</head>
+<body>
+  <!-- GENERATED by scripts/build-pages.mjs from scripts/page-template.html. Edit the template, not this file. -->
+  <div id="app"></div>
+  <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
+
+  <article id="page-info" class="page-info" data-tool="survival-analysis">
+    <h1 class="seo-h1">Kaplan-Meier Survival Curve & Log-Rank Test with Hazard Ratio</h1>
+    <h2>About the Kaplan-Meier Survival Analysis tool</h2>
+    <p>Plots Kaplan-Meier curves with censor ticks, confidence bands and a number-at-risk table, and reports median survival, the log-rank test and the hazard ratio.</p>
+    <h3>How the survival estimates are calculated and where they stop being valid</h3>
+    <p><b>Kaplan&ndash;Meier estimate.</b> For every distinct event time t<sub>i</sub> the curve is multiplied by (1 &minus; d<sub>i</sub>/n<sub>i</sub>), where d<sub>i</sub> subjects had the event and n<sub>i</sub> were still at risk, that is, had neither had the event nor been censored before t<sub>i</sub>. Censored subjects leave the risk set without moving the curve, and they are drawn as vertical ticks on the step function. Status 1 is an event and 0 is censored; a time of 0 or less is rejected.</p><p><b>Confidence band.</b> The standard error is Greenwood&rsquo;s: SE[S(t)] = S(t) &radic;(&sum; d<sub>i</sub> / (n<sub>i</sub>(n<sub>i</sub> &minus; d<sub>i</sub>))). The default 95% band is the log-log (exponential Greenwood) interval, S<sup>exp(&plusmn;1.96 &middot; se)</sup> with se = &radic;(&sum; d/(n(n&minus;d))) / |ln S|, which cannot leave the range 0 to 1. The plain interval S &plusmn; 1.96 SE (clipped to 0 and 1) is available too. The band is pointwise, not a confidence region for the whole curve.</p><p><b>Median survival.</b> The first time at which S(t) is 0.5 or below; its interval is read where the lower and upper limits of the band first reach 0.5. If the curve never gets there, the median is reported as not reached.</p><p><b>Log-rank test.</b> At each event time the expected number of events in a group is the total events times that group&rsquo;s share of the risk set; the observed minus expected differences are combined with the hypergeometric variance&ndash;covariance matrix into a chi-square statistic with k &minus; 1 degrees of freedom (Mantel&ndash;Cox). With three or more groups the pairwise log-rank tests are Holm-adjusted.</p><p><b>Hazard ratio.</b> The log-rank estimate exp((O &minus; E)/V) for a group against the reference group, with a Wald interval exp((O &minus; E)/V &plusmn; 1.96/&radic;V). A value below 1 means the group fails more slowly than the reference. It is not a Cox model estimate.</p><p class="note">Scope: censoring must be unrelated to the outcome; the log-rank test is most powerful for proportional hazards and can miss differences between curves that cross; no covariates are adjusted for, and competing risks, left truncation and repeated events are not handled. With fewer than about five events per group the intervals and P values are rough.</p>
+    <h3>What do status 1 and status 0 mean?</h3>
+    <p>Status 1 means the event happened at that time (death, endpoint reached, relapse). Status 0 means the subject was censored: it was still event-free when last seen, for example because the study ended or the subject was lost to follow-up. Words such as dead, event, alive and censored are also understood, and any other code is reported as a skipped row.</p>
+    <h3>What is censoring and why does it matter?</h3>
+    <p>A censored subject is known to have survived at least until the censoring time, but what happened afterwards is not known. Kaplan&ndash;Meier uses that information while the subject is under observation and then drops the subject from the risk set. The method is valid only when censoring is unrelated to the outcome: if animals that look sick are removed early and recorded as censored, the curve will be too optimistic.</p>
+    <h3>Why is my median &amp;ldquo;not reached&amp;rdquo;?</h3>
+    <p>The median is the first time the curve falls to 0.5. If fewer than half of the subjects in a group had an event during follow-up, the curve never gets there and no median can be estimated. Report it as not reached and give the survival at a fixed time (type a time in the &ldquo;Report survival at time&rdquo; box) rather than inventing a value.</p>
+    <h3>Which confidence band should I use?</h3>
+    <p>The default, the log-log band, stays within 0 and 1 and behaves better when survival is near 0 or 1 or few subjects remain at risk. The plain band is simpler and is what many older papers show. State which one you used. Either is only approximate with fewer than about five events.</p>
+    <h3>What does a hazard ratio of 0.5 mean?</h3>
+    <p>At any moment, a subject in that group has half the rate of the event of a subject in the reference group who is still event-free. It is not &ldquo;half as likely to die over the study&rdquo; and it is not a ratio of medians. It describes the curves well only if the hazards stay in constant proportion over time.</p>
+    <h3>Is the hazard ratio the same as from a Cox model?</h3>
+    <p>No. This page reports the log-rank estimate exp((O &minus; E)/V), which uses the same quantities as the test, so its interval agrees with the P value. A Cox model uses a partial likelihood and can adjust for covariates; the two are usually close for moderate effects and can differ for large ones.</p>
+    <h3>Does the log-rank test work if the curves cross?</h3>
+    <p>It can fail. The test gives every event equal weight and is built to detect a consistent difference in hazard; if one group does better early and worse later, the differences cancel and P can be large despite clearly different curves. Look at the plot first.</p>
+    <h3>How many animals do I need per group?</h3>
+    <p>There is no fixed number; what matters is the number of events. With fewer than about five events per group the median and the band are very uncertain. For planning, work from the expected difference in median survival or hazard ratio and a power calculation, not from the P value you hope to see.</p>
+    <h3>Can I use this for time to a lab event, not death?</h3>
+    <p>Yes. Any time-to-event outcome works: time to tumour volume limit, relapse, seizure, culture overgrowth, seed germination (event = germinated). Define the event and the time origin before looking at the curves.</p>
+    <h3>Is my data uploaded anywhere?</h3>
+    <p>No. The analysis runs in your browser. The Share link stores the pasted table in the link itself, so do not share a link that contains data you want to keep private.</p>
+    <h3>Can I compare more than two groups?</h3>
+    <p>Yes. The overall log-rank test has k &minus; 1 degrees of freedom, and the page adds pairwise log-rank tests with a Holm adjustment over the number of pairs. The hazard ratios are all reported against the reference group you choose.</p>
+    <h3>Can I save the figure for a journal?</h3>
+    <p>Use the Figure size menu to pick a Nature, Cell or Science column width, then export SVG or PNG at 300, 600 or 1000 dpi. The Source Data file lists every step of every curve.</p>
+    <h3>What happens to rows with an unusable time or status?</h3>
+    <p>They are left out and listed under the table with the row number and reason, so nothing is silently changed. Check the list before you trust the numbers.</p>
+    <h2>Worked example</h2>
+    <p>Take the simulated xenograft sample: ten mice per arm followed for up to 60 days. The vehicle times are 7, 16, 17, 19, 20<sup>+</sup>, 22, 31, 35, 40 and 42 days (the plus marks one animal censored at day 20), so the vehicle median is 22 days; treatment A has a median of 31 days, and the combination arm, with five of its ten mice censored (4<sup>+</sup>, 18<sup>+</sup>, 29<sup>+</sup> and two alive on day 60), reaches a median of 49 days. The overall log-rank test gives &chi;<sup>2</sup>(2)&nbsp;=&nbsp;9.61, P&nbsp;=&nbsp;0.0082. Against the vehicle, treatment A has a hazard ratio of 0.71 (95% CI 0.27 to 1.88) and the combination 0.15 (95% CI 0.04 to 0.51). So the data are compatible with no benefit from treatment A alone, and clearly favour the combination; with ten animals per arm, the interval for treatment A is wide enough to include both a halving and a near doubling of the hazard.</p><p>For a classic published example, the 6-MP trial of Freireich and colleagues (1963) has 21 treated and 21 control leukaemia patients. The control median is 8 weeks, the treated curve stays above one half until week 23, and the log-rank chi-square is 16.8 with P&nbsp;&lt;&nbsp;0.0001. These are the values the page reproduces, and they are used to check it.</p>
+    <h2>Notes and limits</h2>
+    <p>The most common errors in survival analysis happen before any calculation. The first is the definition of the event. If an animal is euthanised because its tumour reached the humane limit, that is the event; if it is euthanised for an unrelated reason, such as fighting injuries, it is censored. Write the rule down before the study, and apply it the same way in every arm. The second is the time origin. Time from implantation, time from the start of dosing and time from randomisation are different clocks, and a curve that mixes them says nothing.</p><p>Finally, remember what a P value from a log-rank test is and is not. It is the probability, if the groups truly shared one hazard over time, of seeing a difference in observed and expected events at least this large. It does not say how big the effect is (the hazard ratio and the medians do), and it does not say the effect is the same across the whole follow-up. Report the number of subjects and events in every group, the median with its interval or &ldquo;not reached&rdquo;, the hazard ratio with its interval, and the number of subjects who were censored and why. The number-at-risk table under the figure is part of that report, not a decoration.</p>
+    <h2>A typical bench scenario</h2>
+    <p>Press <b>Sample: mouse xenograft</b>. It loads ten simulated mice in each of three arms (vehicle, treatment A and combination), with animals alive on day 60 censored. The medians are 22, 31 and 49 days, the log-rank test gives &chi;<sup>2</sup>(2)&nbsp;=&nbsp;9.61, P&nbsp;=&nbsp;0.0082, and the combination arm has a hazard ratio of 0.15 against the vehicle (95% CI 0.04 to 0.51). Switch on the 95% bands to see how wide they are with ten animals, change the reference group, or type 30 under &ldquo;Report survival at time&rdquo; to read the survival at day 30 with its interval. Then press <b>Sample: cohort PFS</b>, a simulated two-arm cohort with staggered entry, where the difference is not significant (P&nbsp;=&nbsp;0.11) despite a longer median in one arm, and copy the Methods paragraph.</p>
+    <h2>A short guide to reading a survival curve</h2>
+    <h3>Check the data before the curve</h3><p>Every row is one subject with a time greater than zero, a status of 1 or 0, and a group. Make sure the time origin and unit are the same for everyone, and that an animal removed for a welfare reason counts as an event if that is your endpoint. Rows that cannot be used are listed under the results instead of being silently repaired.</p><h3>Look at the number at risk</h3><p>The table under the time axis shows how many subjects are still being followed. A long flat tail resting on two or three animals is not evidence of lasting survival, and the right-hand end of any curve deserves less trust than the left.</p><h3>Then read the tests</h3><p>The overall log-rank P value says whether the groups differ somewhere; pairwise tests, adjusted for the number of pairs, say which. The hazard ratio and its interval give the size of the difference. Report all three with the number of events, and say which interval transformation and hazard ratio estimator you used.</p>
+    <h2>Guides that use this tool</h2>
+    <p><a href="guide-kaplan-meier-survival-analysis.html">Kaplan-Meier Survival Analysis: Censoring, Log-Rank Test &amp; Hazard Ratio</a></p>
+    <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
+    <h2>More data &amp; plots tools</h2>
+    <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enrichment-plot-calculator">Enrichment dot &amp; bar plot</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="fcs-viewer-calculator">FCS flow cytometry analyzer</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="figure-assembler-calculator">Multi-panel figure assembler</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="roc-auc-calculator">ROC Curve &amp; AUC Analyzer</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="stdcurve-calculator">Standard curve</a> · <a href="stat-test-calculator">Stat Test Analyzer</a> · <a href="upset-plot-calculator">UpSet plot</a> · <a href="blot-composer-calculator">Western blot panel composer</a></p>
+    <h2>Often used with</h2>
+    <p><a href="stat-test-calculator">Stat Test Analyzer</a> · <a href="roc-auc-calculator">ROC Curve &amp; AUC Analyzer</a> · <a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="figure-assembler-calculator">Multi-panel figure assembler</a></p>
+  </article>
+
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
+  <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
+  <script src="js/version.js?v=1bb20861a1"></script>
+  <script src="js/lib/units.js?v=1bb20861a1"></script>
+  <script src="js/lib/legacy-keys.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-log.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-mode.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench.js?v=1bb20861a1"></script>
+  <script src="js/lib/command-palette.js?v=1bb20861a1"></script>
+  <script src="js/lib/feedback.js?v=1bb20861a1"></script>
+  <script src="js/lib/guardrails.js?v=1bb20861a1"></script>
+  <script src="js/lib/labdata.js?v=1bb20861a1"></script>
+  <script src="js/lib/methods-cite.js?v=1bb20861a1"></script>
+  <script src="js/lib/nucleic.js?v=1bb20861a1"></script>
+  <script src="js/lib/onboarding.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-payloads.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-units.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate.js?v=1bb20861a1"></script>
+  <script src="js/lib/qr.js?v=1bb20861a1"></script>
+  <script src="js/lib/quick-guide.js?v=1bb20861a1"></script>
+  <script src="js/lib/seq.js?v=1bb20861a1"></script>
+  <script src="js/lib/share.js?v=1bb20861a1"></script>
+  <script src="js/lib/solutions.js?v=1bb20861a1"></script>
+  <script src="js/lib/star-counts.js?v=1bb20861a1"></script>
+  <script src="js/lib/testimonials.js?v=1bb20861a1"></script>
+  <script src="js/lib/tubes.js?v=1bb20861a1"></script>
+  <script src="js/ui.js?v=1bb20861a1"></script>
+  <script src="js/icons.js?v=1bb20861a1"></script>
+  <script src="js/ads.js?v=1bb20861a1"></script>
+  <script src="js/store.js?v=1bb20861a1"></script>
+  <script src="js/tools-manifest.js?v=1bb20861a1"></script>
+
+  <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
+  <script src="js/lib/plot.js?v=1bb20861a1"></script>
+  <script src="js/lib/stats.js?v=1bb20861a1"></script>
+  <script src="js/lib/biostats.js?v=1bb20861a1"></script>
+  <script src="js/lib/survival.js?v=1bb20861a1"></script>
+  <script src="js/lib/figui.js?v=1bb20861a1"></script>
+  <script src="js/lib/grid.js?v=1bb20861a1"></script>
+  <script src="js/lib/datatable.js?v=1bb20861a1"></script>
+  <script src="js/tools/survival-analysis.js?v=1bb20861a1"></script>
+
+  <script src="js/app.js?v=1bb20861a1"></script>
+</body>
+</html>

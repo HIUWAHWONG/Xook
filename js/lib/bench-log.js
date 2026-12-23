@@ -4,7 +4,7 @@
  * At the end of the day the question is "what did I make up, and how?" - the dilution, the master
  * mix, the spin. A log entry keeps the tool, the inputs with their units, the formula and result,
  * and any bench warning that was showing, so the whole day can be pasted into an electronic
- * lab notebook (Benchling, Notion, a paper-style ELN) as one block of Markdown.
+ * lab notebook (Notion, a paper-style ELN) as one block of Markdown.
  *
  * Everything stays in this browser: entries are grouped by local calendar date, the last seven
  * days are kept and a day holds at most fifty entries. A day that is full refuses the next entry

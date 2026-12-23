@@ -136,6 +136,8 @@
 
       /** The figure as exported: without the hover and selection overlay. */
       function cleanSVG() {
+        // The export bar asks for the figure while it is built, before the first draw().
+        if (!svg) return null;
         const c = svg.cloneNode(true);
         c.querySelectorAll("[data-ui]").forEach((n) => n.remove());
         return c;

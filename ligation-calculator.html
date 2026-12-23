@@ -6,6 +6,7 @@
   <title>DNA Ligation Calculator (Insert : Vector Molar Ratio) | Xook</title>
   <meta name="description" content="Calculate the insert DNA mass (ng) for 1:1, 3:1 or 5:1 insert-to-vector molar ratios in sticky-end and blunt-end ligations. Runs in your browser.">
   <link rel="canonical" href="https://xook.uk/ligation-calculator">
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
@@ -26,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=1cfe15a619">
+  <link rel="stylesheet" href="css/app.css?v=1bb20861a1">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"DNA ligation (Xook)","url":"https://xook.uk/ligation-calculator","inLanguage":"en","keywords":"ligation nanodrop concentration cloning vector insert molar ratio bp ng t4 dna ligase gibson assembly","description":"Calculate insert DNA mass (ng) and volume (µL) required for vector-to-insert molar ratios.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Cloning & PCR","item":"https://xook.uk/#cat-cloning-pcr"},{"@type":"ListItem","position":3,"name":"DNA ligation","item":"https://xook.uk/ligation-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What vector-to-insert ratio should I use?","acceptedAnswer":{"@type":"Answer","text":"1:3 molar (vector:insert) suits most sticky-end ligations; try 1:5 or 1:7 for small inserts and 1:1 for blunt ends."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"DNA ligation (Xook)","url":"https://xook.uk/ligation-calculator","inLanguage":"en","keywords":"ligation nanodrop concentration cloning vector insert molar ratio bp ng t4 dna ligase gibson assembly","description":"Calculate the insert DNA mass (ng) for 1:1, 3:1 or 5:1 insert-to-vector molar ratios in sticky-end and blunt-end ligations. Runs in your browser.","softwareVersion":"5.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Calculate insert DNA mass (ng) and volume (µL) required for vector-to-insert molar ratios.","Cloning & PCR","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Cloning & PCR","item":"https://xook.uk/#cat-cloning-pcr"},{"@type":"ListItem","position":3,"name":"DNA ligation","item":"https://xook.uk/ligation-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What vector-to-insert ratio should I use?","acceptedAnswer":{"@type":"Answer","text":"1:3 molar (vector:insert) suits most sticky-end ligations; try 1:5 or 1:7 for small inserts and 1:1 for blunt ends."}},{"@type":"Question","name":"Which ratio should I use?","acceptedAnswer":{"@type":"Answer","text":"Start with 3:1 for sticky ends, and try 1:1 or 5:1 if you have few colonies or many background colonies."}},{"@type":"Question","name":"Does the calculator account for dephosphorylation?","acceptedAnswer":{"@type":"Answer","text":"No. It only computes the amount of DNA; dephosphorylating the vector is a separate step to reduce self-ligation."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/ligation");</script>
 </head>
@@ -45,6 +46,14 @@
     <p><b>Insert mass (ng) = Vector mass (ng) × (Insert bp ÷ Vector bp) × Molar Ratio</b></p><p>Standard cohesive-end (sticky) ligations typically use a <b>3:1</b> insert-to-vector molar ratio, while blunt-end ligations often require <b>5:1 to 7:1</b>.</p>
     <h3>What vector-to-insert ratio should I use?</h3>
     <p>1:3 molar (vector:insert) suits most sticky-end ligations; try 1:5 or 1:7 for small inserts and 1:1 for blunt ends.</p>
+    <h3>Which ratio should I use?</h3>
+    <p>Start with 3:1 for sticky ends, and try 1:1 or 5:1 if you have few colonies or many background colonies.</p>
+    <h3>Does the calculator account for dephosphorylation?</h3>
+    <p>No. It only computes the amount of DNA; dephosphorylating the vector is a separate step to reduce self-ligation.</p>
+    <h2>Worked example</h2>
+    <p>You want a 3:1 insert-to-vector molar ratio with 50 ng of a 3,000 bp vector and a 1,000 bp insert. Insert mass = 50 ng &times; (1,000 / 3,000) &times; 3 = 50 ng. If the insert is 500 bp, the mass needed is 50 &times; (500 / 3,000) &times; 3 = 25 ng. With a purified insert at 20 ng/&micro;L, 50 ng is 2.5 &micro;L. A control reaction without insert shows how much vector re-ligates on itself.</p>
+    <h2>Notes and limits</h2>
+    <p>Ratios between 1:1 and 5:1 are common starting points, with higher ratios for short inserts, and the best value is empirical. The calculation relies on correct concentrations: measure vector and insert after purification, since leftover salts and ethanol inhibit ligase. Do not use more than the recommended amount of vector for a given volume. Heat inactivation and the time and temperature of the incubation depend on the enzyme and on the type of ends (sticky or blunt), so follow the instructions of your ligase supplier.</p>
     <h2>Setting up a ligation</h2>
     <p>Ligation depends on the number of DNA ends, not on mass, so the insert is scaled by its length:</p><p><b>Insert (ng) = vector (ng) &times; [insert length (bp) &divide; vector length (bp)] &times; molar ratio.</b></p><h3>Choosing the ratio</h3><ul><li><b>Sticky ends:</b> 50 ng of linearised vector at <b>3:1</b> insert to vector. Enough collisions without driving concatemers.</li><li><b>Blunt ends, or an insert over 5 kb:</b> 5:1 or 7:1, and 5% PEG-4000 (or a quick-ligation buffer) for the crowding. Blunt ligation is perhaps a hundredfold less efficient; expect to need the extra.</li><li><b>Always run a vector-only control.</b> Linearised vector plus ligase and no insert tells you how many of your colonies are background from uncut or self-ligated plasmid. Without it, a plate of colonies means nothing.</li></ul><h3>Before transforming</h3><p>Chemical transformation takes the ligation neat. For <b>electroporation</b>, heat-inactivate T4 ligase at 65&nbsp;&deg;C for 10 min or clean up on a column: the salt and the bound enzyme cause arcing, and arcing loses the sample. Carry-over salt is also the usual reason a transformation comes out a hundredfold below the cells' rating &mdash; the <a href="transformation-efficiency-calculator">transformation efficiency calculator</a> tells you whether that is what happened.</p>
     <h3>Worked example</h3>
@@ -57,45 +66,63 @@
     <p><a href="ecori-restriction-enzyme-reference">EcoRI</a> &middot; <a href="bamhi-restriction-enzyme-reference">BamHI</a> &middot; <a href="hindiii-restriction-enzyme-reference">HindIII</a> &middot; <a href="xhoi-restriction-enzyme-reference">XhoI</a> &middot; <a href="noti-restriction-enzyme-reference">NotI</a> &middot; <a href="ndei-restriction-enzyme-reference">NdeI</a> &middot; <a href="bsai-type-iis-enzyme-reference">BsaI / BsaI-HFv2</a> &middot; <a href="bsmbi-type-iis-enzyme-reference">BsmBI-v2</a> &middot; <a href="sali-restriction-enzyme-reference">SalI</a></p>
     <p><a href="reference"><b>All 20 reference tables &rarr;</b></a></p>
     </div>
+    <h2>Guides that use this tool</h2>
+    <p><a href="guide-molecular-cloning-gibson-vs-ligation.html">Modern Molecular Cloning: Gibson Assembly, Golden Gate &amp; T4 Ligation Ratios</a></p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cloning &amp; pcr tools</h2>
-    <p><a href="gibson-calculator">Gibson cloning primers</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="pcr-mix-calculator">PCR master mix</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>
+    <p><a href="bead-cleanup-simulator-calculator">Bead cleanup simulator</a> · <a href="gibson-calculator">Gibson cloning primers</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="pcr-mix-calculator">PCR master mix</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>
     <h2>Often used with</h2>
     <p><a href="transformation-efficiency-calculator">Transformation efficiency</a> · <a href="lab-flow-calculator">Wet-lab flow simulator</a></p>
   </article>
 
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=1cfe15a619"></script>
-  <script src="js/lib/units.js?v=1cfe15a619"></script>
-  <script src="js/lib/legacy-keys.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench-log.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench-mode.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench.js?v=1cfe15a619"></script>
-  <script src="js/lib/command-palette.js?v=1cfe15a619"></script>
-  <script src="js/lib/feedback.js?v=1cfe15a619"></script>
-  <script src="js/lib/labdata.js?v=1cfe15a619"></script>
-  <script src="js/lib/methods-cite.js?v=1cfe15a619"></script>
-  <script src="js/lib/nucleic.js?v=1cfe15a619"></script>
-  <script src="js/lib/onboarding.js?v=1cfe15a619"></script>
-  <script src="js/lib/pipe-payloads.js?v=1cfe15a619"></script>
-  <script src="js/lib/pipe.js?v=1cfe15a619"></script>
-  <script src="js/lib/plate.js?v=1cfe15a619"></script>
-  <script src="js/lib/qr.js?v=1cfe15a619"></script>
-  <script src="js/lib/seq.js?v=1cfe15a619"></script>
-  <script src="js/lib/share.js?v=1cfe15a619"></script>
-  <script src="js/lib/solutions.js?v=1cfe15a619"></script>
-  <script src="js/lib/star-counts.js?v=1cfe15a619"></script>
-  <script src="js/lib/testimonials.js?v=1cfe15a619"></script>
-  <script src="js/lib/tubes.js?v=1cfe15a619"></script>
-  <script src="js/ui.js?v=1cfe15a619"></script>
-  <script src="js/icons.js?v=1cfe15a619"></script>
-  <script src="js/ads.js?v=1cfe15a619"></script>
-  <script src="js/store.js?v=1cfe15a619"></script>
-  <script src="js/tools-manifest.js?v=1cfe15a619"></script>
+  <script src="js/version.js?v=1bb20861a1"></script>
+  <script src="js/lib/units.js?v=1bb20861a1"></script>
+  <script src="js/lib/legacy-keys.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-log.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-mode.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench.js?v=1bb20861a1"></script>
+  <script src="js/lib/command-palette.js?v=1bb20861a1"></script>
+  <script src="js/lib/feedback.js?v=1bb20861a1"></script>
+  <script src="js/lib/guardrails.js?v=1bb20861a1"></script>
+  <script src="js/lib/labdata.js?v=1bb20861a1"></script>
+  <script src="js/lib/methods-cite.js?v=1bb20861a1"></script>
+  <script src="js/lib/nucleic.js?v=1bb20861a1"></script>
+  <script src="js/lib/onboarding.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-payloads.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-units.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate.js?v=1bb20861a1"></script>
+  <script src="js/lib/qr.js?v=1bb20861a1"></script>
+  <script src="js/lib/quick-guide.js?v=1bb20861a1"></script>
+  <script src="js/lib/seq.js?v=1bb20861a1"></script>
+  <script src="js/lib/share.js?v=1bb20861a1"></script>
+  <script src="js/lib/solutions.js?v=1bb20861a1"></script>
+  <script src="js/lib/star-counts.js?v=1bb20861a1"></script>
+  <script src="js/lib/testimonials.js?v=1bb20861a1"></script>
+  <script src="js/lib/tubes.js?v=1bb20861a1"></script>
+  <script src="js/ui.js?v=1bb20861a1"></script>
+  <script src="js/icons.js?v=1bb20861a1"></script>
+  <script src="js/ads.js?v=1bb20861a1"></script>
+  <script src="js/store.js?v=1bb20861a1"></script>
+  <script src="js/tools-manifest.js?v=1bb20861a1"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/ligation.js?v=1cfe15a619"></script>
+  <script src="js/tools/ligation.js?v=1bb20861a1"></script>
 
-  <script src="js/app.js?v=1cfe15a619"></script>
+  <script src="js/app.js?v=1bb20861a1"></script>
 </body>
 </html>

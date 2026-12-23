@@ -15,7 +15,7 @@
     needs: ["plot", "stats", "figui", "grid", "datatable"],
     remember: false,
     summary: "Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export.",
-    keywords: "bar chart graph error bars sem sd 95 ci dot plot scatter box plot column significance asterisk p value t test anova mann whitney holm prism alternative figure svg",
+    keywords: "bar chart graph error bars sem sd 95 ci dot plot scatter box plot column significance asterisk p value t test anova mann whitney holm figure svg",
     render(root) {
       const F = XK.figui, S = XK.stats, P = XK.plot;
       const store = XK.store("barplot", {
@@ -28,6 +28,7 @@
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });
       const methodsRow = XK.methodsCite.row();
+      let source = null;   // what the last figure showed, for Source Data (.csv) and Copy Legend
 
       // One column per group, replicates down the rows; "+ Add group" appends a column.
       const dataField = XK.dataTable.create({ name: "barplot", label: "Data (one column per group)", text: st.data, minRows: 6,
@@ -49,7 +50,17 @@
       if (matrix) {
         dataField.setMatrix(matrix);
         Object.assign(st, { data: dataField.value, style: "bar", error: "none", test: "none", brackets: "none", points: false, paired: false });
-        st.look = Object.assign({}, st.look, { yLabel: "Relative expression (fold change)", legend: false });
+        st.look = Object.assign({}, st.look, { yLabel: piped.payload.yLabel || "Relative expression (fold change)", legend: false });
+        styleSel.value = st.style; errSel.value = st.error; testSel.value = st.test; brSel.value = st.brackets;
+        store.touch();
+      }
+
+      // Replicate values by group (the gel densitometry hand-over): the table's own layout, so the bar plot keeps its SD bars, points and test.
+      const gv = piped && piped.payload && piped.payload.kind === "group-values" && piped.payload.datasets && piped.payload.datasets[0];
+      if (gv && XK.pipeData.groupsMatrix(gv)) {
+        dataField.setMatrix(XK.pipeData.groupsMatrix(gv));
+        Object.assign(st, { data: dataField.value, style: "bar", error: "sd", test: "auto", brackets: "sig", points: true, paired: false });
+        st.look = Object.assign({}, st.look, { yLabel: gv.yLabel || "Value", legend: false });
         styleSel.value = st.style; errSel.value = st.error; testSel.value = st.test; brSel.value = st.brackets;
         store.touch();
       }
@@ -72,12 +83,13 @@
               F.field("Test", testSel), F.field("Brackets", brSel))),
           look.el,
         ],
-        stage: [stage, F.exportBar(() => stage.firstChild, "figure"), errorEl, readout],
+        stage: [stage, F.exportBar(() => stage.firstChild, "figure", [], { source: () => source }), errorEl, readout],
       });
 
       function draw() {
         errorEl.textContent = "";
         stage.innerHTML = ""; readout.innerHTML = "";
+        source = null;
         methodsRow.set(() => "");
         const v = look.v;
         const parsed = F.columnGroups(st.data);
@@ -132,8 +144,9 @@
             fig.errorBar(i, d[i].mean - e, d[i].mean + e, { color: st.style === "dot" ? c : "#1a1a1a", cap: fig.bandWidth() * 0.18, upperOnly: false });
           }
           if (st.style !== "box" && (st.style === "dot" || st.points)) {
-            const w = fig.bandWidth() * 0.3;
-            g.forEach((y, k) => fig.point(i, y, { offset: P.jitter(k, i) * w, size: 3.6,
+            // Beeswarm: replicates that would overlap move sideways, within 60% of the bar's width.
+            const offs = fig.swarm(g, { size: 3.6, frac: 0.6 });
+            g.forEach((y, k) => fig.point(i, y, { offset: offs[k], size: 3.6,
               fill: st.style === "dot" ? c : "#1a1a1a", opacity: st.style === "dot" ? 0.85 : 0.55 }));
           }
           if (st.style === "dot") fig.hline(i, d[i].mean, { color: "#1a1a1a", width: 2, frac: 0.55 });
@@ -148,6 +161,26 @@
           fig.bracket(p.i, p.j, Math.min(y, fig.yRange()[1]), S.stars(p.padj));
         }
         stage.appendChild(fig.svg);
+
+        // ---- Source Data and legend: only what was computed and drawn above ----
+        {
+          const mw = st.test === "mann-whitney", pairedT = st.paired && !mw;
+          const kind = mw ? "two-sided Mann\u2013Whitney U tests (normal approximation with tie and continuity correction)"
+            : pairedT ? "two-sided paired t tests" : "two-sided Welch\u2019s t tests (unequal variances)";
+          const barsDrawn = st.style !== "box" && st.error !== "none" && groups.some((g) => g.length > 1);
+          source = {
+            what: st.style === "bar" ? "Bars show the group mean" + (st.points ? ", with individual replicates overlaid" : "") + "."
+              : st.style === "dot" ? "Dots show individual replicates; the line marks the group mean."
+              : "Boxes show the median and quartiles (linear interpolation), with whiskers to the minimum and maximum.",
+            groups: names.map((n, i) => ({ name: n, values: groups[i], mean: d[i].mean, sd: d[i].sd, sem: d[i].sem, n: d[i].n })),
+            errorBar: barsDrawn ? { sd: "SD", sem: "SEM", ci: "95% CI" }[st.error] : "none",
+            tests: (overall ? [{ label: "All groups", test: "One-way ANOVA", p: overall.p, n: all.length }] : [])
+              .concat(pairs.map((p) => ({ label: names[p.i] + " vs " + names[p.j], test: p.test || "", p: p.p, padj: p.padj }))),
+            testText: !pairs.length ? "" : (groups.length > 2 ? "A one-way ANOVA across all groups was followed by pairwise comparisons with " + kind + " and Holm\u2013Bonferroni correction."
+              : "The two groups were compared with " + kind.replace(/tests/, "test").replace(/^two/, "a two") + "."),
+            starKey: pairs.length && st.brackets !== "none" ? "*P < 0.05, **P < 0.01, ***P < 0.001, ****P < 0.0001; ns, not significant" + (groups.length > 2 ? " (Holm-adjusted P)." : ".") : "",
+          };
+        }
 
         // ---- numbers ----
         readout.appendChild(h("div", { class: "table-wrap" }, h("table", null,

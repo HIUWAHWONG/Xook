@@ -6,6 +6,7 @@
   <title>Lab Equipment Maintenance Schedule – Free Tool | Xook</title>
   <meta name="description" content="Keep calibration and service dates, see what is overdue, and export to your calendar. Free, no sign-up, runs in your browser.">
   <link rel="canonical" href="https://xook.uk/maintenance-calculator">
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
@@ -26,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=1cfe15a619">
+  <link rel="stylesheet" href="css/app.css?v=1bb20861a1">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Equipment schedule (Xook)","url":"https://xook.uk/maintenance-calculator","inLanguage":"en","keywords":"equipment maintenance calibration service schedule pipette biosafety cabinet autoclave reminder due ics calendar","description":"Keep calibration and service dates, see what is overdue, and export to your calendar.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Lab management","item":"https://xook.uk/#cat-lab-management"},{"@type":"ListItem","position":3,"name":"Equipment schedule","item":"https://xook.uk/maintenance-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How often should pipettes be calibrated?","acceptedAnswer":{"@type":"Answer","text":"Yearly is the common interval, dropping to quarterly for pipettes used in regulated or high-precision work. Follow your own SOP and the manufacturer's figure; the preset starts at 365 days and can be changed per pipette."}},{"@type":"Question","name":"Can the whole lab share one schedule?","acceptedAnswer":{"@type":"Answer","text":"Not directly &mdash; the list lives in your browser. Export the calendar file and share that, or export the CSV and keep it on the group drive."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Equipment schedule (Xook)","url":"https://xook.uk/maintenance-calculator","inLanguage":"en","keywords":"equipment maintenance calibration service schedule pipette biosafety cabinet autoclave reminder due ics calendar","description":"Keep calibration and service dates, see what is overdue, and export to your calendar. Free, no sign-up, runs in your browser.","softwareVersion":"5.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Keep calibration and service dates, see what is overdue, and export to your calendar.","Lab management","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Lab management","item":"https://xook.uk/#cat-lab-management"},{"@type":"ListItem","position":3,"name":"Equipment schedule","item":"https://xook.uk/maintenance-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How often should pipettes be calibrated?","acceptedAnswer":{"@type":"Answer","text":"Yearly is the common interval, dropping to quarterly for pipettes used in regulated or high-precision work. Follow your own SOP and the manufacturer's figure; the preset starts at 365 days and can be changed per pipette."}},{"@type":"Question","name":"Can the whole lab share one schedule?","acceptedAnswer":{"@type":"Answer","text":"Not directly &mdash; the list lives in your browser. Export the calendar file and share that, or export the CSV and keep it on the group drive."}},{"@type":"Question","name":"Does the tool send reminders?","acceptedAnswer":{"@type":"Answer","text":"Not by itself. Export the due dates to your calendar, which will send them."}},{"@type":"Question","name":"How often should I calibrate pipettes?","acceptedAnswer":{"@type":"Answer","text":"Follow your quality system or institutional policy; many labs use six to twelve months, and more often for heavily used pipettes."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/maintenance");</script>
 </head>
@@ -47,6 +48,14 @@
     <p>Yearly is the common interval, dropping to quarterly for pipettes used in regulated or high-precision work. Follow your own SOP and the manufacturer's figure; the preset starts at 365 days and can be changed per pipette.</p>
     <h3>Can the whole lab share one schedule?</h3>
     <p>Not directly &mdash; the list lives in your browser. Export the calendar file and share that, or export the CSV and keep it on the group drive.</p>
+    <h3>Does the tool send reminders?</h3>
+    <p>Not by itself. Export the due dates to your calendar, which will send them.</p>
+    <h3>How often should I calibrate pipettes?</h3>
+    <p>Follow your quality system or institutional policy; many labs use six to twelve months, and more often for heavily used pipettes.</p>
+    <h2>Worked example</h2>
+    <p>A pipette was calibrated on 3 March and the schedule requires recalibration every 12 months, so it is due on 3 March of the following year. If today is 20 February, it is due in 11 days and the tool flags it as due soon; on 4 March it would be overdue. A CO<sub>2</sub> incubator with a monthly decontamination interval, a balance with a yearly service and a centrifuge rotor with a yearly inspection can all be listed and sorted by next due date.</p>
+    <h2>Notes and limits</h2>
+    <p>Intervals are set by your institution, the manufacturer or your quality system, and the tool does not decide them for you. Calibrations and services are only valid when done by a competent person or provider with traceable standards; the tool records dates and does not replace the certificate. Export the dates to a calendar so that reminders are sent even when you do not open the tool, and keep the certificates in the lab&rsquo;s records. Data are stored in your browser unless you save a file.</p>
     <h2>A maintenance schedule people will keep</h2>
     <h3>Tie each task to a date, an interval and a person</h3>
     <p>Equipment logs fail when a task has no owner. Each entry needs the interval, who it belongs to and what was actually
@@ -69,38 +78,54 @@
     <p><a href="timers-calculator">Bench timers</a> · <a href="boxes-calculator">Freezer box map</a> · <a href="plate-calculator">Plate layout</a> · <a href="inventory-calculator">Reagent inventory</a> · <a href="labels-calculator">Tube labels &amp; QR</a></p>
   </article>
 
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=1cfe15a619"></script>
-  <script src="js/lib/units.js?v=1cfe15a619"></script>
-  <script src="js/lib/legacy-keys.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench-log.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench-mode.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench.js?v=1cfe15a619"></script>
-  <script src="js/lib/command-palette.js?v=1cfe15a619"></script>
-  <script src="js/lib/feedback.js?v=1cfe15a619"></script>
-  <script src="js/lib/labdata.js?v=1cfe15a619"></script>
-  <script src="js/lib/methods-cite.js?v=1cfe15a619"></script>
-  <script src="js/lib/nucleic.js?v=1cfe15a619"></script>
-  <script src="js/lib/onboarding.js?v=1cfe15a619"></script>
-  <script src="js/lib/pipe-payloads.js?v=1cfe15a619"></script>
-  <script src="js/lib/pipe.js?v=1cfe15a619"></script>
-  <script src="js/lib/plate.js?v=1cfe15a619"></script>
-  <script src="js/lib/qr.js?v=1cfe15a619"></script>
-  <script src="js/lib/seq.js?v=1cfe15a619"></script>
-  <script src="js/lib/share.js?v=1cfe15a619"></script>
-  <script src="js/lib/solutions.js?v=1cfe15a619"></script>
-  <script src="js/lib/star-counts.js?v=1cfe15a619"></script>
-  <script src="js/lib/testimonials.js?v=1cfe15a619"></script>
-  <script src="js/lib/tubes.js?v=1cfe15a619"></script>
-  <script src="js/ui.js?v=1cfe15a619"></script>
-  <script src="js/icons.js?v=1cfe15a619"></script>
-  <script src="js/ads.js?v=1cfe15a619"></script>
-  <script src="js/store.js?v=1cfe15a619"></script>
-  <script src="js/tools-manifest.js?v=1cfe15a619"></script>
+  <script src="js/version.js?v=1bb20861a1"></script>
+  <script src="js/lib/units.js?v=1bb20861a1"></script>
+  <script src="js/lib/legacy-keys.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-log.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-mode.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench.js?v=1bb20861a1"></script>
+  <script src="js/lib/command-palette.js?v=1bb20861a1"></script>
+  <script src="js/lib/feedback.js?v=1bb20861a1"></script>
+  <script src="js/lib/guardrails.js?v=1bb20861a1"></script>
+  <script src="js/lib/labdata.js?v=1bb20861a1"></script>
+  <script src="js/lib/methods-cite.js?v=1bb20861a1"></script>
+  <script src="js/lib/nucleic.js?v=1bb20861a1"></script>
+  <script src="js/lib/onboarding.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-payloads.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-units.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate.js?v=1bb20861a1"></script>
+  <script src="js/lib/qr.js?v=1bb20861a1"></script>
+  <script src="js/lib/quick-guide.js?v=1bb20861a1"></script>
+  <script src="js/lib/seq.js?v=1bb20861a1"></script>
+  <script src="js/lib/share.js?v=1bb20861a1"></script>
+  <script src="js/lib/solutions.js?v=1bb20861a1"></script>
+  <script src="js/lib/star-counts.js?v=1bb20861a1"></script>
+  <script src="js/lib/testimonials.js?v=1bb20861a1"></script>
+  <script src="js/lib/tubes.js?v=1bb20861a1"></script>
+  <script src="js/ui.js?v=1bb20861a1"></script>
+  <script src="js/icons.js?v=1bb20861a1"></script>
+  <script src="js/ads.js?v=1bb20861a1"></script>
+  <script src="js/store.js?v=1bb20861a1"></script>
+  <script src="js/tools-manifest.js?v=1bb20861a1"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/maintenance.js?v=1cfe15a619"></script>
+  <script src="js/tools/maintenance.js?v=1bb20861a1"></script>
 
-  <script src="js/app.js?v=1cfe15a619"></script>
+  <script src="js/app.js?v=1bb20861a1"></script>
 </body>
 </html>

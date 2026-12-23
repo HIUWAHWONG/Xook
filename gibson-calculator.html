@@ -6,6 +6,7 @@
   <title>Gibson cloning primers – free online tool | Xook</title>
   <meta name="description" content="Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning. Free, no sign-up, runs in your browser.">
   <link rel="canonical" href="https://xook.uk/gibson-calculator">
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
@@ -26,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=1cfe15a619">
+  <link rel="stylesheet" href="css/app.css?v=1bb20861a1">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Gibson cloning primers (Xook)","url":"https://xook.uk/gibson-calculator","inLanguage":"en","keywords":"gibson assembly in-fusion seamless cloning overlap primer design homology arm","description":"Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Cloning & PCR","item":"https://xook.uk/#cat-cloning-pcr"},{"@type":"ListItem","position":3,"name":"Gibson cloning primers","item":"https://xook.uk/gibson-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long should the overlap be?","acceptedAnswer":{"@type":"Answer","text":"15&ndash;25 bp works for most Gibson and In-Fusion reactions. Longer overlaps help with difficult or GC-rich junctions."}},{"@type":"Question","name":"Does this work for In-Fusion and NEBuilder?","acceptedAnswer":{"@type":"Answer","text":"Yes. All of these seamless cloning kits join fragments through terminal homology, so the primer design is the same."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Gibson cloning primers (Xook)","url":"https://xook.uk/gibson-calculator","inLanguage":"en","keywords":"gibson assembly in-fusion seamless cloning overlap primer design homology arm","description":"Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning. Free, no sign-up, runs in your browser.","softwareVersion":"5.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.","Cloning & PCR","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Cloning & PCR","item":"https://xook.uk/#cat-cloning-pcr"},{"@type":"ListItem","position":3,"name":"Gibson cloning primers","item":"https://xook.uk/gibson-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long should the overlap be?","acceptedAnswer":{"@type":"Answer","text":"15&ndash;25 bp works for most Gibson and In-Fusion reactions. Longer overlaps help with difficult or GC-rich junctions."}},{"@type":"Question","name":"Does this work for In-Fusion and NEBuilder?","acceptedAnswer":{"@type":"Answer","text":"Yes. All of these seamless cloning kits join fragments through terminal homology, so the primer design is the same."}},{"@type":"Question","name":"How long should the overlap be?","acceptedAnswer":{"@type":"Answer","text":"Twenty base pairs is common for two-fragment assemblies; use 25 to 40 for several fragments."}},{"@type":"Question","name":"Does this work for In-Fusion?","acceptedAnswer":{"@type":"Answer","text":"Yes, since both use 5&prime; homology arms, although the recommended lengths differ by manufacturer; follow their instructions."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/gibson");</script>
 </head>
@@ -47,6 +48,14 @@
     <p>15&ndash;25 bp works for most Gibson and In-Fusion reactions. Longer overlaps help with difficult or GC-rich junctions.</p>
     <h3>Does this work for In-Fusion and NEBuilder?</h3>
     <p>Yes. All of these seamless cloning kits join fragments through terminal homology, so the primer design is the same.</p>
+    <h3>How long should the overlap be?</h3>
+    <p>Twenty base pairs is common for two-fragment assemblies; use 25 to 40 for several fragments.</p>
+    <h3>Does this work for In-Fusion?</h3>
+    <p>Yes, since both use 5&prime; homology arms, although the recommended lengths differ by manufacturer; follow their instructions.</p>
+    <h2>Worked example</h2>
+    <p>Each primer has a 5&prime; overlap that matches the neighbouring fragment and a 3&prime; region that anneals to the template. With a 20 bp overlap and a 20 nt annealing region, each primer is 40 nt long. In the output, lowercase letters mark the vector homology arm and uppercase letters mark the insert-specific sequence. After PCR, the insert has 20 bp of identity with each end of the linearised vector, and the exonuclease, polymerase and ligase of the assembly mix join the pieces in about 15&ndash;60 minutes at 50&nbsp;&deg;C.</p>
+    <h2>Notes and limits</h2>
+    <p>Overlaps between about 15 and 40 bp are typical, and longer overlaps are needed for more fragments or for AT-rich ends. The tool places the overlap sequence you provide at the 5&prime; end of the primer, but it does not check the melting temperature of the annealing region against the other primer, nor the compatibility of the overlaps with secondary structures; check these before ordering. Remove the template by DpnI digestion or gel purification if it carries the same antibiotic marker as the vector. Always confirm the assembled plasmid by sequencing.</p>
     <h2>Designing Gibson overlaps</h2>
     <h3>The overlap, not the primer, is what matters</h3>
     <p><b>20&ndash;40 bp of homology</b>, with the overlap itself at <b>T<sub>m</sub> &ge; 48&nbsp;&deg;C</b>, is the usual
@@ -68,45 +77,63 @@
     <h3>Worked example</h3>
     <p class="worked">Known: the upstream vector ends ...GGTACCGAGCTCGGATCC, the insert starts ATGGTGAGCAAGGGCGAGGAGCTG, and you want a 20 bp overlap plus a 24 bp annealing region.<br>Step 1: the forward primer is the last 20 bp of vector (ttggtaccgagctcggatcc) joined to the first 24 bp of insert, so 20 + 24 = 44 nt.<br>Step 2: the reverse primer is the reverse complement of the first 20 bp downstream plus the reverse complement of the insert's last 24 bp, also 44 nt. Both annealing regions come out at T<sub>m</sub> &asymp; 62.5&nbsp;&deg;C, inside the 5&nbsp;&deg;C window. Press Design Gibson Primers after loading.</p>
     <p><a href="#/gibson?1-upstream-vector-sequence=GCTAGCGTTTAAACTTAAGCTTGGTACCGAGCTCGGATCC&amp;1-upstream-vector-sequence-2=ATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAG&amp;1-upstream-vector-sequence-3=CTCGAGTCTAGAGGGCCCGTTTAAACCCGCTGATCAGCCT&amp;bp=20&amp;bp-2=24">Load this example into the calculator &rarr;</a></p>
+    <h2>Guides that use this tool</h2>
+    <p><a href="guide-molecular-cloning-gibson-vs-ligation.html">Modern Molecular Cloning: Gibson Assembly, Golden Gate &amp; T4 Ligation Ratios</a></p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cloning &amp; pcr tools</h2>
-    <p><a href="ligation-calculator">DNA ligation</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="pcr-mix-calculator">PCR master mix</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>
+    <p><a href="bead-cleanup-simulator-calculator">Bead cleanup simulator</a> · <a href="ligation-calculator">DNA ligation</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="pcr-mix-calculator">PCR master mix</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>
     <h2>Often used with</h2>
-    <p><a href="transformation-efficiency-calculator">Transformation efficiency</a> · <a href="cloning-sim-calculator">In-silico cloning simulator</a></p>
+    <p><a href="transformation-efficiency-calculator">Transformation efficiency</a> · <a href="cloning-sim-calculator">In-silico cloning simulator</a> · <a href="thermocycler-builder-calculator">Thermocycler profile builder</a></p>
   </article>
 
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=1cfe15a619"></script>
-  <script src="js/lib/units.js?v=1cfe15a619"></script>
-  <script src="js/lib/legacy-keys.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench-log.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench-mode.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench.js?v=1cfe15a619"></script>
-  <script src="js/lib/command-palette.js?v=1cfe15a619"></script>
-  <script src="js/lib/feedback.js?v=1cfe15a619"></script>
-  <script src="js/lib/labdata.js?v=1cfe15a619"></script>
-  <script src="js/lib/methods-cite.js?v=1cfe15a619"></script>
-  <script src="js/lib/nucleic.js?v=1cfe15a619"></script>
-  <script src="js/lib/onboarding.js?v=1cfe15a619"></script>
-  <script src="js/lib/pipe-payloads.js?v=1cfe15a619"></script>
-  <script src="js/lib/pipe.js?v=1cfe15a619"></script>
-  <script src="js/lib/plate.js?v=1cfe15a619"></script>
-  <script src="js/lib/qr.js?v=1cfe15a619"></script>
-  <script src="js/lib/seq.js?v=1cfe15a619"></script>
-  <script src="js/lib/share.js?v=1cfe15a619"></script>
-  <script src="js/lib/solutions.js?v=1cfe15a619"></script>
-  <script src="js/lib/star-counts.js?v=1cfe15a619"></script>
-  <script src="js/lib/testimonials.js?v=1cfe15a619"></script>
-  <script src="js/lib/tubes.js?v=1cfe15a619"></script>
-  <script src="js/ui.js?v=1cfe15a619"></script>
-  <script src="js/icons.js?v=1cfe15a619"></script>
-  <script src="js/ads.js?v=1cfe15a619"></script>
-  <script src="js/store.js?v=1cfe15a619"></script>
-  <script src="js/tools-manifest.js?v=1cfe15a619"></script>
+  <script src="js/version.js?v=1bb20861a1"></script>
+  <script src="js/lib/units.js?v=1bb20861a1"></script>
+  <script src="js/lib/legacy-keys.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-log.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-mode.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench.js?v=1bb20861a1"></script>
+  <script src="js/lib/command-palette.js?v=1bb20861a1"></script>
+  <script src="js/lib/feedback.js?v=1bb20861a1"></script>
+  <script src="js/lib/guardrails.js?v=1bb20861a1"></script>
+  <script src="js/lib/labdata.js?v=1bb20861a1"></script>
+  <script src="js/lib/methods-cite.js?v=1bb20861a1"></script>
+  <script src="js/lib/nucleic.js?v=1bb20861a1"></script>
+  <script src="js/lib/onboarding.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-payloads.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-units.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate.js?v=1bb20861a1"></script>
+  <script src="js/lib/qr.js?v=1bb20861a1"></script>
+  <script src="js/lib/quick-guide.js?v=1bb20861a1"></script>
+  <script src="js/lib/seq.js?v=1bb20861a1"></script>
+  <script src="js/lib/share.js?v=1bb20861a1"></script>
+  <script src="js/lib/solutions.js?v=1bb20861a1"></script>
+  <script src="js/lib/star-counts.js?v=1bb20861a1"></script>
+  <script src="js/lib/testimonials.js?v=1bb20861a1"></script>
+  <script src="js/lib/tubes.js?v=1bb20861a1"></script>
+  <script src="js/ui.js?v=1bb20861a1"></script>
+  <script src="js/icons.js?v=1bb20861a1"></script>
+  <script src="js/ads.js?v=1bb20861a1"></script>
+  <script src="js/store.js?v=1bb20861a1"></script>
+  <script src="js/tools-manifest.js?v=1bb20861a1"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/gibson.js?v=1cfe15a619"></script>
+  <script src="js/tools/gibson.js?v=1bb20861a1"></script>
 
-  <script src="js/app.js?v=1cfe15a619"></script>
+  <script src="js/app.js?v=1bb20861a1"></script>
 </body>
 </html>

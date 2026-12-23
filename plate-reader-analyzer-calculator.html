@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Plate Reader Analyzer: 4PL Curve &amp; Cherry-Pick | Xook</title>
+  <meta name="description" content="Paste a 96 or 384-well plate, subtract blanks, fit a linear or 4PL standard curve, flag high-CV replicates and export a cherry-pick worklist for your robot.">
+  <link rel="canonical" href="https://xook.uk/plate-reader-analyzer-calculator">
+  
+  <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
+  <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xook">
+  <meta property="og:title" content="Plate Reader Analyzer: 4PL Curve &amp; Cherry-Pick | Xook">
+  <meta property="og:description" content="Paste a 96 or 384-well plate, subtract blanks, fit a linear or 4PL standard curve, flag high-CV replicates and export a cherry-pick worklist for your robot.">
+  <meta property="og:url" content="https://xook.uk/plate-reader-analyzer-calculator">
+  <meta property="og:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Plate Reader Analyzer: 4PL Curve &amp; Cherry-Pick | Xook">
+  <meta name="twitter:description" content="Paste a 96 or 384-well plate, subtract blanks, fit a linear or 4PL standard curve, flag high-CV replicates and export a cherry-pick worklist for your robot.">
+  <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xook">
+  <link rel="stylesheet" href="css/app.css?v=1bb20861a1">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Plate reader analyzer (Xook)","url":"https://xook.uk/plate-reader-analyzer-calculator","inLanguage":"en","keywords":"plate reader analyzer 96 well 384 well absorbance fluorescence standard curve 4pl four parameter logistic linear regression r2 blank subtraction replicate cv bca protein assay elisa od600 growth curve interpolation cherry pick worklist threshold hit picking opentrons robot closed loop","description":"Paste a 96 or 384-well plate, subtract blanks, fit a linear or 4PL standard curve, flag high-CV replicates and export a cherry-pick worklist for your robot.","softwareVersion":"5.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Fit a linear or 4PL standard curve to a 96 or 384-well plate, read samples, flag noisy replicates and cherry-pick wells for the robot.","Simulations & workflows","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Simulations & workflows","item":"https://xook.uk/#cat-simulations-workflows"},{"@type":"ListItem","position":3,"name":"Plate reader analyzer","item":"https://xook.uk/plate-reader-analyzer-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can it analyse a 384-well plate?","acceptedAnswer":{"@type":"Answer","text":"Yes. Paste a 16 &times; 24 grid and the tool switches to the 384-well layout. A partly filled plate is padded, and a header row of column numbers or a first column of row letters is removed automatically."}},{"@type":"Question","name":"Should I use a linear or a 4PL standard curve?","acceptedAnswer":{"@type":"Answer","text":"Use the model your assay specifies. A BCA protein assay over a short range is usually linear or quadratic; an ELISA is usually a 4PL curve. The tool shows R&sup2; for both so you can compare, and does not extrapolate samples beyond the highest and lowest standard."}},{"@type":"Question","name":"How are high-CV wells flagged?","acceptedAnswer":{"@type":"Answer","text":"Wells sharing a name are replicates. If their CV is above the limit (15% by default) the group is flagged. With three or more replicates the well furthest from the median is named as the outlier; with two replicates both are flagged, because there is no telling which one is wrong. Nothing is removed automatically."}},{"@type":"Question","name":"How does the cherry-pick worklist reach my robot?","acceptedAnswer":{"@type":"Answer","text":"Choose a filter such as concentration above 1000 or OD600 above 0.6, then press Send Cherry-Pick to Robot Compiler. The compiler opens with one transfer per well from Plate_1 into Plate_2, and exports an Opentrons or PyLabRobot script. The worklist can also be downloaded as CSV or JSON."}},{"@type":"Question","name":"Can I use the layout from the plate map designer?","acceptedAnswer":{"@type":"Answer","text":"Yes. The plate map designer has a Plate Reader Analyzer button that sends the layout, with blanks, controls and standard concentrations, as the well map. Then paste the readings from the reader."}}]}]</script>
+  <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
+  <script>if(!location.hash)history.replaceState(null,"","#/plate-reader-analyzer");</script>
+</head>
+<body>
+  <!-- GENERATED by scripts/build-pages.mjs from scripts/page-template.html. Edit the template, not this file. -->
+  <div id="app"></div>
+  <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
+
+  <article id="page-info" class="page-info" data-tool="plate-reader-analyzer">
+    <h1 class="seo-h1">Plate Reader Analyzer: Standard Curve, 4PL Fit & Cherry-Pick Worklist</h1>
+    <h2>About the Plate reader analyzer tool</h2>
+    <p>Fit a linear or 4PL standard curve to a 96 or 384-well plate, read samples, flag noisy replicates and cherry-pick wells for the robot.</p>
+    <h3>How the plate is analysed</h3>
+    <p><b>Blank:</b> the mean of the wells mapped as B is subtracted from every well.</p><p><b>Standard curve:</b> a linear fit is ordinary least squares of blanked signal on concentration. The four-parameter logistic is y = d + (a &minus; d) / (1 + (x/c)<sup>b</sup>), fitted by Levenberg&ndash;Marquardt least squares from several starting points without weighting, and needs 5 or more standard wells over 4 concentrations above zero. R&sup2; is calculated on the blanked signal.</p><p><b>Samples:</b> concentrations come from inverting the curve; a signal outside the range of the standards is marked out of range, not extrapolated. Wells with the same name are replicates, with CV = SD / mean &times; 100% flagged above your limit.</p><p><b>Cherry-pick:</b> wells passing a filter (concentration, blanked signal or flagged) are listed in plate order and assigned to the next free destination wells. The demo plates are simulated.</p>
+    <h3>Can it analyse a 384-well plate?</h3>
+    <p>Yes. Paste a 16 &times; 24 grid and the tool switches to the 384-well layout. A partly filled plate is padded, and a header row of column numbers or a first column of row letters is removed automatically.</p>
+    <h3>Should I use a linear or a 4PL standard curve?</h3>
+    <p>Use the model your assay specifies. A BCA protein assay over a short range is usually linear or quadratic; an ELISA is usually a 4PL curve. The tool shows R&sup2; for both so you can compare, and does not extrapolate samples beyond the highest and lowest standard.</p>
+    <h3>How are high-CV wells flagged?</h3>
+    <p>Wells sharing a name are replicates. If their CV is above the limit (15% by default) the group is flagged. With three or more replicates the well furthest from the median is named as the outlier; with two replicates both are flagged, because there is no telling which one is wrong. Nothing is removed automatically.</p>
+    <h3>How does the cherry-pick worklist reach my robot?</h3>
+    <p>Choose a filter such as concentration above 1000 or OD600 above 0.6, then press Send Cherry-Pick to Robot Compiler. The compiler opens with one transfer per well from Plate_1 into Plate_2, and exports an Opentrons or PyLabRobot script. The worklist can also be downloaded as CSV or JSON.</p>
+    <h3>Can I use the layout from the plate map designer?</h3>
+    <p>Yes. The plate map designer has a Plate Reader Analyzer button that sends the layout, with blanks, controls and standard concentrations, as the well map. Then paste the readings from the reader.</p>
+    <h2>A typical bench scenario</h2>
+    <p>You have read a BCA assay in a 96-well plate. Paste the readings, mark the duplicate standards with their concentrations in the well map, and choose the linear fit. Every lysate is read off the curve; pick the ones above 1000&nbsp;&micro;g/mL and send the cherry-pick worklist to the <a href="robot-protocol-compiler-calculator">robot protocol compiler</a>.</p>
+    <h2>From plate reader export to the next robot step</h2>
+    <p>A plate reader gives a grid of numbers. What you need is the blanked signal, a standard curve you can trust and a list of the wells to act on.</p>
+    <h3>Before you fit</h3>
+    <ul>
+    <li><b>Map every well.</b> Blanks, standards (with their concentrations), controls and named samples; replicates share a name.</li>
+    <li><b>Run standards in duplicate or triplicate</b> and spread them across the range you need to measure.</li>
+    </ul>
+    <h3>After you fit</h3>
+    <ul>
+    <li><b>Look at R&sup2; and at the recovery of each standard.</b> A high R&sup2; can hide a standard that is 30% off.</li>
+    <li><b>Check the flagged wells on the plate view</b> before you trust a mean.</li>
+    <li><b>Dilute and re-read</b> samples outside the range of the standards.</li>
+    </ul>
+    <h3>Closing the loop</h3>
+    <p>Pick the wells you want (a hit threshold, a minimum concentration, or the outliers to re-measure) and send the worklist to the robot protocol compiler.</p>
+    <h2>Guides that use this tool</h2>
+    <p><a href="guide-roc-curve-auc-biomarkers.html">ROC Curves &amp; AUC for Biomarkers: DeLong Intervals, Youden Cutoff &amp; Predictive Values</a></p>
+    <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
+    <h2>More simulations &amp; workflows tools</h2>
+    <p><a href="gel-sim-calculator">Agarose &amp; SDS-PAGE gel simulator</a> · <a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="biochem-sim-calculator">Biochem equation visualizer</a> · <a href="hardware-bridge-calculator">Hardware bridge console</a> · <a href="cloning-sim-calculator">In-silico cloning simulator</a> · <a href="liquid-class-tuner-calculator">Liquid class tuner</a> · <a href="plate-map-designer-calculator">Plate map designer</a> · <a href="robot-protocol-compiler-calculator">Robot protocol compiler</a> · <a href="crispr-edit-calculator">Sanger CRISPR editing analyzer</a> · <a href="thermocycler-builder-calculator">Thermocycler profile builder</a> · <a href="lab-flow-calculator">Wet-lab flow simulator</a></p>
+    <h2>Often used with</h2>
+    <p><a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="stdcurve-calculator">Standard curve</a> · <a href="plate-map-designer-calculator">Plate map designer</a> · <a href="robot-protocol-compiler-calculator">Robot protocol compiler</a> · <a href="fcs-viewer-calculator">FCS flow cytometry analyzer</a> · <a href="stat-test-calculator">Stat Test Analyzer</a> · <a href="roc-auc-calculator">ROC Curve &amp; AUC Analyzer</a></p>
+  </article>
+
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
+  <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
+  <script src="js/version.js?v=1bb20861a1"></script>
+  <script src="js/lib/units.js?v=1bb20861a1"></script>
+  <script src="js/lib/legacy-keys.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-log.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-mode.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench.js?v=1bb20861a1"></script>
+  <script src="js/lib/command-palette.js?v=1bb20861a1"></script>
+  <script src="js/lib/feedback.js?v=1bb20861a1"></script>
+  <script src="js/lib/guardrails.js?v=1bb20861a1"></script>
+  <script src="js/lib/labdata.js?v=1bb20861a1"></script>
+  <script src="js/lib/methods-cite.js?v=1bb20861a1"></script>
+  <script src="js/lib/nucleic.js?v=1bb20861a1"></script>
+  <script src="js/lib/onboarding.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-payloads.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-units.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate.js?v=1bb20861a1"></script>
+  <script src="js/lib/qr.js?v=1bb20861a1"></script>
+  <script src="js/lib/quick-guide.js?v=1bb20861a1"></script>
+  <script src="js/lib/seq.js?v=1bb20861a1"></script>
+  <script src="js/lib/share.js?v=1bb20861a1"></script>
+  <script src="js/lib/solutions.js?v=1bb20861a1"></script>
+  <script src="js/lib/star-counts.js?v=1bb20861a1"></script>
+  <script src="js/lib/testimonials.js?v=1bb20861a1"></script>
+  <script src="js/lib/tubes.js?v=1bb20861a1"></script>
+  <script src="js/ui.js?v=1bb20861a1"></script>
+  <script src="js/icons.js?v=1bb20861a1"></script>
+  <script src="js/ads.js?v=1bb20861a1"></script>
+  <script src="js/store.js?v=1bb20861a1"></script>
+  <script src="js/tools-manifest.js?v=1bb20861a1"></script>
+
+  <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
+  <script src="js/lib/plot.js?v=1bb20861a1"></script>
+  <script src="js/lib/figui.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate-analysis.js?v=1bb20861a1"></script>
+  <script src="js/tools/plate-reader-analyzer.js?v=1bb20861a1"></script>
+
+  <script src="js/app.js?v=1bb20861a1"></script>
+</body>
+</html>

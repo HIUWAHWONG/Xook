@@ -1,0 +1,152 @@
+{
+ "1-kb-plus-dna-ladder": {
+  "how": "<p>A DNA ladder is a set of fragments of known length that you run next to your samples, so that the distance each band travels can be turned into a size. Between roughly 10% and 90% of the usable range of a gel, the distance travelled is close to a straight line against the logarithm of the fragment size, which is why the interpolation below uses logarithms. The two ladders on this page cover different ranges: the NEB product spans 100 to 10,002 bp with a bright 3,001 bp and 1,000 bp band and a 500 / 517 bp doublet, while the Thermo product spans 75 to 20,000 bp with reference bands at 5,000, 1,500 and 500 bp. Which one you have decides how you read the gel, so check the label on the tube.</p>",
+  "example": "<p>Suppose a 1% agarose gel was imaged and you measure the distance from the well. The NEB 3,001 bp band is at 20 mm and the 2,017 bp band at 25 mm, and your sample band sits at 22 mm. On a log scale: log<sub>10</sub>(3,001) = 3.477 and log<sub>10</sub>(2,017) = 3.305. The sample is 2/5 of the way from the first band to the second, so its log size is 3.477 &minus; 0.4 &times; 0.172 = 3.408, giving about 2,560 bp. For quantity, if 0.5 &micro;g of the NEB ladder is loaded, the 1,000 bp band carries 61 ng, which is 61 / (0.66 &times; 1,000) = 0.092 pmol; a sample band of 1,000 bp that is equally bright holds about 61 ng.</p>",
+  "details": "<p>Run the gel until the smallest band you need is well separated; a 1% gel resolves about 0.5&ndash;10 kb well and a 2% gel about 0.1&ndash;2 kb, so a ladder that spans 100&ndash;10,000 bp cannot be fully resolved on one gel, and the extremes bunch together. Load the ladder in the same buffer and the same volume of loading dye as the samples, because salt and dye change mobility. Keep the ladder away from heat, aliquot it if it is used a lot, and discard it if the bands blur: degraded ladders produce smears and a faint bright 3 kb band. Mass percentages in the table apply only to the stated load, and brightness depends on the stain and the imaging settings.</p>",
+  "faq": [
+   [
+    "Can I use the NEB band masses with the Thermo ladder?",
+    "No. The masses in the first table belong to the NEB ladder at the stated load. The Thermo table lists sizes only, so quantify against a ladder whose per-band masses are published, or against a standard of your own."
+   ],
+   [
+    "Why do the 500 bp and 517 bp bands appear as one?",
+    "They are only 3% apart in size, so at normal gel concentrations they run as a single band. The page lists them together because the ladder carries both fragments."
+   ]
+  ]
+ },
+ "1-kb-dna-ladder": {
+  "how": "<p>This page covers two products that share a name and differ in content: the Thermo GeneRuler 1 kb ladder with 14 bands from 250 to 10,000 bp, and the sparser NEB 1 kb ladder with 11 bands from 500 to 10,002 bp. The Thermo ladder has evenly spaced bands in the 1&ndash;6 kb range (every 1 kb, with extra 3,500 and 2,500 bp bands), which makes it good for judging the size of restriction fragments and large PCR products. NEB lists band masses, so its ladder can be used for rough quantification at the stated 0.5 &micro;g load, in which the 3,001 bp band holds a quarter of the DNA.</p>",
+  "example": "<p>On a 0.8% agarose gel the Thermo 3,000 bp band is at 18 mm and the 2,500 bp band at 21 mm, and a sample band sits at 19.5 mm, halfway between them. On a logarithmic scale the midpoint is log<sub>10</sub>(3,000) = 3.477 and log<sub>10</sub>(2,500) = 3.398, so the sample is at 10<sup>3.438</sup> = 2,740 bp (not the arithmetic mean of 2,750 bp, but close, since the bands are near each other). Wider gaps give larger differences between a linear and a logarithmic interpolation, which is why you should always use the two nearest bands and a log scale.</p>",
+  "details": "<p>For plasmid digests, choose a gel that resolves your expected fragments: for fragments between 1 and 10 kb a 0.7&ndash;1% gel is appropriate; below 1 kb, increase the percentage or use a 100 bp ladder. Large DNA runs slowly and diffuses; running at low voltage (about 5 V/cm) improves sharpness above 5 kb. Supercoiled plasmid DNA runs faster than the linear marker of the same length, often at roughly two-thirds of its size, so a plasmid cannot be sized against a linear ladder unless it is linearised first. Because the Thermo page gives no band masses, do not use it to estimate DNA amount.</p>",
+  "faq": [
+   [
+    "What is the brightest band on each ladder?",
+    "On the NEB ladder it is the 3,001 bp band, which holds about 25% of the mass. The Thermo user guide does not mark a bright band for the sizes listed, so do not assume the same pattern."
+   ],
+   [
+    "Which 1 kb ladder should I use for cloning checks?",
+    "Either is adequate for sizing digests. If you want to estimate how much DNA you can recover from a gel band, prefer the ladder that lists its masses and load it as stated."
+   ]
+  ]
+ },
+ "100-bp-dna-ladder": {
+  "how": "<p>The NEB 100 bp ladder has 12 bands from 100 to 1,517 bp, with two bands that are noticeably brighter than the rest: the 1,000 bp band at about 19% of the load and the 500 / 517 bp doublet at about 19%. These bright bands act as landmarks, so you can orient the gel at a glance. The ladder is built on 100 bp steps between 100 and 1,000 bp, which makes it the most convenient marker for colony-PCR screens, genotyping PCRs and checking that a digest produced a fragment of the expected length. It has little resolution above 1.5 kb.</p>",
+  "example": "<p>A colony PCR gives a band between the 500 and 400 bp markers, at 31 mm, when the 500 bp band is at 30 mm and the 400 bp band at 34 mm on a 2% gel. Interpolating on a log scale: log<sub>10</sub>(500) = 2.699, log<sub>10</sub>(400) = 2.602; the sample is 1/4 of the way down, so its size is 10<sup>(2.699 &minus; 0.25 &times; 0.097)</sup> = 10<sup>2.675</sup> = 473 bp. If the expected insert is 470 bp, this is a positive clone. For mass, loading 0.5 &micro;g puts 97 ng in the 500 bp band, so a sample band that appears equally bright contains about 97 ng.</p>",
+  "details": "<p>Use 1.5&ndash;2% agarose for most of this range; fragments of 100&ndash;300 bp separate better on 2.5&ndash;3% or in polyacrylamide. A short run is enough: the 100 bp band reaches the bottom quickly, so stop before it leaves the gel. Fragments of a single size from a PCR can look slightly different from ladder bands of the same length when they carry secondary structure or when the loading buffer differs. Primer dimers (about 30&ndash;60 bp) run below the lowest ladder band and should not be confused with a short product. The ladder is supplied ready to load; do not heat it.</p>",
+  "faq": [
+   [
+    "How many bases is the smallest band, and can I see it?",
+    "The smallest band is 100 bp and carries about 48 ng at a 0.5 &micro;g load, easily visible with a standard stain. Bands below 100 bp need the 50 bp or low-range ladder."
+   ],
+   [
+    "Why are the 500 bp and 1,000 bp bands so bright?",
+    "The 500 / 517 bp doublet carries about 19% of the load because two fragments of nearly the same size run as one band, and the 1,000 bp band is also about 19%. Both act as landmarks for orienting the gel."
+   ]
+  ]
+ },
+ "50-bp-dna-ladder": {
+  "how": "<p>The NEB 50 bp ladder has 17 fragments from 50 to 1,350 bp, with 50 bp spacing between 100 and 700 bp. That close spacing makes it the right ladder for telling apart products that differ by 50&ndash;100 bp, such as the wild-type and deletion alleles of a genotyping PCR or the products of a multiplex reaction. The brightest bands are 200 bp (about 11% of the load) and 1,350 bp (10%), which help to orient the pattern. NEB gives its masses for a 1 &micro;g load, which differs from the 0.5 &micro;g used for most other ladders.</p>",
+  "example": "<p>A deletion allele is expected at 275 bp and the wild type at 330 bp. The 300 bp band of the ladder is at 22 mm and the 250 bp band at 25 mm; a sample band at 23 mm is 1/3 of the way down. On a log scale log<sub>10</sub>(300) = 2.477, log<sub>10</sub>(250) = 2.398, so the size is 10<sup>(2.477 &minus; 0.333 &times; 0.079)</sup> = 10<sup>2.451</sup> = 282 bp, consistent with the deletion allele rather than the wild type. In the same gel, the 200 bp band at a 1 &micro;g load holds 107 ng, which equals 107 / (0.66 &times; 200) = 0.81 pmol.</p>",
+  "details": "<p>Resolving 50 bp steps needs a high-percentage gel: 2.5&ndash;3% agarose (preferably a high-resolution grade) or 8&ndash;10% polyacrylamide, with a slow run and a short distance in the middle of the gel. Fine agarose melts at lower temperatures and is more fragile, so cast thin gels and handle them gently. Stain with a sensitive dye, because bands below 100 bp carry little DNA and fade quickly with diffusion; image soon after the run. Fragments with strong secondary structure, or very AT-rich ones, can migrate abnormally, so confirm unexpected sizes by sequencing or restriction.</p>",
+  "faq": [
+   [
+    "Is the 50 bp ladder enough to size a 1.5 kb product?",
+    "No. Its top band is 1,350 bp, so larger products compress beyond the range of the ladder. Run a 1 kb ladder alongside, or on a second gel with lower percentage."
+   ],
+   [
+    "Why are band masses given at 1 &micro;g rather than 0.5 &micro;g?",
+    "NEB specifies a recommended load for each ladder, and for this one it is 1 &micro;g. If you load a different amount, scale the band masses proportionally."
+   ]
+  ]
+ },
+ "low-range-dna-ladder": {
+  "how": "<p>The NEB Low Molecular Weight ladder has 11 bands from 25 to 766 bp, designed for small fragments: short PCR products, restriction digests of small inserts and annealed oligonucleotides. The bands are 25, 50, 75, 100, 150, 200, 250, 300, 350, 500 and 766 bp, and the 200 bp band is the brightest at 22% of the load. At the low end the bands are faint on agarose, so this ladder is usually run on 3&ndash;4% agarose or on native polyacrylamide gels, which resolve differences of a few base pairs.</p>",
+  "example": "<p>An annealed oligonucleotide duplex of 40 bp should run between the 25 and 50 bp bands. On a 12% native polyacrylamide gel the 50 bp band is at 40 mm and the 25 bp band at 52 mm; a sample at 44 mm is a third of the way from 50 bp to 25 bp. Log sizes are 1.699 (50) and 1.398 (25): 1.699 &minus; 0.333 &times; 0.301 = 1.599, so the size is 10<sup>1.599</sup> = 40 bp, as expected. In a separate example, the 200 bp band at 0.5 &micro;g holds 110 ng, which is 110 / (0.66 &times; 200) = 0.83 pmol and is the brightest band.</p>",
+  "details": "<p>Small fragments diffuse quickly, so run the gel cold, at a low voltage (about 5&ndash;8 V/cm for agarose, 100&ndash;150 V for a mini polyacrylamide gel), and image immediately after the run. Use TBE rather than TAE: its higher buffering capacity and borate give sharper bands at this size. Include a loading dye whose dyes do not mask the low bands: in a high-percentage gel the tracking dyes can run close to the smallest bands and hide a faint one. Dispose of acrylamide, stains and gels as hazardous waste according to local rules.</p>",
+  "faq": [
+   [
+    "Can I see 25 bp bands on agarose?",
+    "Only faintly, if at all, on a 3&ndash;4% gel with a sensitive stain. Polyacrylamide gels give a clear, sharp 25 bp band."
+   ],
+   [
+    "What is the difference between this ladder and the 50 bp ladder?",
+    "The low-range ladder reaches down to 25 bp and stops at 766 bp, while the 50 bp ladder starts at 50 bp and reaches 1,350 bp with evenly spaced bands between 100 and 700 bp. Use the low-range ladder when your product is under 100 bp."
+   ]
+  ]
+ },
+ "pageruler-plus-protein-ladder": {
+  "how": "<p>PageRuler Plus is a prestained ladder with nine bands (250, 130, 100, 70, 55, 35, 25, 15 and 10 kDa), stained in blue, orange and green so that individual bands stand out on the gel and on the membrane. Because the dye is covalently attached, each protein runs at an <em>apparent</em> size that can differ from its true mass, and the offset depends on the gel type and buffer. Prestained ladders are therefore for orientation and for monitoring electrophoresis and transfer, rather than for precise molecular weight determination.</p>",
+  "example": "<p>To estimate the mass of a Western blot band that sits between the 70 and 55 kDa markers, measure from the well: the 70 kDa band is at 25 mm and the 55 kDa at 30 mm, and your band at 27 mm. On a log scale log<sub>10</sub>(70) = 1.845 and log<sub>10</sub>(55) = 1.740, so log size = 1.845 &minus; 0.4 &times; 0.105 = 1.803 and the apparent mass is 10<sup>1.803</sup> = 64 kDa. Report such a value as &ldquo;approximately 64 kDa&rdquo; and say that it was estimated against a prestained marker; if the identity of the band depends on being 60 kDa rather than 66, use an unstained ladder.</p>",
+  "details": "<p>Load 3&ndash;5 &micro;L per lane for a mini gel (more on a thick gel), directly from the tube, with no heating and no added reducing agent. After blotting, the coloured bands transfer to the membrane; a band that stays in the gel shows that a large protein transferred incompletely, and bands that become streaky suggest bubbles. Because the ladder is itself a protein mixture, its dyes can fade with time and light, so store it protected from light at the recommended temperature. The apparent masses move by a few kDa between Tris-glycine, Bis-Tris and Tris-acetate gels; read them against the gel&rsquo;s datasheet.</p>",
+  "faq": [
+   [
+    "Can I use a prestained ladder to determine exact molecular weight?",
+    "Not reliably. Dye attachment changes mobility, and the effect differs from band to band and gel to gel. Use it for approximate sizing and use an unstained ladder when accuracy matters."
+   ],
+   [
+    "Do I need to boil the ladder?",
+    "No. It is ready to load; heating can change the dyes and shift the bands. Only your own samples need denaturation."
+   ]
+  ]
+ },
+ "pageruler-unstained-protein-ladder": {
+  "how": "<p>PageRuler Unstained has 14 recombinant proteins, from 200 down to 10 kDa (200, 150, 120, 100, 85, 70, 60, 50, 40, 30, 25, 20, 15 and 10 kDa), with the 50 kDa band stronger than the others as a reference. Without a dye, the proteins run at sizes close to their true masses, so the ladder is better than a prestained one for estimating the molecular weight of an unknown band on a Coomassie- or silver-stained gel. It is stained along with the sample, so the bands are visible only after staining.</p>",
+  "example": "<p>A purified protein appears between the 50 and 40 kDa markers on a Coomassie-stained 12% gel: the 50 kDa band is at 30 mm and the 40 kDa band at 36 mm, and the sample at 33 mm, halfway. log<sub>10</sub>(50) = 1.699 and log<sub>10</sub>(40) = 1.602, so the log size is 1.650 and the mass is 10<sup>1.650</sup> = 45 kDa. A plot of log mass against relative mobility (R<sub>f</sub>) for all bands gives a calibration line, and fitting the line with a spreadsheet or the <a href=\"gel-sim-calculator\">gel simulator</a> removes the error of picking just two neighbours; use R<sub>f</sub> values between 0.1 and 0.9.</p>",
+  "details": "<p>Follow the vendor&rsquo;s loading instructions for an unstained ladder; some are loaded directly and others in sample buffer. They are not visible on a membrane unless the membrane is stained with a total-protein stain, so for Western blotting they are used less than prestained markers; some labs run both. The sample&rsquo;s apparent mass depends on gel percentage: a 4&ndash;20% gradient gel has a wider range than a single-percentage gel. Glycosylated, highly charged or membrane proteins can migrate anomalously in SDS-PAGE, so the estimate is approximate by nature. For quantification, compare stained band intensities within the linear range only.</p>",
+  "faq": [
+   [
+    "Why is one band stronger than the others?",
+    "Reference bands are included so that you can find your place in the ladder: the stronger band helps orient the pattern and checks transfer or staining."
+   ],
+   [
+    "Is the unstained ladder compatible with every stain?",
+    "It works with Coomassie and silver stains and with most fluorescent stains. Check the vendor sheet for fluorescent protocols that need specific staining times."
+   ]
+  ]
+ },
+ "precision-plus-dual-color": {
+  "how": "<p>Bio-Rad Precision Plus Dual Color standards have ten prestained recombinant bands (250, 150, 100, 75, 50, 37, 25, 20, 15 and 10 kDa). Three bands are reference bands that are about three times as intense as the rest: 75 kDa and 25 kDa (pink) and 50 kDa (blue). The colour-coded reference bands make it easy to orient yourself on a gel and a blot without counting, and to recognise the size region of your target at a glance, as long as you remember that the sizes quoted are nominal for the vendor&rsquo;s own gel system.</p>",
+  "example": "<p>A phosphorylated target is expected near 60 kDa. On a blot the 75 kDa band (pink) is at 22 mm from the well and the 50 kDa band (blue) at 30 mm, and your signal at 26 mm is in the middle. log<sub>10</sub>(75) = 1.875 and log<sub>10</sub>(50) = 1.699; the midpoint is 1.787, giving 10<sup>1.787</sup> = 61 kDa. The strong signal is consistent with the target, and a band at 61 kDa that disappears when the antibody is pre-adsorbed with its peptide confirms it. Bands within 10% of a marker should be double-checked with an unstained ladder.</p>",
+  "details": "<p>Load 5 &micro;L per well of a 10- or 15-well mini gel; the vendor recommends about the same volume for blots. Do not boil the standard. The reference bands help check blotting: the pink 75 kDa and 25 kDa bands fade on the membrane before the blue ones if transfer has been uneven, giving a quick visual check. The ladder is stored frozen, but is fine at 4&nbsp;&deg;C for short periods. As with any prestained ladder, the apparent size of a band changes with gel chemistry, so do not use these sizes to calculate molecular weights to better than about 10%.</p>",
+  "faq": [
+   [
+    "What are the three reference bands for?",
+    "They are three times more intense than the other bands and marked in contrasting colours, so you can orient the ladder quickly and judge size without counting from the top."
+   ],
+   [
+    "Is this the same as the Precision Plus Unstained standard?",
+    "No. This page covers the prestained Dual Color product; Bio-Rad also sells unstained and other versions with different band sets. Check the catalogue number on your tube."
+   ]
+  ]
+ },
+ "seeblue-plus2-protein-standard": {
+  "how": "<p>Invitrogen SeeBlue Plus2 (LC5925) has ten prestained bands, eight in blue and two in a contrasting colour. Its band sizes are given by the vendor for specific gel and buffer combinations, because prestained standards run at apparent sizes that change with the system. The page lists the values for a NuPAGE 10% Bis-Tris gel in MES SDS running buffer (198, 98, 62, 49, 38, 28, 17, 14, 6 and 3 kDa), and these figures should not be applied to a Tris-glycine gel without checking the datasheet, where the sizes are different.</p>",
+  "example": "<p>On a NuPAGE 10% Bis-Tris MES gel, a target band sits between 62 and 49 kDa. The 62 kDa band is at 28 mm and the 49 kDa band at 33 mm, and the sample at 30 mm. log<sub>10</sub>(62) = 1.792 and log<sub>10</sub>(49) = 1.690; the sample is 2/5 of the way, so the log size is 1.792 &minus; 0.4 &times; 0.102 = 1.751 and the mass is about 56 kDa. For a loading check, the vendor volumes for a mini gel of 1.0 mm are 10 &micro;L for electrophoresis and 3 &micro;L for blotting (the table gives the others), so scale down when the standard is used mainly to follow the transfer.</p>",
+  "details": "<p>Use the loading volumes in the table: more for thick gels (1.5 mm) and for midi gels, and less when the standard only needs to be seen on a membrane. The bands can be dimmer in gradient gels and brighter in low-percentage ones. Store aliquots at &minus;20&nbsp;&deg;C and avoid repeated freeze&ndash;thaw. The apparent sizes depend strongly on the running buffer: the same standard on a Bis-Tris gel in MOPS buffer has different apparent masses than in MES, because the buffer changes the migration of the small and large proteins differently. This is why a table of sizes must always name the gel and buffer.</p>",
+  "faq": [
+   [
+    "Can I use these sizes on a Tris-glycine gel?",
+    "No. The sizes listed apply to the NuPAGE Bis-Tris MES system. Use the vendor datasheet for the gel and buffer you actually run."
+   ],
+   [
+    "Why do the small and large bands compress?",
+    "In any single-percentage gel the extremes of the size range are poorly resolved. A gradient gel spreads the range more evenly."
+   ]
+  ]
+ },
+ "bluestar-prestained-protein-marker": {
+  "how": "<p>The BlueStar Prestained Protein Marker (MWP03) from Nippon Genetics has ten prestained proteins covering 10 to 180 kDa, with two reference bands in other colours. This page deliberately does not list individual band sizes. The vendor&rsquo;s manual states only the range and the reference bands, and the numbers appear only in a gel figure, while a distributor&rsquo;s listing gives a different colour and size for one reference band (28 kDa green and 75 kDa orange against 25 kDa green and 75 kDa red in the manual). Where sources disagree, the honest answer is to read the datasheet of your own lot and not to copy a table that cannot be checked.</p>",
+  "example": "<p>To plan a gel, use the vendor loading figures on this page: 3 &micro;L for a 15-well mini gel or 5 &micro;L for a 10-well gel. If you run six lanes of samples and want the marker in two lanes, prepare 2 &times; 5 = 10 &micro;L, plus 2 &micro;L for pipetting loss, so thaw a 12 &micro;L aliquot rather than the whole vial. Then identify the reference bands on your lot against the datasheet before using them to size a target: a band near 75 kDa is red in one description and orange in another, which can matter when you decide whether a band is the 75 or the 50 kDa one.</p>",
+  "details": "<p>Because the dyes alter mobility, the apparent size of each band depends on the gel type, the buffer and the lot, so use the marker to orient the gel and to monitor transfer. If you need to report a molecular mass, run an unstained ladder, and state the system you used. Do not boil the marker; thaw it, load it, and return the vial to &minus;20&nbsp;&deg;C. Use more for thick gels or large gels, as the vendor advises. Keep a note of the lot number next to your gel images, because a change of lot can change the band pattern slightly.</p>",
+  "faq": [
+   [
+    "Why does this page not give band sizes?",
+    "The vendor&rsquo;s text does not list them, and the sources that do disagree on a reference band. Listing numbers we cannot verify would be worse than listing none."
+   ],
+   [
+    "How can I find the sizes for my lot?",
+    "Look at the datasheet or certificate that came with the vial, or the gel figure in the vendor manual for the correct gel system. If in doubt, run the marker next to an unstained ladder to calibrate its apparent sizes yourself."
+   ]
+  ]
+ }
+}

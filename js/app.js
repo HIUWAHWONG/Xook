@@ -46,6 +46,17 @@
     return out;
   };
 
+  // The whole input state of the tool on screen, without the size limits of a Share link: a figure
+  // exported as SVG carries it, so the file can be dropped back in and re-edited (XK.figui.reEdit).
+  XK.captureState = () => {
+    try {
+      if (activeBody && activeTool && current && activeTool.id === current) {
+        return { v: 1, f: shareValues(activeBody), g: ((XK.grid && XK.grid.live) || []).map((g) => g.value) };
+      }
+    } catch (e) { /* the file is then exported without its data */ }
+    return null;
+  };
+
   // The manifest lists every tool without its code, so the shell can show them all
   // while only the tool being opened is downloaded (see loadTool).
   const tools = (XK.toolManifest || []).map((m) => Object.assign({}, m));
@@ -77,7 +88,7 @@
   // served from an old cache. A library missing from it is a tool that cannot open (see sw.js).
   const LIBS = XK.libs || { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
     grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js",
-    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js" };
+    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js" };
   const scripts = {};
   function loadScript(src) {
     if (scripts[src]) return scripts[src];
@@ -363,6 +374,7 @@
     installBtn,
     nav,
     h("div", { class: "sidebar-foot" },
+      h("a", { href: (XK.root || "") + "guides.html" }, "Guides"),
       h("a", { href: REPO, target: "_blank", rel: "noopener" }, "GitHub"),
       h("a", { href: REPO + "/issues/new?template=tool_request.md", target: "_blank", rel: "noopener" }, "Suggest a tool"),
       XK.feedback ? XK.feedback.sidebarButton() : null,
@@ -383,6 +395,11 @@
     if (favs.length) {
       any = true;
       nav.appendChild(h("div", { class: "nav-group" }, h("div", { class: "nav-title" }, "Favorites"), favs.map(navItem)));
+    }
+    const parsers = (XK.parserGroup || []).map(byId).filter((t) => t && matches(t, q));
+    if (parsers.length) {
+      any = true;
+      nav.appendChild(h("div", { class: "nav-group" }, h("div", { class: "nav-title" }, "Raw Instrument Data Parsers"), parsers.map(navItem)));
     }
     for (const c of categories()) {
       const items = tools.filter((t) => t.category === c && matches(t, q));
@@ -548,6 +565,12 @@
         title: "Standard bench recipes with quantities for 100 mL, 500 mL and 1 L" },
         "Lab recipes (" + XK.recipeCount + ")"));
     }
+    // The long methodology guides are static pages too.
+    if (XK.guideCount) {
+      chips.appendChild(h("a", { class: "chip chip-link", href: (XK.root || "") + "guides.html",
+        title: "Long-form wet-lab and bioinformatics methodology guides" },
+        "Guides (" + XK.guideCount + ")"));
+    }
     // The reference tables (ladder band sizes, enzyme parameters) are static pages in the same way.
     if (XK.referenceCount) {
       chips.appendChild(h("a", { class: "chip chip-link", href: (XK.root || "") + "reference.html",
@@ -566,6 +589,7 @@
         .map(byId).filter(Boolean).slice(0, 9);
       section(own.length ? "Quick access" : "Most used", picks,
         own.length ? "Your pinned and recent tools" : null, "quick");
+      section("Raw Instrument Data Parsers", (XK.parserGroup || []).map(byId).filter(Boolean), "Open an instrument file in the browser; nothing is uploaded");
       const walk = walkthroughCards();
       if (walk) sections.push(walk);
       const chains = chainCards();
@@ -907,6 +931,38 @@
     pulseTimer = setTimeout(() => tubesBtn.classList.remove("is-pulse"), 700);
   }
 
+  // ---------- Quick Guide card (shared by the Tubes and Bench Log panels) ----------
+  const guideOpen = { tube: false, benchlog: false };
+  const guideFirst = { tube: true, benchlog: true }; // the first open of a panel in this page load decides auto-show
+
+  /** Decide whether the guide shows when a panel opens: automatically only if never seen on this device. */
+  function guideOnOpen(id) {
+    if (guideFirst[id]) { guideFirst[id] = false; guideOpen[id] = !XK.quickGuide.seen(id); }
+  }
+  function closeGuide(id, rerender) {
+    if (!guideOpen[id]) return false;
+    guideOpen[id] = false; XK.quickGuide.markSeen(id); rerender();
+    return true;
+  }
+  function guideButton(id, rerender) {
+    const b = h("button", { type: "button", class: "guide-pill", "aria-expanded": guideOpen[id] ? "true" : "false",
+      "aria-controls": "guide-" + id, title: "Show or hide the quick guide" }, "? Quick Guide");
+    b.addEventListener("click", (e) => { e.stopPropagation(); if (guideOpen[id]) closeGuide(id, rerender); else { guideOpen[id] = true; rerender(); } });
+    return b;
+  }
+  function guideCard(id, rerender) {
+    if (!guideOpen[id]) return null;
+    const g = XK.quickGuide.GUIDES[id];
+    const bits = (t) => XK.quickGuide.segments(t).map((s) => (s.b ? h("b", null, s.t) : s.t));
+    const ok = h("button", { type: "button", class: "guide-ok" }, "Got it");
+    ok.addEventListener("click", (e) => { e.stopPropagation(); closeGuide(id, rerender); }); // the card is re-rendered, so the outside-click check must not see a detached target
+    return h("div", { class: "guide-card", id: "guide-" + id, role: "region", "aria-label": "Quick Guide" },
+      h("h3", { class: "guide-title" }, g.heading),
+      h("p", { class: "guide-intro" }, g.intro),
+      h("ol", { class: "guide-steps" }, g.steps.map((s) => h("li", null, h("b", { class: "guide-step" }, s.title + ": "), bits(s.text)))),
+      h("div", { class: "guide-foot" }, ok));
+  }
+
   function tubeRow(tube, units) {
     const canFill = !!activeBody && TUBES.matches(tube, units);
     const name = h("button", { type: "button", class: "tube-name", title: "Rename" }, tube.name);
@@ -956,8 +1012,9 @@
     const clearAll = h("button", { type: "button", class: "tube-clear" }, "Clear all");
     clearAll.addEventListener("click", () => { TUBES.clear(); renderTubes(); });
     tubesPanel.append(
-      h("div", { class: "tubes-head" }, h("b", null, "Active Tubes"),
+      h("div", { class: "tubes-head" }, h("b", null, "Active Tubes"), guideButton("tube", renderTubes),
         h("span", { class: "tubes-cap" }, list.length + " / " + TUBES.MAX)),
+      guideCard("tube", renderTubes),
       tubesList,
       h("div", { class: "tubes-foot" },
         h("span", { class: "hint" }, activeBody ? "Highlighted tubes fit a field on this page." : "Open a tool to fill a tube into it."),
@@ -966,22 +1023,26 @@
 
   function openTubes(on) {
     const show = on === undefined ? tubesPanel.hasAttribute("hidden") : on;
-    if (show) renderTubes();
+    if (show) { guideOnOpen("tube"); renderTubes(); }
     if (show) tubesPanel.removeAttribute("hidden"); else tubesPanel.setAttribute("hidden", "");
     tubesBtn.setAttribute("aria-expanded", show ? "true" : "false");
     tubesDock.classList.toggle("is-open", show);
   }
   tubesBtn.addEventListener("click", (e) => { e.stopPropagation(); openTubes(); });
   document.addEventListener("click", (e) => { if (!tubesDock.contains(e.target)) openTubes(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") openTubes(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || tubesPanel.hasAttribute("hidden")) return;
+    // Escape closes the guide first; a second press closes the panel.
+    if (!closeGuide("tube", renderTubes)) openTubes(false);
+  });
   TUBES.onChange(() => { if (!tubesPanel.hasAttribute("hidden")) renderTubes(); });
 
   // ---------- Today's Bench Log ----------
   const BLOG = XK.benchLog;
   let logDate = BLOG.dateKey();
-  const logLabel = h("span", { class: "log-count" }, "Log");
+  const logLabel = h("span", { class: "log-count" }, "Bench Log");
   const logBtn = h("button", { type: "button", class: "log-btn", "aria-expanded": "false", "aria-controls": "log-panel",
-    title: "Calculations you logged today" }, logLabel);
+    title: "Open your 7-day Bench Log", "aria-label": "Open your 7-day Bench Log" }, logLabel);
   const logList = h("div", { class: "tubes-list log-list" });
   const logPanel = h("div", { class: "log-panel", id: "log-panel", hidden: true });
   tubesBtn.after(logBtn);
@@ -1055,21 +1116,21 @@
   function renderLog() {
     const today = BLOG.dateKey();
     const n = BLOG.count(today);
-    logLabel.textContent = n ? "Log (" + n + ")" : "Log";
+    logLabel.textContent = n ? "Bench Log (" + n + ")" : "Bench Log";
     logBtn.classList.toggle("has-tubes", n > 0);
     if (logPanel.hasAttribute("hidden")) return;
     const days = BLOG.dates();
     if (days.indexOf(today) < 0) days.unshift(today);
     if (days.indexOf(logDate) < 0) logDate = today;
     const entries = BLOG.get(logDate);
-    const pick = h("select", { class: "log-date", "aria-label": "Log date" }, days.map((d) =>
+    const pick = h("select", { class: "log-date", "aria-label": "Bench Log date" }, days.map((d) =>
       h("option", { value: d }, d === today ? d + " (today)" : d)));
     pick.value = logDate;
     pick.addEventListener("change", () => { logDate = pick.value; renderLog(); });
     logList.innerHTML = "";
     if (!entries.length) {
       logList.appendChild(h("p", { class: "tubes-empty" },
-        "Nothing logged for this day. Press ", h("b", null, "+ Log"), " on a formula bar to keep a calculation here."));
+        "Your Bench Log is empty for today. Click ", h("b", null, "+ Log"), " next to any calculation result to save it automatically\u2014no more numbers scribbled on gloves or paper towels!"));
     } else {
       entries.slice().reverse().forEach((e) => logList.appendChild(logRow(e, logDate)));
     }
@@ -1085,8 +1146,9 @@
     clear.addEventListener("click", () => { BLOG.clearDay(logDate); });
     logPanel.innerHTML = "";
     logPanel.append(
-      h("div", { class: "tubes-head" }, h("b", null, "Bench Log"), pick,
+      h("div", { class: "tubes-head" }, h("b", null, "Bench Log"), guideButton("benchlog", renderLog), pick,
         h("span", { class: "tubes-cap" }, entries.length + " / " + BLOG.MAX_PER_DAY)),
+      guideCard("benchlog", renderLog),
       logList,
       h("div", { class: "tubes-foot log-foot" }, copy, entries.length ? clear : null));
   }
@@ -1095,11 +1157,14 @@
     const show = on === undefined ? logPanel.hasAttribute("hidden") : on;
     if (show) { openTubes(false); logPanel.removeAttribute("hidden"); } else logPanel.setAttribute("hidden", "");
     logBtn.setAttribute("aria-expanded", show ? "true" : "false");
-    if (show) renderLog();
+    if (show) { guideOnOpen("benchlog"); renderLog(); }
   }
   logBtn.addEventListener("click", (e) => { e.stopPropagation(); openLog(); });
   document.addEventListener("click", (e) => { if (!tubesDock.contains(e.target)) openLog(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") openLog(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || logPanel.hasAttribute("hidden")) return;
+    if (!closeGuide("benchlog", renderLog)) openLog(false);
+  });
   BLOG.onChange(renderLog);
   tubesBtn.addEventListener("click", () => openLog(false));
   renderLog();
@@ -1137,6 +1202,9 @@
   const infoEl = document.getElementById("page-info");
   const infoFor = infoEl ? infoEl.getAttribute("data-tool") || "" : null;
   if (infoEl) infoEl.remove();
+  // The static footer of the page source (for crawlers that run no script) gives way to the app's own.
+  const staticFooter = document.getElementById("static-footer");
+  if (staticFooter) staticFooter.remove();
   // The article opens with an <h1> so that the raw HTML names the page without a script running.
   // Once the app is up, the page header carries that title, so the spare heading comes out.
   if (infoEl) { const seoH1 = infoEl.querySelector(".seo-h1"); if (seoH1) seoH1.remove(); }
@@ -1156,8 +1224,11 @@
     return h("footer", { class: "site-footer page" },
       h("span", null, "Xook · free and open source (MIT) · © 2026 Xiaohua Huang"),
       h("nav", { "aria-label": "Site" },
-        h("a", { href: "about.html" }, "About & contact"),
-        h("a", { href: "privacy.html" }, "Privacy"),
+        h("a", { href: (XK.root || "") + "about.html" }, "About"),
+        h("a", { href: (XK.root || "") + "guides.html" }, "Guides"),
+        h("a", { href: (XK.root || "") + "privacy.html" }, "Privacy Policy"),
+        h("a", { href: (XK.root || "") + "terms.html" }, "Terms of Use"),
+        h("a", { href: (XK.root || "") + "contact.html" }, "Contact"),
         h("a", { href: REPO, target: "_blank", rel: "noopener" }, "GitHub"),
         h("a", { href: "https://github.com/HIUWAHWONG/HPDFTool", target: "_blank", rel: "noopener" }, "HPDFTool")));
   }
@@ -1170,7 +1241,11 @@
     // "s" is the packed form an older Copy link produced; everything else is a named input value, so
     // a shared link stays readable and survives a tool gaining or losing a field.
     const values = [...params.keys()].filter((k) => k !== "s").length ? params : null;
-    return { id: decodeURIComponent(path), shared: params.get("s") ? decodeState(params.get("s")) : null, values };
+    const id = decodeURIComponent(path);
+    // A figure dropped back in for re-editing leaves its tool state here for the tool it belongs to.
+    const pend = XK.pendingShared && XK.pendingShared.tool === id ? XK.pendingShared : null;
+    if (pend) XK.pendingShared = null;
+    return { id, shared: pend ? pend.state : params.get("s") ? decodeState(params.get("s")) : null, values };
   }
   function badgePage() {
     const page = h("div", { class: "page" }, h("p", { class: "muted loading" }, "Loading\u2026"));
@@ -1311,6 +1386,29 @@
   document.addEventListener("click", (e) => {
     if (XK.onboarding && XK.onboarding.isFeatureControl(e.target)) XK.onboarding.dismissHint(localStorage);
   }, true);
+  // A small inline "Copied" pill next to whatever was clicked, for every successful clipboard write (tables, values, scripts).
+  (function copiedPill() {
+    const cb = navigator.clipboard;
+    if (!cb || typeof cb.writeText !== "function" || cb.__xkPill) return;
+    let last = null;
+    document.addEventListener("click", (e) => { last = e.target && e.target.closest ? e.target.closest("button, a, [role=button], td, output, code, pre") : null; }, true);
+    const orig = cb.writeText.bind(cb);
+    cb.writeText = function (text) {
+      const done = orig(text);
+      const anchor = last;
+      Promise.resolve(done).then(() => {
+        if (!anchor || !anchor.getBoundingClientRect) return;
+        const r = anchor.getBoundingClientRect();
+        const pill = h("span", { class: "copied-pill", role: "status" }, "Copied");
+        pill.style.left = Math.max(8, Math.min(window.innerWidth - 80, r.left + r.width / 2 - 28)) + "px";
+        pill.style.top = Math.max(8, r.top - 30) + "px";
+        document.body.appendChild(pill);
+        setTimeout(() => pill.remove(), 1300);
+      }, () => {});
+      return done;
+    };
+    cb.__xkPill = true;
+  })();
   // One delegated listener serves every element carrying the palette-trigger class.
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".palette-trigger")) palette.open(); });
   const topbar = h("header", { class: "topbar" }, menuBtn, h("a", { class: "brand-name", href: "#/" }, "Xook"), paletteBtn);

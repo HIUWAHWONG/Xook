@@ -6,6 +6,7 @@
   <title>Standard Curve Calculator (Linear Fit) – Free Tool | Xook</title>
   <meta name="description" content="Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure. Free, no sign-up, runs in your browser.">
   <link rel="canonical" href="https://xook.uk/stdcurve-calculator">
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
@@ -26,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=1cfe15a619">
+  <link rel="stylesheet" href="css/app.css?v=1bb20861a1">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Standard curve (Xook)","url":"https://xook.uk/stdcurve-calculator","inLanguage":"en","keywords":"standard curve bca bradford elisa protein assay linear regression 4pl four parameter logistic interpolate unknown concentration r2 absorbance plate reader","description":"Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Data & plots","item":"https://xook.uk/#cat-data-plots"},{"@type":"ListItem","position":3,"name":"Standard curve","item":"https://xook.uk/stdcurve-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Linear or 4PL?","acceptedAnswer":{"@type":"Answer","text":"Use a straight line when the standards really are straight over the range your samples fall in — BCA and Bradford usually are, up to about 1000 and 1500 µg/mL. Use 4PL for ELISA and for any assay with a plateau at both ends. A 4PL needs at least four standards, and is far better with six or more."}},{"@type":"Question","name":"What does r² tell me?","acceptedAnswer":{"@type":"Answer","text":"Only how well the chosen model describes these standards. An r² of 0.999 on a curved assay fitted with a straight line still gives wrong concentrations at the ends. Look at where the points sit around the line, not just the number."}},{"@type":"Question","name":"My sample reads above the top standard.","acceptedAnswer":{"@type":"Answer","text":"Then its concentration is extrapolated, and extrapolation past a standard curve is guesswork. Dilute the sample and read it again."}},{"@type":"Question","name":"Does it handle dilution?","acceptedAnswer":{"@type":"Answer","text":"Yes — set the dilution factor and the reported concentration is multiplied back up to the neat sample."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Standard curve (Xook)","url":"https://xook.uk/stdcurve-calculator","inLanguage":"en","keywords":"standard curve bca bradford elisa protein assay linear regression 4pl four parameter logistic interpolate unknown concentration r2 absorbance plate reader","description":"Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure. Free, no sign-up, runs in your browser.","softwareVersion":"5.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure.","Data & plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Data & plots","item":"https://xook.uk/#cat-data-plots"},{"@type":"ListItem","position":3,"name":"Standard curve","item":"https://xook.uk/stdcurve-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Linear or 4PL?","acceptedAnswer":{"@type":"Answer","text":"Use a straight line when the standards really are straight over the range your samples fall in — BCA and Bradford usually are, up to about 1000 and 1500 µg/mL. Use 4PL for ELISA and for any assay with a plateau at both ends. A 4PL needs at least four standards, and is far better with six or more."}},{"@type":"Question","name":"What does r² tell me?","acceptedAnswer":{"@type":"Answer","text":"Only how well the chosen model describes these standards. An r² of 0.999 on a curved assay fitted with a straight line still gives wrong concentrations at the ends. Look at where the points sit around the line, not just the number."}},{"@type":"Question","name":"My sample reads above the top standard.","acceptedAnswer":{"@type":"Answer","text":"Then its concentration is extrapolated, and extrapolation past a standard curve is guesswork. Dilute the sample and read it again."}},{"@type":"Question","name":"Does it handle dilution?","acceptedAnswer":{"@type":"Answer","text":"Yes — set the dilution factor and the reported concentration is multiplied back up to the neat sample."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/stdcurve");</script>
 </head>
@@ -71,50 +72,68 @@
     <h3>Worked example</h3>
     <p class="worked">Known: standards of 0, 200, 400 and 800 &micro;g/mL read A<sub>562</sub> 0.05, 0.25, 0.45 and 0.85, and a lysate diluted 1:2 reads 0.35.<br>Step 1: the straight-line fit gives slope = 0.001 per &micro;g/mL and intercept = 0.05, so y = 0.001x + 0.05 with r<sup>2</sup> = 1.<br>Step 2: x = (0.35 &minus; 0.05) &divide; 0.001 = 300 &micro;g/mL in the diluted sample, and 300 &times; 2 = 600 &micro;g/mL in the original lysate. The reading sits inside the standards, so it is interpolated, not extrapolated.</p>
     <p><a href="#/stdcurve?standards=Conc%09A562%0A0%090.05%0A200%090.25%0A400%090.45%0A800%090.85&amp;unknowns=Lysate%090.35&amp;fit=linear&amp;dilution=2">Load this example into the calculator &rarr;</a></p>
+    <h2>Guides that use this tool</h2>
+    <p><a href="guide-qpcr-experimental-design-miqe.html">Complete Guide to qPCR Experimental Design, Primer Efficiency &amp; MIQE Compliance</a></p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More data &amp; plots tools</h2>
-    <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enrichment-plot-calculator">Enrichment dot &amp; bar plot</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="upset-plot-calculator">UpSet plot</a> · <a href="blot-composer-calculator">Western blot panel composer</a></p>
+    <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enrichment-plot-calculator">Enrichment dot &amp; bar plot</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="fcs-viewer-calculator">FCS flow cytometry analyzer</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="survival-analysis-calculator">Kaplan-Meier Survival Analysis</a> · <a href="figure-assembler-calculator">Multi-panel figure assembler</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="roc-auc-calculator">ROC Curve &amp; AUC Analyzer</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="stat-test-calculator">Stat Test Analyzer</a> · <a href="upset-plot-calculator">UpSet plot</a> · <a href="blot-composer-calculator">Western blot panel composer</a></p>
     <h2>Often used with</h2>
-    <p><a href="protein-wb-calculator">Protein assay &amp; Western loading</a></p>
+    <p><a href="protein-wb-calculator">Protein assay &amp; Western loading</a> · <a href="plate-reader-analyzer-calculator">Plate reader analyzer</a> · <a href="figure-assembler-calculator">Multi-panel figure assembler</a> · <a href="roc-auc-calculator">ROC Curve &amp; AUC Analyzer</a></p>
   </article>
 
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=1cfe15a619"></script>
-  <script src="js/lib/units.js?v=1cfe15a619"></script>
-  <script src="js/lib/legacy-keys.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench-log.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench-mode.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench.js?v=1cfe15a619"></script>
-  <script src="js/lib/command-palette.js?v=1cfe15a619"></script>
-  <script src="js/lib/feedback.js?v=1cfe15a619"></script>
-  <script src="js/lib/labdata.js?v=1cfe15a619"></script>
-  <script src="js/lib/methods-cite.js?v=1cfe15a619"></script>
-  <script src="js/lib/nucleic.js?v=1cfe15a619"></script>
-  <script src="js/lib/onboarding.js?v=1cfe15a619"></script>
-  <script src="js/lib/pipe-payloads.js?v=1cfe15a619"></script>
-  <script src="js/lib/pipe.js?v=1cfe15a619"></script>
-  <script src="js/lib/plate.js?v=1cfe15a619"></script>
-  <script src="js/lib/qr.js?v=1cfe15a619"></script>
-  <script src="js/lib/seq.js?v=1cfe15a619"></script>
-  <script src="js/lib/share.js?v=1cfe15a619"></script>
-  <script src="js/lib/solutions.js?v=1cfe15a619"></script>
-  <script src="js/lib/star-counts.js?v=1cfe15a619"></script>
-  <script src="js/lib/testimonials.js?v=1cfe15a619"></script>
-  <script src="js/lib/tubes.js?v=1cfe15a619"></script>
-  <script src="js/ui.js?v=1cfe15a619"></script>
-  <script src="js/icons.js?v=1cfe15a619"></script>
-  <script src="js/ads.js?v=1cfe15a619"></script>
-  <script src="js/store.js?v=1cfe15a619"></script>
-  <script src="js/tools-manifest.js?v=1cfe15a619"></script>
+  <script src="js/version.js?v=1bb20861a1"></script>
+  <script src="js/lib/units.js?v=1bb20861a1"></script>
+  <script src="js/lib/legacy-keys.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-log.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-mode.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench.js?v=1bb20861a1"></script>
+  <script src="js/lib/command-palette.js?v=1bb20861a1"></script>
+  <script src="js/lib/feedback.js?v=1bb20861a1"></script>
+  <script src="js/lib/guardrails.js?v=1bb20861a1"></script>
+  <script src="js/lib/labdata.js?v=1bb20861a1"></script>
+  <script src="js/lib/methods-cite.js?v=1bb20861a1"></script>
+  <script src="js/lib/nucleic.js?v=1bb20861a1"></script>
+  <script src="js/lib/onboarding.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-payloads.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-units.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate.js?v=1bb20861a1"></script>
+  <script src="js/lib/qr.js?v=1bb20861a1"></script>
+  <script src="js/lib/quick-guide.js?v=1bb20861a1"></script>
+  <script src="js/lib/seq.js?v=1bb20861a1"></script>
+  <script src="js/lib/share.js?v=1bb20861a1"></script>
+  <script src="js/lib/solutions.js?v=1bb20861a1"></script>
+  <script src="js/lib/star-counts.js?v=1bb20861a1"></script>
+  <script src="js/lib/testimonials.js?v=1bb20861a1"></script>
+  <script src="js/lib/tubes.js?v=1bb20861a1"></script>
+  <script src="js/ui.js?v=1bb20861a1"></script>
+  <script src="js/icons.js?v=1bb20861a1"></script>
+  <script src="js/ads.js?v=1bb20861a1"></script>
+  <script src="js/store.js?v=1bb20861a1"></script>
+  <script src="js/tools-manifest.js?v=1bb20861a1"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=1cfe15a619"></script>
-  <script src="js/lib/stats.js?v=1cfe15a619"></script>
-  <script src="js/lib/figui.js?v=1cfe15a619"></script>
-  <script src="js/lib/grid.js?v=1cfe15a619"></script>
-  <script src="js/lib/datatable.js?v=1cfe15a619"></script>
-  <script src="js/tools/stdcurve.js?v=1cfe15a619"></script>
+  <script src="js/lib/plot.js?v=1bb20861a1"></script>
+  <script src="js/lib/stats.js?v=1bb20861a1"></script>
+  <script src="js/lib/figui.js?v=1bb20861a1"></script>
+  <script src="js/lib/grid.js?v=1bb20861a1"></script>
+  <script src="js/lib/datatable.js?v=1bb20861a1"></script>
+  <script src="js/tools/stdcurve.js?v=1bb20861a1"></script>
 
-  <script src="js/app.js?v=1cfe15a619"></script>
+  <script src="js/app.js?v=1bb20861a1"></script>
 </body>
 </html>

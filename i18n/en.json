@@ -9,6 +9,7 @@
     "home.description": "{count} free, private lab tools: molarity and dilutions, primer Tm, DNA/RNA quantity, qPCR ΔΔCt, cloning, cell seeding, plate layouts, freezer boxes and more. Runs entirely in your browser.",
     "home.h1": "Xook &middot; Free lab calculators and tools for biology and chemistry",
     "home.mostUsed": "Most used",
+    "home.parsers": "Raw Instrument Data Parsers",
     "home.allTools": "All tools",
     "tool.title": "{title} – free online tool | Xook",
     "tool.description": "{summary} Free, no sign-up, runs in your browser.",
@@ -21,6 +22,10 @@
     "about.description": "Why Xook exists, how it is built and tested, how to use it offline, and how to suggest a tool.",
     "privacy.title": "Privacy Policy – Xook Free Online Lab Tools & Calculators",
     "privacy.description": "What Xook stores on your device, what never leaves your computer, and how the advertising on the site works.",
+    "terms.title": "Terms of Use & Research Disclaimer – Xook Lab Tools",
+    "terms.description": "Terms of use for Xook: intended for laboratory research and education, not clinical use, with warranty, licence and third-party service notes.",
+    "contact.title": "Contact & Corrections – Xook Free Online Lab Tools",
+    "contact.description": "Contact the Xook maintainer: report a wrong result, ask a question or request a tool, by form or on GitHub.",
     "manifest.name": "Xook – lab tools",
     "manifest.shortName": "Xook",
     "tool.alsoSee": "Often used with"

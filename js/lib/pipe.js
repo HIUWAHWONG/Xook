@@ -4,7 +4,7 @@
  * XK.sendTo(targetToolId, payload) parks one packet in sessionStorage and moves to #/<targetToolId>.
  * XK.consumePipe(targetToolId, container) is called by the receiving tool while it renders: it takes
  * the packet that is addressed to it, destroys it at once (single use), and shows a small closable
- * status bar "Loaded data from <source>" at the top of the container when one is given.
+ * provenance pill "Imported from <source> \u00b7 <values>" at the top of the container when one is given.
  *
  * A packet carries {target, sourceId, sourceTitle, payload, ts}. It expires after ten minutes, a tool
  * never sees a packet addressed to another tool (that packet stays put), and a new send replaces the
@@ -138,8 +138,13 @@
     const target = String(targetToolId || "").trim();
     if (!/^[a-z0-9-]+$/.test(target)) return null;
     const src = source || currentSource();
+    // Unit-safe: a payload that declares `units` is converted to the canonical units before it is parked.
+    let body = payload === undefined ? null : payload;
+    if (body && typeof body === "object" && body.units && XK.pipeUnits) body = XK.pipeUnits.normalizePayload(body).payload;
+    let summary = "";
+    try { summary = (XK.pipeData && XK.pipeData.summarize && XK.pipeData.summarize(body)) || ""; } catch (e) { summary = ""; }
     const packet = { target, sourceId: String(src.id || ""), sourceTitle: String(src.title || src.id || ""),
-      payload: payload === undefined ? null : payload, ts: Date.now() };
+      payload: body, summary, ts: Date.now() };
     try { write(packet); } catch (e) { return null; }   // a payload that cannot be serialised
     if (src.id) pushChain(src, target);
     if (root.location) root.location.hash = "#/" + target;
@@ -157,8 +162,8 @@
     if (!alive(p)) { clear(); return null; }
     if (p.target !== targetToolId) return null;
     clear();
-    if (container && root.document && XK.ui && XK.ui.h) container.insertBefore(statusBar(p.sourceTitle || p.sourceId), container.firstChild);
-    return { sourceId: p.sourceId, sourceTitle: p.sourceTitle, payload: p.payload };
+    if (container && root.document && XK.ui && XK.ui.h) container.insertBefore(statusBar(p.sourceTitle || p.sourceId, p.summary), container.firstChild);
+    return { sourceId: p.sourceId, sourceTitle: p.sourceTitle, payload: p.payload, summary: p.summary || "" };
   }
 
   /** True when a live packet for this tool is waiting (does not consume it). */
@@ -167,11 +172,12 @@
     return !!p && p.target === targetToolId && alive(p);
   }
 
-  function statusBar(sourceTitle) {
+  /** The provenance pill: where the fields came from, with the values that were imported, and a Clear button. */
+  function statusBar(sourceTitle, summary) {
     const h = XK.ui.h;
     const bar = h("div", { class: "pipe-bar", role: "status" },
-      h("span", { class: "pipe-text" }, "Loaded data from " + sourceTitle));
-    const x = h("button", { type: "button", class: "pipe-x", "aria-label": "Dismiss", title: "Dismiss" }, "×");
+      h("span", { class: "pipe-text" }, "Imported from " + sourceTitle + (summary ? " \u00b7 " + summary : "")));
+    const x = h("button", { type: "button", class: "pipe-x", "aria-label": "Clear this notice", title: "Clear this notice" }, "Clear");
     x.addEventListener("click", () => bar.remove());
     bar.appendChild(x);
     return bar;

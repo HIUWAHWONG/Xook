@@ -6,6 +6,7 @@
   <title>PCR Master Mix Calculator – Free Online Lab Tool | Xook</title>
   <meta name="description" content="Scale a PCR or qPCR recipe to any number of reactions, with water filled in. Free, no sign-up, runs in your browser.">
   <link rel="canonical" href="https://xook.uk/pcr-mix-calculator">
+  
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
@@ -26,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=1cfe15a619">
+  <link rel="stylesheet" href="css/app.css?v=1bb20861a1">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"PCR master mix (Xook)","url":"https://xook.uk/pcr-mix-calculator","inLanguage":"en","keywords":"pcr qpcr master mix reaction recipe pipetting reagent setup","description":"Scale a PCR or qPCR recipe to any number of reactions, with water filled in.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Cloning & PCR","item":"https://xook.uk/#cat-cloning-pcr"},{"@type":"ListItem","position":3,"name":"PCR master mix","item":"https://xook.uk/pcr-mix-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much extra should I add?","acceptedAnswer":{"@type":"Answer","text":"About 10% for ten reactions or fewer; 5% is enough for large plates. The extra covers what stays in the tip and tube."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"PCR master mix (Xook)","url":"https://xook.uk/pcr-mix-calculator","inLanguage":"en","keywords":"pcr qpcr master mix reaction recipe pipetting reagent setup","description":"Scale a PCR or qPCR recipe to any number of reactions, with water filled in. Free, no sign-up, runs in your browser.","softwareVersion":"5.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Scale a PCR or qPCR recipe to any number of reactions, with water filled in.","Cloning & PCR","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Cloning & PCR","item":"https://xook.uk/#cat-cloning-pcr"},{"@type":"ListItem","position":3,"name":"PCR master mix","item":"https://xook.uk/pcr-mix-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much extra should I add?","acceptedAnswer":{"@type":"Answer","text":"About 10% for ten reactions or fewer; 5% is enough for large plates. The extra covers what stays in the tip and tube."}},{"@type":"Question","name":"Should the template be part of the master mix?","acceptedAnswer":{"@type":"Answer","text":"Usually not; the template is added to each tube separately so that every reaction receives its own sample."}},{"@type":"Question","name":"How much extra should I make?","acceptedAnswer":{"@type":"Answer","text":"Ten percent is a typical default for pipetting loss; use more for viscous mixes and less for large batches."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/pcr-mix");</script>
 </head>
@@ -45,6 +46,14 @@
     <p>Each total = volume per reaction × reactions × (1 + extra %). Water brings every reaction up to the reaction volume minus the template. Pipette the mix into each tube (reaction volume − template), then add template.</p>
     <h3>How much extra should I add?</h3>
     <p>About 10% for ten reactions or fewer; 5% is enough for large plates. The extra covers what stays in the tip and tube.</p>
+    <h3>Should the template be part of the master mix?</h3>
+    <p>Usually not; the template is added to each tube separately so that every reaction receives its own sample.</p>
+    <h3>How much extra should I make?</h3>
+    <p>Ten percent is a typical default for pipetting loss; use more for viscous mixes and less for large batches.</p>
+    <h2>Worked example</h2>
+    <p>For a 25 &micro;L reaction with 12.5 &micro;L of 2&times; master mix, 1 &micro;L each of forward and reverse primer (10 &micro;M) and 1 &micro;L of template, water is 25 &minus; 12.5 &minus; 1 &minus; 1 &minus; 1 = 9.5 &micro;L. For 10 reactions plus 10% extra (11 reaction equivalents) the master mix needs 137.5 &micro;L of 2&times; mix, 11 &micro;L of each primer and 104.5 &micro;L of water, and each tube receives 24 &micro;L of master mix plus 1 &micro;L of template.</p>
+    <h2>Notes and limits</h2>
+    <p>The extra volume covers pipetting loss, and 10% is usual for small batches, though large batches may need less. Include a no-template control, and for qPCR include a no-reverse-transcriptase control when working from RNA. Add the polymerase last and keep it on ice or at the temperature specified by the supplier. The calculator only scales volumes; the concentrations of primers, magnesium and enzyme in the recipe come from your polymerase&rsquo;s instructions, and a hot-start enzyme does not change the arithmetic.</p>
     <h2>Setting up a master mix</h2>
     <h3>Overage is pipetting, not biology</h3>
     <p>Six reactions drawn from exactly six reactions' worth leaves the last tube short, because some mix stays on the
@@ -68,45 +77,63 @@
     <h3>Worked example</h3>
     <p class="worked">Known: 12 reactions plus 10% extra, 25 &micro;L each, 2 &micro;L template added separately, 12.5 &micro;L 2&times; master mix and 1 &micro;L of each primer.<br>Step 1: reactions to prepare = 12 &times; 1.10 = 13.2, and mix per tube = 25 &minus; 2 = 23 &micro;L, so water = 23 &minus; 14.5 = 8.5 &micro;L.<br>Step 2: scale each line by 13.2: master mix 12.5 &times; 13.2 = 165 &micro;L, each primer 13.2 &micro;L, water 112.2 &micro;L, total 303.6 &micro;L. Dispense 23 &micro;L per tube, then add template.</p>
     <p><a href="#/pcr-mix?reactions=12&amp;extra=10&amp;reaction-volume=25&amp;template-per-reaction=2&amp;component=2X%20master%20mix&amp;l-per-reaction=12.5&amp;component-2=Forward%20primer&amp;l-per-reaction-2=1&amp;component-3=Reverse%20primer&amp;l-per-reaction-3=1">Load this example into the calculator &rarr;</a></p>
+    <h2>Guides that use this tool</h2>
+    <p><a href="guide-lab-automation-worklists-opentrons.html">Transitioning from Manual 96-Well Pipetting to Automated Liquid Handlers (Opentrons &amp; PyLabRobot)</a></p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cloning &amp; pcr tools</h2>
-    <p><a href="ligation-calculator">DNA ligation</a> · <a href="gibson-calculator">Gibson cloning primers</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>
+    <p><a href="bead-cleanup-simulator-calculator">Bead cleanup simulator</a> · <a href="ligation-calculator">DNA ligation</a> · <a href="gibson-calculator">Gibson cloning primers</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>
     <h2>Often used with</h2>
-    <p><a href="liquid-handler-calculator">Automated liquid handler simulator</a></p>
+    <p><a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="bead-cleanup-simulator-calculator">Bead cleanup simulator</a> · <a href="thermocycler-builder-calculator">Thermocycler profile builder</a></p>
   </article>
 
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=1cfe15a619"></script>
-  <script src="js/lib/units.js?v=1cfe15a619"></script>
-  <script src="js/lib/legacy-keys.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench-log.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench-mode.js?v=1cfe15a619"></script>
-  <script src="js/lib/bench.js?v=1cfe15a619"></script>
-  <script src="js/lib/command-palette.js?v=1cfe15a619"></script>
-  <script src="js/lib/feedback.js?v=1cfe15a619"></script>
-  <script src="js/lib/labdata.js?v=1cfe15a619"></script>
-  <script src="js/lib/methods-cite.js?v=1cfe15a619"></script>
-  <script src="js/lib/nucleic.js?v=1cfe15a619"></script>
-  <script src="js/lib/onboarding.js?v=1cfe15a619"></script>
-  <script src="js/lib/pipe-payloads.js?v=1cfe15a619"></script>
-  <script src="js/lib/pipe.js?v=1cfe15a619"></script>
-  <script src="js/lib/plate.js?v=1cfe15a619"></script>
-  <script src="js/lib/qr.js?v=1cfe15a619"></script>
-  <script src="js/lib/seq.js?v=1cfe15a619"></script>
-  <script src="js/lib/share.js?v=1cfe15a619"></script>
-  <script src="js/lib/solutions.js?v=1cfe15a619"></script>
-  <script src="js/lib/star-counts.js?v=1cfe15a619"></script>
-  <script src="js/lib/testimonials.js?v=1cfe15a619"></script>
-  <script src="js/lib/tubes.js?v=1cfe15a619"></script>
-  <script src="js/ui.js?v=1cfe15a619"></script>
-  <script src="js/icons.js?v=1cfe15a619"></script>
-  <script src="js/ads.js?v=1cfe15a619"></script>
-  <script src="js/store.js?v=1cfe15a619"></script>
-  <script src="js/tools-manifest.js?v=1cfe15a619"></script>
+  <script src="js/version.js?v=1bb20861a1"></script>
+  <script src="js/lib/units.js?v=1bb20861a1"></script>
+  <script src="js/lib/legacy-keys.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-log.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-mode.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench.js?v=1bb20861a1"></script>
+  <script src="js/lib/command-palette.js?v=1bb20861a1"></script>
+  <script src="js/lib/feedback.js?v=1bb20861a1"></script>
+  <script src="js/lib/guardrails.js?v=1bb20861a1"></script>
+  <script src="js/lib/labdata.js?v=1bb20861a1"></script>
+  <script src="js/lib/methods-cite.js?v=1bb20861a1"></script>
+  <script src="js/lib/nucleic.js?v=1bb20861a1"></script>
+  <script src="js/lib/onboarding.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-payloads.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-units.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate.js?v=1bb20861a1"></script>
+  <script src="js/lib/qr.js?v=1bb20861a1"></script>
+  <script src="js/lib/quick-guide.js?v=1bb20861a1"></script>
+  <script src="js/lib/seq.js?v=1bb20861a1"></script>
+  <script src="js/lib/share.js?v=1bb20861a1"></script>
+  <script src="js/lib/solutions.js?v=1bb20861a1"></script>
+  <script src="js/lib/star-counts.js?v=1bb20861a1"></script>
+  <script src="js/lib/testimonials.js?v=1bb20861a1"></script>
+  <script src="js/lib/tubes.js?v=1bb20861a1"></script>
+  <script src="js/ui.js?v=1bb20861a1"></script>
+  <script src="js/icons.js?v=1bb20861a1"></script>
+  <script src="js/ads.js?v=1bb20861a1"></script>
+  <script src="js/store.js?v=1bb20861a1"></script>
+  <script src="js/tools-manifest.js?v=1bb20861a1"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/pcr-mix.js?v=1cfe15a619"></script>
+  <script src="js/tools/pcr-mix.js?v=1bb20861a1"></script>
 
-  <script src="js/app.js?v=1cfe15a619"></script>
+  <script src="js/app.js?v=1bb20861a1"></script>
 </body>
 </html>

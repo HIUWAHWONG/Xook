@@ -14,6 +14,11 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const rel = (...p) => path.join(ROOT, ...p);
 const read = (p) => fs.readFileSync(rel(p), "utf8");
 const site = JSON.parse(read("site.json"));
+const APP_VERSION = JSON.parse(read("package.json")).version;
+// Fields shared by every SoftwareApplication block (home page and each tool page).
+const APP_LD = { softwareVersion: APP_VERSION, applicationCategory: "ScienceApplication",
+  applicationSubCategory: "Bioinformatics & Molecular Biology",
+  operatingSystem: "Web, Windows, macOS, Linux, iOS, Android", isAccessibleForFree: true };
 const SITE = site.url.replace(/\/$/, "");
 const check = process.argv.includes("--check");
 
@@ -65,7 +70,7 @@ function localeExists(locale, file) {
 // ---------- load tool definitions without a browser ----------
 // Libraries only the figure tools need. They are fetched with the tool, not on every page.
 const LAZY_LIBS = { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
-  grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js", abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js" };
+  grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js", abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js" };
 const lazyLibFiles = new Set(Object.values(LAZY_LIBS));
 // units.js holds the unit tables that solutions.js reads as it loads, so it has to be first:
 // alphabetical order put it after solutions.js, which then captured undefined and made every
@@ -146,6 +151,8 @@ const verifyTag = verifyTokens
 const ROOT_REFS = ["manifest.webmanifest", "favicon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png", "icons/og-image.png"];
 const fingerprintHtml = (html, locale = EN) => {
   let out = html
+    .replace(/{{UP}}/g, locale.up)
+    .replace('src="js/contact.js"', `src="${locale.up}js/contact.js"`)
     .replace('href="css/app.css"', `href="${localeAsset("css/app.css", locale)}"`)
     .replace('src="js/app.js"', `src="${localeAsset("js/app.js", locale)}"`);
   // Everything else the templates name sits at the root and is shared between languages.
@@ -180,6 +187,19 @@ function allToolsList(locale, exceptId) {
  */
 const MOST_USED = ["molarity", "dilution", "serial-dilution", "pcr-mix", "oligo",
   "ligation", "cells", "lab-flow", "qpcr"];
+
+// Tools that read a raw instrument file in the browser. They are listed as one group on the home page and in the sidebar.
+const PARSER_GROUP = ["fcs-viewer", "ab1-viewer", "plate-reader-analyzer", "gel-densitometry"];
+function parserList(locale) {
+  const missing = PARSER_GROUP.filter((id) => !tools.some((t) => t.id === id));
+  if (missing.length) throw new Error(`PARSER_GROUP names tools that do not exist: ${missing.join(", ")}`);
+  return '<ul class="quick-list">\n'
+    + PARSER_GROUP.map((id) => tools.find((t) => t.id === id)).map((t) => {
+      const x = toolText(locale, t);
+      return `  <li><a href="${t.id}-calculator">${esc(x.title)}</a> &mdash; ${esc(x.summary)}</li>`;
+    }).join("\n")
+    + "\n</ul>";
+}
 
 function mostUsedList(locale) {
   const missing = MOST_USED.filter((id) => !tools.some((t) => t.id === id));
@@ -223,6 +243,23 @@ const out = {};
 // Recipes are read up front: the tool pages link to the index, and they are built first.
 const RECIPES = JSON.parse(read("seo/recipes.json"));
 const recipeSlugs = Object.keys(RECIPES);
+// Longer written notes per page (what each component does, a worked example, storage, bench use and
+// extra questions) live in seo/notes/<kind>-*.json so the data files stay readable. Several files are
+// merged; a slug appears in exactly one of them.
+function loadNotes(prefix) {
+  const dir = rel("seo/notes"), merged = {};
+  if (!fs.existsSync(dir)) return merged;
+  for (const f of fs.readdirSync(dir).filter((x) => x.startsWith(prefix + "-") && x.endsWith(".json")).sort()) {
+    for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")))) {
+      if (merged[k]) throw new Error(`seo/notes/${f}: duplicate note for ${k}`);
+      merged[k] = v;
+    }
+  }
+  return merged;
+}
+const RECIPE_NOTES = loadNotes("recipes");
+const TOOL_NOTES = loadNotes("tools");
+const recipeFaq = (slug) => [...(RECIPES[slug].faq || []), ...((RECIPE_NOTES[slug] || {}).faq || [])];
 const recipeFile = (slug) => slug + "-recipe.html";
 const recipeUrl = (slug) => SITE + "/" + slug + "-recipe";
 // Reference tables (ladder band sizes, enzyme reaction parameters) are read up front for the same
@@ -231,6 +268,21 @@ const REFERENCE = JSON.parse(read("seo/reference.json"));
 const refSlugs = Object.keys(REFERENCE);
 const refFile = (slug) => slug + "-reference.html";
 const refUrl = (slug) => SITE + "/" + slug + "-reference";
+// The long methodology guides (seo/guides.json, text in seo/guides/<slug>.html), read up front for
+// the same reason: the calculator pages link to the guides written for them.
+const GUIDES = JSON.parse(read("seo/guides.json"));
+const guideSlugs = Object.keys(GUIDES);
+const guideFile = (slug) => slug + ".html";
+const guideUrl = (slug) => SITE + "/" + slug;
+const GUIDE_DATE = "2026-12-22";
+
+// A shelf of the guides for the home page, written into the HTML so a crawler that runs no script sees it.
+function guideShelf(locale) {
+  return `\n<h2>Protocols &amp; guides</h2>\n<p>Long-form methodology guides with worked examples, troubleshooting tables and references. `
+    + `Each one links to the calculators that do its arithmetic.</p>\n<ul class="guide-shelf">\n`
+    + guideSlugs.map((g) => `  <li><a href="${locale.up || ""}${g}.html">${esc(GUIDES[g].h1)}</a> &mdash; ${esc(GUIDES[g].description)}</li>`).join("\n")
+    + `\n</ul>\n<p><a href="${locale.up || ""}guides.html"><b>All ${guideSlugs.length} guides &rarr;</b></a></p>`;
+}
 // The calculators that carry a block of links to the reference pages written for them.
 const REFERENCE_TOOLS = ["restriction", "ligation", "gel-densitometry"];
 
@@ -241,8 +293,10 @@ out["js/tools-manifest.js"] = "/* GENERATED by scripts/build-pages.mjs. What the
     needs: t.needs && t.needs.length ? t.needs : undefined, src: "js/tools/" + t.id + ".js" })), null, 2).replace(/\n/g, "\n  ") +
   ";\n  root.XK.libs = " + JSON.stringify(LAZY_LIBS) +
   ";\n  root.XK.mostUsed = " + JSON.stringify(MOST_USED) +
+  ";\n  root.XK.parserGroup = " + JSON.stringify(PARSER_GROUP) +
   ";\n  root.XK.recipeCount = " + recipeSlugs.length +
   ";\n  root.XK.referenceCount = " + refSlugs.length +
+  ";\n  root.XK.guideCount = " + guideSlugs.length +
   // The recipe and reference pages the command palette can open (titles and keywords only).
   ";\n  root.XK.pageIndex = " + JSON.stringify([
     ...recipeSlugs.map((s) => ({ kind: "recipe", slug: s, title: RECIPES[s].h1.replace(/ Recipe$/, ""), group: RECIPES[s].group || "", keywords: RECIPES[s].keywords || "" })),
@@ -314,12 +368,16 @@ for (const locale of LOCALES) {
     info: `<h1 class="seo-h1">${S(locale, "home.h1")}</h1>\n`
       + localeRead(locale, "seo/home.html").trim()
       + `\n<h2>${esc(S(locale, "home.mostUsed"))}</h2>\n` + mostUsedList(locale)
+      + `\n<h2>${esc(S(locale, "home.parsers"))}</h2>\n` + parserList(locale)
       + `\n<h2>${esc(S(locale, "home.allTools"))}</h2>\n` + allToolsList(locale)
       // Hubs and site pages that no tool page links to, so every page is within two clicks of home.
       + `\n<h2>Recipes, reference tables &amp; site</h2>\n<div class="tool-index"><p>`
       + `<a href="${locale.up || ""}recipes">${recipeSlugs.length} lab recipes</a> &middot; `
       + `<a href="${locale.up || ""}reference">${refSlugs.length} reference tables</a> &middot; `
-      + `<a href="${locale.up || ""}about.html">About &amp; contact</a> &middot; <a href="${locale.up || ""}privacy.html">Privacy</a></p></div>`,
+      + `<a href="${locale.up || ""}guides.html">${guideSlugs.length} methodology guides</a> &middot; `
+      + `<a href="${locale.up || ""}about.html">About</a> &middot; <a href="${locale.up || ""}privacy.html">Privacy Policy</a> &middot; `
+      + `<a href="${locale.up || ""}terms.html">Terms of Use</a> &middot; <a href="${locale.up || ""}contact.html">Contact</a></p></div>`
+      + guideShelf(locale),
     // Two objects: the site, and the application it serves. "Xook" alone is a coined word with no
     // meaning attached to it, so alternateName records the qualifier people put next to it when
     // they mean this site. It does not create recognition - it only lets Google tie a search that
@@ -330,13 +388,12 @@ for (const locale of LOCALES) {
         inLanguage: locale.htmlLang, publisher: { "@type": "Organization", name: "Xook", url: SITE + "/" } },
       { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Xook Lab",
         alternateName: "Xook", url: SITE + "/", description: S(locale, "home.description", { count: tools.length }),
-        applicationCategory: "EducationalApplication", applicationSubCategory: "Laboratory calculators",
-        operatingSystem: "Web Browser", isAccessibleForFree: true,
+        ...APP_LD,
         ...(site.doi ? {
           identifier: { "@type": "PropertyValue", propertyID: "DOI", value: site.doi },
           sameAs: [`https://doi.org/${site.doi}`, "https://github.com/HIUWAHWONG/Xook"],
         } : {}),
-        featureList: [...new Set(tools.map((t) => t.category))].join(", "),
+        featureList: [...new Set(tools.map((t) => t.category)), "Runs entirely in your browser; nothing is uploaded", "Works offline once installed (PWA)"],
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
     ],
   });
@@ -352,7 +409,11 @@ for (const locale of LOCALES) {
     // Tools that compute something explain the formula; the organisation tools (boxes, plate layouts,
     // labels) have no formula to show, so they name their own heading instead.
     if (extra.method) info.push(`<h3>${esc(extra.methodTitle || S(locale, "tool.method"))}</h3>`, extra.method);
-    for (const [q, a] of extra.faq || []) info.push(`<h3>${esc(q)}</h3>`, `<p>${a}</p>`);
+    const tn = TOOL_NOTES[t.id] || {};
+    for (const [q, a] of [...(extra.faq || []), ...(tn.faq || [])]) info.push(`<h3>${esc(q)}</h3>`, `<p>${a}</p>`);
+    // Written notes (English only): a worked example with real numbers, then limits and bench cautions.
+    if (tn.example) info.push(`<h2>Worked example</h2>`, tn.example);
+    if (tn.notes) info.push(`<h2>Notes and limits</h2>`, tn.notes);
     // A short, concrete bench scenario: who opens this tool, with what in hand, and what they leave with.
     if (extra.scenario) info.push(`<h2>${esc(S(locale, "tool.scenario"))}</h2>`, extra.scenario);
     // The bench guide: how the calculation is actually used, which is what somebody searching for
@@ -361,6 +422,10 @@ for (const locale of LOCALES) {
     // The three tools people open while making a reagent up get a way into the recipe pages.
     if (["buffers", "molarity", "dilution"].includes(t.id)) info.push(recipeIndex(null));
     if (REFERENCE_TOOLS.includes(t.id)) info.push(referenceLinks(t.id, locale));
+    const myGuides = guideSlugs.filter((g) => GUIDES[g].tools.includes(t.id));
+    if (myGuides.length) {
+      info.push(`<h2>Guides that use this tool</h2>`, "<p>" + myGuides.map((g) => `<a href="${locale.up}${g}.html">${esc(GUIDES[g].h1)}</a>`).join("<br>") + "</p>");
+    }
     info.push(`<p>${esc(S(locale, "tool.privacy"))}</p>`);
     info.push(`<h2>${esc(S(locale, "tool.related", { category: t.category.toLowerCase() }))}</h2>`,
       "<p>" + tools.filter((x) => x.category === tool.category && x.id !== tool.id)
@@ -374,26 +439,27 @@ for (const locale of LOCALES) {
       info.push(`<h2>${esc(S(locale, "tool.alsoSee"))}</h2>`,
         "<p>" + alsoSee.map((x) => `<a href="${x.id}-calculator">${esc(toolText(locale, x).title)}</a>`).join(" · ") + "</p>");
     }
+    const metaDesc = (extra.description || S(locale, "tool.description", { summary: t.summary })).slice(0, 300);
     out[pageFile(tool, locale)] = render({
       tool, locale,
       // A tool may write its own title and description in seo/tools.json. The generated pair names
       // the tool and says it is free; a hand-written one can name what people actually search for -
       // "RPM to RCF", "insert to vector molar ratio" - which the tool's own title does not contain.
       title: extra.title || S(locale, "tool.title", { title: t.title }),
-      description: (extra.description || S(locale, "tool.description", { summary: t.summary })).slice(0, 300),
+      description: metaDesc,
       info: info.join("\n"),
       jsonld: [
         { "@context": "https://schema.org", "@type": ["SoftwareApplication", "WebApplication"], name: t.title + " (Xook)", url: pageUrl(tool, locale),
           inLanguage: locale.htmlLang, keywords: t.keywords || undefined,
-          description: t.summary, applicationCategory: "UtilitiesApplication", operatingSystem: "Web Browser",
-          isAccessibleForFree: true,
+          description: metaDesc, ...APP_LD,
+          featureList: [t.summary, t.category, "Runs entirely in your browser; nothing is uploaded", "Works offline once installed (PWA)"],
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, isPartOf: { "@type": "WebSite", name: "Xook", url: SITE + "/" } },
         crumbList([["Home", pageUrl("", locale)], [t.category, pageUrl("", locale) + "#" + catId(t.category)], [t.title, pageUrl(tool, locale)]]),
         // The questions on the page, marked up as questions. Google has limited FAQ rich results to a
         // few kinds of site, so this is unlikely to change how the result looks; it costs nothing and
         // it states plainly what the page holds.
         ...(extra.faq && extra.faq.length ? [{ "@context": "https://schema.org", "@type": "FAQPage",
-          mainEntity: extra.faq.map(([q, a]) => ({ "@type": "Question", name: q,
+          mainEntity: [...extra.faq, ...((TOOL_NOTES[t.id] || {}).faq || [])].map(([q, a]) => ({ "@type": "Question", name: q,
             acceptedAnswer: { "@type": "Answer", text: a } })) }] : []),
       ],
     });
@@ -402,7 +468,7 @@ for (const locale of LOCALES) {
 
 // ---------- static pages (about, privacy) ----------
 const staticTemplate = read("scripts/static-template.html");
-const STATIC = ["about", "privacy"];
+const STATIC = ["about", "privacy", "terms", "contact"];
 
 /* ---------------- recipe landing pages ----------------
  *
@@ -418,6 +484,7 @@ function recipeBody(slug) {
     "<tr>" + cells.map((c, i) => (i === 0 ? `<th scope="row">${c}</th>` : `<td>${c}</td>`)).join("") + "</tr>").join("\n");
   const related = (r.related || []).filter((id) => tools.some((t) => t.id === id));
   const primary = related[0];
+  const n = RECIPE_NOTES[slug] || {};
   return [
     `<h1 class="seo-h1">${esc(r.h1)}</h1>`,
     r.intro,
@@ -432,7 +499,11 @@ function recipeBody(slug) {
     "<ol>\n" + r.steps.map((x) => `  <li>${x}</li>`).join("\n") + "\n</ol>",
     "<h2>What goes wrong</h2>",
     "<ul>\n" + r.pitfalls.map((x) => `  <li>${x}</li>`).join("\n") + "\n</ul>",
-    r.faq && r.faq.length ? "<h2>FAQ</h2>\n" + r.faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${a}</p>`).join("\n") : "",
+    n.why ? "<h2>What each component does</h2>\n" + n.why : "",
+    n.example ? "<h2>Worked example</h2>\n" + n.example : "",
+    n.use ? "<h2>Using it at the bench</h2>\n" + n.use : "",
+    n.storage ? "<h2>Storage and shelf life</h2>\n" + n.storage : "",
+    recipeFaq(slug).length ? "<h2>FAQ</h2>\n" + recipeFaq(slug).map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${a}</p>`).join("\n") : "",
     related.length > 1 ? "<h2>Calculators for this</h2>\n<div class=\"tool-index\"><p>"
       + related.map((id) => `<a href="${id}-calculator">${esc(toolText(EN, tools.find((t) => t.id === id)).title)}</a>`).join(" &middot; ")
       + "</p></div>" : "",
@@ -452,8 +523,8 @@ for (const slug of recipeSlugs) {
     step: r.steps.map((x, i) => ({ "@type": "HowToStep", position: i + 1, text: x.replace(/<[^>]+>/g, "") })),
     isPartOf: { "@type": "WebSite", name: "Xook", url: SITE + "/" },
   };
-  const faqLd = r.faq && r.faq.length ? `\n<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage",
-    mainEntity: r.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) })}</script>\n` : "";
+  const faqLd = recipeFaq(slug).length ? `\n<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: recipeFaq(slug).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) })}</script>\n` : "";
   out[recipeFile(slug)] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")
@@ -518,6 +589,7 @@ for (const slug of recipeSlugs) {
  * the numbers came from, and a button into the calculator that uses them.
  */
 const refName = (slug) => esc(REFERENCE[slug].name);
+const REF_NOTES = loadNotes("reference");
 // A table's cells are written as HTML (entities, <sup>, <sub>); the first cell of a row is its header.
 function refTable(t) {
   const head = "<tr>" + t.head.map((c) => `<th>${c}</th>`).join("") + "</tr>";
@@ -542,6 +614,7 @@ function referenceBody(slug) {
   };
   // Enzymes lead with the restriction calculator; ladders with gel densitometry.
   const primary = related[0];
+  const n = REF_NOTES[slug] || {};
   return [
     `<h1 class="seo-h1">${esc(r.h1)}</h1>`,
     r.intro,
@@ -549,6 +622,10 @@ function referenceBody(slug) {
     primary ? `<p class="recipe-cta"><a class="btn btn-primary" href="${primary}-calculator">${cta[primary] || `Open the ${title(primary)} calculator`}</a></p>` : "",
     "<h2>Practical notes</h2>",
     "<ul>\n" + r.tips.map((x) => `  <li>${x}</li>`).join("\n") + "\n</ul>",
+    n.how ? "<h2>How to read and use these values</h2>\n" + n.how : "",
+    n.example ? "<h2>Worked example</h2>\n" + n.example : "",
+    n.details ? "<h2>At the bench</h2>\n" + n.details : "",
+    n.faq && n.faq.length ? "<h2>Common questions</h2>\n" + n.faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${a}</p>`).join("\n") : "",
     "<h2>Where the numbers come from</h2>",
     "<p>" + r.sources.map((x) => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.label)} &#8599;</a>`).join(" &middot; ")
       + "</p>\n<p class=\"hint\">Vendors revise products and lots. Treat these tables as a quick reference and confirm against the datasheet that shipped with your own lot before you rely on a value.</p>",
@@ -599,7 +676,16 @@ for (const slug of refSlugs) {
   const body = `<h1>Reference tables</h1>\n`
     + `<p class="lead">Band sizes for the DNA and protein ladders people run every day, and the recognition site, overhang, `
     + `buffer, incubation and heat-inactivation conditions for the restriction enzymes they cut with. Each page names the vendor `
-    + `page its numbers came from.</p>\n` + sections
+    + `page its numbers came from.</p>\n`
+    + `<h2>How to use these tables</h2>\n`
+    + `<p>The ladder pages list the size of each band so that you can label a gel, estimate the size of an unknown band against the nearest `
+    + `markers, and check how much DNA or protein a marker band carries when the vendor publishes it. Where a vendor does not publish a value, `
+    + `the page says so rather than filling the gap. The enzyme pages give the recognition sequence, the kind of end the enzyme leaves, the `
+    + `reaction buffer and temperature, whether the enzyme can be heat inactivated, and notes on sensitivity to methylation, so that a digest `
+    + `or a Golden Gate design can be planned before the tube is opened.</p>\n`
+    + `<p>Vendors revise products and lots, and a datasheet shipped with your own reagent always takes precedence over a summary table. The `
+    + `calculators linked from each page, the gel densitometry, ligation and restriction tools, take these values as their starting point, and `
+    + `the <a href="guides.html">methodology guides</a> explain when each method is appropriate.</p>\n` + sections
     + `\n<p class="recipe-back"><a href="./"><b>&larr; All ${tools.length} calculators and tools</b></a></p>`;
   out["reference.html"] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
@@ -613,6 +699,134 @@ for (const slug of refSlugs) {
     .replace(/{{SOURCE}}/g, "reference.json")
     .replace("{{CONTENT}}", `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n`
       + ldScript(crumbList([["Home", SITE + "/"], ["Reference tables", SITE + "/reference"]]))
+      + body.split("\n").map((l) => "      " + l).join("\n")), EN);
+}
+
+
+/* ---------------- methodology guides ----------------
+ *
+ * Twelve long-form guides (seo/guides/<slug>.html, metadata in seo/guides.json) and the hub that lists
+ * them. A guide is a TechArticle: a byline, a reading time, a table of contents built from its
+ * headings, its own references, and links both ways to the calculators it explains. The text is
+ * written in the source file; the page only adds the frame, so a number is never typed twice.
+ */
+const READ_WPM = 220;
+const wordsOf = (html) => (String(html).replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ")
+  .replace(/&[#\w]+;/g, " ").match(/[A-Za-z0-9][\w'.%\/-]*/g) || []).length;
+const slugify = (x) => x.replace(/<[^>]+>/g, "").replace(/&[#\w]+;/g, " ").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const toolLink = (id) => { const t = tools.find((x) => x.id === id); return t ? `<a href="${id}-calculator">${esc(toolText(EN, t).title)}</a>` : null; };
+for (const g of guideSlugs) for (const id of GUIDES[g].tools) if (!tools.some((t) => t.id === id)) throw new Error(`${g} names a tool that does not exist: ${id}`);
+
+function guideParts(slug) {
+  let body = read(`seo/guides/${slug}.html`).trim();
+  const toc = [];
+  body = body.replace(/<h2>([\s\S]*?)<\/h2>/g, (m, inner) => { const id = slugify(inner); toc.push([id, inner]); return `<h2 id="${id}">${inner}</h2>`; });
+  return { body, toc, words: wordsOf(body) };
+}
+const guideWords = {};
+
+function guideBody(slug) {
+  const g = GUIDES[slug];
+  const { body, toc, words } = guideParts(slug);
+  guideWords[slug] = words;
+  const mins = Math.max(1, Math.round(words / READ_WPM));
+  const others = guideSlugs.filter((x) => x !== slug);
+  return [
+    `<p class="guide-topic">${esc(g.topic)} &middot; Protocols &amp; Guides</p>`,
+    `<h1 class="seo-h1">${esc(g.h1)}</h1>`,
+    `<p class="guide-byline">Compiled by the <a href="about.html#editorial-policy">Xook Maintainer</a> &middot; Based on peer-reviewed molecular &amp; cell biology protocols</p>`,
+    `<p class="guide-meta"><span>${mins} min read</span> &middot; <span>${words.toLocaleString("en-US")} words</span> &middot; <span>Updated 22 December 2026</span></p>`,
+    `<nav class="guide-toc" aria-label="Contents"><h2 class="guide-toc-title">Contents</h2><ol>`
+      + toc.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join("") + `</ol></nav>`,
+    body,
+    "<h2 id=\"calculators-for-this-guide\">Calculators for this guide</h2>",
+    `<div class="tool-index"><p>${g.tools.map(toolLink).filter(Boolean).join(" &middot; ")}</p></div>`,
+    `<p class="hint">Editorial note: this guide is compiled by the Xook Maintainer, is not itself peer reviewed, and cites published sources so that you can check it. Spotted a mistake? Tell us on the <a href="contact.html">contact page</a>. See the <a href="about.html#editorial-policy">editorial policy</a> and the <a href="terms.html">research disclaimer</a>.</p>`,
+    "<h2 id=\"more-guides\">More guides</h2>",
+    "<ul>\n" + others.map((o) => `  <li><a href="${o}.html">${esc(GUIDES[o].h1)}</a></li>`).join("\n") + "\n</ul>",
+    `<p><a href="guides.html"><b>&larr; All ${guideSlugs.length} guides</b></a></p>`,
+  ].join("\n");
+}
+
+for (const slug of guideSlugs) {
+  const g = GUIDES[slug];
+  const inner = guideBody(slug);
+  const words = guideWords[slug];
+  const jsonld = {
+    "@context": "https://schema.org", "@type": "TechArticle", headline: g.h1, name: g.h1, description: g.description,
+    url: guideUrl(slug), mainEntityOfPage: guideUrl(slug), inLanguage: EN.htmlLang,
+    datePublished: GUIDE_DATE, dateModified: GUIDE_DATE, wordCount: words,
+    timeRequired: "PT" + Math.max(1, Math.round(words / READ_WPM)) + "M", articleSection: g.topic,
+    proficiencyLevel: "Expert",
+    author: { "@type": "Organization", name: "Xook Maintainer", url: SITE + "/about.html" },
+    publisher: { "@type": "Organization", name: "Xook", url: SITE + "/", logo: { "@type": "ImageObject", url: SITE + "/icons/icon-512.png" } },
+    isPartOf: { "@type": "WebSite", name: "Xook", url: SITE + "/" },
+    image: SITE + "/icons/og-image.png",
+  };
+  out[guideFile(slug)] = fingerprintHtml(staticTemplate
+    .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
+    .replace("{{HREFLANG}}\n", "")
+    .replace(/{{HTML_LANG}}/g, EN.htmlLang)
+    .replace(/{{TITLE}}/g, esc(g.title))
+    .replace(/{{DESCRIPTION}}/g, esc(g.description))
+    .replace(/{{CANONICAL}}/g, guideUrl(slug))
+    .replace(/{{SITE}}/g, SITE)
+    .replace(/{{SOURCE}}/g, "guides/" + slug + ".html")
+    .replace("{{CONTENT}}", `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>\n`
+      + ldScript(crumbList([["Home", SITE + "/"], ["Guides", SITE + "/guides"], [g.h1, guideUrl(slug)]]))
+      + inner.split("\n").map((l) => "      " + l).join("\n")), EN);
+}
+
+// The hub: every guide on one page, each with its topic, reading time and the calculators it uses.
+{
+  const cards = guideSlugs.map((slug) => {
+    const g = GUIDES[slug];
+    const mins = Math.max(1, Math.round(guideWords[slug] / READ_WPM));
+    return `<a class="recipe-card" href="${slug}.html"><b>${esc(g.h1)}</b><span>${esc(g.description)} `
+      + `<em>${esc(g.topic)} &middot; ${mins} min read</em></span></a>`;
+  }).join("\n");
+  const jsonld = {
+    "@context": "https://schema.org", "@type": "CollectionPage", name: "Protocols & Guides", url: SITE + "/guides",
+    description: "Long-form wet-lab and bioinformatics methodology guides with worked examples and references.",
+    isPartOf: { "@type": "WebSite", name: "Xook", url: SITE + "/" },
+    mainEntity: { "@type": "ItemList", numberOfItems: guideSlugs.length,
+      itemListElement: guideSlugs.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: GUIDES[s].h1, url: guideUrl(s) })) },
+  };
+  const body = `<h1>Protocols &amp; Guides</h1>\n`
+    + `<p class="lead">Twelve long-form methodology guides for the wet lab and the analysis that follows it: experimental design, `
+    + `normalisation, cloning, sequencing library clean-up, figures, automation, buffers, cell-based assays, flow cytometry, choosing a statistical test, survival curves and diagnostic ROC analysis. Each gives concrete `
+    + `concentrations and equations, worked examples with real numbers, a troubleshooting table and a list of published references, `
+    + `and links to the Xook calculators that do the arithmetic.</p>\n`
+    + `<p class="hint">Guides are compiled by the Xook Maintainer and are not themselves peer reviewed. `
+    + `See the <a href="about.html#editorial-policy">editorial policy</a>; corrections are welcome on the <a href="contact.html">contact page</a>.</p>\n`
+    + `<section class="recipe-group">\n<div class="recipe-grid">\n${cards}\n</div>\n</section>\n`
+    + `<h2>How the guides are written</h2>\n`
+    + `<p>Each guide starts from the decisions a bench scientist actually faces, in the order they come up, and writes the arithmetic out `
+    + `so that it can be checked: the equation, then a worked example with real numbers, then the common ways the result goes wrong. `
+    + `Where a value depends on a vendor, a kit lot or an instrument, the guide says so and points to the manual instead of quoting a number `
+    + `from memory. References are published papers, standards and vendor documents, cited by author, year and journal. Where a method is `
+    + `simplified, the final section of the guide states where it stops being valid.</p>\n`
+    + `<h3>Using the guides with the calculators</h3>\n`
+    + `<p>Every guide ends with a list of the Xook calculators that carry out its arithmetic, and each of those calculator pages links back `
+    + `to the guides that use it. A typical route is to read the guide once to choose the design, then use the calculators for the numbers: `
+    + `for example the qPCR guide with the qPCR plate analyser, the cloning guide with the ligation and Gibson tools, or the buffer guide with the `
+    + `buffer pH tool and the molarity calculator. The calculators run in your browser and send nothing anywhere.</p>\n`
+    + `<h3>Limits and corrections</h3>\n`
+    + `<p>The guides describe widely used methods and are not a substitute for the manual of your kit, the datasheet of your reagents or your `
+    + `institution&rsquo;s safety procedures. They are prepared by the Xook maintainer, are not peer reviewed and are updated when an error is `
+    + `found; the date at the top of each guide shows when it last changed. Please report mistakes on the <a href="contact.html">contact page</a>.</p>\n`
+    + `<p class="recipe-back"><a href="./"><b>&larr; All ${tools.length} calculators and tools</b></a></p>`;
+  out["guides.html"] = fingerprintHtml(staticTemplate
+    .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
+    .replace("{{HREFLANG}}\n", "")
+    .replace(/{{HTML_LANG}}/g, EN.htmlLang)
+    .replace(/{{TITLE}}/g, esc("Protocols & Guides: Wet-Lab Methods & Analysis | Xook"))
+    .replace(/{{DESCRIPTION}}/g, esc(`${guideSlugs.length} long-form methodology guides: qPCR design, Western blot normalisation, cloning, SPRI bead selection, journal figures, lab automation, buffers, IC50 analysis, flow cytometry, statistics, survival and ROC analysis.`))
+    .replace(/{{CANONICAL}}/g, SITE + "/guides")
+    .replace(/{{SITE}}/g, SITE)
+    .replace(/{{SOURCE}}/g, "guides.json")
+    .replace("{{CONTENT}}", `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n`
+      + ldScript(crumbList([["Home", SITE + "/"], ["Guides", SITE + "/guides"]]))
       + body.split("\n").map((l) => "      " + l).join("\n")), EN);
 }
 
@@ -666,6 +880,31 @@ function lastmodFor(file, html) {
   return date;
 }
 
+// Thin-page gate. Every generated page is measured by the words a crawler can read without running
+// JavaScript (the static article or main body, minus the link index, navigation and scripts). A page
+// under THIN_WORDS is marked noindex,follow and dropped from the sitemap; all others lose the placeholder.
+// The aim is zero such pages: expand them rather than hide them. Any page caught here is printed.
+const THIN_WORDS = 600;
+const staticWords = (html) => {
+  const m = html.match(/<main class="static-body">([\s\S]*?)<\/main>/) || html.match(/<article id="page-info"[^>]*>([\s\S]*?)<\/article>/);
+  if (!m) return null;
+  const text = m[1].replace(/<div class="tool-index">[\s\S]*?<\/div>/g, " ").replace(/<(script|style|nav)[\s\S]*?<\/\1>/g, " ")
+    .replace(/<[^>]+>/g, " ").replace(/&[#\w]+;/g, " ");
+  return (text.match(/[A-Za-z0-9][\w'.%\/-]*/g) || []).length;
+};
+const thinPages = new Set();
+for (const f of Object.keys(out)) {
+  if (!f.endsWith(".html") || /^google[0-9a-f]+\.html$/.test(f)) continue;
+  const words = staticWords(out[f]);
+  if (words === null) continue;
+  if (words < THIN_WORDS) {
+    thinPages.add(f);
+    out[f] = out[f].replace("<!--robots-->", '<meta name="robots" content="noindex, follow">');
+    console.warn(`THIN PAGE (${words} words): ${f} is marked noindex and left out of sitemap.xml`);
+  }
+}
+for (const f of Object.keys(out)) if (f.endsWith(".html")) out[f] = out[f].replace("<!--robots-->", "");
+
 const sitemapEntries = [];
 for (const locale of LOCALES) {
   for (const slug of recipeSlugs) {
@@ -678,6 +917,11 @@ for (const locale of LOCALES) {
     sitemapEntries.push({ page: slug, loc: refUrl(slug), lastmod: lastmodFor(file, out[file] || "") });
   }
   sitemapEntries.push({ page: "reference", loc: SITE + "/reference", lastmod: lastmodFor("reference.html", out["reference.html"] || "") });
+  for (const slug of guideSlugs) {
+    const file = guideFile(slug);
+    sitemapEntries.push({ page: slug, loc: guideUrl(slug), lastmod: lastmodFor(file, out[file] || "") });
+  }
+  sitemapEntries.push({ page: "guides", loc: SITE + "/guides", lastmod: lastmodFor("guides.html", out["guides.html"] || "") });
   for (const page of ["", ...tools, ...STATIC]) {
     const file = pageFile(page, locale);
     sitemapEntries.push({ page, loc: pageUrl(page, locale), lastmod: lastmodFor(file, out[file] || "") });
@@ -686,12 +930,16 @@ for (const locale of LOCALES) {
 const alternates = (page) => (!multilingual ? "" : LOCALES
   .map((l) => `\n    <xhtml:link rel="alternate" hreflang="${l.htmlLang}" href="${pageUrl(page, l)}"/>`)
   .join("") + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl(page, EN)}"/>\n  `);
+for (let i = sitemapEntries.length - 1; i >= 0; i--) {
+  if ([...thinPages].some((f) => sitemapEntries[i].loc.endsWith("/" + f.replace(/\.html$/, "")) || sitemapEntries[i].loc.endsWith("/" + f))) sitemapEntries.splice(i, 1);
+}
 const urls = sitemapEntries.map((e) => e.loc);
 out[LASTMOD_FILE] = JSON.stringify(nextLastmod, null, 1) + "\n";
 out["sitemap.xml"] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"' +
   (multilingual ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : "") + ">\n" +
   sitemapEntries.map((e) => `  <url><loc>${e.loc}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""}${alternates(e.page)}</url>`).join("\n") + "\n</urlset>\n";
-out["robots.txt"] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
+// Search and AdSense crawlers are named so that nobody has to guess whether the wildcard covers them.
+out["robots.txt"] = `User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Mediapartners-Google\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
 // llms.txt: a plain-text map of the site for AI search engines and crawlers - every tool, recipe and
 // reference table, one line each, in the llms.txt convention (H1, blockquote summary, H2 link lists).
 // llms-full.txt carries the same pages with their content (formula, questions, steps, tables), so a
@@ -701,16 +949,16 @@ out["robots.txt"] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
   const plain = (x) => String(x).replace(/\s+/g, " ").trim();
   // HTML from the seo files to plain text: tags dropped, the few entities in use decoded.
   const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " ", times: "\u00d7", minus: "\u2212", deg: "\u00b0", micro: "\u00b5",
-    ndash: "\u2013", mdash: "\u2014", ldquo: "\u201c", rdquo: "\u201d", lsquo: "\u2018", rsquo: "\u2019", hellip: "\u2026",
-    rarr: "\u2192", larr: "\u2190", plusmn: "\u00b1", divide: "\u00f7", middot: "\u00b7", le: "\u2264", ge: "\u2265", asymp: "\u2248", alpha: "\u03b1", beta: "\u03b2", sigma: "\u03c3", epsilon: "\u03b5", bull: "\u2022", harr: "\u2194", prime: "\u2032", prop: "\u221d", radic: "\u221a", sup1: "\u00b9", sup2: "\u00b2", sup3: "\u00b3", theta: "\u03b8" };
+    ndash: "\u2013", chi: "\u03c7", sum: "\u2211", aacute: "\u00e1", iacute: "\u00ed", Scaron: "\u0160", mdash: "\u2014", ldquo: "\u201c", rdquo: "\u201d", lsquo: "\u2018", rsquo: "\u2019", hellip: "\u2026",
+    rarr: "\u2192", larr: "\u2190", plusmn: "\u00b1", divide: "\u00f7", middot: "\u00b7", le: "\u2264", ge: "\u2265", asymp: "\u2248", alpha: "\u03b1", beta: "\u03b2", sigma: "\u03c3", epsilon: "\u03b5", bull: "\u2022", harr: "\u2194", prime: "\u2032", prop: "\u221d", radic: "\u221a", sup1: "\u00b9", sup2: "\u00b2", sup3: "\u00b3", theta: "\u03b8", frac12: "\u00bd", Omega: "\u03a9", Sigma: "\u03a3", Delta: "\u0394" };
   const text = (html) => plain(String(html == null ? "" : html)
     .replace(/<sup>(.*?)<\/sup>/g, "^$1").replace(/<sub>(.*?)<\/sub>/g, "_$1")
-    .replace(/<\/(p|li|h[1-6]|tr|div)>/g, " ").replace(/<[^>]+>/g, "")
+    .replace(/<\/(p|li|h[1-6]|tr|div|td|th)>/g, " ").replace(/<[^>]+>/g, "")
     .replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#39;/g, "'")
     .replace(/&(\w+);/g, (m, n) => (n in ENT ? ENT[n] : m)));
   const seoEn = JSON.parse(read("seo/tools.json"));
   const lines = ["# Xook", "", "> " + plain(S(EN, "site.tagline")), "",
-    `Xook has ${tools.length} free browser-based calculators and tools, ${recipeSlugs.length} lab recipes and ${refSlugs.length} reference tables. `
+    `Xook has ${tools.length} free browser-based calculators and tools, ${guideSlugs.length} methodology guides, ${recipeSlugs.length} lab recipes and ${refSlugs.length} reference tables. `
     + "Everything runs in the visitor's browser; no data is uploaded. Full content for every page: " + SITE + "/llms-full.txt", ""];
   const byCat = new Map();
   for (const t of tools) { if (!byCat.has(t.category)) byCat.set(t.category, []); byCat.get(t.category).push(t); }
@@ -719,6 +967,11 @@ out["robots.txt"] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
     for (const t of list) lines.push(`- [${plain(t.title)}](${pageUrl(t.id, EN)}): ${plain(t.summary)}`);
     lines.push("");
   }
+  lines.push("## Guides", "");
+  for (const g of guideSlugs) lines.push(`- [${plain(GUIDES[g].h1)}](${guideUrl(g)}): ${plain(GUIDES[g].description)}`);
+  lines.push("- [All guides](" + SITE + "/guides)", "",
+    "## About and policies", "", `- [About and editorial policy](${SITE}/about)`, `- [Privacy Policy](${SITE}/privacy)`,
+    `- [Terms of Use and research disclaimer](${SITE}/terms)`, `- [Contact and corrections](${SITE}/contact)`, "");
   lines.push("## Recipes", "");
   for (const slug of recipeSlugs) lines.push(`- [${plain(RECIPES[slug].h1)}](${recipeUrl(slug)}): ${text(RECIPES[slug].description)}`);
   lines.push("- [All recipes](" + SITE + "/recipes)", "", "## Reference tables", "");
@@ -737,6 +990,10 @@ out["robots.txt"] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
     for (const [q, a] of x.faq || []) full.push(`Q: ${text(q)}`, `A: ${text(a)}`, "");
     if (x.scenario) full.push(`At the bench: ${text(x.scenario)}`, "");
     if (x.guide) full.push(`${text(x.guideTitle || "Bench guide")}: ${text(x.guide)}`, "");
+  }
+  full.push("# Guides", "");
+  for (const g of guideSlugs) {
+    full.push(`## ${plain(GUIDES[g].h1)}`, "", `URL: ${guideUrl(g)}`, "", plain(GUIDES[g].description), "", text(read(`seo/guides/${g}.html`)), "");
   }
   full.push("# Recipes", "");
   for (const slug of recipeSlugs) {

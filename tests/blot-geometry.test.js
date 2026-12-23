@@ -87,3 +87,60 @@ test("the demo blot is repeatable and its bands are darker where the lanes are s
   assert.ok(at(0, 60) < at(0, 20), "the ladder lane has its marker band");
   assert.ok(a.crop.x >= 0 && a.crop.x + a.crop.w <= 300 && a.crop.y + a.crop.h <= 120, "the suggested crop is inside the image");
 });
+
+// ---------- the compliance pair ----------
+const strip = (o) => Object.assign({ name: "p-ERK", cw: 240, ch: 40, markers: [{ kda: 50, fy: 0.25 }, { kda: 37, fy: 0.75 }], splices: [], href: "data:image/png;base64,AAAA" }, o);
+
+test("panelSVG is millimetre-scaled, keeps live text and uses the preset's type sizes", () => {
+  const preset = { label_pt: 6.5, tick_pt: 5.5, stroke_pt: 0.6, panel_pt: 10, panel_case: "upper", font: "Helvetica, Arial, sans-serif" };
+  const r = G.panelSVG({ preset, widthMm: 57, lanes: ["Ctrl", "KD-1", "KD-2", "+Drug"], letter: "b", strips: [strip({ splices: [2] }), strip({ name: "Tubulin" })] });
+  assert.ok(/^<svg [^>]*width="57mm"/.test(r.svg));
+  assert.ok(new RegExp('viewBox="0 0 57 ' + r.heightMm + '"').test(r.svg));
+  assert.ok(/<text [^>]*>B<\/text>/.test(r.svg), "the letter follows the preset's case (upper)");
+  const mm = 25.4 / 72;
+  assert.ok(r.svg.includes('font-size="' + +(10 * mm).toFixed(3) + '" font-weight="700"'), "badge at 10 pt bold");
+  assert.ok(r.svg.includes('font-size="' + +(5.5 * mm).toFixed(3) + '"'), "kDa labels at 5.5 pt");
+  assert.ok(/>kDa<\/text>/.test(r.svg) && />50<\/text>/.test(r.svg) && />37<\/text>/.test(r.svg));
+  assert.ok(!/<path/.test(r.svg), "no outlined text");
+  const px = G.panelSVG({ preset, widthMm: 57, lanes: ["a"], strips: [strip()], px: true });
+  assert.ok(Math.abs(parseFloat(/width="([\d.]+)"/.exec(px.svg)[1]) - 57 * 96 / 25.4) < 0.01);
+});
+
+test("panelSVG: kDa ticks sit at the same fraction of each strip's height", () => {
+  const r = G.panelSVG({ widthMm: 89, lanes: ["a", "b"], letter: "", strips: [strip({ cw: 100, ch: 50, markers: [{ kda: 50, fy: 0.5 }] })] });
+  const rect = /<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="none"/.exec(r.svg);
+  const tickY = parseFloat(/<line x1="[\d.]+" x2="[\d.]+" y1="([\d.]+)"/.exec(r.svg)[1]);
+  assert.ok(Math.abs(tickY - (parseFloat(rect[2]) + 0.5 * parseFloat(rect[4]))) < 0.002);
+});
+
+test("complianceSheetSVG marks the crop with a #D93025, 1.5 pt, 4,3 dashed rectangle", () => {
+  const s = { name: "p-ERK", file: "gel1.tif", W: 2000, H: 1200, crop: { x: 400, y: 500, w: 1200, h: 200 }, markers: [{ kda: 50, y: 520 }, { kda: 37, y: 640 }, { kda: 15, y: 5000 }], splices: [], href: "data:image/png;base64,AAAA" };
+  const r = G.complianceSheetSVG({ sheetWidthMm: 120, lanes: ["Ctrl", "KD", "Drug"], strips: [s] });
+  assert.ok(/<rect [^>]*fill="none" stroke="#D93025" stroke-width="1\.5" stroke-dasharray="4,3"\/>/.test(r.svg));
+  // the box sits exactly on the crop: its x/width are the crop's fractions of the image width
+  const box = /<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="none" stroke="#D93025"/.exec(r.svg).slice(1).map(Number);
+  const img = /<image x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/.exec(r.svg).slice(1).map(Number);
+  assert.ok(Math.abs((box[0] - img[0]) / img[2] - 400 / 2000) < 1e-3);
+  assert.ok(Math.abs(box[2] / img[2] - 1200 / 2000) < 1e-3);
+  assert.ok(Math.abs((box[1] - img[1]) / img[3] - 500 / 1200) < 1e-3);
+  assert.ok(Math.abs(box[3] / img[3] - 200 / 1200) < 1e-3);
+  // lane numbers 1..3 and the ladder inside the image only (15 kDa at y = 5000 is off the image)
+  for (const t of ["1", "2", "3"]) assert.ok(new RegExp('fill="#D93025"[^>]*>' + t + "</text>").test(r.svg) || new RegExp('text-anchor="middle" fill="#D93025"[^>]*>' + t + "</text>").test(r.svg));
+  assert.ok(/>50<\/text>/.test(r.svg) && />37<\/text>/.test(r.svg) && !/>15<\/text>/.test(r.svg));
+  assert.ok(/>2000 \u00d7 1200 px; red dashed box/.test(r.svg));
+});
+
+test("pngWithDpi inserts a pHYs chunk after IHDR and keeps the file valid", () => {
+  // The smallest PNG: 1x1 grey pixel.
+  const b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==";
+  const png = new Uint8Array(Buffer.from(b64, "base64"));
+  const out = G.pngWithDpi(png, 600);
+  assert.strictEqual(out.length, png.length + 21);
+  const dv = new DataView(out.buffer);
+  assert.strictEqual(String.fromCharCode(...out.subarray(37, 41)), "pHYs");
+  assert.strictEqual(dv.getUint32(41), 23622);              // 600 dpi in pixels per metre
+  assert.strictEqual(dv.getUint32(45), 23622);
+  assert.strictEqual(out[49], 1);
+  assert.strictEqual(dv.getUint32(50), G.crc32(out.subarray(37, 50)));
+  assert.deepStrictEqual(Array.from(out.subarray(out.length - 12)), Array.from(png.subarray(png.length - 12)), "IEND is untouched");
+});

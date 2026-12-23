@@ -31,12 +31,16 @@ test("every recipe has a page, a title, a description and three volumes", () => 
   }
 });
 
+// Extra written notes (seo/notes/recipes-*.json) carry more FAQ entries, which join the FAQPage markup.
+const NOTES = Object.assign({}, ...require("node:fs").readdirSync(require("node:path").join(__dirname, "..", "seo", "notes"))
+  .filter((f) => f.startsWith("recipes-")).map((f) => JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "seo", "notes", f), "utf8"))));
+
 test("the HowTo markup is valid and matches the page", () => {
   for (const slug of slugs) {
     const html = read(slug + "-recipe.html");
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
       .filter((m) => !/"BreadcrumbList"/.test(m[1]));
-    assert.strictEqual(blocks.length, RECIPES[slug].faq ? 2 : 1, `${slug} JSON-LD block count (HowTo, plus FAQPage when it has a faq)`);
+    assert.strictEqual(blocks.length, (RECIPES[slug].faq || (NOTES[slug] && NOTES[slug].faq && NOTES[slug].faq.length)) ? 2 : 1, `${slug} JSON-LD block count (HowTo, plus FAQPage when it has a faq)`);
     const d = JSON.parse(blocks[0][1]);
     assert.strictEqual(d["@type"], "HowTo");
     assert.strictEqual(d.name, RECIPES[slug].h1);

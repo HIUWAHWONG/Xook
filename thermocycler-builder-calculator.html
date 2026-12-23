@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Thermocycler Profile Builder: PCR Run Time &amp; Curve | Xook</title>
+  <meta name="description" content="Design a PCR, touchdown, fast qPCR, Gibson or digest program, see the temperature curve and total run time in hh:mm:ss, and export Opentrons or PyLabRobot code.">
+  <link rel="canonical" href="https://xook.uk/thermocycler-builder-calculator">
+  
+  <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
+  <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xook">
+  <meta property="og:title" content="Thermocycler Profile Builder: PCR Run Time &amp; Curve | Xook">
+  <meta property="og:description" content="Design a PCR, touchdown, fast qPCR, Gibson or digest program, see the temperature curve and total run time in hh:mm:ss, and export Opentrons or PyLabRobot code.">
+  <meta property="og:url" content="https://xook.uk/thermocycler-builder-calculator">
+  <meta property="og:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Thermocycler Profile Builder: PCR Run Time &amp; Curve | Xook">
+  <meta name="twitter:description" content="Design a PCR, touchdown, fast qPCR, Gibson or digest program, see the temperature curve and total run time in hh:mm:ss, and export Opentrons or PyLabRobot code.">
+  <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xook">
+  <link rel="stylesheet" href="css/app.css?v=1bb20861a1">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Thermocycler profile builder (Xook)","url":"https://xook.uk/thermocycler-builder-calculator","inLanguage":"en","keywords":"thermocycler pcr program touchdown pcr qpcr cycling annealing temperature ta extension time ramp rate heated lid gibson assembly restriction digest heat inactivation run time hh:mm:ss opentrons thermocycler module gen2 execute_profile set_lid_temperature pylabrobot incubator profile simulator","description":"Design a PCR, touchdown, fast qPCR, Gibson or digest program, see the temperature curve and total run time in hh:mm:ss, and export Opentrons or PyLabRobot code.","softwareVersion":"5.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Design a PCR, touchdown, qPCR, Gibson or digest profile, see the temperature curve and exact run time, and export Opentrons or PyLabRobot code.","Simulations & workflows","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Simulations & workflows","item":"https://xook.uk/#cat-simulations-workflows"},{"@type":"ListItem","position":3,"name":"Thermocycler profile builder","item":"https://xook.uk/thermocycler-builder-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long will my PCR program take?","acceptedAnswer":{"@type":"Answer","text":"Enter the steps and the tool adds every hold exactly, then adds the time the block takes to move between temperatures at the instrument&rsquo;s heating and cooling rate. A standard 30-cycle 3-step PCR with a 3 minute start and a 5 minute final extension comes to about 1 hour 22 minutes. The lid warm-up is not included, so book about five extra minutes."}},{"@type":"Question","name":"How do I choose the annealing temperature and extension time?","acceptedAnswer":{"@type":"Answer","text":"Paste or send the primer Tm values and the amplicon length. The tool sets Ta to the lower primer Tm minus 5&nbsp;&deg;C and the extension time to the amplicon length in kb times the polymerase speed (60&nbsp;s/kb for Taq, 30&nbsp;s/kb for Phusion or Q5). High-fidelity polymerases publish their own Ta rules, and the manufacturer&rsquo;s calculator wins when they differ."}},{"@type":"Question","name":"What is a touchdown PCR?","acceptedAnswer":{"@type":"Answer","text":"A touchdown PCR starts with an annealing temperature a few degrees above the expected Ta and lowers it by about 1&nbsp;&deg;C every cycle until it reaches Ta, then continues at Ta. The first cycles are the most specific, so the correct product gets a head start. Set a negative &Delta; &deg;C/cycle on the annealing step to build one."}},{"@type":"Question","name":"Can I run this on an Opentrons Thermocycler?","acceptedAnswer":{"@type":"Answer","text":"Yes. Export the Opentrons Python API script for the Thermocycler Module Gen2 on an OT-2 or Flex. It sets the lid temperature, runs the profile with execute_profile, and pauses so you can load the plate. Check it with opentrons_simulate first. A PyLabRobot script is available for the same profile and starts in dry-run mode."}},{"@type":"Question","name":"Does a 2-step fast qPCR profile record fluorescence?","acceptedAnswer":{"@type":"Answer","text":"The profile runs, but the Opentrons Thermocycler has no optical module, so it cannot read fluorescence. Use the program for a block that does, or for an end-point PCR."}},{"@type":"Question","name":"What lid temperature should I use?","acceptedAnswer":{"@type":"Answer","text":"105&nbsp;&deg;C is the usual lid for PCR so that no condensation forms on the cap. For a 37&nbsp;&deg;C digest or a 50&nbsp;&deg;C Gibson assembly 75&nbsp;&deg;C is enough; the lid should stay at least 5&nbsp;&deg;C above the hottest block step."}}]}]</script>
+  <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
+  <script>if(!location.hash)history.replaceState(null,"","#/thermocycler-builder");</script>
+</head>
+<body>
+  <!-- GENERATED by scripts/build-pages.mjs from scripts/page-template.html. Edit the template, not this file. -->
+  <div id="app"></div>
+  <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
+
+  <article id="page-info" class="page-info" data-tool="thermocycler-builder">
+    <h1 class="seo-h1">Thermocycler Profile Builder: PCR Program, Curve & Run Time</h1>
+    <h2>About the Thermocycler profile builder tool</h2>
+    <p>Design a PCR, touchdown, qPCR, Gibson or digest profile, see the temperature curve and exact run time, and export Opentrons or PyLabRobot code.</p>
+    <h3>How the run time and the program are worked out</h3>
+    <p><b>Run time:</b> every step is held for its set time, so the hold total is exact. Between two steps the block moves at the heating rate (default 4&nbsp;&deg;C/s) or the cooling rate (2&nbsp;&deg;C/s), or at the step&rsquo;s own ramp rate: time = |&Delta;T| &divide; rate. The lid warm-up and the first approach from room temperature are not counted.</p><p><b>Annealing and extension:</b> Ta is the lower primer Tm minus 5&nbsp;&deg;C, kept between 40 and 72&nbsp;&deg;C. Extension is the amplicon length in kb times the polymerase speed (Taq 60&nbsp;s/kb, Phusion or Q5 30&nbsp;s/kb, Pfu 120&nbsp;s/kb), at least 10&nbsp;s.</p><p><b>Touchdown:</b> a step with a per-cycle change moves by that many degrees every cycle.</p><p>Scope: the exported scripts were run in the Opentrons and PyLabRobot simulators, not on an instrument, and the Opentrons Thermocycler records no fluorescence.</p>
+    <h3>How long will my PCR program take?</h3>
+    <p>Enter the steps and the tool adds every hold exactly, then adds the time the block takes to move between temperatures at the instrument&rsquo;s heating and cooling rate. A standard 30-cycle 3-step PCR with a 3 minute start and a 5 minute final extension comes to about 1 hour 22 minutes. The lid warm-up is not included, so book about five extra minutes.</p>
+    <h3>How do I choose the annealing temperature and extension time?</h3>
+    <p>Paste or send the primer Tm values and the amplicon length. The tool sets Ta to the lower primer Tm minus 5&nbsp;&deg;C and the extension time to the amplicon length in kb times the polymerase speed (60&nbsp;s/kb for Taq, 30&nbsp;s/kb for Phusion or Q5). High-fidelity polymerases publish their own Ta rules, and the manufacturer&rsquo;s calculator wins when they differ.</p>
+    <h3>What is a touchdown PCR?</h3>
+    <p>A touchdown PCR starts with an annealing temperature a few degrees above the expected Ta and lowers it by about 1&nbsp;&deg;C every cycle until it reaches Ta, then continues at Ta. The first cycles are the most specific, so the correct product gets a head start. Set a negative &Delta; &deg;C/cycle on the annealing step to build one.</p>
+    <h3>Can I run this on an Opentrons Thermocycler?</h3>
+    <p>Yes. Export the Opentrons Python API script for the Thermocycler Module Gen2 on an OT-2 or Flex. It sets the lid temperature, runs the profile with execute_profile, and pauses so you can load the plate. Check it with opentrons_simulate first. A PyLabRobot script is available for the same profile and starts in dry-run mode.</p>
+    <h3>Does a 2-step fast qPCR profile record fluorescence?</h3>
+    <p>The profile runs, but the Opentrons Thermocycler has no optical module, so it cannot read fluorescence. Use the program for a block that does, or for an end-point PCR.</p>
+    <h3>What lid temperature should I use?</h3>
+    <p>105&nbsp;&deg;C is the usual lid for PCR so that no condensation forms on the cap. For a 37&nbsp;&deg;C digest or a 50&nbsp;&deg;C Gibson assembly 75&nbsp;&deg;C is enough; the lid should stay at least 5&nbsp;&deg;C above the hottest block step.</p>
+    <h2>A typical bench scenario</h2>
+    <p>You designed a 1.2&nbsp;kb amplicon with primers at Tm 62 and 60&nbsp;&deg;C and will use Taq. Press <i>Send to Thermocycler Builder</i> in the primer designer: Ta becomes 55&nbsp;&deg;C and the extension 72&nbsp;s. The 30-cycle program takes just under 1&nbsp;h 30&nbsp;min.</p>
+    <h2>Planning a thermal program and instrument time</h2>
+    <p>A thermocycler program is a list of temperatures and times. Most of the time is spent in the cycling stage, so a few seconds saved per step is minutes saved per run.</p>
+    <h3>Annealing and extension</h3>
+    <ul>
+    <li><b>Annealing</b> usually sits 3&ndash;5&nbsp;&deg;C below the lower primer Tm. Too low gives extra bands, too high gives no product. A gradient run is the honest way to settle it.</li>
+    <li><b>Extension</b> follows the polymerase: about 1 minute per kb for Taq, 15&ndash;30 seconds per kb for Phusion or Q5. Use the manufacturer&rsquo;s table for anything else.</li>
+    <li><b>Touchdown</b> trades a few extra cycles for specificity: start high, drop 1&nbsp;&deg;C per cycle, then finish at the real Ta.</li>
+    </ul>
+    <h3>Not only PCR</h3>
+    <p>A Gibson assembly is one hour at 50&nbsp;&deg;C. A restriction digest is an hour at 37&nbsp;&deg;C and a heat step to inactivate the enzyme (check the enzyme&rsquo;s datasheet: not every enzyme can be heat-inactivated). Both fit the same editor.</p>
+    <h3>From design to robot</h3>
+    <p>Design the primers in the <a href="primer-designer-calculator">primer designer</a>, send the pair here, then export the script and open it in the <a href="hardware-bridge-calculator">hardware bridge</a> to hand it to a local robot. Plan the mix in the <a href="pcr-mix-calculator">PCR master mix calculator</a>.</p>
+    <h2>Guides that use this tool</h2>
+    <p><a href="guide-molecular-cloning-gibson-vs-ligation.html">Modern Molecular Cloning: Gibson Assembly, Golden Gate &amp; T4 Ligation Ratios</a></p>
+    <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
+    <h2>More simulations &amp; workflows tools</h2>
+    <p><a href="gel-sim-calculator">Agarose &amp; SDS-PAGE gel simulator</a> · <a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="biochem-sim-calculator">Biochem equation visualizer</a> · <a href="hardware-bridge-calculator">Hardware bridge console</a> · <a href="cloning-sim-calculator">In-silico cloning simulator</a> · <a href="liquid-class-tuner-calculator">Liquid class tuner</a> · <a href="plate-map-designer-calculator">Plate map designer</a> · <a href="plate-reader-analyzer-calculator">Plate reader analyzer</a> · <a href="robot-protocol-compiler-calculator">Robot protocol compiler</a> · <a href="crispr-edit-calculator">Sanger CRISPR editing analyzer</a> · <a href="lab-flow-calculator">Wet-lab flow simulator</a></p>
+    <h2>Often used with</h2>
+    <p><a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="pcr-mix-calculator">PCR master mix</a> · <a href="gibson-calculator">Gibson cloning primers</a> · <a href="robot-protocol-compiler-calculator">Robot protocol compiler</a> · <a href="hardware-bridge-calculator">Hardware bridge console</a></p>
+  </article>
+
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
+  <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
+  <script src="js/version.js?v=1bb20861a1"></script>
+  <script src="js/lib/units.js?v=1bb20861a1"></script>
+  <script src="js/lib/legacy-keys.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-log.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-mode.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench.js?v=1bb20861a1"></script>
+  <script src="js/lib/command-palette.js?v=1bb20861a1"></script>
+  <script src="js/lib/feedback.js?v=1bb20861a1"></script>
+  <script src="js/lib/guardrails.js?v=1bb20861a1"></script>
+  <script src="js/lib/labdata.js?v=1bb20861a1"></script>
+  <script src="js/lib/methods-cite.js?v=1bb20861a1"></script>
+  <script src="js/lib/nucleic.js?v=1bb20861a1"></script>
+  <script src="js/lib/onboarding.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-payloads.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-units.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate.js?v=1bb20861a1"></script>
+  <script src="js/lib/qr.js?v=1bb20861a1"></script>
+  <script src="js/lib/quick-guide.js?v=1bb20861a1"></script>
+  <script src="js/lib/seq.js?v=1bb20861a1"></script>
+  <script src="js/lib/share.js?v=1bb20861a1"></script>
+  <script src="js/lib/solutions.js?v=1bb20861a1"></script>
+  <script src="js/lib/star-counts.js?v=1bb20861a1"></script>
+  <script src="js/lib/testimonials.js?v=1bb20861a1"></script>
+  <script src="js/lib/tubes.js?v=1bb20861a1"></script>
+  <script src="js/ui.js?v=1bb20861a1"></script>
+  <script src="js/icons.js?v=1bb20861a1"></script>
+  <script src="js/ads.js?v=1bb20861a1"></script>
+  <script src="js/store.js?v=1bb20861a1"></script>
+  <script src="js/tools-manifest.js?v=1bb20861a1"></script>
+
+  <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
+  <script src="js/lib/figui.js?v=1bb20861a1"></script>
+  <script src="js/lib/thermocycler.js?v=1bb20861a1"></script>
+  <script src="js/tools/thermocycler-builder.js?v=1bb20861a1"></script>
+
+  <script src="js/app.js?v=1bb20861a1"></script>
+</body>
+</html>

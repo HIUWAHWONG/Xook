@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Opentrons &amp; PyLabRobot Protocol Compiler Tool | Xook</title>
+  <meta name="description" content="Lay out an Opentrons OT-2 or Flex deck, compile a worklist into an Opentrons or PyLabRobot Python script, check pipette ranges and tips, and dry-run every move.">
+  <link rel="canonical" href="https://xook.uk/robot-protocol-compiler-calculator">
+  
+  <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
+  <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xook">
+  <meta property="og:title" content="Opentrons &amp; PyLabRobot Protocol Compiler Tool | Xook">
+  <meta property="og:description" content="Lay out an Opentrons OT-2 or Flex deck, compile a worklist into an Opentrons or PyLabRobot Python script, check pipette ranges and tips, and dry-run every move.">
+  <meta property="og:url" content="https://xook.uk/robot-protocol-compiler-calculator">
+  <meta property="og:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Opentrons &amp; PyLabRobot Protocol Compiler Tool | Xook">
+  <meta name="twitter:description" content="Lay out an Opentrons OT-2 or Flex deck, compile a worklist into an Opentrons or PyLabRobot Python script, check pipette ranges and tips, and dry-run every move.">
+  <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xook">
+  <link rel="stylesheet" href="css/app.css?v=1bb20861a1">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Robot protocol compiler (Xook)","url":"https://xook.uk/robot-protocol-compiler-calculator","inLanguage":"en","keywords":"opentrons ot-2 flex pylabrobot python protocol api deck layout worklist compiler robot automation liquid handler dry run tip rack tube rack reservoir magnetic module heater shaker plate map bead cleanup serial dilution master mix cherry pick apiLevel 2.16","description":"Lay out an Opentrons OT-2 or Flex deck, compile a worklist into an Opentrons or PyLabRobot Python script, check pipette ranges and tips, and dry-run every move.","softwareVersion":"5.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.","Simulations & workflows","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Simulations & workflows","item":"https://xook.uk/#cat-simulations-workflows"},{"@type":"ListItem","position":3,"name":"Robot protocol compiler","item":"https://xook.uk/robot-protocol-compiler-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which worklists can I import?","acceptedAnswer":{"@type":"Answer","text":"The plate map designer&rsquo;s JSON or CSV worklist, the bead cleanup simulator&rsquo;s automation steps JSON, this tool&rsquo;s own worklist JSON, or any CSV with Source_Labware, Source_Well, Dest_Labware, Dest_Well and Volume_uL columns. The &ldquo;Send to Robot Compiler&rdquo; buttons in those two tools hand the worklist over without a file."}},{"@type":"Question","name":"What happens if a transfer is below 1 &micro;L or above 300 &micro;L?","acceptedAnswer":{"@type":"Answer","text":"The compiler picks the smallest mounted pipette whose range holds the volume. If none does it uses the closest one and shows a warning: a volume below the minimum will be inaccurate, and a volume above the maximum is split into equal passes. Mount a P20 or a P1000 to bring it back into range."}},{"@type":"Question","name":"Does the script run on a Flex as well as an OT-2?","acceptedAnswer":{"@type":"Answer","text":"The Opentrons script does. Choosing the Flex deck writes the robot type requirement, the 1-channel 50 and 1000 pipettes, a trash bin in A3 and the Flex tip racks, and the script has been checked in the Opentrons simulator. The Magnetic Module is OT-2 only, so on a Flex a magnet step becomes a pause. The PyLabRobot export targets the OT-2 deck."}},{"@type":"Question","name":"How is the dry run different from a simulation?","acceptedAnswer":{"@type":"Answer","text":"It replays the compiled commands on the deck drawing so you can see every tip pick-up, source and destination before the robot moves. It does not model speed, collisions, tip clearance or liquid-level detection. Run the script through opentrons_simulate and do a water test with the real labware."}},{"@type":"Question","name":"Can I use the tubes I saved in Tubes?","acceptedAnswer":{"@type":"Answer","text":"Yes. Import from Tubes puts each saved tube into a 1.5 mL rack with its name and volume (when the unit is a volume), and the compiler then checks the worklist against those volumes."}},{"@type":"Question","name":"Why does the tip rack run out so fast with mixing?","acceptedAnswer":{"@type":"Answer","text":"A transfer that mixes changes the tip by default so that the next sample is not contaminated. Eight samples with ten mix cycles use eight tips for the bead addition alone. Set tip handling to one tip per pipette only for reagent distribution into clean wells."}}]}]</script>
+  <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
+  <script>if(!location.hash)history.replaceState(null,"","#/robot-protocol-compiler");</script>
+</head>
+<body>
+  <!-- GENERATED by scripts/build-pages.mjs from scripts/page-template.html. Edit the template, not this file. -->
+  <div id="app"></div>
+  <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
+
+  <article id="page-info" class="page-info" data-tool="robot-protocol-compiler">
+    <h1 class="seo-h1">Robot Deck Designer & Protocol Compiler (Opentrons, PyLabRobot)</h1>
+    <h2>About the Robot protocol compiler tool</h2>
+    <p>Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.</p>
+    <h3>How a worklist becomes a robot script</h3>
+    <p><b>Worklist to commands:</b> each transfer row becomes pick up tip, aspirate, dispense and an optional mix. A volume above the pipette&rsquo;s maximum is split into equal passes and a volume below its minimum is flagged (P20 1&ndash;20 &micro;L, P300 20&ndash;300 &micro;L, P1000 100&ndash;1000 &micro;L; Flex 1-channel 50 and 1000). Of two mounted pipettes the smaller one whose range holds the volume is used.</p><p><b>Tips:</b> racks are consumed in robot order (A1, B1 &hellip; H1, A2 &hellip;). The tip is changed when the source well changes or a transfer includes mixing, and always dropped before a wait, magnet or pause step. The summary counts tips per rack size and warns when the deck holds too few.</p><p><b>Volumes:</b> a source well with a declared volume is checked against what the worklist draws from it, and every destination well against its capacity. The mix volume is about half of what the well should hold, kept inside the pipette range.</p><p><b>Scripts:</b> the Opentrons script uses Protocol API 2.16 (a Flex script adds the robot type requirement) and the PyLabRobot script is an async LiquidHandler program for the OT-2 deck. Neither replaces the vendor simulator: this checks arithmetic and sequence, not timing, tip clearance or liquid class tuning.</p>
+    <h3>Which worklists can I import?</h3>
+    <p>The plate map designer&rsquo;s JSON or CSV worklist, the bead cleanup simulator&rsquo;s automation steps JSON, this tool&rsquo;s own worklist JSON, or any CSV with Source_Labware, Source_Well, Dest_Labware, Dest_Well and Volume_uL columns. The &ldquo;Send to Robot Compiler&rdquo; buttons in those two tools hand the worklist over without a file.</p>
+    <h3>What happens if a transfer is below 1 &amp;micro;L or above 300 &amp;micro;L?</h3>
+    <p>The compiler picks the smallest mounted pipette whose range holds the volume. If none does it uses the closest one and shows a warning: a volume below the minimum will be inaccurate, and a volume above the maximum is split into equal passes. Mount a P20 or a P1000 to bring it back into range.</p>
+    <h3>Does the script run on a Flex as well as an OT-2?</h3>
+    <p>The Opentrons script does. Choosing the Flex deck writes the robot type requirement, the 1-channel 50 and 1000 pipettes, a trash bin in A3 and the Flex tip racks, and the script has been checked in the Opentrons simulator. The Magnetic Module is OT-2 only, so on a Flex a magnet step becomes a pause. The PyLabRobot export targets the OT-2 deck.</p>
+    <h3>How is the dry run different from a simulation?</h3>
+    <p>It replays the compiled commands on the deck drawing so you can see every tip pick-up, source and destination before the robot moves. It does not model speed, collisions, tip clearance or liquid-level detection. Run the script through opentrons_simulate and do a water test with the real labware.</p>
+    <h3>Can I use the tubes I saved in Tubes?</h3>
+    <p>Yes. Import from Tubes puts each saved tube into a 1.5 mL rack with its name and volume (when the unit is a volume), and the compiler then checks the worklist against those volumes.</p>
+    <h3>Why does the tip rack run out so fast with mixing?</h3>
+    <p>A transfer that mixes changes the tip by default so that the next sample is not contaminated. Eight samples with ten mix cycles use eight tips for the bead addition alone. Set tip handling to one tip per pipette only for reagent distribution into clean wells.</p>
+    <h2>A typical bench scenario</h2>
+    <p>You have an 8-sample SPRI cleanup to run on an OT-2 with a Magnetic Module. Open the bead cleanup simulator, set 0.8X, and press <i>Send to Robot Compiler</i>. The deck is laid out for you: reagent trough, sample plate on the magnet, a clean plate for the eluate and tip racks. Step through the dry run, fix the two warnings about the reservoir volumes, copy the Opentrons script and run it in the simulator before the real plate goes on.</p>
+    <h2>Checking a robot protocol before it moves</h2>
+    <p>A robot repeats a mistake faithfully, so most of the work is in the checks that come before the first tip is picked up.</p>
+    <h3>Before you export</h3>
+    <ul>
+    <li><b>Name the labware once.</b> The worklist refers to labware by the name written on its deck slot (<code>tuberack_1</code>, <code>Plate_1</code>), so a typo is an error here rather than a crash on the robot.</li>
+    <li><b>Match pipette and volume.</b> A P300 is not specified below 20 &micro;L. Mount a P20 as well, or accept the warning knowingly.</li>
+    <li><b>Count the tips.</b> The summary shows tips used per rack size. Mixing and per-sample steps use one tip per sample.</li>
+    <li><b>Load the reagents with dead volume.</b> The advice column adds 10% and 20 &micro;L to what the worklist draws.</li>
+    </ul>
+    <h3>Before real reagents</h3>
+    <p>Run the Opentrons script with <code>opentrons_simulate</code>, then a run with water and the same labware. Check labware offsets with Labware Position Check. For an <a href="bead-cleanup-simulator-calculator">SPRI bead cleanup</a>, confirm the magnet engage time and the bead ratio on your own library, and plan the plates from the <a href="plate-map-designer-calculator">plate map designer</a> before you compile.</p>
+    <h2>Guides that use this tool</h2>
+    <p><a href="guide-lab-automation-worklists-opentrons.html">Transitioning from Manual 96-Well Pipetting to Automated Liquid Handlers (Opentrons &amp; PyLabRobot)</a></p>
+    <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
+    <h2>More simulations &amp; workflows tools</h2>
+    <p><a href="gel-sim-calculator">Agarose &amp; SDS-PAGE gel simulator</a> · <a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="biochem-sim-calculator">Biochem equation visualizer</a> · <a href="hardware-bridge-calculator">Hardware bridge console</a> · <a href="cloning-sim-calculator">In-silico cloning simulator</a> · <a href="liquid-class-tuner-calculator">Liquid class tuner</a> · <a href="plate-map-designer-calculator">Plate map designer</a> · <a href="plate-reader-analyzer-calculator">Plate reader analyzer</a> · <a href="crispr-edit-calculator">Sanger CRISPR editing analyzer</a> · <a href="thermocycler-builder-calculator">Thermocycler profile builder</a> · <a href="lab-flow-calculator">Wet-lab flow simulator</a></p>
+    <h2>Often used with</h2>
+    <p><a href="plate-map-designer-calculator">Plate map designer</a> · <a href="bead-cleanup-simulator-calculator">Bead cleanup simulator</a> · <a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="serial-dilution-calculator">Serial dilution</a> · <a href="liquid-class-tuner-calculator">Liquid class tuner</a> · <a href="plate-reader-analyzer-calculator">Plate reader analyzer</a> · <a href="thermocycler-builder-calculator">Thermocycler profile builder</a> · <a href="hardware-bridge-calculator">Hardware bridge console</a></p>
+  </article>
+
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
+  <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
+  <script src="js/version.js?v=1bb20861a1"></script>
+  <script src="js/lib/units.js?v=1bb20861a1"></script>
+  <script src="js/lib/legacy-keys.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-log.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-mode.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench.js?v=1bb20861a1"></script>
+  <script src="js/lib/command-palette.js?v=1bb20861a1"></script>
+  <script src="js/lib/feedback.js?v=1bb20861a1"></script>
+  <script src="js/lib/guardrails.js?v=1bb20861a1"></script>
+  <script src="js/lib/labdata.js?v=1bb20861a1"></script>
+  <script src="js/lib/methods-cite.js?v=1bb20861a1"></script>
+  <script src="js/lib/nucleic.js?v=1bb20861a1"></script>
+  <script src="js/lib/onboarding.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-payloads.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-units.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate.js?v=1bb20861a1"></script>
+  <script src="js/lib/qr.js?v=1bb20861a1"></script>
+  <script src="js/lib/quick-guide.js?v=1bb20861a1"></script>
+  <script src="js/lib/seq.js?v=1bb20861a1"></script>
+  <script src="js/lib/share.js?v=1bb20861a1"></script>
+  <script src="js/lib/solutions.js?v=1bb20861a1"></script>
+  <script src="js/lib/star-counts.js?v=1bb20861a1"></script>
+  <script src="js/lib/testimonials.js?v=1bb20861a1"></script>
+  <script src="js/lib/tubes.js?v=1bb20861a1"></script>
+  <script src="js/ui.js?v=1bb20861a1"></script>
+  <script src="js/icons.js?v=1bb20861a1"></script>
+  <script src="js/ads.js?v=1bb20861a1"></script>
+  <script src="js/store.js?v=1bb20861a1"></script>
+  <script src="js/tools-manifest.js?v=1bb20861a1"></script>
+
+  <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
+  <script src="js/lib/plot.js?v=1bb20861a1"></script>
+  <script src="js/lib/figui.js?v=1bb20861a1"></script>
+  <script src="js/lib/grid.js?v=1bb20861a1"></script>
+  <script src="js/lib/datatable.js?v=1bb20861a1"></script>
+  <script src="js/lib/robot-compiler.js?v=1bb20861a1"></script>
+  <script src="js/lib/bead-cleanup.js?v=1bb20861a1"></script>
+  <script src="js/lib/thermocycler.js?v=1bb20861a1"></script>
+  <script src="js/tools/robot-protocol-compiler.js?v=1bb20861a1"></script>
+
+  <script src="js/app.js?v=1bb20861a1"></script>
+</body>
+</html>

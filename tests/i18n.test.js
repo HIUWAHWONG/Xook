@@ -22,6 +22,7 @@ const en = JSON.parse(read("i18n", "en.json"));
 const REQUIRED = ["site.tagline", "home.title", "home.description", "home.h1", "home.mostUsed", "home.allTools",
   "tool.title", "tool.description", "tool.about", "tool.method", "tool.related", "tool.privacy",
   "about.title", "about.description", "privacy.title", "privacy.description",
+  "terms.title", "terms.description", "contact.title", "contact.description",
   "manifest.name", "manifest.shortName"];
 
 test("English is complete, because it is what every other language falls back to", () => {
@@ -78,16 +79,16 @@ function buildWith(locales) {
 const PARTIAL = {
   code: "xx", name: "Test", htmlLang: "xx",
   strings: { "home.title": "XX home", "tool.title": "{title} XX", "tool.about": "XX {title}" },
-  tools: { oligo: { title: "XX oligo" } },
+  tools: { gibson: { title: "XX oligo" } },
 };
 
 test("a second language gets a complete set of pages, and the first keeps its own paths", () => {
   const dir = buildWith([PARTIAL]);
-  // Recipe and reference pages and their indexes are deliberately English-only: seo/recipes.json and seo/reference.json hold no
+  // Recipe and reference pages and their indexes are deliberately English-only (as are the guides): seo/recipes.json and seo/reference.json hold no
   // translations, so they are generated once and the sitemap lists each of them once, at its
   // English URL.
   const pages = (d) => fs.readdirSync(d)
-    .filter((f) => f.endsWith(".html") && !/-(recipe|reference)\.html$/.test(f) && f !== "recipes.html" && f !== "reference.html").sort();
+    .filter((f) => f.endsWith(".html") && !/-(recipe|reference)\.html$/.test(f) && !/^guide-/.test(f) && !["recipes.html", "reference.html", "guides.html"].includes(f)).sort();
   const atRoot = pages(dir);
   const atXx = pages(path.join(dir, "xx"));
   assert.deepStrictEqual(atXx, atRoot, "the second language is missing pages the first one has");
@@ -131,7 +132,7 @@ test("a page in a language directory still reaches the assets at the root", () =
 
 test("what a language has not translated falls back to English rather than going blank", () => {
   const dir = buildWith([PARTIAL]);
-  const html = fs.readFileSync(path.join(dir, "xx", "oligo-calculator.html"), "utf8");
+  const html = fs.readFileSync(path.join(dir, "xx", "gibson-calculator.html"), "utf8");
   assert.match(html, /<title>XX oligo XX<\/title>/, "the translated title and tool name should both be used");
   assert.match(html, /<h2>More cloning &amp; pcr tools<\/h2>/, "an untranslated string should fall back to English");
   assert.ok(!html.includes("{title}") && !html.includes("{category}"), "a placeholder reached the page");

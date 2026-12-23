@@ -262,6 +262,15 @@
           h("a", { href: "#/oligo" }, "Primer & oligo"), " for Tm under your own salt and primer concentrations, or ",
           h("a", { href: "#/dimer" }, "Primer dimer & hairpin"), " to see where a pair sticks together.");
         readout.appendChild(links);
+        if (XK.pipeSendRow) {
+          readout.appendChild((() => {
+            // One primer-pair payload serves the thermocycler, the gel simulator and the ligation calculator.
+            const pair = () => ({ kind: "primer-pair", tmF: top.forward.tm, tmR: top.reverse.tm, bp: top.product, units: { tmF: { dim: "temp", unit: "\u00b0C" }, tmR: { dim: "temp", unit: "\u00b0C" }, bp: { dim: "length", unit: "bp" } } });
+            return XK.pipeSendRow([{ target: "thermocycler-builder", label: "Thermocycler Builder", build: pair },
+              { target: "pcr-mix", label: "PCR master mix", build: pair },
+              { target: "gel-sim", label: "Gel simulator", build: pair }, { target: "ligation", label: "Ligation calculator", build: pair }]);
+          })());
+        }
       }
 
       run();

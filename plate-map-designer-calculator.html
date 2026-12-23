@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>96 &amp; 384-Well Plate Map Designer with Worklist Export | Xook</title>
+  <meta name="description" content="Design a 96 or 384-well plate map with serial dilutions, replicates and controls, step through it at the bench and export a CSV or JSON pipetting worklist.">
+  <link rel="canonical" href="https://xook.uk/plate-map-designer-calculator">
+  
+  <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
+  <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xook">
+  <meta property="og:title" content="96 &amp; 384-Well Plate Map Designer with Worklist Export | Xook">
+  <meta property="og:description" content="Design a 96 or 384-well plate map with serial dilutions, replicates and controls, step through it at the bench and export a CSV or JSON pipetting worklist.">
+  <meta property="og:url" content="https://xook.uk/plate-map-designer-calculator">
+  <meta property="og:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="96 &amp; 384-Well Plate Map Designer with Worklist Export | Xook">
+  <meta name="twitter:description" content="Design a 96 or 384-well plate map with serial dilutions, replicates and controls, step through it at the bench and export a CSV or JSON pipetting worklist.">
+  <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xook">
+  <link rel="stylesheet" href="css/app.css?v=1bb20861a1">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Plate map designer (Xook)","url":"https://xook.uk/plate-map-designer-calculator","inLanguage":"en","keywords":"plate map layout 96 well 384 well serial dilution replicates controls blank worklist csv json opentrons pylabrobot pipetting guided stepper bench plate template dose response assay design","description":"Design a 96 or 384-well plate map with serial dilutions, replicates and controls, step through it at the bench and export a CSV or JSON pipetting worklist.","softwareVersion":"5.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Design a 96 or 384-well plate map, step through it at the bench and export a robot-ready pipetting worklist.","Simulations & workflows","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Simulations & workflows","item":"https://xook.uk/#cat-simulations-workflows"},{"@type":"ListItem","position":3,"name":"Plate map designer","item":"https://xook.uk/plate-map-designer-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I make a serial dilution on a plate map?","acceptedAnswer":{"@type":"Answer","text":"Select the block of wells, type the top concentration, the unit and the volume per well, set the fold factor, and press \u003ci>Fill serial dilution\u003c/i>. With \u003ci>Across\u003c/i> every column of the selection is one step and every block of replicate rows is one series, so selecting A1:C12 with three replicates gives one 12-point series in triplicate."}},{"@type":"Question","name":"What columns does the worklist CSV have?","acceptedAnswer":{"@type":"Answer","text":"Step, Reagent, Source_Labware, Source_Well, Dest_Plate, Dest_Well, Volume_uL and Mix_Cycles, one row per destination well. The JSON export carries the same transfers plus the sources and the plate format, ready to loop over in an Opentrons or PyLabRobot script."}},{"@type":"Question","name":"What does the guided stepper do?","acceptedAnswer":{"@type":"Answer","text":"It walks through the plate one solution, one row or one column at a time, ringing only the wells for the current step and dimming the rest, so nobody pipettes into the wrong well while following the map at the bench."}},{"@type":"Question","name":"Does it work for 384-well plates?","acceptedAnswer":{"@type":"Answer","text":"Yes. The 384-well format is 16 rows by 24 columns with a 100 &micro;L working limit per well, and wells above the limit are ringed in red. The liquid handler hand-off is for 96-well layouts only."}},{"@type":"Question","name":"Is the 10% buffer the real dead volume?","acceptedAnswer":{"@type":"Answer","text":"No. It is a flat planning allowance. The dead volume of a tube or reservoir depends on its shape, so check it in the liquid handler simulator or with a water test before using reagents."}},{"@type":"Question","name":"Can I save or share a plate layout?","acceptedAnswer":{"@type":"Answer","text":"Yes. The layout is kept as text under \u003ci>Edit layout as text\u003c/i>, so the Share button in the header puts it in the link, and you can paste a layout from a notebook or another run to load it."}}]}]</script>
+  <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
+  <script>if(!location.hash)history.replaceState(null,"","#/plate-map-designer");</script>
+</head>
+<body>
+  <!-- GENERATED by scripts/build-pages.mjs from scripts/page-template.html. Edit the template, not this file. -->
+  <div id="app"></div>
+  <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
+
+  <article id="page-info" class="page-info" data-tool="plate-map-designer">
+    <h1 class="seo-h1">96 / 384-Well Plate Map Designer & Pipetting Worklist</h1>
+    <h2>About the Plate map designer tool</h2>
+    <p>Design a 96 or 384-well plate map, step through it at the bench and export a robot-ready pipetting worklist.</p>
+    <h3>How the plate map and worklist are built</h3>
+    <p>Every filled well has a label, a type (sample, positive control, negative control or blank), an optional concentration and a volume. A <b>solution</b> is one label at one concentration, and each solution gets one position in a 24-tube rack. The worklist has one transfer per filled well, solution by solution.</p><p><b>Serial dilution:</b> step <i>n</i> = top concentration &divide; fold<sup><i>n</i></sup>. With <i>Across</i>, each column of the selection is a step and each block of replicate rows is a series.</p><p><b>Volumes:</b> to prepare = sum of the well volumes &times; 1.10. The 10% is a planning allowance for dead volume and pipetting loss, not a measured dead volume.</p><p>The plate map lays out working solutions that already exist. It does not prepare them and does not model tip changes, liquid class or the dead volume of a particular labware; the liquid handler simulator checks those for a 96-well layout.</p>
+    <h3>How do I make a serial dilution on a plate map?</h3>
+    <p>Select the block of wells, type the top concentration, the unit and the volume per well, set the fold factor, and press <i>Fill serial dilution</i>. With <i>Across</i> every column of the selection is one step and every block of replicate rows is one series, so selecting A1:C12 with three replicates gives one 12-point series in triplicate.</p>
+    <h3>What columns does the worklist CSV have?</h3>
+    <p>Step, Reagent, Source_Labware, Source_Well, Dest_Plate, Dest_Well, Volume_uL and Mix_Cycles, one row per destination well. The JSON export carries the same transfers plus the sources and the plate format, ready to loop over in an Opentrons or PyLabRobot script.</p>
+    <h3>What does the guided stepper do?</h3>
+    <p>It walks through the plate one solution, one row or one column at a time, ringing only the wells for the current step and dimming the rest, so nobody pipettes into the wrong well while following the map at the bench.</p>
+    <h3>Does it work for 384-well plates?</h3>
+    <p>Yes. The 384-well format is 16 rows by 24 columns with a 100 &micro;L working limit per well, and wells above the limit are ringed in red. The liquid handler hand-off is for 96-well layouts only.</p>
+    <h3>Is the 10% buffer the real dead volume?</h3>
+    <p>No. It is a flat planning allowance. The dead volume of a tube or reservoir depends on its shape, so check it in the liquid handler simulator or with a water test before using reagents.</p>
+    <h3>Can I save or share a plate layout?</h3>
+    <p>Yes. The layout is kept as text under <i>Edit layout as text</i>, so the Share button in the header puts it in the link, and you can paste a layout from a notebook or another run to load it.</p>
+    <h2>A typical bench scenario</h2>
+    <p>You are setting up a 12-point dose response in triplicate with a blank and a vehicle control on one 96-well plate. Select A1:C12, enter the top concentration and the fold factor, and fill the series; mark H1:H3 as blanks and G1:G3 as the negative control. Step through the map at the bench, or export the worklist and send it to the <a href="liquid-handler-calculator">liquid handler simulator</a>.</p>
+    <h2>Designing a plate map that survives analysis</h2>
+    <p>A plate map is the record that lets a reading be turned back into an experiment, so it is worth five minutes before the first pipette goes in.</p>
+    <h3>Controls and blanks first</h3>
+    <p>Place at least <b>two blanks</b> (medium or buffer treated exactly like the samples), a <b>negative</b> (vehicle only) and a <b>positive</b> control on every plate, not one plate per experiment. The blank is subtracted from every well, the negative defines baseline, and the positive tells you the assay worked at all.</p>
+    <h3>Replicates and the edge</h3>
+    <ul>
+    <li><b>Triplicates beat duplicates.</b> Two wells cannot tell you which one is the outlier.</li>
+    <li><b>Edge wells evaporate faster</b> and sit at a different temperature. Fill the outer ring of a long incubation with buffer, or keep controls out of it, rather than letting a dose-response curve run into it.</li>
+    <li><b>Do not run a dilution series in plate order only.</b> A gradient from left to right is confounded with any drift across the plate, so put replicates of one series in different rows, or reverse the direction on a repeat plate.</li>
+    </ul>
+    <h3>Volumes</h3>
+    <p>Check the volume against the well: about 200 &micro;L for a standard 96-well plate and about 100 &micro;L in practice for a 384-well plate. Below 1&ndash;2 &micro;L most pipettes are not accurate, so make an intermediate dilution rather than pipetting a tiny volume. Prepare each solution with 10% extra, as the summary shows.</p>
+    <h3>From map to robot</h3>
+    <p>The CSV and JSON worklists list every transfer. For the dilutions themselves use the <a href="serial-dilution-calculator">serial dilution calculator</a>, then rehearse the run in the <a href="liquid-handler-calculator">liquid handler simulator</a>; when the plate comes back from the reader, the <a href="plate-reader-parser-calculator">plate reader parser</a> reads it into the same layout.</p>
+    <h2>Guides that use this tool</h2>
+    <p><a href="guide-qpcr-experimental-design-miqe.html">Complete Guide to qPCR Experimental Design, Primer Efficiency &amp; MIQE Compliance</a><br><a href="guide-lab-automation-worklists-opentrons.html">Transitioning from Manual 96-Well Pipetting to Automated Liquid Handlers (Opentrons &amp; PyLabRobot)</a><br><a href="guide-cell-culture-seeding-viability-ic50.html">Cell Culture Seeding Density, Hemocytometer Viability &amp; 4PL Dose-Response IC50 Analysis</a></p>
+    <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
+    <h2>More simulations &amp; workflows tools</h2>
+    <p><a href="gel-sim-calculator">Agarose &amp; SDS-PAGE gel simulator</a> · <a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="biochem-sim-calculator">Biochem equation visualizer</a> · <a href="hardware-bridge-calculator">Hardware bridge console</a> · <a href="cloning-sim-calculator">In-silico cloning simulator</a> · <a href="liquid-class-tuner-calculator">Liquid class tuner</a> · <a href="plate-reader-analyzer-calculator">Plate reader analyzer</a> · <a href="robot-protocol-compiler-calculator">Robot protocol compiler</a> · <a href="crispr-edit-calculator">Sanger CRISPR editing analyzer</a> · <a href="thermocycler-builder-calculator">Thermocycler profile builder</a> · <a href="lab-flow-calculator">Wet-lab flow simulator</a></p>
+    <h2>Often used with</h2>
+    <p><a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="serial-dilution-calculator">Serial dilution</a> · <a href="plate-calculator">Plate layout</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="robot-protocol-compiler-calculator">Robot protocol compiler</a> · <a href="liquid-class-tuner-calculator">Liquid class tuner</a> · <a href="plate-reader-analyzer-calculator">Plate reader analyzer</a></p>
+  </article>
+
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
+  <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
+  <script src="js/version.js?v=1bb20861a1"></script>
+  <script src="js/lib/units.js?v=1bb20861a1"></script>
+  <script src="js/lib/legacy-keys.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-log.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-mode.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench.js?v=1bb20861a1"></script>
+  <script src="js/lib/command-palette.js?v=1bb20861a1"></script>
+  <script src="js/lib/feedback.js?v=1bb20861a1"></script>
+  <script src="js/lib/guardrails.js?v=1bb20861a1"></script>
+  <script src="js/lib/labdata.js?v=1bb20861a1"></script>
+  <script src="js/lib/methods-cite.js?v=1bb20861a1"></script>
+  <script src="js/lib/nucleic.js?v=1bb20861a1"></script>
+  <script src="js/lib/onboarding.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-payloads.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-units.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate.js?v=1bb20861a1"></script>
+  <script src="js/lib/qr.js?v=1bb20861a1"></script>
+  <script src="js/lib/quick-guide.js?v=1bb20861a1"></script>
+  <script src="js/lib/seq.js?v=1bb20861a1"></script>
+  <script src="js/lib/share.js?v=1bb20861a1"></script>
+  <script src="js/lib/solutions.js?v=1bb20861a1"></script>
+  <script src="js/lib/star-counts.js?v=1bb20861a1"></script>
+  <script src="js/lib/testimonials.js?v=1bb20861a1"></script>
+  <script src="js/lib/tubes.js?v=1bb20861a1"></script>
+  <script src="js/ui.js?v=1bb20861a1"></script>
+  <script src="js/icons.js?v=1bb20861a1"></script>
+  <script src="js/ads.js?v=1bb20861a1"></script>
+  <script src="js/store.js?v=1bb20861a1"></script>
+  <script src="js/tools-manifest.js?v=1bb20861a1"></script>
+
+  <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
+  <script src="js/lib/plot.js?v=1bb20861a1"></script>
+  <script src="js/lib/figui.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate-map.js?v=1bb20861a1"></script>
+  <script src="js/tools/plate-map-designer.js?v=1bb20861a1"></script>
+
+  <script src="js/app.js?v=1bb20861a1"></script>
+</body>
+</html>

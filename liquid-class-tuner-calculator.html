@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Liquid Class Tuner for Viscous &amp; Volatile Pipetting | Xook</title>
+  <meta name="description" content="Get a bench technique card and robot flow rates, air gap, blow-out and delays for glycerol, ethanol, Tween or genomic DNA, then apply them to your Opentrons script.">
+  <link rel="canonical" href="https://xook.uk/liquid-class-tuner-calculator">
+  
+  <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
+  <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xook">
+  <meta property="og:title" content="Liquid Class Tuner for Viscous &amp; Volatile Pipetting | Xook">
+  <meta property="og:description" content="Get a bench technique card and robot flow rates, air gap, blow-out and delays for glycerol, ethanol, Tween or genomic DNA, then apply them to your Opentrons script.">
+  <meta property="og:url" content="https://xook.uk/liquid-class-tuner-calculator">
+  <meta property="og:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Liquid Class Tuner for Viscous &amp; Volatile Pipetting | Xook">
+  <meta name="twitter:description" content="Get a bench technique card and robot flow rates, air gap, blow-out and delays for glycerol, ethanol, Tween or genomic DNA, then apply them to your Opentrons script.">
+  <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xook">
+  <link rel="stylesheet" href="css/app.css?v=1bb20861a1">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Liquid class tuner (Xook)","url":"https://xook.uk/liquid-class-tuner-calculator","inLanguage":"en","keywords":"liquid class pipetting parameters viscous glycerol ethanol tween foaming genomic dna reverse pipetting pre-wet air gap blow out touch tip flow rate aspirate dispense delay opentrons pylabrobot robot liquid handler tip size master mix viscosity temperature","description":"Get a bench technique card and robot flow rates, air gap, blow-out and delays for glycerol, ethanol, Tween or genomic DNA, then apply them to your Opentrons script.","softwareVersion":"5.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Tune pipetting for viscous, volatile or foaming liquids: a bench technique card and robot flow rates, air gap and delays.","Simulations & workflows","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Simulations & workflows","item":"https://xook.uk/#cat-simulations-workflows"},{"@type":"ListItem","position":3,"name":"Liquid class tuner","item":"https://xook.uk/liquid-class-tuner-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a liquid class?","acceptedAnswer":{"@type":"Answer","text":"A liquid class is a named set of pipetting parameters for one kind of liquid: aspirate and dispense flow rate, air gap, blow-out, touch-tip and delays. Liquid handlers such as Hamilton and Tecan ship them for water, serum and DMSO; for Opentrons you set the same values by hand in the protocol."}},{"@type":"Question","name":"When should I use reverse pipetting?","acceptedAnswer":{"@type":"Answer","text":"Use reverse pipetting for thick liquids (50% glycerol, enzyme master mixes, genomic DNA) and for foaming liquids (Tween-20, SDS). You draw more than you need and dispense only to the first stop, which avoids the film and bubbles that forward pipetting leaves behind."}},{"@type":"Question","name":"How do I pipette 80% ethanol without dripping?","acceptedAnswer":{"@type":"Answer","text":"Pre-wet the tip three times so the air inside is saturated with vapour, then draw a small air gap after the liquid and move quickly. The tuner gives an air gap of about 10% of the tip and a blow-out for the last drop."}},{"@type":"Question","name":"How does the Apply to Robot Compiler button work?","acceptedAnswer":{"@type":"Answer","text":"It saves the profile in your browser under the name shown and marks it as the one to apply. The robot protocol compiler then uses it for every worklist row with an empty Liquid_Class, writing the flow rates, delays and air gap into both the Opentrons and the PyLabRobot script. A row that names another profile keeps its own."}},{"@type":"Question","name":"Can I trust the numbers for a new liquid?","acceptedAnswer":{"@type":"Answer","text":"Treat them as a starting point. Weigh ten dispenses on a balance, compare with the target volume and adjust the flow rate or the delay; a custom liquid lets you enter your own viscosity, surface tension, volatility and foaming."}}]}]</script>
+  <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
+  <script>if(!location.hash)history.replaceState(null,"","#/liquid-class-tuner");</script>
+</head>
+<body>
+  <!-- GENERATED by scripts/build-pages.mjs from scripts/page-template.html. Edit the template, not this file. -->
+  <div id="app"></div>
+  <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
+
+  <article id="page-info" class="page-info" data-tool="liquid-class-tuner">
+    <h1 class="seo-h1">Liquid Class Tuner: Pipetting Settings for Viscous, Volatile & Foaming Liquids</h1>
+    <h2>About the Liquid class tuner tool</h2>
+    <p>Tune pipetting for viscous, volatile or foaming liquids: a bench technique card and robot flow rates, air gap and delays.</p>
+    <h3>How the pipetting parameters are chosen</h3>
+    <p><b>Viscosity:</b> each liquid has a viscosity at 22&nbsp;&deg;C (water 1, 50% glycerol about 6, concentrated genomic DNA about 12&nbsp;mPa&middot;s) that rises as it gets colder, so a glycerol master mix on ice is about twice as thick as at room temperature.</p><p><b>Flow rate:</b> the pipette&rsquo;s default rate (OT-2: 7.56, 92.86 and 274.7&nbsp;&micro;L/s for P20, P300 and P1000) is multiplied by 1 / (1 + 0.35 &times; (viscosity &minus; 1)), never below 12%. Foaming liquids are slowed further, mostly on dispensing.</p><p><b>Air gap, blow-out, touch tip:</b> volatile or low-surface-tension liquids get an air gap of 10% of the tip so they do not drip; thick liquids get a blow-out, a touch-tip and a pause after aspiration; foaming liquids get neither blow-out nor touch-tip.</p><p>These are rules of thumb on typical liquid properties, not measurements of your pipette. Weigh ten dispenses of your own liquid before relying on them.</p>
+    <h3>What is a liquid class?</h3>
+    <p>A liquid class is a named set of pipetting parameters for one kind of liquid: aspirate and dispense flow rate, air gap, blow-out, touch-tip and delays. Liquid handlers such as Hamilton and Tecan ship them for water, serum and DMSO; for Opentrons you set the same values by hand in the protocol.</p>
+    <h3>When should I use reverse pipetting?</h3>
+    <p>Use reverse pipetting for thick liquids (50% glycerol, enzyme master mixes, genomic DNA) and for foaming liquids (Tween-20, SDS). You draw more than you need and dispense only to the first stop, which avoids the film and bubbles that forward pipetting leaves behind.</p>
+    <h3>How do I pipette 80% ethanol without dripping?</h3>
+    <p>Pre-wet the tip three times so the air inside is saturated with vapour, then draw a small air gap after the liquid and move quickly. The tuner gives an air gap of about 10% of the tip and a blow-out for the last drop.</p>
+    <h3>How does the Apply to Robot Compiler button work?</h3>
+    <p>It saves the profile in your browser under the name shown and marks it as the one to apply. The robot protocol compiler then uses it for every worklist row with an empty Liquid_Class, writing the flow rates, delays and air gap into both the Opentrons and the PyLabRobot script. A row that names another profile keeps its own.</p>
+    <h3>Can I trust the numbers for a new liquid?</h3>
+    <p>Treat them as a starting point. Weigh ten dispenses on a balance, compare with the target volume and adjust the flow rate or the delay; a custom liquid lets you enter your own viscosity, surface tension, volatility and foaming.</p>
+    <h2>A typical bench scenario</h2>
+    <p>You are adding a 50% glycerol enzyme master mix to a plate with an Opentrons P20 from an ice block. Choose the 50% glycerol class, 20&nbsp;&micro;L tip, 4&nbsp;&deg;C and 10&nbsp;&micro;L, press <i>Apply to Robot Compiler</i>, and the compiler slows the flow rates, adds the pauses and uses a touch-tip for every row of the worklist.</p>
+    <h2>Pipetting thick, volatile and foaming liquids</h2>
+    <p>Water-based buffers behave well at the pipette&rsquo;s default settings. Everything else needs a different technique, and a robot will repeat a poor one exactly.</p>
+    <h3>Thick liquids</h3>
+    <ul>
+    <li><b>Slow down and wait.</b> A viscous liquid needs time to follow the plunger; pause for a second or two before lifting the tip out.</li>
+    <li><b>Use reverse pipetting</b> and touch the tip to the vessel wall to remove the drop that clings to it.</li>
+    <li><b>Warm it if you can.</b> On ice a glycerol mix is about twice as thick as at 22&nbsp;&deg;C.</li>
+    </ul>
+    <h3>Volatile liquids</h3>
+    <ul>
+    <li><b>Pre-wet</b> the tip three times, then use an air gap so the liquid stays in the tip while you move.</li>
+    </ul>
+    <h3>Foaming liquids</h3>
+    <ul>
+    <li><b>Keep the tip just under the surface</b>, dispense slowly and do not blow out.</li>
+    </ul>
+    <h3>Genomic DNA</h3>
+    <ul>
+    <li><b>Use wide-bore tips</b> and slow, even movements so that long strands are not sheared.</li>
+    </ul>
+    <h2>Guides that use this tool</h2>
+    <p><a href="guide-lab-automation-worklists-opentrons.html">Transitioning from Manual 96-Well Pipetting to Automated Liquid Handlers (Opentrons &amp; PyLabRobot)</a></p>
+    <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
+    <h2>More simulations &amp; workflows tools</h2>
+    <p><a href="gel-sim-calculator">Agarose &amp; SDS-PAGE gel simulator</a> · <a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="biochem-sim-calculator">Biochem equation visualizer</a> · <a href="hardware-bridge-calculator">Hardware bridge console</a> · <a href="cloning-sim-calculator">In-silico cloning simulator</a> · <a href="plate-map-designer-calculator">Plate map designer</a> · <a href="plate-reader-analyzer-calculator">Plate reader analyzer</a> · <a href="robot-protocol-compiler-calculator">Robot protocol compiler</a> · <a href="crispr-edit-calculator">Sanger CRISPR editing analyzer</a> · <a href="thermocycler-builder-calculator">Thermocycler profile builder</a> · <a href="lab-flow-calculator">Wet-lab flow simulator</a></p>
+    <h2>Often used with</h2>
+    <p><a href="robot-protocol-compiler-calculator">Robot protocol compiler</a> · <a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="plate-map-designer-calculator">Plate map designer</a> · <a href="hardware-bridge-calculator">Hardware bridge console</a></p>
+  </article>
+
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
+  <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
+  <script src="js/version.js?v=1bb20861a1"></script>
+  <script src="js/lib/units.js?v=1bb20861a1"></script>
+  <script src="js/lib/legacy-keys.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-log.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-mode.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench.js?v=1bb20861a1"></script>
+  <script src="js/lib/command-palette.js?v=1bb20861a1"></script>
+  <script src="js/lib/feedback.js?v=1bb20861a1"></script>
+  <script src="js/lib/guardrails.js?v=1bb20861a1"></script>
+  <script src="js/lib/labdata.js?v=1bb20861a1"></script>
+  <script src="js/lib/methods-cite.js?v=1bb20861a1"></script>
+  <script src="js/lib/nucleic.js?v=1bb20861a1"></script>
+  <script src="js/lib/onboarding.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-payloads.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-units.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate.js?v=1bb20861a1"></script>
+  <script src="js/lib/qr.js?v=1bb20861a1"></script>
+  <script src="js/lib/quick-guide.js?v=1bb20861a1"></script>
+  <script src="js/lib/seq.js?v=1bb20861a1"></script>
+  <script src="js/lib/share.js?v=1bb20861a1"></script>
+  <script src="js/lib/solutions.js?v=1bb20861a1"></script>
+  <script src="js/lib/star-counts.js?v=1bb20861a1"></script>
+  <script src="js/lib/testimonials.js?v=1bb20861a1"></script>
+  <script src="js/lib/tubes.js?v=1bb20861a1"></script>
+  <script src="js/ui.js?v=1bb20861a1"></script>
+  <script src="js/icons.js?v=1bb20861a1"></script>
+  <script src="js/ads.js?v=1bb20861a1"></script>
+  <script src="js/store.js?v=1bb20861a1"></script>
+  <script src="js/tools-manifest.js?v=1bb20861a1"></script>
+
+  <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
+  <script src="js/lib/figui.js?v=1bb20861a1"></script>
+  <script src="js/lib/liquid-class.js?v=1bb20861a1"></script>
+  <script src="js/tools/liquid-class-tuner.js?v=1bb20861a1"></script>
+
+  <script src="js/app.js?v=1bb20861a1"></script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+{
+ "coomassie-brilliant-blue-stain": {
+  "why": "<p>Coomassie Brilliant Blue R-250 is a triphenylmethane dye that binds proteins non-covalently, mainly through electrostatic attraction to basic residues (arginine, lysine, histidine) and hydrophobic interactions. In the staining solution, methanol and acetic acid have two jobs: they precipitate and fix the proteins in the gel so that they do not diffuse out, and they let the dye penetrate the gel matrix. The destain, the same mixture without dye, washes the unbound dye out of the acrylamide and leaves blue bands on a clear background. R-250 detects roughly 0.1&ndash;0.5 &micro;g of protein per band.</p>",
+  "example": "<p>A mini gel (8 &times; 7 cm) needs about 25&ndash;30 mL of stain, enough to float the gel in a staining box. Fifty millilitres of stain would be 0.05 g of R-250, 22.5 mL of methanol, 5 mL of glacial acetic acid and 22.5 mL of water, mixed in that order. Stain for 30&ndash;60 minutes with gentle rocking, pour the stain back into its bottle (it can be reused several times), then destain with 45% methanol and 10% acetic acid for 1&ndash;3 hours, changing the solution as it turns blue. A folded paper towel or sponge in the corner of the box absorbs free dye and speeds destaining.</p>",
+  "storage": "<p>The stain keeps for months at room temperature in a closed bottle; filter through paper to remove precipitated dye if there are particles. Destain solution is made fresh as needed and can be reused until it is blue. Store stained gels in water or 7% acetic acid in a sealed bag at 4&nbsp;&deg;C; photographs or scans are the lasting record. Methanol and acetic acid are flammable and corrosive; store them in appropriate cabinets.</p>",
+  "use": "<p>Image the gel on a white light box or a flatbed scanner in transmission mode, and quantify bands only within the linear range of the dye, which is narrower than that of fluorescent stains. Coomassie is a good check of a protein purification, of loading before a Western blot (for a duplicate gel) and for excising bands for mass spectrometry, although colloidal Coomassie (G-250) is more sensitive (down to about 10&ndash;30 ng) and avoids a methanol destain. Dispose of the waste as organic solvent waste and never down the drain.</p>",
+  "faq": [
+   [
+    "Why is the background of my gel still blue?",
+    "The destain was too short or exhausted. Change the destain solution several times and add a sponge or tissue to absorb the dye. A fixing step with 50% methanol and 10% acetic acid before staining also lowers background."
+   ],
+   [
+    "Can I stain a gel after transfer to a membrane?",
+    "Yes. After a Western transfer the gel retains any protein that did not transfer, and Coomassie staining shows how complete the transfer was. This is a useful check, but it cannot be used on the membrane itself."
+   ]
+  ]
+ },
+ "sds-page-running-buffer-10x": {
+  "why": "<p>The Laemmli system (Laemmli, 1970) uses a discontinuous buffer. The gel contains chloride (the leading ion) while the running buffer provides glycine (the trailing ion). In the stacking gel at pH 6.8 glycine is mostly neutral and slow, so the proteins concentrate in a thin band between the fast chloride front and the slow glycine front. Entering the resolving gel at pH 8.8, glycine becomes charged and speeds up, overtaking the proteins, which then separate by size in the SDS-coated state. The Tris provides the buffering at about pH 8.3, and SDS at 0.1% keeps the proteins denatured and uniformly negatively charged.</p>",
+  "example": "<p>A typical mini-gel tank holds about 700&ndash;1000 mL of 1&times; buffer. To make 1 L, add 100 mL of the 10&times; concentrate to 900 mL of deionised water and mix gently by inverting the bottle; do not stir vigorously, since SDS foams. The 1&times; buffer contains 25 mM Tris, 192 mM glycine and 0.1% SDS. For a 12% gel run at a constant 120 V, a mini gel takes about 60&ndash;90 minutes until the dye front reaches the bottom; use a constant current of about 20 mA per gel if you prefer constant-current runs.</p>",
+  "storage": "<p>Store the 10&times; stock at room temperature for months. SDS precipitates below about 15&nbsp;&deg;C, so a stock left in a cold room turns cloudy or solid; warm it before use and mix until it clears. The 1&times; buffer is best prepared on the day, although the buffer from one run can be used for a second gel of the same type if the run was short. Do not adjust the pH of the diluted buffer: the correct pH of about 8.3 comes from the ratio of Tris to glycine.</p>",
+  "use": "<p>Fill the inner chamber above the wells completely and the outer chamber to the level the manufacturer specifies; leakage between chambers disrupts the run. Run the gel cold if bands smile, and never run a gel with buffer that has been used for many gels, because the pH and the ion balance change and the bands blur. For small proteins (below about 15 kDa) a Tris-tricine system gives better resolution than this glycine system. Dispose of used buffer down the drain according to local rules unless it contains ethidium bromide or radioactivity.</p>",
+  "faq": [
+   [
+    "Can I add Tris-HCl to adjust the pH of the running buffer?",
+    "No. The pH of a correctly made Tris-glycine buffer is about 8.3 without adjustment, and adding acid or base changes the ionic composition and ruins the stacking."
+   ],
+   [
+    "Why do my bands smile?",
+    "The centre of the gel heats more than the edges. Lower the voltage, run in a cold room or with an ice pack, and make sure the buffer level is correct and the buffer fresh."
+   ]
+  ]
+ },
+ "western-transfer-buffer-10x": {
+  "why": "<p>Transfer buffer (Towbin et al., 1979) moves proteins out of the gel and onto a membrane under an electric field. Tris and glycine carry the current and hold the pH at about 8.3, where most proteins are negatively charged and migrate towards the anode. Methanol, added at 20% to the working solution, strips SDS from the proteins so they bind the membrane better, and shrinks the gel pores slightly, but it also reduces the elution of large proteins from the gel. The solution is made as a 10&times; Tris-glycine concentrate so that the methanol and any SDS are added fresh to each batch.</p>",
+  "example": "<p>A wet transfer tank for two mini gels holds about 1 L. Mix 100 mL of the 10&times; stock, 200 mL of methanol and 700 mL of water, in that order, and chill to 4&nbsp;&deg;C. Transfer at 100 V for 60 minutes with an ice pack, or at 30 V overnight at 4&nbsp;&deg;C. For large proteins above about 100 kDa reduce the methanol to 10% and add SDS to 0.05&ndash;0.1% (0.5&ndash;1 mL of 10% SDS in the litre); for small proteins below 20 kDa use a 0.2 &micro;m membrane and consider shortening the transfer.</p>",
+  "storage": "<p>Store the 10&times; Tris-glycine concentrate at room temperature; it contains no methanol and keeps for months. Make the 1&times; working buffer fresh, or at most reuse it once for a second transfer if you keep it cold. Because Tris-glycine supports microbial growth in a half-used bottle, do not reuse it after a few days. Methanol is toxic and flammable: use it in a ventilated area and dispose of it correctly.</p>",
+  "use": "<p>Soak the gel, filter papers and fibre pads in cold transfer buffer for 10 minutes, activate PVDF in methanol for 15&ndash;30 seconds before wetting in buffer (nitrocellulose needs no activation), and assemble the sandwich in the right order with the membrane between the gel and the anode. Roll out all bubbles. Check the transfer with a reversible stain such as Ponceau S, and, if needed, stain the gel afterwards with Coomassie to see what stayed behind. Semi-dry blotting uses the same buffer or a manufacturer-specific one and shorter times.</p>",
+  "faq": [
+   [
+    "Should I adjust the pH of transfer buffer?",
+    "No. Tris and glycine mixed in the right ratio give a pH near 8.3. Adding HCl to adjust would add chloride ions, increase the conductivity and the current, and cause heating."
+   ],
+   [
+    "Why is my transfer uneven or missing at the edges?",
+    "Common reasons are bubbles, a poorly assembled sandwich, dry pads, or heating that dried the edge. Soak everything in buffer, roll out bubbles, and keep the tank cold."
+   ]
+  ]
+ },
+ "ponceau-s-stain": {
+  "why": "<p>Ponceau S is a red diazo dye that binds reversibly to the positively charged amino groups of proteins and to non-polar regions in an acidic solution. Because the binding is non-covalent and weak, the dye washes out in water or in buffer, leaving the protein ready for antibody detection. The acetic acid (5%) keeps the dye protonated and the protein positively charged. Ponceau S detects roughly 100&ndash;250 ng of protein per band, enough to show whether the transfer worked and whether the lanes were loaded evenly.</p>",
+  "example": "<p>For 100 mL of stain weigh 0.1 g of Ponceau S, add 5 mL of glacial acetic acid and make up to 100 mL with water. After transfer, rinse the membrane briefly in water, cover it with the stain for 1&ndash;5 minutes with gentle shaking, then rinse with water until pink bands stand out against a white background. A 7 &times; 8 cm membrane needs 10&ndash;15 mL. Photograph or scan the stained membrane, mark the position of the marker bands with a pencil, and then wash with TBST for 5&ndash;10 minutes until the stain has gone.</p>",
+  "storage": "<p>The solution is stable at room temperature for months and can be reused several times; discard it when the colour has faded or it has become cloudy. Store it in a labelled bottle away from direct light. Acetic acid is corrosive and has a strong smell, so open the bottle in a ventilated area. Wash used stain and rinse water down the drain with plenty of water only if local rules allow; otherwise collect it as dilute acid waste.</p>",
+  "use": "<p>Ponceau S works on nitrocellulose and PVDF (rinse PVDF with a little methanol to remove background). Use the image of the stained membrane as a record of loading and, in the total-protein normalisation approach, as the denominator for quantification; the stain is quantitatively linear over a narrower range than fluorescent total-protein stains. Do not use it before a fluorescent detection if residual dye might interfere, and make sure it is fully removed before blocking. Fix any membrane you wish to re-stain by following the manufacturer&rsquo;s advice.</p>",
+  "faq": [
+   [
+    "Will Ponceau S stay on my membrane and block the antibody?",
+    "Not if you wash it out. Several washes in TBST or water remove it completely within 10 minutes; any faint pink remaining does not interfere with most antibodies."
+   ],
+   [
+    "Why can I see no bands with Ponceau S?",
+    "Possibly the transfer failed, too little protein was loaded (less than 100 ng per band), or the stain was too old. Check the gel for remaining protein with Coomassie."
+   ]
+  ]
+ },
+ "5-percent-milk-blocking": {
+  "why": "<p>A blocking solution covers the parts of the membrane that have no immobilised protein, so that the antibody binds only to the target and not to the plastic-like surface. Non-fat dried milk is a cheap mixture of proteins, mainly casein (about 80%) and whey proteins, that adsorbs to every free site on nitrocellulose or PVDF. Used at 5% in TBST it gives low background with most antibodies and HRP detection. The Tween 20 in TBST helps to remove loosely bound antibody. A smaller concentration (1&ndash;3%) is used for the antibody dilution when the signal is weak.</p>",
+  "example": "<p>For one mini blot, block with 15&ndash;20 mL of solution for 1 hour at room temperature on a shaker. To make 100 mL, weigh 5 g of non-fat dried milk into a beaker, add 100 mL of TBST gradually while stirring, and stir for 10&ndash;15 minutes. A lump-free solution is important, because undissolved particles stick to the membrane as specks; filter through a paper filter or coarse mesh if needed. For primary antibody dilution use 1&ndash;5% milk in TBST; a common choice is 5% milk for the primary at 1:1000, overnight at 4&nbsp;&deg;C.</p>",
+  "storage": "<p>Make the solution fresh on the day. It spoils quickly, because it is an ideal growth medium for bacteria; at 4&nbsp;&deg;C it keeps for two to three days at most. Do not add sodium azide if you use HRP-conjugated antibodies, because azide inhibits peroxidase. Stored powder should be kept dry in a tightly closed container.</p>",
+  "use": "<p>Milk is unsuitable in two cases. First, casein is a phosphoprotein, so anti-phosphoprotein antibodies (especially anti-phosphotyrosine) can bind it and give a high background; use BSA instead. Second, milk contains endogenous biotin and glycoproteins that interfere with streptavidin&ndash;biotin systems and lectin probes. Some antibodies also give weaker signal in milk because casein masks the epitope, which is easy to test by blocking in BSA and comparing. Use TBS rather than PBS if phosphoprotein detection is planned.</p>",
+  "faq": [
+   [
+    "Is milk or BSA better for blocking?",
+    "Milk is cheaper and works for most targets. BSA is the choice for phospho-specific antibodies, biotin-based detection, and antibodies that perform better in it; test both if the background is a problem."
+   ],
+   [
+    "Why does my membrane have black speckles?",
+    "Undissolved milk powder or aggregates in the blocker. Dissolve completely, filter the solution, and make it fresh."
+   ],
+   [
+    "Can I use a store-bought non-fat dry milk?",
+    "Yes, ordinary non-fat dry milk from the supermarket works for most antibodies and is far cheaper than the laboratory-branded products. Check that it contains no added sugar or flavourings, and keep the same brand across a series of experiments, since variation between brands can change the background."
+   ]
+  ]
+ },
+ "5-percent-bsa-blocking": {
+  "why": "<p>Bovine serum albumin is a single purified protein, so it coats the membrane with a defined, mostly inert layer. It does not contain casein or biotin, which makes it the standard blocker for phospho-specific antibodies, for streptavidin or avidin detection and for antibodies that cross-react with milk proteins. The fraction V grade is a common compromise between purity and price; &ldquo;protease-free&rdquo; or immunoglobulin-free grades prevent degradation of antibodies and avoid cross-reactivity with anti-bovine secondary antibodies.</p>",
+  "example": "<p>To make 50 mL of 5% BSA in TBST weigh 2.5 g of BSA, add it slowly to 40 mL of TBST on the surface so that it wets without clumping, and let it dissolve for 10&ndash;20 minutes without stirring too fast; then make up to 50 mL. Avoid vortexing, since BSA foams and denatures. If the recipe above includes sodium azide, 0.2 g per litre gives 0.02%, which is 10 mg for a 50 mL batch. Use 5% BSA to block for 1 hour at room temperature and 5% BSA in TBST for the primary antibody overnight at 4&nbsp;&deg;C.</p>",
+  "storage": "<p>Store at 4&nbsp;&deg;C for up to a week if it contains azide, and a few days if not; for longer storage freeze single-use aliquots at &minus;20&nbsp;&deg;C. Filter-sterilise through 0.22 &micro;m for longer use. Azide is toxic and forms explosive salts with metals in drains, so collect and dispose of it as chemical waste, and remember that it inhibits HRP: wash the membrane well before adding an HRP-conjugated secondary antibody, or leave azide out.</p>",
+  "use": "<p>The same primary antibody solution can often be reused two or three times if it contains azide and is stored at 4&nbsp;&deg;C, but each reuse lowers the effective concentration. BSA preparations vary between lots and suppliers, so if an experiment suddenly gives a high background, try a new lot. For total-protein normalisation, block as usual after the Ponceau S image. In fluorescent Western blotting, milk can fluoresce or quench some dyes, which is another reason to use BSA or a commercial blocker.</p>",
+  "faq": [
+   [
+    "Can I reuse my antibody solution in BSA?",
+    "Often yes, if it contains azide or is kept sterile at 4&nbsp;&deg;C, but the signal weakens each time. For quantitative work use fresh dilutions for every membrane."
+   ],
+   [
+    "Why is my BSA solution foamy and cloudy?",
+    "BSA denatures when shaken or vortexed. Let the powder dissolve by itself on the surface of the buffer, and mix gently by swirling or inverting."
+   ]
+  ]
+ },
+ "1m-dtt-stock": {
+  "why": "<p>Dithiothreitol is a small dithiol that reduces disulfide bonds in proteins and keeps cysteine side chains in the reduced state. When it reduces a disulfide, it is itself oxidised to a stable six-membered ring, which drives the reaction to completion. It keeps enzymes active, prevents the formation of intermolecular disulfide bridges during purification, and, at 50&ndash;100 mM in SDS sample buffer, breaks the disulfides that hold subunits together. Above pH 7 the thiolate form oxidises quickly, so the stock is made in dilute acetate at pH 5.2.</p>",
+  "example": "<p>To make 10 mL of 1 M DTT, weigh 1.543 g and dissolve in 10 mL of 10 mM sodium acetate pH 5.2, then dispense into 100 &micro;L aliquots. In use: for 1 mM DTT in 1 mL of enzyme buffer add 1 &micro;L; for 5 mM in a 20 &micro;L restriction digest add 0.1 &micro;L of a 1:10 dilution (1 &micro;L of stock plus 9 &micro;L of water, used at 1 &micro;L); for 100 mM in 100 &micro;L of Laemmli sample buffer add 10 &micro;L of stock. Protein samples are then heated to 70&ndash;95&nbsp;&deg;C for 5&ndash;10 minutes.</p>",
+  "storage": "<p>Store aliquots at &minus;20&nbsp;&deg;C, preferably for no more than a few months, and discard thawed leftovers. The half-life of DTT in solution depends on pH: it is of the order of 40 hours at pH 6.5, about 10 hours at pH 7.5 and roughly 1&ndash;2 hours at pH 8.5 at room temperature, so add it to buffers on the day of use, not in advance. Powder should be stored desiccated at &minus;20&nbsp;&deg;C. It has an unpleasant smell and is harmful: weigh it in a fume hood and wear gloves.</p>",
+  "use": "<p>Concentrations: 1&ndash;10 mM to keep enzymes reduced, 50&ndash;100 mM for complete reduction of disulfides in SDS-PAGE samples, and up to 10&ndash;20 mM for reducing antibodies before conjugation. DTT interferes with Ni-NTA columns (it reduces nickel) above about 1&ndash;5 mM, with maleimide chemistry (it competes with the thiol you want to label), and with some protein assays; TCEP is an alternative that is odourless, stable over a wider pH range and compatible with maleimides to a degree. Fresh DTT should always be used when reducing RNA samples for agarose gels with denaturants.</p>",
+  "faq": [
+   [
+    "How do I know whether my DTT has gone off?",
+    "If a reduced sample suddenly shows dimers in non-reducing-sensitive bands, or an enzyme has lost activity that DTT used to protect, the stock has probably oxidised. Make a new stock; there is no visible sign."
+   ],
+   [
+    "DTT or &beta;-mercaptoethanol?",
+    "Both reduce disulfides. DTT is effective at lower concentration, less volatile and less smelly, but less stable in solution; &beta;-mercaptoethanol (usually 2&ndash;5% in sample buffer) is cheaper and lasts longer but is volatile and toxic."
+   ]
+  ]
+ },
+ "10-percent-aps": {
+  "why": "<p>Ammonium persulfate (APS) is the source of the free radicals that start the polymerisation of acrylamide and bisacrylamide. In water it decomposes slowly into sulfate radicals; TEMED (tetramethylethylenediamine) acts as a catalyst, accelerating the formation of radicals, which then attack the acrylamide monomers and begin a chain reaction. The amounts of APS and TEMED therefore control how fast a gel sets: more of both gives a faster, less uniform gel with shorter pores, and too little prevents setting.</p>",
+  "example": "<p>Make 1 mL of 10% APS by dissolving 0.1 g in 1 mL of water. A 10 mL 12% resolving gel is 3.3 mL of water, 4.0 mL of 30% acrylamide/bis (29:1), 2.5 mL of 1.5 M Tris-HCl pH 8.8, 0.1 mL of 10% SDS, 0.1 mL of 10% APS and 4 &micro;L of TEMED. Add the APS and TEMED last, swirl once or twice, pour immediately and overlay with water-saturated isobutanol or water. The gel should polymerise in 20&ndash;30 minutes; if it takes much longer, or does not set at all, the APS is probably old.</p>",
+  "storage": "<p>Dissolved APS loses activity as it hydrolyses, so prepare a small volume weekly and store at 4&nbsp;&deg;C, or freeze 100&ndash;200 &micro;L aliquots at &minus;20&nbsp;&deg;C and thaw each once. The dry powder is hygroscopic, so keep the bottle tightly closed and dry; a powder that has caked has absorbed water and will give weak polymerisation. APS is an oxidiser and an irritant, and acrylamide monomer is a neurotoxin: wear gloves and avoid dust.</p>",
+  "use": "<p>For a given gel, the usual amounts are 0.05&ndash;0.1% APS and 0.05&ndash;0.1% TEMED of the gel volume. Increase them slightly if a cold room or a cold solution slows polymerisation, and reduce them if the gel sets before you can pour. Degassing the solution before adding APS removes oxygen, which inhibits polymerisation. The stacking gel uses the same amounts. After use, collect unpolymerised acrylamide as hazardous waste; fully polymerised gels are generally less hazardous but should still be handled with gloves.</p>",
+  "faq": [
+   [
+    "My gel won&rsquo;t polymerise. What should I check first?",
+    "Make a fresh APS solution, check that the TEMED is not old and oxidised (it turns yellow), degas the mix if the room is cold, and make sure the buffers have the right pH."
+   ],
+   [
+    "Can I use less APS to slow down the gel?",
+    "Yes, within limits. Lower amounts give a slower set and a more uniform gel, but too little leaves the top part unpolymerised."
+   ]
+  ]
+ },
+ "ctab-extraction-buffer": {
+  "why": "<p>The cetyltrimethylammonium bromide (CTAB) method was introduced for plant DNA (Doyle and Doyle, 1987). CTAB is a cationic detergent that disrupts membranes and forms complexes with nucleic acids. At a high salt concentration (1.4 M NaCl), polysaccharides stay in solution and DNA&ndash;CTAB complexes remain soluble, so chloroform extraction removes proteins and lipids and leaves the DNA in the aqueous phase. Tris buffers the pH, EDTA chelates magnesium and protects DNA from nucleases, PVP binds phenolic compounds, and &beta;-mercaptoethanol, added fresh, prevents oxidation of those polyphenols.</p>",
+  "example": "<p>For one extraction, grind about 100 mg of leaf tissue in liquid nitrogen, add 700 &micro;L of pre-warmed (65&nbsp;&deg;C) CTAB buffer containing 0.2% &beta;-mercaptoethanol (1.4 &micro;L per sample), mix and incubate at 65&nbsp;&deg;C for 30&ndash;60 minutes with occasional inversion. Extract with an equal volume of chloroform:isoamyl alcohol 24:1, centrifuge at 12,000 &times; g for 10 minutes, collect the upper phase, precipitate with 0.7 volume of isopropanol, wash the pellet with 70% ethanol and dissolve it in TE or water. Treat with RNase A to remove RNA, and check the 260/280 and 260/230 ratios.</p>",
+  "storage": "<p>The buffer without &beta;-mercaptoethanol is stable at room temperature for months. CTAB crystallises below about 15&nbsp;&deg;C, so if the bottle has precipitated, warm it to 65&nbsp;&deg;C until clear before use. Add &beta;-mercaptoethanol (or DTT) to the aliquot you will use that day, in a fume hood, since it oxidises and smells. Autoclaving is not required for most uses, but it does not hurt the buffer.</p>",
+  "use": "<p>CTAB is a good choice for plants, fungi, algae and bacteria rich in polysaccharides or polyphenols, where column kits clog or yield brown, inhibitory DNA. Adjusting the NaCl concentration or adding PVP-40 and sodium sulfite can help with particularly difficult tissue. A second chloroform step improves purity, and a high-salt precipitation can remove polysaccharide contamination. Chloroform and &beta;-mercaptoethanol are hazardous: work in a fume hood and dispose of waste according to institutional rules.</p>",
+  "faq": [
+   [
+    "Why is my DNA brown or gummy after CTAB extraction?",
+    "Phenolics have oxidised or polysaccharides have co-precipitated. Increase the &beta;-mercaptoethanol and PVP, work quickly with frozen tissue, and consider a higher NaCl concentration or an additional chloroform extraction."
+   ],
+   [
+    "Why must the CTAB buffer be warm?",
+    "CTAB comes out of solution at room temperature or below, giving a cloudy, uneven buffer. Warming to 65&nbsp;&deg;C redissolves it and also improves lysis."
+   ]
+  ]
+ },
+ "te-buffer-1x": {
+  "why": "<p>DNA in unbuffered water slowly becomes acidic as dissolved carbon dioxide lowers the pH, and acid hydrolysis damages DNA, particularly through depurination below pH 5. Tris at 10 mM holds the pH near 8.0, where DNA is stable and the bases remain in their usual form. EDTA at 1 mM binds divalent cations such as Mg<sup>2+</sup> and Ca<sup>2+</sup>, which the DNases that contaminate most laboratory solutions need, so the DNA is protected from enzymatic degradation. The buffer is therefore both a diluent and a preservative.</p>",
+  "example": "<p>To make 50 mL, mix 0.5 mL of 1 M Tris-HCl pH 8.0, 0.1 mL of 0.5 M EDTA pH 8.0 and 49.4 mL of sterile water. For a 1 L stock use 10 mL and 2 mL as in the table. For &ldquo;low TE&rdquo; with 0.1 mM EDTA, use 0.02 mL of the EDTA stock per 50 mL; low TE is used for DNA that will go into PCR or sequencing library preparation, because EDTA at 1 mM can inhibit enzymes that need magnesium. Resuspend a primer lyophilisate to 100 &micro;M in 100 &micro;L of TE for every 10 nmol.</p>",
+  "storage": "<p>Autoclave or filter-sterilise and store at room temperature in a sealed bottle for up to a year. Take out aliquots with a sterile pipette, and discard TE that has become cloudy. DNA in TE at 4&nbsp;&deg;C is stable for weeks to months; for long-term storage keep it at &minus;20&nbsp;&deg;C or &minus;80&nbsp;&deg;C in small aliquots to avoid repeated freeze&ndash;thaw. RNA is stored in nuclease-free water or in a citrate or TE buffer at pH 7&ndash;7.5, as RNA hydrolyses faster at alkaline pH.</p>",
+  "use": "<p>Use TE to dilute plasmids, resuspend oligonucleotides and genomic DNA, and elute DNA from silica columns when it will be stored. For downstream steps that need free magnesium, such as PCR, restriction digests or ligation, remember that the EDTA from the sample carries over; typical volumes of 1&ndash;2 &micro;L in a 20&ndash;50 &micro;L reaction are acceptable, while larger additions need extra MgCl<sub>2</sub> or a switch to low TE or water. Check the pH of a new batch with a meter, since an acid-contaminated stock lowers the pH over time.</p>",
+  "faq": [
+   [
+    "TE buffer or water for storing DNA?",
+    "TE is better for long-term storage at 4&nbsp;&deg;C because it buffers pH and inhibits nucleases. Water is acceptable when you need the DNA free of EDTA and will use it quickly or keep it frozen."
+   ],
+   [
+    "What does pH 8.0 do for DNA?",
+    "At pH 8, DNA is stable against hydrolysis and denaturation, and the phosphate backbone remains negatively charged and soluble. Below pH 7 it is increasingly prone to depurination; above 9 it can denature."
+   ]
+  ]
+ }
+}

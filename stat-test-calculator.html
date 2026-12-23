@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Statistical Test Analyzer: t Test &amp; ANOVA | Xook</title>
+  <meta name="description" content="Check normality and equal variance, get a test recommendation, then run t tests, Mann-Whitney, ANOVA, Kruskal-Wallis, Tukey, Dunnett or two-way ANOVA. Runs in your browser.">
+  <link rel="canonical" href="https://xook.uk/stat-test-calculator">
+  
+  <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
+  <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xook">
+  <meta property="og:title" content="Statistical Test Analyzer: t Test &amp; ANOVA | Xook">
+  <meta property="og:description" content="Check normality and equal variance, get a test recommendation, then run t tests, Mann-Whitney, ANOVA, Kruskal-Wallis, Tukey, Dunnett or two-way ANOVA. Runs in your browser.">
+  <meta property="og:url" content="https://xook.uk/stat-test-calculator">
+  <meta property="og:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Statistical Test Analyzer: t Test &amp; ANOVA | Xook">
+  <meta name="twitter:description" content="Check normality and equal variance, get a test recommendation, then run t tests, Mann-Whitney, ANOVA, Kruskal-Wallis, Tukey, Dunnett or two-way ANOVA. Runs in your browser.">
+  <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xook">
+  <link rel="stylesheet" href="css/app.css?v=1bb20861a1">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Stat Test Analyzer (Xook)","url":"https://xook.uk/stat-test-calculator","inLanguage":"en","keywords":"statistics hypothesis test t test welch student paired mann whitney wilcoxon anova welch anova kruskal wallis tukey dunnett dunn games howell shapiro wilk normality levene brown forsythe two-way anova post hoc multiple comparisons p value significance asterisk bracket violin box scatter bar","description":"Check normality and equal variance, get a test recommendation, then run t tests, Mann-Whitney, ANOVA, Kruskal-Wallis, Tukey, Dunnett or two-way ANOVA. Runs in your browser.","softwareVersion":"5.6.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Checks normality and variance, recommends a t test, ANOVA or rank test with post-hoc comparisons, and draws the figure with P values.","Data & plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Data & plots","item":"https://xook.uk/#cat-data-plots"},{"@type":"ListItem","position":3,"name":"Stat Test Analyzer","item":"https://xook.uk/stat-test-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which test should I use for two groups?","acceptedAnswer":{"@type":"Answer","text":"Use an unpaired t test when the values within each group are roughly bell-shaped, Welch&rsquo;s version when the spreads differ, a paired test when the same subjects were measured twice, and a rank test (Mann&ndash;Whitney or Wilcoxon) when the values are clearly skewed or ordinal. The advisor on this page applies exactly that logic and shows the reasons."}},{"@type":"Question","name":"Should I test normality before every t test?","acceptedAnswer":{"@type":"Answer","text":"A normality test with fewer than about eight values per group has little power, so a pass does not show that the data are normal. Use the check together with the design, the plotted points and prior knowledge of the measurement. Welch&rsquo;s t test is a safe default for unpaired data because it does not need equal variances."}},{"@type":"Question","name":"Why does the Mann&ndash;Whitney P value never go below 0.05 for small groups?","acceptedAnswer":{"@type":"Answer","text":"With three values in each group there are only 20 possible arrangements, so the smallest two-sided exact P value is 0.1. The same limit applies to a Wilcoxon signed-rank test with five pairs (0.0625). The page warns you when the sample is too small for a test to reach significance."}},{"@type":"Question","name":"What is the difference between Tukey, Dunnett and Dunn?","acceptedAnswer":{"@type":"Answer","text":"Tukey&rsquo;s test compares every pair of means after an ANOVA. Dunnett&rsquo;s test compares each group only with a control, which gives it more power for that smaller set of questions. Dunn&rsquo;s test is the rank-based counterpart used after Kruskal&ndash;Wallis."}},{"@type":"Question","name":"Are the P values the same as in R or Python?","acceptedAnswer":{"@type":"Answer","text":"The tests are checked against SciPy and statsmodels in the project&rsquo;s test suite. Tukey, Games&ndash;Howell and Dunnett P values are computed by numerical integration and agree to about six decimals with SciPy&rsquo;s studentized range distribution and, for Dunnett, to within its Monte Carlo error."}},{"@type":"Question","name":"How are paired data entered?","acceptedAnswer":{"@type":"Answer","text":"Put the two conditions in two columns and tick the paired box. Row 1 of the first column is paired with row 1 of the second, so both columns need the same number of values. The figure draws a line for each pair."}},{"@type":"Question","name":"Can I test qPCR, flow cytometry or plate reader results?","acceptedAnswer":{"@type":"Answer","text":"Yes. The FCS analyzer, the qPCR plate analyzer, the plate reader analyzer and the gel densitometry tool each have a Send to Stat Test button. Replicates are identified from the sample names, and the page tells you how the groups were formed."}},{"@type":"Question","name":"Is my data uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Every calculation and the figure are produced in your browser and nothing is sent to a server."}},{"@type":"Question","name":"What does the adjusted P value mean?","acceptedAnswer":{"@type":"Answer","text":"It is the P value after accounting for how many comparisons were made together, so that the chance of one or more false positives across the family stays at the stated level. Compare the adjusted value, not the raw one, with 0.05."}},{"@type":"Question","name":"Can I enter unequal group sizes?","acceptedAnswer":{"@type":"Answer","text":"Yes. Columns may have different numbers of values. Paired designs need equal numbers because values are matched by row."}},{"@type":"Question","name":"How do I show asterisks instead of exact P values?","acceptedAnswer":{"@type":"Answer","text":"Set P values to Asterisks. The key (* P &lt; 0.05, ** P &lt; 0.01, *** P &lt; 0.001, **** P &lt; 0.0001) is added to the legend that Copy Legend writes."}},{"@type":"Question","name":"Which figure sizes can I export?","acceptedAnswer":{"@type":"Answer","text":"Use the Appearance panel to pick a Nature, Cell, Science, PNAS or Elsevier width. The export bar saves SVG with live text, PNG at 300, 600 or 1,000 dpi and a Source Data (.csv) file."}}]}]</script>
+  <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
+  <script>if(!location.hash)history.replaceState(null,"","#/stat-test");</script>
+</head>
+<body>
+  <!-- GENERATED by scripts/build-pages.mjs from scripts/page-template.html. Edit the template, not this file. -->
+  <div id="app"></div>
+  <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
+
+  <article id="page-info" class="page-info" data-tool="stat-test">
+    <h1 class="seo-h1">Stat Test Analyzer: t Test, ANOVA and Post-Hoc P Values with Assumption Checks</h1>
+    <h2>About the Stat Test Analyzer tool</h2>
+    <p>Checks normality and variance, recommends a t test, ANOVA or rank test with post-hoc comparisons, and draws the figure with P values.</p>
+    <h3>How each test is calculated and where it stops being valid</h3>
+    <p><b>Assumption checks.</b> Normality is tested group by group with the Shapiro&ndash;Wilk test (on the paired differences when the design is paired). W is computed from Royston&rsquo;s polynomial approximation to the expected normal order statistics, and its P value from Royston&rsquo;s normal transformation of ln(1&nbsp;&minus;&nbsp;W); this is valid for 3 to 5,000 values. Equal variances are checked with the Brown&ndash;Forsythe test, which is Levene&rsquo;s test applied to absolute deviations from each group&rsquo;s median and is less sensitive to skew than the version based on the mean.</p><p><b>Advisor.</b> With two independent groups the advisor proposes Student&rsquo;s t test when no group departs from normality and the variances look equal, Welch&rsquo;s t test when the variances differ, and the Mann&ndash;Whitney U test when a group departs from normality. For paired data it proposes the paired t test, or the Wilcoxon signed-rank test when the differences depart from normality. With three or more groups it proposes one-way ANOVA with Tukey comparisons, Welch&rsquo;s ANOVA with Games&ndash;Howell comparisons, or Kruskal&ndash;Wallis with Dunn comparisons by the same logic. Every choice can be overridden, and the page says when you have overridden it.</p><p><b>Two groups.</b> The t statistic is the difference in means divided by its standard error; Welch&rsquo;s degrees of freedom follow the Welch&ndash;Satterthwaite equation. The 95% confidence interval of the difference uses the same t distribution. The Mann&ndash;Whitney P value is exact (the full distribution of U is enumerated) when there are no ties and the two groups hold 40 values or fewer in total, and otherwise the normal approximation with a tie correction and a continuity correction of 0.5. The Wilcoxon signed-rank P value is exact for up to 50 non-zero differences without ties and is otherwise approximated in the same way.</p><p><b>Three or more groups.</b> One-way ANOVA compares the between-group and within-group mean squares. Welch&rsquo;s ANOVA weights each group by n/s&sup2; and corrects the denominator degrees of freedom; the Brown&ndash;Forsythe ANOVA divides the between-group sum of squares by a variance-weighted error term. Kruskal&ndash;Wallis ranks all values together, corrects H for ties and refers it to the chi-square distribution. Tukey&ndash;Kramer P values come from the studentized range distribution with the pooled error, Games&ndash;Howell uses each pair&rsquo;s own variances and Welch degrees of freedom, Dunnett&rsquo;s P values use the exact multivariate t distribution for any group sizes, and Dunn&rsquo;s test compares mean ranks with Holm or Bonferroni adjustment.</p><p><b>Two factors.</b> Factor A, factor B and their interaction are tested with a Type III two-way ANOVA using sum-to-zero coding, which equals the classical table when every cell has the same number of values. Simple effects are compared with the pooled error term and a &Scaron;&iacute;d&aacute;k, Tukey or Bonferroni adjustment over the family of comparisons listed together.</p><p class="note">Scope: the studentized range and multivariate t probabilities are computed by numerical integration to about six decimal places; Kruskal&ndash;Wallis, Dunn and the large-sample rank tests are approximations that are rough below about five values per group; the normality and variance checks cannot confirm an assumption when a group holds fewer than eight values. Repeated-measures designs with three or more conditions and mixed models are not covered.</p>
+    <h3>Which test should I use for two groups?</h3>
+    <p>Use an unpaired t test when the values within each group are roughly bell-shaped, Welch&rsquo;s version when the spreads differ, a paired test when the same subjects were measured twice, and a rank test (Mann&ndash;Whitney or Wilcoxon) when the values are clearly skewed or ordinal. The advisor on this page applies exactly that logic and shows the reasons.</p>
+    <h3>Should I test normality before every t test?</h3>
+    <p>A normality test with fewer than about eight values per group has little power, so a pass does not show that the data are normal. Use the check together with the design, the plotted points and prior knowledge of the measurement. Welch&rsquo;s t test is a safe default for unpaired data because it does not need equal variances.</p>
+    <h3>Why does the Mann&amp;ndash;Whitney P value never go below 0.05 for small groups?</h3>
+    <p>With three values in each group there are only 20 possible arrangements, so the smallest two-sided exact P value is 0.1. The same limit applies to a Wilcoxon signed-rank test with five pairs (0.0625). The page warns you when the sample is too small for a test to reach significance.</p>
+    <h3>What is the difference between Tukey, Dunnett and Dunn?</h3>
+    <p>Tukey&rsquo;s test compares every pair of means after an ANOVA. Dunnett&rsquo;s test compares each group only with a control, which gives it more power for that smaller set of questions. Dunn&rsquo;s test is the rank-based counterpart used after Kruskal&ndash;Wallis.</p>
+    <h3>Are the P values the same as in R or Python?</h3>
+    <p>The tests are checked against SciPy and statsmodels in the project&rsquo;s test suite. Tukey, Games&ndash;Howell and Dunnett P values are computed by numerical integration and agree to about six decimals with SciPy&rsquo;s studentized range distribution and, for Dunnett, to within its Monte Carlo error.</p>
+    <h3>How are paired data entered?</h3>
+    <p>Put the two conditions in two columns and tick the paired box. Row 1 of the first column is paired with row 1 of the second, so both columns need the same number of values. The figure draws a line for each pair.</p>
+    <h3>Can I test qPCR, flow cytometry or plate reader results?</h3>
+    <p>Yes. The FCS analyzer, the qPCR plate analyzer, the plate reader analyzer and the gel densitometry tool each have a Send to Stat Test button. Replicates are identified from the sample names, and the page tells you how the groups were formed.</p>
+    <h3>Is my data uploaded?</h3>
+    <p>No. Every calculation and the figure are produced in your browser and nothing is sent to a server.</p>
+    <h3>What does the adjusted P value mean?</h3>
+    <p>It is the P value after accounting for how many comparisons were made together, so that the chance of one or more false positives across the family stays at the stated level. Compare the adjusted value, not the raw one, with 0.05.</p>
+    <h3>Can I enter unequal group sizes?</h3>
+    <p>Yes. Columns may have different numbers of values. Paired designs need equal numbers because values are matched by row.</p>
+    <h3>How do I show asterisks instead of exact P values?</h3>
+    <p>Set P values to Asterisks. The key (* P &lt; 0.05, ** P &lt; 0.01, *** P &lt; 0.001, **** P &lt; 0.0001) is added to the legend that Copy Legend writes.</p>
+    <h3>Which figure sizes can I export?</h3>
+    <p>Use the Appearance panel to pick a Nature, Cell, Science, PNAS or Elsevier width. The export bar saves SVG with live text, PNG at 300, 600 or 1,000 dpi and a Source Data (.csv) file.</p>
+    <h2>Worked example</h2>
+    <p>Take the example data: control 100.2, 94.8, 103.5, 97.1, 101.9, 96.4 (mean 99.0, SD 3.4), low dose 118.4, 121.9, 112.6, 125.3, 116.0, 120.7 (mean 119.2, SD 4.5) and high dose 146.1, 152.7, 139.8, 149.4, 158.2, 143.5 (mean 148.3, SD 6.6). The ANOVA gives F(2,&nbsp;15)&nbsp;=&nbsp;146.3, P&nbsp;&lt;&nbsp;0.0001. Tukey comparisons give adjusted P values of 0.000013 for control against low dose, 0.0000000001 for control against high dose and 0.00000013 for low against high dose. For the two-group case, Welch&rsquo;s t test on control and low dose gives t(9.32)&nbsp;=&nbsp;&minus;8.75, P&nbsp;=&nbsp;0.0000085, with a 95% confidence interval of the difference of &minus;25.4 to &minus;15.0. The Mann&ndash;Whitney test on the same two groups separates them completely (U&nbsp;=&nbsp;0) and its exact two-sided P value is 0.0022, which is the smallest value possible for six against six.</p><p>The figure draws every point with the group mean and the error bars you choose, and puts a bracket over each significant pair, labelled either with the exact P value or with asterisks. The Source Data (.csv) button writes the raw values, group statistics and every P value, so the figure can be rebuilt by someone else.</p>
+    <h2>Notes and limits</h2>
+    <p>The P value of a test answers one narrow question: how surprising would a difference this large, or larger, be if the groups came from the same population? It does not give the size or importance of the difference, which is why the page reports the mean difference and its confidence interval for t tests. Report effect sizes and n alongside P values, and say whether replicates are independent biological samples or repeated measurements of one sample, because treating technical replicates as independent inflates n and makes P values too small.</p><p>The checks of normality and equal variance are screening tools. They fail to flag problems in small groups and flag trivial departures in very large ones, so the advisor wording is a recommendation, not a rule. If the data are counts, proportions or ratios, consider transforming them (for example to logarithms) before testing; fold changes are better tested on the log scale or, for qPCR, on &Delta;Ct.</p><p>Unequal group sizes are allowed in every test. A group with a single value can be plotted but cannot take part in a t test, and the page marks it. Designs with repeated measures on three or more conditions, covariates, or random effects need a model this page does not fit.</p>
+    <h2>A typical bench scenario</h2>
+    <p>Load the example: three groups of six values (control, low dose and high dose). The Shapiro&ndash;Wilk P values are all above 0.5 and the Brown&ndash;Forsythe test gives P&nbsp;=&nbsp;0.32, so the advisor recommends one-way ANOVA with Tukey comparisons. Switch the post-hoc option to Dunnett and the control becomes the reference for two comparisons. Then change the test to Kruskal&ndash;Wallis to see how the rank-based result and the Dunn table differ, and press Copy Methods for a paragraph that matches whatever is on screen.</p>
+    <h2>A short decision path for choosing a test</h2>
+    <h3>Start from the design, not the P value</h3><p>Decide first whether the groups are independent or paired, and how many there are. Independent groups with one measurement per subject use the unpaired family; the same subject measured twice or matched animals use the paired family; two factors crossed with each other need a two-way analysis. Choosing the test after seeing which one gives the smaller P value inflates the false-positive rate.</p><h3>Then look at the data</h3><p>Plot every point. Check whether each group is roughly symmetric, whether any value sits far from the rest and whether the spreads are similar. The Shapiro&ndash;Wilk and Brown&ndash;Forsythe results on this page support that look but cannot replace it, particularly with fewer than eight values per group.</p><h3>Correct for the number of questions</h3><p>Every extra comparison raises the chance of at least one false positive. Run one omnibus test, then use a post-hoc procedure that adjusts for the number of comparisons: Tukey for all pairs, Dunnett against a control, Games&ndash;Howell when variances differ and Dunn for ranks. Report the adjusted P values, the test and n per group.</p>
+    <h2>Guides that use this tool</h2>
+    <p><a href="guide-biostatistics-test-selection.html">Choosing a Statistical Test: Normality, Welch vs Student t Test &amp; Multiple Comparisons</a><br><a href="guide-kaplan-meier-survival-analysis.html">Kaplan-Meier Survival Analysis: Censoring, Log-Rank Test &amp; Hazard Ratio</a><br><a href="guide-roc-curve-auc-biomarkers.html">ROC Curves &amp; AUC for Biomarkers: DeLong Intervals, Youden Cutoff &amp; Predictive Values</a></p>
+    <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
+    <h2>More data &amp; plots tools</h2>
+    <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enrichment-plot-calculator">Enrichment dot &amp; bar plot</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="fcs-viewer-calculator">FCS flow cytometry analyzer</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="survival-analysis-calculator">Kaplan-Meier Survival Analysis</a> · <a href="figure-assembler-calculator">Multi-panel figure assembler</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="roc-auc-calculator">ROC Curve &amp; AUC Analyzer</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="stdcurve-calculator">Standard curve</a> · <a href="upset-plot-calculator">UpSet plot</a> · <a href="blot-composer-calculator">Western blot panel composer</a></p>
+    <h2>Often used with</h2>
+    <p><a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="qpcr-plate-calculator">Multi-gene qPCR plate analyzer</a> · <a href="fcs-viewer-calculator">FCS flow cytometry analyzer</a> · <a href="plate-reader-analyzer-calculator">Plate reader analyzer</a> · <a href="gel-densitometry-calculator">Gel densitometry</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="survival-analysis-calculator">Kaplan-Meier Survival Analysis</a> · <a href="roc-auc-calculator">ROC Curve &amp; AUC Analyzer</a></p>
+  </article>
+
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
+  <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
+  <script src="js/version.js?v=1bb20861a1"></script>
+  <script src="js/lib/units.js?v=1bb20861a1"></script>
+  <script src="js/lib/legacy-keys.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-log.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench-mode.js?v=1bb20861a1"></script>
+  <script src="js/lib/bench.js?v=1bb20861a1"></script>
+  <script src="js/lib/command-palette.js?v=1bb20861a1"></script>
+  <script src="js/lib/feedback.js?v=1bb20861a1"></script>
+  <script src="js/lib/guardrails.js?v=1bb20861a1"></script>
+  <script src="js/lib/labdata.js?v=1bb20861a1"></script>
+  <script src="js/lib/methods-cite.js?v=1bb20861a1"></script>
+  <script src="js/lib/nucleic.js?v=1bb20861a1"></script>
+  <script src="js/lib/onboarding.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-payloads.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe-units.js?v=1bb20861a1"></script>
+  <script src="js/lib/pipe.js?v=1bb20861a1"></script>
+  <script src="js/lib/plate.js?v=1bb20861a1"></script>
+  <script src="js/lib/qr.js?v=1bb20861a1"></script>
+  <script src="js/lib/quick-guide.js?v=1bb20861a1"></script>
+  <script src="js/lib/seq.js?v=1bb20861a1"></script>
+  <script src="js/lib/share.js?v=1bb20861a1"></script>
+  <script src="js/lib/solutions.js?v=1bb20861a1"></script>
+  <script src="js/lib/star-counts.js?v=1bb20861a1"></script>
+  <script src="js/lib/testimonials.js?v=1bb20861a1"></script>
+  <script src="js/lib/tubes.js?v=1bb20861a1"></script>
+  <script src="js/ui.js?v=1bb20861a1"></script>
+  <script src="js/icons.js?v=1bb20861a1"></script>
+  <script src="js/ads.js?v=1bb20861a1"></script>
+  <script src="js/store.js?v=1bb20861a1"></script>
+  <script src="js/tools-manifest.js?v=1bb20861a1"></script>
+
+  <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
+  <script src="js/lib/plot.js?v=1bb20861a1"></script>
+  <script src="js/lib/stats.js?v=1bb20861a1"></script>
+  <script src="js/lib/biostats.js?v=1bb20861a1"></script>
+  <script src="js/lib/figui.js?v=1bb20861a1"></script>
+  <script src="js/lib/grid.js?v=1bb20861a1"></script>
+  <script src="js/lib/datatable.js?v=1bb20861a1"></script>
+  <script src="js/tools/stat-test.js?v=1bb20861a1"></script>
+
+  <script src="js/app.js?v=1bb20861a1"></script>
+</body>
+</html>

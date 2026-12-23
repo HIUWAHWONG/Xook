@@ -359,8 +359,8 @@
  },
  "ripa-lysis-buffer": {
   "h1": "RIPA Lysis Buffer Recipe",
-  "title": "RIPA Lysis Buffer Recipe (with Inhibitor Notes) | Xook",
-  "description": "How to make RIPA buffer: Tris, NaCl, NP-40, deoxycholate and SDS for 100 mL, 500 mL and 1 L, and when to add protease and phosphatase inhibitors.",
+  "title": "RIPA Lysis Buffer Recipe & Protease Inhibitor Dilution Calculator | Xook",
+  "description": "Complete 1X RIPA lysis buffer formulation plus instant 100X protease/phosphatase inhibitor dilution calculator.",
   "intro": "<p>A strong lysis buffer for whole-cell extracts, including most membrane and some nuclear proteins.</p>",
   "rows": [
    [
@@ -893,9 +893,9 @@
    ],
    [
     "5M NaOH, approx.",
-    "6 mL",
-    "30 mL",
-    "60 mL"
+    "8 mL",
+    "40 mL",
+    "80 mL"
    ],
    [
     "Water, to",

@@ -196,7 +196,8 @@ await p.close();
 
 p = await open("gel-densitometry");
 await p.getByRole("button", { name: "Paste CSV/TSV" }).click();
-await p.fill("textarea.dt-text", ["Control\t255\t200", "Control\t250\t198", "Treated\t255\t201", "Treated\t254\t199"].join("\n"));
+await p.fill("textarea.dt-text", ["L1\tControl\tTarget\t255\t0", "L1\tControl\tGAPDH\t200\t0", "L2\tControl\tTarget\t250\t0", "L2\tControl\tGAPDH\t198\t0",
+  "L3\tTreated\tTarget\t255\t0", "L3\tTreated\tGAPDH\t201\t0", "L4\tTreated\tTarget\t254\t0", "L4\tTreated\tGAPDH\t199\t0"].join("\n"));
 await p.waitForTimeout(500);
 check("gel-densitometry", "saturated bands", await body(p), /saturated/i);
 await p.close();
@@ -714,7 +715,7 @@ check("dilution", "the dock counts the tube", await p.locator(".tubes-btn").text
 await p.goto(`${base}/index.html#/pcr-mix`, { waitUntil: "domcontentloaded" });
 await p.waitForTimeout(1200);
 // A second tube in a unit no field here offers: with both on the rack, the highlight has to choose.
-await p.evaluate(() => window.XK.tubes.add({ value: "5400", unit: "bp", name: "Vector" }));
+await p.evaluate(() => window.XK.tubes.add({ value: "5400", unit: "mM", name: "Vector" }));
 await p.locator(".tubes-btn").click();
 await p.waitForTimeout(250);
 const rows = await p.locator(".tube-row").count();
@@ -838,7 +839,7 @@ await rf.close();
   await lp.waitForTimeout(300);
   await lp.locator(".formula-log").click();
   check("bench-log", "the button confirms with Logged", await lp.locator(".formula-log").textContent(), /Logged/);
-  check("bench-log", "the dock counts the entry", await lp.locator(".log-btn").textContent(), /Log \(1\)/);
+  check("bench-log", "the dock counts the entry", await lp.locator(".log-btn").textContent(), /Bench Log \(1\)/);
   await lp.locator(".log-btn").click();
   await lp.waitForTimeout(200);
   const drawer = await lp.locator(".log-panel").innerText();
@@ -846,9 +847,19 @@ await rf.close();
   const md = await lp.evaluate(() => window.XK.benchLog.toMarkdown());
   check("bench-log", "the Markdown carries the inputs block", md, /\*\*Inputs\*\*[\s\S]*Final volume \(V2\): 250 µL/);
   if (await lp.locator(".log-eln").isDisabled()) { console.log("  !! bench-log / Copy for ELN must be enabled with an entry"); bad++; }
+  // Quick Guide: shown on the first open, Escape closes it before the panel, the pill brings it back, Got it remembers.
+  check("bench-log", "the guide opens by itself on the first visit", String(await lp.locator(".log-panel .guide-card").count()), /^1$/);
+  check("bench-log", "the pill reports expanded", await lp.locator(".log-panel .guide-pill").getAttribute("aria-expanded"), /true/);
+  await lp.keyboard.press("Escape");
+  await lp.waitForTimeout(100);
+  check("bench-log", "Escape closes the guide first", String(await lp.locator(".log-panel .guide-card").count()) + (await lp.locator(".log-panel").isVisible()), /^0true$/);
+  await lp.locator(".log-panel .guide-pill").click();
+  check("bench-log", "the pill reopens the guide", await lp.locator(".log-panel .guide-card .guide-title").textContent(), /Welcome to Bench Log/);
+  await lp.locator(".log-panel .guide-ok").click();
+  check("bench-log", "Got it is remembered", await lp.evaluate(() => localStorage.getItem("xk.help.benchlog")), /^1$/);
   await lp.locator(".log-panel .log-del").click();
   await lp.waitForTimeout(200);
-  check("bench-log", "deleting the entry resets the count", await lp.locator(".log-btn").textContent(), /^\s*Log\s*$/);
+  check("bench-log", "deleting the entry resets the count", await lp.locator(".log-btn").textContent(), /^\s*Bench Log\s*$/);
   await lp.close();
 }
 
@@ -980,6 +991,29 @@ await rf.close();
   const overflow = await mp.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 1) { console.log(`  !! datatable / the page scrolls sideways by ${overflow}px at 375px`); bad++; } else console.log("  ok datatable / no sideways overflow at 375px");
   await mctx.close();
+}
+
+{
+  // Survival and ROC tools: sample loads, an unusable row is reported, the cutoff slider and the direction menu act.
+  const sp = await open("survival-analysis");
+  const km = async () => sp.locator(".fig-stage svg").first().evaluate((s) => s.textContent);
+  if (!/Number at risk/.test(await km())) { console.log("  !! survival / the number-at-risk table is missing"); bad++; } else console.log("  ok survival / number at risk is drawn");
+  await sp.getByRole("button", { name: "Sample: cohort PFS" }).click(); await sp.waitForTimeout(300);
+  if (!/Standard/.test(await km()) || !/Time \(months\)/.test(await km())) { console.log("  !! survival / the PFS sample did not load"); bad++; } else console.log("  ok survival / the second sample loads with its time unit");
+  await sp.getByLabel("Number at risk table").uncheck(); await sp.waitForTimeout(200);
+  if (/Number at risk/.test(await km())) { console.log("  !! survival / the number-at-risk table stayed"); bad++; } else console.log("  ok survival / the number-at-risk table can be hidden");
+  await sp.getByLabel("Report survival at time").fill("12"); await sp.waitForTimeout(300);
+  if (!/S\(12\)/.test(await sp.locator(".card").filter({ hasText: "Survival by group" }).first().innerText())) { console.log("  !! survival / survival at a time is missing"); bad++; } else console.log("  ok survival / survival at a chosen time is reported");
+  await sp.close();
+  const rp = await open("roc-auc");
+  const auc = async () => (await rp.locator(".card").filter({ hasText: "Area under the curve" }).first().innerText());
+  if (!/0\.928/.test(await auc())) { console.log("  !! roc / the sample AUC is not 0.928"); bad++; } else console.log("  ok roc / the sample AUC is 0.928");
+  await rp.getByLabel("Direction").selectOption("lower"); await rp.waitForTimeout(300);
+  if (!/0\.072/.test(await auc())) { console.log("  !! roc / the lower-is-positive direction did not give 0.072"); bad++; } else console.log("  ok roc / switching the direction gives 1 - AUC");
+  await rp.getByLabel("Direction").selectOption("higher");
+  await rp.locator("input[type=range]").evaluate((el) => { el.value = 5.0; el.dispatchEvent(new Event("input", { bubbles: true })); }); await rp.waitForTimeout(300);
+  if (!/cutoff \u2265 4\.998/.test(await rp.locator(".card").filter({ hasText: "Confusion matrix" }).first().innerText())) { console.log("  !! roc / the cutoff slider did not update the table"); bad++; } else console.log("  ok roc / the cutoff slider updates the confusion matrix");
+  await rp.close();
 }
 
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");

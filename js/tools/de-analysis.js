@@ -64,16 +64,17 @@
       const stats = h("div", { class: "tk-grid" }), tbl = h("div", { class: "table-wrap" });
       const stage = h("div", { class: "fig-stage" });
       const sendHost = h("div");
+      let figSize = "auto";
+      const sizeSel = XK.figui.sizePicker(figSize, (v) => { figSize = v; if (results.length) renderOut(); });
       const resCard = h("div", { class: "card", style: "display:none" }, [
         h("div", { class: "tk-r", style: "justify-content:space-between" }, [
           h("strong", {}, "DE Results"),
           h("div", { style: "display:flex;gap:.5rem" }, [
-            h("button", { class: "btn", type: "button", onclick: () => XK.plot.saveSVG(stage.firstChild, "volcano.svg") }, "Export SVG"),
-            h("button", { class: "btn", type: "button", onclick: () => XK.plot.savePNG(stage.firstChild, "volcano.png", 3) }, "Export PNG"),
+            h("label", { class: "pca-labels" }, "Figure size:", sizeSel),
             h("button", { class: "btn", type: "button", onclick: () => exportCsv() }, "Export CSV")
           ])
         ]),
-        note.el, stats, stage, sendHost, tbl
+        note.el, stats, stage, XK.figui.exportBar(() => stage.querySelector("svg"), "volcano", [], { source: () => buildSource() }), sendHost, tbl
       ]);
       function parse(guess) {
         const raw = box.value.trim(); if (!raw) { headers = []; rows = []; return; }
@@ -102,20 +103,46 @@
           const a = i1.map(i => parseFloat(r[i])).filter(v => !isNaN(v)), b = i2.map(i => parseFloat(r[i])).filter(v => !isNaN(v));
           if (a.length < 2 || b.length < 2) { dropped++; continue; }
           const st = welchTTest(lin ? a.map(v => Math.log2(Math.max(0, v) + 1)) : a, lin ? b.map(v => Math.log2(Math.max(0, v) + 1)) : b);
-          tmp.push({ gene: r[0] || "NA", log2FC: st.log2FC, pValue: st.pValue, fdr: 1 });
+          tmp.push({ gene: r[0] || "NA", log2FC: st.log2FC, pValue: st.pValue, fdr: 1, a, b });
         }
         if (!tmp.length) { err.textContent = "No valid numeric rows found."; return; }
         const fdrs = XK.stats.benjaminiHochberg(tmp.map(d => d.pValue));
         tmp.forEach((d, i) => d.fdr = fdrs[i]);
         results = tmp.sort((a, b) => a.fdr - b.fdr);
-        results.meta = { dropped, n1: i1.length, n2: i2.length, lin };
+        results.meta = { dropped, n1: i1.length, n2: i2.length, lin, names1: i1.map(i => headers[i]), names2: i2.map(i => headers[i]) };
         resCard.style.display = ""; renderOut();
+      }
+      let cut = { fc: 1, fdr: 0.05, up: 0, dn: 0 };
+      /** Source Data and legend for the volcano on screen: raw values per gene and group, then the per-gene test. */
+      function buildSource() {
+        if (!results.length) return null;
+        const m = results.meta || {}, S = XK.stats;
+        const tf = (v) => (m.lin ? Math.log2(Math.max(0, v) + 1) : v);
+        const groups = [], tests = [];
+        for (const d of results) {
+          for (const [label, raw, ids] of [["Group 1", d.a, m.names1], ["Group 2", d.b, m.names2]]) {
+            const x = S.describe(raw.map(tf));
+            groups.push({ name: d.gene + " | " + label, values: raw, ids, mean: x.mean, sd: x.sd, sem: x.sem, n: x.n });
+          }
+          tests.push({ label: d.gene + ": Group 2 vs Group 1", test: "Welch's t test", p: d.pValue, padj: d.fdr, n: d.a.length + d.b.length });
+        }
+        return {
+          what: "Volcano plot of " + results.length + " genes: x is the log2 fold change (Group 2 minus Group 1, difference of group means on the "
+            + (m.lin ? "log2(x + 1)" : "log2") + " scale), y is \u2212log10 of the Benjamini\u2013Hochberg FDR.",
+          comments: ["Raw_Value is the value as entered; Mean, SD and SEM are on the " + (m.lin ? "log2(x + 1)" : "log2") + " scale the tests used.",
+            "Adjusted_P_Value is the Benjamini-Hochberg FDR across all " + results.length + " genes."],
+          groups, tests, errorBar: "none",
+          nText: "n = " + m.n1 + " (Group 1) and " + m.n2 + " (Group 2) samples per gene.",
+          testText: "Each gene was tested with a two-sided Welch\u2019s t test and P values were adjusted across genes by the Benjamini\u2013Hochberg procedure.",
+          starKey: "Genes with FDR \u2264 " + cut.fdr + " and |log2 fold change| \u2265 " + cut.fc + " are coloured (" + cut.up + " up, " + cut.dn + " down).",
+        };
       }
       function renderOut() {
         if (!results.length) return;
         const fc = Math.max(0, parseFloat(fcIn.value) || 0), fdr = Math.min(1, Math.max(1e-10, parseFloat(fdrIn.value) || 0.05));
         let up = 0, dn = 0;
         results.forEach(d => { d.st = d.fdr <= fdr && d.log2FC >= fc ? (up++, "Up") : d.fdr <= fdr && d.log2FC <= -fc ? (dn++, "Down") : "NS"; });
+        cut = { fc, fdr, up, dn };
         stats.innerHTML = [["Tested", results.length, "inherit"], ["Up", up, T.bad], ["Down", dn, T.accent], ["NS", results.length - up - dn, "inherit"]]
           .map(([l, n, c]) => `<div class="tk-box"><div style="font-size:1.2rem;font-weight:700;color:${c}">${n}</div><div style="font-size:.75rem;opacity:.75">${l}</div></div>`).join("");
         // Drawn with js/lib/plot.js like every other figure on the site, so it exports as SVG and
@@ -125,7 +152,9 @@
         let mx = Math.max(2, fc + 0.5), my = Math.max(2, -Math.log10(fdr) + 0.5);
         results.forEach(d => { const y = -Math.log10(Math.max(1e-50, d.fdr)); if (Math.abs(d.log2FC) > mx) mx = Math.abs(d.log2FC); if (y > my) my = y; });
         mx = Math.ceil(mx * 11) / 10; my = Math.ceil(my * 11) / 10;
-        const fig = XK.plot.figure({ width: 660, height: 420, xLabel: "log2 fold change", yLabel: "-log10 FDR" });
+        const fig = XK.plot.figure(XK.figui.withSize({ width: 660, height: 420, xLabel: "log2 fold change", yLabel: "-log10 FDR" }, figSize));
+        // A transcriptome-sized cloud gets smaller, more transparent markers so its core stays readable.
+        const cloud = fig.cloudStyle(results.length);
         fig.xAxis(-mx, mx); fig.yAxis(0, my); fig.axes();
         for (const x of [fc, -fc]) if (fc > 0) fig.line([[x, 0], [x, my]], { color: T.muted, width: 1, dash: "4 4" });
         const yCut = -Math.log10(fdr);
@@ -133,7 +162,9 @@
         pts = results.map(d => {
           const y = -Math.log10(Math.max(1e-50, d.fdr));
           const fill = d.st === "Up" ? T.bad : d.st === "Down" ? T.accent : T.muted;
-          const node = fig.point(d.log2FC, y, { size: d.st === "NS" ? 3 : 4.5, fill, stroke: "none", opacity: d.st === "NS" ? 0.55 : 0.9 });
+          const sig = d.st !== "NS";
+          const node = fig.point(d.log2FC, y, { size: results.length > 150 ? cloud.size * (sig ? 1.4 : 1) : sig ? 4.5 : 3, fill, stroke: "none",
+            opacity: sig ? 0.9 : results.length > 150 ? Math.min(0.55, cloud.opacity) : 0.55 });
           // A title makes the point tell you what it is on hover and on a touch device, which the
           // canvas version could only do by tracking the pointer.
           if (node && node.appendChild) {
@@ -143,11 +174,19 @@
           }
           return { ...d, px: fig.X(d.log2FC), py: fig.Y(y) };
         });
-        results.filter(d => d.st !== "NS").slice(0, 10).forEach(d => {
-          fig.text(d.gene, { x: fig.X(d.log2FC) + 6, y: fig.Y(-Math.log10(Math.max(1e-50, d.fdr))) - 4,
-            "font-size": 10, "font-weight": 600, fill: T.ink });
+        // The ten most significant genes are named; repelLabels keeps the names apart and off the markers.
+        const named = results.filter(d => d.st !== "NS").slice(0, 10);
+        const gfs = Math.min(10, fig.fontSize);
+        const laid = XK.plot.repelLabels(named.map(d => ({ x: fig.X(d.log2FC), y: fig.Y(-Math.log10(Math.max(1e-50, d.fdr))), text: d.gene, fontSize: gfs, r: 4 })),
+          { left: fig.pad.left, top: fig.pad.top, right: fig.pad.left + fig.plotWidth, bottom: fig.pad.top + fig.plotHeight });
+        laid.forEach((bx, i) => {
+          if (bx.leader) fig.add("line", { x1: bx.leader.x1, y1: bx.leader.y1, x2: bx.leader.x2, y2: bx.leader.y2, stroke: T.muted, "stroke-width": 0.6 }, "labels");
+          fig.text(named[i].gene, { x: bx.tx, y: bx.ty, "font-size": gfs, "font-weight": 600, fill: T.ink });
         });
-        fig.legend([{ label: "Up", color: T.bad }, { label: "Down", color: T.accent }, { label: "Not significant", color: T.muted }], { align: "right" });
+        // The key sits in the empty lower-right corner of the plot, clear of the up and down genes.
+        const lh = fig.fontSize * 1.5;
+        fig.legend([{ label: "Up", color: T.bad }, { label: "Down", color: T.accent }, { label: "Not significant", color: T.muted }],
+          { align: "right", y: fig.pad.top + fig.plotHeight - 2 * lh - 3 });
         stage.appendChild(fig.svg);
         const m = results.meta || {}, warn = [];
         if (m.n1 < 3 || m.n2 < 3) warn.push("Only " + m.n1 + " vs " + m.n2 + " replicates: with fewer than 3 per group a t test per gene has very little power and unstable p values. Treat the list as exploratory.");

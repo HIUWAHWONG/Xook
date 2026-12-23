@@ -3,64 +3,64 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "4.2.0";
+  root.XK.version = "5.6.0";
   root.XK.updates = [
     {
-      "version": "4.2.0",
+      "version": "5.6.0",
+      "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "now fits DNA-content cell cycle histograms (Sub-G1, G0/G1, S, G2/M, G2/G1 ratio and G1 CV) and dye-dilution proliferation (generations…",
+      "href": "#/fcs-viewer"
+    },
+    {
+      "version": "5.5.1",
+      "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "now lets you edit gates after drawing them: drag the corners, edges, vertices or cross of the selected gate with live % parent and MFI…",
+      "href": "#/fcs-viewer"
+    },
+    {
+      "version": "5.5.0",
+      "date": "2026-12-23",
+      "title": "Kaplan&ndash;Meier survival analysis",
+      "text": "reads one row per subject (time, status 1 or 0, group) and draws step curves with censor ticks, optional 95% bands and a number-at-risk…",
+      "href": "#/survival-analysis"
+    },
+    {
+      "version": "5.5.0",
+      "date": "2026-12-23",
+      "title": "ROC curve & AUC analyzer",
+      "text": "draws the ROC curve for a control and a case column, reports AUC with DeLong and Hanley&ndash;McNeil intervals and a test against 0.5…",
+      "href": "#/roc-auc"
+    },
+    {
+      "version": "5.4.0",
       "date": "2026-12-22",
-      "title": "Researcher feedback and testimonials",
-      "text": "add a quiet rotating quote banner above the home page footer and a Feedback button at the bottom of the sidebar that opens a short…",
-      "href": "#/molarity"
+      "title": "Western blot normalization",
+      "text": "takes one row per band (sample, group, protein, intensity, background), subtracts background, divides each target by the loading control in…",
+      "href": "#/gel-densitometry"
     },
     {
-      "version": "4.1.0",
-      "date": "2026-12-18",
-      "title": "Guided lab walkthroughs on the home page",
-      "text": "walk a new visitor through three bench stories (stock tube to 96-well dosing, plate and qPCR readings to figures, Sanger CRISPR and RNA-seq…",
-      "href": "#/serial-dilution"
+      "version": "5.3.0",
+      "date": "2026-12-22",
+      "title": "Stat Test analyzer",
+      "text": "checks normality (Shapiro&ndash;Wilk) and equal variance (Brown&ndash;Forsythe), recommends a test, and runs Student's, Welch's and paired…",
+      "href": "#/stat-test"
     },
     {
-      "version": "4.0.6",
-      "date": "2026-12-16",
-      "title": "One search box in the sidebar",
-      "text": "now doubles as the command-palette trigger: type to filter tools, or click the Ctrl K keycap inside the box.",
-      "href": "#/molarity"
+      "version": "5.2.0",
+      "date": "2026-12-22",
+      "title": "FCS flow cytometry analyzer",
+      "text": "opens .fcs files (FCS 2.0, 3.0 and 3.1) in the browser, gates them across tubes on one canvas (rectangle, polygon, quadrant, interval and…",
+      "href": "#/fcs-viewer"
     },
     {
-      "version": "4.0.5",
-      "date": "2026-12-16",
-      "title": "Phone top bar is one row",
-      "text": "with search, Tubes and Log sitting inside the bar so Log can no longer be clipped at the screen edge, and the drawer now has a single…",
-      "href": "#/molarity"
-    },
-    {
-      "version": "4.0.4",
-      "date": "2026-12-16",
-      "title": "Cleaner phone top bar",
-      "text": "with evenly sized menu, search, Tubes and Log controls that no longer run past the screen edge, and no keyboard-shortcut badges on touch…",
-      "href": "#/molarity"
-    },
-    {
-      "version": "4.0.3",
-      "date": "2026-12-16",
-      "title": "Opening another tool now starts at the top of the page",
-      "text": "from the home cards, sidebar, search, Send to and related links, even when you were scrolled far down; the jump is immediate instead of a…",
-      "href": "#/dilution"
-    },
-    {
-      "version": "4.0.2",
-      "date": "2026-12-16",
-      "title": "What's New panel on phones",
-      "text": "now opens as a clean, opaque panel above the tool cards instead of overlapping them, scrolls when long and has larger tap targets.",
-      "href": "#/molarity"
-    },
-    {
-      "version": "4.0.1",
-      "date": "2026-12-16",
-      "title": "A View result / Edit inputs button for phones",
-      "text": "adds a small floating button at the bottom of long two-column tools on narrow screens.",
-      "href": "#/cloning-sim"
+      "version": "5.1.1",
+      "date": "2026-12-22",
+      "title": "Gene Venn diagram",
+      "text": "The page no longer crashes on load (no longer crashes on load from rendering (&ldquo;Cannot read properties of null&rdquo;); the export bar…",
+      "href": "#/venn"
     }
   ];
-  root.XK.recentTools = ["molarity","serial-dilution"];
+  root.XK.recentTools = ["fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

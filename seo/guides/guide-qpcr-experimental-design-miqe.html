@@ -1,0 +1,86 @@
+<p class="lead">Quantitative PCR looks simple on the screen &mdash; one number, the Ct, per well &mdash; but every number rests on decisions made days earlier: how the RNA was extracted, how the primers were checked, which genes were chosen to normalise against, and whether the replicates were really independent. This guide walks through those decisions in the order you meet them, with the arithmetic written out so you can check your own data.</p>
+
+<h2>What the Ct value actually measures</h2>
+<p>In each cycle a perfectly efficient reaction doubles the amount of amplicon. The instrument records fluorescence every cycle, and the <strong>quantification cycle (Ct, also called Cq)</strong> is the fractional cycle at which the signal crosses a threshold set in the exponential phase, above the baseline noise. If the starting amount is N<sub>0</sub> and the efficiency is E (1.00 means a perfect doubling), the amount after n cycles is N<sub>0</sub>(1 + E)<sup>n</sup>. A sample that starts with twice the template therefore crosses the threshold one cycle earlier &mdash; <em>provided that E is the same in both wells</em>. Everything that follows is about protecting that proviso.</p>
+<p>Two consequences matter immediately. First, Ct is logarithmic: a difference of 3.3 cycles is roughly a ten-fold difference in template, so a Ct that is wrong by half a cycle is a 40&nbsp;% error in the quantity. Second, Ct says nothing about <em>what</em> was amplified. A primer dimer, a genomic DNA product or a second isoform produces a perfectly good Ct, which is why specificity checks are part of the design and not an afterthought.</p>
+
+<h2>Start with the sample: RNA quality and genomic DNA</h2>
+<p>Reverse transcription qPCR can only be as good as the RNA. Measure purity spectrophotometrically (A<sub>260</sub>/A<sub>280</sub> close to 2.0 and A<sub>260</sub>/A<sub>230</sub> between 2.0 and 2.2 for clean RNA) and, where the sample matters, check integrity with a capillary electrophoresis instrument that reports an RNA integrity number. Degraded RNA shifts Ct values for long amplicons more than for short ones, and an inhibitor carried over from a column (guanidine salts, phenol, ethanol) delays every Ct in the well regardless of the gene.</p>
+<p>Genomic DNA contamination is the quiet source of false signal. Three defences work together: a DNase step during or after extraction; primers that span an exon&ndash;exon junction (or at least have one primer across the junction) so that a genomic template gives a longer product or none; and a <strong>no-RT control</strong> for every RNA sample, prepared identically but without reverse transcriptase. If the no-RT well amplifies within about five cycles of the matching +RT well, the signal in that sample cannot be trusted. Use the same amount of RNA in every reverse transcription reaction and the same cDNA dilution in every PCR so that any inhibitor affects all samples alike.</p>
+
+<h2>Designing and validating primers</h2>
+<p>Good qPCR amplicons are short, typically 70&ndash;200 bp, because short products amplify more uniformly and tolerate partial degradation. Aim for primers of 18&ndash;24 nt with a melting temperature near 60&nbsp;&deg;C that match within about 1&nbsp;&deg;C of each other, GC content of 40&ndash;60&nbsp;%, no runs of four identical bases, and no stable 3&prime; complementarity within or between the two primers. The <a href="primer-designer-calculator">primer designer</a> and the <a href="dimer-calculator">primer dimer and hairpin checker</a> apply these rules and report predicted &Delta;G of secondary structures, but a computed check is not a validation: the wet-lab tests below are.</p>
+<ul>
+  <li><strong>Single product.</strong> With SYBR-type dyes, run a melt curve after every plate. One sharp peak is the expectation; a shoulder at lower temperature usually means primer dimer. At least once per primer pair, run the product on a gel or capillary system to confirm a single band of the expected size.</li>
+  <li><strong>No-template control (NTC).</strong> Water in place of cDNA. A late Ct in the NTC that sits more than about five cycles beyond your lowest-abundance sample is often tolerable; an NTC that amplifies close to the samples means contamination or dimers and the run should be repeated.</li>
+  <li><strong>Efficiency from a standard curve.</strong> See the next section.</li>
+</ul>
+
+<h2>The standard curve and primer efficiency</h2>
+<p>Prepare a five-point, ten-fold dilution series of pooled cDNA (or a purified amplicon), run each point in triplicate, and plot Ct against log<sub>10</sub> of the relative amount. The slope gives the efficiency:</p>
+<p><strong>E = 10<sup>(&minus;1/slope)</sup> &minus; 1</strong></p>
+<p>A worked example. The mean Cts for a ten-fold series are 15.1, 18.5, 21.9, 25.3 and 28.7. The slope is (28.7 &minus; 15.1)/4 = 3.40 cycles per log, so the fitted slope is &minus;3.40 and E = 10<sup>(1/3.40)</sup> &minus; 1 = 10<sup>0.294</sup> &minus; 1 = 0.968, or 96.8&nbsp;%. The table gives the values you will meet most often:</p>
+<div class="table-wrap"><table class="tk-table">
+<thead><tr><th>Slope</th><th>Efficiency</th><th>Reading</th></tr></thead>
+<tbody>
+<tr><td>&minus;3.60</td><td>89.6&nbsp;%</td><td>Acceptable only if consistent across genes; look for inhibitors or poor primers</td></tr>
+<tr><td>&minus;3.45</td><td>94.9&nbsp;%</td><td>Good</td></tr>
+<tr><td>&minus;3.32</td><td>100&nbsp;%</td><td>Ideal doubling per cycle</td></tr>
+<tr><td>&minus;3.10</td><td>110&nbsp;%</td><td>Over 100&nbsp;% is physically impossible for amplification; it points to inhibition at the concentrated points flattening the curve, pipetting error, or non-specific product</td></tr>
+</tbody></table></div>
+<p>Many labs use 90&ndash;110&nbsp;% with R<sup>2</sup> above 0.98 as the working range. The <a href="qpcr-calculator">qPCR calculator</a> and <a href="stdcurve-calculator">standard curve tool</a> compute the slope, intercept, R<sup>2</sup> and efficiency from your Ct table. Note that the dynamic range you measured is also the range you may quote: do not report quantities from Ct values outside the dilutions you actually tested.</p>
+
+<h2>Choosing reference genes</h2>
+<p>Normalising to a single &ldquo;housekeeping&rdquo; gene is only valid if that gene does not change under your treatment. Genes such as <em>ACTB</em> and <em>GAPDH</em> respond to hypoxia, differentiation and many drugs. Best practice is to test several candidate references in your own samples and use at least two that are stable, scored with an algorithm such as geNorm (Vandesompele et al., 2002) or NormFinder. The geometric mean of the Cts of the chosen references is then used as the normaliser. State which genes were chosen and how stability was judged; MIQE treats this as essential information.</p>
+
+<h2>Calculating fold change: &Delta;&Delta;Ct and the Pfaffl method</h2>
+<p>With efficiencies near 100&nbsp;% for both target and reference, the <strong>2<sup>&minus;&Delta;&Delta;Ct</sup></strong> method (Livak and Schmittgen, 2001) is appropriate. A worked example: the target gene has a mean Ct of 24.0 in control and 22.0 in treated cells; the reference gene has 18.0 in control and 18.2 in treated.</p>
+<ul>
+  <li>&Delta;Ct (control) = 24.0 &minus; 18.0 = 6.0</li>
+  <li>&Delta;Ct (treated) = 22.0 &minus; 18.2 = 3.8</li>
+  <li>&Delta;&Delta;Ct = 3.8 &minus; 6.0 = &minus;2.2</li>
+  <li>Fold change = 2<sup>2.2</sup> = 4.6</li>
+</ul>
+<p>When the two efficiencies differ, assuming E = 1 distorts the answer, and the efficiency-corrected ratio of Pfaffl (2001) is used instead: ratio = (1 + E<sub>target</sub>)<sup>&Delta;Ct<sub>target</sub></sup> / (1 + E<sub>ref</sub>)<sup>&Delta;Ct<sub>ref</sub></sup>, where each &Delta;Ct is control minus treated. With E<sub>target</sub> = 0.95 and E<sub>ref</sub> = 1.00, the same data give 1.95<sup>2.0</sup> / 2.00<sup>&minus;0.2</sup> = 3.80 / 0.87 = 4.37, about 5&nbsp;% lower than the 4.6 above. That is a small difference here but grows quickly with large &Delta;Ct values. The <a href="qpcr-plate-calculator">multi-gene plate analyzer</a> applies the method you choose across a whole plate and shows which one it used.</p>
+
+<h2>Replicates, statistics and what &ldquo;n&rdquo; means</h2>
+<p>Technical replicates (the same cDNA in three wells) measure pipetting precision; a standard deviation under about 0.25 cycles is a common working target and a replicate more than 0.5 cycles from its partners is usually discarded and noted. They do <em>not</em> measure biology. The statistical unit is the independent biological replicate: separately grown, separately treated, separately extracted samples. Average the technical replicates inside each biological sample, calculate &Delta;Ct per biological sample, and run the statistics across the biological replicates. Doing the test on technical wells inflates n and produces confident but meaningless p-values. Perform statistics on &Delta;Ct (log scale), which is closer to normally distributed than the fold change, and convert to fold change only for display.</p>
+
+<h2>Plate layout and run controls</h2>
+<p>Put every sample for a gene on the same plate whenever possible; if a gene spans plates, include an inter-run calibrator sample on each. Randomise or interleave treatment groups so an edge effect or a pipetting gradient cannot line up with one condition. A minimal plate carries: samples in triplicate, a no-RT control per RNA sample (at least for the first run of any new sample set), an NTC per primer pair, and a standard-curve or calibrator series when efficiency has not been established for these exact reagents. The <a href="plate-map-designer-calculator">plate map designer</a> lays this out and exports it.</p>
+
+<h2>A MIQE-minded checklist</h2>
+<p>The MIQE guidelines (Bustin et al., 2009) divide information into essential and desirable items. Before submitting a paper, check that you can supply the following:</p>
+<ul>
+  <li>Sample description, handling and storage, and how RNA was extracted, with purity and integrity values.</li>
+  <li>Whether DNase treatment was used and the result of the no-RT controls.</li>
+  <li>Reverse transcription conditions: primers, enzyme, amount of RNA, reaction volume.</li>
+  <li>Primer sequences, amplicon length, and evidence of specificity (melt curve, gel or sequencing).</li>
+  <li>Efficiency for each assay, how it was measured, with the slope, intercept and R<sup>2</sup>.</li>
+  <li>Reference genes, how they were validated, and the normalisation and quantification method.</li>
+  <li>Replicate structure (technical and biological), outlier handling, and the statistical test.</li>
+  <li>Instrument, software, threshold and baseline settings, and the raw Ct data or a deposit location for them.</li>
+</ul>
+
+<h2>Troubleshooting</h2>
+<div class="table-wrap"><table class="tk-table">
+<thead><tr><th>Symptom</th><th>Likely cause</th><th>What to try</th></tr></thead>
+<tbody>
+<tr><td>Replicates scatter by more than 0.5 Ct</td><td>Pipetting of small volumes, poorly mixed master mix, bubbles</td><td>Make a master mix for all wells of a gene, spin the plate, use reverse pipetting</td></tr>
+<tr><td>Efficiency above 110&nbsp;%</td><td>Inhibition at the concentrated points, non-specific product</td><td>Dilute the template further and check the melt curve</td></tr>
+<tr><td>Two melt peaks</td><td>Primer dimer or a second product</td><td>Raise annealing temperature, lower primer concentration, redesign</td></tr>
+<tr><td>NTC amplifies</td><td>Contaminated reagents or primer dimers</td><td>Fresh aliquots, separate pre- and post-PCR areas, compare NTC melt peak to the sample peak</td></tr>
+<tr><td>No-RT well amplifies</td><td>Genomic DNA</td><td>Add a DNase step, redesign across an exon junction</td></tr>
+<tr><td>Ct above 35 for samples</td><td>Very low template or low efficiency</td><td>Use more cDNA; treat values above the lowest standard as below the quantifiable range</td></tr>
+</tbody></table></div>
+
+<h2>Limits of this guide</h2>
+<p>The formulas above assume that amplification is exponential across the cycles used, that the threshold sits in the exponential phase for every well, and that the primer pair behaves identically in every sample. Digital PCR, absolute quantification with copy-number standards, and multiplex assays each add requirements not covered here. Instrument-specific analysis choices (baseline correction, threshold method) can shift Ct values by a fraction of a cycle, so keep them constant across a data set.</p>
+
+<h2>References</h2>
+<ol>
+  <li>Bustin SA, Benes V, Garson JA, et al. The MIQE guidelines: minimum information for publication of quantitative real-time PCR experiments. <em>Clinical Chemistry</em> 55(4):611&ndash;622 (2009). doi:10.1373/clinchem.2008.112797</li>
+  <li>Livak KJ, Schmittgen TD. Analysis of relative gene expression data using real-time quantitative PCR and the 2<sup>&minus;&Delta;&Delta;Ct</sup> method. <em>Methods</em> 25(4):402&ndash;408 (2001). doi:10.1006/meth.2001.1262</li>
+  <li>Pfaffl MW. A new mathematical model for relative quantification in real-time RT&ndash;PCR. <em>Nucleic Acids Research</em> 29(9):e45 (2001). doi:10.1093/nar/29.9.e45</li>
+  <li>Vandesompele J, De Preter K, Pattyn F, et al. Accurate normalization of real-time quantitative RT-PCR data by geometric averaging of multiple internal control genes. <em>Genome Biology</em> 3(7):research0034 (2002).</li>
+</ol>

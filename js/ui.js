@@ -428,7 +428,34 @@
     };
   }
 
-  XK.ui = { theme, h, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton,
+  /** A 1.5px stroke monochrome icon (inherits the text colour), built with DOM nodes; unknown names give an empty span. */
+  const GLYPHS = {
+    check: "M3.5 8.5l3 3 6-7",
+    arrow: "M3 8h10M9 4l4 4-4 4",
+    back: "M13 8H3M7 4L3 8l4 4",
+    close: "M4 4l8 8M12 4l-8 8",
+    external: "M6 3.5H3.5v9h9V10M9 3h4v4M13 3L7.5 8.5",
+    swap: "M3 5.5h9.5M10 3l2.5 2.5L10 8M13 10.5H3.5M6 8l-2.5 2.5L6 13",
+    trash: "M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M7 7v4M9 7v4",
+    edit: "M3 13l.7-3L11 2.7a1.4 1.4 0 012 2L5.7 12 3 13zM9.8 3.9l2 2",
+    plus: "M8 3v10M3 8h10",
+    chevron: "M6 3.5L10.5 8 6 12.5",
+    layers: "M8 2.5l5.5 2.8L8 8.1 2.5 5.3 8 2.5zM2.5 8.2L8 11l5.5-2.8M2.5 11L8 13.8 13.5 11",
+  };
+  function glyph(name, size) {
+    const d = GLYPHS[name];
+    if (!d || typeof document === "undefined" || !document.createElementNS) return h("span", { "aria-hidden": "true" });
+    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    const px = String(size || 16);
+    [["viewBox", "0 0 16 16"], ["width", px], ["height", px], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "1.5"],
+      ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"], ["class", "glyph"]].forEach(([k, v]) => svg.setAttribute(k, v));
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  XK.ui = { theme, h, glyph, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton,
     formulaBar, metricsFromFormula, benchAlerts, seqClean };
   // Also on XK itself: tools reach for these by name, and they are not only part of a result.
   XK.formulaBar = formulaBar;

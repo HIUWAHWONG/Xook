@@ -1,5 +1,78 @@
 # Changelog
 
+## 5.6.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) now fits DNA-content cell cycle histograms (Sub-G1, G0/G1, S, G2/M, G2/G1 ratio and G1 CV) and dye-dilution proliferation (generations 0&ndash;8 with Division Index, Proliferation Index and % Divided), adds a backgate overlay for any gate and Boolean AND, OR and AND NOT gates that flow into the batch table, and sends the fitted values to the bar plot and Stat Test analyzer.
+
+## 5.5.1 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) now lets you edit gates after drawing them: drag the corners, edges, vertices or cross of the selected gate with live % parent and MFI, rename and recolour it, show or hide on-plot labels, swap X and Y, set the point size and press Delete to remove it. The left panel is 310 px wide with Plot, Compensation and Gates tabs and the plot stays in view. Tubes are renamed, tagged and removed from a compact strip. The table adds geometric mean MFI, robust CV% and, for 1D interval gates, the Stain Index.
+
+## 5.5.0 (2026-12-23)
+
+- [Kaplan&ndash;Meier survival analysis](#/survival-analysis) reads one row per subject (time, status 1 or 0, group) and draws step curves with censor ticks, optional 95% bands and a number-at-risk table aligned under the time axis. It reports median survival with its interval, the log-rank (Mantel&ndash;Cox) test, Holm-adjusted pairwise tests and the log-rank hazard ratio with its 95% interval, with a Statistical Analysis paragraph, Source Data and two simulated sample data sets. The numbers are checked against lifelines and SciPy.
+- [ROC curve &amp; AUC analyzer](#/roc-auc) draws the ROC curve for a control and a case column, reports AUC with DeLong and Hanley&ndash;McNeil intervals and a test against 0.5, finds the Youden cutoff, and shows a live 2&nbsp;&times;&nbsp;2 table with sensitivity, specificity, predictive values (at the prevalence you enter), likelihood ratios and Fisher&#39;s exact test. The FCS analyzer and the plate reader analyzer can send values to it. Two new guides cover Kaplan&ndash;Meier analysis and ROC curves; the numbers are checked against scikit-learn and SciPy.
+
+## 5.4.0 (2026-12-22)
+
+- [Western blot normalization](#/gel-densitometry) takes one row per band (sample, group, protein, intensity, background), subtracts background, divides each target by the loading control in the same lane and expresses every lane against the control-group mean (= 1.00), with group mean, SD, SEM and n for several targets at once. A simulated one-click sample blot (p-AKT, Total AKT, GAPDH; three lanes each of Control, Drug A and Drug B) lets you try it, and Source Data (.csv) lists raw intensities, ratios and fold changes. Send Normalized Fold Changes to Stat Test and Send to Barplot hand the replicate values over with their unit declared.
+
+## 5.3.0 (2026-12-22)
+
+- [Stat Test analyzer](#/stat-test) checks normality (Shapiro&ndash;Wilk) and equal variance (Brown&ndash;Forsythe), recommends a test, and runs Student&#39;s, Welch&#39;s and paired t tests, Mann&ndash;Whitney, Wilcoxon, one-way, Welch and Brown&ndash;Forsythe ANOVA, Kruskal&ndash;Wallis and a two-way ANOVA, with Tukey, Games&ndash;Howell, Dunnett, Dunn and simple-effect comparisons. It draws a scatter, bar, box or violin figure with exact P value or asterisk brackets, writes a Statistical Analysis paragraph, and takes data from the FCS analyzer, the qPCR plate analyzer, the plate reader analyzer and gel densitometry. A new guide covers choosing a test. The engine is checked against SciPy and statsmodels.
+
+## 5.2.0 (2026-12-22)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) opens .fcs files (FCS 2.0, 3.0 and 3.1) in the browser, gates them across tubes on one canvas (rectangle, polygon, quadrant, interval and Time QC gates), compensates from $SPILLOVER or from single-stain controls, draws Linear, Log10 or asinh axes with an FMO reference line, and reports counts, % parent, % total, MFI and CV for every tube. It adds a Raw Instrument Data Parsers group and a methods guide, &ldquo;Flow Cytometry Gating, Compensation &amp; MFI&rdquo;. The demo datasets are simulated.
+- The bar plot now accepts gate statistics from the FCS analyzer with the unit (%) declared, and every product name that was not Xook&#39;s own was removed from site text and metadata.
+
+## 5.1.1 (2026-12-22)
+
+- The [Gene Venn diagram](#/venn) page no longer crashes on load (no longer crashes on load from rendering (&ldquo;Cannot read properties of null&rdquo;); the export bar nowldquo;Cannot read properties of nullno longer crashes on load from rendering (&ldquo;Cannot read properties of null&rdquo;); the export bar nowrdquo;); the export bar now copes with the figure not being drawn yet.
+
+## 5.1.0 (2026-12-22)
+
+- [Protocols &amp; Guides](#/molarity) adds eight long methodology guides (qPCR design and MIQE, Western blot normalisation, Gibson vs Golden Gate vs ligation, SPRI bead size selection, journal figures, lab automation, buffer chemistry, cell seeding and IC50 fitting), each linked to the calculators it uses, plus new Terms of Use and Contact pages and a full footer on every page. Every calculator, recipe and reference page now carries a worked example, notes on limits and extra FAQ entries (600+ words of static text), and the build refuses to index any page under 600 words.
+
+## 5.0.0 (2026-12-22)
+
+- [Multi-panel figure assembler](#/figure-assembler) places up to eight pinned figures on a Nature, Cell, Science or PNAS grid with the y-axis spines aligned, and exports one Illustrator-ready SVG or a 600 dpi PNG. Every figure tool now exports in exact journal sizes (millimetre SVG with live text, a pre-flight check for type size, line weight and colour safety, a pixel read-out, and a re-editable embedded state), draws dense points with density-aware transparency and beeswarm replicates, and offers Source Data (.csv) and Copy Legend. The [blot composer](#/blot-composer) adds Export Compliance Pair: the panel plus the annotated raw membrane at 600 dpi.
+
+## 4.9.1 (2026-12-22)
+
+- The last three hand-overs are connected: [PCR master mix](#/pcr-mix) takes an optional Ta and amplicon size (pre-filled from the primer designer) and sends them to the [thermocycler builder](#/thermocycler-builder), which sends its thermal profile (lid temperature and steps) on to the [robot protocol compiler](#/robot-protocol-compiler) as a Thermocycler Module block in the Opentrons and PyLabRobot scripts, and the [plate reader analyzer](#/plate-reader-analyzer) sends its interpolated sample concentrations to [Protein assay &amp; Western loading](#/protein-wb), where imported rows are marked and skip the OD curve.
+
+## 4.9.0 (2026-12-22)
+
+- [Primer designer](#/primer-designer) now hands its amplicon to the gel simulator and the ligation calculator as well as the thermocycler, Cell count &amp; seeding sends its plan to the plate map designer, the plate map sends its doses to dose-response, every hand-over declares its units, a tuned liquid class arrives in the robot compiler with a provenance pill, amber notes flag transfers under 0.5 &micro;L and a stock no stronger than its target, and the last glyph buttons are now line icons.
+
+## 4.8.0 (2026-12-22)
+
+- [Primer designer](#/primer-designer) hand-overs now arrive with a provenance pill (&ldquo;Imported from Primer designer &middot; Ta 61.5 &deg;C, 840 bp&rdquo;) and unit-safe values, amber boundary notes warn about Ta far from Tm and SPRI ratios outside 0.4X&ndash;2.5X, numbers no longer jitter, and every copy shows an inline Copied pill.
+
+## 4.6.0 (2026-12-22)
+
+- [Thermocycler profile builder](#/thermocycler-builder) designs PCR, touchdown, fast qPCR, Gibson and digest programs, draws the temperature curve with the exact run time in hh:mm:ss, takes Ta and extension time from the primer designer, and exports Opentrons Thermocycler Gen2 and PyLabRobot code.
+- [Hardware bridge console](#/hardware-bridge) sends commands to a serial lab device with WebSerial, hands a protocol to a local robot companion on localhost:8765, or rehearses on a virtual device, with a dry-run guard, STOP and automatic Bench Log records. The robot protocol compiler gets a Send to Hardware Bridge button.
+
+## 4.5.0 (2026-12-22)
+
+- [Liquid class tuner](#/liquid-class-tuner) turns a liquid, tip size, volume and temperature into a bench technique card and robot flow rates, air gap, blow-out and delays; Apply to Robot Compiler makes the robot protocol compiler use them in its Opentrons and PyLabRobot scripts.
+- [Plate reader analyzer](#/plate-reader-analyzer) blanks a 96 or 384-well plate, fits linear and 4PL standard curves, flags high-CV replicates, and sends a cherry-pick worklist to the robot protocol compiler.
+
+## 4.4.0 (2026-12-22)
+
+- [Robot protocol compiler](#/robot-protocol-compiler) lays out an Opentrons OT-2 or Flex deck, compiles a plate map or bead cleanup worklist into an Opentrons or PyLabRobot Python script, checks pipette ranges and tips, and dry-runs every move on the deck before the robot does. The plate map designer and bead cleanup simulator now have a Robot Compiler hand-over button.
+
+## 4.3.0 (2026-12-22)
+
+- [Plate map designer](#/plate-map-designer) lays out a 96 or 384-well plate with serial dilutions, replicates and controls, steps through it at the bench, and exports a CSV or JSON pipetting worklist.
+- [Bead cleanup simulator](#/bead-cleanup-simulator) works out SPRI bead volumes for single and double-sided size selection, previews the modelled size profile and exports automation steps.
+
+## 4.2.1 (2026-12-22)
+
+- [Bench Log is now named in full](#/log) in the top bar, and both the Bench Log and Tubes panels open with a friendly &quot;? Quick Guide&quot; card on first use that you can bring back any time.
+
 ## 4.2.0 (2026-12-22)
 
 - [Researcher feedback and testimonials](#/molarity) add a quiet rotating quote banner above the home page footer and a Feedback button at the bottom of the sidebar that opens a short, login-free form.

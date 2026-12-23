@@ -136,7 +136,10 @@
                   d.stockML < 1 ? (d.stockML * 1000).toFixed(1) + " µL" : d.stockML.toFixed(2) + " mL",
                   d.solventML.toFixed(2) + " mL"]] };
               rows.push(["Dilution", "1 in " + d.foldDilution.toFixed(0)]);
-              if (d.stockML < 0.01) {
+              const gp = XK.guard && XK.guard.pipetteVolume(d.stockML * 1000), gs = XK.guard && XK.guard.stockVsTarget(molar, tConc, "M");
+              if (gp) notes.push(gp.text);
+              if (gs) notes.push(gs.text);
+              if (d.stockML < 0.01 && !gp) {
                 notes.push(`That is ${(d.stockML * 1000).toFixed(1)} µL of stock, which no pipette measures reliably straight from a bottle. Make an intermediate dilution first.`);
               }
             } catch (e) { return { primary: { label: "Stock", value: molar.toFixed(3) + " M" }, rows, error: e.message }; }
