@@ -2,6 +2,7 @@
 
 ## 6.7.0 (2026-12-23)
 
+- The [DNA/RNA sequence converter](#/sequence-converter) is now a compact two-column workspace: sequence and a three-card input-strand selector (coding DNA, template DNA, single-stranded RNA) on the left, a clickable strand and base-pairing diagram with copy and FASTA output cards on the right, and Frame +1/+2/+3/All translation pills.
 - [FCS flow cytometry analyzer](#/fcs-viewer) gets a richer left rail and a clearer toolbar: an Active Population Preview card shows events, % of parent, % of total and live median bars for every fluorescence channel while you drag a gate, a dashed empty state offers one-click Auto-Gate Cells &amp; Singlets, and a Quick Actions card applies the gates to all tubes (with a warning for unmapped channels), exports the gate statistics and saves the .xookflow session. Plot styles are one-click pills (Pseudocolor, Contour, Zebra, More for KDE, Histogram and ECDF), Threshold Cutoff sits beside the X and Y axis pills, and Flow Anomaly is now called Flow Rate QC.
 
 ## 6.6.0 (2026-12-23)

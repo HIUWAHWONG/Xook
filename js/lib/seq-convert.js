@@ -56,6 +56,21 @@
    */
   function transcribe(seq, strand) { return strand === "template" ? reverseComplement(seq) : seq; }
 
+  /** Input strand modes: coding (sense) DNA, template (antisense) DNA, single-stranded RNA (the mRNA itself). */
+  const STRANDS = ["coding", "template", "rna"];
+  const normStrand = (s) => (STRANDS.includes(s) ? s : "coding");
+  /** The coding (sense) strand 5'->3' in DNA letters: the input itself, or its reverse complement for a template strand. */
+  function codingStrand(seq, strand) { return normStrand(strand) === "template" ? reverseComplement(seq) : seq; }
+
+  /** FASTA text for one sequence: header line, then the sequence wrapped at `width` (default 60). */
+  function fasta(name, seq, width) {
+    width = width || 60;
+    const head = ">" + String(name || "sequence").replace(/[\r\n]+/g, " ").trim();
+    const lines = [];
+    for (let i = 0; i < seq.length; i += width) lines.push(seq.slice(i, i + width));
+    return head + "\n" + lines.join("\n") + "\n";
+  }
+
   /**
    * First-strand cDNA from an mRNA read 5' to 3'. `sense` is the same sequence with T for U (the sequence of the
    * coding strand, what a sense-strand PCR product looks like). `antisense` is the real reverse-transcription product,
@@ -114,11 +129,14 @@
   /** Everything the tool shows, in one call. opts: {alphabet, strand: "coding"|"template", frame: 0|1|2}. */
   function convert(seq, opts) {
     opts = opts || {};
-    const alphabet = opts.alphabet === "RNA" ? "RNA" : "DNA";
-    const mrna = transcribe(seq, opts.strand);
+    const strand = normStrand(opts.strand);
+    // RNA input mode: the sequence is the mRNA itself, so everything is spelled with U.
+    const alphabet = strand === "rna" || opts.alphabet === "RNA" ? "RNA" : "DNA";
+    const mrna = transcribe(seq, strand);
     const rt = reverseTranscribe(seq);
     return {
-      alphabet, strand: opts.strand === "template" ? "template" : "coding",
+      alphabet, strand,
+      coding: spell(codingStrand(seq, strand), alphabet),
       original: spell(seq, alphabet),
       complement: spell(complement(seq), alphabet),
       reverse: spell(reverse(seq), alphabet),
@@ -131,7 +149,7 @@
     };
   }
 
-  XK.seqConvert = { IUPAC, COMP, CODON, clean, spell, complement, reverse, reverseComplement, transcribe, reverseTranscribe,
+  XK.seqConvert = { IUPAC, COMP, CODON, clean, spell, complement, reverse, reverseComplement, transcribe, codingStrand, fasta, STRANDS, reverseTranscribe,
     stats, codonAA, translate, pairView, pairs, convert };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.seqConvert;
 })(typeof window !== "undefined" ? window : globalThis);

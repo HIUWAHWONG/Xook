@@ -656,11 +656,11 @@
     '<text x="4" y="62">Transcription copies T\u2192U; reverse transcription makes the complementary DNA strand.</text>');
   const SC_MANUAL = [
     { id: "sc-workflow", title: "From a pasted sequence to six conversions",
-      steps: [["Paste", "DNA or RNA, with or without a FASTA header, numbers or spaces."], ["Check", "the status line: it says what was stripped and whether the sequence reads as DNA or RNA."], ["Choose", "whether your sequence is the coding or the template strand."], ["Copy", "the conversion you need, for example the reverse complement for a reverse primer."]] },
+      steps: [["Paste", "DNA or RNA, with or without a FASTA header, numbers or spaces."], ["Check", "the status line: it says what was stripped and whether the sequence reads as DNA or RNA."], ["Choose", "the input strand card: coding (sense) DNA, template (antisense) DNA or single-stranded RNA."], ["Copy", "the conversion you need, for example the reverse complement for a reverse primer."]] },
     { id: "sc-anti", title: "5\u2032 \u2192 3\u2032 versus 3\u2032 \u2192 5\u2032", svg: scAntiSvg,
       text: "The two strands of a duplex are antiparallel. The complement is written 3\u2032\u21925\u2032 under the original; the reverse complement is that same strand flipped so that it reads 5\u2032\u21923\u2032, which is the way a primer or an antisense strand is written." },
     { id: "sc-flow", title: "Transcription and reverse transcription", svg: scFlowSvg,
-      text: "If your sequence is the coding (sense) strand, mRNA has the same sequence with U for T. If it is the template strand read 5\u2032\u21923\u2032, the mRNA is its reverse complement. First-strand cDNA made from the mRNA is the reverse complement of the mRNA; the sense-spelled copy is shown too for comparison with a reference." },
+      text: "If your sequence is the coding (sense) strand, mRNA has the same sequence with U for T. If it is the template strand read 5\u2032\u21923\u2032, the mRNA is its reverse complement. If you choose RNA, the input already is the mRNA. First-strand cDNA made from the mRNA is the reverse complement of the mRNA; the sense-spelled copy is shown too for comparison with a reference." },
     { id: "sc-iupac", title: "Degenerate bases", text: "R Y S W K M B D H V N are kept in every output and complemented by the IUPAC rule (R\u2194Y, K\u2194M, B\u2194V, D\u2194H; S, W and N map to themselves). In the pairing view a degenerate position is marked with a dot rather than a bar. In translation, a codon with ambiguous bases gives an amino acid only if every expansion agrees, otherwise X." },
     { id: "sc-scope", title: "Limits", text: "Pure string rules on the standard genetic code. It does not know where a gene starts or ends, splices, edits or modifies anything, and the pairing view is the complement rule drawn out, not a measured or folded structure. Mixed T and U in one paste is read as DNA." },
   ];
@@ -682,8 +682,8 @@
     manualTitle: "Quick Manual", manual: SC_MANUAL,
     steps: [
       { target: ".sc-input", title: "Paste DNA or RNA", text: "FASTA headers, numbers and spaces are stripped, and the status line says what was removed. IUPAC degenerate bases are kept." },
-      { target: ".sc-results", title: "Read the six conversions", text: "Original, complement (3\u2032\u21925\u2032), reverse (3\u2032\u21925\u2032), reverse complement (5\u2032\u21923\u2032), mRNA and cDNA, each with a Copy button and the length and GC%." },
-      { target: ".sc-pair", title: "Check the base pairing", text: "The top strand runs 5\u2032\u21923\u2032 and the bottom strand 3\u2032\u21925\u2032; bars mark each pair and a dot marks a degenerate base. Turn on translation to see frames +1 to +3." },
+      { target: ".sc-diagram", title: "Follow the strand diagram", text: "The input strand sits over its complement, with the reverse complement, mRNA and cDNA below. Click a block to jump to its output card." },
+      { target: ".sc-results", title: "Copy what you need", text: "Each card has the length and GC%, a Copy button and a FASTA button. Use the Translation pills for frame +1 to +3 or all three; the full base-pairing text view is folded under the cards." },
     ],
   });
 
