@@ -686,7 +686,7 @@ test("the viewer wires Plot type, staggered offset, the legend strip and the com
   assert.match(src, /Contour \+ outliers/);
   assert.match(src, /value: "stagger", label: "Staggered offset"/);
   assert.match(src, /fcs-legend-strip/);
-  assert.match(css, /scroll-snap-type: x mandatory/);
+  assert.doesNotMatch(css, /\.fcs-strip \{[^}]*overflow-x: auto/);   // 6.9.0: the sample strip wraps instead of scrolling
   assert.match(css, /\.fcs-scope > summary/);
 });
 

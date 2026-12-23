@@ -501,6 +501,27 @@
     return { sync: render };
   }
 
+  /**
+   * Preset pills for a numberField: one pill per value plus Custom. The field stays in the DOM (Share links and saved inputs read it)
+   * but is hidden while its value is one of the pills; Custom, or a value outside the pills, shows it. Returns { el, sync }.
+   * `fmt(v)` makes the pill label; `after()` runs once a pill has changed the field (usually the tool's recalculation).
+   */
+  function valuePills(field, list, label, fmt, after) {
+    field.el.classList.add("wb-custom");
+    const group = pills(label, list.map((v) => ({ value: v, label: fmt ? fmt(v) : v })).concat([{ value: "custom", label: "Custom", title: "Type any value" }]), (v) => {
+      if (v === "custom") { field.el.classList.add("wb-custom-open"); const i = field.el.querySelector("input"); if (i) i.focus(); }
+      else { field.el.classList.remove("wb-custom-open"); field.set(v); }
+      if (after) after(v);
+    });
+    const sync = () => {
+      const cur = field.raw().trim(), hit = list.indexOf(cur) >= 0;
+      if (!hit) field.el.classList.add("wb-custom-open");
+      group.set(hit && !field.el.classList.contains("wb-custom-open") ? cur : "custom");
+    };
+    sync();
+    return { el: group.el, sync };
+  }
+
   /** layout() with a schematic slot above the result, a two-column workbench grid and the compact page header. */
   function workbench(rootEl, opts) {
     const result = layout(rootEl, opts);
@@ -514,7 +535,7 @@
   }
 
   XK.ui = { theme, h, glyph, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton,
-    formulaBar, metricsFromFormula, benchAlerts, seqClean, pills, unitPills, workbench };
+    formulaBar, metricsFromFormula, benchAlerts, seqClean, pills, valuePills, unitPills, workbench };
   // Also on XK itself: tools reach for these by name, and they are not only part of a result.
   XK.formulaBar = formulaBar;
   XK.metricsFromFormula = metricsFromFormula;

@@ -3,8 +3,22 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "6.8.0";
+  root.XK.version = "6.9.0";
   root.XK.updates = [
+    {
+      "version": "6.9.0",
+      "date": "2026-12-23",
+      "title": "DNA ligation",
+      "text": "The , Restriction digest and PCR master mix calculators are now compact two-column workbenches.",
+      "href": "#/ligation"
+    },
+    {
+      "version": "6.9.0",
+      "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "The sample strip now wraps onto several rows instead of clipping: 28 px chips, the role menu and remove button only on the active sample…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "6.8.0",
       "date": "2026-12-23",
@@ -46,21 +60,7 @@
       "title": "Flow Cytometry Analyzer",
       "text": "A Support Xook button now sits in the top bar of every page, on desktop and phone, and the has a quiet support card under the Figure Studio…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "6.5.0",
-      "date": "2026-12-23",
-      "title": "Stat Test",
-      "text": "and the bar & dot plot now offer Bonferroni, Holm&ndash;Bonferroni and Benjamini&ndash;Hochberg FDR corrections: Dunn and pairwise Welch t…",
-      "href": "#/stat-test"
-    },
-    {
-      "version": "6.5.0",
-      "date": "2026-12-23",
-      "title": "Kaplan&ndash;Meier survival",
-      "text": ", ROC / AUC, the bar plot and Stat Test share the published Okabe&ndash;Ito colour-blind-safe palette, and every figure size menu gains…",
-      "href": "#/survival-analysis"
     }
   ];
-  root.XK.recentTools = ["dilution","serial-dilution","centrifuge","sequence-converter","fcs-viewer"];
+  root.XK.recentTools = ["ligation","restriction","pcr-mix","fcs-viewer","dilution","serial-dilution","centrifuge"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.9.0 (2026-12-23)
+
+- The [DNA ligation](#/ligation), [Restriction digest](#/restriction) and [PCR master mix](#/pcr-mix) calculators are now compact two-column workbenches. Ligation: vector : insert ratio pills, a schematic of the vector and inserts closing into the recombinant plasmid, fmol amounts and a pipetting recipe with Copy Recipe. Digest: one or two enzymes, a circular or linear cut map beside a simulated agarose gel, a fragment table with mass percentages and the exact enzyme, buffer and water volumes. Master mix: overage, volume and polymerase-preset pills, a layered tube drawing with a three-step cycle, and a checklist in pipetting order. All formulas are unchanged.
+- The [FCS flow cytometry analyzer](#/fcs-viewer) sample strip now wraps onto several rows instead of clipping: 28 px chips, the role menu and remove button only on the active sample, Show all / Collapse above eight samples, and Add, Clear and Templates &amp; Merge pinned at the end.
+
 ## 6.8.0 (2026-12-23)
 
 - The [Stock dilution (C1V1)](#/dilution) calculator is now a compact two-column workbench: C1, V1, C2 and V2 with unit pills and Solve-for pills on the left, and a live mixing schematic (stock + diluent into the final tube, liquid heights proportional to the volumes) above a bench card that says exactly what to pipette.
