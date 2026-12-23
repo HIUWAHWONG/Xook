@@ -34,7 +34,7 @@ ${glyph("g")}
 
 // Inline header mark: colours come from CSS variables so one string serves both themes (see .brand-mark in css/app.css).
 export function inlineMark() {
-  return `<svg viewBox="0 0 512 512" width="34" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="xkg" gradientUnits="userSpaceOnUse" x1="130" y1="0" x2="382" y2="0"><stop offset="0" style="stop-color:var(--xm-a)"/><stop offset="1" style="stop-color:var(--xm-b)"/></linearGradient></defs><rect x="5" y="5" width="502" height="502" rx="118" fill="var(--xm-bg)" stroke="var(--xm-border)" stroke-width="10"/>${glyph("xkg")}</svg>`;
+  return `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="0.5" y="0.5" width="31" height="31" rx="8" fill="var(--xm-bg)" stroke="var(--xm-border)"/><g fill="var(--xm-a)"><circle cx="8.2" cy="11.5" r="3.2"/><circle cx="16" cy="11.5" r="3.2"/><circle cx="23.8" cy="11.5" r="3.2"/><rect x="4.5" y="18.5" width="23" height="5.2" rx="2.6"/></g></svg>`;
 }
 
 // A standalone square asset: full-bleed light background, glyph centred and scaled so its farthest point sits `fill` of half the side from the centre.

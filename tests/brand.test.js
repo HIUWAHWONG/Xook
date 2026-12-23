@@ -38,10 +38,10 @@ test("the social banner is plain shapes and text, with no emoji (the repository-
   assert.ok(!/<image|href=/i.test(svg), "no external or embedded images");
 });
 
-test("the header mark is the monoline numeral and the manifest points at real icons", () => {
+test("the header mark is the compact tight-crop numeral and the manifest points at real icons", () => {
   const app = read("js/app.js");
-  assert.match(app, /mark: '<svg viewBox="0 0 512 512"[^']*var\(--xm-a\)/);
-  assert.match(read("css/app.css"), /--xm-bg: #0b0f19/);
+  assert.match(app, /mark: '<svg viewBox="0 0 32 32"[^']*var\(--xm-a\)/);
+  assert.match(read("css/app.css"), /--xm-bg: #0b1730/);
   const m = JSON.parse(read("manifest.webmanifest"));
   for (const i of m.icons) assert.ok(fs.existsSync(path.join(ROOT, i.src)), i.src);
 });
