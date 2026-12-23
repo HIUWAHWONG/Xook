@@ -1800,3 +1800,33 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .fcs-help-card { max-width: 420px; width: calc(100% - 32px); max-height: 86vh; overflow: auto; }
 .fcs-help kbd { font: inherit; font-size: 12px; padding: 1px 7px; border: 1px solid var(--line, #c8cdd6); border-bottom-width: 2px; border-radius: 5px; background: #f6f7f9; }
 @media (max-width: 640px) { .fcs-gatemenu-panel { min-width: 200px; } .fcs-sparkcell { max-width: 92px; } }
+
+/* FCS four-tab layout, popovers, and the shared export bar (left-aligned; two columns on phones) */
+.fig-actions { justify-content: flex-start; }
+.fig-actions .fig-composer { text-decoration: none; display: inline-flex; align-items: center; color: var(--accent); }
+.fig-actions .fig-composer[hidden] { display: none; }
+@media (max-width: 640px) {
+  .fig-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; }
+  .fig-actions > .btn, .fig-actions > button { width: 100%; min-width: 0; justify-content: center; text-align: center; white-space: normal; }
+}
+.fcs-pop { position: relative; display: block; }
+.fcs-pop-sum { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; }
+.fcs-pop-sum::-webkit-details-marker { display: none; }
+.fcs-pop-panel { position: absolute; z-index: 25; top: calc(100% + 4px); left: 0; width: min(420px, 86vw); max-height: 70vh; overflow: auto; padding: 12px; background: var(--bg, #fff); border: 1px solid var(--line, #d5d9e0); border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 30, 50, 0.16); }
+.fcs-pop:not([open]) .fcs-pop-panel { display: none; }
+.fcs-pop-h { margin: 4px 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.fcs-mergemenu .fcs-pop-panel { left: auto; right: 0; }
+.fcs-stripwrap .fcs-mergemenu { align-self: stretch; }
+.fcs-stripwrap .fcs-mergemenu .fcs-pop-sum { height: 100%; }
+.fcs-modelpills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.fcs-pill.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.fcs-qcviews { margin: 0 0 10px; }
+@media (max-width: 640px) {
+  .fcs-pop-panel { position: fixed; left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 75vh; }
+  .fcs-mergemenu .fcs-pop-panel { left: 8px; right: 8px; }
+  .fcs-table th:first-child, .fcs-table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--panel, #fff); box-shadow: 1px 0 0 var(--line, #d5d9e0); }
+}
+.table-wrap { -webkit-overflow-scrolling: touch; }
+/* Leave room under tool pages so the floating jump pill never covers the last rows of a table. */
+@media (max-width: 900px) { .main { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } }
+@media print { .main { padding-bottom: 0; } }

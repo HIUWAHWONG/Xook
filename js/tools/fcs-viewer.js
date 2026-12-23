@@ -1790,7 +1790,7 @@
       const fitScopeText = h("span", { class: "fcs-scope-text" });
       fitScope.append(fitScopeSum, fitScopeText);
       fitScope.open = window.innerWidth >= 640;
-      const fitPane = h("div", null, h("h3", null, "Model fits"), F.field("Fit", fitModeSel), F.field("Channel", fitChan), cycleOpts, prolifOpts, fitScope);
+      const fitPane = h("div", null, h("h3", null, "Model fits"), Object.assign(F.field("Fit", fitModeSel), { hidden: true }), F.field("Channel", fitChan), cycleOpts, prolifOpts, fitScope);
       cycleOpts.hidden = true; prolifOpts.hidden = true;
       const FIT_SCOPE = {
         off: "Cell cycle and dye-dilution fits work on the population selected in the gating path, so gate singlets first.",
@@ -1813,6 +1813,7 @@
       }
       function setFitMode(mode, chan) {
         state.fit.mode = mode; fitModeSel.value = mode;
+        if (mode !== "off") state.lastModel = mode;
         if (mode !== "off") state.fit.chan = chan || guessFitChannel(mode);
         fillFitSelects();
         cycleOpts.hidden = mode !== "cycle"; prolifOpts.hidden = mode !== "prolif";
@@ -2101,11 +2102,9 @@
         setOptions(cmpSel, [{ value: "", label: "None" }].concat(others.map((q) => ({ value: q.id, label: q.name }))), state.overlay);
         cmpSel.value = state.overlay || "";
       }
-      const concatHost = h("details", { class: "card fcs-concat fcs-loaded-only" });
+      const concatHost = h("div", { class: "fcs-concat" });
       function renderConcat() {
         concatHost.textContent = "";
-        concatHost.open = !!state.concatOpen;
-        concatHost.ontoggle = () => { state.concatOpen = concatHost.open; };
         concatHost.hidden = state.tubes.length < 2;
         if (concatHost.hidden) return;
         const picked = () => state.tubes.filter((q) => state.pick[q.id]);
@@ -2128,7 +2127,7 @@
           cb.addEventListener("change", () => { state.pick[q.id] = cb.checked; upd(); });
           return h("label", { class: "fcs-concat-item" }, cb, h("span", null, q.name + " (" + q.ds.count.toLocaleString("en-US") + " ev.)"));
         }));
-        concatHost.append(h("summary", null, "Concatenate samples"), h("p", { class: "fig-hint" }, "Tick two or more FCS samples to merge their events into one virtual sample for group plots or pooled clustering. Only channels present in every sample are kept, and a synthetic Sample_Index channel records where each event came from."), list, h("p", { class: "tally-actions" }, go));
+        concatHost.append(h("h4", { class: "fcs-pop-h" }, "Concatenate selected samples"), h("p", { class: "fig-hint" }, "Tick two or more FCS samples to merge their events into one virtual sample for group plots or pooled clustering. Only channels present in every sample are kept, and a synthetic Sample_Index channel records where each event came from."), list, h("p", { class: "tally-actions" }, go));
         upd();
       }
 
@@ -2499,10 +2498,24 @@
         const t = activeTube();
         if (!t) return;
         fillQcChans();
-        const pw = pairwiseSvg(t);
+        const view = state.qcView || "matrix";
+        const viewBar = h("div", { class: "fcs-modelpills fcs-qcviews", role: "group", "aria-label": "QC view" });
+        [["matrix", "Compensation Matrix"], ["ssm", "SSM Heatmap"], ["si", "Stain Index (SI) Table"], ["pair", "N\u00d7N Pairwise Matrix"], ["rate", "Event Rate Time QC"]].forEach(([k, label]) => {
+          const b = h("button", { type: "button", class: "fcs-pill" + (k === view ? " is-on" : ""), "aria-pressed": k === view ? "true" : "false" }, label);
+          b.addEventListener("click", () => { state.qcView = k; renderQC(); });
+          viewBar.appendChild(b);
+        });
+        qcHost.appendChild(viewBar);
+        if (view === "matrix") {
+          qcHost.appendChild(h("div", { class: "card fcs-qc-card" }, h("h3", null, "Compensation matrix"), spillBadge(),
+            h("p", { class: "fig-hint" }, "Tag single-stain controls and edit or compute the matrix in the Compensation panel on the left. The badge above shows whether a matrix is being applied to the plots and statistics.")));
+          return;
+        }
+        if (view === "si") { qcHost.appendChild(stainIndexCard(t)); return; }
+        const pw = view === "pair" ? pairwiseSvg(t) : null;
         qcPairSvg = pw;
         const pairBar = F.exportBar(() => qcPairSvg, "fcs-pairwise-matrix", []);
-        qcHost.appendChild(h("div", { class: "card fcs-qc-card" }, h("h3", null, "N \u00d7 N pairwise channel matrix"),
+        if (view === "pair") qcHost.appendChild(h("div", { class: "card fcs-qc-card" }, h("h3", null, "N \u00d7 N pairwise channel matrix"),
           h("p", { class: "fig-hint" }, "Histograms on the diagonal and pseudocolour density off it, for " + t.name + " (" + (state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "all events") + "). Pick up to 6 channels in the panel on the left; use it to spot channel pairs that correlate through spillover."),
           pw ? h("div", { class: "fig-stage" }, pw) : h("p", { class: "hint" }, "Tick at least two channels."), pw ? pairBar : null,
           h("details", { class: "fig-hint fcs-scope", open: window.innerWidth >= 640 ? "open" : null }, h("summary", null, XK.ui.glyph("info", 14), h("span", null, "Scope and limits")),
@@ -2513,14 +2526,14 @@
           ssmHost.append(h("div", { class: "fig-stage" }, hv), F.exportBar(() => hv, "fcs-ssm-heatmap", []),
             h("p", { class: "fig-hint" }, "Spillover Spreading Matrix after Nguyen et al., Cytometry Part A 2013 (doi:10.1002/cyto.a.22251): row = stain, column = detector; darker cells mean more spreading error. Computed on " + (state.ssm.compensated ? "compensated" : "uncompensated") + " single-stain controls."));
         } else ssmHost.append(h("p", { class: "fig-hint" }, "Tag two or more FCS samples as Single-Stain controls, choose each stained channel, then use Compensation panel \u2192 Spillover Spreading (SSM) \u2192 Compute. The heatmap appears here."));
-        qcHost.appendChild(ssmHost);
+        if (view === "ssm") qcHost.appendChild(ssmHost);
+        if (view !== "rate") return;
         const er = eventRateSvg();
         const erHost = h("div", { class: "card fcs-qc-card" }, h("h3", null, "Event-rate time QC"));
         if (er) erHost.append(h("div", { class: "fig-stage" }, er), F.exportBar(() => er, "fcs-event-rate", []),
           h("p", { class: "fig-hint" }, "Events per second in 50 equal time bins for every FCS sample. Red rings mark bins below half or above twice that sample's median rate (clogs, bubbles, pressure changes). Scope: a steady rate says nothing about signal drift; use Time Kinetics in Gate & Plot for that. Time is in seconds from $TIMESTEP when the file gives it."));
         else erHost.append(h("p", { class: "fig-hint" }, "None of the loaded FCS samples has a Time channel."));
         qcHost.appendChild(erHost);
-        qcHost.appendChild(stainIndexCard(t));
       }
 
       // ---------- Figure Studio ----------
@@ -2712,7 +2725,7 @@
         studioHost.classList.toggle("is-full", S.full);
       }
       const zbtn = (label, fn, title) => { const b = h("button", { type: "button", class: "btn", title: title || null, "aria-label": title || label }, label); b.addEventListener("click", fn); return b; };
-      const studioBar = F.exportBar(() => studioSvg, "fcs-figure", [], { pinLabel: "Send to Figure Assembler \u2192" });
+      const studioBar = F.exportBar(() => studioSvg, "fcs-figure", [], {});
       const legendBody = h("div", { class: "fcs-legend-text" });
       let legendPlain = "";
       const studioHead = h("div", { class: "fcs-studio-head" },
@@ -2790,19 +2803,22 @@
         btn("Demo: Cell cycle (simulated)", () => loadDemo("cycle")), btn("Demo: CFSE dilution (simulated)", () => loadDemo("dye")));
       // Five task-oriented workspaces. state.tab keeps the finer-grained id the rest of the tool uses
       // (plot and gates share the Gate & Plot workspace).
-      const WS = [["gate", "1. Gate & Plot", "plot"], ["qc", "2. QC & Comp", "comp"], ["fit", "3. Fit", "fit"], ["highdim", "4. High-Dim", "cluster"], ["studio", "5. Figure Studio", "studio"]];
-      const WS_OF = { plot: "gate", gates: "gate", comp: "qc", fit: "fit", cluster: "highdim", studio: "studio" };
+      const WS = [["gate", "Analyze & Gate", "plot"], ["qc", "QC & Compensation", "comp"], ["models", "Models & High-Dim", "fit"], ["studio", "Figure Studio", "studio"]];
+      const WS_OF = { plot: "gate", gates: "gate", comp: "qc", fit: "models", cluster: "models", studio: "studio" };
       const tabBar = h("div", { class: "fcs-tabs fcs-wsbar fcs-loaded-only", role: "tablist", "aria-label": "Workspace" });
       const tabBtns = {};
+      // Three models behind one switcher: the two fits drive state.fit.mode, High-Dim is the SOM + UMAP view.
+      const modelPills = [["cycle", "Cell Cycle (DNA)"], ["prolif", "Proliferation (CFSE)"], ["highdim", "High-Dim (UMAP + SOM)"]].map(([k, label]) => {
+        const b = h("button", { type: "button", class: "fcs-pill", "aria-pressed": "false" }, label);
+        b.addEventListener("click", () => { if (k === "highdim") { setFitMode("off"); state.tab = "cluster"; state.lastModel = "highdim"; applyTab(); draw(); } else { state.tab = "fit"; setFitMode(k); } });
+        return [k, b];
+      });
       const panes = {
-        plot: h("section", { class: "card fcs-pane", role: "tabpanel" }, h("h3", null, "Plot"),
-          pillBox, h("div", { class: "fcs-opts1" }, Object.assign(F.field("Plot type", modeSel), { hidden: true }), layoutField, cmpField, bgQuick, F.field("X channel", xSel), h("div", { class: "fcs-swaprow" }, swapBtn), F.field("Y channel", ySel),
-            F.field("X scale", xKind), F.field("Y scale", yKind)),
-          h("div", { class: "fcs-opts2" }, F.field("X cofactor", xCof), F.field("Y cofactor", yCof)),
-          h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), F.field("MFI channel", mfiSel), ptSlider.el, labelsBox, marginBox)),
+        plot: h("section", { class: "card fcs-pane", role: "tabpanel" }, h("h3", null, "Plot style"),
+          pillBox, h("div", { class: "fcs-opts1" }, Object.assign(F.field("Plot type", modeSel), { hidden: true }), layoutField, cmpField, bgQuick)),
         comp: h("section", { class: "card fcs-pane", role: "tabpanel" }, compCard, tubeCard),
-        gates: h("section", { class: "card fcs-pane", role: "tabpanel" }, h("h3", null, "Gates"), gateList, boolCard,
-          h("p", { class: "tally-actions" }, tplExport, tplImport, tplFile)),
+        gates: h("section", { class: "card fcs-pane", role: "tabpanel" }, h("h3", null, "Gates"), gateList, boolCard),
+        models: h("section", { class: "card fcs-pane fcs-models", role: "tabpanel" }, h("div", { class: "fcs-modelpills", role: "group", "aria-label": "Model" }, ...modelPills.map((m) => m[1]))),
         fit: h("section", { class: "card fcs-pane", role: "tabpanel" }, fitPane),
         cluster: h("section", { class: "card fcs-pane", role: "tabpanel" }, clPane),
         studio: studioPane,
@@ -2812,7 +2828,8 @@
         WS.forEach(([k]) => { const on = ws === k; tabBtns[k].setAttribute("aria-selected", on ? "true" : "false"); tabBtns[k].classList.toggle("is-on", on); });
         panes.plot.hidden = panes.gates.hidden = ws !== "gate";
         sparkHost.hidden = ws !== "gate";
-        panes.comp.hidden = ws !== "qc"; panes.fit.hidden = ws !== "fit"; panes.cluster.hidden = ws !== "highdim"; panes.studio.hidden = ws !== "studio";
+        panes.comp.hidden = ws !== "qc"; panes.models.hidden = ws !== "models"; panes.fit.hidden = state.tab !== "fit"; panes.cluster.hidden = state.tab !== "cluster"; panes.studio.hidden = ws !== "studio";
+        modelPills.forEach(([k, b]) => { const on = k === (state.tab === "cluster" ? "highdim" : state.fit.mode); b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
         WS.forEach(([k]) => root.classList.toggle("fcs-ws-" + k, ws === k));
         if (typeof clHost !== "undefined") renderCluster();
       }
@@ -2820,6 +2837,8 @@
         const b = h("button", { type: "button", role: "tab", class: "fcs-tab" }, label);
         b.addEventListener("click", () => {
           if (WS_OF[state.tab] === k) return;
+          if (k !== "models" && state.fit.mode !== "off") setFitMode("off");
+          if (k === "models") { state.tab = state.lastModel === "highdim" ? "cluster" : "fit"; applyTab(); if (state.tab === "fit") setFitMode(state.lastModel || "cycle"); else draw(); return; }
           state.tab = rep; applyTab();
           if (k === "studio") syncStudioControls();
           draw();
@@ -2828,15 +2847,32 @@
       });
       const exportBar = F.exportBar(exportSvg, "fcs-plot", [], { source: () => sourceData() });
       exportBar.classList.add("fcs-loaded-only");
-      const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, strip, addBtn, addIn);
       [crumbs, statusEl, legendEl].forEach((n) => n.classList.add("fcs-loaded-only"));
-      const toolbar = h("div", { class: "fcs-toolbar fcs-loaded-only" }, starterBtn, timeBtn, anomalyEl, toolRow, deleteBtn, helpBtn, magnetOpts);
+      // Secondary controls live in two compact popovers: Axes & Display (next to the plot toolbar) and Templates & Merge (sample strip).
+      const popover = (label, cls, ...body) => {
+        const d = h("details", { class: "fcs-pop " + cls }, h("summary", { class: "btn fcs-pop-sum" }, h("span", null, label), XK.ui.glyph("chevron", 12)), h("div", { class: "fcs-pop-panel" }, ...body));
+        d.addEventListener("toggle", () => { if (d.open) document.querySelectorAll("details.fcs-pop[open]").forEach((o) => { if (o !== d) o.open = false; }); });
+        return d;
+      };
+      document.addEventListener("click", (e) => { document.querySelectorAll("details.fcs-pop[open]").forEach((o) => { if (!o.contains(e.target)) o.open = false; }); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll("details.fcs-pop[open]").forEach((o) => { o.open = false; }); });
+      const sparkBox = F.checkbox("All-channel spark strip", false, (e) => { sparkHost.open = e.target.checked; });
+      sparkBox.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"));
+      sparkHost.addEventListener("toggle", () => { sparkBox.querySelectorAll("input").forEach((i) => { i.checked = sparkHost.open; }); });
+      const axesMenu = popover("Axes & Display", "fcs-axesmenu",
+        h("div", { class: "fcs-opts1" }, F.field("X channel", xSel), h("div", { class: "fcs-swaprow" }, swapBtn), F.field("Y channel", ySel), F.field("X scale", xKind), F.field("Y scale", yKind)),
+        h("div", { class: "fcs-opts2" }, F.field("X cofactor", xCof), F.field("Y cofactor", yCof)),
+        h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), F.field("MFI channel", mfiSel), ptSlider.el, labelsBox, marginBox, sparkBox));
+      const mergeMenu = popover("Templates & Merge", "fcs-mergemenu",
+        h("h4", { class: "fcs-pop-h" }, "Gate template"), h("p", { class: "tally-actions" }, tplExport, tplImport, tplFile), concatHost);
+      const toolbar = h("div", { class: "fcs-toolbar fcs-loaded-only" }, starterBtn, timeBtn, anomalyEl, toolRow, axesMenu, deleteBtn, helpBtn, magnetOpts);
+      const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, strip, addBtn, addIn, mergeMenu);
       stepsEl.classList.add("fcs-loaded-only");
       badgeEl.classList.add("fcs-loaded-only");
       root.appendChild(tabBar);
       const wrap = F.frame(root, {
-        controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, panes.fit, panes.cluster, panes.studio)],
-        stage: [stripWrap, concatHost, errorEl, stepsEl, badgeEl, h("div", { class: "fcs-sticky" }, crumbs, toolbar, statusEl, stage, legendEl), sparkHost, qcHost, helpBox],
+        controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, panes.models, panes.fit, panes.cluster, panes.studio)],
+        stage: [stripWrap, errorEl, stepsEl, badgeEl, h("div", { class: "fcs-sticky" }, crumbs, toolbar, statusEl, stage, legendEl), sparkHost, qcHost, helpBox],
         below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
       });
       wrap.classList.add("fcs-wrap");

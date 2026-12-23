@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.11.0";
+  root.XK.version = "5.12.0";
   root.XK.updates = [
+    {
+      "version": "5.12.0",
+      "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "is regrouped into four tabs: Analyze & Gate, QC & Compensation (matrix, SSM heatmap, Stain Index, pairwise matrix, event-rate QC as…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "5.11.0",
       "date": "2026-12-23",
@@ -53,13 +60,6 @@
       "title": "FCS flow cytometry analyzer",
       "text": "now lets you edit gates after drawing them: drag the corners, edges, vertices or cross of the selected gate with live % parent and MFI…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "5.5.0",
-      "date": "2026-12-23",
-      "title": "Kaplan&ndash;Meier survival analysis",
-      "text": "reads one row per subject (time, status 1 or 0, group) and draws step curves with censor ticks, optional 95% bands and a number-at-risk…",
-      "href": "#/survival-analysis"
     }
   ];
   root.XK.recentTools = ["fcs-viewer"];
