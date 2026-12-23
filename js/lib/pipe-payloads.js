@@ -120,6 +120,31 @@
       .filter((d) => d.groups.length >= 2 && d.groups.some((g) => g.values.length >= 2));
     return ds.length ? { kind: "group-values", datasets: ds, pooled: !!(meta && meta.pooled), note: clean(meta && meta.note) } : null;
   }
+  /** Evenly thin a list of numbers to at most `max` values (keeps order, drops non-finite values). */
+  function thin(values, max) {
+    const v = (values || []).filter((x) => isFinite(x));
+    if (v.length <= max) return v;
+    const out = [], step = v.length / max;
+    for (let i = 0; i < max; i++) out.push(v[Math.floor(i * step)]);
+    return out;
+  }
+  /**
+   * Event-level or well-level values of one channel, one group per tube or well name, for the ROC analyzer (and the
+   * Stat Test). items: [{name, values}]. Each group is thinned to `max` values (default 2000) so the packet stays small;
+   * the note says so. meta: {label, yLabel, unit, note}.
+   */
+  function fromValueGroups(items, meta) {
+    meta = meta || {};
+    const max = meta.max || 2000;
+    let thinned = false;
+    const groups = (items || []).map((it) => {
+      const all = (it.values || []).filter((x) => isFinite(x)), vals = thin(all, max);
+      if (vals.length < all.length) thinned = true;
+      return { name: it.name, values: vals };
+    }).filter((g) => g.values.length);
+    const note = [clean(meta.note), thinned ? "Each group was thinned evenly to at most " + max + " values." : ""].filter(Boolean).join(" ");
+    return fromGroupDatasets([{ label: meta.label || "Values", yLabel: meta.yLabel || "", unit: meta.unit || "", groups }], { pooled: false, note });
+  }
   /** Matrix for a data table: a header row of group names, then one row per replicate position. */
   function groupsMatrix(dataset) {
     if (!dataset || !dataset.groups || !dataset.groups.length) return null;
@@ -555,7 +580,7 @@
     return out.join(", ");
   }
 
-  XK.pipeData = { summarize, groupNameOf, groupReplicates, fromGroupDatasets, groupsMatrix, fromGateGroups, fromQpcrGroups, fromWellGroups, withUnits, pairTa, fromPcrConditions, pcrFill, fromPlateSamples, ampliconFill, fromSeeding, seedingFill, fromPlateDoses, doseSeriesFill,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, fromGateStats, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
+  XK.pipeData = { summarize, thin, fromValueGroups, groupNameOf, groupReplicates, fromGroupDatasets, groupsMatrix, fromGateGroups, fromQpcrGroups, fromWellGroups, withUnits, pairTa, fromPcrConditions, pcrFill, fromPlateSamples, ampliconFill, fromSeeding, seedingFill, fromPlateDoses, doseSeriesFill,  fromNucleicAcid, ligationFill, copyNumberFill, fromQpcr, fromGateStats, heatmapMatrix, barplotMatrix, fromDE, fromWestern, laneLabels, laneNote, fromGuide, crisprEditFill, normalizeToControl, fromViability, doseresponseFill, fromGibson, fromRestriction, cloningFill, fromSerialDilution, fromPlateLayout, fromMasterMix, liquidHandlerFill, LH_SOURCES, LH_TRANSFERS };
   XK.pipeSendRow = sendRow;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipeData;
 })(typeof globalThis !== "undefined" ? globalThis : this);

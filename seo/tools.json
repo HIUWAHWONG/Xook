@@ -530,7 +530,8 @@
   "related": [
    "protein-wb",
    "plate-reader-analyzer",
-   "figure-assembler"
+   "figure-assembler",
+   "roc-auc"
   ],
   "guideTitle": "Fitting a standard curve",
   "guide": "<h3>Linear or four-parameter?</h3>\n<p>ELISA and most immunoassays are sigmoidal across their full range, so <b>4PL</b> is the correct model and a straight\nline is valid only in the middle. Fitting a line through everything underestimates high samples and overestimates low\nones &mdash; the two ends where it matters most.</p>\n<ul>\n<li><b>Only read samples inside the standards.</b> Above the top standard is extrapolation, not measurement: dilute\nand re-run. The same below the bottom one.</li>\n<li><b>Weight the fit</b> (1/y or 1/y<sup>2</sup>) when standards span orders of magnitude, or the top points dominate\nand the low end is read off a line never fitted to it.</li>\n<li><b>R<sup>2</sup> is nearly useless here.</b> A clearly curved dataset still gives R<sup>2</sup> above 0.99 on a\nlinear fit. Look at the residuals: a systematic arc means the wrong model, not noise.</li>\n<li><b>Standards in duplicate on every plate.</b> A curve carried over from last week assumes nothing changed about\nthe reagents or the reader.</li>\n</ul>\n<p>For the dilutions behind the standards see <a href=\"serial-dilution-calculator\">serial dilution</a>; for the\nprotein-assay version of the same problem, <a href=\"protein-wb-calculator\">BCA / Bradford &amp; WB loading</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: standards of 0, 200, 400 and 800 &micro;g/mL read A<sub>562</sub> 0.05, 0.25, 0.45 and 0.85, and a lysate diluted 1:2 reads 0.35.<br>Step 1: the straight-line fit gives slope = 0.001 per &micro;g/mL and intercept = 0.05, so y = 0.001x + 0.05 with r<sup>2</sup> = 1.<br>Step 2: x = (0.35 &minus; 0.05) &divide; 0.001 = 300 &micro;g/mL in the diluted sample, and 300 &times; 2 = 600 &micro;g/mL in the original lysate. The reading sits inside the standards, so it is interpolated, not extrapolated.</p>\n<p><a href=\"#/stdcurve?standards=Conc%09A562%0A0%090.05%0A200%090.25%0A400%090.45%0A800%090.85&amp;unknowns=Lysate%090.35&amp;fit=linear&amp;dilution=2\">Load this example into the calculator &rarr;</a></p>"
@@ -560,7 +561,8 @@
   "related": [
    "qpcr-plate",
    "figure-assembler",
-   "stat-test"
+   "stat-test",
+   "survival-analysis"
   ],
   "scenario": "<p>You have three or more replicates per group and need a clean figure for a manuscript. Paste one column per group, choose the test that fits the design, and export a vector SVG with every point shown, so readers see the data as well as the mean.</p>"
  },
@@ -588,7 +590,8 @@
   "related": [
    "biochem-sim",
    "figure-assembler",
-   "stat-test"
+   "stat-test",
+   "survival-analysis"
   ],
   "title": "IC50 / EC50 Calculator with 4PL Dose-Response Curve Fit | Xook",
   "description": "Fit a four-parameter dose-response curve to your data: IC50 or EC50, Hill slope, top and bottom plateaus, with the curve plotted and exportable.",
@@ -1889,7 +1892,8 @@
    "plate-map-designer",
    "robot-protocol-compiler",
    "fcs-viewer",
-   "stat-test"
+   "stat-test",
+   "roc-auc"
   ],
   "guideTitle": "From plate reader export to the next robot step",
   "guide": "<p>A plate reader gives a grid of numbers. What you need is the blanked signal, a standard curve you can trust and a list of the wells to act on.</p>\n<h3>Before you fit</h3>\n<ul>\n<li><b>Map every well.</b> Blanks, standards (with their concentrations), controls and named samples; replicates share a name.</li>\n<li><b>Run standards in duplicate or triplicate</b> and spread them across the range you need to measure.</li>\n</ul>\n<h3>After you fit</h3>\n<ul>\n<li><b>Look at R&sup2; and at the recovery of each standard.</b> A high R&sup2; can hide a standard that is 30% off.</li>\n<li><b>Check the flagged wells on the plate view</b> before you trust a mean.</li>\n<li><b>Dilute and re-read</b> samples outside the range of the standards.</li>\n</ul>\n<h3>Closing the loop</h3>\n<p>Pick the wells you want (a hit threshold, a minimum concentration, or the outliers to re-measure) and send the worklist to the robot protocol compiler.</p>",
@@ -2012,7 +2016,8 @@
    "barplot",
    "doseresponse",
    "stdcurve",
-   "blot-composer"
+   "blot-composer",
+   "survival-analysis"
   ],
   "guideTitle": "Planning a multi-panel figure",
   "guide": "<p>A journal figure is judged at its printed size, so plan the panels before drawing them.</p>\n<h3>Draw each panel at the cell width</h3>\n<ul>\n<li>Pick the journal width first (for example Nature double column, 183&nbsp;mm) and a layout. A 2 &times; 2 grid gives cells of about 90&nbsp;mm.</li>\n<li>Draw each panel with the matching Figure size (Nature single column, 89&nbsp;mm), so its type is already 6&ndash;7&nbsp;pt and is not rescaled.</li>\n</ul>\n<h3>Letters, order and alignment</h3>\n<ul>\n<li>Panels fill the grid left to right, then down; reorder by dragging or with the arrow buttons.</li>\n<li>Stacked panels share one y-axis position, so a tall tick label in one panel does not push its axis out of line with the next.</li>\n<li>Check the preflight pill: type of at least 5&nbsp;pt, lines of at least 0.25&nbsp;pt, colourblind-safe colour.</li>\n</ul>",
@@ -2067,7 +2072,8 @@
    "flow-panel",
    "ab1-viewer",
    "plate-reader-analyzer",
-   "stat-test"
+   "stat-test",
+   "roc-auc"
   ],
   "guideTitle": "From a raw .fcs file to a reportable gate",
   "guide": "<h3>Order of operations</h3><p>Start by checking the acquisition itself: a Time QC gate removes stretches where the event rate collapsed because of a clog or a bubble. Then isolate cells from debris on forward and side scatter, remove doublets on forward scatter area against height, and only then gate on the markers. Each step works on the population that the one before it kept, which is why the breadcrumb trail above the plot reads from All events through to the last gate with the percentage of its parent.</p><h3>Controls decide where positive starts</h3><p>A positive gate is only as good as the control behind it. A fluorescence-minus-one tube carries every stain except the one being set, so its 99th percentile shows how far spread from the other fluorochromes pushes background. Single-stain tubes give the compensation matrix. Without them, an event that looks double-positive may only be spillover.</p><h3>Reporting</h3><p>Report the population as a percentage of its named parent, the number of events behind it, the MFI channel and statistic, and whether the data were compensated. Median is less sensitive than the mean to a few extreme events. The batch table is built for exactly that list and exports to CSV. The full methodology is in the <a href=\"guide-flow-cytometry-gating-mfi.html\">flow cytometry gating and MFI guide</a>.</p>",
@@ -2119,10 +2125,130 @@
    "fcs-viewer",
    "plate-reader-analyzer",
    "gel-densitometry",
-   "doseresponse"
+   "doseresponse",
+   "survival-analysis",
+   "roc-auc"
   ],
   "guideTitle": "A short decision path for choosing a test",
   "guide": "<h3>Start from the design, not the P value</h3><p>Decide first whether the groups are independent or paired, and how many there are. Independent groups with one measurement per subject use the unpaired family; the same subject measured twice or matched animals use the paired family; two factors crossed with each other need a two-way analysis. Choosing the test after seeing which one gives the smaller P value inflates the false-positive rate.</p><h3>Then look at the data</h3><p>Plot every point. Check whether each group is roughly symmetric, whether any value sits far from the rest and whether the spreads are similar. The Shapiro&ndash;Wilk and Brown&ndash;Forsythe results on this page support that look but cannot replace it, particularly with fewer than eight values per group.</p><h3>Correct for the number of questions</h3><p>Every extra comparison raises the chance of at least one false positive. Run one omnibus test, then use a post-hoc procedure that adjusts for the number of comparisons: Tukey for all pairs, Dunnett against a control, Games&ndash;Howell when variances differ and Dunn for ranks. Report the adjusted P values, the test and n per group.</p>",
   "scenario": "<p>Load the example: three groups of six values (control, low dose and high dose). The Shapiro&ndash;Wilk P values are all above 0.5 and the Brown&ndash;Forsythe test gives P&nbsp;=&nbsp;0.32, so the advisor recommends one-way ANOVA with Tukey comparisons. Switch the post-hoc option to Dunnett and the control becomes the reference for two comparisons. Then change the test to Kruskal&ndash;Wallis to see how the rank-based result and the Dunn table differ, and press Copy Methods for a paragraph that matches whatever is on screen.</p>"
+ },
+ "survival-analysis": {
+  "h1": "Kaplan-Meier Survival Curve & Log-Rank Test with Hazard Ratio",
+  "title": "Kaplan-Meier Survival Curve & Log-Rank Test | Xook",
+  "description": "Plot Kaplan-Meier survival curves with censor ticks and number at risk. Get median survival, log-rank P value and hazard ratio with 95% CI. Runs in your browser.",
+  "methodTitle": "How the survival estimates are calculated and where they stop being valid",
+  "method": "<p><b>Kaplan&ndash;Meier estimate.</b> For every distinct event time t<sub>i</sub> the curve is multiplied by (1 &minus; d<sub>i</sub>/n<sub>i</sub>), where d<sub>i</sub> subjects had the event and n<sub>i</sub> were still at risk, that is, had neither had the event nor been censored before t<sub>i</sub>. Censored subjects leave the risk set without moving the curve, and they are drawn as vertical ticks on the step function. Status 1 is an event and 0 is censored; a time of 0 or less is rejected.</p><p><b>Confidence band.</b> The standard error is Greenwood&rsquo;s: SE[S(t)] = S(t) &radic;(&sum; d<sub>i</sub> / (n<sub>i</sub>(n<sub>i</sub> &minus; d<sub>i</sub>))). The default 95% band is the log-log (exponential Greenwood) interval, S<sup>exp(&plusmn;1.96 &middot; se)</sup> with se = &radic;(&sum; d/(n(n&minus;d))) / |ln S|, which cannot leave the range 0 to 1. The plain interval S &plusmn; 1.96 SE (clipped to 0 and 1) is available too. The band is pointwise, not a confidence region for the whole curve.</p><p><b>Median survival.</b> The first time at which S(t) is 0.5 or below; its interval is read where the lower and upper limits of the band first reach 0.5. If the curve never gets there, the median is reported as not reached.</p><p><b>Log-rank test.</b> At each event time the expected number of events in a group is the total events times that group&rsquo;s share of the risk set; the observed minus expected differences are combined with the hypergeometric variance&ndash;covariance matrix into a chi-square statistic with k &minus; 1 degrees of freedom (Mantel&ndash;Cox). With three or more groups the pairwise log-rank tests are Holm-adjusted.</p><p><b>Hazard ratio.</b> The log-rank estimate exp((O &minus; E)/V) for a group against the reference group, with a Wald interval exp((O &minus; E)/V &plusmn; 1.96/&radic;V). A value below 1 means the group fails more slowly than the reference. It is not a Cox model estimate.</p><p class=\"note\">Scope: censoring must be unrelated to the outcome; the log-rank test is most powerful for proportional hazards and can miss differences between curves that cross; no covariates are adjusted for, and competing risks, left truncation and repeated events are not handled. With fewer than about five events per group the intervals and P values are rough.</p>",
+  "faq": [
+   [
+    "What do status 1 and status 0 mean?",
+    "Status 1 means the event happened at that time (death, endpoint reached, relapse). Status 0 means the subject was censored: it was still event-free when last seen, for example because the study ended or the subject was lost to follow-up. Words such as dead, event, alive and censored are also understood, and any other code is reported as a skipped row."
+   ],
+   [
+    "What is censoring and why does it matter?",
+    "A censored subject is known to have survived at least until the censoring time, but what happened afterwards is not known. Kaplan&ndash;Meier uses that information while the subject is under observation and then drops the subject from the risk set. The method is valid only when censoring is unrelated to the outcome: if animals that look sick are removed early and recorded as censored, the curve will be too optimistic."
+   ],
+   [
+    "Why is my median &ldquo;not reached&rdquo;?",
+    "The median is the first time the curve falls to 0.5. If fewer than half of the subjects in a group had an event during follow-up, the curve never gets there and no median can be estimated. Report it as not reached and give the survival at a fixed time (type a time in the &ldquo;Report survival at time&rdquo; box) rather than inventing a value."
+   ],
+   [
+    "Which confidence band should I use?",
+    "The default, the log-log band, stays within 0 and 1 and behaves better when survival is near 0 or 1 or few subjects remain at risk. The plain band is simpler and is what many older papers show. State which one you used. Either is only approximate with fewer than about five events."
+   ],
+   [
+    "What does a hazard ratio of 0.5 mean?",
+    "At any moment, a subject in that group has half the rate of the event of a subject in the reference group who is still event-free. It is not &ldquo;half as likely to die over the study&rdquo; and it is not a ratio of medians. It describes the curves well only if the hazards stay in constant proportion over time."
+   ],
+   [
+    "Is the hazard ratio the same as from a Cox model?",
+    "No. This page reports the log-rank estimate exp((O &minus; E)/V), which uses the same quantities as the test, so its interval agrees with the P value. A Cox model uses a partial likelihood and can adjust for covariates; the two are usually close for moderate effects and can differ for large ones."
+   ],
+   [
+    "Does the log-rank test work if the curves cross?",
+    "It can fail. The test gives every event equal weight and is built to detect a consistent difference in hazard; if one group does better early and worse later, the differences cancel and P can be large despite clearly different curves. Look at the plot first."
+   ],
+   [
+    "How many animals do I need per group?",
+    "There is no fixed number; what matters is the number of events. With fewer than about five events per group the median and the band are very uncertain. For planning, work from the expected difference in median survival or hazard ratio and a power calculation, not from the P value you hope to see."
+   ],
+   [
+    "Can I use this for time to a lab event, not death?",
+    "Yes. Any time-to-event outcome works: time to tumour volume limit, relapse, seizure, culture overgrowth, seed germination (event = germinated). Define the event and the time origin before looking at the curves."
+   ],
+   [
+    "Is my data uploaded anywhere?",
+    "No. The analysis runs in your browser. The Share link stores the pasted table in the link itself, so do not share a link that contains data you want to keep private."
+   ]
+  ],
+  "related": [
+   "stat-test",
+   "roc-auc",
+   "barplot",
+   "doseresponse",
+   "figure-assembler"
+  ],
+  "guideTitle": "A short guide to reading a survival curve",
+  "guide": "<h3>Check the data before the curve</h3><p>Every row is one subject with a time greater than zero, a status of 1 or 0, and a group. Make sure the time origin and unit are the same for everyone, and that an animal removed for a welfare reason counts as an event if that is your endpoint. Rows that cannot be used are listed under the results instead of being silently repaired.</p><h3>Look at the number at risk</h3><p>The table under the time axis shows how many subjects are still being followed. A long flat tail resting on two or three animals is not evidence of lasting survival, and the right-hand end of any curve deserves less trust than the left.</p><h3>Then read the tests</h3><p>The overall log-rank P value says whether the groups differ somewhere; pairwise tests, adjusted for the number of pairs, say which. The hazard ratio and its interval give the size of the difference. Report all three with the number of events, and say which interval transformation and hazard ratio estimator you used.</p>",
+  "scenario": "<p>Press <b>Sample: mouse xenograft</b>. It loads ten simulated mice in each of three arms (vehicle, treatment A and combination), with animals alive on day 60 censored. The medians are 22, 31 and 49 days, the log-rank test gives &chi;<sup>2</sup>(2)&nbsp;=&nbsp;9.61, P&nbsp;=&nbsp;0.0082, and the combination arm has a hazard ratio of 0.15 against the vehicle (95% CI 0.04 to 0.51). Switch on the 95% bands to see how wide they are with ten animals, change the reference group, or type 30 under &ldquo;Report survival at time&rdquo; to read the survival at day 30 with its interval. Then press <b>Sample: cohort PFS</b>, a simulated two-arm cohort with staggered entry, where the difference is not significant (P&nbsp;=&nbsp;0.11) despite a longer median in one arm, and copy the Methods paragraph.</p>"
+ },
+ "roc-auc": {
+  "h1": "ROC Curve & AUC Calculator: Youden Cutoff, DeLong CI and Confusion Matrix",
+  "title": "ROC Curve & AUC Calculator with Youden Cutoff | Xook",
+  "description": "Draw a ROC curve from control and case values. Get AUC with DeLong 95% CI, the Youden optimal cutoff, sensitivity, specificity, PPV, NPV and Fisher exact P.",
+  "methodTitle": "How the curve, AUC and cutoff are calculated and where they stop being valid",
+  "method": "<p><b>Curve.</b> Every observed value is used as a cutoff in turn, with the rule &ldquo;value at or above the cutoff is positive&rdquo; (at or below when lower values indicate cases). At each cutoff sensitivity is the fraction of cases called positive and 1 &minus; specificity the fraction of controls called positive. Tied values move the curve diagonally in one step.</p><p><b>AUC.</b> The trapezoidal area under the curve, which equals the Mann&ndash;Whitney statistic U divided by the number of case&ndash;control pairs (ties count one half): the probability that a random case outranks a random control.</p><p><b>Confidence interval.</b> The default is DeLong&rsquo;s: from each case the fraction of controls it exceeds, and from each control the fraction of cases that exceed it, the variance of the AUC is s<sub>10</sub><sup>2</sup>/m + s<sub>01</sub><sup>2</sup>/n, and the 95% interval is AUC &plusmn; 1.96 SE clipped to 0 and 1. The Hanley&ndash;McNeil standard error, which assumes a negative-exponential score distribution, is shown beside it. The P value tests AUC = 0.5 with the Mann&ndash;Whitney test, with the tie-corrected variance and no continuity correction.</p><p><b>Cutoff and table.</b> The optimal cutoff maximises Youden&rsquo;s J = sensitivity + specificity &minus; 1; among equal J the strictest cutoff is used. At the chosen cutoff the 2 &times; 2 table gives sensitivity and specificity with Wilson 95% intervals, PPV and NPV (at the sample prevalence or at one you enter, by Bayes&rsquo; rule), accuracy, likelihood ratios and Fisher&rsquo;s exact test with the odds ratio.</p><p class=\"note\">Scope: a cutoff chosen on the same data it is scored on is optimistic, so confirm it in new samples. The DeLong interval is a normal approximation that is unreliable below about 10 values per group or near an AUC of 1. Predictive values depend on prevalence. Comparison of two correlated curves, combined markers and covariate adjustment are not included.</p>",
+  "faq": [
+   [
+    "What does an AUC of 0.8 mean?",
+    "If you pick one case and one control at random, the case has the higher value 80% of the time. It measures how well the marker ranks cases above controls. It does not say which cutoff to use, and it says nothing about prevalence or calibration."
+   ],
+   [
+    "Why is my AUC below 0.5?",
+    "The marker is lower in the group you called cases. Either the columns are the wrong way round or lower values indicate disease; set the direction to &ldquo;Lower values indicate cases&rdquo; and the AUC becomes 1 minus the previous value."
+   ],
+   [
+    "How is the optimal cutoff chosen?",
+    "By Youden&rsquo;s index, J = sensitivity + specificity &minus; 1, the largest vertical gap between the curve and the diagonal. It treats a missed case and a false alarm as equally costly. If they are not, move the cutoff slider to the sensitivity or specificity you need."
+   ],
+   [
+    "What is the difference between the DeLong and Hanley&ndash;McNeil intervals?",
+    "DeLong&rsquo;s makes no assumption about the shape of the distributions and is computed from the data. Hanley&ndash;McNeil assumes a particular distribution shape and is a good approximation only when that holds. Report DeLong unless you have a reason not to."
+   ],
+   [
+    "Why is the confidence interval cut off at 1?",
+    "The interval is AUC &plusmn; 1.96 SE, which can exceed 1 when the AUC is high; it is clipped to 1. Near 1 the normal approximation is poor, so treat the upper limit as &ldquo;close to 1&rdquo; and the lower limit as the informative one."
+   ],
+   [
+    "Why do PPV and NPV change when I enter a prevalence?",
+    "Predictive values depend on how common the condition is. In a study that sampled cases and controls separately, the share of cases in the data is set by the design, so the page lets you enter the real prevalence and recalculates by Bayes&rsquo; rule. Leave it blank only if the sample reflects the population."
+   ],
+   [
+    "Can I compare two markers?",
+    "Not on this page. Comparing two AUCs measured on the same subjects needs a paired DeLong test, because the curves are correlated. Comparing overlapping confidence intervals is not a valid substitute."
+   ],
+   [
+    "Is the cutoff validated?",
+    "No. The cutoff is estimated from the same samples that are scored, so sensitivity and specificity at that cutoff are optimistic, especially with small groups. Confirm on an independent set or cross-validate."
+   ],
+   [
+    "Can I use flow cytometry or plate reader data?",
+    "Yes. Send events from a negative and a positive tube from the FCS analyzer, or replicate wells of named control groups from the plate reader analyzer, and the values arrive here with their unit. Remember that events from one tube or wells from one plate are not independent biological samples."
+   ],
+   [
+    "Is my data uploaded anywhere?",
+    "No. Everything is calculated in your browser. The Share link stores the pasted values in the link itself."
+   ]
+  ],
+  "related": [
+   "stat-test",
+   "survival-analysis",
+   "fcs-viewer",
+   "plate-reader-analyzer",
+   "stdcurve"
+  ],
+  "guideTitle": "A short guide to a diagnostic cutoff",
+  "guide": "<h3>Set the direction first</h3><p>Decide which group is the case group and whether higher or lower values indicate it before looking at the curve. An AUC below 0.5 usually means the direction is reversed, not that the marker is bad.</p><h3>Look at the interval</h3><p>An AUC of 0.85 from 12 samples per group can have a lower limit near 0.65. The interval says how much to trust the point estimate, and it widens quickly as groups get small.</p><h3>Choose the cutoff for a reason</h3><p>The Youden optimum balances sensitivity and specificity equally. A screening test usually wants high sensitivity and a confirmatory test high specificity, so move the slider and watch the table. Then quote predictive values only at a prevalence you can defend, and confirm the cutoff on new samples.</p>",
+  "scenario": "<p>Press <b>Sample: biomarker</b>. It loads a simulated marker in 24 controls and 20 cases. The AUC is 0.928 (DeLong 95% CI 0.854 to 1, clipped at 1), P&nbsp;&lt;&nbsp;0.0001 against 0.5, and the Youden cutoff is 5.9: sensitivity 85% (17 of 20) and specificity 87.5% (21 of 24), J&nbsp;=&nbsp;0.725. Drag the cutoff slider to 5.0 and watch sensitivity rise while specificity falls and the open circle on the curve moves. Enter a prevalence of 1% and the positive predictive value drops from 85% to about 6%. Switch the direction to see the AUC become 0.072, then press Copy Methods for the paragraph.</p>"
  }
 }

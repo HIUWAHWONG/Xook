@@ -704,9 +704,26 @@
           if (!payload) { errorEl.textContent = "A test needs at least two groups with replicates: load several sample tubes whose names end in a number (Ctrl_1, Ctrl_2, Treated_1, Treated_2) and draw a gate."; return; }
           XK.sendTo("stat-test", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
         }, "btn-arrow", "Open the Stat Test analyzer with % of parent and MFI per gate; tubes whose names end in a number are pooled into one group");
+        const rocBtn = btn("Send to ROC / AUC", () => {
+          const gate = state.activeGate ? state.gates.find((g) => g.id === state.activeGate) : null;
+          const items = [];
+          for (const q of state.tubes) {
+            if (q.role === "single") continue;
+            const ci = chanIndex(q.ds, state.mfi);
+            if (ci < 0) continue;
+            const col = columnsOf(q).columns[ci], mask = gate && masksFor(q).get(gate.id) ? masksFor(q).get(gate.id).mask : null;
+            const vals = [];
+            for (let i = 0; i < q.ds.count; i++) if (!mask || mask[i]) vals.push(col[i]);
+            items.push({ name: q.name, values: vals });
+          }
+          const payload = XK.pipeData.fromValueGroups(items, { label: (mfiC ? mfiC.label : "Channel") + (gate ? " in " + gate.name : ", all events"), yLabel: (mfiC ? mfiC.label : "Intensity") + " (a.u.)", unit: "a.u.",
+            note: "Event intensities of " + (mfiC ? mfiC.label : "the MFI channel") + (gate ? " inside the gate \u201c" + gate.name + "\u201d" : " (all events)") + ", one column per tube. Events from one tube are not independent samples." });
+          if (!payload || payload.datasets[0].groups.length < 2) { errorEl.textContent = "Load at least two tubes (for example a negative control and a positive sample) that carry the MFI channel."; return; }
+          XK.sendTo("roc-auc", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
+        }, "btn-arrow", "Open the ROC analyzer with the events of the MFI channel, one column per tube; choose which tube is the control and which the case group there");
         statsHost.appendChild(h("div", { class: "result-actions" },
           btn("Batch Stats (.csv)", () => XK.data.download("fcs-batch-stats.csv", G.batchCSV(lastRows, mfiC && mfiC.label), "text/csv;charset=utf-8")),
-          F.field("Barplot value", metric), sendBtn, testBtn));
+          F.field("Barplot value", metric), sendBtn, testBtn, rocBtn));
         const last = state.gates.length ? state.gates.find((g) => g.id === state.activeGate) || state.gates[state.gates.length - 1] : null;
         if (t && last) {
           const r = rows.find((q) => q.sample === t.name && q.id === last.id);

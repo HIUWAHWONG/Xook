@@ -1,0 +1,38 @@
+{
+ "survival-analysis": {
+  "example": "<p>Take the simulated xenograft sample: ten mice per arm followed for up to 60 days. The vehicle times are 7, 16, 17, 19, 20<sup>+</sup>, 22, 31, 35, 40 and 42 days (the plus marks one animal censored at day 20), so the vehicle median is 22 days; treatment A has a median of 31 days, and the combination arm, with five of its ten mice censored (4<sup>+</sup>, 18<sup>+</sup>, 29<sup>+</sup> and two alive on day 60), reaches a median of 49 days. The overall log-rank test gives &chi;<sup>2</sup>(2)&nbsp;=&nbsp;9.61, P&nbsp;=&nbsp;0.0082. Against the vehicle, treatment A has a hazard ratio of 0.71 (95% CI 0.27 to 1.88) and the combination 0.15 (95% CI 0.04 to 0.51). So the data are compatible with no benefit from treatment A alone, and clearly favour the combination; with ten animals per arm, the interval for treatment A is wide enough to include both a halving and a near doubling of the hazard.</p><p>For a classic published example, the 6-MP trial of Freireich and colleagues (1963) has 21 treated and 21 control leukaemia patients. The control median is 8 weeks, the treated curve stays above one half until week 23, and the log-rank chi-square is 16.8 with P&nbsp;&lt;&nbsp;0.0001. These are the values the page reproduces, and they are used to check it.</p>",
+  "notes": "<p>The most common errors in survival analysis happen before any calculation. The first is the definition of the event. If an animal is euthanised because its tumour reached the humane limit, that is the event; if it is euthanised for an unrelated reason, such as fighting injuries, it is censored. Write the rule down before the study, and apply it the same way in every arm. The second is the time origin. Time from implantation, time from the start of dosing and time from randomisation are different clocks, and a curve that mixes them says nothing.</p><p>Finally, remember what a P value from a log-rank test is and is not. It is the probability, if the groups truly shared one hazard over time, of seeing a difference in observed and expected events at least this large. It does not say how big the effect is (the hazard ratio and the medians do), and it does not say the effect is the same across the whole follow-up. Report the number of subjects and events in every group, the median with its interval or &ldquo;not reached&rdquo;, the hazard ratio with its interval, and the number of subjects who were censored and why. The number-at-risk table under the figure is part of that report, not a decoration.</p>",
+  "faq": [
+   [
+    "Can I compare more than two groups?",
+    "Yes. The overall log-rank test has k &minus; 1 degrees of freedom, and the page adds pairwise log-rank tests with a Holm adjustment over the number of pairs. The hazard ratios are all reported against the reference group you choose."
+   ],
+   [
+    "Can I save the figure for a journal?",
+    "Use the Figure size menu to pick a Nature, Cell or Science column width, then export SVG or PNG at 300, 600 or 1000 dpi. The Source Data file lists every step of every curve."
+   ],
+   [
+    "What happens to rows with an unusable time or status?",
+    "They are left out and listed under the table with the row number and reason, so nothing is silently changed. Check the list before you trust the numbers."
+   ]
+  ]
+ },
+ "roc-auc": {
+  "example": "<p>Take the simulated biomarker sample: 24 control values (3.2 to 6.6) and 20 case values (4.8 to 9.4). Ranking every case against every control gives an AUC of 0.928: in 92.8% of case&ndash;control pairs the case has the higher value. The DeLong standard error is 0.038, so the 95% interval is 0.854 to 1 (clipped at 1), and the Hanley&ndash;McNeil standard error is 0.043. The Mann&ndash;Whitney test of AUC against 0.5 gives P&nbsp;&lt;&nbsp;0.0001. The Youden optimum is at 5.9 (value at or above 5.9 is positive): 17 of 20 cases and 3 of 24 controls are called positive, so sensitivity is 85% (Wilson 95% CI 64% to 95%), specificity 87.5% (69% to 96%), J&nbsp;=&nbsp;0.725, the positive likelihood ratio 6.8 and Fisher&rsquo;s exact P&nbsp;&lt;&nbsp;0.0001 with an odds ratio of 39.7.</p><p>With the sample&rsquo;s own case fraction of 45%, PPV is 85% and NPV 87.5%. If the condition affected only 1% of those tested, the same test would give a PPV of about 6%: nearly all positive results would be false alarms. Enter the prevalence in the field above the cutoff slider to see this for your own setting.</p>",
+  "notes": "<p>A ROC curve is only as good as the two groups behind it. The controls should be the people or samples in whom you would actually use the test, not only healthy volunteers: separating disease from health is easy, and separating it from the conditions that mimic it is the real test. Cases should cover the spectrum of the condition, including early and mild disease. A marker evaluated only on advanced cases and young healthy controls will have an impressive AUC and disappoint in practice.</p><p>The curve also hides the cutoff. A tool that reports &ldquo;AUC&nbsp;=&nbsp;0.93&rdquo; has told you nothing about what happens when you actually have to call a sample positive; for that you need the table of counts at one cutoff and a prevalence. Use the slider to look at a few cutoffs on either side of the Youden optimum, choose one for a reason you can state (a cost of a missed case, a required specificity), and then confirm it on samples that were not used to choose it. In flow cytometry the same logic applies to a positivity gate; in a plate assay it applies to a hit threshold.</p>",
+  "faq": [
+   [
+    "Do the two groups need the same size?",
+    "No. The ROC curve and AUC do not depend on balance, although the interval depends on both group sizes. Predictive values depend on the case fraction, so enter the real prevalence if the sizes were chosen by design."
+   ],
+   [
+    "Can I use more than two columns?",
+    "Paste as many columns as you like and choose which one holds the controls and which the cases; the others are ignored. That is handy when data arrive from the FCS analyzer with one column per tube."
+   ],
+   [
+    "Can I save the figure for a journal?",
+    "Use the Figure size menu to pick a Nature, Cell or Science column width, then export SVG or PNG at 300, 600 or 1000 dpi. The Source Data file lists every point of the curve with its cutoff."
+   ]
+  ]
+ }
+}

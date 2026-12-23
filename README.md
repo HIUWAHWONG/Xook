@@ -2,7 +2,7 @@
 
 # Xook — Free, Offline-Capable Molecular Biology & Lab Workbench
 
-**74 browser-based tools for the bench: cloning, qPCR, plots, buffers and plates. No sign-up, no upload.**
+**78 browser-based tools for the bench: cloning, qPCR, plots, buffers and plates. No sign-up, no upload.**
 
 [![Live App](https://img.shields.io/badge/Live%20App-xook.uk-1f6feb)](https://xook.uk)
 [![Release](https://img.shields.io/badge/release-v5.0.0-2da44e)](CHANGELOG.md)
@@ -25,7 +25,7 @@
 
 ## Why researchers use Xook
 
-- **74 interactive tools** across cloning, sequence analysis, plotting and statistics, cell culture and solution prep, plus 40 buffer recipes and 20 reference tables.
+- **78 interactive tools** across cloning, sequence analysis, plotting and statistics, cell culture and solution prep, plus 40 buffer recipes and 20 reference tables.
 - **Client-side privacy.** Calculations run in your browser; sequences and data are never uploaded.
 - **Offline PWA.** Install it from Chrome or Edge (or Add to Home Screen on iOS) and it keeps working without a connection.
 - **Bench Log.** Your calculations from the last seven days, copied as Markdown for any electronic lab notebook in one click.
@@ -42,6 +42,8 @@ Every link opens the tool on its own page at xook.uk.
 |---|---|
 | [Agarose & SDS-PAGE gel simulator](https://xook.uk/gel-sim-calculator) | Run an agarose or SDS-PAGE gel on screen: ladder, voltage and time, before you pour one. |
 | [Batch DNA/RNA QC](https://xook.uk/batch-nucleic-acid-qc-calculator) | Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration. |
+| [Kaplan-Meier survival analysis](https://xook.uk/survival-analysis-calculator) | Survival curves with censor ticks, Greenwood bands, number at risk, median survival, log-rank test and hazard ratio. |
+| [ROC curve & AUC analyzer](https://xook.uk/roc-auc-calculator) | ROC curve, AUC with DeLong interval, Youden cutoff, live confusion matrix and Fisher's exact test; takes data from the FCS and plate reader analyzers. |
 | [Stat Test analyzer](https://xook.uk/stat-test-calculator) | Normality and variance checks, a test advisor, t tests, Mann-Whitney, Wilcoxon, ANOVA, Kruskal-Wallis, Tukey, Dunnett, Dunn and two-way ANOVA, with a figure and a methods paragraph. |
 | [FCS flow cytometry analyzer](https://xook.uk/fcs-viewer-calculator) | Open .fcs files in the browser: multi-tube gating, compensation, asinh axes, FMO overlay, counts, % parent and MFI. |
 | [Chromatogram viewer](https://xook.uk/ab1-viewer-calculator) | Open an .ab1 trace in the browser: peaks, base calls, quality, and mixed positions. |
