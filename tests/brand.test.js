@@ -40,8 +40,7 @@ test("the social banner is plain shapes and text, with no emoji (the repository-
 
 test("the header mark is the compact tight-crop numeral and the manifest points at real icons", () => {
   const app = read("js/app.js");
-  assert.match(app, /mark: '<svg viewBox="0 0 32 32"[^']*var\(--xm-a\)/);
-  assert.match(read("css/app.css"), /--xm-bg: #0b1730/);
+  assert.match(app, /mark: '<svg viewBox="0 0 32 32"[^']*fill="#0066FF"[^']*fill="#FFFFFF"/);
   const m = JSON.parse(read("manifest.webmanifest"));
   for (const i of m.icons) assert.ok(fs.existsSync(path.join(ROOT, i.src)), i.src);
 });

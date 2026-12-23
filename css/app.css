@@ -78,10 +78,9 @@ code, .seq, kbd { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospa
 
 /* ---------- sidebar ---------- */
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); padding: 22px 6px 2px; }
-.brand-mark { --xm-a: #0066ff; --xm-bg: #eff6ff; --xm-border: #bfdbfe;
+.brand-mark {
   width: 30px; height: 30px; display: grid; place-items: center; flex: none; }
 .brand-mark svg { display: block; width: 30px; height: 30px; }
-@media (prefers-color-scheme: dark) { .brand-mark { --xm-a: #60a5fa; --xm-bg: #0b1730; --xm-border: #1e3a8a; } }
 .brand-name { display: block; font-weight: 650; font-size: 17px; letter-spacing: -.01em; color: var(--text); }
 .brand-sub { display: block; font-size: 12px; color: var(--muted); }
 .search-box { position: relative; }
@@ -2557,3 +2556,32 @@ body.is-home .main { padding-top: 52px; }   /* clears the floating Support / Tub
 .fcs-wrap .fcs-plothead .fcs-plothead-r, .fcs-wrap .fcs-toolbar.fcs-tbrow .fcs-tbg-view { justify-content: flex-start; }
 @media (max-width: 900px) { .fcs-plothead .fcs-plothead-r { justify-content: flex-start; } }
 .fcs-strip .fcs-strip-acts { flex: 0 1 auto; max-width: 100%; }
+
+/* ---------- home hero backdrop and tinted tiles ---------- */
+.is-home .hero { position: relative; isolation: isolate; }
+.hero-backdrop { position: absolute; z-index: -1; top: -52px; bottom: -64px; left: 34%; right: -44px; pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 55%), radial-gradient(120% 100% at 100% 40%, #000 30%, transparent 85%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 55%), radial-gradient(120% 100% at 100% 40%, #000 30%, transparent 85%);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.hero-backdrop svg { display: block; width: 100%; height: 100%; }
+.is-home .hero h1 .hero-accent { background: linear-gradient(90deg, #0066FF, #0284C7); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #0066FF; }
+@media (max-width: 760px) { .hero-backdrop { left: 8%; opacity: .55; } }
+@media print { .hero-backdrop { display: none; } }
+
+.home .tile[data-tint="flow"] { background: #EFF6FF; color: #0066FF; }
+.home .tile[data-tint="clone"] { background: #F0FDFA; color: #0D9488; }
+.home .tile[data-tint="sol"] { background: #EEF2FF; color: #4F46E5; }
+.home .tile[data-tint="data"] { background: #FFFBEB; color: #D97706; }
+.home .tile svg { stroke-width: 1.7; }
+.home .tool-card:hover .tile[data-tint], .home .feature-card:hover .tile[data-tint] { filter: saturate(1.15); }
+.home .tool-card { border-color: #E2E8F0; background: #FFFFFF; }
+.home .feature-card { background: linear-gradient(135deg, #FFFFFF 0%, #F0F7FF 100%); border-color: #BFDBFE; }
+@media (prefers-color-scheme: dark) {
+  .hero-backdrop { opacity: .6; }
+  .home .tile[data-tint="flow"] { background: #172338; color: #60A5FA; }
+  .home .tile[data-tint="clone"] { background: #0f2724; color: #2DD4BF; }
+  .home .tile[data-tint="sol"] { background: #1c1f3a; color: #818CF8; }
+  .home .tile[data-tint="data"] { background: #2a2210; color: #FBBF24; }
+  .home .tool-card { background: var(--mx-canvas); border-color: var(--mx-line); }
+  .home .feature-card { background: linear-gradient(135deg, #0e1014 0%, #121c30 100%); border-color: #1e3a8a; }
+}
