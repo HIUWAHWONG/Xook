@@ -2236,3 +2236,43 @@ ol.gt-steps li strong::after { content: ":"; }
 .sp-long { display: inline; }
 @media (max-width: 900px) { .topbar .support-pill { height: 36px; padding: 0 11px; font-size: 13px; } }
 @media (max-width: 480px) { .topbar .support-pill { padding: 0 9px; gap: 4px; font-size: 12.5px; } .support-pill .sp-long { display: none; } }
+
+/* ---------- 6.7.0: FCS left rail cards (preview, quick actions, empty state) and one-click plot-style pills ---------- */
+.fcs-emptybox { margin: 4px 0; padding: 14px 12px; border: 1.5px dashed var(--line, #c8cdd6); border-radius: 10px; text-align: center; background: color-mix(in srgb, var(--accent) 3%, transparent); }
+.fcs-emptybox p { margin: 0 0 6px; }
+.fcs-emptybox .fcs-empty-go { width: 100%; justify-content: center; }
+.fcs-preview h3, .fcs-quickactions h3 { margin: 0 0 6px; }
+.fcs-pv-name { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fcs-pv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.fcs-pv-cell { display: flex; flex-direction: column; padding: 5px 6px; border: 1px solid var(--line, #d5d9e0); border-radius: 8px; background: var(--panel, #fff); min-width: 0; }
+.fcs-pv-cell b { font-size: 14px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.fcs-pv-cell span { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.fcs-pv-bars { display: flex; flex-direction: column; gap: 3px; max-height: 190px; overflow-y: auto; }
+.fcs-pv-row { display: grid; grid-template-columns: minmax(0, 74px) 1fr 46px; align-items: center; gap: 6px; font-size: 11px; }
+.fcs-pv-lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fcs-pv-track { height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 10%, var(--panel, #fff)); overflow: hidden; }
+.fcs-pv-fill { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width .08s linear; }
+.fcs-pv-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.fcs-pv-note { margin: 6px 0 0; font-size: 10.5px; }
+.fcs-quickactions { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.fcs-quickactions .fcs-qa { width: 100%; justify-content: center; }
+.fcs-seg-style { overflow: visible; display: inline-flex; align-items: stretch; }
+.fcs-seg-style .fcs-seg-btn { min-height: 32px; display: inline-flex; align-items: center; }
+.fcs-seg-style > :first-child { border-radius: 6px 0 0 6px; }
+.fcs-seg-style > .fcs-stylemore { position: relative; border: 0; background: none; }
+.fcs-seg-style .fcs-seg-more { list-style: none; border-right: 0; border-radius: 0 6px 6px 0; }
+.fcs-seg-style .fcs-seg-more::-webkit-details-marker { display: none; }
+.fcs-stylemore-panel { position: absolute; top: 100%; left: 0; z-index: 30; min-width: 190px; }
+.fcs-stylerow { justify-content: flex-start; flex-wrap: wrap !important; }
+.fcs-stylerow .fcs-tbg-style .fcs-seg { border-color: var(--accent); }
+.fcs-wrap .fcs-tbrow.fcs-toolbar:not(.fcs-stylerow) .fcs-tbg-view { flex-wrap: wrap; justify-content: flex-end; }
+.fcs-wrap .fcs-toolbar:not(.fcs-stylerow) { flex-wrap: wrap; }
+.fcs-tbrow .fcs-tool-primary { background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent); font-weight: 700; }
+.fcs-tbrow .fcs-tool-primary:hover { background: var(--accent); color: #fff; }
+.fcs-tbrow .fcs-tool-primary.is-on { background: var(--accent); color: #fff; }
+.fcs-tbrow .fcs-anomaly:not([hidden]) { border-color: #e0b04a; background: #fff7e0; color: #8a5a00; }
+.fcs-tbrow .fcs-tbg-style, .fcs-tbrow .fcs-tbg-qc { padding: 2px 4px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 5%, transparent) !important; }
+@media (prefers-color-scheme: dark) { .fcs-tbrow .fcs-anomaly:not([hidden]) { background: #3a2c08; color: #f2cf85; } }
+.fcs-preview h3, .fcs-quickactions h3 { font-size: 13px; }
+.fcs-preview, .fcs-quickactions { padding: 12px 14px; }
+@media (max-width: 900px) { .fcs-wrap .fcs-plothead.fcs-tbrow { flex-wrap: wrap; } .fcs-plothead .fcs-plothead-r { flex-wrap: wrap; } }

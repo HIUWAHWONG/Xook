@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.7.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) gets a richer left rail and a clearer toolbar: an Active Population Preview card shows events, % of parent, % of total and live median bars for every fluorescence channel while you drag a gate, a dashed empty state offers one-click Auto-Gate Cells &amp; Singlets, and a Quick Actions card applies the gates to all tubes (with a warning for unmapped channels), exports the gate statistics and saves the .xookflow session. Plot styles are one-click pills (Pseudocolor, Contour, Zebra, More for KDE, Histogram and ECDF), Threshold Cutoff sits beside the X and Y axis pills, and Flow Anomaly is now called Flow Rate QC.
+
 ## 6.6.0 (2026-12-23)
 
 - A **Support Xook** button now sits in the top bar of every page, on desktop and phone, and the [Flow Cytometry Analyzer](#/fcs-viewer) has a quiet support card under the Figure Studio export bar and at the foot of its controls. The home page and the four flow cytometry guides carry a short callout, and every footer reads &ldquo;Support Xook on Ko-fi&rdquo;. It is a plain link to ko-fi.com/xook: nothing is tracked, nothing pops up.
