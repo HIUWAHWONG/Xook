@@ -171,6 +171,8 @@
       let hit = false;
       if (type === "interval" || type === "time") {
         hit = tx >= gate.interval.lo && tx <= gate.interval.hi;
+        // A Time QC gate that keeps several clean stretches stores the further ones in `extra`.
+        if (!hit && gate.extra) for (const r of gate.extra) { if (tx >= r.lo && tx <= r.hi) { hit = true; break; } }
       } else {
         const y = Y[i];
         if (!isFinite(y)) continue;
@@ -738,10 +740,11 @@
         : g.type === "quad" ? g.quad && isFinite(g.quad.sx) && isFinite(g.quad.sy) && [1, 2, 3, 4].includes(g.quad.q)
           && (!g.quad.rays || (Array.isArray(g.quad.rays) && g.quad.rays.length === 4 && g.quad.rays.every((r) => Array.isArray(r) && isFinite(r[0]) && isFinite(r[1]) && (r[0] || r[1]))))
         : g.type === "ellipse" ? g.ellipse && [g.ellipse.cx, g.ellipse.cy, g.ellipse.rx, g.ellipse.ry, g.ellipse.angle].every(isFinite) && g.ellipse.rx > 0 && g.ellipse.ry > 0
-        : g.interval && isFinite(g.interval.lo) && isFinite(g.interval.hi);
+        : g.interval && isFinite(g.interval.lo) && isFinite(g.interval.hi) && (!g.extra || (g.type === "time" && Array.isArray(g.extra) && g.extra.every((r) => r && isFinite(r.lo) && isFinite(r.hi))));
       if (!ok) throw new Error("Gate '" + g.name + "' has invalid geometry.");
       if (g.adapt && !(g.adapt.range && [g.adapt.x, g.adapt.y, g.adapt.range.x0, g.adapt.range.x1, g.adapt.range.y0, g.adapt.range.y1].every(isFinite))) throw new Error("Gate '" + g.name + "' has invalid density-adapt settings.");
       if (g.type !== "interval" && g.type !== "time" && typeof g.y !== "string") throw new Error("Gate '" + g.name + "' needs a Y channel.");
+      if (g.thr && !(["x", "y"].includes(g.thr.axis) && isFinite(g.thr.v) && typeof g.thr.id === "string" && g.type === "rect")) throw new Error("Gate '" + g.name + "' has invalid threshold settings.");
     }
     for (const g of o.gates) if (g.parent && !ids.has(g.parent)) throw new Error("Gate '" + g.name + "' points at a parent that is not in the template.");
     for (const g of o.gates) if (g.type === "bool" && (!ids.has(g.a) || !ids.has(g.b) || g.a === g.id || g.b === g.id)) throw new Error("Boolean gate '" + g.name + "' points at a gate that is not in the template.");
@@ -1204,10 +1207,270 @@
     return "[" + cellGate + "] / [" + beadGate + "] * " + (+beadsAdded) + " / " + (+sampleUl);
   }
 
+
+  // ---- 2D threshold line ----
+  const THR_BOUND = 1e9;
+  /** The two half-plane rectangles of a threshold at v (axis space): `neg` is below it, `pos` at or above it. */
+  function thresholdRects(axis, v) {
+    const B = THR_BOUND;
+    return axis === "y"
+      ? { neg: { x0: -B, x1: B, y0: -B, y1: v }, pos: { x0: -B, x1: B, y0: v, y1: B } }
+      : { neg: { x0: -B, x1: v, y0: -B, y1: B }, pos: { x0: v, x1: B, y0: -B, y1: B } };
+  }
+  /** Move a threshold pair (gates sharing `thr.id`) to v; returns the gates touched. */
+  function setThreshold(gates, thrId, v) {
+    const hit = gates.filter((g) => g.thr && g.thr.id === thrId);
+    for (const g of hit) {
+      const r = thresholdRects(g.thr.axis, v);
+      g.thr.v = v;
+      g.rect = g.thr.side === "pos" ? r.pos : r.neg;
+    }
+    return hit;
+  }
+  /**
+   * Partition a population at a raw-unit threshold. Returns {total, above, below, pctAbove, pctBelow, medAbove, medBelow};
+   * events at exactly the threshold count as above. Non-finite values are ignored.
+   */
+  function thresholdSplit(col, mask, thr) {
+    const a = [], b = [];
+    for (let i = 0; i < col.length; i++) {
+      if (mask && !mask[i]) continue;
+      const x = col[i];
+      if (!isFinite(x)) continue;
+      (x >= thr ? a : b).push(x);
+    }
+    const med = (v) => { if (!v.length) return NaN; v.sort((p, q) => p - q); return v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2; };
+    const total = a.length + b.length;
+    return { total, above: a.length, below: b.length, pctAbove: total ? (a.length / total) * 100 : NaN, pctBelow: total ? (b.length / total) * 100 : NaN, medAbove: med(a), medBelow: med(b) };
+  }
+  /** Gaussian kernel density estimate of a transformed 1D sample on n grid points between lo and hi (Silverman bandwidth). */
+  function kde1D(values, lo, hi, n) {
+    const m = values.length, N = n || 256, out = new Float64Array(N);
+    if (m < 2 || !(hi > lo)) return out;
+    let mean = 0; for (let i = 0; i < m; i++) mean += values[i]; mean /= m;
+    let v = 0; for (let i = 0; i < m; i++) v += (values[i] - mean) * (values[i] - mean);
+    const sd = Math.sqrt(v / (m - 1));
+    const s = values.slice().sort((a, b) => a - b), iqr = (s[Math.floor(0.75 * (m - 1))] - s[Math.floor(0.25 * (m - 1))]) / 1.34;
+    const bw = 0.9 * Math.min(sd, iqr > 0 ? iqr : sd) * Math.pow(m, -0.2);
+    if (!(bw > 0)) return out;
+    // Bin first, then smooth the counts with the Gaussian kernel: O(bins x kernel) instead of O(events x grid).
+    const dx = (hi - lo) / N, cnt = new Float64Array(N);
+    for (let i = 0; i < m; i++) { const k = Math.floor((values[i] - lo) / dx); if (k >= 0 && k < N) cnt[k]++; }
+    const sig = bw / dx, R = Math.min(N, Math.ceil(4 * sig));
+    const ker = []; for (let k = -R; k <= R; k++) ker.push(Math.exp(-0.5 * (k / sig) * (k / sig)));
+    for (let i = 0; i < N; i++) { let t = 0; for (let k = -R; k <= R; k++) { const j = i + k; if (j >= 0 && j < N && cnt[j]) t += cnt[j] * ker[k + R]; } out[i] = t; }
+    return out;
+  }
+  /** Local density minimum between the two main modes of a channel (KDE of the transformed values); {x} in axis space, or null for a single mode. */
+  function kdeValley(col, mask, tf, lo, hi) {
+    const vals = [], idx = subsampleIndices(col.length, 40000);
+    for (let k = 0; k < idx.length; k++) { const i = idx[k]; if (mask && !mask[i]) continue; const x = col[i]; if (!isFinite(x)) continue; const t = tf(x); if (isFinite(t)) vals.push(t); }
+    if (vals.length < 50) return null;
+    return histogramValley(kde1D(vals, lo, hi, 256), lo, hi);
+  }
+
+  // ---- rolling-window MAD acquisition QC ----
+  /**
+   * Rolling-MAD scan of acquisition stability. The run is cut into `nb` equal time bins (default 60). For the event rate and
+   * for the median of every channel in `chans` ([{name, col}]), a window of `win` bins (odd, default 11) gives a rolling median
+   * m_b and scaled MAD s_b (1.4826 x MAD). A bin is flagged when |x_b - m_b| > k x max(s_b, sigma/2) (a transient: clog, bubble,
+   * pressure spike; for a channel median in two neighbouring bins) or when |m_b - median(x)| > k x sigma (a sustained drift or step, e.g. laser warm-up), where sigma is the
+   * median of the s_b (the typical short-term noise, never below a small floor). k defaults to 5.
+   * Returns {flag, nb, lo, hi, bins, flagged[], reasons[], segments[{b0,b1,t0,t1,reasons}], clean[{lo,hi}], keep, rate} or null (under 500 events or no time span).
+   */
+  function rollingMadQC(timeCol, chans, opts) {
+    const o = opts || {}, n = timeCol.length, B = o.bins || 60, W = o.win || 11, K = o.k || 5, hw = W >> 1;
+    if (n < 500) return null;
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < n; i++) { const t = timeCol[i]; if (t < lo) lo = t; if (t > hi) hi = t; }
+    if (!(hi > lo)) return null;
+    const w = (hi - lo) / B, binOf = (t) => Math.min(B - 1, Math.floor((t - lo) / w));
+    const med = (a) => { const s = a.filter(isFinite).sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : NaN; };
+    const rate = new Array(B).fill(0);
+    for (let i = 0; i < n; i++) rate[binOf(timeCol[i])]++;
+    const series = [{ name: "event rate", x: rate, rate: true, floor: 0.03 * med(rate) }];
+    for (const ch of chans || []) {
+      const bins = Array.from({ length: B }, () => []);
+      for (let i = 0; i < n; i++) { const v = ch.col[i]; if (isFinite(v)) bins[binOf(timeCol[i])].push(v); }
+      const x = bins.map((b) => (b.length >= 20 ? med(b) : NaN));
+      if (x.filter(isFinite).length < Math.max(W, 10)) continue;
+      const rs = robustScale(sortedValues(ch.col, null)).rsd;
+      series.push({ name: ch.name + " median", x, floor: 0.05 * (rs > 0 ? rs : 0) });
+    }
+    const flagged = new Array(B).fill(false), why = Array.from({ length: B }, () => new Set());
+    for (const s of series) {
+      const m = new Array(B), sc = new Array(B);
+      for (let b = 0; b < B; b++) {
+        const win = [];
+        for (let j = Math.max(0, b - hw); j <= Math.min(B - 1, b + hw); j++) win.push(s.x[j]);
+        m[b] = med(win);
+        const md = med(win.map((v) => Math.abs(v - m[b])));
+        sc[b] = 1.4826 * md;
+      }
+      const sigma = Math.max(med(sc), s.floor || 0);
+      const glob = med(s.x);
+      if (!(sigma > 0)) continue;
+      // A channel median is a noisy estimate, so its transient needs two neighbouring bins; the event rate may flag a single bin.
+      const far = s.x.map((v, b) => isFinite(v) && Math.abs(v - m[b]) > K * Math.max(sc[b], 0.5 * sigma));
+      for (let b = 0; b < B; b++) {
+        if (!isFinite(s.x[b])) continue;
+        if (far[b] && (s.rate || (b > 0 && far[b - 1]) || (b < B - 1 && far[b + 1]))) { flagged[b] = true; why[b].add(s.name + " (transient)"); }
+        else if (Math.abs(m[b] - glob) > K * sigma) { flagged[b] = true; why[b].add(s.name + " (drift)"); }
+      }
+    }
+    const segments = [], clean = [];
+    let st = -1;
+    for (let b = 0; b <= B; b++) {
+      const f = b < B && flagged[b];
+      if (f && st < 0) st = b;
+      if (!f && st >= 0) { const r = new Set(); for (let j = st; j < b; j++) why[j].forEach((x) => r.add(x)); segments.push({ b0: st, b1: b - 1, t0: lo + st * w, t1: lo + b * w, reasons: Array.from(r) }); st = -1; }
+    }
+    let cs = -1;
+    for (let b = 0; b <= B; b++) {
+      const ok = b < B && !flagged[b];
+      if (ok && cs < 0) cs = b;
+      if (!ok && cs >= 0) { clean.push({ lo: lo + cs * w, hi: lo + b * w }); cs = -1; }
+    }
+    const reasons = new Set(); segments.forEach((sg) => sg.reasons.forEach((r) => reasons.add(r)));
+    const keep = clean.length ? clean.reduce((a, c) => (c.hi - c.lo > a.hi - a.lo ? c : a)) : null;
+    const bins = []; flagged.forEach((f, b) => { if (f) bins.push(b); });
+    return { flag: bins.length > 0, nb: B, lo, hi, bins, flagged, segments, clean, keep, reasons: Array.from(reasons), rate };
+  }
+
+  // ---- spectral unmixing (OLS / WLS, optional autofluorescence endmember) ----
+  /** Solve the K x K system A x = b by Gauss-Jordan with partial pivoting; throws on a singular matrix. */
+  function solveLinear(A, b) {
+    const K = b.length, M = A.map((r, i) => r.slice().concat([b[i]]));
+    for (let c = 0; c < K; c++) {
+      let p = c; for (let r = c + 1; r < K; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      if (!(Math.abs(M[p][c]) > 1e-12)) throw new Error("The reference spectra are collinear, so they cannot be unmixed. Check the single-stain controls.");
+      [M[c], M[p]] = [M[p], M[c]];
+      for (let r = 0; r < K; r++) if (r !== c) { const f = M[r][c] / M[c][c]; if (f) for (let k = c; k <= K; k++) M[r][k] -= f * M[c][k]; }
+    }
+    return M.map((r, i) => r[K] / r[i]);
+  }
+  /**
+   * Unmixing matrix P (K x D) for reference spectra E (K rows of D detector values): the (weighted) least-squares solution of
+   * y = E^T a is a = (E W E^T)^-1 E W y. `weights` (length D) is the diagonal of W; omit it for ordinary least squares.
+   */
+  function unmixingMatrix(E, weights) {
+    const K = E.length, D = E[0].length, w = weights || new Array(D).fill(1);
+    const A = E.map((ei) => E.map((ej) => { let t = 0; for (let d = 0; d < D; d++) t += ei[d] * w[d] * ej[d]; return t; }));
+    const P = Array.from({ length: K }, () => new Float64Array(D));
+    // Column d of P solves A p = E[:,d] w_d.
+    for (let d = 0; d < D; d++) {
+      const x = solveLinear(A, E.map((e) => e[d] * w[d]));
+      for (let k = 0; k < K; k++) P[k][d] = x[k];
+    }
+    return P;
+  }
+  /**
+   * Reference spectra and unmixing matrix from single-stain controls (and an optional unstained control used as an explicit
+   * autofluorescence endmember). stains: [{name, channel, columns, count}], detectors: channel indices to use.
+   * Each stain's spectrum is (median of positive events - median of negative events) in every detector, scaled so that its own
+   * channel is 1; the AF spectrum is the unstained median in every detector, scaled to its maximum. method: "ols" | "wls".
+   * WLS uses fixed per-detector weights 1 / (background variance + mean signal), a shot-noise-like model, not a per-event one.
+   * Returns {names, primary[], detectors[], spectra[][], af, method, weights, P, warnings[]}.
+   */
+  function buildUnmixing(stains, unstained, channels, opts) {
+    const o = opts || {}, warnings = [], det = o.detectors.slice();
+    if (!stains.length) throw new Error("Tag at least one Single-Stain control first.");
+    const useAF = !!o.af;
+    if (useAF && !(unstained && unstained.columns)) throw new Error("Autofluorescence extraction needs an Unstained control FCS sample.");
+    const K = stains.length + (useAF ? 1 : 0);
+    if (det.length < K) throw new Error("Unmixing needs at least as many detectors (" + det.length + ") as reference spectra (" + K + ").");
+    const spectra = [], primary = [];
+    stains.forEach((s) => {
+      if (!(s.channel >= 0) || det.indexOf(s.channel) < 0) throw new Error(s.name + ": its stained channel is not a fluorescence detector.");
+      const prim = s.columns[s.channel];
+      let thr;
+      if (unstained && unstained.columns && unstained.columns[s.channel]) thr = quantile(unstained.columns[s.channel], null, 0.995);
+      if (!(thr > 0)) thr = autoThreshold(prim, o.cofactor);
+      if (!isFinite(thr)) throw new Error("Could not separate positive from negative events in " + s.name + ".");
+      const pos = new Uint8Array(s.count), neg = new Uint8Array(s.count);
+      let np = 0, nn = 0;
+      for (let i = 0; i < s.count; i++) { if (prim[i] > thr) { pos[i] = 1; np++; } else { neg[i] = 1; nn++; } }
+      if (np < 50) warnings.push(s.name + ": only " + np + " positive events; the spectrum is unreliable.");
+      const negSrc = nn >= 50 ? { cols: s.columns, mask: neg } : unstained ? { cols: unstained.columns, mask: null } : null;
+      if (!negSrc) warnings.push(s.name + ": no negative events, a zero background was assumed.");
+      const sp = det.map((d) => quantile(s.columns[d], pos, 0.5) - (negSrc ? quantile(negSrc.cols[d], negSrc.mask, 0.5) : 0));
+      const pd = sp[det.indexOf(s.channel)];
+      if (!(pd > 0)) throw new Error(s.name + ": the positive population is not brighter than the negative in its own channel.");
+      spectra.push(sp.map((v) => Math.max(0, v / pd)));
+      primary.push(s.channel);
+    });
+    const names = stains.map((s) => channels[s.channel].name);
+    if (useAF) {
+      const sp = det.map((d) => Math.max(0, quantile(unstained.columns[d], null, 0.5)));
+      const mx = Math.max.apply(null, sp);
+      if (!(mx > 0)) throw new Error("The unstained control has no positive median signal to use as an autofluorescence spectrum.");
+      spectra.push(sp.map((v) => v / mx)); names.push("AF");
+    }
+    let weights = null;
+    if (o.method === "wls") {
+      const ref = unstained && unstained.columns ? unstained : stains[0];
+      weights = det.map((d) => {
+        const col = ref.columns[d]; let m = 0, c = 0;
+        for (let i = 0; i < ref.count; i += Math.max(1, Math.floor(ref.count / 20000))) { const v = col[i]; if (isFinite(v)) { m += v; c++; } }
+        m = c ? Math.max(0, m / c) : 0;
+        const sd = robustScale(sortedValues(col, null)).rsd;
+        return 1 / ((sd > 0 ? sd * sd : 1) + m);
+      });
+      const top = Math.max.apply(null, weights); weights = weights.map((v) => v / top);
+    }
+    return { names, primary, detectors: det, spectra, af: useAF, method: o.method === "wls" ? "wls" : "ols", weights, P: unmixingMatrix(spectra, weights), warnings };
+  }
+  /** Apply a model to a sample's columns: returns {columns (stained channels replaced by abundances), af (Float64Array or null)}. */
+  function applyUnmixing(model, columns, count) {
+    const out = columns.slice(), D = model.detectors.length, K = model.spectra.length;
+    const ab = Array.from({ length: K }, () => new Float64Array(count));
+    const y = new Float64Array(D);
+    for (let i = 0; i < count; i++) {
+      for (let d = 0; d < D; d++) { const v = columns[model.detectors[d]][i]; y[d] = isFinite(v) ? v : 0; }
+      for (let k = 0; k < K; k++) { const p = model.P[k]; let t = 0; for (let d = 0; d < D; d++) t += p[d] * y[d]; ab[k][i] = t; }
+    }
+    model.primary.forEach((ch, k) => { out[ch] = ab[k]; });
+    return { columns: out, af: model.af ? ab[K - 1] : null };
+  }
+
+  // ---- workspace session (.xook.json) ----
+  const SESSION_SCHEMA = "xook.fcs-session/1";
+  /**
+   * Serialise an analysis (not the events): sample roles, gates, axis transforms, compensation or unmixing settings, derived
+   * columns and Figure Studio layout. `s` fields: samples[{name, role, stain}], gates, axes, comp, unmix, derived, studio, view, activeGate, meta.
+   */
+  function sessionToJSON(s) {
+    return JSON.stringify({ schema: SESSION_SCHEMA, meta: s.meta || {}, samples: s.samples || [], gates: s.gates || [], activeGate: s.activeGate || null, axes: s.axes || {}, comp: s.comp || null, unmix: s.unmix || null, derived: s.derived || [], studio: s.studio || null, view: s.view || {} }, null, 2);
+  }
+  /** Read and validate a session; throws a readable Error on a foreign or damaged file. */
+  function sessionParse(text) {
+    let o;
+    try { o = JSON.parse(text); } catch (e) { throw new Error("That file is not valid JSON."); }
+    if (!o || o.schema !== SESSION_SCHEMA) throw new Error("Not an Xook workspace session (.xook.json).");
+    const gates = templateFromJSON(JSON.stringify({ schema: TEMPLATE_SCHEMA, gates: Array.isArray(o.gates) ? o.gates : [] }));
+    const ROLE = ["sample", "fmo", "unstained", "single"];
+    const samples = (Array.isArray(o.samples) ? o.samples : []).filter((s) => s && typeof s.name === "string").map((s) => ({ name: s.name, role: ROLE.includes(s.role) ? s.role : "sample", stain: typeof s.stain === "string" ? s.stain : null }));
+    const num = (v) => typeof v === "number" && isFinite(v);
+    const ax = o.axes && typeof o.axes === "object" ? o.axes : {};
+    const clean = (m) => { const r = {}; if (m && typeof m === "object") for (const k of Object.keys(m)) if (typeof m[k] === "string" || num(m[k])) r[k] = m[k]; return r; };
+    let comp = null;
+    if (o.comp && typeof o.comp === "object") {
+      const m = o.comp.matrix;
+      const okM = m && Array.isArray(m.names) && Array.isArray(m.matrix) && m.matrix.length === m.names.length && m.matrix.every((r) => Array.isArray(r) && r.length === m.names.length && r.every(num));
+      comp = { on: !!o.comp.on, source: ["embedded", "custom"].includes(o.comp.source) ? o.comp.source : "embedded", matrix: okM ? { names: m.names.map(String), matrix: m.matrix } : null, note: typeof o.comp.note === "string" ? o.comp.note : "" };
+    }
+    let unmix = null;
+    if (o.unmix && typeof o.unmix === "object") unmix = { enabled: !!o.unmix.enabled, method: o.unmix.method === "wls" ? "wls" : "ols", af: !!o.unmix.af };
+    const derived = (Array.isArray(o.derived) ? o.derived : []).filter((d) => d && typeof d.name === "string" && typeof d.expr === "string").map((d) => Object.assign({ name: d.name, expr: d.expr, control: typeof d.control === "string" ? d.control : "" }, typeof d.kind === "string" ? { kind: d.kind } : {}));
+    return { gates, activeGate: typeof o.activeGate === "string" ? o.activeGate : null, samples, axes: { kind: clean(ax.kind), cof: clean(ax.cof), globalCof: num(ax.globalCof) && ax.globalCof > 0 ? ax.globalCof : null }, comp, unmix, derived,
+      studio: o.studio && typeof o.studio === "object" ? JSON.parse(JSON.stringify(o.studio)) : null, view: o.view && typeof o.view === "object" ? clean(o.view) : {}, meta: o.meta && typeof o.meta === "object" ? o.meta : {} };
+  }
+
   XK.fcsGate = { DEFAULT_COFACTOR, SUBSAMPLE_ABOVE, KINDS, transformFn, inverseFn, axisTicks, axisView, fmtLinear, quantile, sortedValues,
     subsampleIndices, pointInPolygon, applyGate, gateMasks, booleanOp, boolLabel, BOOL_OPS, NOT_OP, channelStats, robustScale, stainIndex, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid, kdeGrid, contourRings, CONTOUR_LEVELS, ridgeOffsets,
     contourSegments, histogram, autoThreshold, spilloverFromSingleStains, spilloverSpreadingMatrix, ssmCSV, mapTemplate, compToJSON, compFromJSON, templateToJSON, templateFromJSON, templateParse,
     batchCSV, simulateTube, demoDatasets, TEMPLATE_SCHEMA, COMP_SCHEMA,
     pointInEllipse, ellipsePolygon, quadRays, quadSector, rayToBox, rdp, rdpClosed, convexHull, polygonArea, densityPeak, magneticContour, adaptShift,
-    histogramValley, autoSplit, channelStainIndex, flowAnomaly, formulaEval, formulaRefs, derivedColumns, absoluteCountExpr };
+    histogramValley, autoSplit, channelStainIndex, flowAnomaly, formulaEval, formulaRefs, derivedColumns, absoluteCountExpr,
+    thresholdRects, setThreshold, thresholdSplit, kde1D, kdeValley, rollingMadQC, solveLinear, unmixingMatrix, buildUnmixing, applyUnmixing, SESSION_SCHEMA, sessionToJSON, sessionParse };
 })(typeof globalThis !== "undefined" ? globalThis : this);

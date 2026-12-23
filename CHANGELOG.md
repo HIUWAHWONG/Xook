@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.13.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) adds a 2D Threshold Line (hover preview with Above / Below split, drag, type or arrow-key nudging, snap to FMO 99% or the density valley, apply to all samples), clickable spillover-matrix sliders with a live scatter preview, OLS / WLS spectral unmixing with an optional autofluorescence spectrum, a rolling-MAD Auto Time-QC with one-click cleanup, and full workspace sessions saved as .xook.json.
+
 ## 5.12.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) is regrouped into four tabs: Analyze &amp; Gate, QC &amp; Compensation (matrix, SSM heatmap, Stain Index, pairwise matrix, event-rate QC as sub-views), Models &amp; High-Dim (Cell Cycle, Proliferation, UMAP + SOM behind one switcher) and Figure Studio. Axes and display options move into an Axes &amp; Display popover, and gate templates and sample concatenation into a Templates &amp; Merge popover. Every figure export bar is now left-aligned (two columns on phones) with a clearer Pin to Figure Tray button and an Open Composer link, and the Batch statistics table keeps its sample column in view on narrow screens.

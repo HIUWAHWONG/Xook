@@ -1095,3 +1095,128 @@ test("the viewer wires the smart gating tools, bench tools and shortcuts", () =>
   for (const re of [/10\.1002\/cyto\.a\.20092/, /Ramer/, /Douglas/, /Peucker/, /Maecker HT, Frey T/]) assert.match(guide, re, String(re));
   assert.match(fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8").split("\n").slice(0, 8).join("\n"), /\[FCS flow cytometry analyzer\]\(#\/fcs-viewer\)/);
 });
+
+// ---------- 5.13.0: 2D threshold line, unmixing, rolling-MAD QC, session ----------
+function lcg(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+function gauss(R) { return Math.sqrt(-2 * Math.log(R() + 1e-12)) * Math.cos(2 * Math.PI * R()); }
+
+test("2D threshold line partitions a population exactly and snaps to a KDE valley or the control 99th percentile", () => {
+  const R = lcg(7), n = 6000, x = new Float64Array(n), y = new Float64Array(n);
+  for (let i = 0; i < n; i++) { x[i] = 500 + 120 * gauss(R); y[i] = (i % 3 === 0 ? 6000 : 300) + (i % 3 === 0 ? 700 : 80) * gauss(R); }
+  const sp = G.thresholdSplit(y, null, 2000);
+  assert.strictEqual(sp.above + sp.below, n);
+  assert.ok(Math.abs(sp.pctAbove - 33.3) < 1.5, "about a third are positive");
+  assert.ok(sp.medAbove > 4000 && sp.medBelow < 600);
+  // Gate pair: the two half-planes cover every event once, in asinh space.
+  const tf = G.transformFn("asinh", 150), v = tf(2000);
+  const mk = (side) => ({ id: "t" + side, name: side, type: "rect", x: "X", y: "Y", tx: { kind: "linear", cof: 150 }, ty: { kind: "asinh", cof: 150 }, parent: null, thr: { axis: "y", v: 0, id: "T1", side } });
+  const gates = [mk("neg"), mk("pos")];
+  G.setThreshold(gates, "T1", v);
+  const chans = [{ name: "X" }, { name: "Y" }];
+  const masks = G.gateMasks(gates, [x, y], chans, n);
+  const cn = masks.get("tneg").count, cp = masks.get("tpos").count;
+  assert.strictEqual(cn + cp, n);
+  assert.strictEqual(cp, sp.above);
+  G.setThreshold(gates, "T1", tf(8000));
+  assert.ok(G.gateMasks(gates, [x, y], chans, n).get("tpos").count < cp, "moving the line up shrinks the positive gate");
+  // Gate template validation accepts the pair and rejects a damaged threshold.
+  assert.doesNotThrow(() => G.templateFromJSON(G.templateToJSON(gates, {})));
+  const bad = JSON.parse(G.templateToJSON(gates, {})); bad.gates[0].thr.v = "x";
+  assert.throws(() => G.templateFromJSON(JSON.stringify(bad)));
+  // KDE valley sits between the two modes; a single mode gives null.
+  const lo = tf(-200), hi = tf(30000), val = G.kdeValley(y, null, tf, lo, hi);
+  assert.ok(val && val.x > tf(900) && val.x < tf(4500), "valley between 300 and 6000");
+  assert.strictEqual(G.kdeValley(x, null, G.transformFn("linear"), 0, 1000), null);
+  // FMO snap: the 99th percentile of the control.
+  const fmo = new Float64Array(n); for (let i = 0; i < n; i++) fmo[i] = 300 + 80 * gauss(R);
+  const q = G.quantile(fmo, null, 0.99);
+  assert.ok(q > 440 && q < 560);
+});
+
+test("OLS and WLS unmixing recover abundances, and the autofluorescence endmember absorbs the unstained spectrum", () => {
+  const D = 8, E = [[1, 0.6, 0.1, 0, 0, 0, 0, 0], [0, 0.2, 1, 0.5, 0.1, 0, 0, 0], [0, 0, 0, 0.1, 0.4, 1, 0.7, 0.1]];
+  const af = [0.3, 0.5, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1];
+  const P = G.unmixingMatrix(E.concat([af]));
+  const a = [900, 20, 400, 150], y = new Array(D).fill(0);
+  [E[0], E[1], E[2], af].forEach((e, k) => e.forEach((v, d) => { y[d] += a[k] * v; }));
+  const got = a.map((_, k) => P[k].reduce((t, p, d) => t + p * y[d], 0));
+  got.forEach((v, k) => assert.ok(Math.abs(v - a[k]) < 1e-6, "component " + k));
+  assert.throws(() => G.unmixingMatrix([[1, 2, 3], [2, 4, 6]]), /collinear/);
+  // Full pipeline from simulated single-stain and unstained controls.
+  const R = lcg(11), n = 4000, names = ["FSC-A"].concat(Array.from({ length: D }, (_, d) => "D" + d));
+  const channels = names.map((nm, i) => ({ name: nm, isScatter: i === 0 }));
+  const tube = (comp, bright) => {
+    const cols = names.map(() => new Float64Array(n));
+    for (let i = 0; i < n; i++) {
+      const pos = comp >= 0 && R() < 0.5, ab = pos ? bright * Math.exp(0.15 * gauss(R)) : 0, ag = 100 * Math.exp(0.2 * gauss(R));
+      for (let d = 0; d < D; d++) cols[d + 1][i] = (pos ? ab * E[comp][d] : 0) + ag * af[d] + 15 * gauss(R);
+    }
+    return cols;
+  };
+  const stains = [0, 1, 2].map((k) => ({ name: "S" + k, channel: [1, 3, 6][k], columns: tube(k, 5000), count: n }));
+  const unst = { columns: tube(-1, 0), count: n };
+  ["ols", "wls"].forEach((method) => {
+    const m = G.buildUnmixing(stains, unst, channels, { detectors: [1, 2, 3, 4, 5, 6, 7, 8], af: true, method, cofactor: 150 });
+    assert.deepStrictEqual(m.names, ["D0", "D2", "D5", "AF"]);
+    // A mixed test sample: only the first dye (about 3000) on top of the cell autofluorescence (about 100).
+    const mix = names.map(() => new Float64Array(n));
+    for (let i = 0; i < n; i++) for (let d = 0; d < D; d++) mix[d + 1][i] = 3000 * E[0][d] + 100 * af[d] + 15 * gauss(R);
+    const r = G.applyUnmixing(m, mix, n);
+    const med = (c) => G.quantile(c, null, 0.5);
+    assert.ok(Math.abs(med(r.columns[1]) - 3000) < 150, method + " dye 1 ~ 3000, got " + med(r.columns[1]));
+    assert.ok(Math.abs(med(r.columns[3])) < 150 && Math.abs(med(r.columns[6])) < 150, method + " other dyes ~ 0");
+    assert.ok(r.af && Math.abs(med(r.af) - 60) < 15, method + " AF abundance " + (r.af && med(r.af)));
+  });
+  // Without the AF endmember the autofluorescence leaks into the dyes; with it the leak is removed.
+  const noAF = G.buildUnmixing(stains, unst, channels, { detectors: [1, 2, 3, 4, 5, 6, 7, 8], af: false, method: "ols" });
+  assert.strictEqual(noAF.af, false);
+  assert.throws(() => G.buildUnmixing(stains, null, channels, { detectors: [1, 2, 3, 4, 5, 6, 7, 8], af: true, method: "ols" }), /Unstained/);
+  assert.throws(() => G.buildUnmixing(stains, unst, channels, { detectors: [1, 3, 6], af: true, method: "ols" }), /at least as many detectors/);
+});
+
+test("rolling-MAD time QC flags a clog, a bubble spike and a drift, and leaves a steady run alone", () => {
+  const R = lcg(3), mk = (clog, drift) => {
+    const n = 30000, t = new Float64Array(n), c = new Float64Array(n);
+    let k = 0;
+    for (let b = 0; b < 100; b++) {
+      const rate = clog && b >= 30 && b < 36 ? 20 : 300;
+      for (let j = 0; j < rate && k < n; j++, k++) { t[k] = b + R(); c[k] = 1000 + 80 * gauss(R) + (drift && b >= 70 ? (b - 69) * 40 : 0); }
+    }
+    return { t: t.subarray(0, k), c: c.subarray(0, k) };
+  };
+  const steady = mk(false, false), s0 = G.rollingMadQC(steady.t, [{ name: "CD3", col: steady.c }], { bins: 100 });
+  assert.ok(s0 && s0.bins.length <= 3, "steady run: " + s0.bins.length + " flagged");
+  const bad = mk(true, true), r = G.rollingMadQC(bad.t, [{ name: "CD3", col: bad.c }], { bins: 100 });
+  assert.ok(r.flag);
+  assert.ok([31, 32, 33, 34].every((b) => r.flagged[b]), "the clog is flagged");
+  assert.ok([85, 90, 95].every((b) => r.flagged[b]), "the drift is flagged");
+  assert.ok(!r.flagged[10] && !r.flagged[50]);
+  assert.ok(r.segments.some((s) => s.reasons.some((x) => /event rate/.test(x))) && r.segments.some((s) => s.reasons.some((x) => /CD3 median/.test(x))));
+  assert.ok(r.clean.length >= 2 && r.keep && r.keep.hi - r.keep.lo >= 20);
+  // A Time QC gate with several clean stretches keeps exactly the events inside them.
+  const g = { id: "q1", name: "Time QC", type: "time", x: "Time", tx: { kind: "linear", cof: 150 }, interval: { lo: r.clean[0].lo, hi: r.clean[0].hi }, extra: r.clean.slice(1), parent: null };
+  const m = G.gateMasks([g], [bad.t], [{ name: "Time", isTime: true }], bad.t.length).get("q1");
+  let want = 0; for (let i = 0; i < bad.t.length; i++) if (r.clean.some((s) => bad.t[i] >= s.lo && bad.t[i] <= s.hi)) want++;
+  assert.strictEqual(m.count, want);
+  assert.strictEqual(G.rollingMadQC(new Float64Array(100), [], {}), null);
+});
+
+test("workspace session (.xook.json) round-trips and rejects foreign files", () => {
+  const gates = [{ id: "g1", name: "Lymph", type: "rect", x: "FSC-A", y: "SSC-A", tx: { kind: "linear", cof: 150 }, ty: { kind: "linear", cof: 150 }, parent: null, rect: { x0: 1, x1: 2, y0: 1, y1: 2 } },
+    { id: "g2", name: "Y threshold Positive", type: "rect", x: "FSC-A", y: "SSC-A", tx: { kind: "linear", cof: 150 }, ty: { kind: "asinh", cof: 150 }, parent: "g1", rect: { x0: -1e9, x1: 1e9, y0: 3, y1: 1e9 }, thr: { axis: "y", v: 3, id: "T", side: "pos" } }];
+  const s = { meta: { software: "Xook" }, samples: [{ name: "a", role: "single", stain: "CD3" }, { name: "b", role: "fmo", stain: null }, { name: "c", role: "unstained" }], gates, activeGate: "g1",
+    axes: { kind: { CD3: "asinh" }, cof: { CD3: 220 }, globalCof: 150 }, comp: { on: true, source: "custom", matrix: { names: ["A", "B"], matrix: [[1, 0.1], [0.05, 1]] }, note: "adjusted 2" },
+    unmix: { enabled: true, method: "wls", af: true }, derived: [{ name: "Ratio", expr: "[Lymph]/[Total]", control: "" }], studio: { layout: "grid", mm: 120, rows: 2 }, view: { xName: "CD3", yName: "CD4", mode: "contour" } };
+  const back = G.sessionParse(G.sessionToJSON(s));
+  assert.deepStrictEqual(back.gates, gates);
+  assert.deepStrictEqual(back.samples.map((q) => [q.name, q.role, q.stain]), [["a", "single", "CD3"], ["b", "fmo", null], ["c", "unstained", null]]);
+  assert.deepStrictEqual(back.axes, { kind: { CD3: "asinh" }, cof: { CD3: 220 }, globalCof: 150 });
+  assert.deepStrictEqual(back.comp, s.comp);
+  assert.deepStrictEqual(back.unmix, s.unmix);
+  assert.deepStrictEqual(back.derived, s.derived);
+  assert.deepStrictEqual(back.studio, s.studio);
+  assert.strictEqual(back.view.mode, "contour");
+  assert.throws(() => G.sessionParse("{}"), /workspace session/);
+  assert.throws(() => G.sessionParse("nope"), /valid JSON/);
+  assert.throws(() => G.sessionParse(G.sessionToJSON(Object.assign({}, s, { gates: [{ id: "x" }] }))), /malformed/);
+});
