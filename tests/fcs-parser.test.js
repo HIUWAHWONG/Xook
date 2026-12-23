@@ -1087,7 +1087,7 @@ test("flow anomaly scan flags a clog and leaves a steady run alone", () => {
 
 test("the viewer wires the smart gating tools, bench tools and shortcuts", () => {
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
-  for (const re of [/Magnetic Density/, /Freehand Lasso/, /Rotatable Ellipse/, /Flexible Quadrant/, /1D Bisector \/ Auto-Valley/, /\+ Gate cluster as polygon/, /\+ NOT/, /Complement of selected gate/, /All-channel histograms/, /Marginal 1D histograms/, /Stain Index per channel/, /Flow Anomaly/, /\+ Add Formula Column/, /Per-sample density adapt/, /Keyboard shortcuts/, /ArrowLeft/, /toggleOverlay/])
+  for (const re of [/Magnetic Density/, /Freehand Lasso/, /Rotatable Ellipse/, /Flexible Quadrant/, /1D Bisector \/ Auto-Valley/, /\+ Gate cluster as polygon/, /\+ NOT/, /Complement of selected gate/, /All-channel histograms/, /Marginal 1D projections/, /Stain Index per channel/, /Flow Anomaly/, /\+ Add Formula Column/, /Per-sample density adapt/, /Keyboard shortcuts/, /ArrowLeft/, /toggleOverlay/])
     assert.match(src, re, String(re));
   for (const re of [/\.fcs-gatemenu\b/, /\.fcs-sparkcell/, /\.fcs-help\b/, /\.fcs-anomaly/]) assert.match(css, re);
   assert.doesNotMatch(src, /innerHTML\s*\+=/);
@@ -1378,4 +1378,17 @@ test("Leiden clusters feed automatic phenotype labels and are labelled", () => {
   assert.strictEqual(pheno.length, cc.k);
   pheno.forEach((p) => assert.ok(/[+-]/.test(String(p.label || p))));
   // Trademark scanning of this file and the guide is covered by the repository-wide scan test above.
+});
+
+// ---------- 5.17.0: single-screen workstation ----------
+test("the viewer is a compact workstation with marginals, live cutoff readout, undo and on-axis controls", () => {
+  const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
+  for (const re of [/Loaded FCS samples/, /Clear All/, /Apply Compensation/, /role: "switch"/, /Auto Gates/, /Threshold Line/, /\\u21a9 Undo/, /\\u21aa Redo/, /Reset View & Axes/, /Reset All Gates/, /\\u2190 Parent/, /function marginalBand/, /function drawLive/, /In Gate /, /Above /, /fcs-dim/, /Boolean \/ Templates/, /fcs-plotbox/, /state\.marginals = !!on/]) assert.match(src, re, String(re));
+  assert.match(src, /marginals: true/);
+  for (const re of [/\.fcs-plotbox/, /\.fcs-compbar/, /\.fcs-switch-track/, /\.fcs-seg-btn/, /\.fcs-gate-pct/, /minmax\(0, 270px\)/]) assert.match(css, re, String(re));
+  // The step banner and the gate-list paragraph no longer sit on the page.
+  assert.ok(!src.includes("New gates are drawn inside the selected population (the arrow button)"));
+  assert.ok(!/stepsEl, badgeEl/.test(src));
+  assert.doesNotMatch(src, /innerHTML\s*\+=/);
+  assert.match(fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8").split("\n").slice(0, 6).join("\n"), /\[FCS flow cytometry analyzer\]\(#\/fcs-viewer\)/);
 });
