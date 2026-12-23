@@ -993,6 +993,29 @@ await rf.close();
   await mctx.close();
 }
 
+{
+  // Survival and ROC tools: sample loads, an unusable row is reported, the cutoff slider and the direction menu act.
+  const sp = await open("survival-analysis");
+  const km = async () => sp.locator(".fig-stage svg").first().evaluate((s) => s.textContent);
+  if (!/Number at risk/.test(await km())) { console.log("  !! survival / the number-at-risk table is missing"); bad++; } else console.log("  ok survival / number at risk is drawn");
+  await sp.getByRole("button", { name: "Sample: cohort PFS" }).click(); await sp.waitForTimeout(300);
+  if (!/Standard/.test(await km()) || !/Time \(months\)/.test(await km())) { console.log("  !! survival / the PFS sample did not load"); bad++; } else console.log("  ok survival / the second sample loads with its time unit");
+  await sp.getByLabel("Number at risk table").uncheck(); await sp.waitForTimeout(200);
+  if (/Number at risk/.test(await km())) { console.log("  !! survival / the number-at-risk table stayed"); bad++; } else console.log("  ok survival / the number-at-risk table can be hidden");
+  await sp.getByLabel("Report survival at time").fill("12"); await sp.waitForTimeout(300);
+  if (!/S\(12\)/.test(await sp.locator(".card").filter({ hasText: "Survival by group" }).first().innerText())) { console.log("  !! survival / survival at a time is missing"); bad++; } else console.log("  ok survival / survival at a chosen time is reported");
+  await sp.close();
+  const rp = await open("roc-auc");
+  const auc = async () => (await rp.locator(".card").filter({ hasText: "Area under the curve" }).first().innerText());
+  if (!/0\.928/.test(await auc())) { console.log("  !! roc / the sample AUC is not 0.928"); bad++; } else console.log("  ok roc / the sample AUC is 0.928");
+  await rp.getByLabel("Direction").selectOption("lower"); await rp.waitForTimeout(300);
+  if (!/0\.072/.test(await auc())) { console.log("  !! roc / the lower-is-positive direction did not give 0.072"); bad++; } else console.log("  ok roc / switching the direction gives 1 - AUC");
+  await rp.getByLabel("Direction").selectOption("higher");
+  await rp.locator("input[type=range]").evaluate((el) => { el.value = 5.0; el.dispatchEvent(new Event("input", { bubbles: true })); }); await rp.waitForTimeout(300);
+  if (!/cutoff \u2265 4\.998/.test(await rp.locator(".card").filter({ hasText: "Confusion matrix" }).first().innerText())) { console.log("  !! roc / the cutoff slider did not update the table"); bad++; } else console.log("  ok roc / the cutoff slider updates the confusion matrix");
+  await rp.close();
+}
+
 console.log(bad ? `\n${bad} problem(s)` : "\nall edge cases guarded");
 await b.close(); srv.close();
 process.exit(bad ? 1 : 0);

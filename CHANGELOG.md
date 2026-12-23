@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.5.0 (2026-12-23)
+
+- [Kaplan&ndash;Meier survival analysis](#/survival-analysis) reads one row per subject (time, status 1 or 0, group) and draws step curves with censor ticks, optional 95% bands and a number-at-risk table aligned under the time axis. It reports median survival with its interval, the log-rank (Mantel&ndash;Cox) test, Holm-adjusted pairwise tests and the log-rank hazard ratio with its 95% interval, with a Statistical Analysis paragraph, Source Data and two simulated sample data sets. The numbers are checked against lifelines and SciPy.
+- [ROC curve &amp; AUC analyzer](#/roc-auc) draws the ROC curve for a control and a case column, reports AUC with DeLong and Hanley&ndash;McNeil intervals and a test against 0.5, finds the Youden cutoff, and shows a live 2&nbsp;&times;&nbsp;2 table with sensitivity, specificity, predictive values (at the prevalence you enter), likelihood ratios and Fisher&#39;s exact test. The FCS analyzer and the plate reader analyzer can send values to it. Two new guides cover Kaplan&ndash;Meier analysis and ROC curves; the numbers are checked against scikit-learn and SciPy.
+
 ## 5.4.0 (2026-12-22)
 
 - [Western blot normalization](#/gel-densitometry) takes one row per band (sample, group, protein, intensity, background), subtracts background, divides each target by the loading control in the same lane and expresses every lane against the control-group mean (= 1.00), with group mean, SD, SEM and n for several targets at once. A simulated one-click sample blot (p-AKT, Total AKT, GAPDH; three lanes each of Control, Drug A and Drug B) lets you try it, and Source Data (.csv) lists raw intensities, ratios and fold changes. Send Normalized Fold Changes to Stat Test and Send to Barplot hand the replicate values over with their unit declared.

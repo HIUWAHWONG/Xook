@@ -3,8 +3,22 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "5.4.0";
+  root.XK.version = "5.5.0";
   root.XK.updates = [
+    {
+      "version": "5.5.0",
+      "date": "2026-12-23",
+      "title": "Kaplan&ndash;Meier survival analysis",
+      "text": "reads one row per subject (time, status 1 or 0, group) and draws step curves with censor ticks, optional 95% bands and a number-at-risk…",
+      "href": "#/survival-analysis"
+    },
+    {
+      "version": "5.5.0",
+      "date": "2026-12-23",
+      "title": "ROC curve & AUC analyzer",
+      "text": "draws the ROC curve for a control and a case column, reports AUC with DeLong and Hanley&ndash;McNeil intervals and a test against 0.5…",
+      "href": "#/roc-auc"
+    },
     {
       "version": "5.4.0",
       "date": "2026-12-22",
@@ -46,21 +60,7 @@
       "title": "Multi-panel figure assembler",
       "text": "places up to eight pinned figures on a Nature, Cell, Science or PNAS grid with the y-axis spines aligned, and exports one Illustrator-ready…",
       "href": "#/figure-assembler"
-    },
-    {
-      "version": "4.9.1",
-      "date": "2026-12-22",
-      "title": "PCR master mix",
-      "text": "The last three hand-overs are connected: takes an optional Ta and amplicon size (pre-filled from the primer designer) and sends them to the…",
-      "href": "#/pcr-mix"
-    },
-    {
-      "version": "4.9.0",
-      "date": "2026-12-22",
-      "title": "Primer designer",
-      "text": "now hands its amplicon to the gel simulator and the ligation calculator as well as the thermocycler, Cell count & seeding sends its plan to…",
-      "href": "#/primer-designer"
     }
   ];
-  root.XK.recentTools = ["gel-densitometry","stat-test"];
+  root.XK.recentTools = ["survival-analysis","roc-auc","gel-densitometry"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
