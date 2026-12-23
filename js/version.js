@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "6.0.0";
+  root.XK.version = "6.1.0";
   root.XK.updates = [
+    {
+      "version": "6.1.0",
+      "date": "2026-12-23",
+      "title": "FCS flow cytometry analyzer",
+      "text": "is the headline of this release line: 6.1.0 rolls up everything since 5.19.0, namely the 6.0.0 cluster × marker Z-score heatmap with…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "6.0.0",
       "date": "2026-12-23",
@@ -52,13 +59,6 @@
       "date": "2026-12-23",
       "title": "FCS flow cytometry analyzer",
       "text": "adds kNN community clustering (Louvain, no preset cluster number) beside the SOM, automatic marker-signature labels for every cluster (for…",
-      "href": "#/fcs-viewer"
-    },
-    {
-      "version": "5.13.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "adds a 2D Threshold Line (hover preview with Above / Below split, drag, type or arrow-key nudging, snap to FMO 99% or the density valley…",
       "href": "#/fcs-viewer"
     }
   ];

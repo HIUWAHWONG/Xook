@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.1.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) is the headline of this release line: 6.1.0 rolls up everything since 5.19.0, namely the 6.0.0 cluster &times; marker Z-score heatmap with differential cluster abundance, per-sample gate overrides, the self-contained .xookflow session archive and quantile or spline batch alignment. The site version badge now reads 6.1.0.
+
 ## 6.0.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) adds four advanced modules: a cluster &times; marker Z-score heatmap (SVG and PNG export, exact medians on hover) with a differential cluster abundance table (log2 fold change, Welch and Mann&ndash;Whitney P values per group); per-sample gate overrides with a pin in the Gates list; a self-contained .xookflow session archive (samples with events, gates, results and Figure Studio in one gzip file); and quantile or spline batch alignment of reference samples before pooled clustering. The Quick Manual and How it&#39;s calculated cards document all four.
