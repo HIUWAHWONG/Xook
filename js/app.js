@@ -736,9 +736,13 @@
   }
   /** Reads both the current UTF-8 packing and the older one; null when it is neither. */
   function decodeState(s) {
-    const st = XK.share && XK.share.decode(s);
+    // Size-capped and sanitised: an oversized or malformed hash simply opens the tool with its own defaults.
+    const st = XK.share && XK.share.parse(s);
     if (st) return st;
-    try { return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { return null; }
+    try {
+      if (String(s).length > XK.share.MAX_DECODE) return null;
+      return XK.share.sanitize(JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))))));
+    } catch (e) { return null; }
   }
 
   // ---------- Share: the inputs of a tool packed into #/<tool-id>?s=... ----------
@@ -795,7 +799,7 @@
     const packed = XK.share.pack(shareValues(body), ((XK.grid && XK.grid.live) || []).map((g) => g.value));
     const out = XK.share.formatCopy(resultSummary(body), t.id, packed.s);
     const note = packed.skipped.length ? " (left out: too large to carry)" : "";
-    const msg = out.linkOnly ? "No result yet: link copied" + note : "Result & link copied" + note;
+    const msg = out.linkOnly ? "No result yet: link copied" + note : "Copied reproducible result & link" + note;
     try { await navigator.clipboard.writeText(out.text); toast(msg); }
     catch (e) { window.prompt("Copy this text:", out.text); }
   }

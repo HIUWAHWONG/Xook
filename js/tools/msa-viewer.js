@@ -172,7 +172,8 @@
           h("div", { class: "tk-r" }, [
             modeSel,
             h("button", { class: "btn btn btn-primary", type: "button", onclick: () => draw() }, "Plot Alignment"),
-            h("button", { class: "btn", type: "button", onclick: () => { const a = document.createElement("a"); a.href = cv.toDataURL(); a.download = "Xook_Alignment.png"; a.click(); } }, "Download PNG")
+            h("button", { class: "btn", type: "button", onclick: () => { const a = document.createElement("a"); a.href = (XK.credit && XK.credit.enabled() ? XK.credit.onCanvas(cv) : cv).toDataURL(); a.download = "Xook_Alignment.png"; a.click(); } }, "Download PNG"),
+            XK.credit ? XK.credit.toggle(h) : null
           ]),
           h("div", { style: "overflow-x:auto" }, [cv]),
           alertBox

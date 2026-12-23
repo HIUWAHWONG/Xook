@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "6.9.0";
+  root.XK.version = "6.10.0";
   root.XK.updates = [
+    {
+      "version": "6.10.0",
+      "date": "2026-12-23",
+      "title": "Copy Result & Link",
+      "text": "Every calculator's now copies a clean result line plus a reproducible link: the inputs ride in the address (up to about 4 KB, otherwise the…",
+      "href": "#/molarity"
+    },
     {
       "version": "6.9.0",
       "date": "2026-12-23",
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "gets a richer left rail and a clearer toolbar: an Active Population Preview card shows events, % of parent, % of total and live median bars…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "6.6.0",
-      "date": "2026-12-23",
-      "title": "Flow Cytometry Analyzer",
-      "text": "A Support Xook button now sits in the top bar of every page, on desktop and phone, and the has a quiet support card under the Figure Studio…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["ligation","restriction","pcr-mix","fcs-viewer","dilution","serial-dilution","centrifuge"];
+  root.XK.recentTools = ["molarity","ligation","restriction","pcr-mix","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

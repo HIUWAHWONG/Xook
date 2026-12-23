@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.10.0 (2026-12-23)
+
+- Every calculator&#39;s [Copy Result &amp; Link](#/molarity) now copies a clean result line plus a reproducible link: the inputs ride in the address (up to about 4 KB, otherwise the plain tool URL is copied), a colleague who opens it sees the same inputs and the same result without retyping, and an oversized or malformed link is ignored safely. Older share links keep working.
+- Exported figures carry an optional, understated &ldquo;Generated with xook.uk&rdquo; line in a strip below the figure, so it never touches axes, legends or data. The &ldquo;Include subtle xook.uk credit&rdquo; checkbox in the Style drawer (and beside the plasmid map and alignment PNG buttons) is on by default and remembers your choice; switch it off for a clean journal figure.
+
 ## 6.9.0 (2026-12-23)
 
 - The [DNA ligation](#/ligation), [Restriction digest](#/restriction) and [PCR master mix](#/pcr-mix) calculators are now compact two-column workbenches. Ligation: vector : insert ratio pills, a schematic of the vector and inserts closing into the recombinant plasmid, fmol amounts and a pipetting recipe with Copy Recipe. Digest: one or two enzymes, a circular or linear cut map beside a simulated agarose gel, a fragment table with mass percentages and the exact enzyme, buffer and water volumes. Master mix: overage, volume and polymerase-preset pills, a layered tube drawing with a three-step cycle, and a checklist in pipetting order. All formulas are unchanged.
