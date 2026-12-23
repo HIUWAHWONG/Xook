@@ -350,10 +350,9 @@
     reset: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     print: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 9V3.5h10V9M7 17.5H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9.5h14a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-2M7 14h10v6.5H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     flask: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 3h6M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.2 15h9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-    // The mark is a Maya bar-and-dot numeral: three dots over a bar, which is eight. Drawn as plain
-    // geometry it also reads as a scale, which suits a page of measurements, and it belongs to no
-    // one discipline the way a flask did.
-    mark: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="7" cy="8.4" r="1.75"/><circle cx="12" cy="8.4" r="1.75"/><circle cx="17" cy="8.4" r="1.75"/><rect x="4.2" y="14" width="15.6" height="3.4" rx="1.7"/></svg>',
+    // The mark is a Maya bar-and-dot numeral: three hollow nodes over a capped bar, which is eight (a monoline "data bus").
+    // Colours come from the --xm-* variables in css/app.css, so one string serves both themes. Source: scripts/render-brand.mjs.
+    mark: '<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="xkg" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="40" y2="0"><stop offset="0" style="stop-color:var(--xm-a)"/><stop offset="1" style="stop-color:var(--xm-b)"/></linearGradient></defs><rect x=".5" y=".5" width="47" height="47" rx="11" fill="var(--xm-bg)" stroke="var(--xm-border)"/><g fill="none" stroke="url(#xkg)" stroke-width="2.2"><circle cx="12" cy="18.2" r="4.4"/><circle cx="24" cy="18.2" r="4.4"/><circle cx="36" cy="18.2" r="4.4"/></g><rect x="8" y="28.7" width="32" height="6" rx="3" fill="url(#xkg)"/></svg>',
     // A microcentrifuge tube: a capped cone, which is what the rack holds.
     tube: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 3.2h8M9 3.2v4.3l2.1 12a1 1 0 0 0 1.8 0L15 7.5V3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     chevron: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 10l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',

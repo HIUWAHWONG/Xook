@@ -1,0 +1,113 @@
+// Regenerates the brand assets from one geometry: favicon.svg, icons/og-image.svg and the PNGs in icons/.
+//   npm i --no-save playwright   (only if it is not installed)   then   node scripts/render-brand.mjs
+// The SVG is rasterised by Chromium (the Playwright browser), so no native image library is needed.
+// The mark is the Maya numeral 8 as a monoline "data bus": three hollow nodes over one capped bar.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const LIGHT = { a: "#0066FF", b: "#06B6D4", bg: "#FFFFFF", border: "#E2E8F0" };
+const DARK = { a: "#38BDF8", b: "#3B82F6", bg: "#0B0F19", border: "#1E293B" };
+
+// Glyph in a 48 x 48 box: nodes r 4.4, stroke 2.2, bus bar 32 x 6 (vertically centred in the box).
+const GLYPH_BOX = { cx: 24, cy: 23.7, reach: 20.6 }; // reach: farthest glyph point from the centre
+function glyph(gradId, strokeW = 2.2) {
+  return `<g fill="none" stroke="url(#${gradId})" stroke-width="${strokeW}"><circle cx="12" cy="18.2" r="4.4"/><circle cx="24" cy="18.2" r="4.4"/><circle cx="36" cy="18.2" r="4.4"/></g>` +
+    `<rect x="8" y="28.7" width="32" height="6" rx="3" fill="url(#${gradId})"/>`;
+}
+const grad = (id, c) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="40" y2="0"><stop offset="0" stop-color="${c.a}"/><stop offset="1" stop-color="${c.b}"/></linearGradient>`;
+
+export function faviconSvg() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><title>Xook</title>
+<style>
+.bg{fill:${LIGHT.bg};stroke:${LIGHT.border}}.a{stop-color:${LIGHT.a}}.b{stop-color:${LIGHT.b}}
+@media (prefers-color-scheme:dark){.bg{fill:${DARK.bg};stroke:${DARK.border}}.a{stop-color:${DARK.a}}.b{stop-color:${DARK.b}}}
+</style>
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="40" y2="0"><stop class="a" offset="0"/><stop class="b" offset="1"/></linearGradient></defs>
+<rect class="bg" x=".5" y=".5" width="47" height="47" rx="11" stroke-width="1"/>
+${glyph("g")}
+</svg>
+`;
+}
+
+// Inline header mark: colours come from CSS variables so one string serves both themes (see .brand-mark in css/app.css).
+export function inlineMark() {
+  return `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="xkg" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="40" y2="0"><stop offset="0" style="stop-color:var(--xm-a)"/><stop offset="1" style="stop-color:var(--xm-b)"/></linearGradient></defs><rect x=".5" y=".5" width="47" height="47" rx="11" fill="var(--xm-bg)" stroke="var(--xm-border)"/>${glyph("xkg")}</svg>`;
+}
+
+// A standalone square asset: full-bleed light background, glyph scaled so its farthest point sits `fill` of half the side from the centre.
+function squareSvg(size, fill) {
+  const s = (size / 2) * fill / GLYPH_BOX.reach;
+  const tx = size / 2 - GLYPH_BOX.cx * s, ty = size / 2 - GLYPH_BOX.cy * s;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><defs>${grad("g", LIGHT)}</defs><rect width="${size}" height="${size}" fill="${LIGHT.bg}"/><g transform="translate(${tx} ${ty}) scale(${s})">${glyph("g")}</g></svg>`;
+}
+
+// Deterministic pseudo-random numbers, so the banner is the same on every run.
+function rng(seed) { let t = seed; return () => { t = (t + 0x6D2B79F5) | 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; }
+
+export function ogSvg() {
+  const rand = rng(8), gauss = () => (rand() + rand() + rand() + rand() - 2) * 1.2;
+  const clusters = [[775, 170, 46, 34], [925, 130, 38, 30], [1035, 235, 44, 36], [860, 290, 40, 30], [985, 345, 30, 24]];
+  let dots = "";
+  clusters.forEach(([cx, cy, sx, sy], k) => {
+    for (let i = 0; i < 26; i++) {
+      const x = (cx + gauss() * sx).toFixed(1), y = (cy + gauss() * sy).toFixed(1);
+      dots += `<circle cx="${x}" cy="${y}" r="${(2.6 + rand() * 1.6).toFixed(1)}" opacity="${(0.45 + 0.1 * (k % 3) + rand() * 0.25).toFixed(2)}"/>`;
+    }
+  });
+  // DNA: two sine strands with rungs, drawn as plain lines.
+  let strandA = "", strandB = "", rungs = "";
+  const x0 = 680, x1 = 1140, yc = 485, amp = 38, period = 115;
+  for (let x = x0; x <= x1; x += 5) {
+    const ph = ((x - x0) / period) * 2 * Math.PI;
+    strandA += `${x === x0 ? "M" : "L"}${x} ${(yc + amp * Math.sin(ph)).toFixed(1)}`;
+    strandB += `${x === x0 ? "M" : "L"}${x} ${(yc - amp * Math.sin(ph)).toFixed(1)}`;
+  }
+  for (let x = x0 + 10; x <= x1 - 10; x += 11.5) {
+    const ph = ((x - x0) / period) * 2 * Math.PI, d = amp * Math.sin(ph);
+    rungs += `M${x} ${(yc + d).toFixed(1)}L${x} ${(yc - d).toFixed(1)}`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Social preview card. Generated by scripts/render-brand.mjs: edit that script, not this file. -->
+  <defs>${grad("g", LIGHT)}<linearGradient id="gw" gradientUnits="userSpaceOnUse" x1="680" y1="0" x2="1140" y2="0"><stop offset="0" stop-color="${LIGHT.a}"/><stop offset="1" stop-color="${LIGHT.b}"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="#FFFFFF"/>
+  <line x1="640" y1="80" x2="640" y2="550" stroke="${LIGHT.border}" stroke-width="1"/>
+  <g transform="translate(80 92) scale(3.5)"><rect x=".5" y=".5" width="47" height="47" rx="11" fill="${LIGHT.bg}" stroke="${LIGHT.border}"/>${glyph("g")}</g>
+  <g font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#0F172A">
+    <text x="80" y="390" font-size="112" font-weight="700" letter-spacing="-4">Xook</text>
+    <text x="84" y="446" font-size="28" font-weight="400" fill="#475569">Free, private tools for the lab bench</text>
+    <text x="84" y="500" font-size="24" font-weight="500" fill="${LIGHT.a}">Runs in your browser. Nothing is uploaded.</text>
+    <text x="84" y="560" font-size="22" font-weight="400" fill="#64748B">xook.uk</text>
+  </g>
+  <g fill="url(#gw)">${dots}</g>
+  <g fill="none" stroke="url(#gw)" stroke-width="2.2" stroke-linecap="round"><path d="${strandA}"/><path d="${strandB}"/></g>
+  <path d="${rungs}" stroke="${LIGHT.border}" stroke-width="2" stroke-linecap="round" fill="none"/>
+</svg>
+`;
+}
+
+async function main() {
+  fs.writeFileSync(path.join(ROOT, "favicon.svg"), faviconSvg());
+  fs.writeFileSync(path.join(ROOT, "icons/og-image.svg"), ogSvg());
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch();
+  const jobs = [
+    ["icons/apple-touch-icon.png", 180, squareSvg(180, 0.78)],
+    ["icons/icon-192.png", 192, squareSvg(192, 0.78)],
+    ["icons/icon-512.png", 512, squareSvg(512, 0.78)],
+    // Maskable: every glyph point stays inside the central 80% circle (radius 0.4 of the side); 0.36 leaves a margin.
+    ["icons/icon-maskable-512.png", 512, squareSvg(512, 0.72)],
+  ];
+  for (const [file, size, svg] of jobs) {
+    const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
+    await page.setContent(`<body style="margin:0;background:#fff">${svg}</body>`);
+    await page.screenshot({ path: path.join(ROOT, file), omitBackground: false });
+    await page.close();
+  }
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+  await page.setContent(`<body style="margin:0">${ogSvg()}</body>`);
+  await page.screenshot({ path: path.join(ROOT, "icons/og-image.png") });
+  await browser.close();
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
