@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.5.0 (2026-12-23)
+
+- [Stat Test](#/stat-test) and the [bar &amp; dot plot](#/barplot) now offer Bonferroni, Holm&ndash;Bonferroni and Benjamini&ndash;Hochberg FDR corrections: Dunn and pairwise Welch t tests list the raw P with all three adjusted columns side by side, Tukey HSD and Dunn are selectable in the bar plot, and significance brackets (*, **, ***, ns) use the adjustment you pick. Adjusted values are checked against statsmodels and SciPy.
+- [Kaplan&ndash;Meier survival](#/survival-analysis), [ROC / AUC](#/roc-auc), the bar plot and Stat Test share the published Okabe&ndash;Ito colour-blind-safe palette, and every figure size menu gains single-column (85 mm) and full-width (175 mm) vector presets.
+* Sprint summary: 6.2.0 added the CRISPR chromatogram and sgRNA workbenches, 6.3.0 the DE heatmap/MA plot, gel lane profiles and guided tours for DE, bar plot and plate reader, 6.4.0 the plasmid map, primer and Gibson diagnostics, and 6.5.0 adds multiple-testing correction and unified figure standards. The existing Copy Legend and Copy Methods text now names the correction used.
+
 ## 6.4.0 (2026-12-23)
 
 - [DNA/RNA sequence converter](#/sequence-converter) turns a pasted sequence into its complement (3&prime;&rarr;5&prime;), reverse, reverse complement, mRNA (coding or template strand) and first-strand cDNA, with copy buttons, GC%, a base-pairing view, optional translation, a 3-step Guided Tour and a Quick Manual. References Watson &amp; Crick 1953, Baltimore 1970 and Cornish-Bowden 1985 were entered as supplied and could not be checked offline.

@@ -3,8 +3,22 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "6.4.0";
+  root.XK.version = "6.5.0";
   root.XK.updates = [
+    {
+      "version": "6.5.0",
+      "date": "2026-12-23",
+      "title": "Stat Test",
+      "text": "and the bar & dot plot now offer Bonferroni, Holm&ndash;Bonferroni and Benjamini&ndash;Hochberg FDR corrections: Dunn and pairwise Welch t…",
+      "href": "#/stat-test"
+    },
+    {
+      "version": "6.5.0",
+      "date": "2026-12-23",
+      "title": "Kaplan&ndash;Meier survival",
+      "text": ", ROC / AUC, the bar plot and Stat Test share the published Okabe&ndash;Ito colour-blind-safe palette, and every figure size menu gains…",
+      "href": "#/survival-analysis"
+    },
     {
       "version": "6.4.0",
       "date": "2026-12-23",
@@ -46,21 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "is the headline of this release line: 6.1.0 rolls up everything since 5.19.0, namely the 6.0.0 cluster × marker Z-score heatmap with…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "6.0.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "adds four advanced modules: a cluster × marker Z-score heatmap (SVG and PNG export, exact medians on hover) with a differential cluster…",
-      "href": "#/fcs-viewer"
-    },
-    {
-      "version": "5.19.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "is tidier and smarter by default: the 2D drawing toolbar now hides in Models & High-Dim and Figure Studio so plots gain vertical space…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["sequence-converter","cloning-sim","primer-designer","gibson","fcs-viewer","de-analysis","gel-densitometry","barplot","plate-reader-analyzer"];
+  root.XK.recentTools = ["stat-test","barplot","survival-analysis","roc-auc","sequence-converter","cloning-sim","primer-designer","gibson"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -84,7 +84,7 @@ test("tool source wires the hooks the tours point at and the ladder / view selec
 });
 
 test("6.4.0 wiring: version, changelog link and no forbidden commercial names", () => {
-  assert.strictEqual(JSON.parse(read("package.json")).version, "6.4.0");
+  assert.ok(/^## 6\.4\.0/m.test(read("CHANGELOG.md")) && JSON.parse(read("package.json")).version >= "6.4.0");
   assert.ok(/^## 6\.4\.0/m.test(read("CHANGELOG.md")) && read("CHANGELOG.md").includes("(#/cloning-sim)"));
   const j = (...a) => a.join("");
   const FORBIDDEN = [j("bench", "ling"), j("snap", "gene"), j("gene", "ious"), j("primer", "3plus"), j("syn", "thego"), j("\\bTI", "DE\\b"), j("\\bI", "CE\\b"), j("graph", "pad"), j("pri", "sm"), j("sig", "ma-aldrich")];
