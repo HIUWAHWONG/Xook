@@ -881,3 +881,217 @@ test("the viewer wires the five workspaces, plot pills, Figure Studio and the QC
   for (const re of [/1\. Gate & Plot/, /2\. QC & Comp/, /3\. Fit/, /4\. High-Dim/, /5\. Figure Studio/, /Staggered Ridgeline/, /Time Kinetics/, /KDE Heatmap/, /Zebra/, /CDF/, /Sequential Gating Strip/, /Hierarchical Gating Tree/, /Synchronized Sample Matrix/, /N \\u00d7 N pairwise channel matrix/, /Event-rate time QC/, /Send to Figure Assembler/, /MIFlowCyt methods and figure legend/, /Backgate Overlay/]) assert.match(src, re);
   for (const re of [/\.fcs-paper\b/, /\.fcs-layoutcard/, /\.fcs-pill\b/, /fcs-ws-studio/]) assert.match(css, re);
 });
+
+// ---------- smart gating and bench tools ----------
+function lcg(seed) { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
+function gauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); }
+
+test("rotated ellipse inclusion follows the rotated axes", () => {
+  const e = { cx: 10, cy: 5, rx: 4, ry: 1, angle: Math.PI / 4 };
+  // A point 3 units along the 45 degree major axis is inside; the same distance along the minor axis is outside.
+  assert.ok(G.pointInEllipse(10 + 3 / Math.SQRT2, 5 + 3 / Math.SQRT2, e));
+  assert.ok(!G.pointInEllipse(10 - 3 / Math.SQRT2, 5 + 3 / Math.SQRT2, e));
+  assert.ok(G.pointInEllipse(10, 5, e));
+  assert.ok(!G.pointInEllipse(10 + 4.1, 5, { cx: 10, cy: 5, rx: 4, ry: 1, angle: 0 }));
+  const ring = G.ellipsePolygon(e, 90);
+  assert.strictEqual(ring.length, 90);
+  assert.ok(ring.every((p) => Math.abs(((p[0] - 10) * Math.cos(Math.PI / 4) + (p[1] - 5) * Math.sin(Math.PI / 4)) ** 2 / 16 + (-(p[0] - 10) * Math.sin(Math.PI / 4) + (p[1] - 5) * Math.cos(Math.PI / 4)) ** 2 - 1) < 1e-9));
+  // The gate engine uses it: events inside the ellipse only.
+  const cols = [Float64Array.from([0, 1, 2, 3]), Float64Array.from([0, 1, 2, 3])], ch = [{ name: "A" }, { name: "B" }];
+  const m = G.applyGate({ type: "ellipse", x: "A", y: "B", tx: { kind: "linear" }, ty: { kind: "linear" }, ellipse: { cx: 1.5, cy: 1.5, rx: 2.2, ry: 0.3, angle: Math.PI / 4 } }, cols, ch, 4, null);
+  assert.deepStrictEqual(Array.from(m.mask), [1, 1, 1, 1]);
+  const off = G.applyGate({ type: "ellipse", x: "A", y: "B", tx: { kind: "linear" }, ty: { kind: "linear" }, ellipse: { cx: 1.5, cy: 1.5, rx: 2.2, ry: 0.3, angle: -Math.PI / 4 } }, cols, ch, 4, null);
+  assert.deepStrictEqual(Array.from(off.mask), [0, 0, 0, 0]);
+});
+
+test("Ramer-Douglas-Peucker keeps the corners of a noisy square and drops collinear points", () => {
+  const pts = [];
+  for (let i = 0; i <= 50; i++) pts.push([i, 0.02 * Math.sin(i)]);
+  for (let i = 1; i <= 50; i++) pts.push([50 + 0.02 * Math.sin(i), i]);
+  const simp = G.rdp(pts, 0.5);
+  assert.strictEqual(simp.length, 3);
+  assert.deepStrictEqual([simp[0][0], simp[1][0], simp[1][1], simp[2][1]], [0, 50, 0.02 * Math.sin(50), 50]);
+  assert.strictEqual(G.rdp([[0, 0], [1, 1]], 1).length, 2);
+  // A closed circle of 200 points collapses to a small polygon that still encloses most of the disc.
+  const ring = Array.from({ length: 200 }, (_, i) => [10 * Math.cos((2 * Math.PI * i) / 200), 10 * Math.sin((2 * Math.PI * i) / 200)]);
+  const poly = G.rdpClosed(ring, 0.3);
+  assert.ok(poly.length >= 8 && poly.length < 60, "vertices " + poly.length);
+  assert.ok(G.pointInPolygon(0, 0, poly) && G.pointInPolygon(9, 0, poly) && !G.pointInPolygon(10.5, 0, poly));
+});
+
+test("convex hull (monotone chain) and polygon area", () => {
+  const sq = [[0, 0], [4, 0], [4, 4], [0, 4], [2, 2], [1, 3], [3, 1], [2, 0]];
+  const hull = G.convexHull(sq);
+  assert.strictEqual(hull.length, 4);
+  assert.ok(Math.abs(G.polygonArea(hull) - 16) < 1e-9);
+  assert.strictEqual(G.convexHull([[1, 1], [1, 1]]).length, 1);
+});
+
+test("1D valley detection finds the trough between two modes and refuses one mode", () => {
+  const r = lcg(7), neg = [], pos = [];
+  for (let i = 0; i < 6000; i++) neg.push(gauss(r) * 0.4 + 1);
+  for (let i = 0; i < 4000; i++) pos.push(gauss(r) * 0.4 + 4);
+  const col = Float64Array.from(neg.concat(pos)), id = (v) => v;
+  const h = G.histogram(col, null, id, -1, 6, 128, "mode");
+  const v = G.histogramValley(h, -1, 6);
+  assert.ok(v && v.x > 2.2 && v.x < 3.0, "valley at " + (v && v.x));
+  const split = G.autoSplit(col, null, id, -1, 6, {});
+  assert.strictEqual(split.method, "valley");
+  const one = Float64Array.from(neg), h1 = G.histogram(one, null, id, -1, 4, 128, "mode");
+  assert.strictEqual(G.histogramValley(h1, -1, 4), null);
+  const fallback = G.autoSplit(one, null, id, -1, 4, { fmoCol: Float64Array.from(neg.slice(0, 2000)) });
+  assert.strictEqual(fallback.method, "fmo");
+  assert.ok(Math.abs(fallback.x - G.quantile(Float64Array.from(neg.slice(0, 2000)), null, 0.99)) < 1e-9);
+});
+
+test("magnetic density contour snaps to the local peak, closes around it and shrinks with the level", () => {
+  const r = lcg(11), xs = [], ys = [];
+  for (let i = 0; i < 6000; i++) { xs.push(gauss(r) * 0.5 + 2); ys.push(gauss(r) * 0.5 + 2); }
+  for (let i = 0; i < 6000; i++) { xs.push(gauss(r) * 0.5 + 6); ys.push(gauss(r) * 0.5 + 6); }
+  const d = G.kdeGrid(xs, ys, 0, 8, 0, 8, 80, 80);
+  const pk = G.densityPeak(d, 2.7, 1.5);
+  assert.ok(Math.abs(pk.x - 2) < 0.4 && Math.abs(pk.y - 2) < 0.4, "peak at " + pk.x + "," + pk.y);
+  const a = G.magneticContour(d, 2.7, 1.5, 0.1, 48), b = G.magneticContour(d, 2.7, 1.5, 0.5, 48);
+  assert.ok(a && b && a.poly.length >= 3 && a.poly.length <= 48);
+  assert.ok(G.polygonArea(a.poly) > G.polygonArea(b.poly) * 1.4);
+  assert.ok(G.pointInPolygon(2, 2, a.poly) && !G.pointInPolygon(6, 6, a.poly));
+  assert.strictEqual(G.magneticContour(G.kdeGrid([], [], 0, 8, 0, 8, 20, 20), 4, 4, 0.2), null);
+  // Per-sample adapt moves the gate to a population that drifted by +0.6 in X, by no more than 12% of the range.
+  const xs2 = xs.map((v) => v + 0.6), sh = G.adaptShift({ x: 2, y: 2, range: { x0: 0, x1: 8, y0: 0, y1: 8 } }, xs2, ys);
+  assert.ok(sh[0] > 0.3 && sh[0] <= 0.96 + 1e-9 && Math.abs(sh[1]) < 0.3, "shift " + sh);
+  assert.deepStrictEqual(G.adaptShift(null, xs, ys), [0, 0]);
+  const cols = [Float64Array.from(xs2), Float64Array.from(ys)], ch = [{ name: "A" }, { name: "B" }];
+  const gate = { type: "poly", x: "A", y: "B", tx: { kind: "linear" }, ty: { kind: "linear" }, poly: a.poly };
+  const plain = G.applyGate(gate, cols, ch, xs2.length, null), adapt = G.applyGate(Object.assign({ adapt: { x: pk.x, y: pk.y, range: { x0: 0, x1: 8, y0: 0, y1: 8 } } }, gate), cols, ch, xs2.length, null);
+  const n = (m) => m.mask.reduce((s, v) => s + v, 0);
+  assert.ok(n(adapt) > n(plain), "adapt " + n(adapt) + " vs " + n(plain));
+});
+
+test("flexible quadrant sectors follow ray angles and match the classic cross by default", () => {
+  const q = { sx: 0, sy: 0, q: 2 };
+  const classic = (x, y) => (x >= 0 ? (y >= 0 ? 2 : 3) : (y >= 0 ? 1 : 4));
+  for (const [x, y] of [[1, 1], [-1, 1], [-1, -1], [1, -1], [0.2, 3], [-4, 0.1]]) assert.strictEqual(G.quadSector(x, y, q), classic(x, y), x + "," + y);
+  // Tilt the boundary between Q2 (upper right) and Q1 (upper left) to 135 degrees and the one between Q1 and Q4 to 225.
+  const tilt = { sx: 0, sy: 0, q: 1, rays: [[1, 0], [-1, 1], [-1, -1], [0, -1]] };
+  assert.strictEqual(G.quadSector(0, 5, tilt), 2);
+  assert.strictEqual(G.quadSector(-1, 3, tilt), 2);
+  assert.strictEqual(G.quadSector(-5, 1, tilt), 1);
+  assert.strictEqual(G.quadSector(-5, -0.5, tilt), 1);
+  assert.strictEqual(G.quadSector(-3, -3.5, tilt), 4);
+  assert.strictEqual(G.quadSector(-1, -5, tilt), 4);
+  assert.strictEqual(G.quadSector(2, -5, tilt), 3);
+  const end = G.rayToBox(0, 0, 1, 1, -10, 10, -4, 4);
+  assert.deepStrictEqual(end.map((v) => +v.toFixed(9)), [4, 4]);
+  // Four sector gates partition the events exactly once.
+  const r = lcg(3), x = Float64Array.from({ length: 500 }, () => gauss(r)), y = Float64Array.from({ length: 500 }, () => gauss(r));
+  const total = new Uint8Array(500);
+  for (let n = 1; n <= 4; n++) { const m = G.applyGate({ type: "quad", x: "A", y: "B", tx: { kind: "linear" }, ty: { kind: "linear" }, quad: { sx: 0.1, sy: -0.2, q: n, rays: [[1, 0.3], [0.2, 1], [-1, 0.1], [-0.1, -1]] } }, [x, y], [{ name: "A" }, { name: "B" }], 500, null); m.mask.forEach((v, i) => { total[i] += v; }); }
+  assert.ok(total.every((v) => v === 1));
+});
+
+test("complement gates, the template schema and the new gate types round-trip", () => {
+  const cols = [Float64Array.from([1, 2, 3, 4, 5, 6])], ch = [{ name: "A" }];
+  const gates = [
+    { id: "g1", name: "Low", type: "interval", x: "A", tx: { kind: "linear" }, interval: { lo: 0, hi: 3.5 }, parent: null },
+    { id: "g2", name: "NOT Low", type: "bool", op: G.NOT_OP, a: "g1", b: "g1", parent: null },
+    { id: "g3", name: "Mid", type: "interval", x: "A", tx: { kind: "linear" }, interval: { lo: 2, hi: 6 }, parent: null },
+    { id: "g4", name: "NOT Low in Mid", type: "bool", op: "andnot", a: "g3", b: "g1", parent: null },
+  ];
+  const mk = G.gateMasks(gates, cols, ch, 6);
+  assert.deepStrictEqual(Array.from(mk.get("g2").mask), [0, 0, 0, 1, 1, 1]);
+  assert.deepStrictEqual(Array.from(mk.get("g4").mask), [0, 0, 0, 1, 1, 1]);
+  assert.strictEqual(G.boolLabel(gates[1], gates), "NOT Low");
+  const more = gates.concat([
+    { id: "g5", name: "Ellipse", type: "ellipse", x: "A", y: "A", tx: { kind: "linear" }, ty: { kind: "linear" }, ellipse: { cx: 1, cy: 1, rx: 2, ry: 1, angle: 0.5 }, parent: null },
+    { id: "g6", name: "Flex", type: "quad", x: "A", y: "A", tx: { kind: "linear" }, ty: { kind: "linear" }, quad: { sx: 1, sy: 1, q: 1, rays: [[1, 0], [0, 1], [-1, 0], [0, -1]] }, parent: null },
+    { id: "g7", name: "Dens", type: "poly", x: "A", y: "A", tx: { kind: "linear" }, ty: { kind: "linear" }, poly: [[0, 0], [1, 0], [1, 1]], adapt: { x: 0.5, y: 0.5, range: { x0: 0, x1: 2, y0: 0, y1: 2 } }, parent: null },
+  ]);
+  const back = G.templateFromJSON(G.templateToJSON(more, {}));
+  assert.strictEqual(back.length, more.length);
+  assert.throws(() => G.templateFromJSON(G.templateToJSON([{ id: "e", name: "E", type: "ellipse", x: "A", y: "A", ellipse: { cx: 0, cy: 0, rx: -1, ry: 1, angle: 0 } }], {})), /invalid geometry/);
+  assert.throws(() => G.templateFromJSON(G.templateToJSON([{ id: "q", name: "Q", type: "quad", x: "A", y: "A", quad: { sx: 0, sy: 0, q: 1, rays: [[0, 0], [0, 1], [-1, 0], [0, -1]] } }], {})), /invalid geometry/);
+});
+
+test("Stain Index follows Maecker et al.: (median pos - median neg) / (2 x rSD neg)", () => {
+  const r = lcg(5), vals = [];
+  for (let i = 0; i < 4000; i++) vals.push(100 + gauss(r) * 50);
+  for (let i = 0; i < 2000; i++) vals.push(5000 + gauss(r) * 400);
+  const col = Float64Array.from(vals), out = G.channelStainIndex(col, null, 1500, 150);
+  const neg = Float64Array.from(vals.slice(0, 4000)), pos = Float64Array.from(vals.slice(4000));
+  const med = (a) => G.quantile(a, null, 0.5), mad = (a) => { const m = med(a); return med(Float64Array.from(Array.from(a, (v) => Math.abs(v - m)))); };
+  const expected = (med(pos) - med(neg)) / (2 * 1.4826 * mad(neg));
+  assert.ok(Math.abs(out.si - expected) < 1e-9, out.si + " vs " + expected);
+  assert.ok(out.si > 40 && out.si < 60, "SI " + out.si);
+  assert.strictEqual(out.nNeg, 4000);
+  assert.strictEqual(out.nPos, 2000);
+  // Without a threshold an Otsu split lands between the modes and gives about the same value.
+  assert.ok(Math.abs(G.channelStainIndex(col, null, NaN, 150).si - expected) / expected < 0.1);
+  assert.ok(Number.isNaN(G.channelStainIndex(Float64Array.from([1, 2, 3]), null, 2, 150).si));
+  // A dimmer stain has a lower index.
+  const dim = Float64Array.from(vals.map((v, i) => (i >= 4000 ? 100 + (v - 5000) * 0.1 + 400 : v)));
+  assert.ok(G.channelStainIndex(dim, null, 300, 150).si < out.si / 5);
+});
+
+test("formula columns: ratios, absolute counts from beads and fold change against a control", () => {
+  assert.strictEqual(G.formulaEval("2 + 3 * 4", () => 0), 14);
+  assert.strictEqual(G.formulaEval("(2 + 3) * 4 - -1", () => 0), 21);
+  assert.strictEqual(G.formulaEval("2 ^ 3 ^ 2", () => 0), 512);
+  assert.strictEqual(G.formulaEval("[a] / [b]", (n) => ({ a: 6, b: 3 }[n])), 2);
+  assert.ok(Number.isNaN(G.formulaEval("[a] / [b]", (n) => ({ a: 6, b: 0 }[n]))));
+  assert.ok(Number.isNaN(G.formulaEval("[a] + [missing]", (n) => (n === "a" ? 1 : undefined))));
+  assert.strictEqual(G.formulaEval("log2(8) + sqrt(16) + abs(-1)", () => 0), 8);
+  assert.deepStrictEqual(G.formulaRefs("[CD4:pct] / [CD8] + [All events]"), ["CD4:pct", "CD8", "All events"]);
+  for (const bad of ["", "2 +", "[a", "2 $ 3", "foo(1)", "(1", "1 2"]) assert.throws(() => G.formulaEval(bad, () => 1), undefined, bad);
+  const row = (sample, gate, events, pct, median) => ({ sample, gate, events, pctParent: pct, pctTotal: pct, median, gmean: median, ok: true });
+  const by = new Map([
+    ["Ctrl", [row("Ctrl", "CD4", 1200, 30, 500), row("Ctrl", "CD8", 600, 15, 700), row("Ctrl", "Beads", 2000, 5, 1)]],
+    ["Treated", [row("Treated", "CD4", 2400, 45, 900), row("Treated", "CD8", 400, 10, 650), row("Treated", "Beads", 1000, 5, 1)]],
+  ]);
+  const defs = [
+    { name: "CD4 / CD8", kind: "ratio", expr: "[CD4] / [CD8]" },
+    { name: "Cells / uL", kind: "abs", expr: G.absoluteCountExpr("CD4", "Beads", 50000, 50) },
+    { name: "FC CD4 %", kind: "fold", expr: "[CD4:pct]", control: "Ctrl" },
+    { name: "MFI sum", kind: "custom", expr: "[CD4:mfi] + [CD8:mfi]" },
+  ];
+  const res = G.derivedColumns(["Ctrl", "Treated"], by, defs);
+  const v = (s, n) => res.rows.find((r) => r.sample === s).values[n];
+  assert.ok(Math.abs(v("Ctrl", "CD4 / CD8") - 2) < 1e-12 && Math.abs(v("Treated", "CD4 / CD8") - 6) < 1e-12);
+  assert.ok(Math.abs(v("Ctrl", "Cells / uL") - (1200 / 2000) * 50000 / 50) < 1e-9);
+  assert.ok(Math.abs(v("Treated", "Cells / uL") - 2400 / 1000 * 1000) < 1e-9);
+  assert.strictEqual(v("Ctrl", "FC CD4 %"), 1);
+  assert.ok(Math.abs(v("Treated", "FC CD4 %") - 1.5) < 1e-12);
+  assert.strictEqual(v("Treated", "MFI sum"), 1550);
+  assert.deepStrictEqual(res.names, defs.map((d) => d.name));
+  // The derived values feed the bar plot and the stat test through the existing payload builders.
+  const bar = PD.fromFitStats(res.rows, { labels: res.names, yLabel: "Derived value", unit: "none", metric: "derived" });
+  assert.ok(bar && bar.samples.length === 2 && bar.genes.length === 4 && bar.fold["CD4 / CD8"].Treated === 6);
+});
+
+test("flow anomaly scan flags a clog and leaves a steady run alone", () => {
+  const r = lcg(21), n = 20000, steady = Float64Array.from({ length: n }, (_, i) => i * 0.05 + r() * 0.01), sig = Float64Array.from({ length: n }, () => 1000 + gauss(r) * 80);
+  const ok = G.flowAnomaly(steady, [{ name: "FITC", col: sig }], 50);
+  assert.ok(ok && !ok.flag, "steady run flagged: " + (ok && ok.reasons));
+  // Rate drop: events in the middle fifth of the run are removed (a clog).
+  const keep = [];
+  for (let i = 0; i < n; i++) if (!(i > 8000 && i < 12000 && i % 8)) keep.push(i);
+  const t2 = Float64Array.from(keep.map((i) => steady[i])), s2 = Float64Array.from(keep.map((i) => sig[i]));
+  const a = G.flowAnomaly(t2, [{ name: "FITC", col: s2 }], 50);
+  assert.ok(a.flag && a.reasons.includes("event rate") && a.bins.length >= 3);
+  assert.ok(a.keep && a.keep.hi > a.keep.lo);
+  // Channel drift: the median moves up for the last third of the run at a steady event rate.
+  const drift = Float64Array.from(sig, (v, i) => (i > n * 0.7 ? v + 900 : v));
+  const b = G.flowAnomaly(steady, [{ name: "FITC", col: drift }], 50);
+  assert.ok(b.flag && b.reasons.includes("FITC median"));
+  assert.strictEqual(G.flowAnomaly(Float64Array.from([1, 2, 3]), [], 50), null);
+});
+
+test("the viewer wires the smart gating tools, bench tools and shortcuts", () => {
+  const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
+  for (const re of [/Magnetic Density/, /Freehand Lasso/, /Rotatable Ellipse/, /Flexible Quadrant/, /1D Bisector \/ Auto-Valley/, /\+ Gate cluster as polygon/, /\+ NOT/, /Complement of selected gate/, /All-channel histograms/, /Marginal 1D histograms/, /Stain Index per channel/, /Flow Anomaly/, /\+ Add Formula Column/, /Per-sample density adapt/, /Keyboard shortcuts/, /ArrowLeft/, /toggleOverlay/])
+    assert.match(src, re, String(re));
+  for (const re of [/\.fcs-gatemenu\b/, /\.fcs-sparkcell/, /\.fcs-help\b/, /\.fcs-anomaly/]) assert.match(css, re);
+  assert.doesNotMatch(src, /innerHTML\s*\+=/);
+  const guide = fs.readFileSync(path.join(ROOT, "seo/guides/guide-flow-cytometry-gating-mfi.html"), "utf8");
+  for (const re of [/10\.1002\/cyto\.a\.20092/, /Ramer/, /Douglas/, /Peucker/, /Maecker HT, Frey T/]) assert.match(guide, re, String(re));
+  assert.match(fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8").split("\n").slice(0, 8).join("\n"), /\[FCS flow cytometry analyzer\]\(#\/fcs-viewer\)/);
+});

@@ -44,7 +44,7 @@
         mfi: "", tool: "none", draft: null, metric: "pctParent", unit: "",
         tab: "plot", selGate: null, ptSize: 2, showLabels: true,
         fit: { mode: "off", chan: "", g1: "", gens: 8, p0Tube: "auto", p0: "", af: "" },
-        overlay: "", pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null },
+        overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: false, derived: [], pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null },
       };
       let svgEl = null, lastRows = [], statsStamp = 0;
       const cache = new Map();   // tube id -> {key, columns}
@@ -235,6 +235,7 @@
         setOptions(xSel, o, state.xName); setOptions(ySel, o, state.yName); setOptions(mfiSel, o, state.mfi);
         fillFitSelects();
         fillCluster();
+        fillHull();
         syncKinds();
       }
       function syncKinds() {
@@ -389,21 +390,45 @@
       const gateList = h("div", { class: "fcs-gates" });
       const crumbs = h("nav", { class: "fcs-crumbs", "aria-label": "Gating path" });
       const toolBtns = {};
-      const TOOLS = [["rect", "Rectangle"], ["poly", "Polygon"], ["quad", "Quadrant"], ["interval", "Interval (1D)"]];
+      const TOOLS = [["rect", "Rectangle", "R"], ["poly", "Polygon", "P"], ["lasso", "Freehand Lasso", "L"], ["magnet", "Magnetic Density", "M"], ["ellipse", "Rotatable Ellipse", "E"], ["quad", "Quadrant"], ["fquad", "Flexible Quadrant"], ["interval", "Interval (1D)"]];
       const TOOL_HINTS = {
         rect: "Click and drag to draw a rectangle. Esc cancels.",
         poly: "Click to place polygon vertices; double-click or press Enter to close; Esc to cancel.",
+        lasso: "Press and drag a loop around the events; on release it is simplified (Ramer\u2013Douglas\u2013Peucker) into a polygon whose vertices you can drag.",
+        magnet: "Click or drag on a cluster: the gate snaps to the nearest density peak and follows the iso-density contour at the chosen level. Release to keep it.",
+        ellipse: "Drag a box to place an ellipse; then drag its handles to resize it and the round handle to rotate it.",
         quad: "Click once to place the quadrant cross.",
+        fquad: "Click once to place the cross; then drag the centre to move it, or any arm handle to change that boundary\u2019s angle.",
         interval: "Click and drag along the X axis to mark an interval.",
         none: "",
       };
       const EDIT_HINT = "Drag a handle to reshape the selected gate, drag inside it to move it, press Delete to remove it, double-click its label to rename.";
-      const toolRow = h("div", { class: "fcs-tools" });
-      TOOLS.forEach(([id, label]) => { toolBtns[id] = btn(label, () => setTool(state.tool === id ? "none" : id), "", "Draw a " + label.toLowerCase() + " gate on the plot"); toolRow.appendChild(toolBtns[id]); });
+      // The drawing tools sit behind one compact menu so the toolbar stays short.
+      const toolSummary = h("summary", { class: "btn fcs-gatemenu-sum", title: "Choose a gate drawing tool", "aria-label": "Gate tools" }, h("span", { class: "fcs-gatemenu-label" }, "Draw gate"), XK.ui.glyph("chevron", 12));
+      const toolPanel = h("div", { class: "fcs-gatemenu-panel", role: "menu" });
+      const toolRow = h("details", { class: "fcs-tools fcs-gatemenu" }, toolSummary, toolPanel);
+      TOOLS.forEach(([id, label, key]) => {
+        toolBtns[id] = btn(key ? label + "  (" + key + ")" : label, () => { setTool(state.tool === id ? "none" : id); toolRow.open = false; }, "fcs-menuitem", "Draw a " + label.toLowerCase() + " gate on the plot");
+        toolPanel.appendChild(toolBtns[id]);
+      });
+      toolPanel.appendChild(h("hr", { class: "fcs-menusep" }));
+      toolPanel.appendChild(btn("1D Bisector / Auto-Valley split", () => { toolRow.open = false; autoValley(); }, "fcs-menuitem", "Split the X channel into Negative and Positive gates at the density valley between two modes, or at the control 99th percentile when there is no valley"));
+      toolPanel.appendChild(btn("Complement of selected gate (NOT)", () => { toolRow.open = false; complementOf(state.selGate || state.activeGate); }, "fcs-menuitem", "Create a gate holding every event of the parent that is not in the selected gate"));
+      function closeMenu(e) { if (!toolRow.contains(e.target)) toolRow.open = false; else if (toolRow.open) document.addEventListener("click", closeMenu, { once: true }); }
+      toolRow.addEventListener("toggle", () => { if (toolRow.open) setTimeout(() => document.addEventListener("click", closeMenu, { once: true }), 0); });
+      const magnetSlider = F.slider("Contour level", { min: 5, max: 50, step: 1, value: 20, format: (v) => v + "% of peak", onChange: (v) => { state.magnet.frac = v; if (state.draft && state.draft.type === "magnet") { updateMagnet(state.draft.p); drawOverlay(); } } });
+      const adaptBox = F.checkbox("Per-sample density adapt", false, (e) => { state.magnet.adapt = e.target.checked; });
+      adaptBox.title = "Re-centre this polygon on each sample\u2019s own density peak (shift limited to 12% of the axis range)";
+      const magnetOpts = h("div", { class: "fcs-magnet-opts", hidden: "hidden" }, magnetSlider.el, adaptBox);
+      magnetOpts.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"));
       function setTool(id) {
         state.tool = id; state.draft = null;
         if (id !== "none") state.selGate = null;
-        Object.keys(toolBtns).forEach((k) => toolBtns[k].classList.toggle("is-on", k === id));
+        Object.keys(toolBtns).forEach((k) => { toolBtns[k].classList.toggle("is-on", k === id); toolBtns[k].setAttribute("aria-pressed", k === id ? "true" : "false"); });
+        const cur = TOOLS.find((q) => q[0] === id);
+        toolSummary.firstChild.textContent = cur ? cur[1] : "Draw gate";
+        toolRow.classList.toggle("is-active", id !== "none");
+        magnetOpts.hidden = id !== "magnet";
         statusEl.textContent = TOOL_HINTS[id] || "";
         renderSteps();
         draw();
@@ -501,9 +526,9 @@
             "Backgate overlay: draw this gate\u2019s events in an accent colour on every scatter plot, to check that the parent gates did not clip them");
           bg.setAttribute("aria-pressed", g.backgate ? "true" : "false");
           bg.setAttribute("aria-label", "Backgate overlay for " + g.name);
-          const typeLabel = g.type === "time" ? "Time QC" : g.type === "bool" ? G.BOOL_OPS[g.op] : g.type;
+          const typeLabel = g.type === "time" ? "Time QC" : g.type === "bool" ? (G.BOOL_OPS[g.op] || "NOT") : g.type;
           const row = h("div", { class: "fcs-gate" + (g.id === state.activeGate ? " is-active" : "") + (g.id === state.selGate ? " is-selected" : ""), "data-gate": g.id, style: "margin-left:" + (g.type === "bool" ? 0 : depth(g) * 14) + "px", title: g.type === "bool" ? G.boolLabel(g, state.gates) : null },
-            go, color, nm, h("span", { class: "fcs-gate-type" }, typeLabel), bg, edit, del);
+            go, color, nm, h("span", { class: "fcs-gate-type" }, typeLabel), g.type === "bool" ? null : btn("+ NOT", () => complementOf(g.id), "fcs-not", "Create the complement of " + g.name + ": every event of its parent that is not in it"), bg, edit, del);
           gateList.appendChild(row);
         }
         gateList.appendChild(h("p", { class: "fig-hint" }, "New gates are drawn inside the selected population (the arrow button). Click a gate on the plot to select and edit it. The layers button turns on the backgate overlay for that gate."));
@@ -721,7 +746,7 @@
       }
       function refreshAll() {
         renderStrip(); renderTubeCard(); renderComp(); renderGateList(); renderCrumbs(); draw(); renderStats();
-        renderSteps(); updateBadge(); updateDeleteBtn();
+        renderSteps(); updateBadge(); updateDeleteBtn(); updateAnomaly();
       }
 
       let overlay = null, view = null;
@@ -853,6 +878,7 @@
             if (a >= ax.lo && a <= ax.hi && b >= ay.lo && b <= ay.hi) { ex.push(a); ey.push(b); }
           }
           const dens = G.kdeGrid(ex, ey, ax.lo, ax.hi, ay.lo, ay.hi, KDE_BINS, KDE_BINS);
+          view.dens = dens;
           const gx = (px) => (M.l + (px / dens.nx) * PW).toFixed(1), gy = (py) => (M.t + PH - (py / dens.ny) * PH).toFixed(1);
           const ringsD = (rings) => rings.map((r) => r.map((p, k) => (k ? "L" : "M") + gx(p[0]) + "," + gy(p[1])).join("") + "Z").join("");
           const LV = G.CONTOUR_LEVELS;
@@ -886,6 +912,7 @@
           } else {
             paintDensity(g, { mode: state.mode, xs, ys, dens, ax, ay, X: view.X, Y: view.Y, box: { l: M.l, t: M.t, w: PW, h: PH }, pt: state.ptSize });
           }
+          if (state.marginals) drawMarginals(g, cols, xi, yi, ax, ay, mask);
           drawBackgates(g, t, cols, idx, xi, yi, ax, ay);
           fmoLines(g, t, cx, cy, ax, ay, view);
         }
@@ -909,6 +936,7 @@
         legendEl.textContent = t.ds.count > G.SUBSAMPLE_ABOVE
           ? "Drawing " + shown.toLocaleString("en-US") + " of " + t.ds.count.toLocaleString("en-US") + " events (an even subsample). Counts, percentages and MFI use every event."
           : "All " + t.ds.count.toLocaleString("en-US") + " events are drawn.";
+        renderSpark();
       }
 
       const BG_COLOURS = ["#e6007e", "#00a6d6", "#f5a000", "#7a2cff"];
@@ -1011,7 +1039,12 @@
           let shape = null, lx = 0, ly = 0;
           if (q.type === "rect") { shape = sv("rect", Object.assign({ x: X(q.rect.x0), y: Y(q.rect.y1), width: X(q.rect.x1) - X(q.rect.x0), height: Y(q.rect.y0) - Y(q.rect.y1) }, st)); lx = X(q.rect.x0) + 4; ly = Y(q.rect.y1) + 13; }
           else if (q.type === "poly") { shape = sv("polygon", Object.assign({ points: q.poly.map((p) => X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" ") }, st)); lx = X(q.poly[0][0]) + 4; ly = Y(q.poly[0][1]) - 6; }
-          else if (q.type === "interval" || q.type === "time") { shape = sv("rect", Object.assign({ x: X(q.interval.lo), y: M.t + 4, width: Math.max(1, X(q.interval.hi) - X(q.interval.lo)), height: PH - 4 }, st)); lx = X(q.interval.lo) + 4; ly = M.t + 18; }
+          else if (q.type === "interval" || q.type === "time") { const il = Math.max(M.l, X(q.interval.lo)), ir = Math.min(M.l + PW, X(q.interval.hi)); shape = sv("rect", Object.assign({ x: il, y: M.t + 4, width: Math.max(1, ir - il), height: PH - 4 }, st)); lx = il + 4; ly = M.t + 18; }
+          else if (q.type === "ellipse") {
+            const ring = G.ellipsePolygon(q.ellipse, 72);
+            shape = sv("polygon", Object.assign({ points: ring.map((pt) => X(pt[0]).toFixed(1) + "," + Y(pt[1]).toFixed(1)).join(" ") }, st));
+            const top = ring.reduce((a, b) => (b[1] > a[1] ? b : a)); lx = X(top[0]) + 4; ly = Y(top[1]) - 6;
+          }
           else if (q.type === "quad") { quads.push({ q, label, col }); continue; }
           if (!shape) continue;
           shape.addEventListener("pointerdown", (e) => gateDown(e, q));
@@ -1022,11 +1055,14 @@
         const crosses = new Map();
         for (const o of quads) { const k = o.q.parent + "|" + o.q.quad.sx + "|" + o.q.quad.sy; if (!crosses.has(k)) crosses.set(k, o); }
         crosses.forEach((o) => {
-          const sx = view.X(o.q.quad.sx), sy = view.Y(o.q.quad.sy);
-          [["v", { x1: sx, x2: sx, y1: M.t, y2: M.t + PH }], ["h", { x1: M.l, x2: M.l + PW, y1: sy, y2: sy }]].forEach(([k, a]) => {
+          const qd = o.q.quad, sx = view.X(qd.sx), sy = view.Y(qd.sy);
+          // Each of the four arms runs from the centre to the plot edge along its own direction (the classic cross by default).
+          G.quadRays(qd).forEach((r) => {
+            const e = G.rayToBox(qd.sx, qd.sy, r[0], r[1], view.ax.lo, view.ax.hi, view.ay.lo, view.ay.hi);
+            const a = { x1: sx, y1: sy, x2: view.X(e[0]), y2: view.Y(e[1]) };
             layer.appendChild(sv("line", Object.assign({ stroke: o.col, "stroke-width": 1.6 }, a)));
             const hit = sv("line", Object.assign({ stroke: "transparent", "stroke-width": 12, style: "cursor:pointer", "data-gate": o.q.id }, a));
-            hit.addEventListener("pointerdown", (e) => gateDown(e, o.q));
+            hit.addEventListener("pointerdown", (ev) => gateDown(ev, o.q));
             layer.appendChild(hit);
           });
         });
@@ -1054,10 +1090,133 @@
           ["lo", "hi"].forEach((k) => put(X(q.interval[k]), M.t + PH / 2, { kind: "edge", fx: k, fy: "" }, "ew-resize", 8, 28));
         } else if (q.type === "poly") {
           q.poly.forEach((v, i) => put(X(v[0]), Y(v[1]), { kind: "vertex", i }, "move"));
+        } else if (q.type === "ellipse") {
+          const e = q.ellipse, c = Math.cos(e.angle), sn = Math.sin(e.angle);
+          put(X(e.cx), Y(e.cy), { kind: "move" }, "move", 10, 10);
+          put(X(e.cx + e.rx * c), Y(e.cy + e.rx * sn), { kind: "erx" }, "ew-resize");
+          put(X(e.cx - e.ry * sn), Y(e.cy + e.ry * c), { kind: "ery" }, "ns-resize");
+          const rot = sv("circle", { cx: X(e.cx - e.rx * c), cy: Y(e.cy - e.rx * sn), r: 6, fill: "#fff", stroke: "#e07b00", "stroke-width": 1.6, style: "cursor:grab", class: "fcs-handle" });
+          rot.addEventListener("pointerdown", (ev) => { ev.preventDefault(); ev.stopPropagation(); beginDrag(ev, q, { kind: "erot" }); });
+          layer.appendChild(rot);
         } else if (q.type === "quad") {
           put(X(q.quad.sx), Y(q.quad.sy), { kind: "move" }, "move", 12, 12);
+          if (q.quad.rays) G.quadRays(q.quad).forEach((r, i) => {
+            const e = G.rayToBox(q.quad.sx, q.quad.sy, r[0], r[1], view.ax.lo, view.ax.hi, view.ay.lo, view.ay.hi);
+            const x0 = X(q.quad.sx), y0 = Y(q.quad.sy);
+            put(x0 + 0.55 * (X(e[0]) - x0), y0 + 0.55 * (Y(e[1]) - y0), { kind: "ray", i }, "grab", 9, 9);
+          });
         }
       }
+
+      // ---------- smart gates: complement, auto-valley, magnetic density, cluster hull ----------
+      function complementOf(id) {
+        errorEl.textContent = "";
+        const q = state.gates.find((x) => x.id === id);
+        if (!q) { errorEl.textContent = "Select a gate first (click it on the plot or in the Gates list)."; return; }
+        const hasParent = q.type !== "bool" && q.parent && state.gates.some((x) => x.id === q.parent);
+        const g = hasParent ? { type: "bool", op: "andnot", a: q.parent, b: q.id } : { type: "bool", op: G.NOT_OP, a: q.id, b: q.id };
+        g.id = gid(); g.parent = null; g.name = uniqueName("NOT " + q.name);
+        state.gates.push(g);
+        invalidate(); refreshAll();
+        statusEl.textContent = "Complement added: " + (hasParent ? "every event of the parent of \u201c" + q.name + "\u201d that is outside it" : "every event outside \u201c" + q.name + "\u201d") + ". It is a Boolean gate, so % Parent is the share of all events.";
+      }
+      /** One-click Negative / Positive split of the X channel at the density valley (or the control 99th percentile, or an Otsu split). */
+      function autoValley() {
+        errorEl.textContent = "";
+        const t = activeTube(), cx = chanOf(state.xName);
+        if (!t || !cx) { errorEl.textContent = "Open an FCS sample first."; return; }
+        const cols = columnsOf(t).columns, xi = chanIndex(t.ds, cx.name), sp = spec(cx), tf = G.transformFn(sp.kind, sp.cof);
+        const ax = axisFor(t, cols[xi], cx), mask = popMask(t, state.activeGate);
+        const opts = { cofactor: sp.cof };
+        const fmo = state.tubes.find((q) => q.role === "fmo" && q !== t && chanIndex(q.ds, cx.name) >= 0);
+        if (fmo) {
+          let fm = popMask(fmo, state.activeGate), n = 0;
+          if (fm) for (let i = 0; i < fm.length; i++) n += fm[i];
+          opts.fmoCol = columnsOf(fmo).columns[chanIndex(fmo.ds, cx.name)]; opts.fmoMask = fm && n >= 100 ? fm : null;
+        }
+        const r = G.autoSplit(cols[xi], mask, tf, ax.lo, ax.hi, opts);
+        if (!r) { errorEl.textContent = "No split found: the population has too few events or no spread in " + cx.label + "."; return; }
+        const fin = (v, d) => (isFinite(v) ? v : d);
+        const lo = Math.min(ax.lo, fin(tf(G.quantile(cols[xi], mask, 0)), ax.lo)), hi = Math.max(ax.hi, fin(tf(G.quantile(cols[xi], mask, 1)), ax.hi));
+        const mk = (name, a, b) => addGate({ name, type: "interval", x: cx.name, tx: spec(cx), interval: { lo: a, hi: b } });
+        mk("Negative", lo, r.x); mk("Positive", r.x, hi);
+        state.selGate = null; state.mode = "hist"; modeSel.value = "hist";
+        invalidate(); setTool("none"); refreshAll();
+        const how = { valley: "the density valley between two modes", fmo: "the 99th percentile of the FMO control (the histogram has one mode)", otsu: "an Otsu split (the histogram has one mode and there is no control)" }[r.method];
+        statusEl.textContent = "Negative / Positive split of " + cx.label + " at " + how + ". Drag the interval edges to adjust; the two gates share the cut.";
+      }
+      /** Preview of the magnetic gate at a pointer position, stored on the draft. */
+      function updateMagnet(p) {
+        const d = state.draft;
+        if (!d || !view || !view.dens) return;
+        d.p = p;
+        d.res = G.magneticContour(view.dens, p.x, p.y, state.magnet.frac / 100, 48);
+      }
+      function commitMagnet() {
+        const d = state.draft;
+        if (!d || !d.res) { state.draft = null; drawOverlay(); statusEl.textContent = "No density under the pointer. Click on a cluster."; return; }
+        const gt = { type: "poly", name: "Density", x: chanOf(state.xName).name, y: chanOf(state.yName).name, tx: spec(chanOf(state.xName)), ty: spec(chanOf(state.yName)), poly: d.res.poly, magnet: { frac: state.magnet.frac } };
+        if (state.magnet.adapt) gt.adapt = { x: d.res.peak.x, y: d.res.peak.y, range: { x0: view.ax.lo, x1: view.ax.hi, y0: view.ay.lo, y1: view.ay.hi } };
+        commitGate(gt);
+        statusEl.textContent = "Magnetic density gate added at " + state.magnet.frac + "% of the peak density" + (gt.adapt ? ", re-centred on each sample\u2019s own peak" : "") + ". Its vertices are editable.";
+      }
+      /** The convex hull of one SOM cluster's events on a chosen channel pair, as an editable polygon gate. */
+      function clusterHull() {
+        errorEl.textContent = "";
+        const r = state.cl.res;
+        if (!r) { errorEl.textContent = "Run SOM + UMAP first."; return; }
+        const k = Number(hullCl.value), nx = hullX.value, ny = hullY.value;
+        if (!nx || !ny || nx === ny) { errorEl.textContent = "Choose two different channels for the hull."; return; }
+        const t = activeTube();
+        let si = t ? r.info.tubes.indexOf(t.name) : -1;
+        if (si < 0) si = 0;
+        const tube = state.tubes.find((q) => q.name === r.info.tubes[si]);
+        if (!tube) { errorEl.textContent = "The clustered sample is no longer loaded."; return; }
+        const xi = chanIndex(tube.ds, nx), yi = chanIndex(tube.ds, ny), cx = chanOf(nx), cy = chanOf(ny);
+        if (xi < 0 || yi < 0 || !cx || !cy) { errorEl.textContent = "Those channels are not in the clustered sample."; return; }
+        const cols = columnsOf(tube).columns, fx = G.transformFn(spec(cx).kind, spec(cx).cof), fy = G.transformFn(spec(cy).kind, spec(cy).cof), pts = [];
+        for (let i = 0; i < r.info.n; i++) if (r.cluster[i] === k && r.sampleOf[i] === si) { const e = r.rows[i]; pts.push([fx(cols[xi][e]), fy(cols[yi][e])]); }
+        const hull = G.convexHull(pts);
+        if (hull.length < 3) { errorEl.textContent = "Cluster C" + (k + 1) + " has too few events in " + tube.name + " to form a polygon."; return; }
+        const parent = r.info.gateId && state.gates.some((q) => q.id === r.info.gateId) ? r.info.gateId : null;
+        const g = { id: gid(), name: "", type: "poly", parent, x: nx, y: ny, tx: spec(cx), ty: spec(cy), poly: hull };
+        g.name = uniqueName("C" + (k + 1) + " hull");
+        state.gates.push(g);
+        invalidate();
+        state.tab = "plot"; applyTab();
+        revealGate(g.id);
+        statusEl.textContent = "Convex hull of cluster C" + (k + 1) + " (" + pts.length.toLocaleString("en-US") + " clustered events of " + tube.name + ", " + hull.length + " vertices) on " + cx.label + " vs " + cy.label + ". It includes the cluster\u2019s outliers; drag vertices to tighten it.";
+      }
+
+      // ---------- flow anomaly scan ----------
+      const anomalyEl = h("button", { type: "button", class: "btn fcs-anomaly", hidden: "hidden" }, "\u26a0\ufe0e Flow Anomaly");
+      function anomalyOf(t) {
+        if (t.anomaly !== undefined) return t.anomaly;
+        const ds = t.ds, ti = ds.channels.findIndex((c) => c.isTime);
+        t.anomaly = null;
+        if (ti < 0 || ds.count < 500) return null;
+        const idx = G.subsampleIndices(ds.count, 200000), pick = (col) => { const a = new Float64Array(idx.length); for (let i = 0; i < idx.length; i++) a[i] = col[idx[i]]; return a; };
+        const chans = ds.channels.map((c, i) => ({ c, i })).filter((o) => !o.c.isScatter && !o.c.isTime && !o.c.synthetic).map((o) => ({ name: o.c.label || o.c.name, col: pick(ds.columns[o.i]) }));
+        t.anomaly = G.flowAnomaly(pick(ds.columns[ti]), chans, 50);
+        return t.anomaly;
+      }
+      function updateAnomaly() {
+        const t = activeTube(), a = t ? anomalyOf(t) : null;
+        const trimmed = state.gates.some((g) => g.type === "time" && /^Time QC/.test(g.name));
+        const show = !!(a && a.flag && a.keep && !trimmed);
+        anomalyEl.hidden = !show;
+        if (show) anomalyEl.title = "Unsteady acquisition: " + a.bins.length + " of " + a.nb + " time bins flagged (" + a.reasons.join(", ") + "). Click to keep the longest steady stretch with a Time QC gate.";
+      }
+      anomalyEl.addEventListener("click", () => {
+        const t = activeTube(), a = t ? anomalyOf(t) : null;
+        if (!a || !a.keep) return;
+        const tc = t.ds.channels.find((c) => c.isTime);
+        state.activeGate = null;
+        const g = addGate({ name: "Time QC (anomaly trim)", type: "time", x: tc.name, tx: { kind: "linear", cof: 150 }, interval: { lo: a.keep.lo, hi: a.keep.hi } });
+        state.activeGate = g.id;
+        invalidate(); refreshAll();
+        statusEl.textContent = "Kept the longest steady stretch of the run (" + (a.nb - a.bins.length) + " of " + a.nb + " time bins pass). A screen for clogs and bubbles, not a diagnosis: check it in the Time Kinetics plot.";
+      });
 
       // ---------- gate dragging ----------
       let drag = null, dragFrame = 0;
@@ -1071,11 +1230,23 @@
       function beginDrag(e, q, sp) {
         if (!view || !svgEl) return;
         const members = q.type === "quad" ? quadGroup(q) : [q];
-        const snap = members.map((g) => JSON.parse(JSON.stringify({ rect: g.rect, poly: g.poly, interval: g.interval, quad: g.quad })));
+        const snap = members.map((g) => JSON.parse(JSON.stringify({ rect: g.rect, poly: g.poly, interval: g.interval, quad: g.quad, ellipse: g.ellipse })));
         drag = { q, members, snap, sp, start: pointerData(svgEl, e), cx: e.clientX, cy: e.clientY, moved: false };
         window.addEventListener("pointermove", onDragMove);
         window.addEventListener("pointerup", onDragEnd);
         window.addEventListener("pointercancel", onDragEnd);
+      }
+      /** New ray directions after dragging ray i towards pointer p: the angle follows the pointer but stays 5 degrees clear of its neighbours. */
+      function rayDrag(quad, i, p) {
+        const rays = G.quadRays(quad).map((r) => r.slice()), deg = (v) => (Math.atan2(v[1], v[0]) * 180) / Math.PI;
+        const prev = rays[(i + 3) % 4], next = rays[(i + 1) % 4], base = deg(prev), rel = (a) => (((a - base) % 360) + 360) % 360;
+        let a = rel(deg([p.x - quad.sx, p.y - quad.sy]));
+        const lim = rel(deg(next));
+        if (!(lim > 10)) return rays;
+        a = Math.min(lim - 5, Math.max(5, a));
+        const t = ((base + a) * Math.PI) / 180;
+        rays[i] = [Math.cos(t), Math.sin(t)];
+        return rays;
       }
       /** Apply one drag step to a gate from its snapshot: p = pointer, dx/dy = distance travelled in axis units. */
       function applyDrag(d, p) {
@@ -1102,7 +1273,16 @@
           } else if (g.type === "poly") {
             g.poly = s0.poly.map((v, i) => (sp.kind === "vertex" ? (i === sp.i ? [p.x, p.y] : v.slice()) : [v[0] + dx, v[1] + dy]));
           } else if (g.type === "quad") {
-            g.quad = Object.assign({}, s0.quad, { sx: s0.quad.sx + dx, sy: s0.quad.sy + dy });
+            if (sp.kind === "ray") g.quad = Object.assign({}, s0.quad, { rays: rayDrag(s0.quad, sp.i, p) });
+            else g.quad = Object.assign({}, s0.quad, { sx: s0.quad.sx + dx, sy: s0.quad.sy + dy });
+          } else if (g.type === "ellipse") {
+            const e = Object.assign({}, s0.ellipse), c = Math.cos(e.angle), sn = Math.sin(e.angle);
+            const mx = view.ax.hi - view.ax.lo, my = view.ay.hi - view.ay.lo, minR = Math.min(mx, my) * 0.004;
+            if (sp.kind === "move") { e.cx += dx; e.cy += dy; }
+            else if (sp.kind === "erx") e.rx = Math.max(minR, (p.x - e.cx) * c + (p.y - e.cy) * sn);
+            else if (sp.kind === "ery") e.ry = Math.max(minR, -(p.x - e.cx) * sn + (p.y - e.cy) * c);
+            else if (sp.kind === "erot") e.angle = Math.atan2(e.cy - p.y, e.cx - p.x);
+            g.ellipse = e;
           }
         });
       }
@@ -1134,7 +1314,7 @@
         const toData = (e) => pointerData(svg, e);
         const baseGate = (type) => {
           const cx = chanOf(state.xName), cy = chanOf(state.yName);
-          return { type, name: { rect: "Rect", poly: "Polygon", quad: "Q", interval: "Interval" }[type], x: cx.name, y: type === "interval" ? undefined : cy.name, tx: spec(cx), ty: type === "interval" ? undefined : spec(cy) };
+          return { type, name: { rect: "Rect", poly: "Polygon", quad: "Q", interval: "Interval" }[type] || type, x: cx.name, y: type === "interval" ? undefined : cy.name, tx: spec(cx), ty: type === "interval" ? undefined : spec(cy) };
         };
         hit.addEventListener("pointerdown", (e) => {
           if (state.tool === "none" && state.selGate) { state.selGate = null; renderGateList(); updateDeleteBtn(); statusEl.textContent = ""; draw(); return; }
@@ -1146,11 +1326,20 @@
             const first = state.draft.pts[0];
             if (first && state.draft.pts.length >= 3 && Math.hypot(first.px - p.px, first.py - p.py) < 9) { finishPoly(baseGate); return; }
             state.draft.pts.push(p); state.draft.cur = p; drawOverlay();
-          } else if (state.tool === "quad") {
+          } else if (state.tool === "lasso") {
+            if (view.hist) { errorEl.textContent = "The lasso needs two axes. Switch the plot type to pseudocolor, contour or filled density."; return; }
+            state.draft = { type: "lasso", pts: [p] }; try { hit.setPointerCapture(e.pointerId); } catch (x) { /* synthetic events */ } drawOverlay();
+          } else if (state.tool === "ellipse") {
+            if (view.hist) { errorEl.textContent = "An ellipse needs two axes. Switch the plot type to pseudocolor, contour or filled density."; return; }
+            state.draft = { type: "ellipse", a: p, b: p }; try { hit.setPointerCapture(e.pointerId); } catch (x) { /* synthetic events */ } drawOverlay();
+          } else if (state.tool === "magnet") {
+            if (view.hist || !view.dens) { errorEl.textContent = "Magnetic density needs a 2D density plot. Switch the plot type to pseudocolor, contour or filled density."; return; }
+            state.draft = { type: "magnet", p }; updateMagnet(p); try { hit.setPointerCapture(e.pointerId); } catch (x) { /* synthetic events */ } drawOverlay();
+          } else if (state.tool === "quad" || state.tool === "fquad") {
             if (view.hist) { errorEl.textContent = "A quadrant needs two axes. Switch the plot type to pseudocolor, contour or filled density."; return; }
             const cx = chanOf(state.xName), cy = chanOf(state.yName);
             const parent = state.activeGate;
-            [1, 2, 3, 4].forEach((n) => { const gt = baseGate("quad"); gt.name = ["Q1 (\u2212/+)", "Q2 (+/+)", "Q3 (+/\u2212)", "Q4 (\u2212/\u2212)"][n - 1]; gt.quad = { sx: p.x, sy: p.y, q: n }; gt.tx = spec(cx); gt.ty = spec(cy); addGate(gt); });
+            [1, 2, 3, 4].forEach((n) => { const gt = baseGate("quad"); gt.name = ["Q1 (\u2212/+)", "Q2 (+/+)", "Q3 (+/\u2212)", "Q4 (\u2212/\u2212)"][n - 1]; gt.quad = { sx: p.x, sy: p.y, q: n }; if (state.tool === "fquad") gt.quad.rays = [[1, 0], [0, 1], [-1, 0], [0, -1]]; gt.tx = spec(cx); gt.ty = spec(cy); addGate(gt); });
             void parent;
             invalidate(); setTool("none"); refreshAll();
           }
@@ -1158,12 +1347,33 @@
         hit.addEventListener("pointermove", (e) => {
           if (!state.draft || !view) return;
           const p = toData(e);
-          if (state.draft.type === "poly") state.draft.cur = p; else state.draft.b = p;
+          const dr = state.draft;
+          if (dr.type === "poly") dr.cur = p;
+          else if (dr.type === "magnet") updateMagnet(p);
+          else if (dr.type === "lasso") { const last = dr.pts[dr.pts.length - 1]; if (Math.hypot(p.px - last.px, p.py - last.py) >= 2) dr.pts.push(p); }
+          else dr.b = p;
           drawOverlay();
         });
         hit.addEventListener("pointerup", (e) => {
           const d = state.draft;
           if (!d || d.type === "poly") return;
+          if (d.type === "magnet") { updateMagnet(toData(e)); commitMagnet(); return; }
+          if (d.type === "lasso") {
+            // Ramer-Douglas-Peucker in pixel space (3 px tolerance); each point keeps its data coordinates in slots 2 and 3.
+            const ring = G.rdpClosed(d.pts.map((q) => [q.px, q.py, q.x, q.y]), 3);
+            if (ring.length < 3 || d.pts.length < 6) { state.draft = null; drawOverlay(); statusEl.textContent = "Draw a larger loop with the lasso."; return; }
+            const gt = baseGate("poly"); gt.name = "Lasso"; gt.how = "lasso"; gt.poly = ring.map((q) => [q[2], q[3]]);
+            commitGate(gt);
+            return;
+          }
+          if (d.type === "ellipse") {
+            const q = toData(e); d.b = q;
+            if (Math.abs(d.a.px - q.px) < 6 || Math.abs(d.a.py - q.py) < 6) { state.draft = null; drawOverlay(); return; }
+            const gt = baseGate("poly"); gt.type = "ellipse"; gt.name = "Ellipse"; delete gt.poly;
+            gt.ellipse = { cx: (d.a.x + q.x) / 2, cy: (d.a.y + q.y) / 2, rx: Math.abs(d.a.x - q.x) / 2, ry: Math.abs(d.a.y - q.y) / 2, angle: 0 };
+            commitGate(gt);
+            return;
+          }
           const p = toData(e); d.b = p;
           const x0 = Math.min(d.a.x, d.b.x), x1 = Math.max(d.a.x, d.b.x), y0 = Math.min(d.a.y, d.b.y), y1 = Math.max(d.a.y, d.b.y);
           if (Math.abs(d.a.px - d.b.px) < 4 && (d.type === "interval" || Math.abs(d.a.py - d.b.py) < 4)) { state.draft = null; drawOverlay(); return; }
@@ -1190,7 +1400,17 @@
         const st = { stroke: "#e07b00", "stroke-width": 1.8, fill: "rgba(224,123,0,0.12)", "stroke-dasharray": "5 3" };
         if (d.type === "rect") overlay.appendChild(sv("rect", Object.assign({ x: Math.min(d.a.px, d.b.px), y: Math.min(d.a.py, d.b.py), width: Math.abs(d.a.px - d.b.px), height: Math.abs(d.a.py - d.b.py) }, st)));
         else if (d.type === "interval") overlay.appendChild(sv("rect", Object.assign({ x: Math.min(d.a.px, d.b.px), y: M.t, width: Math.abs(d.a.px - d.b.px), height: PH }, st)));
-        else if (d.type === "poly") {
+        else if (d.type === "lasso") overlay.appendChild(sv("polyline", { points: d.pts.map((q) => q.px + "," + q.py).join(" "), fill: "rgba(224,123,0,0.08)", stroke: "#e07b00", "stroke-width": 1.8 }));
+        else if (d.type === "ellipse") {
+          const el = { cx: (d.a.x + d.b.x) / 2, cy: (d.a.y + d.b.y) / 2, rx: Math.abs(d.a.x - d.b.x) / 2, ry: Math.abs(d.a.y - d.b.y) / 2, angle: 0 };
+          if (el.rx > 0 && el.ry > 0) overlay.appendChild(sv("polygon", Object.assign({ points: G.ellipsePolygon(el, 72).map((q) => view.X(q[0]).toFixed(1) + "," + view.Y(q[1]).toFixed(1)).join(" ") }, st)));
+        } else if (d.type === "magnet") {
+          overlay.appendChild(sv("circle", { cx: view.X(d.p.x), cy: view.Y(d.p.y), r: 3, fill: "none", stroke: "#e07b00", "stroke-width": 1.4 }));
+          if (d.res) {
+            overlay.appendChild(sv("polygon", Object.assign({ points: d.res.poly.map((q) => view.X(q[0]).toFixed(1) + "," + view.Y(q[1]).toFixed(1)).join(" ") }, st)));
+            overlay.appendChild(sv("circle", { cx: view.X(d.res.peak.x), cy: view.Y(d.res.peak.y), r: 4.5, fill: "#e07b00", stroke: "#fff", "stroke-width": 1.2 }));
+          }
+        } else if (d.type === "poly") {
           const pts = d.pts.concat(d.cur ? [d.cur] : []);
           overlay.appendChild(sv("polyline", { points: pts.map((p) => p.px + "," + p.py).join(" "), fill: "none", stroke: "#e07b00", "stroke-width": 1.8 }));
           d.pts.forEach((p, i) => overlay.appendChild(sv("circle", { cx: p.px, cy: p.py, r: i === 0 ? 5 : 3, fill: "#e07b00" })));
@@ -1206,6 +1426,225 @@
           e.preventDefault(); deleteSelected();
         }
         if (e.key === "Enter" && state.tool === "poly" && state.draft && state.draft.pts.length >= 3) { const cx = chanOf(state.xName), cy = chanOf(state.yName); finishPoly((type) => ({ type, name: "Polygon", x: cx.name, y: cy.name, tx: spec(cx), ty: spec(cy) })); }
+      });
+
+      // ---------- marginal histograms on 2D plots ----------
+      const marginBox = F.checkbox("Marginal 1D histograms on 2D plots", false, (e) => { state.marginals = e.target.checked; draw(); });
+      marginBox.title = "Slim density curves along the top (X) and right (Y) edges of the plot, to show events squeezed against an axis limit";
+      marginBox.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"));
+      function drawMarginals(g, cols, xi, yi, ax, ay, mask) {
+        const BINS = 100, T = 38;
+        const hx = G.histogram(cols[xi], mask, ax.f, ax.lo, ax.hi, BINS, "mode"), hy = G.histogram(cols[yi], mask, ay.f, ay.lo, ay.hi, BINS, "mode");
+        const top = Array.from(hx).map((v, j) => (M.l + ((j + 0.5) / BINS) * PW).toFixed(1) + "," + (M.t + v * T).toFixed(1));
+        const right = Array.from(hy).map((v, j) => (M.l + PW - v * T).toFixed(1) + "," + (M.t + PH - ((j + 0.5) / BINS) * PH).toFixed(1));
+        const st = { fill: "#6b7380", "fill-opacity": 0.28, stroke: "#4b5260", "stroke-width": 1, "pointer-events": "none", class: "fcs-marginal" };
+        g.appendChild(sv("polygon", Object.assign({ points: M.l + "," + M.t + " " + top.join(" ") + " " + (M.l + PW) + "," + M.t }, st)));
+        g.appendChild(sv("polygon", Object.assign({ points: (M.l + PW) + "," + (M.t + PH) + " " + right.join(" ") + " " + (M.l + PW) + "," + M.t }, st)));
+      }
+
+      // ---------- all-channel spark-histogram strip ----------
+      const sparkBody = h("div", { class: "fcs-spark-body" });
+      const sparkHost = h("details", { class: "card fcs-spark fcs-loaded-only" }, h("summary", null, h("span", null, "All-channel histograms"), h("span", { class: "fig-hint" }, " click = X axis, Shift-click = Y axis")), sparkBody);
+      sparkHost.addEventListener("toggle", () => renderSpark());
+      const sparkCache = new Map();
+      function renderSpark() {
+        sparkBody.textContent = "";
+        const t = activeTube();
+        if (!sparkHost.open || !t || sparkHost.hidden) return;
+        const cols = columnsOf(t).columns, mask = popMask(t, state.activeGate);
+        const base = t.id + "|" + columnsOf(t).key + "|" + (state.activeGate || "") + "|" + JSON.stringify(state.gates).length;
+        const SW = 92, SH = 44, BINS = 48;
+        t.ds.channels.forEach((c, i) => {
+          if (c.isTime) return;
+          const ax = axisFor(t, cols[i], c), key = base + "|" + c.name + "|" + ax.sp.kind + ax.sp.cof;
+          let hist = sparkCache.get(key);
+          if (!hist) { hist = G.histogram(cols[i], mask, ax.f, ax.lo, ax.hi, BINS, "mode"); sparkCache.set(key, hist); if (sparkCache.size > 600) sparkCache.delete(sparkCache.keys().next().value); }
+          const svg = sv("svg", { viewBox: "0 0 " + SW + " " + SH, width: SW, height: SH, role: "img", "aria-hidden": "true" });
+          const d = Array.from(hist).map((v, j) => (j ? "L" : "M") + (((j + 0.5) / BINS) * SW).toFixed(1) + "," + (SH - 2 - v * (SH - 6)).toFixed(1)).join("");
+          svg.appendChild(sv("path", { d: d + "L" + SW + "," + (SH - 2) + "L0," + (SH - 2) + "Z", fill: "#2b6cb0", "fill-opacity": 0.25, stroke: "#2b6cb0", "stroke-width": 1 }));
+          const b = h("button", { type: "button", class: "fcs-sparkcell" + (c.name === state.xName ? " is-x" : "") + (c.name === state.yName ? " is-y" : ""), title: c.label + ": click for X axis, Shift-click for Y axis" }, svg, h("span", null, c.label));
+          b.addEventListener("click", (e) => {
+            if (e.shiftKey) state.yName = c.name; else state.xName = c.name;
+            fillSelects(); redraw();
+          });
+          sparkBody.appendChild(b);
+        });
+      }
+
+      // ---------- per-channel Stain Index (QC & Comp) ----------
+      function stainIndexRows(t) {
+        const cols = columnsOf(t).columns, mask = popMask(t, state.activeGate);
+        const unst = state.tubes.find((q) => q.role === "unstained" && q !== t);
+        const um = unst ? popMask(unst, state.activeGate) : null;
+        const rows = [];
+        t.ds.channels.forEach((c, i) => {
+          if (c.isScatter || c.isTime || c.synthetic) return;
+          let th = NaN, method = "Otsu split";
+          const ui = unst ? chanIndex(unst.ds, c.name) : -1;
+          if (ui >= 0) { th = G.quantile(columnsOf(unst).columns[ui], um, 0.995); method = "unstained 99.5th"; }
+          const r = G.channelStainIndex(cols[i], mask, th, cofOf(c));
+          rows.push({ ch: c, r, method });
+        });
+        return rows;
+      }
+      function stainIndexCard(t) {
+        const rows = stainIndexRows(t), f = (v, d) => (isFinite(v) ? f1(v, d) : "\u2013");
+        const csv = () => ["Channel,Stain,Negative median,Positive median,rSD negative,Stain Index,Split"].concat(rows.map((o) => [o.ch.label, o.ch.stain || "", f(o.r.mfiNeg, 1), f(o.r.mfiPos, 1), f(o.r.rsdNeg, 1), f(o.r.si, 2), o.method].map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(","))).join("\n") + "\n";
+        return h("div", { class: "card fcs-qc-card" }, h("h3", null, "Stain Index per channel"),
+          h("p", { class: "fig-hint" }, "SI = (MFI positive \u2212 MFI negative) / (2 \u00d7 rSD negative) on linear values, medians for MFI and rSD = 1.4826 \u00d7 MAD of the negative events (Maecker et al., Cytometry Part A 2004, doi:10.1002/cyto.a.20092). Population: " + t.name + ", " + (state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "all events") + (state.comp ? ", compensated" : ", uncompensated") + "."),
+          rows.length ? h("div", { class: "table-wrap" }, h("table", { class: "fcs-table" },
+            h("thead", null, h("tr", null, ["Channel", "Neg. median", "Pos. median", "rSD neg.", "Stain Index", "Split"].map((c) => h("th", null, c)))),
+            h("tbody", null, rows.map((o) => h("tr", null, h("td", null, o.ch.label), h("td", { style: "font-variant-numeric:tabular-nums" }, f(o.r.mfiNeg, 1)), h("td", { style: "font-variant-numeric:tabular-nums" }, f(o.r.mfiPos, 1)),
+              h("td", { style: "font-variant-numeric:tabular-nums" }, f(o.r.rsdNeg, 1)), h("td", { style: "font-variant-numeric:tabular-nums" }, f(o.r.si, 2)), h("td", null, o.method)))))) : h("p", { class: "hint" }, "No fluorescence channels in this sample."),
+          rows.length ? h("p", { class: "result-actions" }, btn("Stain Index (.csv)", () => XK.data.download("fcs-stain-index.csv", csv(), "text/csv;charset=utf-8"))) : null,
+          h("p", { class: "fig-hint" }, "Scope: the split into negative and positive is automatic (an Otsu split on the asinh axis, or the unstained control\u2019s 99.5th percentile when one is tagged), so a channel without a clear positive population gives a meaningless SI (shown as \u2013 below 30 events per side). Compare SI between channels or panels of the same instrument settings only."));
+      }
+
+      // ---------- derived formula columns in the batch table ----------
+      const derivedHost = h("div", { class: "fcs-derived" });
+      const dvType = sel("ratio", [{ value: "ratio", label: "Gate ratio (A / B)" }, { value: "custom", label: "Custom formula" }, { value: "abs", label: "Absolute count (cells / \u00b5L, beads)" }, { value: "fold", label: "Fold change vs control" }], () => syncDerivedForm());
+      const dvName = F.textInput("", "auto name", () => {});
+      const dvA = sel("", [], () => {}), dvB = sel("", [], () => {}), dvMetric = sel("pct", [{ value: "pct", label: "% of parent" }, { value: "events", label: "Event count" }, { value: "mfi", label: "Median MFI" }], () => {});
+      const dvCtrl = sel("", [], () => {});
+      const dvExpr = F.textInput("", "[CD4] / [CD8]", () => {});
+      const dvBeads = numIn("50000", "beads added", () => {}), dvVol = numIn("50", "sample \u00b5L", () => {});
+      const dvFields = { ratio: [F.field("Numerator gate", dvA), F.field("Denominator gate", dvB)], custom: [F.field("Formula", dvExpr), h("p", { class: "fig-hint" }, "Use [Gate] for a gate\u2019s event count, [Gate:pct] for % of parent, [Gate:total] for % of total, [Gate:mfi] / [Gate:gmfi] for the MFI channel; + \u2212 \u00d7 / ^ ( ) and log2, log10, ln, sqrt, abs.")],
+        abs: [F.field("Cell gate", dvA), F.field("Counting-bead gate", dvB), F.field("Beads added per sample", dvBeads), F.field("Sample volume (\u00b5L)", dvVol)], fold: [F.field("Quantity", dvMetric), F.field("Gate", dvA), F.field("Control sample", dvCtrl)] };
+      const dvForm = h("div", { class: "fcs-opts1 fcs-derived-form", hidden: "hidden" });
+      dvForm.append(F.field("Type", dvType), F.field("Name", dvName));
+      const dvDyn = h("div", { class: "fcs-opts1" });
+      dvForm.append(dvDyn);
+      function syncDerivedForm() {
+        dvDyn.textContent = "";
+        dvFields[dvType.value].forEach((n) => dvDyn.appendChild(n));
+      }
+      dvForm.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"));
+      Object.values(dvFields).forEach((a) => a.forEach((n) => n.querySelectorAll && n.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"))));
+      const dvAdd = btn("+ Add Formula Column", () => { dvForm.hidden = !dvForm.hidden; if (!dvForm.hidden) { fillDerivedSelects(); syncDerivedForm(); } }, "", "Add a column computed from gates: a ratio, an absolute count from counting beads, fold change against a control, or your own formula");
+      const dvCommit = btn("Add column", () => {
+        errorEl.textContent = "";
+        const ty = dvType.value, nm = (n) => "[" + n + "]";
+        let def;
+        if (ty === "ratio") def = { kind: "ratio", name: dvName.value.trim() || dvA.value + " / " + dvB.value, expr: nm(dvA.value) + " / " + nm(dvB.value) };
+        else if (ty === "custom") def = { kind: "custom", name: dvName.value.trim() || dvExpr.value.trim(), expr: dvExpr.value.trim() };
+        else if (ty === "abs") {
+          if (!(Number(dvBeads.value) > 0) || !(Number(dvVol.value) > 0)) { errorEl.textContent = "Enter the number of beads added and the sample volume (both above zero)."; return; }
+          def = { kind: "abs", name: dvName.value.trim() || "Cells / \u00b5L (" + dvA.value + ")", expr: G.absoluteCountExpr(dvA.value, dvB.value, Number(dvBeads.value), Number(dvVol.value)) };
+        } else {
+          const suffix = { pct: ":pct", events: "", mfi: ":mfi" }[dvMetric.value];
+          def = { kind: "fold", name: dvName.value.trim() || "Fold change " + dvA.value, expr: "[" + dvA.value + suffix + "]", control: dvCtrl.value };
+        }
+        if (!def.expr || (def.kind !== "fold" && !def.expr.replace(/[\[\]]/g, "").trim())) { errorEl.textContent = "Enter a formula."; return; }
+        try { G.formulaEval(def.expr, () => 1); } catch (e) { errorEl.textContent = e.message; return; }
+        if (state.derived.some((d) => d.name === def.name)) def.name = def.name + " (2)";
+        state.derived.push(def);
+        dvName.value = ""; dvForm.hidden = true;
+        renderStats();
+      }, "btn-primary");
+      dvForm.appendChild(h("p", { class: "tally-actions" }, dvCommit));
+      function fillDerivedSelects() {
+        const gates = [{ value: "All events", label: "All events" }].concat(state.gates.filter((g) => g.type !== "bool" || true).map((g) => ({ value: g.name, label: g.name })));
+        const ka = dvA.value, kb = dvB.value;
+        setOptions(dvA, gates, ka); setOptions(dvB, gates, kb);
+        if (!kb && gates.length > 1) dvB.value = gates[Math.min(2, gates.length - 1)].value;
+        if (!ka && gates.length > 1) dvA.value = gates[1].value;
+        setOptions(dvCtrl, state.tubes.map((q) => ({ value: q.name, label: q.name })), dvCtrl.value);
+      }
+      function derivedResult() {
+        if (!state.derived.length) return null;
+        const byTube = new Map(), names = [];
+        for (const r of lastRows) { if (!byTube.has(r.sample)) { byTube.set(r.sample, []); names.push(r.sample); } byTube.get(r.sample).push(r); }
+        try { return G.derivedColumns(names, byTube, state.derived); } catch (e) { return null; }
+      }
+      function renderDerived() {
+        derivedHost.textContent = "";
+        derivedHost.appendChild(h("h3", null, "Derived columns"));
+        const res = derivedResult();
+        if (res) {
+          const fmt = (v) => (isFinite(v) ? (Math.abs(v) >= 1000 ? f1(v, 0) : f1(v, 3)) : "N/A");
+          derivedHost.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-table" },
+            h("thead", null, h("tr", null, h("th", null, "Sample"), state.derived.map((d, i) => h("th", { title: d.expr + (d.control ? " (control: " + d.control + ")" : "") }, d.name + " ",
+              (() => { const x = btn(XK.ui.glyph("trash", 12), () => { state.derived.splice(i, 1); renderStats(); }, "fcs-icon", "Remove this column"); x.setAttribute("aria-label", "Remove column " + d.name); return x; })())))),
+            h("tbody", null, res.rows.map((r) => h("tr", null, h("td", null, r.sample), res.names.map((n) => h("td", { style: "font-variant-numeric:tabular-nums" }, fmt(r.values[n])))))))));
+          derivedHost.appendChild(h("p", { class: "fig-hint" }, "Each column is computed per FCS sample from the gate statistics above, event counts included. Absolute count = cell events / bead events \u00d7 beads added / sample volume; it assumes every bead was counted and the volumes are exact. Fold change = value / the control sample\u2019s value."));
+        } else derivedHost.appendChild(h("p", { class: "fig-hint" }, "Add a formula column for gate ratios (CD4 / CD8), bead-calibrated cells per \u00b5L, or fold change against a control sample."));
+        const sendable = res && res.rows.length;
+        const csv = () => ["Sample"].concat(res.names).map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",") + "\n" + res.rows.map((r) => [r.sample].concat(res.names.map((n) => (isFinite(r.values[n]) ? +r.values[n].toPrecision(6) : ""))).map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n") + "\n";
+        const samples = () => new Set(state.tubes.filter((q) => q.role === "sample").map((q) => q.name));
+        derivedHost.appendChild(h("div", { class: "result-actions" }, dvAdd,
+          sendable ? btn("Derived columns (.csv)", () => XK.data.download("fcs-derived-columns.csv", csv(), "text/csv;charset=utf-8")) : null,
+          sendable ? btn("Send to Barplot", () => {
+            const ok = samples(), rows = res.rows.filter((r) => ok.has(r.sample));
+            const payload = XK.pipeData.fromFitStats(rows, { labels: res.names, yLabel: "Derived value", unit: "none", metric: "derived" });
+            if (!payload) { errorEl.textContent = "No finite derived values to send."; return; }
+            XK.sendTo("barplot", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
+          }, "btn-arrow", "Open the bar plot with one series per derived column and one bar per FCS sample tagged Sample") : null,
+          sendable ? btn("Send to Stat Test", () => {
+            const ok = samples(), datasets = [];
+            let pooled = false;
+            for (const n of res.names) {
+              const g = XK.pipeData.groupReplicates(res.rows.filter((r) => ok.has(r.sample) && isFinite(r.values[n])).map((r) => ({ name: r.sample, value: r.values[n] })));
+              if (g) { pooled = pooled || g.pooled; datasets.push({ label: n, yLabel: n, unit: "none", groups: g.groups }); }
+            }
+            const payload = XK.pipeData.fromGroupDatasets(datasets, { pooled, note: "Derived formula columns of the FCS workbench; each FCS sample is one replicate and names ending in a number are pooled into one group." });
+            if (!payload) { errorEl.textContent = "A test needs at least two groups with replicates: name the FCS samples Ctrl_1, Ctrl_2, Treated_1, Treated_2 and add a column."; return; }
+            XK.sendTo("stat-test", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
+          }, "btn-arrow", "Open the Stat Test analyzer with the derived columns; FCS samples whose names end in a number are pooled into one group") : null));
+        derivedHost.appendChild(dvForm);
+      }
+
+      // ---------- keyboard-first shortcuts ----------
+      const SHORTCUTS = [["\u2190 / \u2192", "Previous / next FCS sample"], ["\u2191 / \u2193", "Parent / child gate"], ["R", "Rectangle gate"], ["P", "Polygon gate"], ["L", "Freehand lasso"], ["M", "Magnetic density"], ["E", "Rotatable ellipse"],
+        ["Space", "Toggle Compare Overlay"], ["Delete", "Delete the selected gate"], ["Esc", "Cancel drawing / close this list"], ["?", "Show this list"]];
+      const helpBox = h("div", { class: "fcs-help", role: "dialog", "aria-label": "Keyboard shortcuts", hidden: "hidden" },
+        h("div", { class: "fcs-help-card card" }, h("h3", null, "Keyboard shortcuts"),
+          h("table", { class: "fcs-table" }, h("tbody", null, SHORTCUTS.map(([k, d]) => h("tr", null, h("th", null, h("kbd", null, k)), h("td", null, d))))),
+          h("p", { class: "fig-hint" }, "Shortcuts work in Gate & Plot when no text field has focus.")));
+      helpBox.addEventListener("click", (e) => { if (e.target === helpBox) helpBox.hidden = true; });
+      const helpBtn = btn("?", () => { helpBox.hidden = !helpBox.hidden; }, "fcs-icon fcs-helpbtn", "Keyboard shortcuts (?)");
+      helpBtn.setAttribute("aria-label", "Keyboard shortcuts");
+      function selectTube(i) {
+        if (i < 0 || i >= state.tubes.length || i === state.active) return;
+        state.active = i; afterTubes(false);
+      }
+      function stepGate(dir) {
+        const cur = state.activeGate && state.gates.find((g) => g.id === state.activeGate);
+        if (dir < 0) { if (!cur) return; state.activeGate = cur.parent || null; }
+        else {
+          const kid = state.gates.find((g) => g.type !== "bool" && (g.parent || null) === (state.activeGate || null));
+          if (!kid) return;
+          state.activeGate = kid.id;
+        }
+        state.selGate = null; refreshAll();
+      }
+      function toggleOverlay() {
+        const t = activeTube();
+        if (state.overlay) { state.overlayPrev = state.overlay; state.overlay = ""; }
+        else {
+          const cand = state.tubes.find((q) => q.id === state.overlayPrev && q !== t) || state.tubes.find((q) => q !== t);
+          if (!cand) { statusEl.textContent = "Compare Overlay needs a second FCS sample."; return; }
+          state.overlay = cand.id;
+        }
+        fillCmp(); redraw();
+      }
+      document.addEventListener("keydown", function keys(e) {
+        if (!root.isConnected) { document.removeEventListener("keydown", keys); return; }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = (e.target && e.target.tagName) || "";
+        const typing = tag === "INPUT" ? !/^(range|checkbox|radio|color|button|file)$/i.test(e.target.type || "text") : /^(TEXTAREA|SELECT)$/.test(tag);
+        if (typing || (e.target && e.target.isContentEditable)) return;
+        if (e.key === "Escape" && !helpBox.hidden) { helpBox.hidden = true; return; }
+        if (tag === "INPUT" || tag === "SUMMARY") return;
+        if (!activeTube() || document.querySelector(".palette-overlay")) return;
+        if (e.key === "?") { e.preventDefault(); helpBox.hidden = !helpBox.hidden; return; }
+        if (state.tab === "studio" || state.tab === "cluster" || state.tab === "fit") return;
+        const k = e.key, lower = k.length === 1 ? k.toLowerCase() : k;
+        const tools = { r: "rect", p: "poly", l: "lasso", m: "magnet", e: "ellipse" };
+        if (state.tab === "comp" && tools[lower]) return;
+        if (k === "ArrowLeft" || k === "ArrowRight") { if (tag === "BUTTON" && e.target.getAttribute("role") === "tab") return; e.preventDefault(); selectTube(state.active + (k === "ArrowRight" ? 1 : -1)); }
+        else if (k === "ArrowUp" || k === "ArrowDown") { if (state.tab === "comp") return; e.preventDefault(); stepGate(k === "ArrowUp" ? -1 : 1); }
+        else if (tools[lower]) { if (state.tab === "comp") return; e.preventDefault(); setTool(state.tool === tools[lower] ? "none" : tools[lower]); }
+        else if (k === " " && tag !== "BUTTON" && tag !== "A" && state.tab !== "comp") { e.preventDefault(); toggleOverlay(); }
       });
 
       // ---------- batch statistics ----------
@@ -1291,6 +1730,8 @@
             statsHost.appendChild(h("div", { class: "tube-save-row" }, h("span", null, t.name + " \u00b7 " + last.name + ":"), bits));
           }
         }
+        renderDerived();
+        statsHost.appendChild(derivedHost);
         methodsRow.set(() => methodsText());
         renderFit();
       }
@@ -1312,7 +1753,22 @@
           + (state.comp ? "Compensation was applied as E_comp = E_raw \u00d7 S\u207b\u00b9 using " + (state.compSource === "custom" ? (state.customNote.indexOf("imported") === 0 ? "an imported matrix" : "a spillover matrix estimated from single-stain controls (median of positive minus negative events)") : "the $SPILLOVER matrix stored in each file") + ". " : "No compensation was applied. ")
           + "Axes were displayed as " + [...new Set(Object.values(state.kind).concat(["asinh"]))].join("/") + " (asinh cofactor " + state.globalCof + " unless set per channel); the transforms change the display and gate geometry only, and MFI is reported on linear values.",
           "Gates (" + (state.gates.map((g) => g.name + " [" + (g.type === "bool" ? G.boolLabel(g, state.gates) : g.type) + "]").join(", ") || "none") + ") were drawn on a reference FCS sample and applied unchanged to every FCS sample. Counts, % parent, % total, mean, median and geometric mean MFI (events above zero), CV (SD / mean) and robust CV (1.4826 \u00d7 MAD / median) were calculated from all events, and the Stain Index [(median in \u2212 median out) / (2 \u00d7 robust SD out)] for 1D interval gates; at most 25,000 events per plot were drawn, chosen by a fixed stratified subsample; contour and filled-density plots use a Gaussian-smoothed 80 \u00d7 80 density grid computed from every event of the parent population, with contours at 5, 10, 20, 40, 60 and 80% of the peak density. [Name the cytometer, fluorochromes and acquisition settings.]",
-        ].concat(fitMethods(), clusterMethods()));
+        ].concat(smartMethods(), fitMethods(), clusterMethods()));
+      }
+      /** Methods sentences for gates made with the density-guided tools and for derived columns, only when they are in use. */
+      function smartMethods() {
+        const out = [], gs = state.gates;
+        const mag = gs.filter((g) => g.magnet), lasso = gs.some((g) => g.how === "lasso"), ell = gs.some((g) => g.type === "ellipse"), flex = gs.some((g) => g.type === "quad" && g.quad.rays), val = gs.some((g) => /^(Negative|Positive)( \d+)?$/.test(g.name) && g.type === "interval"), hull = gs.some((g) => / hull( \d+)?$/.test(g.name));
+        const bits = [];
+        if (mag.length) bits.push("magnetic density gates (the nearest local maximum of a Gaussian kernel density estimate of the parent population, with the closed marching-squares contour at " + mag.map((g) => g.magnet.frac + "%").filter((v, i, a) => a.indexOf(v) === i).join("/") + " of the peak density, simplified by the Ramer\u2013Douglas\u2013Peucker algorithm" + (mag.some((g) => g.adapt) ? "; re-centred on each sample\u2019s own density peak by at most 12% of the axis range" : "") + ")");
+        if (lasso) bits.push("freehand lasso polygons simplified by Ramer\u2013Douglas\u2013Peucker");
+        if (ell) bits.push("rotated ellipses");
+        if (flex) bits.push("quadrants with independently angled boundaries");
+        if (val) bits.push("a positive/negative split at the density valley between two modes (or at a control 99th percentile or Otsu split when the histogram has one mode)");
+        if (hull) bits.push("convex hulls (monotone chain) of SOM clusters");
+        if (bits.length) out.push("Some gates were made with geometry- and density-guided tools: " + bits.join("; ") + ". These place a boundary from the data on screen and are not an objective definition of a population; they were reviewed by eye.");
+        if (state.derived.length) out.push("Derived columns (" + state.derived.map((d) => d.name + " = " + d.expr + (d.control ? " relative to " + d.control : "")).join("; ") + ") were computed per FCS sample from event counts and gate statistics.");
+        return out;
       }
 
       // ---------- model fits: cell cycle and dye-dilution proliferation ----------
@@ -1766,7 +2222,7 @@
         const mat = { m, n, d }, kk = c.k;
         c.busy = true; runBtn.disabled = true; stopBtn.hidden = false;
         const so = CL.somJob(mat, { xdim: 10, ydim: 10, rlen: 10, seed: 1 });
-        const info = { names, tubes: used.map((q) => q.name), n, total, k: kk, comp: state.comp && used.every((q) => columnsOf(q).applied), pop: state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "all events", cof: names.map((nm) => cofOf(chanOf(nm))) };
+        const info = { names, tubes: used.map((q) => q.name), n, total, k: kk, comp: state.comp && used.every((q) => columnsOf(q).applied), gateId: state.activeGate, pop: state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "all events", cof: names.map((nm) => cofOf(chanOf(nm))) };
         clJob = so;
         CL.run(so, (p, l) => { clProg.textContent = l + " (" + Math.round(p * 50) + "%)"; })
           .then((som) => {
@@ -1783,6 +2239,7 @@
             clProg.textContent = "Done: " + n.toLocaleString("en-US") + " events, " + kUsed + " clusters.";
             setOptions(clColour, [{ value: "cluster", label: "SOM cluster" }].concat(names.map((nm) => ({ value: "m:" + nm, label: "Marker: " + chanOf(nm).label }))), c.colour);
             clColour.value = c.colour;
+            fillHull();
           })
           .catch((e) => { clProg.textContent = ""; if (!/Cancelled/.test(e.message)) errorEl.textContent = "Clustering failed: " + e.message; })
           .then(() => { c.busy = false; runBtn.disabled = false; stopBtn.hidden = true; clJob = null; draw(); renderCluster(); });
@@ -1790,10 +2247,24 @@
       const runBtn = btn("Run SOM + UMAP", () => runCluster(), "btn-primary", "Cluster with a 10 \u00d7 10 self-organizing map, then embed the same events in 2D with UMAP; runs in short slices so the page stays usable");
       const stopBtn = btn("Cancel", () => { if (clJob) clJob.cancelled = true; });
       stopBtn.hidden = true;
+      const hullCl = sel("0", [{ value: "0", label: "C1" }], () => {});
+      const hullX = sel("", [], () => {}), hullY = sel("", [], () => {});
+      const hullBtn = btn("+ Gate cluster as polygon", () => clusterHull(), "", "Make the convex hull (monotone chain) of the chosen cluster\u2019s events on two channels an editable polygon gate");
+      hullBtn.disabled = true;
+      function fillHull() {
+        const r = state.cl.res, keepX = hullX.value, keepY = hullY.value;
+        const co = chanOptions().filter((o) => { const c = chanOf(o.value); return c && !c.isTime && !c.synthetic; });
+        setOptions(hullX, co, keepX || state.xName); setOptions(hullY, co, keepY || state.yName);
+        setOptions(hullCl, r ? Array.from({ length: r.kUsed }, (_, i) => ({ value: String(i), label: "C" + (i + 1) })) : [{ value: "0", label: "C1" }], hullCl.value);
+        hullBtn.disabled = !r;
+      }
+      const hullBox = h("div", { class: "fcs-hull" }, h("p", { class: "fig-hint" }, "Cluster to gate"),
+        h("div", { class: "fcs-opts1" }, F.field("Cluster", hullCl), F.field("X channel", hullX), F.field("Y channel", hullY)), h("p", { class: "tally-actions" }, hullBtn),
+        h("p", { class: "fig-hint" }, "Scope: the convex hull of the clustered subsample, outliers included, so it over-covers a concave population. Tighten it by dragging its vertices."));
       const clPane = h("div", null, h("h3", null, "Dimensionality & Clustering"),
         h("p", { class: "fig-hint" }, "SOM metaclustering and a 2D UMAP of asinh-transformed fluorescence channels, for the population selected in the gating path."),
         F.field("Events from", clScope), F.field("Event cap (even subsample)", clCap), F.field("Clusters k", clK), h("p", { class: "fig-hint" }, "Channels"), clChanBox,
-        h("p", { class: "tally-actions" }, runBtn, stopBtn), clProg, F.field("Colour UMAP by", clColour),
+        h("p", { class: "tally-actions" }, runBtn, stopBtn), clProg, F.field("Colour UMAP by", clColour), hullBox,
         h("details", { class: "fig-hint fcs-scope", open: window.innerWidth >= 640 ? "open" : null }, h("summary", null, XK.ui.glyph("info", 14), h("span", null, "Scope and limits")),
           h("span", { class: "fcs-scope-text" }, "Scope: a 10 \u00d7 10 SOM with Ward metaclustering and a UMAP of an even subsample (default 10,000 events), computed in this browser. UMAP shows neighbourhood structure only: distances between islands and island sizes are not quantitative, and the layout changes with the subsample. Clusters depend on k and the channels chosen, so treat them as a screening step, not a final phenotype call. Use it on compensated data.")));
       function clusterSvg() {
@@ -2049,6 +2520,7 @@
           h("p", { class: "fig-hint" }, "Events per second in 50 equal time bins for every FCS sample. Red rings mark bins below half or above twice that sample's median rate (clogs, bubbles, pressure changes). Scope: a steady rate says nothing about signal drift; use Time Kinetics in Gate & Plot for that. Time is in seconds from $TIMESTEP when the file gives it."));
         else erHost.append(h("p", { class: "fig-hint" }, "None of the loaded FCS samples has a Time channel."));
         qcHost.appendChild(erHost);
+        qcHost.appendChild(stainIndexCard(t));
       }
 
       // ---------- Figure Studio ----------
@@ -2154,12 +2626,15 @@
           if (q.type === "rect") { g.appendChild(sv("rect", Object.assign({ x: X(q.rect.x0), y: Y(q.rect.y1), width: X(q.rect.x1) - X(q.rect.x0), height: Y(q.rect.y0) - Y(q.rect.y1) }, st))); lx = X(q.rect.x0) + 2; ly = Y(q.rect.y1) + fs; }
           else if (q.type === "poly") { g.appendChild(sv("polygon", Object.assign({ points: q.poly.map((pt) => X(pt[0]).toFixed(1) + "," + Y(pt[1]).toFixed(1)).join(" ") }, st))); const top = q.poly.reduce((a, b) => (b[1] > a[1] ? b : a)); lx = X(top[0]); ly = Y(top[1]) - 3; }
           else if (q.type === "interval" || q.type === "time") { g.appendChild(sv("rect", Object.assign({ x: X(q.interval.lo), y: box.t + 2, width: Math.max(1, X(q.interval.hi) - X(q.interval.lo)), height: box.h - 2 }, st))); lx = X(q.interval.lo) + 2; ly = box.t + fs + 2; }
+          else if (q.type === "ellipse") { const ring = G.ellipsePolygon(q.ellipse, 72); g.appendChild(sv("polygon", Object.assign({ points: ring.map((pt) => X(pt[0]).toFixed(1) + "," + Y(pt[1]).toFixed(1)).join(" ") }, st))); const top = ring.reduce((a, b) => (b[1] > a[1] ? b : a)); lx = X(top[0]); ly = Y(top[1]) - 3; }
           else if (q.type === "quad") {
             const key = q.parent + "|" + q.quad.sx + "|" + q.quad.sy;
             if (!drawn.has(key)) {
               drawn.add(key);
-              g.appendChild(sv("line", { x1: X(q.quad.sx), x2: X(q.quad.sx), y1: box.t, y2: box.t + box.h, stroke: col, "stroke-width": 1.1 }));
-              g.appendChild(sv("line", { x1: box.l, x2: box.l + box.w, y1: Y(q.quad.sy), y2: Y(q.quad.sy), stroke: col, "stroke-width": 1.1 }));
+              G.quadRays(q.quad).forEach((r) => {
+                const e = G.rayToBox(q.quad.sx, q.quad.sy, r[0], r[1], ax.lo, ax.hi, ay.lo, ay.hi);
+                g.appendChild(sv("line", { x1: X(q.quad.sx), y1: Y(q.quad.sy), x2: X(e[0]), y2: Y(e[1]), stroke: col, "stroke-width": 1.1 }));
+              });
             }
             const n = q.quad.q, left = n === 1 || n === 4, top = n === 1 || n === 2;
             anchor = left ? "start" : "end"; lx = left ? box.l + 3 : box.l + box.w - 3; ly = top ? box.t + fs : box.t + box.h - 4 - (stat(q).length - 1) * (fs - 0.5);
@@ -2324,7 +2799,7 @@
           pillBox, h("div", { class: "fcs-opts1" }, Object.assign(F.field("Plot type", modeSel), { hidden: true }), layoutField, cmpField, bgQuick, F.field("X channel", xSel), h("div", { class: "fcs-swaprow" }, swapBtn), F.field("Y channel", ySel),
             F.field("X scale", xKind), F.field("Y scale", yKind)),
           h("div", { class: "fcs-opts2" }, F.field("X cofactor", xCof), F.field("Y cofactor", yCof)),
-          h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), F.field("MFI channel", mfiSel), ptSlider.el, labelsBox)),
+          h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), F.field("MFI channel", mfiSel), ptSlider.el, labelsBox, marginBox)),
         comp: h("section", { class: "card fcs-pane", role: "tabpanel" }, compCard, tubeCard),
         gates: h("section", { class: "card fcs-pane", role: "tabpanel" }, h("h3", null, "Gates"), gateList, boolCard,
           h("p", { class: "tally-actions" }, tplExport, tplImport, tplFile)),
@@ -2336,6 +2811,7 @@
         const ws = WS_OF[state.tab] || "gate";
         WS.forEach(([k]) => { const on = ws === k; tabBtns[k].setAttribute("aria-selected", on ? "true" : "false"); tabBtns[k].classList.toggle("is-on", on); });
         panes.plot.hidden = panes.gates.hidden = ws !== "gate";
+        sparkHost.hidden = ws !== "gate";
         panes.comp.hidden = ws !== "qc"; panes.fit.hidden = ws !== "fit"; panes.cluster.hidden = ws !== "highdim"; panes.studio.hidden = ws !== "studio";
         WS.forEach(([k]) => root.classList.toggle("fcs-ws-" + k, ws === k));
         if (typeof clHost !== "undefined") renderCluster();
@@ -2354,13 +2830,13 @@
       exportBar.classList.add("fcs-loaded-only");
       const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, strip, addBtn, addIn);
       [crumbs, statusEl, legendEl].forEach((n) => n.classList.add("fcs-loaded-only"));
-      const toolbar = h("div", { class: "fcs-toolbar fcs-loaded-only" }, starterBtn, timeBtn, toolRow, deleteBtn);
+      const toolbar = h("div", { class: "fcs-toolbar fcs-loaded-only" }, starterBtn, timeBtn, anomalyEl, toolRow, deleteBtn, helpBtn, magnetOpts);
       stepsEl.classList.add("fcs-loaded-only");
       badgeEl.classList.add("fcs-loaded-only");
       root.appendChild(tabBar);
       const wrap = F.frame(root, {
         controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, panes.fit, panes.cluster, panes.studio)],
-        stage: [stripWrap, concatHost, errorEl, stepsEl, badgeEl, h("div", { class: "fcs-sticky" }, crumbs, toolbar, statusEl, stage, legendEl), qcHost],
+        stage: [stripWrap, concatHost, errorEl, stepsEl, badgeEl, h("div", { class: "fcs-sticky" }, crumbs, toolbar, statusEl, stage, legendEl), sparkHost, qcHost, helpBox],
         below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
       });
       wrap.classList.add("fcs-wrap");

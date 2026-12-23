@@ -150,6 +150,19 @@
     const fy = gate.y ? transformFn(gate.ty && gate.ty.kind, gate.ty && gate.ty.cof) : null;
     const X = columns[xi], Y = yi >= 0 ? columns[yi] : null;
     const type = gate.type;
+    // Per-sample density adapt: a magnetic polygon is re-centred on this sample's own density peak (see adaptShift).
+    let poly = gate.poly;
+    if (type === "poly" && gate.adapt && Y) {
+      const ex = [], ey = [], r = gate.adapt.range;
+      for (let i = 0; i < count; i++) {
+        if (parentMask && !parentMask[i]) continue;
+        if (!isFinite(X[i]) || !isFinite(Y[i])) continue;
+        const a = fx(X[i]), b = fy(Y[i]);
+        if (a >= r.x0 && a <= r.x1 && b >= r.y0 && b <= r.y1) { ex.push(a); ey.push(b); }
+      }
+      const sh = adaptShift(gate.adapt, ex, ey);
+      if (sh[0] || sh[1]) poly = gate.poly.map((q) => [q[0] + sh[0], q[1] + sh[1]]);
+    }
     for (let i = 0; i < count; i++) {
       if (parentMask && !parentMask[i]) continue;
       const x = X[i];
@@ -163,10 +176,12 @@
         if (!isFinite(y)) continue;
         const ty = fy(y);
         if (type === "rect") hit = tx >= gate.rect.x0 && tx <= gate.rect.x1 && ty >= gate.rect.y0 && ty <= gate.rect.y1;
-        else if (type === "poly") hit = pointInPolygon(tx, ty, gate.poly);
+        else if (type === "poly") hit = pointInPolygon(tx, ty, poly);
+        else if (type === "ellipse") hit = pointInEllipse(tx, ty, gate.ellipse);
         else if (type === "quad") {
+          // Q1 upper-left, Q2 upper-right, Q3 lower-right, Q4 lower-left. Quadrants with their own ray angles use sectors.
+          if (gate.quad.rays) { hit = quadSector(tx, ty, gate.quad) === gate.quad.q; if (hit) mask[i] = 1; continue; }
           const right = tx >= gate.quad.sx, up = ty >= gate.quad.sy;
-          // Q1 upper-left, Q2 upper-right, Q3 lower-right, Q4 lower-left.
           hit = gate.quad.q === 1 ? !right && up : gate.quad.q === 2 ? right && up : gate.quad.q === 3 ? right && !up : !right && !up;
         }
       }
@@ -177,16 +192,20 @@
 
   // ---- Boolean gates: set algebra on two populations ----
   const BOOL_OPS = { and: "AND", or: "OR", andnot: "AND NOT" };
+  /** Complement gates use op "not" (all events outside A); they are created by a button and not offered in the operation list. */
+  const NOT_OP = "not";
   /** One event under a Boolean operation: and = A and B; or = A or B; andnot = A and not B (a and b are 0 or 1). */
   function booleanOp(op, a, b) {
     if (op === "and") return a && b ? 1 : 0;
     if (op === "or") return a || b ? 1 : 0;
     if (op === "andnot") return a && !b ? 1 : 0;
+    if (op === NOT_OP) return a ? 0 : 1;
     return 0;
   }
   /** Text of a Boolean gate, e.g. "Blast AND NOT Dead". */
   function boolLabel(g, gates) {
     const nm = (id) => { const q = (gates || []).find((x) => x.id === id); return q ? q.name : "?"; };
+    if (g.op === NOT_OP) return "NOT " + nm(g.a);
     return nm(g.a) + " " + (BOOL_OPS[g.op] || "?") + " " + nm(g.b);
   }
 
@@ -707,18 +726,21 @@
     if (!o || o.schema !== TEMPLATE_SCHEMA || !Array.isArray(o.gates)) throw new Error("Not an Xook gating template (.json).");
     const ids = new Set();
     for (const g of o.gates) {
-      if (!g || typeof g.id !== "string" || typeof g.name !== "string" || !["rect", "poly", "quad", "interval", "time", "bool"].includes(g.type) || (g.type !== "bool" && typeof g.x !== "string")) throw new Error("A gate in the template is malformed.");
+      if (!g || typeof g.id !== "string" || typeof g.name !== "string" || !["rect", "poly", "quad", "interval", "time", "bool", "ellipse"].includes(g.type) || (g.type !== "bool" && typeof g.x !== "string")) throw new Error("A gate in the template is malformed.");
       if (ids.has(g.id)) throw new Error("Duplicate gate id in the template.");
       ids.add(g.id);
       if (g.type === "bool") {
-        if (!BOOL_OPS[g.op] || typeof g.a !== "string" || typeof g.b !== "string") throw new Error("Boolean gate '" + g.name + "' needs an operation and two operand gates.");
+        if ((!BOOL_OPS[g.op] && g.op !== NOT_OP) || typeof g.a !== "string" || typeof g.b !== "string") throw new Error("Boolean gate '" + g.name + "' needs an operation and two operand gates.");
         continue;
       }
       const ok = g.type === "rect" ? g.rect && [g.rect.x0, g.rect.x1, g.rect.y0, g.rect.y1].every(isFinite)
         : g.type === "poly" ? Array.isArray(g.poly) && g.poly.length >= 3 && g.poly.every((p) => Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1]))
         : g.type === "quad" ? g.quad && isFinite(g.quad.sx) && isFinite(g.quad.sy) && [1, 2, 3, 4].includes(g.quad.q)
+          && (!g.quad.rays || (Array.isArray(g.quad.rays) && g.quad.rays.length === 4 && g.quad.rays.every((r) => Array.isArray(r) && isFinite(r[0]) && isFinite(r[1]) && (r[0] || r[1]))))
+        : g.type === "ellipse" ? g.ellipse && [g.ellipse.cx, g.ellipse.cy, g.ellipse.rx, g.ellipse.ry, g.ellipse.angle].every(isFinite) && g.ellipse.rx > 0 && g.ellipse.ry > 0
         : g.interval && isFinite(g.interval.lo) && isFinite(g.interval.hi);
       if (!ok) throw new Error("Gate '" + g.name + "' has invalid geometry.");
+      if (g.adapt && !(g.adapt.range && [g.adapt.x, g.adapt.y, g.adapt.range.x0, g.adapt.range.x1, g.adapt.range.y0, g.adapt.range.y1].every(isFinite))) throw new Error("Gate '" + g.name + "' has invalid density-adapt settings.");
       if (g.type !== "interval" && g.type !== "time" && typeof g.y !== "string") throw new Error("Gate '" + g.name + "' needs a Y channel.");
     }
     for (const g of o.gates) if (g.parent && !ids.has(g.parent)) throw new Error("Gate '" + g.name + "' points at a parent that is not in the template.");
@@ -845,8 +867,347 @@
     };
   }
 
+
+  // ---- geometry- and density-guided gates ----
+  /** True when (x, y) lies inside a rotated ellipse {cx, cy, rx, ry, angle (radians, counter-clockwise from +x)}. */
+  function pointInEllipse(x, y, e) {
+    if (!(e.rx > 0) || !(e.ry > 0)) return false;
+    const c = Math.cos(e.angle || 0), s = Math.sin(e.angle || 0), dx = x - e.cx, dy = y - e.cy;
+    const u = dx * c + dy * s, v = -dx * s + dy * c;
+    return (u * u) / (e.rx * e.rx) + (v * v) / (e.ry * e.ry) <= 1;
+  }
+  /** The outline of an ellipse as n polygon vertices (for drawing and export). */
+  function ellipsePolygon(e, n) {
+    const m = n || 72, c = Math.cos(e.angle || 0), s = Math.sin(e.angle || 0), out = [];
+    for (let i = 0; i < m; i++) {
+      const t = (2 * Math.PI * i) / m, u = e.rx * Math.cos(t), v = e.ry * Math.sin(t);
+      out.push([e.cx + u * c - v * s, e.cy + u * s + v * c]);
+    }
+    return out;
+  }
+
+  /** Four ray directions of a quadrant gate as [dx, dy] in axis units, ordered counter-clockwise from +x: right, up, left, down. */
+  function quadRays(quad) {
+    const r = quad && quad.rays;
+    return Array.isArray(r) && r.length === 4 ? r : [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  }
+  /**
+   * Which quadrant (1 upper-left, 2 upper-right, 3 lower-right, 4 lower-left) a point falls in when the four boundary
+   * rays leave the centre at their own angles. Sectors run counter-clockwise: Q2 between ray 0 and 1, Q1 between 1 and 2,
+   * Q4 between 2 and 3, Q3 between 3 and 0. With the default rays this equals the classic cross.
+   */
+  function quadSector(x, y, quad) {
+    const rays = quadRays(quad), ang = (dx, dy) => (((Math.atan2(dy, dx) * 180) / Math.PI) % 360 + 360) % 360;
+    const a0 = ang(rays[0][0], rays[0][1]), rel = (a) => ((a - a0) % 360 + 360) % 360;
+    const d1 = rel(ang(rays[1][0], rays[1][1])), d2 = rel(ang(rays[2][0], rays[2][1])), d3 = rel(ang(rays[3][0], rays[3][1]));
+    const r = rel(ang(x - quad.sx, y - quad.sy));
+    return r < d1 ? 2 : r < d2 ? 1 : r < d3 ? 4 : 3;
+  }
+  /** Where a ray from (sx, sy) in direction (dx, dy) leaves the box [x0, x1] x [y0, y1], in axis units. */
+  function rayToBox(sx, sy, dx, dy, x0, x1, y0, y1) {
+    let t = Infinity;
+    if (dx > 0) t = Math.min(t, (x1 - sx) / dx); else if (dx < 0) t = Math.min(t, (x0 - sx) / dx);
+    if (dy > 0) t = Math.min(t, (y1 - sy) / dy); else if (dy < 0) t = Math.min(t, (y0 - sy) / dy);
+    if (!isFinite(t) || t < 0) t = 0;
+    return [sx + dx * t, sy + dy * t];
+  }
+
+  /**
+   * Ramer-Douglas-Peucker simplification of a polyline of [x, y] points: keep the end points, find the point farthest
+   * from the chord, and recurse on both halves when that distance exceeds `eps`. Returns a new array.
+   */
+  function rdp(pts, eps) {
+    const n = pts.length;
+    if (n < 3) return pts.map((p) => p.slice());
+    const keep = new Uint8Array(n);
+    keep[0] = keep[n - 1] = 1;
+    const dist = (p, a, b) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], len2 = dx * dx + dy * dy;
+      if (!len2) return Math.hypot(p[0] - a[0], p[1] - a[1]);
+      return Math.abs(dy * p[0] - dx * p[1] + b[0] * a[1] - b[1] * a[0]) / Math.sqrt(len2);
+    };
+    const stack = [[0, n - 1]];
+    while (stack.length) {
+      const [lo, hi] = stack.pop();
+      let far = -1, fd = eps;
+      for (let i = lo + 1; i < hi; i++) { const d = dist(pts[i], pts[lo], pts[hi]); if (d > fd) { fd = d; far = i; } }
+      if (far >= 0) { keep[far] = 1; stack.push([lo, far], [far, hi]); }
+    }
+    return pts.filter((_, i) => keep[i]).map((p) => p.slice());
+  }
+  /** Simplify a closed ring: the ring is cut at its two farthest-apart anchor points so neither end is privileged. */
+  function rdpClosed(ring, eps) {
+    const n = ring.length;
+    if (n < 4) return ring.map((p) => p.slice());
+    let a = 0;
+    for (let i = 1; i < n; i++) if (ring[i][0] < ring[a][0]) a = i;
+    let b = a, bd = -1;
+    for (let i = 0; i < n; i++) { const d = Math.hypot(ring[i][0] - ring[a][0], ring[i][1] - ring[a][1]); if (d > bd) { bd = d; b = i; } }
+    const rot = ring.slice(a).concat(ring.slice(0, a)), k = (b - a + n) % n;
+    const h1 = rdp(rot.slice(0, k + 1), eps), h2 = rdp(rot.slice(k).concat([rot[0]]), eps);
+    return h1.concat(h2.slice(1, -1));
+  }
+
+  /** Convex hull by Andrew's monotone chain. Returns the hull vertices counter-clockwise without repeating the first. */
+  function convexHull(points) {
+    const p = points.filter((q) => isFinite(q[0]) && isFinite(q[1])).map((q) => [q[0], q[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const uniq = p.filter((q, i) => !i || q[0] !== p[i - 1][0] || q[1] !== p[i - 1][1]);
+    if (uniq.length < 3) return uniq;
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lower = [], upper = [];
+    for (const q of uniq) { while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop(); lower.push(q); }
+    for (let i = uniq.length - 1; i >= 0; i--) { const q = uniq[i]; while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop(); upper.push(q); }
+    lower.pop(); upper.pop();
+    return lower.concat(upper);
+  }
+  /** Signed-area magnitude of a polygon (shoelace). */
+  function polygonArea(poly) {
+    let a = 0;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += poly[j][0] * poly[i][1] - poly[i][0] * poly[j][1];
+    return Math.abs(a) / 2;
+  }
+
+  /** Hill-climb on a density grid from the cell under (x, y) (axis units) to the nearest local maximum. Returns {ix, iy, value, x, y}. */
+  function densityPeak(d, x, y) {
+    let ix = Math.min(d.nx - 1, Math.max(0, Math.floor(((x - d.x0) / (d.x1 - d.x0)) * d.nx)));
+    let iy = Math.min(d.ny - 1, Math.max(0, Math.floor(((y - d.y0) / (d.y1 - d.y0)) * d.ny)));
+    for (let guard = 0; guard < d.nx * d.ny; guard++) {
+      let best = d.grid[iy * d.nx + ix], bx = ix, by = iy;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = ix + dx, yy = iy + dy;
+        if (xx < 0 || yy < 0 || xx >= d.nx || yy >= d.ny) continue;
+        const v = d.grid[yy * d.nx + xx];
+        if (v > best) { best = v; bx = xx; by = yy; }
+      }
+      if (bx === ix && by === iy) break;
+      ix = bx; iy = by;
+    }
+    return { ix, iy, value: d.grid[iy * d.nx + ix], x: d.x0 + ((ix + 0.5) / d.nx) * (d.x1 - d.x0), y: d.y0 + ((iy + 0.5) / d.ny) * (d.y1 - d.y0) };
+  }
+  /**
+   * Magnetic density gate: climb from the pointer to the local density peak, then take the closed iso-density contour at
+   * `frac` x the peak density (marching squares) that encloses it, simplified by RDP to at most `maxVertices` vertices.
+   * `d` is a kdeGrid. Returns {poly (axis units), peak: {x, y, value}, level} or null when the pointer is on empty ground.
+   */
+  function magneticContour(d, x, y, frac, maxVertices) {
+    const pk = densityPeak(d, x, y);
+    if (!(pk.value > 0)) return null;
+    const f = Math.min(0.9, Math.max(0.02, frac || 0.2)), level = pk.value * f;
+    const rings = contourRings(d, level);
+    if (!rings.length) return null;
+    const px = pk.ix + 0.5, py = pk.iy + 0.5;
+    let ring = rings.filter((r) => pointInPolygon(px, py, r)).sort((a, b) => polygonArea(a) - polygonArea(b))[0];
+    if (!ring) ring = rings.slice().sort((a, b) => polygonArea(b) - polygonArea(a))[0];
+    const toData = (p) => [d.x0 + (p[0] / d.nx) * (d.x1 - d.x0), d.y0 + (p[1] / d.ny) * (d.y1 - d.y0)];
+    let poly = ring.map(toData);
+    const diag = Math.hypot(d.x1 - d.x0, d.y1 - d.y0), cap = maxVertices || 48;
+    let eps = diag * 0.002;
+    poly = rdpClosed(poly, eps);
+    for (let k = 0; k < 12 && poly.length > cap; k++) { eps *= 1.5; poly = rdpClosed(poly, eps); }
+    if (poly.length < 3) return null;
+    return { poly, peak: { x: pk.x, y: pk.y, value: pk.value }, level };
+  }
+  /**
+   * Per-sample density adapt: the shift (axis units) that re-centres a magnetic polygon on this sample's own density peak.
+   * gate.adapt = {x, y (reference peak), range: {x0, x1, y0, y1}}. xs/ys are the transformed events of the parent population.
+   * The shift is limited to 12% of each axis range so a stray population cannot drag the gate away.
+   */
+  function adaptShift(adapt, xs, ys) {
+    if (!adapt || !adapt.range || xs.length < 200) return [0, 0];
+    const r = adapt.range, d = kdeGrid(xs, ys, r.x0, r.x1, r.y0, r.y1, 64, 64);
+    const pk = densityPeak(d, adapt.x, adapt.y);
+    const lim = (v, span) => Math.max(-0.12 * span, Math.min(0.12 * span, v));
+    return [lim(pk.x - adapt.x, r.x1 - r.x0), lim(pk.y - adapt.y, r.y1 - r.y0)];
+  }
+
+  /**
+   * Valley between the two main modes of a smoothed 1D histogram (bins over [lo, hi]). A mode must reach 8% of the tallest
+   * peak; the valley is the lowest bin between the two tallest modes and must sit below 85% of the lower one.
+   * Returns {x, depth} (x in axis units, depth = valley height / lower mode) or null when the histogram has one mode.
+   */
+  function histogramValley(hist, lo, hi) {
+    const n = hist.length, sm = new Float64Array(n);
+    for (let i = 0; i < n; i++) { let t = 0, c = 0; for (let k = -2; k <= 2; k++) { const j = i + k; if (j >= 0 && j < n) { t += hist[j]; c++; } } sm[i] = t / c; }
+    let max = 0;
+    for (let i = 0; i < n; i++) if (sm[i] > max) max = sm[i];
+    if (!(max > 0)) return null;
+    const peaks = [];
+    for (let i = 1; i < n - 1; i++) {
+      let j = i; while (j < n - 1 && sm[j + 1] === sm[i]) j++;
+      if (sm[i] > sm[i - 1] && sm[i] >= sm[j + 1 > n - 1 ? n - 1 : j + 1] && sm[i] >= 0.08 * max) peaks.push(i);
+    }
+    if (peaks.length < 2) return null;
+    const top = peaks.slice().sort((a, b) => sm[b] - sm[a]).slice(0, 2).sort((a, b) => a - b);
+    let vi = top[0];
+    for (let i = top[0]; i <= top[1]; i++) if (sm[i] < sm[vi]) vi = i;
+    const lower = Math.min(sm[top[0]], sm[top[1]]);
+    if (!(sm[vi] < 0.85 * lower)) return null;
+    return { x: lo + ((vi + 0.5) / n) * (hi - lo), depth: sm[vi] / lower };
+  }
+  /**
+   * One-click negative / positive split of a 1D channel. Order: the density valley between two modes; else the 99th
+   * percentile of a control (`fmoCol`, optionally masked) when one is given; else an Otsu split. Returns {x, method}
+   * with x in the axis (transformed) space, or null when no split can be found.
+   */
+  function autoSplit(col, mask, tf, lo, hi, opts) {
+    opts = opts || {};
+    const v = histogramValley(histogram(col, mask, tf, lo, hi, 128, "mode"), lo, hi);
+    if (v) return { x: v.x, method: "valley" };
+    if (opts.fmoCol) { const q = quantile(opts.fmoCol, opts.fmoMask || null, 0.99); if (isFinite(q)) return { x: tf(q), method: "fmo" }; }
+    const t = autoThreshold(col, opts.cofactor);
+    return isFinite(t) ? { x: tf(t), method: "otsu" } : null;
+  }
+
+  /**
+   * Stain Index of one channel (Maecker et al. 2004, doi:10.1002/cyto.a.20092): SI = (MFI_pos - MFI_neg) / (2 x rSD_neg), with
+   * medians for MFI and rSD = 1.4826 x MAD of the negative events. Positive and negative are split at `threshold` (raw units),
+   * or by an Otsu split when it is omitted. Returns {si, threshold, nPos, nNeg, mfiPos, mfiNeg, rsdNeg}; si is NaN with fewer than 30 events on a side.
+   */
+  function channelStainIndex(col, mask, threshold, cofactor) {
+    const th = isFinite(threshold) ? threshold : autoThreshold(sortedValues(col, mask), cofactor);
+    const out = { si: NaN, threshold: th, nPos: 0, nNeg: 0, mfiPos: NaN, mfiNeg: NaN, rsdNeg: NaN };
+    if (!isFinite(th)) return out;
+    const pos = [], neg = [];
+    for (let i = 0; i < col.length; i++) { if (mask && !mask[i]) continue; const x = col[i]; if (!isFinite(x)) continue; (x >= th ? pos : neg).push(x); }
+    out.nPos = pos.length; out.nNeg = neg.length;
+    if (pos.length < 30 || neg.length < 30) return out;
+    pos.sort((a, b) => a - b); neg.sort((a, b) => a - b);
+    const rp = robustScale(pos), rn = robustScale(neg);
+    out.mfiPos = rp.median; out.mfiNeg = rn.median; out.rsdNeg = rn.rsd;
+    if (rn.rsd > 0) out.si = (rp.median - rn.median) / (2 * rn.rsd);
+    return out;
+  }
+
+  /**
+   * Flow anomaly scan on file load: events per time bin (50 bins) and the rolling median of each fluorescence channel.
+   * A bin is flagged when its event rate is below half or above twice the median rate, or when a channel median moves
+   * more than 5 robust SDs (1.4826 x MAD of the bin medians, never less than 25% of that channel's rSD) from its typical value in at least two neighbouring bins.
+   * `chans`: [{name, col}]. Returns {flag, bins (flagged indices), nb, lo, hi, keep: {lo, hi} | null, reasons[]}; null for a run under 500 events.
+   */
+  function flowAnomaly(timeCol, chans, nb) {
+    const n = timeCol.length, B = nb || 50;
+    if (n < 500) return null;
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < n; i++) { const t = timeCol[i]; if (t < lo) lo = t; if (t > hi) hi = t; }
+    if (!(hi > lo)) return null;
+    const w = (hi - lo) / B, binOf = (t) => Math.min(B - 1, Math.floor((t - lo) / w));
+    const rate = new Array(B).fill(0);
+    for (let i = 0; i < n; i++) rate[binOf(timeCol[i])]++;
+    const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : NaN; };
+    const mr = med(rate), flagged = new Array(B).fill(false), reasons = new Set();
+    for (let b = 0; b < B; b++) if (mr > 0 && (rate[b] < 0.5 * mr || rate[b] > 2 * mr)) { flagged[b] = true; reasons.add("event rate"); }
+    for (const ch of chans || []) {
+      const bins = Array.from({ length: B }, () => []);
+      for (let i = 0; i < n; i++) { const v = ch.col[i]; if (isFinite(v)) bins[binOf(timeCol[i])].push(v); }
+      const bm = bins.map((b) => (b.length >= 20 ? med(b) : NaN)), ok = bm.filter(isFinite);
+      if (ok.length < 10) continue;
+      const m = med(ok), mad = med(ok.map((v) => Math.abs(v - m)));
+      const all = sortedValues(ch.col, null), rs = robustScale(all).rsd;
+      const tol = 5 * Math.max(1.4826 * mad, 0.25 * (rs > 0 ? rs : 0));
+      if (!(tol > 0)) continue;
+      // A drifting or stepping channel moves several neighbouring bins; a lone bin is more often noise in a bimodal channel.
+      const far = bm.map((v) => isFinite(v) && Math.abs(v - m) > tol);
+      for (let b = 0; b < B; b++) if (far[b] && ((b > 0 && far[b - 1]) || (b < B - 1 && far[b + 1]))) { flagged[b] = true; reasons.add(ch.name + " median"); }
+    }
+    const bins = [];
+    flagged.forEach((f, b) => { if (f) bins.push(b); });
+    let best = [0, -1], start = -1;
+    for (let b = 0; b <= B; b++) {
+      if (b < B && !flagged[b]) { if (start < 0) start = b; }
+      else if (start >= 0) { if (b - 1 - start > best[1] - best[0]) best = [start, b - 1]; start = -1; }
+    }
+    const keep = best[1] >= best[0] ? { lo: lo + best[0] * w, hi: lo + (best[1] + 1) * w } : null;
+    return { flag: bins.length > 0, bins, nb: B, lo, hi, keep, reasons: Array.from(reasons), rate };
+  }
+
+  // ---- derived formula columns ----
+  /**
+   * Evaluate an arithmetic formula over named values. Grammar: numbers, [Reference], + - * / ^, unary minus, parentheses and
+   * the functions log2, log10, ln, sqrt, abs. `resolve(name)` returns the number behind a [Reference]. Division by zero and
+   * unknown references give NaN; a syntax error throws. No eval is used.
+   */
+  function formulaEval(expr, resolve) {
+    const src = String(expr || ""), toks = [];
+    for (let i = 0; i < src.length;) {
+      const c = src[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === "[") { const j = src.indexOf("]", i + 1); if (j < 0) throw new Error("Missing ] in the formula."); toks.push({ t: "ref", v: src.slice(i + 1, j).trim() }); i = j + 1; continue; }
+      const m = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(src.slice(i));
+      if (m) { toks.push({ t: "num", v: parseFloat(m[0]) }); i += m[0].length; continue; }
+      const f = /^[a-z][a-z0-9]*/i.exec(src.slice(i));
+      if (f) { toks.push({ t: "fn", v: f[0].toLowerCase() }); i += f[0].length; continue; }
+      if ("+-*/^()".includes(c)) { toks.push({ t: c }); i++; continue; }
+      throw new Error("Unexpected \u201c" + c + "\u201d in the formula.");
+    }
+    if (!toks.length) throw new Error("The formula is empty.");
+    const FN = { log2: Math.log2, log10: Math.log10, ln: Math.log, sqrt: Math.sqrt, abs: Math.abs };
+    let p = 0;
+    const peek = () => (toks[p] ? toks[p].t : null);
+    const expect = (t) => { if (peek() !== t) throw new Error("Expected " + t + " in the formula."); p++; };
+    function sum() { let v = prod(); while (peek() === "+" || peek() === "-") { const o = toks[p++].t; const r = prod(); v = o === "+" ? v + r : v - r; } return v; }
+    function prod() { let v = unary(); while (peek() === "*" || peek() === "/") { const o = toks[p++].t; const r = unary(); v = o === "*" ? v * r : (r === 0 ? NaN : v / r); } return v; }
+    function unary() { if (peek() === "-") { p++; return -unary(); } if (peek() === "+") { p++; return unary(); } return pow(); }
+    function pow() { const b = atom(); if (peek() === "^") { p++; return Math.pow(b, unary()); } return b; }
+    function atom() {
+      const k = toks[p];
+      if (!k) throw new Error("The formula ends too early.");
+      if (k.t === "num") { p++; return k.v; }
+      if (k.t === "ref") { p++; const v = resolve(k.v); return typeof v === "number" ? v : NaN; }
+      if (k.t === "fn") { p++; if (!FN[k.v]) throw new Error("Unknown function " + k.v + "."); expect("("); const v = sum(); expect(")"); return FN[k.v](v); }
+      if (k.t === "(") { p++; const v = sum(); expect(")"); return v; }
+      throw new Error("Unexpected " + k.t + " in the formula.");
+    }
+    const v = sum();
+    if (p < toks.length) throw new Error("Unexpected " + toks[p].t + " in the formula.");
+    return isFinite(v) ? v : NaN;
+  }
+  /** Names of the [References] in a formula, without the :suffix. */
+  function formulaRefs(expr) {
+    const out = [], re = /\[([^\]]*)\]/g;
+    let m;
+    while ((m = re.exec(String(expr || "")))) out.push(m[1].trim());
+    return out;
+  }
+  /**
+   * Derived columns for a batch. rowsByTube: Map tubeName -> that tube's tubeRows. defs: [{name, kind, expr, control?}].
+   * A [Gate] reference is the gate's event count; [Gate:pct] its % of parent, [Gate:total] % of total, [Gate:mfi] its median
+   * MFI, [Gate:gmfi] its geometric MFI. kind "fold" divides the formula value of each sample by the control sample's.
+   * Returns {names, rows: [{sample, values: {name: number}}]}.
+   */
+  function derivedColumns(tubeNames, rowsByTube, defs) {
+    const KEY = { pct: "pctParent", total: "pctTotal", mfi: "median", gmfi: "gmean", events: "events" };
+    const valueOf = (tube, ref) => {
+      const rows = rowsByTube.get(tube) || [];
+      let name = ref, key = "events";
+      const i = ref.lastIndexOf(":");
+      if (i > 0 && KEY[ref.slice(i + 1).trim().toLowerCase()]) { name = ref.slice(0, i).trim(); key = KEY[ref.slice(i + 1).trim().toLowerCase()]; }
+      const r = rows.find((q) => q.gate === name);
+      return r && r.ok !== false ? r[key] : NaN;
+    };
+    const base = {};
+    for (const d of defs) {
+      base[d.name] = {};
+      for (const t of tubeNames) base[d.name][t] = formulaEval(d.expr, (ref) => valueOf(t, ref));
+    }
+    const out = tubeNames.map((t) => ({ sample: t, values: {} }));
+    for (const d of defs) {
+      const ctrl = d.kind === "fold" ? base[d.name][d.control] : NaN;
+      out.forEach((r) => { r.values[d.name] = d.kind === "fold" ? (ctrl > 0 && isFinite(base[d.name][r.sample]) ? base[d.name][r.sample] / ctrl : NaN) : base[d.name][r.sample]; });
+    }
+    return { names: defs.map((d) => d.name), rows: out };
+  }
+  /**
+   * Absolute cell concentration from counting beads: cells / uL = (cell events / bead events) x (beads added per sample) /
+   * (sample volume in uL). `beadsAdded` is the number of beads in the volume of bead suspension added. Returns the formula text.
+   */
+  function absoluteCountExpr(cellGate, beadGate, beadsAdded, sampleUl) {
+    return "[" + cellGate + "] / [" + beadGate + "] * " + (+beadsAdded) + " / " + (+sampleUl);
+  }
+
   XK.fcsGate = { DEFAULT_COFACTOR, SUBSAMPLE_ABOVE, KINDS, transformFn, inverseFn, axisTicks, axisView, fmtLinear, quantile, sortedValues,
-    subsampleIndices, pointInPolygon, applyGate, gateMasks, booleanOp, boolLabel, BOOL_OPS, channelStats, robustScale, stainIndex, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid, kdeGrid, contourRings, CONTOUR_LEVELS, ridgeOffsets,
+    subsampleIndices, pointInPolygon, applyGate, gateMasks, booleanOp, boolLabel, BOOL_OPS, NOT_OP, channelStats, robustScale, stainIndex, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid, kdeGrid, contourRings, CONTOUR_LEVELS, ridgeOffsets,
     contourSegments, histogram, autoThreshold, spilloverFromSingleStains, spilloverSpreadingMatrix, ssmCSV, mapTemplate, compToJSON, compFromJSON, templateToJSON, templateFromJSON, templateParse,
-    batchCSV, simulateTube, demoDatasets, TEMPLATE_SCHEMA, COMP_SCHEMA };
+    batchCSV, simulateTube, demoDatasets, TEMPLATE_SCHEMA, COMP_SCHEMA,
+    pointInEllipse, ellipsePolygon, quadRays, quadSector, rayToBox, rdp, rdpClosed, convexHull, polygonArea, densityPeak, magneticContour, adaptShift,
+    histogramValley, autoSplit, channelStainIndex, flowAnomaly, formulaEval, formulaRefs, derivedColumns, absoluteCountExpr };
 })(typeof globalThis !== "undefined" ? globalThis : this);

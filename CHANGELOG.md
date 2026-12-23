@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.11.0 (2026-12-23)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) gains density-guided gating behind one compact Draw gate menu: a Magnetic Density gate that snaps to the local density peak and follows an iso-density contour (optional per-sample re-centring), a Freehand Lasso simplified by Ramer&ndash;Douglas&ndash;Peucker, a rotatable Ellipse, a Flexible Quadrant with draggable arm angles, a 1D Bisector with automatic valley split, cluster-to-gate convex hulls from the SOM and a one-click Complement (NOT). Bench additions: an all-channel histogram strip, marginal histograms, per-channel Stain Index, a Flow Anomaly badge with one-click time trimming, derived formula columns (ratios, bead-calibrated cells per &micro;L, fold change) that send to Barplot and Stat Test, and keyboard shortcuts (press ? for the list).
+
 ## 5.10.0 (2026-12-23)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) is reorganised into five task workspaces (Gate &amp; Plot, QC &amp; Comp, Fit, High-Dim, Figure Studio) with plot-type pills and three new views (Zebra, KDE heatmap, CDF, Time Kinetics). QC &amp; Comp adds an N &times; N pairwise channel matrix, an SSM heatmap and event-rate QC. Figure Studio lays out a gating strip, a gating tree or a synchronised sample matrix at 85, 115 or 175 mm, with Marker (Fluorochrome) labels, in-plot gate statistics, panel letters, SVG and 600 dpi PNG export, a hand-off to the Figure Assembler and a copyable MIFlowCyt methods and figure legend.
