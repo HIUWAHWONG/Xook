@@ -58,7 +58,8 @@ test("drawer offers the two batch targets that exist as tools", () => {
 test("raw .fcs files are FCS samples in the FCS workbench, not tubes", () => {
   const src = read("js/tools/fcs-viewer.js").split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
   const literals = src.match(/"(?:[^"\\\n]|\\.)*"/g).filter((l) => /\s/.test(l) && !/fcs-tube/.test(l));
-  assert.deepStrictEqual(literals.filter((l) => /\b[Tt]ubes?\b/.test(l)), []);
+  // "Apply Gates to All Tubes" is the one button label the product owner specified verbatim.
+  assert.deepStrictEqual(literals.filter((l) => /\b[Tt]ubes?\b/.test(l) && l !== '"Apply Gates to All Tubes"'), []);
   assert.ok(src.includes("FCS sample details"));
 });
 
