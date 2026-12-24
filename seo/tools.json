@@ -528,7 +528,8 @@
    "biochem-sim",
    "figure-assembler",
    "stat-test",
-   "survival-analysis"
+   "survival-analysis",
+   "assay-plate-workbench"
   ],
   "title": "IC50 / EC50 Calculator with 4PL Dose-Response Curve Fit | Xook",
   "description": "Fit a four-parameter dose-response curve to your data: IC50 or EC50, Hill slope, top and bottom plateaus, with the curve plotted and exportable.",
@@ -1282,7 +1283,8 @@
   "related": [
    "liquid-handler",
    "plate-map-designer",
-   "plate-reader-analyzer"
+   "plate-reader-analyzer",
+   "assay-plate-workbench"
   ],
   "method": "<p>The mean of the wells labelled B is subtracted from every other well. Wells sharing a label are replicates and are summarised as mean, SD and %CV on the blanked values. Standards (labelled with a number) feed a quick calibration line, and with a control group chosen every group is also shown as a percentage of the control mean.</p>",
   "faq": [
@@ -1676,7 +1678,8 @@
    "plate-reader-parser",
    "robot-protocol-compiler",
    "liquid-class-tuner",
-   "plate-reader-analyzer"
+   "plate-reader-analyzer",
+   "assay-plate-workbench"
   ],
   "guideTitle": "Designing a plate map that survives analysis",
   "guide": "<p>A plate map is the record that lets a reading be turned back into an experiment, so it is worth five minutes before the first pipette goes in.</p>\n<h3>Controls and blanks first</h3>\n<p>Place at least <b>two blanks</b> (medium or buffer treated exactly like the samples), a <b>negative</b> (vehicle only) and a <b>positive</b> control on every plate, not one plate per experiment. The blank is subtracted from every well, the negative defines baseline, and the positive tells you the assay worked at all.</p>\n<h3>Replicates and the edge</h3>\n<ul>\n<li><b>Triplicates beat duplicates.</b> Two wells cannot tell you which one is the outlier.</li>\n<li><b>Edge wells evaporate faster</b> and sit at a different temperature. Fill the outer ring of a long incubation with buffer, or keep controls out of it, rather than letting a dose-response curve run into it.</li>\n<li><b>Do not run a dilution series in plate order only.</b> A gradient from left to right is confounded with any drift across the plate, so put replicates of one series in different rows, or reverse the direction on a repeat plate.</li>\n</ul>\n<h3>Volumes</h3>\n<p>Check the volume against the well: about 200 &micro;L for a standard 96-well plate and about 100 &micro;L in practice for a 384-well plate. Below 1&ndash;2 &micro;L most pipettes are not accurate, so make an intermediate dilution rather than pipetting a tiny volume. Prepare each solution with 10% extra, as the summary shows.</p>\n<h3>From map to robot</h3>\n<p>The CSV and JSON worklists list every transfer. For the dilutions themselves use the <a href=\"serial-dilution-calculator\">serial dilution calculator</a>, then rehearse the run in the <a href=\"liquid-handler-calculator\">liquid handler simulator</a>; when the plate comes back from the reader, the <a href=\"plate-reader-parser-calculator\">plate reader parser</a> reads it into the same layout.</p>",
@@ -1843,7 +1846,8 @@
    "robot-protocol-compiler",
    "fcs-viewer",
    "stat-test",
-   "roc-auc"
+   "roc-auc",
+   "assay-plate-workbench"
   ],
   "guideTitle": "From plate reader export to the next robot step",
   "guide": "<p>A plate reader gives a grid of numbers. What you need is the blanked signal, a standard curve you can trust and a list of the wells to act on.</p>\n<h3>Before you fit</h3>\n<ul>\n<li><b>Map every well.</b> Blanks, standards (with their concentrations), controls and named samples; replicates share a name.</li>\n<li><b>Run standards in duplicate or triplicate</b> and spread them across the range you need to measure.</li>\n</ul>\n<h3>After you fit</h3>\n<ul>\n<li><b>Look at R&sup2; and at the recovery of each standard.</b> A high R&sup2; can hide a standard that is 30% off.</li>\n<li><b>Check the flagged wells on the plate view</b> before you trust a mean.</li>\n<li><b>Dilute and re-read</b> samples outside the range of the standards.</li>\n</ul>\n<h3>Closing the loop</h3>\n<p>Pick the wells you want (a hit threshold, a minimum concentration, or the outliers to re-measure) and send the worklist to the robot protocol compiler.</p>",
@@ -2086,7 +2090,8 @@
    "doseresponse",
    "survival-analysis",
    "roc-auc",
-   "wb-gel-workbench"
+   "wb-gel-workbench",
+   "assay-plate-workbench"
   ],
   "guideTitle": "A short decision path for choosing a test",
   "guide": "<h3>Start from the design, not the P value</h3><p>Decide first whether the groups are independent or paired, and how many there are. Independent groups with one measurement per subject use the unpaired family; the same subject measured twice or matched animals use the paired family; two factors crossed with each other need a two-way analysis. Choosing the test after seeing which one gives the smaller P value inflates the false-positive rate.</p><h3>Then look at the data</h3><p>Plot every point. Check whether each group is roughly symmetric, whether any value sits far from the rest and whether the spreads are similar. The Shapiro&ndash;Wilk and Brown&ndash;Forsythe results on this page support that look but cannot replace it, particularly with fewer than eight values per group.</p><h3>Correct for the number of questions</h3><p>Every extra comparison raises the chance of at least one false positive. Run one omnibus test, then use a post-hoc procedure that adjusts for the number of comparisons: Tukey for all pairs, Dunnett against a control, Games&ndash;Howell when variances differ and Dunn for ranks. Report the adjusted P values, the test and n per group.</p>",
@@ -2366,7 +2371,8 @@
    "lab-flow",
    "liquid-handler",
    "plate-map-designer",
-   "robot-protocol-compiler"
+   "robot-protocol-compiler",
+   "assay-plate-workbench"
   ]
  },
  "wb-gel-workbench": {
@@ -2419,6 +2425,62 @@
    "stat-test",
    "blot-composer",
    "stdcurve"
+  ]
+ },
+ "assay-plate-workbench": {
+  "h1": "96-Well Assay &amp; IC50 Suite: Plate Layout, Normalisation &amp; 4PL Fit",
+  "title": "96-Well Plate Assay & IC50 Fitting Workflow | Xook",
+  "description": "Paint a 96-well plate and its serial dilution, paste the plate reader matrix, normalise to blank and vehicle, then fit four-parameter logistic IC50 curves with Hill slope and r-squared, in your browser.",
+  "methodTitle": "How the three steps are calculated",
+  "method": "<p><b>Step 1, layout and dilutions.</b> Wells are marked Blank, Negative control (vehicle or untreated), Positive control (kill control) or Sample with a compound name and a concentration. For a series with a constant fold, each tube supplies the next: the last tube needs only what its wells draw plus a 10% allowance, and every earlier tube needs that plus the transfer to the next tube, which is the volume of the next tube divided by the fold. The top tube is made from the stock. A series that is not a constant fold is made tube by tube from the stock.</p><p><b>Step 2, normalisation.</b> The mean of the blank wells is subtracted from every well. The vehicle level is the mean blanked signal of the Negative wells and is 100%. Each sample well becomes (well &minus; blank) / (vehicle &minus; blank) &times; 100. If you tick the kill control as 0%, the percentage is (well &minus; kill) / (vehicle &minus; kill) &times; 100 with both levels blanked. When vehicle and kill wells are both present the page reports Z&prime; = 1 &minus; 3 (SD<sub>vehicle</sub> + SD<sub>kill</sub>) / |mean<sub>vehicle</sub> &minus; mean<sub>kill</sub>| (Zhang, Chung &amp; Oldenburg, <i>J. Biomol. Screen.</i> 4, 67&ndash;73, 1999).</p><p><b>Step 3, curve fit.</b> <code>y = bottom + (top &minus; bottom) / (1 + (IC<sub>50</sub>/x)<sup>hill</sup>)</code> is fitted to every individual reading of each compound by unweighted nonlinear least squares, with the 95% interval taken on log<sub>10</sub>(IC<sub>50</sub>). The fit has been compared with <code>scipy.optimize.curve_fit</code> on the same data.</p><p class=\"note\">Scope: the percentages assume the reader signal falls as the effect rises and stays inside the linear range. An IC<sub>50</sub> outside the tested doses is an extrapolation.</p>",
+  "faq": [
+   [
+    "Does my plate data leave the browser?",
+    "No. The layout, the readings and the fits are calculated on your device. The layout is kept in this browser so that Step 2 can use it, and nothing is uploaded."
+   ],
+   [
+    "Which wells are the 100% level?",
+    "The wells you mark as Negative control, which should be the vehicle (for example DMSO at the same final percentage) or untreated cells. Mark at least three, because every percentage on the plate is divided by their mean."
+   ],
+   [
+    "What is the blank for?",
+    "Blank wells hold medium and reagent but no cells. Their mean reading is background, so it is subtracted from every well, including the controls, before any percentage is calculated. If no wells are marked blank, nothing is subtracted and the page says so."
+   ],
+   [
+    "When should I use the kill control as 0%?",
+    "When the signal of a fully killed well is clearly above the blank, so that 0% should mean that level rather than the blank. Tick the box in Step 2 and the percentages are rescaled between the kill control and the vehicle. It is optional, and the default is the blank-subtracted percentage of the vehicle."
+   ],
+   [
+    "What does Z&prime; tell me?",
+    "It describes the separation between the vehicle and kill control wells on this plate: 1 is a perfect window, 0.5 or more is usually considered robust, and a value below zero means the two overlap. It says nothing about any compound."
+   ],
+   [
+    "How are the serial dilution volumes worked out?",
+    "Backwards from the last tube. Each tube must hold what its wells will draw, with a 10% allowance, plus the volume that makes the next tube at its concentration. The top tube is made from the stock concentration you enter. A transfer below about 2 &micro;L is flagged because most pipettes are not accurate there."
+   ],
+   [
+    "Why does the 4PL fit say an IC50 lies outside the tested doses?",
+    "Because the curve has not reached a plateau on one side, so the half-way point is extrapolated. Add doses at that end of the series instead of relying on the number, or hold a plateau at a value you can justify."
+   ],
+   [
+    "How many doses do I need?",
+    "Six or more, spaced evenly on a log scale, with the highest dose giving close to full effect and the lowest close to none. Eight points in triplicate, as in the example, is a common design."
+   ],
+   [
+    "Does it test whether two IC50 values differ?",
+    "No. It fits each compound separately and gives a confidence interval for each IC50. Overlapping intervals are not a formal test, and a comparison of curves needs a model that fits them together."
+   ]
+  ],
+  "guideTitle": "A short routine for a cell viability IC50 plate",
+  "guide": "<p>An IC50 is a summary of a curve, and the curve is only as good as the plate it came from. The routine below goes from the layout to the number, and the suite keeps each step on one page so the layout you paint is the layout the readings are mapped through.</p><h3>Designing the plate</h3><ul><li><b>Keep controls on the plate.</b> Vehicle wells at the same final solvent concentration as the compounds, a kill control, and a few blank wells with medium and reagent only.</li><li><b>Use replicates in rows, doses in columns.</b> Triplicate wells of one dose side by side make the spread visible at a glance, and a constant fold between columns makes the dilution simple.</li><li><b>Mind the edges.</b> The outer wells often evaporate faster and read differently. Fill them with medium, or put controls there deliberately and say so.</li><li><b>Cover the range.</b> Choose the top dose so that the effect is nearly complete and the lowest so that it is nearly absent. Three-fold steps over eight points span about four logs.</li></ul><h3>Preparing the doses</h3><ul><li><b>Serial transfer saves stock but compounds pipetting error</b> down the series, so mix each tube properly and change the tip at every step.</li><li><b>Keep the solvent constant.</b> Dilute in medium that already contains the vehicle at the final percentage, or add vehicle to the diluent so that no well sees more solvent than another.</li></ul><h3>Reading and normalising</h3><ul><li><b>Read in the linear range.</b> A signal that saturates in the vehicle wells compresses the top of the curve and moves the IC50.</li><li><b>Check the controls first.</b> If the vehicle wells vary by more than about 15% or the kill control is not far from the vehicle, no fit will rescue the plate.</li><li><b>Say how you normalised.</b> Percent of vehicle after blank subtraction is a different number from a rescaling between kill and vehicle, and a paper should state which was used.</li></ul><h3>Fitting</h3><ul><li><b>Look at the curve, not only the table.</b> A confidence interval much wider than the dose range, or a Hill slope far from 1, usually means a plateau is missing.</li><li><b>Report the interval and n.</b> An IC50 without a confidence interval or the number of independent experiments says little, and technical replicates on one plate are not independent experiments.</li></ul>",
+  "scenario": "<p>You have two compounds to rank on a cell line. In Step 1 you paint three rows per compound over eight 3-fold steps, a vehicle column, a kill column and a blank column, and read off the tube volumes. After the plate is read you paste the grid in Step 2, check the vehicle CV and Z&prime;, and send the percentages on. Step 3 returns an IC50 with its interval, the Hill slope and r&sup2; for each compound, and the figure to export.</p>",
+  "related": [
+   "plate-map-designer",
+   "doseresponse",
+   "plate-reader-parser",
+   "plate-reader-analyzer",
+   "solution-dilution",
+   "stat-test"
   ]
  }
 }

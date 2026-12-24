@@ -2980,3 +2980,7 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .ws-table th { color: var(--muted); font-weight: 600; }
 .ws-note { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
 @media (max-width: 560px) { .ws-step { padding: 6px 10px 6px 6px; } .ws-label { max-width: 11ch; overflow: hidden; text-overflow: ellipsis; } }
+.ws-table th { text-transform: none; }
+.ws-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 0 0 12px; min-width: 0; }
+.ws-sub { margin: 14px 0 6px; font-size: 14px; }
+.ws-design { min-width: 0; margin: 0 0 12px; }

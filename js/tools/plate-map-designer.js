@@ -348,6 +348,7 @@
 
       function refreshOutputs() {
         const sum = P.summary(plate);
+        if (P.rememberPlate) P.rememberPlate(plate);
         steps = P.stepperSteps(plate, { by: stepBySel.value });
         undoBtn.disabled = !history.length;
         const empty = !sum.wellsUsed;

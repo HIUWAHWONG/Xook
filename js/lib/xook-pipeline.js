@@ -22,6 +22,7 @@
     "protein-samples": { carries: "concentration", label: "Protein concentrations" },
     "serial-dilution": { carries: "concentration", label: "Dilution series" },
     "dose-series": { carries: "concentration", label: "Dose series" },
+    "assay-grid": { carries: "table", label: "Normalised responses by dose" },
     "pcr-conditions": { carries: "protocol", label: "PCR conditions" },
     "pcr-mix": { carries: "protocol", label: "PCR master mix" },
     "thermal-profile": { carries: "protocol", label: "Thermal cycling profile" },

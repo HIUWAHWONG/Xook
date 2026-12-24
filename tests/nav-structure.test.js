@@ -53,13 +53,13 @@ test("the suite page keeps the molarity, percent and recipe search terms of the 
   assert.ok(title.length >= 30 && title.length <= 65, title);
 });
 
-test("workbenches: two built suites, two coming soon with no page, no route and no sitemap entry", () => {
+test("workbenches: four suites, all built; a suite marked not ready would have no page, no route and no sitemap entry", () => {
   global.globalThis.XK = global.globalThis.XK || {};
   delete require.cache[require.resolve("../js/lib/workbenches.js")];
   require("../js/lib/workbenches.js");
   const W = globalThis.XK.workbenches;
   assert.deepStrictEqual(W.list.map((w) => w.title), ["Flow Cytometry Suite", "Plasmid & Cloning Suite", "Western Blot & Gel Suite", "96-Well Assay & IC50 Suite"]);
-  assert.deepStrictEqual(W.list.map((w) => w.ready), [true, true, true, false]);
+  assert.deepStrictEqual(W.list.map((w) => w.ready), [true, true, true, true]);
   const X = loadManifest(), ids = X.toolManifest.map((t) => t.id);
   for (const w of W.list.filter((x) => x.ready)) {
     assert.ok(ids.includes(w.id), w.id);

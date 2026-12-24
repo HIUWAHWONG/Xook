@@ -2,9 +2,51 @@
 
 > Free, private calculators and tools for the lab bench.
 
-78 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
+79 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
 
 # Tools
+
+## 96-Well Assay & IC50 Suite
+
+URL: https://xook.uk/assay-plate-workbench
+Category: Proteins, Assays & Plots
+
+Paint a 96-well plate and its dilution series, normalise a plate reader matrix to blank and vehicle, and fit 4PL IC50 curves.
+
+How it is calculated: Step 1, layout and dilutions. Wells are marked Blank, Negative control (vehicle or untreated), Positive control (kill control) or Sample with a compound name and a concentration. For a series with a constant fold, each tube supplies the next: the last tube needs only what its wells draw plus a 10% allowance, and every earlier tube needs that plus the transfer to the next tube, which is the volume of the next tube divided by the fold. The top tube is made from the stock. A series that is not a constant fold is made tube by tube from the stock. Step 2, normalisation. The mean of the blank wells is subtracted from every well. The vehicle level is the mean blanked signal of the Negative wells and is 100%. Each sample well becomes (well − blank) / (vehicle − blank) × 100. If you tick the kill control as 0%, the percentage is (well − kill) / (vehicle − kill) × 100 with both levels blanked. When vehicle and kill wells are both present the page reports Z′ = 1 − 3 (SD_vehicle + SD_kill) / |mean_vehicle − mean_kill| (Zhang, Chung & Oldenburg, J. Biomol. Screen. 4, 67–73, 1999). Step 3, curve fit. y = bottom + (top − bottom) / (1 + (IC_50/x)^hill) is fitted to every individual reading of each compound by unweighted nonlinear least squares, with the 95% interval taken on log_10(IC_50). The fit has been compared with scipy.optimize.curve_fit on the same data. Scope: the percentages assume the reader signal falls as the effect rises and stays inside the linear range. An IC_50 outside the tested doses is an extrapolation.
+
+Used for: 96 well plate assay workflow ic50 ec50 dose response 4pl four parameter logistic hill slope plate layout serial dilution drug screen cell viability blank vehicle control normalization plate reader absorbance luminescence fluorescence z prime
+
+Q: Does my plate data leave the browser?
+A: No. The layout, the readings and the fits are calculated on your device. The layout is kept in this browser so that Step 2 can use it, and nothing is uploaded.
+
+Q: Which wells are the 100% level?
+A: The wells you mark as Negative control, which should be the vehicle (for example DMSO at the same final percentage) or untreated cells. Mark at least three, because every percentage on the plate is divided by their mean.
+
+Q: What is the blank for?
+A: Blank wells hold medium and reagent but no cells. Their mean reading is background, so it is subtracted from every well, including the controls, before any percentage is calculated. If no wells are marked blank, nothing is subtracted and the page says so.
+
+Q: When should I use the kill control as 0%?
+A: When the signal of a fully killed well is clearly above the blank, so that 0% should mean that level rather than the blank. Tick the box in Step 2 and the percentages are rescaled between the kill control and the vehicle. It is optional, and the default is the blank-subtracted percentage of the vehicle.
+
+Q: What does Z′ tell me?
+A: It describes the separation between the vehicle and kill control wells on this plate: 1 is a perfect window, 0.5 or more is usually considered robust, and a value below zero means the two overlap. It says nothing about any compound.
+
+Q: How are the serial dilution volumes worked out?
+A: Backwards from the last tube. Each tube must hold what its wells will draw, with a 10% allowance, plus the volume that makes the next tube at its concentration. The top tube is made from the stock concentration you enter. A transfer below about 2 µL is flagged because most pipettes are not accurate there.
+
+Q: Why does the 4PL fit say an IC50 lies outside the tested doses?
+A: Because the curve has not reached a plateau on one side, so the half-way point is extrapolated. Add doses at that end of the series instead of relying on the number, or hold a plateau at a value you can justify.
+
+Q: How many doses do I need?
+A: Six or more, spaced evenly on a log scale, with the highest dose giving close to full effect and the lowest close to none. Eight points in triplicate, as in the example, is a common design.
+
+Q: Does it test whether two IC50 values differ?
+A: No. It fits each compound separately and gives a confidence interval for each IC50. Overlapping intervals are not a formal test, and a comparison of curves needs a model that fits them together.
+
+At the bench: You have two compounds to rank on a cell line. In Step 1 you paint three rows per compound over eight 3-fold steps, a vehicle column, a kill column and a blank column, and read off the tube volumes. After the plate is read you paste the grid in Step 2, check the vehicle CV and Z′, and send the percentages on. Step 3 returns an IC50 with its interval, the Hill slope and r² for each compound, and the figure to export.
+
+A short routine for a cell viability IC50 plate: An IC50 is a summary of a curve, and the curve is only as good as the plate it came from. The routine below goes from the layout to the number, and the suite keeps each step on one page so the layout you paint is the layout the readings are mapped through. Designing the plate Keep controls on the plate. Vehicle wells at the same final solvent concentration as the compounds, a kill control, and a few blank wells with medium and reagent only. Use replicates in rows, doses in columns. Triplicate wells of one dose side by side make the spread visible at a glance, and a constant fold between columns makes the dilution simple. Mind the edges. The outer wells often evaporate faster and read differently. Fill them with medium, or put controls there deliberately and say so. Cover the range. Choose the top dose so that the effect is nearly complete and the lowest so that it is nearly absent. Three-fold steps over eight points span about four logs. Preparing the doses Serial transfer saves stock but compounds pipetting error down the series, so mix each tube properly and change the tip at every step. Keep the solvent constant. Dilute in medium that already contains the vehicle at the final percentage, or add vehicle to the diluent so that no well sees more solvent than another. Reading and normalising Read in the linear range. A signal that saturates in the vehicle wells compresses the top of the curve and moves the IC50. Check the controls first. If the vehicle wells vary by more than about 15% or the kill control is not far from the vehicle, no fit will rescue the plate. Say how you normalised. Percent of vehicle after blank subtraction is a different number from a rescaling between kill and vehicle, and a paper should state which was used. Fitting Look at the curve, not only the table. A confidence interval much wider than the dose range, or a Hill slope far from 1, usually means a plateau is missing. Report the interval and n. An IC50 without a confidence interval or the number of independent experiments says little, and technical replicates on one plate are not independent experiments.
 
 ## Acid & base molarity
 

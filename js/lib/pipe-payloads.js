@@ -315,6 +315,11 @@
   }
   /** Dose-response grid text: a dose column and one response column; a replicate sits on its own row. */
   function doseresponseFill(p) {
+    // The 96-Well Assay Suite sends the whole table: a dose column and one column of percentages per compound.
+    if (p && p.kind === "assay-grid" && typeof p.text === "string" && p.text.indexOf("\n") > 0) {
+      return { data: p.text, yLabel: p.yLabel, xLabel: "Dose" + (p.unit ? " (" + p.unit + ")" : ""),
+        note: (p.compounds || []).length + " compound" + ((p.compounds || []).length === 1 ? "" : "s") + ", " + p.doses + " doses, as percent of the vehicle control." };
+    }
     if (!p || !p.rows || !p.rows.length) return null;
     const lines = ["Dose\tViability (% of control)"];
     for (const r of p.rows.slice().sort((a, b) => a.dose - b.dose)) for (const y of r.ys) lines.push(fmt(r.dose) + "\t" + fmt(y));
@@ -622,6 +627,7 @@
       out.push(fmt(p.cellsPerWell) + " cells per well", p.wells + " wells");
       if (num(p.volumeUl) !== null) out.push(sp(p.volumeUl, "\u00b5L") + " per well");
     }
+    if (p.kind === "assay-grid") out.push((p.compounds || []).length + " compound" + ((p.compounds || []).length === 1 ? "" : "s") + ", " + p.doses + " doses, % of vehicle");
     if (p.kind === "dose-series" && p.doses) out.push(p.doses.length + " doses, " + sp(p.doses[0], "\u00b5M") + " to " + sp(p.doses[p.doses.length - 1], "\u00b5M"));
     if (p.kind === "pcr-mix") out.push(p.reactions + " reactions" + (num(p.rxnVolumeUl) !== null ? " of " + sp(p.rxnVolumeUl, "\u00b5L") : ""));
     if (p.kind === "serial-dilution") out.push(sp(p.stock, p.unit || "") + " stock, " + fmt(p.factor) + "-fold \u00d7 " + p.steps);

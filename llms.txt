@@ -2,7 +2,42 @@
 
 > Free, private calculators and tools for the lab bench.
 
-Xook has 78 free browser-based calculators and tools, 15 methodology guides, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+Xook has 79 free browser-based calculators and tools, 15 methodology guides, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+
+## Proteins, Assays & Plots
+
+- [96-Well Assay & IC50 Suite](https://xook.uk/assay-plate-workbench): Paint a 96-well plate and its dilution series, normalise a plate reader matrix to blank and vehicle, and fit 4PL IC50 curves.
+- [Automated liquid handler simulator](https://xook.uk/liquid-handler): Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist.
+- [Bar & dot plot](https://xook.uk/barplot): Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export.
+- [Biochem equation visualizer](https://xook.uk/biochem-sim): Hill, PCR, titration, FRET and peak resolution, each as a curve you can move.
+- [DE analysis & volcano](https://xook.uk/de-analysis): Run differential expression (log2FC, Welch's t-test, BH FDR) and generate interactive Volcano plots locally.
+- [Dose-response & IC50](https://xook.uk/doseresponse): Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.
+- [Enrichment dot & bar plot](https://xook.uk/enrichment-plot): Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.
+- [Enzyme kinetics & inhibitors](https://xook.uk/enzyme-kinetics): See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings.
+- [Expression heatmap](https://xook.uk/heatmap): Generate row-scaled Z-score expression heatmaps from CSV/TSV matrices locally in your browser.
+- [Gel densitometry](https://xook.uk/gel-densitometry): Normalise band intensities to a loading control and to the control group, with SD, SEM and a figure.
+- [Gene Venn diagram](https://xook.uk/venn): Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams.
+- [Hardware bridge console](https://xook.uk/hardware-bridge): Send commands to a serial lab device from the browser, hand a protocol to a local robot companion, or rehearse on a virtual device, with a dry-run guard and STOP.
+- [Kaplan-Meier Survival Analysis](https://xook.uk/survival-analysis): Plots Kaplan-Meier curves with censor ticks, confidence bands and a number-at-risk table, and reports median survival, the log-rank test and the hazard ratio.
+- [Liquid class tuner](https://xook.uk/liquid-class-tuner): Tune pipetting for viscous, volatile or foaming liquids: a bench technique card and robot flow rates, air gap and delays.
+- [Multi-gene qPCR plate analyzer](https://xook.uk/qpcr-plate): Paste a raw Ct table, flag bad replicates, normalise to one or more reference genes and get 2^(-ΔΔCt) for every gene.
+- [Multi-panel figure assembler](https://xook.uk/figure-assembler): Place up to eight pinned figures on a Nature, Cell, Science or PNAS grid with y-axis spines aligned, then export an Illustrator SVG or a 600 dpi PNG.
+- [PCA analysis](https://xook.uk/pca): Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering.
+- [Plate map designer](https://xook.uk/plate-map-designer): Design a 96 or 384-well plate map, step through it at the bench and export a robot-ready pipetting worklist.
+- [Plate reader analyzer](https://xook.uk/plate-reader-analyzer): Fit a linear or 4PL standard curve to a 96 or 384-well plate, read samples, flag noisy replicates and cherry-pick wells for the robot.
+- [Plate reader parser](https://xook.uk/plate-reader-parser): Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.
+- [Protein assay & Western loading](https://xook.uk/protein-wb): Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.
+- [Protein MW & pI](https://xook.uk/protein-mw): Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.
+- [qPCR fold change & efficiency](https://xook.uk/qpcr): Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.
+- [Robot protocol compiler](https://xook.uk/robot-protocol-compiler): Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.
+- [ROC Curve & AUC Analyzer](https://xook.uk/roc-auc): Draws a ROC curve, reports AUC with DeLong confidence interval and the Youden cutoff, and gives a live confusion matrix at any threshold.
+- [Sample size & power](https://xook.uk/power): How many samples per group you need, or the power of the n you have — for two means or two proportions.
+- [Standard curve](https://xook.uk/stdcurve): Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure.
+- [Stat Test Analyzer](https://xook.uk/stat-test): Checks normality and variance, recommends a t test, ANOVA or rank test with post-hoc comparisons, and draws the figure with P values.
+- [UpSet plot](https://xook.uk/upset-plot): Compare 3 to 8 gene or sample lists as an UpSet plot, and read off the genes in any intersection.
+- [Western Blot & Gel Suite](https://xook.uk/wb-gel-workbench): Protein assay and loading volumes, band densitometry with a loading control, and a bar plot with statistics in three steps.
+- [Western blot panel composer](https://xook.uk/blot-composer): Crop and label blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.
+- [Wet-lab flow simulator](https://xook.uk/lab-flow): Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.
 
 ## Solutions & Cell Culture
 
@@ -53,40 +88,6 @@ Xook has 78 free browser-based calculators and tools, 15 methodology guides, 40 
 - [Sequence alignment plot](https://xook.uk/msa-viewer): Visualize aligned FASTA sequences with color-coded bases, mismatch highlighting, and consensus PNG export.
 - [Thermocycler profile builder](https://xook.uk/thermocycler-builder): Design a PCR, touchdown, qPCR, Gibson or digest profile, see the temperature curve and exact run time, and export Opentrons or PyLabRobot code.
 - [Transformation efficiency](https://xook.uk/transformation-efficiency): Work out CFU per µg of DNA from a plate count, correcting for how much of the recovery you plated.
-
-## Proteins, Assays & Plots
-
-- [Automated liquid handler simulator](https://xook.uk/liquid-handler): Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist.
-- [Bar & dot plot](https://xook.uk/barplot): Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export.
-- [Biochem equation visualizer](https://xook.uk/biochem-sim): Hill, PCR, titration, FRET and peak resolution, each as a curve you can move.
-- [DE analysis & volcano](https://xook.uk/de-analysis): Run differential expression (log2FC, Welch's t-test, BH FDR) and generate interactive Volcano plots locally.
-- [Dose-response & IC50](https://xook.uk/doseresponse): Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.
-- [Enrichment dot & bar plot](https://xook.uk/enrichment-plot): Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.
-- [Enzyme kinetics & inhibitors](https://xook.uk/enzyme-kinetics): See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings.
-- [Expression heatmap](https://xook.uk/heatmap): Generate row-scaled Z-score expression heatmaps from CSV/TSV matrices locally in your browser.
-- [Gel densitometry](https://xook.uk/gel-densitometry): Normalise band intensities to a loading control and to the control group, with SD, SEM and a figure.
-- [Gene Venn diagram](https://xook.uk/venn): Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams.
-- [Hardware bridge console](https://xook.uk/hardware-bridge): Send commands to a serial lab device from the browser, hand a protocol to a local robot companion, or rehearse on a virtual device, with a dry-run guard and STOP.
-- [Kaplan-Meier Survival Analysis](https://xook.uk/survival-analysis): Plots Kaplan-Meier curves with censor ticks, confidence bands and a number-at-risk table, and reports median survival, the log-rank test and the hazard ratio.
-- [Liquid class tuner](https://xook.uk/liquid-class-tuner): Tune pipetting for viscous, volatile or foaming liquids: a bench technique card and robot flow rates, air gap and delays.
-- [Multi-gene qPCR plate analyzer](https://xook.uk/qpcr-plate): Paste a raw Ct table, flag bad replicates, normalise to one or more reference genes and get 2^(-ΔΔCt) for every gene.
-- [Multi-panel figure assembler](https://xook.uk/figure-assembler): Place up to eight pinned figures on a Nature, Cell, Science or PNAS grid with y-axis spines aligned, then export an Illustrator SVG or a 600 dpi PNG.
-- [PCA analysis](https://xook.uk/pca): Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering.
-- [Plate map designer](https://xook.uk/plate-map-designer): Design a 96 or 384-well plate map, step through it at the bench and export a robot-ready pipetting worklist.
-- [Plate reader analyzer](https://xook.uk/plate-reader-analyzer): Fit a linear or 4PL standard curve to a 96 or 384-well plate, read samples, flag noisy replicates and cherry-pick wells for the robot.
-- [Plate reader parser](https://xook.uk/plate-reader-parser): Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.
-- [Protein assay & Western loading](https://xook.uk/protein-wb): Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.
-- [Protein MW & pI](https://xook.uk/protein-mw): Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.
-- [qPCR fold change & efficiency](https://xook.uk/qpcr): Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.
-- [Robot protocol compiler](https://xook.uk/robot-protocol-compiler): Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.
-- [ROC Curve & AUC Analyzer](https://xook.uk/roc-auc): Draws a ROC curve, reports AUC with DeLong confidence interval and the Youden cutoff, and gives a live confusion matrix at any threshold.
-- [Sample size & power](https://xook.uk/power): How many samples per group you need, or the power of the n you have — for two means or two proportions.
-- [Standard curve](https://xook.uk/stdcurve): Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure.
-- [Stat Test Analyzer](https://xook.uk/stat-test): Checks normality and variance, recommends a t test, ANOVA or rank test with post-hoc comparisons, and draws the figure with P values.
-- [UpSet plot](https://xook.uk/upset-plot): Compare 3 to 8 gene or sample lists as an UpSet plot, and read off the genes in any intersection.
-- [Western Blot & Gel Suite](https://xook.uk/wb-gel-workbench): Protein assay and loading volumes, band densitometry with a loading control, and a bar plot with statistics in three steps.
-- [Western blot panel composer](https://xook.uk/blot-composer): Crop and label blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.
-- [Wet-lab flow simulator](https://xook.uk/lab-flow): Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.
 
 ## Flow & Single-Cell
 
