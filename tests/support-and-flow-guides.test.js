@@ -70,7 +70,7 @@ test("the new guides name no third-party commercial software or proprietary tran
 test("6.6.0: header pill, home banner, FCS cards and guide callouts all point at the one Ko-fi URL", () => {
   assert.ok(!/ko-fi\.com\/xookuk/.test(["js/app.js", "js/lib/site-config.js", "scripts/build-pages.mjs", "index.html"].map(read).join("")));
   const app = read("js/app.js");
-  assert.ok(/class: "support-pill"/.test(app) && /support-banner/.test(app) && /Buy Xook a Coffee on Ko-fi/.test(app));
+  assert.ok(/class: "support-pill"/.test(app) && /support-banner/.test(app) && /Support Xook on Ko-fi/.test(app));
   assert.ok(/{{SUPPORT_ICON}}/.test(read("scripts/static-template.html")));
   const fcs = read("js/tools/fcs-viewer.js");
   assert.ok(/support-card/.test(fcs) && fcs.indexOf("exportBar, supportStrip(false)") > 0 && /panes\.studio, (quickActions, )?supportStrip\(true\)/.test(fcs));

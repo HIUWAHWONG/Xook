@@ -738,7 +738,7 @@ function guideParts(slug) {
 const guideWords = {};
 
 // A soft callout on the flow cytometry guides: one mid-article, one at the end. Plain link, no script, no popup.
-const guideSupport = (text) => `<aside class="guide-support"><p>${text} <a href="${esc(SUPPORT_URL)}" target="_blank" rel="noopener noreferrer">Buy Xook a Coffee on Ko-fi &rarr;</a></p></aside>`;
+const guideSupport = (text) => `<aside class="guide-support"><p>${text} <a href="${esc(SUPPORT_URL)}" target="_blank" rel="noopener noreferrer">Support Xook on Ko-fi &rarr;</a></p></aside>`;
 function withMidSupport(body) {
   const heads = [...body.matchAll(/<h2[ >]/g)].map((m) => m.index);
   if (heads.length < 4) return body;

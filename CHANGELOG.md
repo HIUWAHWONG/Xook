@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.1.2 (2026-12-24)
+
+- The [FCS flow cytometry analyzer](#/fcs-viewer) has a clearer layout: the three modes are a compact segmented switcher, the four workspace tabs appear only inside Analyze FCS, Batch statistics and the export bar stay in Analyze FCS, and Panel &amp; Spillover and MFI &amp; Stain Index open as two-pane views with the matrix, alerts and live Stain Index visible beside the inputs.
+
 ## 7.1.1 (2026-12-24)
 
 - The [FCS flow cytometry analyzer](#/fcs-viewer) header is tighter: gating tools are icon pills (Auto, Rect, Polygon, Quad, Ellipse, Range), the sample name is ellipsized instead of colliding with the breadcrumb, and the plot canvas is at least 480px tall on desktop.
