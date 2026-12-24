@@ -1600,7 +1600,8 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .fcs-gate.is-selected input[type="text"] { border-color: #e07b00; }
 .fcs-gate-color { width: 28px; height: 28px; padding: 0; border: 1px solid var(--field-line); border-radius: 6px; background: none; flex-shrink: 0; cursor: pointer; }
 .fcs-icon { display: inline-flex; align-items: center; justify-content: center; }
-.fcs-handle:hover { fill: #fff3e0; }
+.fcs-handle:hover, .fcs-handle.is-hot { fill: #fff3e0; stroke-width: 2.4; }
+.fcs-handle-hit { touch-action: none; }
 @media (min-width: 901px) {
   .fcs-wrap { grid-template-columns: minmax(0, 310px) minmax(0, 1fr); }
 }
