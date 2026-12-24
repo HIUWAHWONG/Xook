@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.1.0";
+  root.XK.version = "7.1.1";
   root.XK.updates = [
+    {
+      "version": "7.1.1",
+      "date": "2026-12-24",
+      "title": "FCS flow cytometry analyzer",
+      "text": "The header is tighter: gating tools are icon pills (Auto, Rect, Polygon, Quad, Ellipse, Range), the sample name is ellipsized instead of…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.1.0",
       "date": "2026-12-24",
@@ -53,14 +60,7 @@
       "title": "DNA ligation",
       "text": "The , Restriction digest and PCR master mix calculators are now compact two-column workbenches.",
       "href": "#/ligation"
-    },
-    {
-      "version": "6.9.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "The sample strip now wraps onto several rows instead of clipping: 28 px chips, the role menu and remove button only on the active sample…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer","flow-panel"];
+  root.XK.recentTools = ["fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

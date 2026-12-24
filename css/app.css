@@ -2753,3 +2753,62 @@ body:has(.pe-root) .page.tool { max-width: min(1500px, 100%); }
 .fcs-suite-lbl select { width: 100%; }
 .fcs-suite .is-best td { font-weight: 600; }
 @media (max-width: 600px) { .fcs-modebar .fcs-tab { font-size: 12px; padding: 7px 2px; } }
+
+/* FCS 7.1.1: tighter header rows, icon gate pills, ellipsized sample name, taller plot canvas */
+.fcs-wrap .fcs-stripwrap { padding: 4px 8px; gap: 6px; margin-bottom: 4px; }
+.fcs-wrap .fcs-tbrow { padding: 4px 8px; gap: 6px; margin: 0 0 4px; min-height: 0; row-gap: 4px; }
+.fcs-wrap .fcs-plothead.fcs-tbrow, .fcs-wrap .fcs-toolbar.fcs-tbrow { flex-wrap: wrap; justify-content: flex-start; }
+.fcs-plothead .fcs-parentbtn { flex: 0 0 auto; white-space: nowrap; }
+.fcs-wrap .fcs-plothead .fcs-sampletitle { flex: 1 1 auto; min-width: 0; max-width: 210px; display: block; height: 32px; line-height: 32px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 12.5px; }
+.fcs-wrap .fcs-plothead .fcs-crumbs { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.fcs-plothead .fcs-crumb { flex: 0 0 auto; white-space: nowrap; }
+.fcs-wrap .fcs-plothead .fcs-plothead-r, .fcs-wrap .fcs-toolbar.fcs-tbrow .fcs-tbg-view { flex: 0 1 auto; margin-left: auto; justify-content: flex-end; }
+.fcs-wrap .fcs-toolbar.fcs-tbrow .fcs-tbg-gate { flex: 0 1 auto; flex-wrap: wrap; }
+.fcs-tbrow .fcs-gpill { gap: 5px; padding-left: 8px; padding-right: 10px; }
+.fcs-tbrow .fcs-gpill .fcs-gicon { flex: none; width: 14px; height: 14px; }
+.fcs-tbrow .fcs-gpill.btn-primary .fcs-gicon { stroke: currentColor; }
+.fcs-tbrow .fcs-gpill.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.fcs-ws-gate .fcs-plotbox { --plot-h: clamp(480px, calc(100vh - 360px), 720px); }
+.fcs-wrap .fcs-plot { max-height: none; }
+@media (max-width: 900px) {
+  .fcs-wrap .fcs-plothead .fcs-sampletitle { max-width: none; }
+  .fcs-wrap .fcs-plothead .fcs-plothead-r, .fcs-wrap .fcs-toolbar.fcs-tbrow .fcs-tbg-view { margin-left: 0; justify-content: flex-start; flex-wrap: wrap; flex: 1 1 100%; }
+  .fcs-wrap .fcs-plothead .fcs-crumbs { flex: 1 1 100%; }
+}
+@media (max-width: 480px) { .fcs-tbrow .fcs-gpill { padding-left: 7px; padding-right: 8px; } }
+.fcs-wrap .fcs-toolbar.fcs-tbrow { container-type: inline-size; container-name: fcstb; }
+/* Below ~1000px of row width the gate pills keep their icon (name in title/aria-label); Auto keeps its label. */
+@container fcstb (max-width: 1000px) {
+  .fcs-tbrow .fcs-gpill:not(.fcs-gauto) .fcs-gl { display: none; }
+  .fcs-tbrow .fcs-gpill:not(.fcs-gauto) { padding-left: 9px; padding-right: 9px; }
+  .fcs-tbrow .fcs-axis select:first-of-type { width: 84px; max-width: 84px; }
+  .fcs-tbrow .fcs-axis select:last-child { width: 54px; }
+}
+@container fcstb (max-width: 1000px) {
+  .fcs-wrap .fcs-toolbar.fcs-tbrow .fcs-tbg-view { flex-wrap: nowrap; gap: 4px; }
+  .fcs-wrap .fcs-toolbar.fcs-tbrow .fcs-tbg-gate { flex-wrap: nowrap; gap: 4px; }
+  .fcs-tbrow .fcs-axis select:first-of-type { width: 72px; max-width: 72px; }
+  .fcs-tbrow .fcs-axis select:last-child { width: 48px; padding-left: 2px !important; }
+  .fcs-tbrow .fcs-axis-tag { padding: 0 6px; }
+  .fcs-tbrow .fcs-swap { padding: 0 6px; }
+}
+@container fcstb (max-width: 1000px) {
+  .fcs-wrap .fcs-tbrow .fcs-axis select:first-of-type { width: 70px !important; max-width: 70px !important; min-width: 0; }
+  .fcs-wrap .fcs-tbrow .fcs-axis select:last-child { width: 46px !important; max-width: 46px !important; min-width: 0; }
+  .fcs-wrap .fcs-tbrow .fcs-axis { flex: none; }
+}
+@container fcstb (max-width: 1000px) {
+  .fcs-wrap .fcs-tbrow .fcs-gpill:not(.fcs-gauto) { padding-left: 7px; padding-right: 7px; }
+  .fcs-wrap .fcs-tbrow .fcs-gauto { padding-left: 8px; padding-right: 9px; }
+}
+@container (max-width: 760px) {
+  .fcs-wrap .fcs-plothead .fcs-crumbs { flex: 1 1 100%; order: 3; }
+  .fcs-wrap .fcs-plothead .fcs-plothead-r { order: 4; flex: 1 1 100%; margin-left: 0; justify-content: space-between; flex-wrap: nowrap; }
+  .fcs-wrap .fcs-plothead .fcs-plothead-r .fcs-tip { display: none; }
+  .fcs-wrap .fcs-plothead .fcs-sampletitle { flex: 1 1 0; max-width: none; }
+}
+@container (max-width: 760px) {
+  .fcs-wrap .fcs-plothead .fcs-plothead-r { flex-wrap: wrap; justify-content: flex-start; }
+}
+.fcs-seg-btn, .fcs-seg-more { white-space: nowrap; }
+.fcs-wrap .fcs-plothead .fcs-sampletitle { border: 0; }
