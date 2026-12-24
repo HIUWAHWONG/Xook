@@ -1,150 +1,342 @@
-/* qPCR Relative Quantification (2^-ddCt) & Primer Amplification Efficiency Calculator. */
+/* qPCR fold change for one comparison: 1-3 reference genes (geometric mean, stability M), optional
+   efficiency correction, replicate QC, Welch's t test on dCt and a bar + replicate dots figure.
+   The maths lives in js/lib/qpcr-fold.js; this file is the screen. */
 (function (XK) {
   "use strict";
   const { h } = XK.ui;
-
-  function parseNums(str) {
-    return str.split(/[\s,;]+/).map(s => parseFloat(s.trim())).filter(v => !isNaN(v));
-  }
-
-  function stats(arr) {
-    const n = arr.length;
-    const mean = arr.reduce((a, b) => a + b, 0) / n;
-    const sd = n > 1 ? Math.sqrt(arr.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : 0;
-    return { mean, sd };
-  }
+  const F = XK.figui, P = XK.plot, Q = XK.qpcrFold, S = XK.stats;
+  const fmt = (v, d) => (isFinite(v) ? v.toFixed(d === undefined ? 2 : d) : "n/a");
+  const fmtP = (p) => (!isFinite(p) ? "n/a" : p < 0.0001 ? "< 0.0001" : p.toPrecision(2));
+  const REF_KEYS = [["cr1", "tr1"], ["cr2", "tr2"], ["cr3", "tr3"]];
+  const REF_LABEL = ["Reference Gene Ct", "Reference 2 Gene Ct", "Reference 3 Gene Ct"];
 
   XK.registerTool({
     id: "qpcr",
-    method: "<p>&Delta;Ct = Ct<sub>target</sub> &minus; Ct<sub>reference</sub> in each sample, &Delta;&Delta;Ct = &Delta;Ct<sub>treated</sub> &minus; &Delta;Ct<sub>control</sub>, fold change = 2<sup>&minus;&Delta;&Delta;Ct</sup> (Livak &amp; Schmittgen, <em>Methods</em> 25, 402&ndash;408, 2001; doi:10.1006/meth.2001.1262). The range is 2<sup>&minus;(&Delta;&Delta;Ct &plusmn; s)</sup> with s from the treated replicates.</p><p class=\"note\">Scope: assumes about 100% efficiency for both genes; with different efficiencies use the plate analyzer. The range is not a statistical test.</p>",
+    method: "<p>Each replicate's &Delta;Ct = Ct<sub>target</sub> &minus; Ct<sub>reference</sub>, with several reference genes combined by the geometric mean of their relative quantities (the arithmetic mean of their Ct; Vandesompele et al., <em>Genome Biol</em> 3, research0034, 2002). Fold change = 2<sup>&minus;&Delta;&Delta;Ct</sup> against the control mean (Livak &amp; Schmittgen, <em>Methods</em> 25, 402&ndash;408, 2001; doi:10.1006/meth.2001.1262). With efficiency correction on, each Ct is weighted by log<sub>2</sub>E before subtracting, which gives the Pfaffl ratio E<sub>target</sub><sup>&Delta;Ct</sup> / geomean(E<sub>ref</sub><sup>&Delta;Ct</sup>) (Pfaffl, <em>Nucleic Acids Res</em> 29, e45, 2001). The p value is a two-sided Welch's t test on the per-replicate &Delta;Ct values, in log space (Rieu &amp; Powers, <em>Plant Cell</em> 21, 1031&ndash;1033, 2009); error bars are SD, SEM or the 95% CI of &Delta;Ct transformed back, so they are asymmetric.</p><p class=\"note\">Scope: replicate i of the target is assumed to be paired with replicate i of each reference. The M value needs two or more references and at least three samples, and describes stability in this experiment only, not a validated reference panel. Replicate flags (SD &gt; 0.30 Ct, or a replicate more than 0.50 Ct from its group median) are screening limits of this tool, not rules from a guideline. A test on 2&ndash;3 replicates has very little power.</p>",
     title: "qPCR fold change & efficiency",
     symbol: "qP",
     category: "Proteins, Assays & Plots",
-    summary: "Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.",
-    keywords: "qpcr rt-pcr quantstudio cfx lightcycler ddct fold change ct threshold cycle primer efficiency slope",
+    needs: ["plot", "stats", "biostats", "figui", "qpcrfold"],
+    summary: "Calculate relative gene expression fold change (2^-ΔΔCt or Pfaffl) with several reference genes, replicate QC, Welch's t test and a bar plot.",
+    keywords: "qpcr rt-pcr ddct fold change ct threshold cycle primer efficiency slope pfaffl reference genes genorm geometric mean miqe welch",
     render(root) {
       const T = XK.ui.theme();
-      const cTarg = h("input", { name: "ct-control-target", value: "24.12, 24.25, 24.08" });
-      const cRef = h("input", { name: "ct-control-reference", value: "18.05, 18.12, 18.01" });
-      const tTarg = h("input", { name: "ct-treated-target", value: "21.30, 21.42, 21.25" });
-      const tRef = h("input", { name: "ct-treated-reference", value: "18.10, 18.08, 18.15" });
-      // Replicates usually come out of a plate-reader export, so a pasted column of Ct values is
-      // turned into the comma-separated list these fields parse.
-      [cTarg, cRef, tTarg, tRef].forEach((el) => XK.pasteNumbers(el));
-      // Shared-link values are applied after render and only fire input/change events, so listening
-      // for "change" recalculates once a link fills the fields. Manual typing still waits for the
-      // field to commit, so a half-typed list never flashes the validation error.
-      [cTarg, cRef, tTarg, tRef].forEach((el) => el.addEventListener("change", () => runDDCT()));
+      const store = XK.store("qpcr", { look: { yLabel: "Relative expression (fold change)", palette: "bright", legend: false }, error: "sd" });
+      const st = store.data;
+      const methodsRow = XK.methodsCite.row();
+      const stage = h("div", { class: "fig-stage" });
+      const readout = h("div", { class: "card" });
+      const errorEl = h("p", { class: "fig-error" });
+      let source = null, last = null;
+      const excluded = new Set();
+      const rawSeen = {};
 
-      const ddOut = h("div", { class: "tk-grid" });
-      const ddExtra = h("div", { class: "tk-alerts" });
-      const ddErr = h("div", { class: "fig-error" }, "");
+      // ---- Ct fields (names and labels are the share-link keys) ----
+      const mk = (name, label, value, extra) => {
+        const input = h("input", { name, value: value || "", inputmode: "decimal", autocomplete: "off" });
+        XK.pasteNumbers(input);
+        input.addEventListener("input", () => schedule());
+        input.addEventListener("change", () => { revealRefs(); run(true); });
+        const field = h("div", Object.assign({ class: "field" }, extra || {}), [h("label", {}, label), input]);
+        return { input, field };
+      };
+      const cTarg = mk("ct-control-target", "Control \u2014 Target Gene Ct (replicates)", "24.12, 24.25, 24.08");
+      const cRef = [mk("ct-control-reference", "Control \u2014 Reference Gene Ct", "18.05, 18.12, 18.01"),
+        mk("ct-control-reference-2", "Control \u2014 Reference 2 Gene Ct", "", { hidden: "" }),
+        mk("ct-control-reference-3", "Control \u2014 Reference 3 Gene Ct", "", { hidden: "" })];
+      const tTarg = mk("ct-treated-target", "Treatment \u2014 Target Gene Ct (replicates)", "21.30, 21.42, 21.25");
+      const tRef = [mk("ct-treated-reference", "Treatment \u2014 Reference Gene Ct", "18.10, 18.08, 18.15"),
+        mk("ct-treated-reference-2", "Treatment \u2014 Reference 2 Gene Ct", "", { hidden: "" }),
+        mk("ct-treated-reference-3", "Treatment \u2014 Reference 3 Gene Ct", "", { hidden: "" })];
+      let nRefs = 1;
+      const addRef = h("button", { type: "button", class: "btn", "data-no-remember": "" }, "+ Add Reference Gene");
+      const dropRef = h("button", { type: "button", class: "btn", "data-no-remember": "", hidden: "" }, "Remove last reference");
 
-      function runDDCT() {
-        ddErr.textContent = "";
-        const a = parseNums(cTarg.value), b = parseNums(cRef.value);
-        const c = parseNums(tTarg.value), d = parseNums(tRef.value);
-        if ([a, b, c, d].some(x => x.length === 0)) {
-          ddErr.textContent = "Enter at least one valid Ct number in all four fields.";
-          return;
-        }
-        const sCT = stats(a), sCR = stats(b), sTT = stats(c), sTR = stats(d);
-        const dCtCtrl = sCT.mean - sCR.mean;
-        const dCtTreat = sTT.mean - sTR.mean;
-        const ddCt = dCtTreat - dCtCtrl;
-        const fold = Math.pow(2, -ddCt);
-
-        // Livak & Schmittgen (2001): the spread is the treated sample's own dCt. The control is the
-        // calibrator, the fixed point the rest are measured against, so its replicate spread is not
-        // added in - which is why the control's fold change comes out as exactly 1 with no bar.
-        const sdTreat = Math.sqrt(sTT.sd ** 2 + sTR.sd ** 2);
-        const foldLow = Math.pow(2, -(ddCt + sdTreat));
-        const foldHigh = Math.pow(2, -(ddCt - sdTreat));
-
-        ddOut.innerHTML = [
-          ["Control ΔCt", dCtCtrl.toFixed(2)],
-          ["Treatment ΔCt", dCtTreat.toFixed(2)],
-          ["ΔΔCt", ddCt.toFixed(2)],
-          ["Relative Fold Change", `${fold.toFixed(2)}× (${foldLow.toFixed(2)}–${foldHigh.toFixed(2)})`]
-        ].map(([k, v]) => `<div class="tk-box"><div style="font-size:1.1rem;font-weight:700">${v}</div><div style="font-size:.76rem;opacity:.75">${k}</div></div>`).join("");
-
-        // Appended to a container of its own: ddOut is rebuilt with innerHTML on every run, which
-        // would take the formula bar's copy listener with it.
-        ddExtra.textContent = "";
-        const alerts = [];
-        const spread = [["control target", sCT], ["control reference", sCR],
-          ["treated target", sTT], ["treated reference", sTR]]
-          .filter(([, st]) => st.n > 1 && st.sd > 0.5);
-        if (spread.length) alerts.push("Replicates spread by more than 0.5 Ct in the " + spread.map((x) => x[0]).join(", ")
-          + " set. At 0.5 Ct the fold change moves by about 1.4x on that set alone, so tighten the pipetting before "
-          + "reading anything into this result.");
-        const anyHigh = [a, b, c, d].flat().filter((x) => x > 35);
-        if (anyHigh.length) alerts.push({ level: "err",
-          text: anyHigh.length + " Ct value(s) above 35. That is at or past the limit of detection for most assays, "
-            + "where a single template molecule decides the well, so a fold change computed from it is not a "
-            + "measurement. Re-run with more template." });
-        const aEl = XK.benchAlerts(alerts);
-        if (aEl) ddExtra.appendChild(aEl);
-        const methods = () => XK.methodsCite.build((cite) => ["Relative expression of the target gene was calculated from raw Ct values by the comparative Ct (2^\u2212\u0394\u0394Ct) method " + cite("livak")
-          + ", normalised to one reference gene and expressed relative to the control sample, assuming equal (100%) amplification efficiency for target and reference. "
-          + "Ct replicates were averaged (control target n = " + a.length + ", control reference n = " + b.length + ", treated target n = " + c.length + ", treated reference n = " + d.length + "). "
-          + "The range shown is 2^\u2212(\u0394\u0394Ct \u00b1 s), where s combines the standard deviations of the treated target and reference replicates; it is not a statistical test."]);
-        const mEl = h("div", { class: "result-actions methods-row" }, XK.methodsCite.button(methods));
-        const fEl = XK.formulaBar(
-          "dCt control = " + sCT.mean.toFixed(2) + " - " + sCR.mean.toFixed(2) + " = " + dCtCtrl.toFixed(2)
-          + "; dCt treated = " + sTT.mean.toFixed(2) + " - " + sTR.mean.toFixed(2) + " = " + dCtTreat.toFixed(2)
-          + "; ddCt = " + dCtTreat.toFixed(2) + " - " + dCtCtrl.toFixed(2) + " = " + ddCt.toFixed(2)
-          + "; fold = 2^(-" + ddCt.toFixed(2) + ") = " + fold.toFixed(2)
-          + "x (range " + foldLow.toFixed(2) + "-" + foldHigh.toFixed(2) + " from the treated SD)");
-        if (fEl) ddExtra.appendChild(fEl);
-        ddExtra.appendChild(mEl);
+      function setRefs(n) {
+        nRefs = Math.max(1, Math.min(3, n));
+        for (let j = 1; j < 3; j++) { cRef[j].field.hidden = tRef[j].field.hidden = j >= nRefs; }
+        addRef.hidden = nRefs >= 3; dropRef.hidden = nRefs <= 1;
+        syncEffRows();
       }
+      // A shared link fills the hidden reference fields, which then have to be shown.
+      function revealRefs() {
+        let n = nRefs;
+        for (let j = 2; j >= 1; j--) if ((cRef[j].input.value || tRef[j].input.value).trim() && j + 1 > n) n = j + 1;
+        if (n !== nRefs) setRefs(n);
+      }
+      addRef.addEventListener("click", () => { setRefs(nRefs + 1); run(true); });
+      dropRef.addEventListener("click", () => {
+        const j = nRefs - 1; cRef[j].input.value = ""; tRef[j].input.value = "";
+        ["c", "t"].forEach((g) => REF_KEYS[j].forEach((k) => { for (const x of [...excluded]) if (x.indexOf(k + ":") === 0) excluded.delete(x); }));
+        setRefs(nRefs - 1); run(true);
+      });
 
-      const slopeIn = h("input", { type: "number", step: "0.01", value: "-3.32", oninput: () => runEff() });
-      const effOut = h("div", { style: "font-size:.92rem;font-weight:600;margin-top:.5rem" }, "");
+      // ---- efficiency (Pfaffl) ----
+      let effOn = false, effUnit = "pct";
+      const effCheck = F.checkbox("Efficiency Correction (Pfaffl, E^-\u0394\u0394Ct)", false, (e) => { effOn = e.target.checked; effBox.hidden = !effOn; run(true); });
+      const effUnitSel = F.select("pct", [{ value: "pct", label: "Percent (100 = perfect)" }, { value: "E", label: "E (2.0 = perfect)" }], (e) => {
+        const to = e.target.value;
+        effInputs.forEach((i) => {
+          const v = parseFloat(i.input.value);
+          if (!isFinite(v)) return;
+          i.input.value = to === "E" ? Q.pctToE(effUnit === "pct" ? v : Q.eToPct(v)).toFixed(3).replace(/0+$/, "").replace(/\.$/, "") : (effUnit === "E" ? Q.eToPct(v) : v).toFixed(1).replace(/\.0$/, "");
+        });
+        effUnit = to; run(true);
+      });
+      const effNames = ["Target primer efficiency", "Reference 1 primer efficiency", "Reference 2 primer efficiency", "Reference 3 primer efficiency"];
+      const effInputs = effNames.map((n, k) => {
+        const input = h("input", { name: "eff-" + k, value: "100", inputmode: "decimal" });
+        input.addEventListener("input", () => schedule());
+        input.addEventListener("change", () => run(true));
+        return { input, field: h("div", { class: "field", hidden: k > 1 ? "" : null }, [h("label", {}, n), input]) };
+      });
+      function syncEffRows() { effInputs.forEach((e, k) => { e.field.hidden = k > nRefs; }); }
+      const assignSel = F.select("0", effNames.map((n, k) => ({ value: String(k), label: n.replace(" primer efficiency", "") })), () => {});
+      const useCurve = h("button", { type: "button", class: "btn", "data-no-remember": "" }, "Use Efficiency from Standard Curve Below");
+      useCurve.addEventListener("click", () => {
+        const eff = Q.effFromSlope(parseFloat(slopeIn.value));
+        if (!isFinite(eff)) { curveOut.textContent = "Enter a negative standard curve slope first."; return; }
+        const k = Math.min(parseInt(assignSel.value, 10), nRefs);
+        effInputs[k].input.value = effUnit === "pct" ? eff.toFixed(1) : Q.pctToE(eff).toFixed(3);
+        if (!effOn) { effCheck.querySelector("input").checked = true; effOn = true; effBox.hidden = false; }
+        run(true);
+      });
+      const effBox = h("div", { hidden: "", class: "qpcr-eff" }, [
+        h("div", { class: "field" }, [h("label", {}, "Efficiency unit"), effUnitSel]),
+        ...effInputs.map((e) => e.field),
+        h("div", { class: "field" }, [h("label", {}, "Assign standard curve to"), assignSel]),
+        useCurve,
+      ]);
+      // The unit change reads the old unit first, so the E <-> % conversion above stays reversible.
+      const effE = () => {
+        const v = effInputs.map((e) => parseFloat(e.input.value));
+        return v.map((x) => (effUnit === "pct" ? Q.pctToE(x) : x));
+      };
 
-      function runEff() {
+      // ---- standard curve (section 2) ----
+      const slopeIn = h("input", { type: "number", step: "0.01", value: "-3.32", name: "curve-slope" });
+      const r2In = h("input", { type: "number", step: "0.001", min: "0", max: "1", value: "0.995", name: "curve-r2" });
+      const curveOut = h("div", { class: "qpcr-curve-out" });
+      [slopeIn, r2In].forEach((i) => i.addEventListener("input", () => { runCurve(); schedule(); }));
+      function runCurve() {
+        curveOut.textContent = "";
         const sl = parseFloat(slopeIn.value);
-        if (isNaN(sl) || sl >= 0) {
-          effOut.textContent = "Enter a negative standard curve slope (ideal value is -3.32).";
-          return;
-        }
-        const eff = (Math.pow(10, -1 / sl) - 1) * 100;
-        const status = eff >= 90 && eff <= 110 ? "Optimal (90%–110%)" : "Outside ideal 90%–110% range";
-        effOut.innerHTML = `Amplification Efficiency: <span style="color:${eff >= 90 && eff <= 110 ? T.good : T.bad}">${eff.toFixed(1)}%</span> (${status})`;
+        if (isNaN(sl) || sl >= 0) { curveOut.textContent = "Enter a negative standard curve slope (ideal value is -3.32)."; return null; }
+        const r2 = r2In.value === "" ? null : parseFloat(r2In.value);
+        const qc = Q.curveQC(sl, r2);
+        const ok = qc.effOk;
+        curveOut.appendChild(h("div", { style: "font-size:.92rem;font-weight:600" }, [
+          "Amplification Efficiency: ", h("span", { style: "color:" + (ok ? T.good : T.bad) }, qc.eff.toFixed(1) + "%"),
+          ok ? " (optimal, 90%\u2013110%)" : " (outside the 90%\u2013110% window)"]));
+        const badge = qc.pass ? "MIQE range met" : qc.r2 === null ? "R\u00b2 not entered" : "Outside MIQE range";
+        curveOut.appendChild(h("div", { class: "qpcr-badge " + (qc.pass ? "ok" : "warn"), title: "Efficiency 90% to 110% and R\u00b2 of at least 0.980" },
+          badge + (qc.r2 !== null ? " \u00b7 R\u00b2 " + qc.r2.toFixed(3) : "")));
+        return qc;
       }
 
-      root.append(h("div", { class: "tk-w" }, [
-        h("div", { class: "card" }, [
-          h("strong", {
-            style: "display:block;margin-bottom:.6rem",
-            html: "1. Relative Gene Expression (Livak 2<sup>&minus;&Delta;&Delta;Ct</sup> Method)"
-          }),
-          // The control row was lost in an earlier edit to this block, which left the tool with only
-          // the treated fields and no way to reach a result at all.
-          h("div", { class: "tk-r" }, [
-            h("div", { class: "field" }, [h("label", {}, "Control — Target Gene Ct (replicates)"), cTarg]),
-            h("div", { class: "field" }, [h("label", {}, "Control — Reference Gene Ct"), cRef])
+      const errSel = F.select(st.error, [{ value: "sd", label: "SD of \u0394Ct" }, { value: "sem", label: "SEM of \u0394Ct" }, { value: "ci", label: "95% CI of \u0394Ct" }],
+        (e) => { st.error = e.target.value; store.touch(); run(true); });
+      const look = F.appearance(st.look, (v) => { st.look = v; store.touch(); run(true); }, { yLabel: "Relative expression (fold change)", noLegend: true });
+
+      let timer = null;
+      function schedule() { clearTimeout(timer); timer = setTimeout(() => run(false), 250); }
+
+      // ---- QC panel ----
+      const qcBox = h("div", { class: "qpcr-qc" });
+      function groupsFor(side) {
+        const out = [{ key: side === "c" ? "ct" : "tt", label: (side === "c" ? "Control" : "Treatment") + " target", values: Q.parseList((side === "c" ? cTarg : tTarg).input.value) }];
+        for (let j = 0; j < nRefs; j++) out.push({ key: REF_KEYS[j][side === "c" ? 0 : 1], label: (side === "c" ? "Control" : "Treatment") + " reference " + (j + 1), values: Q.parseList((side === "c" ? cRef : tRef)[j].input.value) });
+        return out;
+      }
+      function drawQC(groups) {
+        qcBox.textContent = "";
+        const res = Q.qcGroups(groups, excluded);
+        const flagged = res.filter((g) => g.flagged);
+        if (!flagged.length) {
+          qcBox.appendChild(h("p", { class: "fig-hint" }, "Replicate QC: every group has SD \u2264 " + Q.SD_MAX.toFixed(2) + " Ct and no replicate more than " + Q.DEV_MAX.toFixed(2) + " Ct from its median."));
+          return;
+        }
+        qcBox.appendChild(h("strong", { style: "display:block;font-size:.86rem;margin-bottom:4px" }, "Replicate QC"));
+        flagged.forEach((g) => {
+          const row = h("div", { class: "qpcr-qc-row" });
+          row.appendChild(h("span", { class: "qpcr-qc-name", title: g.label }, g.label));
+          row.appendChild(h("span", { class: "qpcr-qc-note" }, g.sdFlag ? "SD " + g.sd.toFixed(2) + " Ct (above " + Q.SD_MAX.toFixed(2) + ")" : "SD " + g.sd.toFixed(2) + " Ct"));
+          g.outliers.forEach((o) => {
+            const b = h("button", { type: "button", class: "btn qpcr-chip" + (o.excluded ? " on" : ""), "data-no-remember": "", title: o.excluded ? "Include this replicate again" : "Exclude this replicate from the calculation" },
+              (o.excluded ? "Excluded " : "Exclude ") + o.value + " (" + (o.dev >= 0 ? "+" : "\u2212") + Math.abs(o.dev).toFixed(2) + ")");
+            b.addEventListener("click", () => {
+              const k = g.key + ":" + o.index;
+              if (excluded.has(k)) excluded.delete(k); else excluded.add(k);
+              run(true);
+            });
+            row.appendChild(b);
+          });
+          qcBox.appendChild(row);
+        });
+      }
+
+      // ---- the calculation ----
+      function inputs() {
+        const g = (side) => ({ target: Q.parseList((side === "c" ? cTarg : tTarg).input.value),
+          refs: Array.from({ length: nRefs }, (_, j) => Q.parseList((side === "c" ? cRef : tRef)[j].input.value)) });
+        return { control: g("c"), treated: g("t") };
+      }
+      function run(show) {
+        revealRefs();
+        const inp = inputs();
+        const all = [inp.control.target, inp.treated.target, ...inp.control.refs, ...inp.treated.refs];
+        if (all.some((x) => x.length === 0)) {
+          if (show) errorEl.textContent = "Enter at least one valid Ct number in every visible field.";
+          return;
+        }
+        errorEl.textContent = "";
+        // Exclusions belong to the exact text they were made on; editing a field clears its flags.
+        [["ct", cTarg], ["tt", tTarg], ...REF_KEYS.flatMap((k, j) => [[k[0], cRef[j]], [k[1], tRef[j]]])].forEach(([key, f]) => {
+          const v = f.input.value;
+          if (rawSeen[key] !== undefined && rawSeen[key] !== v) for (const x of [...excluded]) if (x.indexOf(key + ":") === 0) excluded.delete(x);
+          rawSeen[key] = v;
+        });
+        let eff = null;
+        if (effOn) {
+          const e = effE().slice(0, nRefs + 1);
+          if (e.some((x) => !(x > 1 && x <= 2.5))) { errorEl.textContent = "Efficiencies must correspond to an E between 1 and 2.5 (0% to 150%)."; return; }
+          eff = { target: e[0], refs: e.slice(1) };
+        }
+        const res = Q.analyze({ control: inp.control, treated: inp.treated, eff, excluded, error: st.error });
+        if (res.fail) { errorEl.textContent = res.fail; return; }
+        last = { res, inp, eff };
+        drawQC(groupsFor("c").concat(groupsFor("t")));
+        draw(res, inp, eff);
+      }
+
+      const errWord = () => ({ sd: "SD", sem: "SEM", ci: "95% CI" })[st.error];
+      function draw(res, inp, eff) {
+        stage.textContent = ""; readout.textContent = ""; source = null;
+        const v = look.v;
+        const names = ["Control", "Treatment"];
+        const folds = [res.foldsControl, res.foldsTreated];
+        const bars = [1, res.fold];
+        const bnd = [res.boundsControl, res.boundsTreated];
+        const top = Math.max(...folds.flat(), bnd[0].high, bnd[1].high, 1);
+        const yMax = top * 1.22;
+        const fig = P.figure(F.figureOpts(v, { xLabel: v.xLabel }));
+        fig.xBand(names, 0.45);
+        fig.yAxis(0, yMax);
+        fig.axes({});
+        names.forEach((n, i) => {
+          const c = fig.colors[i % fig.colors.length];
+          fig.bar(i, bars[i], { fill: c, opacity: 0.85, radius: 2 });
+          if (folds[i].length > 1) fig.errorBar(i, bnd[i].low, bnd[i].high, { color: "#1a1a1a", cap: fig.bandWidth() * 0.18 });
+          const offs = fig.swarm(folds[i], { size: 3.6, frac: 0.5 });
+          folds[i].forEach((y, k) => fig.point(i, y, { offset: offs[k], size: 3.6, fill: "#1a1a1a", opacity: 0.6 }));
+        });
+        if (res.test) fig.bracket(0, 1, Math.min(top * 1.08, fig.yRange()[1]), res.test.stars);
+        stage.appendChild(fig.svg);
+
+        // ---- numbers ----
+        const boxes = [["Control \u0394Ct", fmt(res.meanControl)], ["Treatment \u0394Ct", fmt(res.meanTreated)], ["\u0394\u0394Ct", fmt(res.ddCt)],
+          ["Relative Fold Change", fmt(res.fold) + "\u00d7 (" + fmt(res.boundsTreated.low) + "\u2013" + fmt(res.boundsTreated.high) + ")"],
+          ["Welch's t test, p", res.test ? fmtP(res.test.p) + " " + res.test.stars : "n/a"]];
+        const grid = h("div", { class: "tk-grid" });
+        boxes.forEach(([k, val]) => grid.appendChild(h("div", { class: "tk-box" }, [h("div", { style: "font-size:1.1rem;font-weight:700" }, val), h("div", { style: "font-size:.76rem;opacity:.75" }, k)])));
+        readout.appendChild(grid);
+        readout.appendChild(h("p", { class: "fig-hint" }, "Range: " + errWord() + " of the treated \u0394Ct, transformed back (asymmetric). Control is the calibrator (1.0); its bar shows its own spread."
+          + (res.test ? " Welch's t test on \u0394Ct: t(" + res.test.df.toFixed(1) + ") = " + res.test.t.toFixed(2) + ", n = " + res.nControl + " vs " + res.nTreated + "." : "")));
+
+        // reference stability
+        if (res.stability) {
+          const m = res.stability.M;
+          const names2 = m.map((x, j) => "Ref " + (j + 1) + " M = " + x.toFixed(2));
+          const allStable = res.stability.stable.every(Boolean);
+          readout.appendChild(h("div", { class: "qpcr-badge " + (allStable ? "ok" : "warn"), title: "Mean pairwise variation of each reference gene over " + res.stability.samples + " samples; a value below 0.5 is read as stable in homogeneous samples" },
+            "Reference stability (M): " + names2.join(", ") + (allStable ? " \u00b7 stable" : " \u00b7 above 0.5")));
+        } else if (nRefs === 1) {
+          readout.appendChild(h("p", { class: "fig-hint" }, "One reference gene: its stability cannot be checked. Add a second to get an M value."));
+        }
+
+        const alerts = (res.warnings || []).slice();
+        const anyHigh = [...inp.control.target, ...inp.treated.target, ...inp.control.refs.flat(), ...inp.treated.refs.flat()].filter((x) => x > 35);
+        if (anyHigh.length) alerts.push({ level: "err", text: anyHigh.length + " Ct value(s) above 35. That is at or past the limit of detection for most assays, where a single template molecule decides the well, so a fold change computed from it is not a measurement. Re-run with more template." });
+        if (res.stability && !res.stability.stable.every(Boolean)) alerts.push("A reference gene has M above 0.5: it varies between samples more than expected for a stable control. Check it against another reference before trusting the normalisation.");
+        if (!effOn) {
+          const qc = runCurve();
+          if (qc && !qc.effOk) alerts.push("The standard curve efficiency (" + qc.eff.toFixed(1) + "%) is outside 90%\u2013110%, so 2^-\u0394\u0394Ct, which assumes 100%, will be off. Switch on Efficiency Correction.");
+        } else if (eff) {
+          const bad = [eff.target].concat(eff.refs).filter((x) => x < 1.8 || x > 2.2);
+          if (bad.length) alerts.push("An efficiency outside 80%\u2013120% was entered. Check the standard curve before using it.");
+        }
+        if (res.nControl < 3 || res.nTreated < 3) alerts.push("Fewer than three replicates in a group: the p value and error bars say very little. Show the points and treat them as a guide.");
+        const aEl = XK.benchAlerts(alerts);
+        if (aEl) readout.appendChild(aEl);
+
+        // formula bar (kept in the plain 2^(-ddCt) shape the log and share link rely on)
+        const fEl = XK.formulaBar(
+          "dCt control = " + fmt(res.meanControl) + "; dCt treated = " + fmt(res.meanTreated)
+          + "; ddCt = " + fmt(res.meanTreated) + " - " + fmt(res.meanControl) + " = " + fmt(res.ddCt)
+          + "; fold = 2^(-" + fmt(res.ddCt) + ") = " + fmt(res.fold) + "x (range " + fmt(res.boundsTreated.low) + "-" + fmt(res.boundsTreated.high) + " from the " + errWord() + " of treated dCt)"
+          + (res.test ? "; Welch p = " + fmtP(res.test.p) : "")
+          + (eff ? "; Pfaffl efficiencies E target " + fmt(eff.target, 3) + ", E reference " + eff.refs.map((x) => fmt(x, 3)).join("/") : ""));
+        if (fEl) readout.appendChild(fEl);
+        readout.appendChild(methodsRow.el);
+
+        // ---- exports: only what was computed above ----
+        const rows = [];
+        res.dctControl.forEach((d, i) => rows.push(["Control", i + 1, d, res.foldsControl[i]]));
+        res.dctTreated.forEach((d, i) => rows.push(["Treatment", i + 1, d, res.foldsTreated[i]]));
+        source = {
+          what: "Bars show the fold change 2^(-ddCt) of the group's mean \u0394Ct against the control mean" + (eff ? " (efficiency-corrected, Pfaffl)" : "") + "; dots are the individual replicates.",
+          errorBar: errWord() + " of \u0394Ct, transformed back",
+          groups: names.map((n, i) => ({ name: n, values: folds[i], mean: bars[i], sd: NaN, sem: NaN, n: folds[i].length })),
+          columns: ["Group", "Replicate", "dCt", "Fold_vs_control", "Group_fold", "Error_low", "Error_high", "Welch_p"],
+          rows: rows.map((r) => { const gi = r[0] === "Control" ? 0 : 1; return [r[0], r[1], r[2], r[3], bars[gi], bnd[gi].low, bnd[gi].high, res.test ? res.test.p : ""]; }),
+          tests: [], testText: res.test ? "Control and treatment \u0394Ct were compared with a two-sided Welch's t test (p = " + fmtP(res.test.p) + ")." : "",
+          starKey: res.test ? "*P < 0.05, **P < 0.01, ***P < 0.001, ****P < 0.0001; ns, not significant." : "",
+        };
+        methodsRow.set(() => XK.methodsCite.build((cite) => {
+          const n = res.stability ? nRefs + " reference genes" : "one reference gene";
+          const refCite = nRefs > 1 ? " " + cite("vandesompele") : "";
+          const qcCount = excluded.size;
+          const out = [];
+          out.push("Relative expression of the target gene was calculated from raw Ct values for each biological replicate as \u0394Ct = Ct(target) \u2212 Ct(normaliser), where the normaliser was " + n
+            + (nRefs > 1 ? ", combined as the geometric mean of the reference genes\u2019 relative quantities" + refCite : "")
+            + ". The fold change is 2^\u2212\u0394\u0394Ct relative to the mean \u0394Ct of the control group " + cite("livak")
+            + (eff ? ", with each Ct weighted by the amplification efficiency of its primer pair (Pfaffl ratio; E target = " + fmt(eff.target, 3) + ", E reference = " + eff.refs.map((x) => fmt(x, 3)).join(", ") + ") " + cite("pfaffl")
+              : ", assuming equal (100%) amplification efficiency for all primer pairs") + ".");
+          out.push("Group sizes were n = " + res.nControl + " (control) and n = " + res.nTreated + " (treatment). "
+            + (res.test ? "Groups were compared with a two-sided Welch\u2019s t test " + cite("welch") + " on the \u0394Ct values (log space; " + cite("rieu2009") + "), t(" + res.test.df.toFixed(1) + ") = " + res.test.t.toFixed(2) + ", p " + (res.test.p < 0.0001 ? "< 0.0001" : "= " + res.test.p.toPrecision(2)) + ". " : "No statistical test was applied. ")
+            + "Error bars show the " + (st.error === "sd" ? "standard deviation" : st.error === "sem" ? "standard error of the mean" : "95% confidence interval (t distribution)") + " of \u0394Ct transformed back to fold-change space, so they are asymmetric.");
+          out.push("Technical replicate groups were screened for a standard deviation above " + Q.SD_MAX.toFixed(2) + " Ct and for replicates more than " + Q.DEV_MAX.toFixed(2) + " Ct from the group median (screening limits chosen by the analyst, not values prescribed by the MIQE guidelines " + cite("bustin2009") + "); "
+            + (qcCount ? qcCount + " replicate(s) were excluded after inspection. " : "no replicates were excluded. ")
+            + (res.stability ? "Reference gene stability was assessed as M = " + res.stability.M.map((x) => x.toFixed(2)).join(", ") + " " + cite("vandesompele", "hellemans2007") + ". " : ""));
+          return out;
+        }));
+      }
+
+      F.frame(root, {
+        controls: [
+          h("section", { class: "card fig-data" }, [
+            h("strong", { style: "display:block;margin-bottom:.6rem", html: "1. Relative Gene Expression (2<sup>&minus;&Delta;&Delta;Ct</sup> / Pfaffl)" }),
+            h("div", { class: "qpcr-fields" }, [cTarg.field, cRef[0].field, cRef[1].field, cRef[2].field, tTarg.field, tRef[0].field, tRef[1].field, tRef[2].field]),
+            h("div", { class: "fig-opts" }, [addRef, dropRef]),
+            h("div", { class: "field" }, [h("label", {}, "Error bars"), errSel]),
+            h("div", { class: "fig-opts" }, [effCheck]),
+            effBox,
           ]),
-          h("div", { class: "tk-r" }, [
-            h("div", { class: "field" }, [h("label", {}, "Treatment — Target Gene Ct (replicates)"), tTarg]),
-            h("div", { class: "field" }, [h("label", {}, "Treatment — Reference Gene Ct"), tRef]),
-            h("button", { class: "btn btn btn-primary", type: "button", onclick: () => runDDCT() }, "Calculate Fold Change")
+          h("section", { class: "card" }, [
+            h("strong", { style: "display:block;margin-bottom:.6rem" }, "2. Primer Amplification Efficiency (from Standard Curve Slope)"),
+            h("div", { class: "qpcr-fields" }, [
+              h("div", { class: "field" }, [h("label", {}, "Standard Curve Slope (Ct vs Log10 Copy/Dilution)"), slopeIn]),
+              h("div", { class: "field" }, [h("label", {}, "Standard Curve R\u00b2 (optional)"), r2In])]),
+            curveOut,
           ]),
-          ddErr,
-          ddOut,
-          ddExtra
-        ]),
-        h("div", { class: "card" }, [
-          h("strong", { style: "display:block;margin-bottom:.6rem" }, "2. Primer Amplification Efficiency (from Standard Curve Slope)"),
-          h("div", { class: "tk-r" }, [
-            h("div", { class: "field" }, [h("label", {}, "Standard Curve Slope (Ct vs Log10 Copy/Dilution)"), slopeIn])
-          ]),
-          effOut
-        ])
-      ]));
-      runDDCT();
-      runEff();
+          look.el,
+        ],
+        stage: [stage, F.exportBar(() => stage.firstChild, "qpcr-fold-change", [], { source: () => source }), errorEl, qcBox, readout],
+      });
+      setRefs(1);
+      revealRefs();
+      runCurve();
+      run(true);
     }
   });
 })(window.XK);

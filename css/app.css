@@ -3025,3 +3025,27 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .update-pill-go { flex: none; min-height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: #0066FF; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .update-pill-x { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
 @media print { .update-pill { display: none; } }
+
+/* qPCR fold change: field grid, replicate QC chips and status badges. */
+.qpcr-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
+.qpcr-fields > .field, .qpcr-eff > .field { min-width: 0; margin-bottom: 0; }
+.qpcr-eff { display: grid; gap: 10px; margin-top: 8px; grid-template-columns: minmax(0, 1fr); }
+.qpcr-badge { display: inline-block; max-width: 100%; margin: 8px 0 0; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; border: 1px solid currentColor; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qpcr-badge.ok { color: var(--ok, #1f7a4d); }
+.qpcr-badge.warn { color: var(--warn, #a15c00); }
+.qpcr-qc { margin: 8px 0; }
+.qpcr-qc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 0; font-size: .84rem; min-width: 0; }
+.qpcr-qc-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.qpcr-qc-note { opacity: .75; white-space: nowrap; }
+.qpcr-chip { padding: 0 10px; min-height: 28px; font-size: .8rem; white-space: nowrap; flex-shrink: 0; }
+.qpcr-chip.on { background: rgba(200, 50, 50, .14); }
+/* Inputs never carry their intrinsic width past the card on a phone; wide Ct grids stack in one column. */
+@media (max-width: 640px) {
+  .tool-body input, .tool-body select, .tool-body textarea, .fig-side input, .fig-side select, .fig-side textarea {
+    min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box;
+  }
+  .tool-body input[type="checkbox"], .tool-body input[type="radio"], .fig-side input[type="checkbox"], .fig-side input[type="radio"] { width: auto; }
+  .tk-r, .qpcr-fields, .fig-opts { grid-template-columns: minmax(0, 1fr); }
+  .tk-r > .field { min-width: 0; }
+}
+.qpcr-eff[hidden], .qpcr-fields > [hidden], .qpcr-eff > [hidden] { display: none; }

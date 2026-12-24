@@ -1480,11 +1480,11 @@ Quantifying a protein by A280: The extinction coefficient comes from three resid
 URL: https://xook.uk/qpcr
 Category: Proteins, Assays & Plots
 
-Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.
+Calculate relative gene expression fold change (2^-ΔΔCt or Pfaffl) with several reference genes, replicate QC, Welch's t test and a bar plot.
 
 How it is calculated: Relative expression (Livak): ΔCt = Ct(target) − Ct(reference gene) for each sample; ΔΔCt = ΔCt(sample) − ΔCt(control sample); fold change = 2^−ΔΔCt. The error bars follow Livak & Schmittgen (2001): the spread is that of the treated sample's own ΔCt, √(SD²_target + SD²_reference) across its replicates, carried through to the fold-change range. The control sample is the calibrator and is taken as the fixed point the others are measured against, so its replicate spread is not added in — which is why the control's own fold change is exactly 1 with no error bar. A paper that propagates the calibrator's variance as well will report wider bars than this; neither is wrong, but say which you used. This assumes both assays amplify at close to 100% efficiency. Primer efficiency: from the slope of Ct against log10(template dilution), E = 10^−1/slope − 1. A slope near −3.32 means about 100% efficiency; 90–110% is generally acceptable.
 
-Used for: qpcr rt-pcr quantstudio cfx lightcycler ddct fold change ct threshold cycle primer efficiency slope
+Used for: qpcr rt-pcr ddct fold change ct threshold cycle primer efficiency slope pfaffl reference genes genorm geometric mean miqe welch
 
 Q: What if my efficiencies are not close to 100%?
 A: Use the Pfaffl method instead, which corrects for each assay's efficiency, or redesign the primers.

@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.5.1";
+  root.XK.version = "7.6.0";
   root.XK.updates = [
+    {
+      "version": "7.6.0",
+      "date": "2026-12-24",
+      "title": "qPCR fold change calculator",
+      "text": "The now takes one to three reference genes (geometric-mean normalisation with a geNorm-style stability M), an optional Pfaffl…",
+      "href": "#/qpcr"
+    },
     {
       "version": "7.5.1",
       "date": "2026-12-24",
@@ -53,14 +60,7 @@
       "title": "Plasmid map maker",
       "text": "The is now a live split-pane workbench: structured feature rows with map highlight sync, circular or linear topology, GenBank or FASTA…",
       "href": "#/plasmid-map"
-    },
-    {
-      "version": "7.2.0",
-      "date": "2026-12-24",
-      "title": "Tubes and Bench Log feedback",
-      "text": ": the top-right Tubes and Bench Log buttons now show a live count and pulse when you press + Save Tube or + Log, a toast confirms where the…",
-      "href": "#/log"
     }
   ];
-  root.XK.recentTools = ["plasmid-editor","assay-plate-workbench","wb-gel-workbench"];
+  root.XK.recentTools = ["qpcr","plasmid-editor"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
