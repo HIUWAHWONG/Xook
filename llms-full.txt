@@ -1244,11 +1244,11 @@ A short routine for checking a clone in silico: The cheapest place to find a clo
 URL: https://xook.uk/plasmid-map
 Category: Cloning & PCR
 
-Draw publication-ready circular plasmid maps with directional gene features, promoters, and scale ticks.
+Draw publication-ready plasmid maps live, with directional features, scale ticks and SVG, PNG, PDF and GenBank export.
 
 How it is calculated: Your plasmid is drawn as a circle of the length you give. Each feature is placed by its start and end position in base pairs, drawn as an arc with an arrowhead showing the strand, and labelled. Scale ticks mark positions around the backbone. Enter one feature per line: name, start, end, strand (+ or −) and an optional hex colour. The map is drawn in your browser and downloads as a PNG for notebooks, posters and plasmid records.
 
-Used for: plasmid map vector diagram circular cloning promoter resistance png maker
+Used for: plasmid map vector diagram circular linear cloning promoter resistance svg png pdf genbank maker
 
 Q: Can it read a GenBank or a proprietary plasmid-map file?
 A: Not yet. Paste the feature positions as lines of text. Tell us on GitHub if GenBank import would help you.

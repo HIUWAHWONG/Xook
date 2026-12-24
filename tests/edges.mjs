@@ -100,8 +100,8 @@ check("restriction", "stray letters reported", await body(p), /not nucleotide co
 await p.close();
 
 p = await open("plasmid-map");
-// The first input is the plasmid name; the size is the second.
-await fill(p, 'input[type=number] >> nth=0', "0");
+await p.getByLabel("Total Length (bp)", { exact: true }).fill("0");
+await p.waitForTimeout(250);
 check("plasmid-map", "zero plasmid size", await body(p), /cannot be drawn/i);
 await p.close();
 

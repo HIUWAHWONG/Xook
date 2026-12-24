@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.3.0 (2026-12-24)
+
+- The [Plasmid map maker](#/plasmid-map) is now a live split-pane workbench: structured feature rows with map highlight sync, circular or linear topology, GenBank or FASTA import, and SVG, 300 DPI PNG, vector PDF and GenBank export.
+
 ## 7.2.0 (2026-12-24)
 
 - [Tubes and Bench Log feedback](#/log): the top-right Tubes and Bench Log buttons now show a live count and pulse when you press + Save Tube or + Log, a toast confirms where the item went and opens that drawer on click, and the first save on a device opens the drawer once.
