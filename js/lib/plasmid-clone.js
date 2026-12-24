@@ -126,7 +126,60 @@
     const sol = solutions[0];
     const res = ligate(sol.map((s) => s.f), true, name || "golden_gate_product");
     return { ok: res.ok && errors.length === 0, errors: errors.concat(res.errors), notes: notes.concat(res.warnings), order: sol.map((s) => ({ label: s.label, reversed: s.rev,
-      left: E.endOf(s.f, "L").seq, right: E.endOf(s.f, "R").seq })), construct: res.construct, enzyme };
+      left: E.endOf(s.f, "L").seq, right: E.endOf(s.f, "R").seq })), construct: res.construct, enzyme,
+      overhangScreen: overhangScreen(sol.map((x) => E.endOf(x.f, "L").seq)) };
+  }
+
+  // ---- Golden Gate overhang screen (data-free heuristic) ----
+  /**
+   * Screen a set of 4-nt overhangs without any measured ligation data. It reports palindromes (self-pairing),
+   * duplicates, an overhang that equals the reverse complement of another (the two would anneal to each other),
+   * and near-matches: two sticky ends that agree at 3 of 4 positions, which T4 DNA ligase can join by mismatch.
+   * The near-match list is a HEURISTIC count of Hamming distance, not a ligation frequency; measured data
+   * (for example Potapov et al., 2018) rank mismatches by base and position, which this screen does not.
+   */
+  function overhangScreen(list) {
+    const E = P();
+    const o = (list || []).map((x) => String(x || "").toUpperCase()).filter((x) => /^[ACGT]{4}$/.test(x));
+    const palindromes = [], duplicates = [], collisions = [], nearMatches = [];
+    o.forEach((x) => { if (E.rc(x) === x) palindromes.push(x); });
+    const seen = {};
+    o.forEach((x) => { seen[x] = (seen[x] || 0) + 1; });
+    Object.keys(seen).forEach((x) => { if (seen[x] > 1) duplicates.push(x); });
+    const uniq = Object.keys(seen);
+    const ham = (a, b) => { let d = 0; for (let i = 0; i < 4; i++) if (a[i] !== b[i]) d++; return d; };
+    for (let i = 0; i < uniq.length; i++) for (let j = i + 1; j < uniq.length; j++) {
+      const a = uniq[i], b = uniq[j];
+      if (E.rc(a) === b) { collisions.push([a, b]); continue; }
+      // Each set member pairs with its own reverse complement; a wrong partner is any other member or its complement.
+      if (ham(a, b) === 1 || ham(a, E.rc(b)) === 1) nearMatches.push([a, b]);
+    }
+    const homopolymers = uniq.filter((x) => /^(.)\1{3}$/.test(x));
+    return { overhangs: o, palindromes, duplicates, collisions, nearMatches, homopolymers,
+      clean: !(palindromes.length || duplicates.length || collisions.length || nearMatches.length || homopolymers.length),
+      heuristic: true };
+  }
+  /**
+   * Suggest `n` non-palindromic overhangs greedily so that no pair (or reverse complement) is closer than
+   * `minDist` mismatches. Heuristic: it maximises Hamming distance, it does not use measured fidelity data.
+   * `avoid` lists overhangs already in use.
+   */
+  function suggestOverhangs(n, avoid, minDist) {
+    const E = P(), md = minDist || 2;
+    const chosen = (avoid || []).map((x) => String(x).toUpperCase()).filter((x) => /^[ACGT]{4}$/.test(x));
+    const ham = (a, b) => { let d = 0; for (let i = 0; i < 4; i++) if (a[i] !== b[i]) d++; return d; };
+    const all = [];
+    "ACGT".split("").forEach((a) => "ACGT".split("").forEach((b) => "ACGT".split("").forEach((c) => "ACGT".split("").forEach((d) => all.push(a + b + c + d)))));
+    const ok = (x) => E.rc(x) !== x && !/^(.)\1{3}$/.test(x) && /[GC]/.test(x) && /[AT]/.test(x);
+    const out = [];
+    for (const x of all) {
+      if (out.length >= n) break;
+      if (!ok(x)) continue;
+      const set = chosen.concat(out);
+      if (set.some((y) => y === x || E.rc(y) === x || ham(x, y) < md || ham(x, E.rc(y)) < md)) continue;
+      out.push(x);
+    }
+    return { overhangs: out, short: out.length < n, heuristic: true };
   }
 
   // ---- homology (Gibson-style) assembly ----
@@ -364,6 +417,6 @@
     return [dest, part("GG-part-A-demo", A, sp(90, 73), B), part("GG-part-B-demo", B, sp(70, 74), D)];
   }
 
-  XK.plasmidClone = { demoGoldenGate, endLabel, ligate, ligationOptions, goldenParts, goldenGate, gibson, SYN, mutagenesis, primerSites, designPrimers, alignRead, traceAt };
+  XK.plasmidClone = { demoGoldenGate, endLabel, ligate, ligationOptions, goldenParts, goldenGate, overhangScreen, suggestOverhangs, gibson, SYN, mutagenesis, primerSites, designPrimers, alignRead, traceAt };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.plasmidClone;
 })(typeof globalThis !== "undefined" ? globalThis : this);

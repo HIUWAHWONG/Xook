@@ -328,3 +328,16 @@ test("the built-in Golden Gate demo assembles", () => {
   assert.ok(r.ok, JSON.stringify(r.errors));
   assert.strictEqual(r.order.length, 3);
 });
+
+test("overhang screen flags palindromes, duplicates, reverse complements and near-matches (heuristic)", () => {
+  const r = C.overhangScreen(["GCGC", "AATG", "CATT", "AATG", "AAAA", "GCTT", "GCTA"]);
+  assert.deepStrictEqual(r.palindromes, ["GCGC"]);
+  assert.deepStrictEqual(r.duplicates, ["AATG"]);
+  assert.ok(r.collisions.some((p) => p.includes("AATG") && p.includes("CATT")));
+  assert.deepStrictEqual(r.homopolymers, ["AAAA"]);
+  assert.ok(r.nearMatches.some((p) => p.includes("GCTT") && p.includes("GCTA")));
+  assert.ok(r.heuristic && !r.clean);
+  const s = C.suggestOverhangs(6, ["AATG"], 2);
+  assert.strictEqual(s.overhangs.length, 6);
+  assert.ok(C.overhangScreen(s.overhangs.concat(["AATG"])).clean);
+});

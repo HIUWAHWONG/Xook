@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.9.0 (2026-12-24)
+
+- The [Plasmid &amp; Cloning Suite](#/plasmid-editor) Golden Gate step now screens the assembly&#39;s 4-nt overhangs for palindromes, duplicates, reverse-complement pairs and one-base near-matches, and suggests an example non-interfering set. This is a heuristic Hamming-distance screen, not measured ligation fidelity data.
+
 ## 7.8.0 (2026-12-24)
 
 - The [96-Well Assay &amp; IC50 Suite](#/assay-plate-workbench) gains Step 4, drug combination synergy: paste a dose checkerboard and get a Loewe additivity and Bliss independence score heatmap (excess inhibition in percentage points) beside the single-agent 4PL curves, with SVG, PNG, PDF and CSV export and a Copy Methods paragraph. The dose-response fit now reports the relative IC50 (mid-point between plateaus) and the absolute IC50 (50% of the control window) side by side. Bliss, Loewe and absolute IC50 are checked against scipy and closed forms in `tests/synergy.test.js`.
