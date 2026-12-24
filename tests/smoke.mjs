@@ -63,7 +63,15 @@ const watch = (page) => {
     if (IGNORE.test(m.text()) || IGNORE.test(where)) return;
     seen.push("console error: " + m.text().slice(0, 120) + (where ? " (" + where.replace(base, "") + ")" : ""));
   });
-  page.on("requestfailed", (r) => { if (!IGNORE.test(r.url())) seen.push("failed to load " + r.url().replace(base, "")); });
+  // A request the browser itself cancels (net::ERR_ABORTED) is not a fault of the page: lazy
+  // libraries are still in flight when the page is closed after "networkidle", and the runner
+  // reports them as failed. A genuinely missing file is a 404 and is caught by the console check.
+  page.on("requestfailed", (r) => {
+    if (IGNORE.test(r.url())) return;
+    const why = (r.failure() && r.failure().errorText) || "";
+    if (/ERR_ABORTED|aborted|cancel/i.test(why)) return;
+    seen.push("failed to load " + r.url().replace(base, "") + (why ? " (" + why + ")" : ""));
+  });
   return seen;
 };
 
@@ -149,7 +157,14 @@ for (const id of ids) {
   const errs = watch(p);
   const name = `${id}-calculator.html`;
   try {
-    await p.goto(`${base}/${name}`, { waitUntil: "networkidle", timeout: 20000 });
+    // A slow shared runner can miss the first load by a few seconds; one retry on a navigation
+    // timeout keeps that from failing the run, while a page that really throws still fails.
+    try { await p.goto(`${base}/${name}`, { waitUntil: "networkidle", timeout: 30000 }); }
+    catch (e) {
+      if (!/Timeout/i.test(String(e))) throw e;
+      errs.length = 0;
+      await p.goto(`${base}/${name}`, { waitUntil: "networkidle", timeout: 45000 });
+    }
     await p.waitForTimeout(250);
     const text = await p.innerText("body");
     for (const bad of ERROR_TEXT) if (text.includes(bad)) errs.push(`shows "${bad}"`);

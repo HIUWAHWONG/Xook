@@ -27,7 +27,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=606002ae0c">
+  <link rel="stylesheet" href="css/app.css?v=2fc89c0b75">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Western Blot & Gel Suite (Xook)","url":"https://xook.uk/wb-gel-workbench-calculator","inLanguage":"en","keywords":"western blot workflow bca bradford protein quantification equal loading lysate loading buffer densitometry band intensity rolling baseline loading control actin gapdh total protein fold change bar plot dot plot sd sem significance publication figure gel quantification","description":"Three steps for a Western blot in your browser: BCA or Bradford standard curve with equal-loading volumes, band densitometry with a loading control and rolling baseline, then a bar plot with statistics.","softwareVersion":"7.5.1","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Protein assay and loading volumes, band densitometry with a loading control, and a bar plot with statistics in three steps.","Proteins, Assays & Plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Proteins, Assays & Plots","item":"https://xook.uk/#cat-proteins-assays-plots"},{"@type":"ListItem","position":3,"name":"Western Blot & Gel Suite","item":"https://xook.uk/wb-gel-workbench-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do my blot data leave the browser?","acceptedAnswer":{"@type":"Answer","text":"No. The standard curve, the band table and the figure are calculated on your device and nothing is uploaded. Inputs are remembered in this browser only."}},{"@type":"Question","name":"Which assays does the first step handle?","acceptedAnswer":{"@type":"Answer","text":"Any colorimetric protein assay with a standard series, such as BCA or Bradford. You enter the concentration of each standard and its absorbance, then the absorbance and dilution of each lysate. Use standards that bracket your samples, because a lysate outside them is an extrapolation."}},{"@type":"Question","name":"How is equal loading calculated?","acceptedAnswer":{"@type":"Answer","text":"Each lane receives the same mass of protein. The lysate volume is that mass divided by the lysate concentration, the loading buffer is added at its stated strength, and water fills the lane to the same final volume. A lysate too dilute to deliver the mass in the available volume is flagged."}},{"@type":"Question","name":"What does the rolling baseline do?","acceptedAnswer":{"@type":"Answer","text":"For a lane profile, the baseline is the morphological opening of the profile over a window of pixels, the one-dimensional counterpart of a rolling ball, followed by a short moving average. The area under the band above that baseline is its net intensity. Choose a window wider than the band, and check the drawn baseline before accepting the number."}},{"@type":"Question","name":"Can I normalise to total protein instead of a housekeeping protein?","acceptedAnswer":{"@type":"Answer","text":"Yes. Enter the total-protein stain signal of each lane as the protein you choose as the loading control. The tool divides by whatever band you name, so it does not assume the control is a single protein."}},{"@type":"Question","name":"How are phospho and total protein handled?","acceptedAnswer":{"@type":"Answer","text":"Pick the total band as the loading control for the phospho band. The ratio is then phospho over total in the same lane, which is the usual way to report activation."}},{"@type":"Question","name":"Which statistical tests are available?","acceptedAnswer":{"@type":"Answer","text":"The bar plot step offers the tests that Xook&rsquo;s statistics library implements and checks against reference values: t tests and one-way analysis of variance with the usual post-hoc comparisons. The test only runs when each group has replicates, and a result with n of 3 per group should be read as indicative."}},{"@type":"Question","name":"Why is a fold change missing for one lane?","acceptedAnswer":{"@type":"Answer","text":"A band whose net intensity is zero or negative after background subtraction cannot be used in a ratio, so it is left out and named in a warning. Check the background region and the exposure."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -86,53 +86,53 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=606002ae0c"></script>
-  <script src="js/lib/units.js?v=606002ae0c"></script>
-  <script src="js/lib/legacy-keys.js?v=606002ae0c"></script>
-  <script src="js/lib/bench-log.js?v=606002ae0c"></script>
-  <script src="js/lib/bench-mode.js?v=606002ae0c"></script>
-  <script src="js/lib/bench.js?v=606002ae0c"></script>
-  <script src="js/lib/command-palette.js?v=606002ae0c"></script>
-  <script src="js/lib/feedback.js?v=606002ae0c"></script>
-  <script src="js/lib/guardrails.js?v=606002ae0c"></script>
-  <script src="js/lib/guided-tour.js?v=606002ae0c"></script>
-  <script src="js/lib/labdata.js?v=606002ae0c"></script>
-  <script src="js/lib/methods-cite.js?v=606002ae0c"></script>
-  <script src="js/lib/nucleic.js?v=606002ae0c"></script>
-  <script src="js/lib/onboarding.js?v=606002ae0c"></script>
-  <script src="js/lib/pipe-payloads.js?v=606002ae0c"></script>
-  <script src="js/lib/pipe-units.js?v=606002ae0c"></script>
-  <script src="js/lib/pipe.js?v=606002ae0c"></script>
-  <script src="js/lib/plate.js?v=606002ae0c"></script>
-  <script src="js/lib/qr.js?v=606002ae0c"></script>
-  <script src="js/lib/quick-guide.js?v=606002ae0c"></script>
-  <script src="js/lib/seq.js?v=606002ae0c"></script>
-  <script src="js/lib/share.js?v=606002ae0c"></script>
-  <script src="js/lib/site-config.js?v=606002ae0c"></script>
-  <script src="js/lib/solutions.js?v=606002ae0c"></script>
-  <script src="js/lib/star-counts.js?v=606002ae0c"></script>
-  <script src="js/lib/testimonials.js?v=606002ae0c"></script>
-  <script src="js/lib/tour-content.js?v=606002ae0c"></script>
-  <script src="js/lib/tubes.js?v=606002ae0c"></script>
-  <script src="js/lib/workbenches.js?v=606002ae0c"></script>
-  <script src="js/lib/xook-pipeline.js?v=606002ae0c"></script>
-  <script src="js/ui.js?v=606002ae0c"></script>
-  <script src="js/icons.js?v=606002ae0c"></script>
-  <script src="js/ads.js?v=606002ae0c"></script>
-  <script src="js/store.js?v=606002ae0c"></script>
-  <script src="js/tools-manifest.js?v=606002ae0c"></script>
+  <script src="js/version.js?v=2fc89c0b75"></script>
+  <script src="js/lib/units.js?v=2fc89c0b75"></script>
+  <script src="js/lib/legacy-keys.js?v=2fc89c0b75"></script>
+  <script src="js/lib/bench-log.js?v=2fc89c0b75"></script>
+  <script src="js/lib/bench-mode.js?v=2fc89c0b75"></script>
+  <script src="js/lib/bench.js?v=2fc89c0b75"></script>
+  <script src="js/lib/command-palette.js?v=2fc89c0b75"></script>
+  <script src="js/lib/feedback.js?v=2fc89c0b75"></script>
+  <script src="js/lib/guardrails.js?v=2fc89c0b75"></script>
+  <script src="js/lib/guided-tour.js?v=2fc89c0b75"></script>
+  <script src="js/lib/labdata.js?v=2fc89c0b75"></script>
+  <script src="js/lib/methods-cite.js?v=2fc89c0b75"></script>
+  <script src="js/lib/nucleic.js?v=2fc89c0b75"></script>
+  <script src="js/lib/onboarding.js?v=2fc89c0b75"></script>
+  <script src="js/lib/pipe-payloads.js?v=2fc89c0b75"></script>
+  <script src="js/lib/pipe-units.js?v=2fc89c0b75"></script>
+  <script src="js/lib/pipe.js?v=2fc89c0b75"></script>
+  <script src="js/lib/plate.js?v=2fc89c0b75"></script>
+  <script src="js/lib/qr.js?v=2fc89c0b75"></script>
+  <script src="js/lib/quick-guide.js?v=2fc89c0b75"></script>
+  <script src="js/lib/seq.js?v=2fc89c0b75"></script>
+  <script src="js/lib/share.js?v=2fc89c0b75"></script>
+  <script src="js/lib/site-config.js?v=2fc89c0b75"></script>
+  <script src="js/lib/solutions.js?v=2fc89c0b75"></script>
+  <script src="js/lib/star-counts.js?v=2fc89c0b75"></script>
+  <script src="js/lib/testimonials.js?v=2fc89c0b75"></script>
+  <script src="js/lib/tour-content.js?v=2fc89c0b75"></script>
+  <script src="js/lib/tubes.js?v=2fc89c0b75"></script>
+  <script src="js/lib/workbenches.js?v=2fc89c0b75"></script>
+  <script src="js/lib/xook-pipeline.js?v=2fc89c0b75"></script>
+  <script src="js/ui.js?v=2fc89c0b75"></script>
+  <script src="js/icons.js?v=2fc89c0b75"></script>
+  <script src="js/ads.js?v=2fc89c0b75"></script>
+  <script src="js/store.js?v=2fc89c0b75"></script>
+  <script src="js/tools-manifest.js?v=2fc89c0b75"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/workflow-suite.js?v=606002ae0c"></script>
-  <script src="js/lib/stats.js?v=606002ae0c"></script>
-  <script src="js/lib/grid.js?v=606002ae0c"></script>
-  <script src="js/lib/datatable.js?v=606002ae0c"></script>
-  <script src="js/lib/plot.js?v=606002ae0c"></script>
-  <script src="js/lib/figui.js?v=606002ae0c"></script>
-  <script src="js/lib/gel-norm.js?v=606002ae0c"></script>
-  <script src="js/lib/biostats.js?v=606002ae0c"></script>
-  <script src="js/tools/wb-gel-workbench.js?v=606002ae0c"></script>
+  <script src="js/lib/workflow-suite.js?v=2fc89c0b75"></script>
+  <script src="js/lib/stats.js?v=2fc89c0b75"></script>
+  <script src="js/lib/grid.js?v=2fc89c0b75"></script>
+  <script src="js/lib/datatable.js?v=2fc89c0b75"></script>
+  <script src="js/lib/plot.js?v=2fc89c0b75"></script>
+  <script src="js/lib/figui.js?v=2fc89c0b75"></script>
+  <script src="js/lib/gel-norm.js?v=2fc89c0b75"></script>
+  <script src="js/lib/biostats.js?v=2fc89c0b75"></script>
+  <script src="js/tools/wb-gel-workbench.js?v=2fc89c0b75"></script>
 
-  <script src="js/app.js?v=606002ae0c"></script>
+  <script src="js/app.js?v=2fc89c0b75"></script>
 </body>
 </html>

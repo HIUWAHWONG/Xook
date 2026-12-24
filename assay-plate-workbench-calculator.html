@@ -27,7 +27,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=606002ae0c">
+  <link rel="stylesheet" href="css/app.css?v=2fc89c0b75">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"96-Well Assay & IC50 Suite (Xook)","url":"https://xook.uk/assay-plate-workbench-calculator","inLanguage":"en","keywords":"96 well plate assay workflow ic50 ec50 dose response 4pl four parameter logistic hill slope plate layout serial dilution drug screen cell viability blank vehicle control normalization plate reader absorbance luminescence fluorescence z prime","description":"Paint a 96-well plate and its serial dilution, paste the plate reader matrix, normalise to blank and vehicle, then fit four-parameter logistic IC50 curves with Hill slope and r-squared, in your browser.","softwareVersion":"7.5.1","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Paint a 96-well plate and its dilution series, normalise a plate reader matrix to blank and vehicle, and fit 4PL IC50 curves.","Proteins, Assays & Plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Proteins, Assays & Plots","item":"https://xook.uk/#cat-proteins-assays-plots"},{"@type":"ListItem","position":3,"name":"96-Well Assay & IC50 Suite","item":"https://xook.uk/assay-plate-workbench-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does my plate data leave the browser?","acceptedAnswer":{"@type":"Answer","text":"No. The layout, the readings and the fits are calculated on your device. The layout is kept in this browser so that Step 2 can use it, and nothing is uploaded."}},{"@type":"Question","name":"Which wells are the 100% level?","acceptedAnswer":{"@type":"Answer","text":"The wells you mark as Negative control, which should be the vehicle (for example DMSO at the same final percentage) or untreated cells. Mark at least three, because every percentage on the plate is divided by their mean."}},{"@type":"Question","name":"What is the blank for?","acceptedAnswer":{"@type":"Answer","text":"Blank wells hold medium and reagent but no cells. Their mean reading is background, so it is subtracted from every well, including the controls, before any percentage is calculated. If no wells are marked blank, nothing is subtracted and the page says so."}},{"@type":"Question","name":"When should I use the kill control as 0%?","acceptedAnswer":{"@type":"Answer","text":"When the signal of a fully killed well is clearly above the blank, so that 0% should mean that level rather than the blank. Tick the box in Step 2 and the percentages are rescaled between the kill control and the vehicle. It is optional, and the default is the blank-subtracted percentage of the vehicle."}},{"@type":"Question","name":"What does Z&prime; tell me?","acceptedAnswer":{"@type":"Answer","text":"It describes the separation between the vehicle and kill control wells on this plate: 1 is a perfect window, 0.5 or more is usually considered robust, and a value below zero means the two overlap. It says nothing about any compound."}},{"@type":"Question","name":"How are the serial dilution volumes worked out?","acceptedAnswer":{"@type":"Answer","text":"Backwards from the last tube. Each tube must hold what its wells will draw, with a 10% allowance, plus the volume that makes the next tube at its concentration. The top tube is made from the stock concentration you enter. A transfer below about 2 &micro;L is flagged because most pipettes are not accurate there."}},{"@type":"Question","name":"Why does the 4PL fit say an IC50 lies outside the tested doses?","acceptedAnswer":{"@type":"Answer","text":"Because the curve has not reached a plateau on one side, so the half-way point is extrapolated. Add doses at that end of the series instead of relying on the number, or hold a plateau at a value you can justify."}},{"@type":"Question","name":"How many doses do I need?","acceptedAnswer":{"@type":"Answer","text":"Six or more, spaced evenly on a log scale, with the highest dose giving close to full effect and the lowest close to none. Eight points in triplicate, as in the example, is a common design."}},{"@type":"Question","name":"Does it test whether two IC50 values differ?","acceptedAnswer":{"@type":"Answer","text":"No. It fits each compound separately and gives a confidence interval for each IC50. Overlapping intervals are not a formal test, and a comparison of curves needs a model that fits them together."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -88,55 +88,55 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=606002ae0c"></script>
-  <script src="js/lib/units.js?v=606002ae0c"></script>
-  <script src="js/lib/legacy-keys.js?v=606002ae0c"></script>
-  <script src="js/lib/bench-log.js?v=606002ae0c"></script>
-  <script src="js/lib/bench-mode.js?v=606002ae0c"></script>
-  <script src="js/lib/bench.js?v=606002ae0c"></script>
-  <script src="js/lib/command-palette.js?v=606002ae0c"></script>
-  <script src="js/lib/feedback.js?v=606002ae0c"></script>
-  <script src="js/lib/guardrails.js?v=606002ae0c"></script>
-  <script src="js/lib/guided-tour.js?v=606002ae0c"></script>
-  <script src="js/lib/labdata.js?v=606002ae0c"></script>
-  <script src="js/lib/methods-cite.js?v=606002ae0c"></script>
-  <script src="js/lib/nucleic.js?v=606002ae0c"></script>
-  <script src="js/lib/onboarding.js?v=606002ae0c"></script>
-  <script src="js/lib/pipe-payloads.js?v=606002ae0c"></script>
-  <script src="js/lib/pipe-units.js?v=606002ae0c"></script>
-  <script src="js/lib/pipe.js?v=606002ae0c"></script>
-  <script src="js/lib/plate.js?v=606002ae0c"></script>
-  <script src="js/lib/qr.js?v=606002ae0c"></script>
-  <script src="js/lib/quick-guide.js?v=606002ae0c"></script>
-  <script src="js/lib/seq.js?v=606002ae0c"></script>
-  <script src="js/lib/share.js?v=606002ae0c"></script>
-  <script src="js/lib/site-config.js?v=606002ae0c"></script>
-  <script src="js/lib/solutions.js?v=606002ae0c"></script>
-  <script src="js/lib/star-counts.js?v=606002ae0c"></script>
-  <script src="js/lib/testimonials.js?v=606002ae0c"></script>
-  <script src="js/lib/tour-content.js?v=606002ae0c"></script>
-  <script src="js/lib/tubes.js?v=606002ae0c"></script>
-  <script src="js/lib/workbenches.js?v=606002ae0c"></script>
-  <script src="js/lib/xook-pipeline.js?v=606002ae0c"></script>
-  <script src="js/ui.js?v=606002ae0c"></script>
-  <script src="js/icons.js?v=606002ae0c"></script>
-  <script src="js/ads.js?v=606002ae0c"></script>
-  <script src="js/store.js?v=606002ae0c"></script>
-  <script src="js/tools-manifest.js?v=606002ae0c"></script>
+  <script src="js/version.js?v=2fc89c0b75"></script>
+  <script src="js/lib/units.js?v=2fc89c0b75"></script>
+  <script src="js/lib/legacy-keys.js?v=2fc89c0b75"></script>
+  <script src="js/lib/bench-log.js?v=2fc89c0b75"></script>
+  <script src="js/lib/bench-mode.js?v=2fc89c0b75"></script>
+  <script src="js/lib/bench.js?v=2fc89c0b75"></script>
+  <script src="js/lib/command-palette.js?v=2fc89c0b75"></script>
+  <script src="js/lib/feedback.js?v=2fc89c0b75"></script>
+  <script src="js/lib/guardrails.js?v=2fc89c0b75"></script>
+  <script src="js/lib/guided-tour.js?v=2fc89c0b75"></script>
+  <script src="js/lib/labdata.js?v=2fc89c0b75"></script>
+  <script src="js/lib/methods-cite.js?v=2fc89c0b75"></script>
+  <script src="js/lib/nucleic.js?v=2fc89c0b75"></script>
+  <script src="js/lib/onboarding.js?v=2fc89c0b75"></script>
+  <script src="js/lib/pipe-payloads.js?v=2fc89c0b75"></script>
+  <script src="js/lib/pipe-units.js?v=2fc89c0b75"></script>
+  <script src="js/lib/pipe.js?v=2fc89c0b75"></script>
+  <script src="js/lib/plate.js?v=2fc89c0b75"></script>
+  <script src="js/lib/qr.js?v=2fc89c0b75"></script>
+  <script src="js/lib/quick-guide.js?v=2fc89c0b75"></script>
+  <script src="js/lib/seq.js?v=2fc89c0b75"></script>
+  <script src="js/lib/share.js?v=2fc89c0b75"></script>
+  <script src="js/lib/site-config.js?v=2fc89c0b75"></script>
+  <script src="js/lib/solutions.js?v=2fc89c0b75"></script>
+  <script src="js/lib/star-counts.js?v=2fc89c0b75"></script>
+  <script src="js/lib/testimonials.js?v=2fc89c0b75"></script>
+  <script src="js/lib/tour-content.js?v=2fc89c0b75"></script>
+  <script src="js/lib/tubes.js?v=2fc89c0b75"></script>
+  <script src="js/lib/workbenches.js?v=2fc89c0b75"></script>
+  <script src="js/lib/xook-pipeline.js?v=2fc89c0b75"></script>
+  <script src="js/ui.js?v=2fc89c0b75"></script>
+  <script src="js/icons.js?v=2fc89c0b75"></script>
+  <script src="js/ads.js?v=2fc89c0b75"></script>
+  <script src="js/store.js?v=2fc89c0b75"></script>
+  <script src="js/tools-manifest.js?v=2fc89c0b75"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/workflow-suite.js?v=606002ae0c"></script>
-  <script src="js/lib/assay-suite.js?v=606002ae0c"></script>
-  <script src="js/lib/panel-assay.js?v=606002ae0c"></script>
-  <script src="js/lib/plate-map.js?v=606002ae0c"></script>
-  <script src="js/lib/plate-analysis.js?v=606002ae0c"></script>
-  <script src="js/lib/plot.js?v=606002ae0c"></script>
-  <script src="js/lib/figui.js?v=606002ae0c"></script>
-  <script src="js/lib/stats.js?v=606002ae0c"></script>
-  <script src="js/lib/grid.js?v=606002ae0c"></script>
-  <script src="js/lib/datatable.js?v=606002ae0c"></script>
-  <script src="js/tools/assay-plate-workbench.js?v=606002ae0c"></script>
+  <script src="js/lib/workflow-suite.js?v=2fc89c0b75"></script>
+  <script src="js/lib/assay-suite.js?v=2fc89c0b75"></script>
+  <script src="js/lib/panel-assay.js?v=2fc89c0b75"></script>
+  <script src="js/lib/plate-map.js?v=2fc89c0b75"></script>
+  <script src="js/lib/plate-analysis.js?v=2fc89c0b75"></script>
+  <script src="js/lib/plot.js?v=2fc89c0b75"></script>
+  <script src="js/lib/figui.js?v=2fc89c0b75"></script>
+  <script src="js/lib/stats.js?v=2fc89c0b75"></script>
+  <script src="js/lib/grid.js?v=2fc89c0b75"></script>
+  <script src="js/lib/datatable.js?v=2fc89c0b75"></script>
+  <script src="js/tools/assay-plate-workbench.js?v=2fc89c0b75"></script>
 
-  <script src="js/app.js?v=606002ae0c"></script>
+  <script src="js/app.js?v=2fc89c0b75"></script>
 </body>
 </html>
