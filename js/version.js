@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.1.3";
+  root.XK.version = "7.2.0";
   root.XK.updates = [
+    {
+      "version": "7.2.0",
+      "date": "2026-12-24",
+      "title": "Tubes and Bench Log feedback",
+      "text": ": the top-right Tubes and Bench Log buttons now show a live count and pulse when you press + Save Tube or + Log, a toast confirms where the…",
+      "href": "#/log"
+    },
     {
       "version": "7.1.3",
       "date": "2026-12-24",
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "The home page is now a quiet, monochrome workspace: one category row, a compact hero, two featured tools such as the , and uniform…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "6.10.0",
-      "date": "2026-12-23",
-      "title": "Xook mark",
-      "text": "The new : the Maya numeral 8 redrawn as a monoline &ldquo;data bus&rdquo; (three hollow nodes over one capped bar) in a blue-to-cyan…",
-      "href": "#/molarity"
     }
   ];
-  root.XK.recentTools = ["sequence-converter","fcs-viewer"];
+  root.XK.recentTools = ["sequence-converter"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.2.0 (2026-12-24)
+
+- [Tubes and Bench Log feedback](#/log): the top-right Tubes and Bench Log buttons now show a live count and pulse when you press + Save Tube or + Log, a toast confirms where the item went and opens that drawer on click, and the first save on a device opens the drawer once.
+
 ## 7.1.3 (2026-12-24)
 
 - The [DNA / RNA Converter](#/sequence-converter) now includes the former DNA reverse complement &amp; ORF tool: Reverse Complement leads the results, GC content stays, and translation can show all six frames. The old address still redirects.

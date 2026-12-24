@@ -975,7 +975,7 @@ body.bench-open { overflow: hidden; }
 .tubes-btn:hover, .log-btn:hover, .tubes-dock.is-open .tubes-btn, .log-btn[aria-expanded="true"] { color: var(--text); border-color: var(--field-line); }
 .tubes-btn.has-tubes, .log-btn.has-tubes { color: var(--accent); }
 .tubes-mark { display: inline-flex; }
-.tubes-btn.is-pulse, .log-btn.is-pulse { animation: tube-pulse .65s ease-out; }
+.tubes-btn.is-pulse, .log-btn.is-pulse { animation: tube-pulse .6s ease-out; }
 @keyframes tube-pulse {
   0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
   45% { transform: scale(1.06); }
@@ -1661,6 +1661,20 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 /* The drawers can now carry a batch bar and a guide card: keep them inside the window and let them scroll. */
 .tubes-panel, .log-panel { max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
 
+/* ---------- 7.2.0: dock count pills and actionable toast ---------- */
+.dock-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 999px; font-size: 11px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums;
+  color: var(--accent); background: var(--accent-soft); }
+.dock-badge[hidden] { display: none; }
+.tubes-btn.is-pulse, .log-btn.is-pulse { border-color: var(--accent); color: var(--accent); }
+.toast.is-link .toast-whole { text-decoration: none; font-weight: 550; cursor: pointer; }
+.toast.is-link .toast-whole:hover { text-decoration: underline; }
+.toast-action:focus-visible { outline: 2px solid var(--panel); outline-offset: 3px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .tubes-btn.is-pulse, .log-btn.is-pulse { animation: none; } }
+@media (max-width: 480px) {
+  .tubes-btn .dock-badge, .log-btn .dock-badge { min-width: 16px; height: 16px; padding: 0 4px; font-size: 10.5px; }
+}
+
 /* ---------- 5.8.0: FCS sample strip, toolbar and scope notes on phones and tablets; compact Log label ---------- */
 .fcs-scope > summary { display: none; }
 .fcs-scope-text { display: inline; }
@@ -1676,8 +1690,8 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
   .fcs-scope[open] > summary { margin-bottom: 4px; }
   .fcs-scope-text { display: block; }
 }
-@media (max-width: 380px) {
-  /* Ultra-narrow phones: the Bench Log button shows a compact "Log" label (the full name stays in the aria-label). */
+@media (max-width: 480px) {
+  /* Phones: the Bench Log button shows a compact "Log" label (plus its count pill) (the full name stays in the aria-label). */
   .log-btn .log-count { font-size: 0; }
   .log-btn .log-count::before { content: attr(data-short); font-size: 12.5px; }
 }

@@ -199,7 +199,7 @@
     const bar = h("div", { class: "formula-bar" }, h("code", { class: "formula-text" }, formula));
     // "+ Log" exists only inside the shell, which registers XK.logHook; a tool rendered on its own has none.
     if (typeof XK.logHook === "function") {
-      const log = h("button", { type: "button", class: "formula-copy formula-log", title: "Add this calculation to today's bench log" }, "+ Log");
+      const log = h("button", { type: "button", class: "formula-copy formula-log", title: (XK.tubes && XK.tubes.LOG_TIP) || "Record this calculation in your top-right Bench Log" }, "+ Log");
       log.addEventListener("click", () => {
         let ok = false;
         try { ok = XK.logHook(formula, bar); } catch (_) { ok = false; }
