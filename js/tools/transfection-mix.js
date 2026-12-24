@@ -80,7 +80,7 @@
             rows: [
               ["Tube A — DNA", uL(m.tubeA.diluentUL), m.tubeA.dnaUg.toFixed(2) + " µg plasmid", m.perWell.dnaUg + " µg"],
               ["Tube B — reagent", uL(m.tubeB.diluentUL), uL(m.tubeB.reagentUL) + " reagent", uL(m.perWell.reagentUL)],
-              ["A + B, combined", uL(m.combinedUL), "stand 15–20 min", uL(m.perWellCombinedUL) + " per well"],
+              ["A + B, combined", uL(m.combinedUL), "stand 15–20 min", uL(m.perWellCombinedUL)],
             ],
           };
           worksheet = [

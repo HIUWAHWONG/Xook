@@ -27,7 +27,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=606002ae0c">
+  <link rel="stylesheet" href="css/app.css?v=2fc89c0b75">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Solution & Dilution Suite (Xook)","url":"https://xook.uk/solution-dilution-calculator","inLanguage":"en","keywords":"molarity calculator mass volume concentration molecular weight c1v1 dilution calculator stock dilute serial dilution series standard curve fold titration solution preparation","description":"Free solution calculator with three tabs: molarity and mass, C1V1 stock dilution, and serial dilution series. Runs entirely in your browser, offline-capable.","softwareVersion":"7.5.1","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Molarity and mass, C1V1 stock dilution and serial dilution series in one three-tab workbench.","Solutions & Cell Culture","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Solutions & Cell Culture","item":"https://xook.uk/#cat-solutions-cell-culture"},{"@type":"ListItem","position":3,"name":"Solution & Dilution Suite","item":"https://xook.uk/solution-dilution-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I use the hydrated or anhydrous formula weight?","acceptedAnswer":{"@type":"Answer","text":"Use the formula weight printed on the bottle you are weighing from, including any water of hydration (CaCl\u003csub>2\u003c/sub>&middot;2H\u003csub>2\u003c/sub>O is 147.01 g/mol, not 110.98)."}},{"@type":"Question","name":"Is this an alternative to the Sigma-Aldrich molarity calculator?","acceptedAnswer":{"@type":"Answer","text":"Yes. It does the same mass, volume and molar concentration arithmetic, runs entirely in your browser, works offline once the page has loaded, and needs no sign-in. It is not affiliated with Sigma-Aldrich; take the molecular weight from the label of the bottle in front of you."}},{"@type":"Question","name":"How do I convert a percentage solution (% w/v or wt%) to molarity?","acceptedAnswer":{"@type":"Answer","text":"Molarity (M) = percent &times; 10 &divide; MW for % w/v, and percent &times; 10 &times; density &divide; MW for % w/w (wt%). Example, 37% w/w HCl (MW 36.46, 1.18 g/mL): 37 &times; 10 &times; 1.18 &divide; 36.46 = 12.0 M, or 12.0 mol per litre. Example, 3.5% w/w HCl (density about 1.016 g/mL): 3.5 &times; 10 &times; 1.016 &divide; 36.46 = 0.98 M. Read as % w/v, 3.5% is 0.96 M. The \u003ca href=\"percent-molarity-calculator\">percent to molar converter\u003c/a> does this with the density presets."}},{"@type":"Question","name":"Is molarity the same as molality?","acceptedAnswer":{"@type":"Answer","text":"No. Molarity is moles per litre of solution; molality is moles per kilogram of solvent."}},{"@type":"Question","name":"Why does my solution have a different volume than I expected?","acceptedAnswer":{"@type":"Answer","text":"Because the dissolved solid takes up volume; always bring the solution to the final volume after dissolving."}},{"@type":"Question","name":"Can I mix units?","acceptedAnswer":{"@type":"Answer","text":"Within one family, yes &mdash; mg/mL and ng/&micro;L are converted for you. You cannot mix molar with mass-per-volume units without a molecular weight."}},{"@type":"Question","name":"How do I dilute a stock given as 1000&times; or 10&times;?","acceptedAnswer":{"@type":"Answer","text":"An X stock is a multiple of the working strength, so C\u003csub>1\u003c/sub>/C\u003csub>2\u003c/sub> = X. For a 1000&times; stock add 1/1000 of the final volume; for 10&times;, 1/10. The tool accepts X as a unit, so you can enter the stock as 1000X and the target as 1X."}},{"@type":"Question","name":"What if V\u003csub>1\u003c/sub> is larger than V\u003csub>2\u003c/sub>?","acceptedAnswer":{"@type":"Answer","text":"That means the target concentration is higher than the stock, so you cannot dilute to it. Concentrate the stock, make a new stock, or check the units; a mix-up between mM and &micro;M is the usual reason."}},{"@type":"Question","name":"How much should I put in each tube?","acceptedAnswer":{"@type":"Answer","text":"Enough that the transfer volume is comfortable to pipette: with a 1:10 series and 1 mL per tube you move 100 &micro;L each step."}},{"@type":"Question","name":"What dilution factor should I choose?","acceptedAnswer":{"@type":"Answer","text":"Ten-fold covers a wide range with few tubes; two-fold or three-fold gives a better-resolved curve."}},{"@type":"Question","name":"Why discard the last transfer?","acceptedAnswer":{"@type":"Answer","text":"To leave each tube with the same final volume, which keeps later steps consistent."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -141,49 +141,49 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=606002ae0c"></script>
-  <script src="js/lib/units.js?v=606002ae0c"></script>
-  <script src="js/lib/legacy-keys.js?v=606002ae0c"></script>
-  <script src="js/lib/bench-log.js?v=606002ae0c"></script>
-  <script src="js/lib/bench-mode.js?v=606002ae0c"></script>
-  <script src="js/lib/bench.js?v=606002ae0c"></script>
-  <script src="js/lib/command-palette.js?v=606002ae0c"></script>
-  <script src="js/lib/feedback.js?v=606002ae0c"></script>
-  <script src="js/lib/guardrails.js?v=606002ae0c"></script>
-  <script src="js/lib/guided-tour.js?v=606002ae0c"></script>
-  <script src="js/lib/labdata.js?v=606002ae0c"></script>
-  <script src="js/lib/methods-cite.js?v=606002ae0c"></script>
-  <script src="js/lib/nucleic.js?v=606002ae0c"></script>
-  <script src="js/lib/onboarding.js?v=606002ae0c"></script>
-  <script src="js/lib/pipe-payloads.js?v=606002ae0c"></script>
-  <script src="js/lib/pipe-units.js?v=606002ae0c"></script>
-  <script src="js/lib/pipe.js?v=606002ae0c"></script>
-  <script src="js/lib/plate.js?v=606002ae0c"></script>
-  <script src="js/lib/qr.js?v=606002ae0c"></script>
-  <script src="js/lib/quick-guide.js?v=606002ae0c"></script>
-  <script src="js/lib/seq.js?v=606002ae0c"></script>
-  <script src="js/lib/share.js?v=606002ae0c"></script>
-  <script src="js/lib/site-config.js?v=606002ae0c"></script>
-  <script src="js/lib/solutions.js?v=606002ae0c"></script>
-  <script src="js/lib/star-counts.js?v=606002ae0c"></script>
-  <script src="js/lib/testimonials.js?v=606002ae0c"></script>
-  <script src="js/lib/tour-content.js?v=606002ae0c"></script>
-  <script src="js/lib/tubes.js?v=606002ae0c"></script>
-  <script src="js/lib/workbenches.js?v=606002ae0c"></script>
-  <script src="js/lib/xook-pipeline.js?v=606002ae0c"></script>
-  <script src="js/ui.js?v=606002ae0c"></script>
-  <script src="js/icons.js?v=606002ae0c"></script>
-  <script src="js/ads.js?v=606002ae0c"></script>
-  <script src="js/store.js?v=606002ae0c"></script>
-  <script src="js/tools-manifest.js?v=606002ae0c"></script>
+  <script src="js/version.js?v=2fc89c0b75"></script>
+  <script src="js/lib/units.js?v=2fc89c0b75"></script>
+  <script src="js/lib/legacy-keys.js?v=2fc89c0b75"></script>
+  <script src="js/lib/bench-log.js?v=2fc89c0b75"></script>
+  <script src="js/lib/bench-mode.js?v=2fc89c0b75"></script>
+  <script src="js/lib/bench.js?v=2fc89c0b75"></script>
+  <script src="js/lib/command-palette.js?v=2fc89c0b75"></script>
+  <script src="js/lib/feedback.js?v=2fc89c0b75"></script>
+  <script src="js/lib/guardrails.js?v=2fc89c0b75"></script>
+  <script src="js/lib/guided-tour.js?v=2fc89c0b75"></script>
+  <script src="js/lib/labdata.js?v=2fc89c0b75"></script>
+  <script src="js/lib/methods-cite.js?v=2fc89c0b75"></script>
+  <script src="js/lib/nucleic.js?v=2fc89c0b75"></script>
+  <script src="js/lib/onboarding.js?v=2fc89c0b75"></script>
+  <script src="js/lib/pipe-payloads.js?v=2fc89c0b75"></script>
+  <script src="js/lib/pipe-units.js?v=2fc89c0b75"></script>
+  <script src="js/lib/pipe.js?v=2fc89c0b75"></script>
+  <script src="js/lib/plate.js?v=2fc89c0b75"></script>
+  <script src="js/lib/qr.js?v=2fc89c0b75"></script>
+  <script src="js/lib/quick-guide.js?v=2fc89c0b75"></script>
+  <script src="js/lib/seq.js?v=2fc89c0b75"></script>
+  <script src="js/lib/share.js?v=2fc89c0b75"></script>
+  <script src="js/lib/site-config.js?v=2fc89c0b75"></script>
+  <script src="js/lib/solutions.js?v=2fc89c0b75"></script>
+  <script src="js/lib/star-counts.js?v=2fc89c0b75"></script>
+  <script src="js/lib/testimonials.js?v=2fc89c0b75"></script>
+  <script src="js/lib/tour-content.js?v=2fc89c0b75"></script>
+  <script src="js/lib/tubes.js?v=2fc89c0b75"></script>
+  <script src="js/lib/workbenches.js?v=2fc89c0b75"></script>
+  <script src="js/lib/xook-pipeline.js?v=2fc89c0b75"></script>
+  <script src="js/ui.js?v=2fc89c0b75"></script>
+  <script src="js/icons.js?v=2fc89c0b75"></script>
+  <script src="js/ads.js?v=2fc89c0b75"></script>
+  <script src="js/store.js?v=2fc89c0b75"></script>
+  <script src="js/tools-manifest.js?v=2fc89c0b75"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/bench-diagrams.js?v=606002ae0c"></script>
-  <script src="js/lib/panel-molarity.js?v=606002ae0c"></script>
-  <script src="js/lib/panel-dilution.js?v=606002ae0c"></script>
-  <script src="js/lib/panel-serial-dilution.js?v=606002ae0c"></script>
-  <script src="js/tools/solution-dilution.js?v=606002ae0c"></script>
+  <script src="js/lib/bench-diagrams.js?v=2fc89c0b75"></script>
+  <script src="js/lib/panel-molarity.js?v=2fc89c0b75"></script>
+  <script src="js/lib/panel-dilution.js?v=2fc89c0b75"></script>
+  <script src="js/lib/panel-serial-dilution.js?v=2fc89c0b75"></script>
+  <script src="js/tools/solution-dilution.js?v=2fc89c0b75"></script>
 
-  <script src="js/app.js?v=606002ae0c"></script>
+  <script src="js/app.js?v=2fc89c0b75"></script>
 </body>
 </html>
