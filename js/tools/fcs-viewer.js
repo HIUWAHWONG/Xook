@@ -577,7 +577,7 @@
       adaptBox.title = "Re-centre this polygon on each sample\u2019s own density peak (shift limited to 12% of the axis range)";
       const magnetOpts = h("div", { class: "fcs-magnet-opts", hidden: "hidden" }, magnetSlider.el, adaptBox);
       magnetOpts.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"));
-      const QUICK_IDS = ["rect", "poly", "quad", "thrh", "thrv"];
+      const QUICK_IDS = ["rect", "poly", "quad", "ellipse", "interval", "thrh", "thrv"];
       const quickTools = {};
       function setTool(id) {
         state.tool = id; state.draft = null; state.thrHover = null;
@@ -4291,6 +4291,17 @@
       toolPanel.appendChild(timeBtn);
       toolPanel.appendChild(btn("Keyboard shortcuts  (?)", () => { toolRow.open = false; helpBox.hidden = !helpBox.hidden; }, "fcs-menuitem", "Show the list of keyboard shortcuts"));
       const quickBtn = (id, label, title, fn) => { const b = btn(label, fn || (() => setTool(state.tool === id ? "none" : id)), "fcs-quick", title); b.setAttribute("aria-pressed", "false"); quickTools[id] = b; return b; };
+      // Gate-shape pills: a 14px stroked glyph plus a short label (the full name stays in the title and aria-label).
+      const GATE_ICON = {
+        auto: [["path", { d: "M8 1.5 9.4 6.6 14.5 8 9.4 9.4 8 14.5 6.6 9.4 1.5 8 6.6 6.6Z" }]],
+        rect: [["rect", { x: 2.5, y: 3.5, width: 11, height: 9, rx: 1 }]],
+        poly: [["path", { d: "M3 5 8.5 2.5 13.5 7 11 13 4.5 12Z" }]],
+        quad: [["rect", { x: 2.5, y: 2.5, width: 11, height: 11, rx: 1 }], ["path", { d: "M8 2.5V13.5M2.5 8H13.5" }]],
+        ellipse: [["ellipse", { cx: 8, cy: 8, rx: 6, ry: 4, transform: "rotate(-30 8 8)" }]],
+        range: [["path", { d: "M3 3V13M13 3V13M3 8H13M5 6 3 8 5 10M11 6 13 8 11 10" }]],
+      };
+      const gateIcon = (key) => { const ic = sv("svg", { viewBox: "0 0 16 16", width: 14, height: 14, class: "fcs-gicon", fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" }); GATE_ICON[key].forEach(([tag, a]) => ic.appendChild(sv(tag, a))); return ic; };
+      const iconPill = (b, key, label, aria) => { b.textContent = ""; b.appendChild(gateIcon(key)); b.appendChild(h("span", { class: "fcs-gl" }, label)); b.setAttribute("aria-label", aria); b.classList.add("fcs-gpill"); return b; };
       const thrQuick = quickBtn("thr", "Threshold Cutoff", "Horizontal or vertical cutoff line (Threshold Line): click once for a horizontal (Y) line, again for a vertical (X) line, a third time to switch it off", () => setTool(state.tool === "none" ? "thrh" : state.tool === "thrh" ? "thrv" : "none"));
       thrQuick.classList.add("fcs-quick-accent");
       quickSeg.classList.add("fcs-seg-style");
@@ -4308,7 +4319,7 @@
       modeSel.hidden = true; // the plot style is chosen with the segmented pills; the select stays as the shared state holder
       starterBtn.classList.add("fcs-tool-primary"); thrQuick.classList.add("fcs-tool-primary");
       const toolbar = h("div", { class: "fcs-toolbar fcs-tbrow fcs-loaded-only" },
-        h("div", { class: "fcs-tbgroup fcs-tbg-gate", role: "group", "aria-label": "Gating tools" }, starterBtn, quickBtn("rect", "Rectangle", "Draw a rectangle gate (R)"), quickBtn("poly", "Polygon", "Draw a polygon gate (P)"), quickBtn("quad", "Quadrant", "Place a quadrant cross with one click"), toolRow),
+        h("div", { class: "fcs-tbgroup fcs-tbg-gate", role: "group", "aria-label": "Gating tools" }, iconPill(starterBtn, "auto", "Auto", "Auto Gates").classList.add("fcs-gauto") || starterBtn, iconPill(quickBtn("rect", "Rectangle", "Draw a rectangle gate (R)"), "rect", "Rect", "Rectangle gate"), iconPill(quickBtn("poly", "Polygon", "Draw a polygon gate (P)"), "poly", "Polygon", "Polygon gate"), iconPill(quickBtn("quad", "Quadrant", "Place a quadrant cross with one click"), "quad", "Quad", "Quadrant gate"), iconPill(quickBtn("ellipse", "Ellipse", "Draw a rotatable ellipse gate (E)"), "ellipse", "Ellipse", "Ellipse gate"), iconPill(quickBtn("interval", "Range", "Draw a 1D range (interval) gate on the X channel"), "range", "Range", "Range gate"), toolRow),
         h("div", { class: "fcs-tbgroup fcs-tbg-view", role: "group", "aria-label": "Axes and cutoff" }, modeSel, yAxisCtl, swapBtn, xAxisCtl, thrQuick, anomalyEl));
       // ---------- samples header card: roles, counts, add / clear ----------
       let clearArmed = 0;

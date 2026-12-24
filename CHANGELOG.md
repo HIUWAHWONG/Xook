@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.1.1 (2026-12-24)
+
+- The [FCS flow cytometry analyzer](#/fcs-viewer) header is tighter: gating tools are icon pills (Auto, Rect, Polygon, Quad, Ellipse, Range), the sample name is ellipsized instead of colliding with the breadcrumb, and the plot canvas is at least 480px tall on desktop.
+
 ## 7.1.0 (2026-12-24)
 
 - The [FCS flow cytometry analyzer](#/fcs-viewer) is now an integrated workbench with three modes above the workspace tabs: Analyze FCS, Panel &amp; Spillover and MFI &amp; Stain Index. Switching keeps your samples and gates. The panel mode reads the fluorophores and the $SPILLOVER matrix of the loaded sample and can apply a panel matrix back through the normal compensation path (undoable, axis labels read Fluorophore &middot; Antigen); the MFI mode fills median or geometric mean MFI, rSD, Stain Index and signal-to-noise from a positive and a negative gate across every loaded sample. The stand-alone panel and MFI pages stay and gain an Open in Integrated FCS Workbench button.
