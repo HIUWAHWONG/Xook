@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.8.0 (2026-12-24)
+
+- The [96-Well Assay &amp; IC50 Suite](#/assay-plate-workbench) gains Step 4, drug combination synergy: paste a dose checkerboard and get a Loewe additivity and Bliss independence score heatmap (excess inhibition in percentage points) beside the single-agent 4PL curves, with SVG, PNG, PDF and CSV export and a Copy Methods paragraph. The dose-response fit now reports the relative IC50 (mid-point between plateaus) and the absolute IC50 (50% of the control window) side by side. Bliss, Loewe and absolute IC50 are checked against scipy and closed forms in `tests/synergy.test.js`.
+
 ## 7.7.0 (2026-12-24)
 
 - The [Flow Cytometry Suite](#/fcs-viewer) now has a toggleable Spillover Spreading (SSM) heatmap in the Panel &amp; Spillover view, drawn from the panel&#39;s own spillover matrix as a relative shot-noise index, or from measured single-stain controls when they are tagged. A one-click MIFlowCyt-style summary (Quick Actions: copy or save as text) lists the detector channels, compensation, asinh cofactors, gating hierarchy and clustering settings, with square brackets for what the files cannot tell Xook.

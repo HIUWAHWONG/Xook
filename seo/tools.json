@@ -2430,7 +2430,7 @@
  "assay-plate-workbench": {
   "h1": "96-Well Assay &amp; IC50 Suite: Plate Layout, Normalisation &amp; 4PL Fit",
   "title": "96-Well Plate Assay & IC50 Fitting Workflow | Xook",
-  "description": "Paint a 96-well plate and its serial dilution, paste the plate reader matrix, normalise to blank and vehicle, then fit four-parameter logistic IC50 curves with Hill slope and r-squared, in your browser.",
+  "description": "Paint a 96-well plate and its serial dilution, normalise a plate reader matrix to blank and vehicle, fit 4PL IC50 curves (relative and absolute) and score drug combinations for Bliss and Loewe synergy.",
   "methodTitle": "How the three steps are calculated",
   "method": "<p><b>Step 1, layout and dilutions.</b> Wells are marked Blank, Negative control (vehicle or untreated), Positive control (kill control) or Sample with a compound name and a concentration. For a series with a constant fold, each tube supplies the next: the last tube needs only what its wells draw plus a 10% allowance, and every earlier tube needs that plus the transfer to the next tube, which is the volume of the next tube divided by the fold. The top tube is made from the stock. A series that is not a constant fold is made tube by tube from the stock.</p><p><b>Step 2, normalisation.</b> The mean of the blank wells is subtracted from every well. The vehicle level is the mean blanked signal of the Negative wells and is 100%. Each sample well becomes (well &minus; blank) / (vehicle &minus; blank) &times; 100. If you tick the kill control as 0%, the percentage is (well &minus; kill) / (vehicle &minus; kill) &times; 100 with both levels blanked. When vehicle and kill wells are both present the page reports Z&prime; = 1 &minus; 3 (SD<sub>vehicle</sub> + SD<sub>kill</sub>) / |mean<sub>vehicle</sub> &minus; mean<sub>kill</sub>| (Zhang, Chung &amp; Oldenburg, <i>J. Biomol. Screen.</i> 4, 67&ndash;73, 1999).</p><p><b>Step 3, curve fit.</b> <code>y = bottom + (top &minus; bottom) / (1 + (IC<sub>50</sub>/x)<sup>hill</sup>)</code> is fitted to every individual reading of each compound by unweighted nonlinear least squares, with the 95% interval taken on log<sub>10</sub>(IC<sub>50</sub>). The fit has been compared with <code>scipy.optimize.curve_fit</code> on the same data.</p><p class=\"note\">Scope: the percentages assume the reader signal falls as the effect rises and stays inside the linear range. An IC<sub>50</sub> outside the tested doses is an extrapolation.</p>",
   "faq": [
@@ -2469,6 +2469,18 @@
    [
     "Does it test whether two IC50 values differ?",
     "No. It fits each compound separately and gives a confidence interval for each IC50. Overlapping intervals are not a formal test, and a comparison of curves needs a model that fits them together."
+   ],
+   [
+    "What is the difference between relative and absolute IC50?",
+    "The relative IC50 is the dose half way between the top and bottom plateaus of the fitted curve. The absolute IC50 is the dose at which the fitted curve crosses 50% of the control window, response 50 when the data are percent of vehicle. They are the same only when the plateaus are 0 and 100; if the curve bottoms out at 30%, the relative IC50 is still defined but the 50% line is reached at a higher dose. The page reports both and says when the absolute value is not reached."
+   ],
+   [
+    "How do Bliss and Loewe synergy differ?",
+    "Bliss independence expects the combined effect of two independent drugs to be E<sub>A</sub> + E<sub>B</sub> &minus; E<sub>A</sub>E<sub>B</sub> from the measured single-agent effects. Loewe additivity asks for the response a drug would give if it were simply the other drug at an equivalent dose, using each single-agent curve. The models can disagree on the same plate, so Step 4 shows both as excess inhibition in percentage points."
+   ],
+   [
+    "What layout does the synergy checkerboard need?",
+    "A header row of drug B doses and one row per drug A dose, with a zero dose of each so the single-agent wells are on the plate. Four or more non-zero single-agent doses per drug are needed for the Loewe fits. The scores carry no confidence interval or significance test, so repeat the plate before calling a combination synergistic."
    ]
   ],
   "guideTitle": "A short routine for a cell viability IC50 plate",
