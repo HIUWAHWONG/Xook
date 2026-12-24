@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.3.1 (2026-12-24)
+
+- The [Plasmid Editor](#/plasmid-editor) now has inline Undo and Redo buttons beside Replace and Delete, with step counts and Ctrl/Cmd+Z, Ctrl/Cmd+Y and Ctrl/Cmd+Shift+Z shortcuts that leave text fields alone; Undo on a fresh cloning product closes its tab and Redo reopens it.
+
 ## 7.3.0 (2026-12-24)
 
 - The [DNA / RNA Converter](#/sequence-converter) now balances its two columns: a Composition &amp; Properties card (GC bar, base counts, single-strand molecular weight, estimated Tm for 8&ndash;60 nt, cleanup buttons and a Plasmid Editor hand-off) sits under the input, and the outputs are four cards (reverse complement, complement, mRNA, reverse or cDNA) with the translation below.

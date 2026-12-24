@@ -46,7 +46,7 @@ test("the page text states its limits and uses the plain scientific terms", () =
   assert.ok(e.title.length >= 40 && e.title.length <= 60, "title length " + e.title.length);
   const all = JSON.stringify(e);
   for (const term of ["GenBank", "Golden Gate", "Sanger", "auto-annotat", "not been verified", "idealised"]) assert.ok(all.toLowerCase().includes(term.toLowerCase()), term);
-  const log = read("CHANGELOG.md").split("\n").find((l) => l.startsWith("- ") && l.includes("(#/plasmid-editor)"));
+  const log = read("CHANGELOG.md").split("\n").find((l) => l.startsWith("- ") && l.includes("(#/plasmid-editor)") && /illustrative composites/.test(l));
   assert.ok(log, "changelog bullet links the tool");
   assert.ok(/illustrative composites/.test(log) && /unverified/.test(log), "and says what is not verified");
 });
