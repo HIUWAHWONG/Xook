@@ -10,7 +10,7 @@
   const R230_LO = 1.8;
 
   XK.registerTool({
-    id: "batch-nucleic-acid-qc", title: "Batch DNA/RNA QC", symbol: "QC", category: "DNA, RNA & protein",
+    id: "batch-nucleic-acid-qc", title: "Batch DNA/RNA QC", symbol: "QC", category: "Cloning & Sequences",
     summary: "Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration.",
     keywords: "nanodrop qubit batch purity 260/280 260/230 normalise normalize dilution worksheet plate ng/ul quality control",
     needs: ["figui", "grid", "datatable"],

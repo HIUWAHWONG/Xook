@@ -2943,3 +2943,21 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
   .pm-r2 .pm-strand { grid-column: 1 / 3; }
   .pm-r2 .pm-type { grid-column: 3 / 5; }
 }
+
+/* Workbenches + discipline groups (7.4.0): suite entries, In Suite badge, hand-over banner. */
+.nav-workbenches .nav-item { padding-top: 6px; padding-bottom: 6px; }
+.nav-soon { color: var(--muted); cursor: default; justify-content: space-between; min-width: 0; padding-left: 8px; }
+.nav-soon .nav-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.soon-pill { flex: none; padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; font-weight: 500; line-height: 1.5; color: var(--muted); white-space: nowrap; }
+.tool-card-soon { opacity: .72; cursor: default; align-items: center; }
+.suite-badge { display: inline-block; flex: none; margin-left: 8px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; font-size: 10.5px; font-weight: 500; line-height: 1.6; color: var(--muted); vertical-align: middle; white-space: nowrap; }
+.suite-banner { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 8px 12px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 13px; color: var(--muted); min-width: 0; }
+.suite-banner-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.suite-banner-link { flex: none; }
+
+/* Solution & Dilution Suite tabs */
+.sd-tabs { display: flex; gap: 4px; margin: 0 0 14px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); width: fit-content; max-width: 100%; overflow-x: auto; }
+.sd-tab { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 550; padding: 6px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.sd-tab:hover { background: var(--hover); color: var(--text); }
+.sd-tab.is-active { background: var(--accent-soft); color: var(--accent); }
+.sd-panel { min-width: 0; }

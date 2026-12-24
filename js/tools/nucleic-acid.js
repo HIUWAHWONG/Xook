@@ -5,7 +5,7 @@
   const U = XK.units, N = XK.nucleic;
 
   XK.registerTool({
-    id: "nucleic-acid", title: "DNA & RNA quantity", symbol: "Na", category: "DNA, RNA & protein",
+    id: "nucleic-acid", title: "DNA & RNA quantity", symbol: "Na", category: "Cloning & Sequences",
     summary: "Concentration from A260 with purity checks, and mass ↔ moles ↔ copy number.",
     keywords: "a260 nanodrop qubit picogreen fluorometer dna rna concentration absorbance concentration purity 260/280 260/230 copy number pmol ng moles plasmid",
     render(root) {

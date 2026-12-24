@@ -70,7 +70,7 @@ function localeExists(locale, file) {
 // ---------- load tool definitions without a browser ----------
 // Libraries only the figure tools need. They are fetched with the tool, not on every page.
 const LAZY_LIBS = { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
-  grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js", abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsfigure: "js/lib/fcs-figure.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js" };
+  grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js", abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsfigure: "js/lib/fcs-figure.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js" };
 const lazyLibFiles = new Set(Object.values(LAZY_LIBS));
 // units.js holds the unit tables that solutions.js reads as it loads, so it has to be first:
 // alphabetical order put it after solutions.js, which then captured undefined and made every
@@ -192,8 +192,8 @@ function allToolsList(locale, exceptId) {
  * no JavaScript still sees them. The shell reorders this grid once it knows what the visitor has
  * pinned or used; a first-time visitor gets exactly what is in the HTML.
  */
-const MOST_USED = ["molarity", "dilution", "serial-dilution", "pcr-mix", "oligo",
-  "ligation", "cells", "lab-flow", "qpcr"];
+const MOST_USED = ["solution-dilution", "pcr-mix", "oligo",
+  "ligation", "cells", "lab-flow", "qpcr", "buffers", "primer-designer"];
 
 // Tools that read a raw instrument file in the browser. They are listed as one group on the home page and in the sidebar.
 const PARSER_GROUP = ["fcs-viewer", "ab1-viewer", "plate-reader-analyzer", "gel-densitometry"];
@@ -299,7 +299,9 @@ const REFERENCE_TOOLS = ["restriction", "ligation", "gel-densitometry"];
 // Retired tool ids that were folded into another tool: {oldId: newId}. The old id keeps resolving in the app
 // (XK.toolAliases, js/app.js) and the old page address becomes a small redirect stub pointing at the new page.
 const TOOL_ALIASES = JSON.parse(read("seo/aliases.json"));
-for (const [from, to] of Object.entries(TOOL_ALIASES)) {
+// A value may be "tool-id|tab" when the old tool became a tab of the new one.
+for (const [from, spec] of Object.entries(TOOL_ALIASES)) {
+  const to = spec.split("|")[0];
   if (ids.has(from)) throw new Error(`seo/aliases.json: ${from} is still a tool`);
   if (!ids.has(to)) throw new Error(`seo/aliases.json: ${from} points at unknown tool ${to}`);
 }
@@ -439,7 +441,7 @@ for (const locale of LOCALES) {
     // the protocol rather than the number has come for.
     if (extra.guide) info.push(`<h2>${esc(extra.guideTitle || "Protocol & bench guide")}</h2>`, extra.guide);
     // The three tools people open while making a reagent up get a way into the recipe pages.
-    if (["buffers", "molarity", "dilution"].includes(t.id)) info.push(recipeIndex(null));
+    if (["buffers", "solution-dilution"].includes(t.id)) info.push(recipeIndex(null));
     if (REFERENCE_TOOLS.includes(t.id)) info.push(referenceLinks(t.id, locale));
     const myGuides = guideSlugs.filter((g) => GUIDES[g].tools.includes(t.id));
     if (myGuides.length) {
@@ -1070,7 +1072,8 @@ out["manifest.webmanifest"] = JSON.stringify({
 // Redirect stubs for retired tool pages: the canonical is the page the tool moved to, and the hash is
 // rewritten to the new id so bookmarks and Share links (#/old-id?s=...) still open the right tool.
 for (const locale of LOCALES) {
-  for (const [from, to] of Object.entries(TOOL_ALIASES)) {
+  for (const [from, spec] of Object.entries(TOOL_ALIASES)) {
+    const [to, tab] = spec.split("|");
     const target = tools.find((t) => t.id === to);
     const url = pageUrl(target, locale), dest = `${to}-calculator`;
     const name = esc(toolText(locale, target).title);
@@ -1082,7 +1085,7 @@ for (const locale of LOCALES) {
   <meta name="robots" content="noindex,follow">
   <link rel="canonical" href="${url}">
   <meta http-equiv="refresh" content="0; url=${dest}">
-  <script>location.replace("${dest}" + location.search + location.hash.replace("#/${from}", "#/${to}"));</script>
+  <script>(function () { var h = location.hash${tab ? ` || "#/${from}"` : ""}; h = h.replace("#/${from}", "#/${to}");${tab ? ` h += (h.indexOf("?") < 0 ? "?" : "&") + "tab=${tab}";` : ""} location.replace("${dest}" + location.search + h); })();</script>
 </head>
 <body>
   <p>This tool moved: <a href="${dest}">${name}</a>.</p>

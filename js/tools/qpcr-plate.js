@@ -16,7 +16,7 @@
     id: "qpcr-plate",
     title: "Multi-gene qPCR plate analyzer",
     symbol: "qM",
-    category: "DNA, RNA & protein",
+    category: "Proteins, Assays & Plots",
     needs: ["plot", "figui", "grid", "datatable", "qpcrcalc"],
     remember: false,
     summary: "Paste a raw Ct table, flag bad replicates, normalise to one or more reference genes and get 2^(-ΔΔCt) for every gene.",

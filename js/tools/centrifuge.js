@@ -5,7 +5,7 @@
   const U = XK.units, B = XK.bench;
 
   XK.registerTool({
-    id: "centrifuge", title: "Centrifuge speed", symbol: "Rg", category: "Cell culture & bench",
+    id: "centrifuge", title: "Centrifuge speed", symbol: "Rg", category: "Solutions & Cell Culture",
     summary: "Convert rpm to × g (RCF) and back for your rotor.",
     needs: ["benchdiagrams"],
     keywords: "rpm rcf g force xg spin rotor radius centrifugation",

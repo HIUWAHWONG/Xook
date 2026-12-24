@@ -55,12 +55,12 @@ test("CSV quotes commas and quotes", () => {
 });
 
 test("tools are wired to the workbench, the lazy lib and the unit pills", () => {
-  for (const f of ["dilution", "serial-dilution", "centrifuge"]) {
-    const src = read("js/tools/" + f + ".js");
+  for (const f of ["js/lib/panel-dilution.js", "js/lib/panel-serial-dilution.js", "js/tools/centrifuge.js"]) {
+    const src = read(f);
     assert.match(src, /workbench\(/); assert.match(src, /needs: \["benchdiagrams"\]/);
   }
-  assert.match(read("js/tools/dilution.js"), /\["M", "mM", "µM", "nM", "mg\/mL", "µg\/mL", "X", "% \(w\/v\)"\]/);
-  assert.match(read("js/tools/serial-dilution.js"), /label: "1:2"[\s\S]*label: "1:5"[\s\S]*label: "1:10"[\s\S]*label: "Custom"/);
+  assert.match(read("js/lib/panel-dilution.js"), /\["M", "mM", "µM", "nM", "mg\/mL", "µg\/mL", "X", "% \(w\/v\)"\]/);
+  assert.match(read("js/lib/panel-serial-dilution.js"), /label: "1:2"[\s\S]*label: "1:5"[\s\S]*label: "1:10"[\s\S]*label: "Custom"/);
   assert.match(read("js/tools/centrifuge.js"), /300[\s\S]*12000[\s\S]*16000/);
   assert.match(read("scripts/build-pages.mjs"), /benchdiagrams: "js\/lib\/bench-diagrams.js"/);
   assert.match(read("js/app.js"), /benchdiagrams: "js\/lib\/bench-diagrams.js"/);
@@ -70,5 +70,5 @@ test("changelog, version and Support button agree; no commercial names (the repo
   assert.match(JSON.parse(read("package.json")).version, /^\d+\.\d+\.\d+$/);
   const top = read("CHANGELOG.md").split("## 6.7.0")[0];
   for (const id of ["dilution", "serial-dilution", "centrifuge"]) assert.ok(top.includes("(#/" + id + ")"), id);
-  for (const f of ["dilution-calculator.html", "serial-dilution-calculator.html", "centrifuge-calculator.html"]) assert.match(read(f), /Support Xook/);
+  for (const f of ["solution-dilution-calculator.html", "centrifuge-calculator.html"]) assert.match(read(f), /Support Xook/);
 });

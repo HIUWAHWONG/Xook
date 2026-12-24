@@ -9,7 +9,7 @@
     id: "crispr",
     title: "CRISPR sgRNA finder",
     symbol: "Cr",
-    category: "Sequences",
+    category: "Cloning & Sequences",
     needs: ["crisprcalc", "crisprguide"],
     summary: "Scan DNA for SpCas9 (5'-NGG) or Cas12a (5'-TTTV) guide targets on both strands, with GC%, on-target and mismatch scores and cloning oligos.",
     keywords: "crispr cas9 cas12a sgrna grna pam ngg tttv guide design knockout cloning oligo bbsi bsmbi off-target mismatch",

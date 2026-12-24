@@ -4,8 +4,8 @@
   const { h, numberField, segmented, layout, compute } = XK.ui;
   const U = XK.units, S = XK.solutions;
 
-  XK.registerTool({
-    id: "molarity", title: "Molarity", symbol: "Mo", category: "Solutions & buffers",
+  XK.registerPanel({
+    id: "molarity", title: "Molarity", symbol: "Mo", category: "Solutions & Cell Culture",
     summary: "Mass needed for a solution, or its volume or concentration.",
     keywords: "molar mass weigh grams solution make stock mw formula weight",
     render(root) {

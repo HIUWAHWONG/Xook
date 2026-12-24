@@ -2,61 +2,155 @@
  "buffers": {
   "example": "<p>You need 300 mL of 1&times; PBS for a wash step and the reference formulation is for 1 L. The scale factor is 300/1000 = 0.3, so every mass is multiplied by 0.3: NaCl 8.0 &times; 0.3 = 2.4 g, KCl 0.20 &times; 0.3 = 0.06 g, Na<sub>2</sub>HPO<sub>4</sub> 1.44 &times; 0.3 = 0.432 g and KH<sub>2</sub>PO<sub>4</sub> 0.24 &times; 0.3 = 0.072 g, dissolved in about 250 mL of water and made up to 300 mL. The same logic applies to a liquid component such as the 10&times; concentrate in a dilution: 30 mL of 10&times; PBS in a final volume of 300 mL gives 1&times;. When the scaled mass of a component falls below about 100 mg, as the 60 mg of KCl above does, the relative weighing error becomes large on a balance with 10 mg resolution, so it is better to make a larger batch or a 10&times; stock and dilute it.</p>",
   "notes": "<p>The tool scales linearly, which is correct for solutes that are weighed and brought to a final volume. It does not know that your reagent may be a different hydrate, so check the formula weight on the bottle against the one used in the recipe. Mixing order matters for some buffers: dissolve phosphate salts before adding any calcium or magnesium, and add detergents such as SDS or Tween last to avoid foaming. Scaling does not adjust pH: Tris-based buffers need titrating at the temperature at which they will be used, and a buffer made to the correct recipe can still read 0.1&ndash;0.2 pH units off if the water is acidic or the electrode is not calibrated. Label each bottle with its contents, strength, pH, date and your initials.</p>",
-  "faq": [["Can I use the scaled recipe for a 10&times; stock?", "Yes. Scale the 10&times; formulation, then dilute one part in nine parts of water for 1&times;. Check for crystals in cold storage and warm them back into solution before diluting."], ["Why does the final pH differ from the recipe&rsquo;s stated pH?", "Because pH depends on temperature, on the exact hydrate and purity of the salts and on ionic strength. Use the recipe as the starting composition and confirm the pH on a calibrated meter."]]
- },
- "dilution": {
-  "example": "<p>You have a 100 mM stock of a compound and need 5 mL of a 10 mM working solution. Using C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub>: V<sub>1</sub> = (10 mM &times; 5 mL) / 100 mM = 0.5 mL of stock, and the diluent volume is 5 &minus; 0.5 = 4.5 mL. For an antibody supplied at 1 mg/mL and a working concentration of 2 &micro;g/mL in 10 mL of blocking buffer: V<sub>1</sub> = (2 &micro;g/mL &times; 10 mL) / 1000 &micro;g/mL = 0.02 mL = 20 &micro;L. A 1000&times; antibiotic stock added to 500 mL of medium requires 500 / 1000 = 0.5 mL. Notice that the second and third examples involve small volumes: 20 &micro;L and 0.5 mL can be pipetted, but 2 &micro;L of a viscous solution into 1 mL would not be accurate.</p>",
-  "notes": "<p>Pipetting accuracy limits how far you can dilute in one step. As a rule, avoid volumes below about 2 &micro;L with a P10 and 10 &micro;L with a P200, and prefer an intermediate dilution: to make a 1:10,000 dilution, do two 1:100 steps (10 &micro;L into 990 &micro;L, then again) rather than 0.1 &micro;L into 1 mL. The calculation assumes that volumes add, which is true for dilute aqueous solutions but not for concentrated mixtures such as ethanol and water, where 50 mL plus 50 mL gives about 96 mL. For such cases, make up to the final volume in a cylinder. Mix thoroughly after each dilution, and keep dilute solutions of proteins and low-concentration nucleic acids in low-binding tubes if they are to be stored.</p>",
-  "faq": [["How do I dilute a stock given as 1000&times; or 10&times;?", "An X stock is a multiple of the working strength, so C<sub>1</sub>/C<sub>2</sub> = X. For a 1000&times; stock add 1/1000 of the final volume; for 10&times;, 1/10. The tool accepts X as a unit, so you can enter the stock as 1000X and the target as 1X."], ["What if V<sub>1</sub> is larger than V<sub>2</sub>?", "That means the target concentration is higher than the stock, so you cannot dilute to it. Concentrate the stock, make a new stock, or check the units; a mix-up between mM and &micro;M is the usual reason."]]
+  "faq": [
+   [
+    "Can I use the scaled recipe for a 10&times; stock?",
+    "Yes. Scale the 10&times; formulation, then dilute one part in nine parts of water for 1&times;. Check for crystals in cold storage and warm them back into solution before diluting."
+   ],
+   [
+    "Why does the final pH differ from the recipe&rsquo;s stated pH?",
+    "Because pH depends on temperature, on the exact hydrate and purity of the salts and on ionic strength. Use the recipe as the starting composition and confirm the pH on a calibrated meter."
+   ]
+  ]
  },
  "msa-viewer": {
   "example": "<p>Take three aligned sequences of ten columns: seq1 ATGCCGTAAC, seq2 ATGCCGTTAC and seq3 ATGACGTAAC. Using seq1 as the reference, seq2 differs at column 8 (A&rarr;T) and seq3 at column 4 (C&rarr;A), so each has 9 matches out of 10, or 90% identity to the reference. Seq2 and seq3 differ from each other at both positions, so their pairwise identity is 8/10 = 80%. The consensus row shows the most frequent base in each column: here columns 4 and 8 have two sequences agreeing against one, so the consensus equals seq1 at every column. A column with all three sequences identical is fully conserved; columns 4 and 8 are the variable sites you would investigate.</p>",
   "notes": "<p>The viewer displays an alignment, but it does not create one. The sequences must already be aligned, of equal length and with gaps written as dashes: produce the alignment with MAFFT, Clustal Omega, MUSCLE or similar, then paste it here for inspection and a PNG export. Identity is sensitive to the choice of reference sequence and to how gaps are treated, so do not compare identity values from different tools without checking the definition (for example whether gaps count in the denominator). Visual inspection is a good way to spot misaligned regions, frame-shifting indels or sequencing errors at the ends of reads, which are usually low quality and should be trimmed before interpretation. For phylogenetic or selection analyses, use dedicated software on the same alignment.</p>",
-  "faq": [["Can I paste unaligned FASTA?", "No. Unaligned sequences of different lengths will not line up column by column. Align them first, then paste the aligned FASTA into the viewer."], ["What does the consensus row show?", "The most common base at each column, which is useful to see the dominant sequence and to spot the sites where one sequence differs from the others."]]
+  "faq": [
+   [
+    "Can I paste unaligned FASTA?",
+    "No. Unaligned sequences of different lengths will not line up column by column. Align them first, then paste the aligned FASTA into the viewer."
+   ],
+   [
+    "What does the consensus row show?",
+    "The most common base at each column, which is useful to see the dominant sequence and to spot the sites where one sequence differs from the others."
+   ]
+  ]
  },
  "centrifuge": {
   "example": "<p>A rotor has a maximum radius of 10 cm and the protocol calls for 12,000 rpm. RCF = 1.118 &times; 10<sup>&minus;5</sup> &times; 10 &times; 12,000<sup>2</sup> = 1.118 &times; 10<sup>&minus;4</sup> &times; 1.44 &times; 10<sup>8</sup> = 16,099 &times; g. Going the other way, a protocol specifies 5,000 &times; g and you have a rotor with a radius of 8 cm: rpm = &radic;(5,000 / (1.118 &times; 10<sup>&minus;5</sup> &times; 8)) = &radic;(5.59 &times; 10<sup>7</sup>) = 7,477 rpm. If you used the same rpm on a larger-radius rotor (say 15 cm), the same 7,477 rpm would give 1.118 &times; 10<sup>&minus;5</sup> &times; 15 &times; 7,477<sup>2</sup> = 9,375 &times; g, almost twice the intended force, which is why protocols should give &times; g, not rpm.</p>",
   "notes": "<p>The radius in the formula is measured from the axis of rotation to the point in the tube where you want the force; manufacturers usually quote the maximum radius (r<sub>max</sub>, the tube bottom), but the average radius is more representative of the whole tube and gives a lower &times; g. State which you used if reproducibility matters. The formula applies to any rotor, but the pelleting time depends on the geometry: fixed-angle rotors pellet faster than swinging buckets because the path is shorter, which is captured in the k-factor (see the rotor k-factor tool). Never exceed the maximum speed of the rotor or of the tubes, and balance tubes to within the tolerance the manufacturer specifies. Soft cells and fragile organelles need lower forces than the same protocol would use for bacteria or protein precipitates.</p>",
-  "faq": [["Why do papers give &times; g instead of rpm?", "Because rpm depends on the rotor radius, and rpm values from different centrifuges are not comparable. &times; g (relative centrifugal force) is a property of the sample, so a protocol in &times; g works on any centrifuge."], ["What radius should I enter?", "The rotor&rsquo;s maximum radius if the protocol says so or if you only need to match a catalogue value; otherwise the radius to the middle of the sample, and say which you chose."]]
+  "faq": [
+   [
+    "Why do papers give &times; g instead of rpm?",
+    "Because rpm depends on the rotor radius, and rpm values from different centrifuges are not comparable. &times; g (relative centrifugal force) is a property of the sample, so a protocol in &times; g works on any centrifuge."
+   ],
+   [
+    "What radius should I enter?",
+    "The rotor&rsquo;s maximum radius if the protocol says so or if you only need to match a catalogue value; otherwise the radius to the middle of the sample, and say which you chose."
+   ]
+  ]
  },
  "venn": {
   "example": "<p>Two gene lists come from independent experiments: list A has 120 genes and list B has 95, and 40 genes appear in both. The union is 120 + 95 &minus; 40 = 175 genes, and 80 genes are unique to A and 55 to B. The Jaccard index is the overlap divided by the union, 40/175 = 0.23, meaning that about a quarter of all genes found in either experiment were found in both. For three lists, the diagram divides the genes into seven regions, and the sum of the seven region counts equals the size of the union. Gene identifiers must be in the same namespace (for example official gene symbols, with consistent capitalisation) for the lists to match: a mixture of Ensembl IDs and symbols will produce zero overlap even when the lists describe the same genes.</p>",
   "notes": "<p>A Venn diagram shows overlap, but not whether the overlap is greater than expected by chance. That depends on the size of the background (the number of genes that could have been selected) and is assessed with a hypergeometric or Fisher exact test; the tool counts overlaps and does not run that test. Overlaps are also sensitive to the thresholds used to create each list: a stringent cut-off in one experiment and a lenient one in another gives a smaller overlap without any biological difference. Remove duplicates and unmapped IDs before comparing, and record the version of the annotation. If your lists are long or you have more than three sets, an UpSet plot is easier to read than a Venn diagram.</p>",
-  "faq": [["Why do my two lists show no overlap?", "Usually because the identifiers differ: symbols against Ensembl IDs, different species, or hidden spaces and capitalisation. Convert both to the same type first."], ["Is a larger overlap always better?", "Not necessarily. The meaning of an overlap depends on the size of the background and on how the lists were thresholded; test it statistically if you want to claim enrichment."]]
+  "faq": [
+   [
+    "Why do my two lists show no overlap?",
+    "Usually because the identifiers differ: symbols against Ensembl IDs, different species, or hidden spaces and capitalisation. Convert both to the same type first."
+   ],
+   [
+    "Is a larger overlap always better?",
+    "Not necessarily. The meaning of an overlap depends on the size of the background and on how the lists were thresholded; test it statistically if you want to claim enrichment."
+   ]
+  ]
  },
  "pca": {
   "example": "<p>Principal component analysis finds the directions along which the samples vary most. Suppose an expression matrix has four components with eigenvalues 4.2, 1.8, 0.6 and 0.4. Their sum is 7.0, so PC1 explains 4.2/7.0 = 60% of the variance, PC2 1.8/7.0 = 25.7%, PC3 8.6% and PC4 5.7%. A plot of PC1 against PC2 therefore shows 85.7% of the variation among the samples. If replicates of one condition cluster together and the conditions separate along PC1, the dominant source of variation is the treatment; if samples separate by date or operator along PC1, there is a batch effect that must be handled before differential testing. Each axis label gives the percentage of variance, which is the number a reviewer looks at first.</p>",
   "notes": "<p>PCA is an unsupervised summary, not a statistical test. It is sensitive to scaling and transformation: raw RNA-seq counts are dominated by a few highly expressed genes, so use a variance-stabilised or log-transformed matrix, and decide whether to centre and scale each gene (scaling gives low-expressed genes equal weight). Outlier samples can produce a component of their own. The number of samples limits the number of meaningful components (at most n &minus; 1). Do not over-interpret a small difference in PC position, and avoid selecting genes by the contrast of interest before PCA, which makes groups look separated when they are not. The data stay in your browser.</p>",
-  "faq": [["How many genes or features does PCA need?", "Enough to capture the variation you care about; thousands of genes after removing near-constant ones is typical. Very few features give an unstable analysis."], ["What does a low PC1 percentage mean?", "That no single direction dominates; the variation is spread over many components, as happens with noisy data or many small effects. Look at further components and at the loadings."]]
+  "faq": [
+   [
+    "How many genes or features does PCA need?",
+    "Enough to capture the variation you care about; thousands of genes after removing near-constant ones is typical. Very few features give an unstable analysis."
+   ],
+   [
+    "What does a low PC1 percentage mean?",
+    "That no single direction dominates; the variation is spread over many components, as happens with noisy data or many small effects. Look at further components and at the loadings."
+   ]
+  ]
  },
  "nucleic-acid": {
   "example": "<p>A DNA sample is diluted 1:10 and reads A<sub>260</sub> = 0.45 and A<sub>280</sub> = 0.243. The A<sub>260</sub>/A<sub>280</sub> ratio is 0.45/0.243 = 1.85, close to the 1.8 expected for pure DNA. Double-stranded DNA at 50 ng/&micro;L gives an absorbance of 1 in a 1 cm path, so the concentration is 0.45 &times; 50 &times; 10 = 225 ng/&micro;L. If this is a 5,000 bp plasmid, its molecular weight is about 5,000 &times; 617.96 + 36.04 = 3.09 &times; 10<sup>6</sup> g/mol, so 225 ng/&micro;L is 225 / 3,090 = 0.0728 pmol/&micro;L (72.8 nM), and 1 ng contains about 1.95 &times; 10<sup>8</sup> molecules. For RNA use the factor 40 ng/&micro;L per absorbance unit, and for single-stranded DNA 33.</p>",
   "notes": "<p>Absorbance measures everything that absorbs at 260 nm, including free nucleotides, RNA in a DNA prep and proteins, so the purity ratios are needed. A 260/280 ratio well below 1.8 for DNA (or 2.0 for RNA) suggests protein or phenol; a low 260/230 ratio (below about 1.8) suggests salts, guanidine or carbohydrate. Fluorometric dyes that bind only double-stranded DNA or RNA give a more specific concentration for NGS and for ligation. Measure at least two dilutions in the linear range of the instrument (absorbance of about 0.1&ndash;1) and use the same buffer as the blank. The mass-to-moles conversions use average molecular weights and so differ by a few percent between calculators.</p>",
-  "faq": [["Why do two tools give different copy numbers for the same DNA?", "They use slightly different average masses per base pair (for example 660 against 617.96 plus an end correction), which changes the result by about 7%. The difference is much smaller than the error in the concentration measurement itself."], ["Is a ratio of 1.8 proof that my DNA is clean?", "No. A ratio near 1.8 shows little protein, but RNA contamination also gives a ratio near 2. Run a gel or use a fluorometric assay as well."]]
+  "faq": [
+   [
+    "Why do two tools give different copy numbers for the same DNA?",
+    "They use slightly different average masses per base pair (for example 660 against 617.96 plus an end correction), which changes the result by about 7%. The difference is much smaller than the error in the concentration measurement itself."
+   ],
+   [
+    "Is a ratio of 1.8 proof that my DNA is clean?",
+    "No. A ratio near 1.8 shows little protein, but RNA contamination also gives a ratio near 2. Run a gel or use a fluorometric assay as well."
+   ]
+  ]
  },
  "inventory": {
   "example": "<p>Reagent management is partly arithmetic. If you use a 500 mL bottle of ethanol at the rate of 100 mL per week, you consume it in five weeks. If the supplier&rsquo;s lead time is two weeks, the reorder point is the amount used during the lead time plus a safety stock: 2 &times; 100 mL + 100 mL = 300 mL. When the bottle falls to 300 mL, it is time to order. The same logic applies to a box of 1,000 tips used at 200 per week with a three-week lead time (reorder at 600 + a margin). An expiry date adds a second constraint: a reagent with six months of shelf life should not be bought in a year&rsquo;s quantity, however good the price.</p>",
   "notes": "<p>The tool records items, their locations and quantities, and highlights what is low or approaching its expiry date. Entries are stored in your browser and can be saved to a <code>.xook.json</code> file that you can keep on a shared drive, so a whole lab can work from one copy; nothing is uploaded. Keep the entries short and consistent: one row per lot, with the lot number and the date opened, because many reagents (enzymes, antibiotics, Tween solutions) have a shorter shelf life once opened. Record hazardous materials and storage temperatures, and keep safety data sheets with the inventory. An inventory is only useful if it is updated when a bottle is opened or finished; assign one person to maintain it.</p>",
-  "faq": [["Where is my inventory stored?", "In your own browser&rsquo;s local storage, and in any file you choose to save. Clearing site data removes unsaved records, so export a file regularly."], ["Can several people share one inventory?", "Yes, by saving the file on a shared drive and opening it from there. Agree who edits it, since two people saving over each other would overwrite changes."]]
+  "faq": [
+   [
+    "Where is my inventory stored?",
+    "In your own browser&rsquo;s local storage, and in any file you choose to save. Clearing site data removes unsaved records, so export a file regularly."
+   ],
+   [
+    "Can several people share one inventory?",
+    "Yes, by saving the file on a shared drive and opening it from there. Agree who edits it, since two people saving over each other would overwrite changes."
+   ]
+  ]
  },
  "copy-number": {
   "example": "<p>How many molecules are in 1 ng of a 5,000 bp plasmid? The mass of one mole of the double-stranded plasmid is 5,000 &times; 660 = 3.3 &times; 10<sup>6</sup> g/mol. One nanogram is 10<sup>&minus;9</sup> g, so 10<sup>&minus;9</sup> / 3.3 &times; 10<sup>6</sup> = 3.03 &times; 10<sup>&minus;16</sup> mol, and multiplying by Avogadro&rsquo;s number (6.022 &times; 10<sup>23</sup>) gives 1.82 &times; 10<sup>8</sup> copies. For a qPCR standard curve you would dilute this ten-fold repeatedly: 10 pg contains 1.82 &times; 10<sup>6</sup> copies, 1 pg 1.82 &times; 10<sup>5</sup>, and so on, down to about 10 copies after seven more dilutions, where Poisson sampling noise becomes visible. For a 200 nt single-stranded RNA at 340 g/mol/nt, 1 ng is 10<sup>&minus;9</sup>/(200 &times; 340) &times; 6.022 &times; 10<sup>23</sup> = 8.9 &times; 10<sup>9</sup> copies.</p>",
   "notes": "<p>The conversion uses average masses per base (660 g/mol per base pair for dsDNA, 330 g/mol for ssDNA and 340 g/mol for ssRNA), so the result is accurate to a few percent at best. The accuracy of the answer is limited by the concentration measurement: a spectrophotometric reading of a very dilute or impure sample can be off by 20% or more, and a fluorometric dye or digital PCR is more reliable. Remember that copies in a tube are not copies per cell: for genome copy number, convert the genome size (for example 3.1 &times; 10<sup>9</sup> bp for a haploid human genome, about 3.3 pg) to the mass per genome. At very low copy numbers (below about 100 copies per reaction), samples are subject to Poisson sampling and to adsorption on plastic, so use carrier nucleic acid or low-binding tubes for standards.</p>",
-  "faq": [["How many copies of a plasmid should a qPCR standard curve cover?", "A typical curve spans 10<sup>2</sup> to 10<sup>8</sup> copies per reaction in ten-fold steps, which defines the dynamic range and efficiency."], ["Does the calculator work for RNA?", "Yes, for single-stranded RNA using 340 g/mol per nucleotide. Use the actual length of the transcript and note that RNA concentrations are less stable than DNA."]]
+  "faq": [
+   [
+    "How many copies of a plasmid should a qPCR standard curve cover?",
+    "A typical curve spans 10<sup>2</sup> to 10<sup>8</sup> copies per reaction in ten-fold steps, which defines the dynamic range and efficiency."
+   ],
+   [
+    "Does the calculator work for RNA?",
+    "Yes, for single-stranded RNA using 340 g/mol per nucleotide. Use the actual length of the transcript and note that RNA concentrations are less stable than DNA."
+   ]
+  ]
  },
  "tally-counter": {
   "example": "<p>Counting cells in a haemocytometer with trypan blue: you click one channel for unstained (live) cells and the other for blue (dead) cells. After four large squares the counters read 256 live and 18 dead. Viability = 256 / (256 + 18) = 93.4%, and the mean live count per square is 64. With a 1:2 dilution the concentration is 64 &times; 2 &times; 10<sup>4</sup> = 1.28 &times; 10<sup>6</sup> cells/mL. For colony counting the same device simply keeps a running total, so you can mark each colony as you count it and press undo when you click twice by mistake. To estimate counting error, remember that the standard deviation of a count N is about &radic;N, so 256 cells carry an error of about 6%.</p>",
   "notes": "<p>Counting by hand is tedious and prone to double counting, so a counter that you can undo is more accurate than counting aloud or on paper. Decide in advance which squares and which borders you will count, and count the same way each time. If a count is below 100 cells, the statistical error is above 10%, so count more squares. The counter does not touch the cells or the plate and cannot detect clumping, debris or dead cells that exclude the dye; those judgments are yours. The counter&rsquo;s numbers are held in your browser and are not saved when you close the page, so write the final counts in your notebook or send them to the cell seeding tool.</p>",
-  "faq": [["Can I count two things at once?", "Yes; the two channels are independent, so you can count live and dead cells, or two colony types, in parallel."], ["What if I click by mistake?", "Use undo to remove the last click. For a recount, reset the channel and start again."]]
+  "faq": [
+   [
+    "Can I count two things at once?",
+    "Yes; the two channels are independent, so you can count live and dead cells, or two colony types, in parallel."
+   ],
+   [
+    "What if I click by mistake?",
+    "Use undo to remove the last click. For a recount, reset the channel and start again."
+   ]
+  ]
  },
  "plasmid-map": {
   "example": "<p>A 5,420 bp expression plasmid carries a promoter at positions 100&ndash;250, an open reading frame from 300 to 1,520 on the forward strand, a terminator at 1,560&ndash;1,700 and an antibiotic-resistance gene on the reverse strand from 3,400 to 4,260. On a circular map each feature is an arc whose angle is proportional to its length, 360&deg; &times; length / 5,420. The ORF spans 1,220 bp, so it covers 360 &times; 1,220 / 5,420 = 81&deg; of the circle, and the resistance gene covers 360 &times; 860 / 5,420 = 57&deg;. An arrowhead gives the direction of transcription. Restriction sites you want to show are marked by position, and scale ticks every 500 bp help a reader to find a feature.</p>",
   "notes": "<p>A map is a drawing of information that you provide; the tool does not read the sequence to find genes, so the positions you enter must be correct and must use one numbering convention (1-based, counting from the first base of the sequence). Verify the map against the sequence file and, for cloning projects, against a diagnostic digest. Use a restrained set of colours and a consistent code (promoters, coding sequences, tags, origins, markers), label features directly rather than with a legend where possible, and keep labels of single restriction sites to the ones a reader needs. For journals, export a vector (SVG) version if you can, so that the text remains editable and sharp at print size.</p>",
-  "faq": [["Does the tool annotate my sequence automatically?", "No. You enter the features and their coordinates; use a sequence editor or annotation tool to identify features first."], ["How should I show a cloning site?", "Mark the unique restriction sites you use for cloning by name and position, and leave out those that cut more than once or that nobody will use."]]
+  "faq": [
+   [
+    "Does the tool annotate my sequence automatically?",
+    "No. You enter the features and their coordinates; use a sequence editor or annotation tool to identify features first."
+   ],
+   [
+    "How should I show a cloning site?",
+    "Mark the unique restriction sites you use for cloning by name and position, and leave out those that cut more than once or that nobody will use."
+   ]
+  ]
  },
  "timers": {
   "example": "<p>A Western blot involves several waiting steps that overlap: blocking for 60 minutes, primary antibody overnight, three 10-minute washes, a 60-minute secondary and three more washes. With several named countdowns running at once you can start the blocking timer, and, while the membrane blocks, start a 30-minute timer for the gel imaging or a 15-minute reminder to pre-warm the substrate. If you set a 3 &times; 10-minute wash as three separate timers (Wash 1, Wash 2, Wash 3), the screen shows how long is left for each, and the alarm names the step that has finished. Rounding errors matter little for a block but a lot for a heat shock, where 42&nbsp;&deg;C for 45 seconds (not 60) is the optimum for many competent cells.</p>",
   "notes": "<p>The timers run in the browser, so keep the tab open and allow sound; a tab in the background may be throttled by the browser, and a phone that sleeps may delay the alarm, so for critical steps check the clock as well. The alarm sounds and the title bar shows the name of the timer that has expired, which is useful when you are working at the bench with gloves on. Name each timer after the step, not just the duration. For incubations where timing is crucial (enzymatic reactions, denaturation, heat shock), use a dedicated bench timer or a thermocycler as well, since a web page is not a substitute for a calibrated instrument.</p>",
-  "faq": [["Will the alarm sound if I switch to another tab?", "Usually yes, but browsers may delay timers in background tabs. Keep the page visible or in a separate window for time-critical steps."], ["Can I run more than one timer at the same time?", "Yes. Each timer is independent and has its own name, so you can follow several incubations in parallel."]]
+  "faq": [
+   [
+    "Will the alarm sound if I switch to another tab?",
+    "Usually yes, but browsers may delay timers in background tabs. Keep the page visible or in a separate window for time-critical steps."
+   ],
+   [
+    "Can I run more than one timer at the same time?",
+    "Yes. Each timer is independent and has its own name, so you can follow several incubations in parallel."
+   ]
+  ]
  }
 }

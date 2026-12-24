@@ -81,8 +81,8 @@ test("smallTransfers counts the transfers under 0.5 uL and ignores zero", () => 
 
 test("the guardrails are wired into the compiler, liquid handler, dilution and percent-molarity tools", () => {
   for (const f of ["js/tools/robot-protocol-compiler.js", "js/tools/liquid-handler.js"]) assert.match(read(f), /XK\.guard\.smallTransfers/, f);
-  assert.match(read("js/tools/dilution.js"), /XK\.guard\.pipetteVolume/);
-  assert.match(read("js/tools/dilution.js"), /XK\.guard\.stockVsTarget/);
+  assert.match(read("js/lib/panel-dilution.js"), /XK\.guard\.pipetteVolume/);
+  assert.match(read("js/lib/panel-dilution.js"), /XK\.guard\.stockVsTarget/);
   assert.match(read("js/tools/percent-molarity.js"), /XK\.guard\.stockVsTarget/);
 });
 

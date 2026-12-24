@@ -8,7 +8,7 @@
   const OVERAGE = ["5", "10", "15"], VOLS = ["20", "25", "50"];
 
   XK.registerTool({
-    id: "pcr-mix", title: "PCR master mix", symbol: "Mm", category: "Cloning & PCR",
+    id: "pcr-mix", title: "PCR master mix", symbol: "Mm", category: "Cloning & Sequences",
     needs: ["benchdiagrams", "cloningdiagrams"],
     summary: "Scale a PCR or qPCR recipe to any number of reactions, with water filled in.",
     keywords: "pcr qpcr master mix reaction recipe pipetting reagent setup",

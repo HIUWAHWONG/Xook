@@ -8,7 +8,7 @@
     method: "<p>Two means: power of a two-sided two-sample t test, <code>power = P(|T&prime;| &gt; t<sub>crit</sub>)</code> with T&prime; noncentral t, df = n<sub>1</sub> + n<sub>2</sub> &minus; 2, noncentrality <em>&delta;</em> = d&middot;&radic;(n<sub>1</sub>n<sub>2</sub>/(n<sub>1</sub>+n<sub>2</sub>)) and d = (mean<sub>2</sub> &minus; mean<sub>1</sub>)/SD (equal SD assumed). Two proportions: normal-approximation z test with pooled variance under H<sub>0</sub> and unpooled variance under H<sub>1</sub>. Sample size is the smallest n whose power reaches the target.</p><p class=\"note\">Scope: assumes normal data with equal variance (means) or large enough counts for the normal approximation (proportions); a pilot SD or effect size is an estimate, not a measurement. No literature value is cited because none was checked against a source.</p>",
     title: "Sample size & power",
     symbol: "Pw",
-    category: "Data & plots",
+    category: "Proteins, Assays & Plots",
     needs: ["plot", "stats", "figui"],
     remember: false,
     summary: "How many samples per group you need, or the power of the n you have — for two means or two proportions.",

@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.3.1";
+  root.XK.version = "7.4.0";
   root.XK.updates = [
+    {
+      "version": "7.4.0",
+      "date": "2026-12-24",
+      "title": "Solution & Dilution Suite",
+      "text": "The merges Molarity & mass, Stock dilution (C1V1) and Serial dilution into one three-tab workbench; the old addresses (and their Share…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.3.1",
       "date": "2026-12-24",
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "The header is tighter: gating tools are icon pills (Auto, Rect, Polygon, Quad, Ellipse, Range), the sample name is ellipsized instead of…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.1.0",
-      "date": "2026-12-24",
-      "title": "FCS flow cytometry analyzer",
-      "text": "The is now an integrated workbench with three modes above the workspace tabs: Analyze FCS, Panel & Spillover and MFI & Stain Index.",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["plasmid-editor","sequence-converter","plasmid-map"];
+  root.XK.recentTools = ["solution-dilution","plasmid-editor"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

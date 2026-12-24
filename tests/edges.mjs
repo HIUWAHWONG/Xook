@@ -23,7 +23,11 @@ let bad = 0;
 const open = async (slug) => {
   const p = await b.newPage();
   p.on("pageerror", (e) => { console.log(`  !! ${slug} pageerror: ${e.message}`); bad++; });
-  await p.goto(slug === "index" ? `${base}/index.html` : `${base}/${slug}-calculator.html`, { waitUntil: "networkidle" });
+  // The molarity, dilution and serial dilution calculators are tabs of one suite page.
+  const SUITE_TABS = ["molarity", "dilution", "serial-dilution"];
+  const url = slug === "index" ? `${base}/index.html` : SUITE_TABS.includes(slug)
+    ? `${base}/solution-dilution-calculator.html#/solution-dilution?tab=${slug}` : `${base}/${slug}-calculator.html`;
+  await p.goto(url, { waitUntil: "networkidle" });
   await p.waitForTimeout(500);
   return p;
 };
@@ -502,19 +506,19 @@ await p.close();
   const q = await open("index");
   await q.waitForSelector(".chips", { timeout: 15000 });
   const y = () => q.evaluate(() => Math.round(window.scrollY));
-  await q.goto(`${base}/index.html#/molarity`, { waitUntil: "domcontentloaded" });
+  await q.goto(`${base}/index.html#/solution-dilution`, { waitUntil: "domcontentloaded" });
   await q.waitForTimeout(1200);
   await q.evaluate(() => { document.body.style.minHeight = "4000px"; window.scrollTo({ top: 1500, behavior: "instant" }); });
   await q.waitForTimeout(200);
   const before = await y();
-  await q.evaluate(() => { location.hash = "#/dilution"; });
+  await q.evaluate(() => { location.hash = "#/centrifuge"; });
   await q.waitForTimeout(1500);
   const after = await y();
   if (before < 500 || after !== 0) { console.log(`  !! navigation / new tool did not scroll to top (${before} -> ${after})`); bad++; }
   else console.log("  ok navigation / a different tool opens at the top");
   await q.evaluate(() => { document.body.style.minHeight = "4000px"; window.scrollTo({ top: 1200, behavior: "instant" }); });
   await q.waitForTimeout(200);
-  await q.evaluate(() => { location.hash = "#/dilution?s=e30"; });
+  await q.evaluate(() => { location.hash = "#/centrifuge?s=e30"; });
   await q.waitForTimeout(1000);
   const same = await y();
   if (same < 500) { console.log(`  !! navigation / same-tool update jumped to ${same}`); bad++; }
@@ -825,7 +829,7 @@ await p.close();
 const ctx = await b.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
 const sp = await ctx.newPage();
 sp.on("pageerror", (e) => { console.log(`  !! share link pageerror: ${e.message}`); bad++; });
-await sp.goto(`${base}/dilution-calculator.html`, { waitUntil: "networkidle" });
+await sp.goto(`${base}/solution-dilution-calculator.html#/solution-dilution?tab=dilution`, { waitUntil: "networkidle" });
 await sp.waitForTimeout(500);
 const dil = await sp.locator(".tool-body .field input").all();
 // C1, V1, C2, V2: three of the four are given, which is what the tool asks for.

@@ -38,7 +38,7 @@
     method: "<p>Michaelis&ndash;Menten: <code>v = V<sub>max</sub>[S]/(K<sub>m</sub> + [S])</code>. Competitive inhibition scales K<sub>m</sub> by (1 + [I]/K<sub>i</sub>), uncompetitive scales both K<sub>m</sub> and V<sub>max</sub> by 1/(1 + [I]/K<sub>i</sub>), and non-competitive scales V<sub>max</sub> by 1/(1 + [I]/K<sub>i</sub>). In fit mode V<sub>max</sub> and K<sub>m</sub> come from nonlinear least squares on v versus [S] (seeded by the double-reciprocal line, never reported from it); the standard errors are asymptotic.</p><p class=\"note\">Scope: initial rates under steady state with one substrate; zero concentrations are left out of the fit.</p>",
     title: "Enzyme kinetics & inhibitors",
     symbol: "Km",
-    category: "Data & plots",
+    category: "Proteins, Assays & Plots",
     needs: ["plot", "stats", "figui", "grid", "datatable"],
     remember: false,
     summary: "See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings.",

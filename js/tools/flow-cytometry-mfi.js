@@ -5,7 +5,7 @@
   const U = XK.units;
 
   const def = {
-    id: "flow-cytometry-mfi", title: "Flow cytometry MFI", symbol: "Fl", category: "Cell culture & bench",
+    id: "flow-cytometry-mfi", title: "Flow cytometry MFI", symbol: "Fl", category: "Flow & Single-Cell",
     summary: "Staining index, MFI fold change, and cells/µL from counting beads.",
     keywords: "flow cytometry mfi staining index stain index facs counting beads absolute count cells per microlitre fold change unstained fmo",
     render(root) {
@@ -21,7 +21,7 @@
 
       const openInSuite = { el: null };
       if (!root.closest || !root.closest(".fcs-suite-tool")) {
-        const b = h("button", { type: "button", class: "btn btn-arrow" }, "Open in Integrated FCS Workbench");
+        const b = h("button", { type: "button", class: "btn btn-arrow" }, "Open in Full Workbench");
         b.addEventListener("click", () => XK.sendTo("fcs-viewer", { kind: "fcs-suite", mode: "mfi",
           mfi: { pos: mfiPos.value(), neg: mfiNeg.value(), sd: sdNeg.value() } }));
         openInSuite.el = h("p", { class: "result-actions" }, b);

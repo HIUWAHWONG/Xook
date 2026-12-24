@@ -50,8 +50,7 @@
   ],
   "related": [
    "buffers",
-   "molarity",
-   "dilution"
+   "solution-dilution"
   ],
   "keywords": "10x pbs recipe phosphate buffered saline 1x pbs ph 7.4 nacl kcl na2hpo4 kh2po4 make pbs",
   "group": "Buffers & stocks"
@@ -165,7 +164,7 @@
   ],
   "related": [
    "buffer-ph",
-   "molarity",
+   "solution-dilution",
    "buffers"
   ],
   "keywords": "1m tris hcl ph 8 recipe tris base stock solution te buffer tris temperature coefficient",
@@ -209,7 +208,7 @@
    "<b>Mind which EDTA you have.</b> The free acid (292.24 g/mol) and the dihydrate disodium salt (372.24) are both sold as “EDTA”."
   ],
   "related": [
-   "molarity",
+   "solution-dilution",
    "buffers",
    "molecular-weight"
   ],
@@ -300,8 +299,7 @@
   ],
   "related": [
    "buffers",
-   "dilution",
-   "molarity"
+   "solution-dilution"
   ],
   "keywords": "50x tae buffer recipe tris acetate edta agarose gel electrophoresis 1x tae",
   "group": "Electrophoresis & staining"
@@ -351,8 +349,7 @@
   ],
   "related": [
    "buffers",
-   "dilution",
-   "molarity"
+   "solution-dilution"
   ],
   "keywords": "10x tbe buffer recipe tris borate edta polyacrylamide gel crystallises",
   "group": "Electrophoresis & staining"
@@ -415,7 +412,7 @@
   "related": [
    "buffers",
    "protein-wb",
-   "molarity"
+   "solution-dilution"
   ],
   "keywords": "ripa lysis buffer recipe np-40 deoxycholate sds protease inhibitor western blot lysate",
   "group": "Buffers & stocks"
@@ -458,7 +455,7 @@
   ],
   "related": [
    "percent-molarity",
-   "dilution",
+   "solution-dilution",
    "buffers"
   ],
   "keywords": "70 percent ethanol recipe from 95 absolute dilution disinfectant dna precipitation wash",
@@ -497,8 +494,7 @@
   ],
   "related": [
    "antibiotics",
-   "dilution",
-   "molarity"
+   "solution-dilution"
   ],
   "keywords": "50 mg/ml kanamycin stock recipe 1000x kan working concentration lb plates filter sterilise",
   "group": "Antibiotics & enzymes"
@@ -537,7 +533,7 @@
   "related": [
    "antibiotics",
    "transformation-efficiency",
-   "dilution"
+   "solution-dilution"
   ],
   "keywords": "100 mg/ml ampicillin stock recipe 1000x amp satellite colonies carbenicillin lb plates",
   "group": "Antibiotics & enzymes"
@@ -580,7 +576,7 @@
   ],
   "related": [
    "molecular-weight",
-   "molarity",
+   "solution-dilution",
    "pcr-mix"
   ],
   "keywords": "1m mgcl2 stock recipe magnesium chloride hexahydrate anhydrous pcr buffer competent cells",
@@ -617,7 +613,7 @@
    "<b>Dissolving is endothermic.</b> The solution gets cold and dissolves more slowly as it goes; patience beats more stirring."
   ],
   "related": [
-   "molarity",
+   "solution-dilution",
    "buffers",
    "molecular-weight"
   ],
@@ -784,7 +780,7 @@
   "related": [
    "cells",
    "buffers",
-   "molarity"
+   "solution-dilution"
   ],
   "keywords": "dpbs recipe calcium magnesium free 1x pbs cell culture wash trypsin without cacl2",
   "group": "Cell culture & media"
@@ -874,7 +870,7 @@
   "related": [
    "cells",
    "percent-molarity",
-   "dilution"
+   "solution-dilution"
   ],
   "keywords": "cell freezing medium recipe 10 percent dmso cryopreservation fbs cryovial freezing rate",
   "group": "Cell culture & media"
@@ -918,7 +914,7 @@
   ],
   "related": [
    "buffer-ph",
-   "molarity",
+   "solution-dilution",
    "cells"
   ],
   "keywords": "1m hepes buffer recipe ph 7.4 cell culture stock solution naoh free acid",
@@ -957,7 +953,7 @@
   ],
   "related": [
    "cells",
-   "dilution",
+   "solution-dilution",
    "percent-molarity"
   ],
   "keywords": "poly-d-lysine coating recipe pdl 50 ug/ml neurons coverslip coating solution rinse",
@@ -1060,7 +1056,7 @@
   "related": [
    "protein-wb",
    "buffers",
-   "dilution"
+   "solution-dilution"
   ],
   "keywords": "10x sds page running buffer recipe tris glycine sds electrophoresis laemmli do not ph",
   "group": "Electrophoresis & staining"
@@ -1275,7 +1271,7 @@
    "<b>It smells, and it is an irritant.</b> Weigh it in a hood."
   ],
   "related": [
-   "molarity",
+   "solution-dilution",
    "protein-wb",
    "buffers"
   ],
@@ -1378,7 +1374,7 @@
   "related": [
    "nucleic-acid",
    "buffers",
-   "molarity"
+   "solution-dilution"
   ],
   "keywords": "ctab extraction buffer recipe plant dna isolation 2 percent ctab pvp mercaptoethanol",
   "group": "Buffers & stocks"
@@ -1423,7 +1419,7 @@
   "related": [
    "buffers",
    "nucleic-acid",
-   "dilution"
+   "solution-dilution"
   ],
   "keywords": "1x te buffer recipe ph 8 tris edta dna storage low te elution",
   "group": "Buffers & stocks"
@@ -1467,7 +1463,7 @@
   ],
   "related": [
    "buffers",
-   "molarity",
+   "solution-dilution",
    "molecular-weight"
   ],
   "keywords": "20x ssc buffer recipe saline sodium citrate hybridisation wash stringency southern northern",
@@ -1517,7 +1513,7 @@
    "<b>The trihydrate is the usual bottle.</b> Weighing it by the anhydrous figure gives a 1.66&times; concentrated stock."
   ],
   "related": [
-   "molarity",
+   "solution-dilution",
    "molecular-weight",
    "buffers"
   ],
@@ -1569,7 +1565,7 @@
   ],
   "related": [
    "nucleic-acid",
-   "dilution",
+   "solution-dilution",
    "buffers"
   ],
   "keywords": "10 mg/ml rnase a stock recipe dnase free boiling plasmid prep rna removal",
@@ -1816,7 +1812,7 @@
   "related": [
    "doubling",
    "cfu",
-   "molarity"
+   "solution-dilution"
   ],
   "keywords": "m9 minimal medium recipe salts glucose auxotroph defined medium e coli precipitate",
   "group": "Cell culture & media"
@@ -1854,7 +1850,7 @@
   ],
   "related": [
    "antibiotics",
-   "dilution",
+   "solution-dilution",
    "percent-molarity"
   ],
   "keywords": "34 mg/ml chloramphenicol stock recipe 1000x ethanol working concentration plates light sensitive",
@@ -1892,8 +1888,7 @@
   ],
   "related": [
    "antibiotics",
-   "dilution",
-   "molarity"
+   "solution-dilution"
   ],
   "keywords": "10 mg/ml tetracycline stock recipe 1000x 70 percent ethanol light sensitive magnesium",
   "group": "Antibiotics & enzymes"
@@ -1930,7 +1925,7 @@
    "<b>It is not consumed.</b> Unlike lactose, IPTG is not metabolised, so the induction does not fade &mdash; which is also why an overdose cannot be grown out of."
   ],
   "related": [
-   "molarity",
+   "solution-dilution",
    "molecular-weight",
    "doubling"
   ],

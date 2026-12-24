@@ -34,7 +34,7 @@
     id: "primer-designer",
     title: "PCR & qPCR primer designer",
     symbol: "Pd",
-    category: "Cloning & PCR",
+    category: "Cloning & Sequences",
     needs: ["plot", "figui", "plasmidedit"],
     remember: false,
     summary: "Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land.",

@@ -5,7 +5,7 @@
   const L = XK.labdata, D = XK.data;
 
   XK.registerTool({
-    id: "boxes", title: "Freezer box map", symbol: "Bx", category: "Lab management",
+    id: "boxes", title: "Freezer box map", symbol: "Bx", category: "Solutions & Cell Culture",
     remember: false,
     summary: "Map what is in every position of your freezer and nitrogen boxes, and find a vial fast.",
     keywords: "freezer box map cryobox liquid nitrogen vial position storage -80 rack tank inventory find sample",

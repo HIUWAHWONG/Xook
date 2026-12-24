@@ -5,7 +5,7 @@
   const L = XK.labdata, QR = XK.qr;
 
   XK.registerTool({
-    id: "labels", title: "Tube labels & QR", symbol: "La", category: "Lab management",
+    id: "labels", title: "Tube labels & QR", symbol: "La", category: "Solutions & Cell Culture",
     summary: "Print numbered cryovial and tube labels, with QR codes, on standard label sheets.",
     keywords: "label printing cryovial tube barcode qr code sample id sheet avery cryo freezer print",
     render(root) {

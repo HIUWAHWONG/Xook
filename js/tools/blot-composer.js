@@ -19,7 +19,7 @@
   const setHref = (el, url) => { el.setAttribute("href", url); el.setAttributeNS(XLINK, "xlink:href", url); };
 
   XK.registerTool({
-    id: "blot-composer", title: "Western blot panel composer", symbol: "Wb", category: "Data & plots",
+    id: "blot-composer", title: "Western blot panel composer", symbol: "Wb", category: "Proteins, Assays & Plots",
     summary: "Crop and label blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.",
     keywords: "western blot gel panel composer figure gel image crop splice lane label kda marker brightness contrast uncropped source data nature cell jbc plos journal",
     needs: ["plot", "figui", "blotgeo"],

@@ -16,7 +16,7 @@
     id: "restriction",
     title: "Restriction digest",
     symbol: "Re",
-    category: "Cloning & PCR",
+    category: "Cloning & Sequences",
     needs: ["benchdiagrams", "gel", "cloningdiagrams", "plasmidedit"],
     summary: "Find common restriction enzyme cut sites and predict linear or circular plasmid fragment sizes (bp).",
     keywords: "restriction enzyme digest cloning ecori bamhi hindiii xhoi bsai plasmid map fragments",

@@ -107,8 +107,8 @@ try {
     const p2 = await browser.newPage();
     p2.on("pageerror", (e) => errors.push(e.message));
     await p2.goto(base + url);
-    const b = p2.getByRole("button", { name: /Open in Integrated FCS Workbench/ });
-    ok(await b.count() === 1, name + " page has Open in Integrated FCS Workbench");
+    const b = p2.getByRole("button", { name: /Open in Full Workbench/ });
+    ok(await b.count() === 1, name + " page has Open in Full Workbench");
     await b.click();
     await p2.waitForTimeout(1500);
     ok(/fcs-viewer/.test(p2.url()), name + " button navigates to the workbench");

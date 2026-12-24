@@ -63,7 +63,7 @@
     parse: { samples: parseSamples, samplesWithImport },
     title: "Protein assay & Western loading",
     symbol: "Wb",
-    category: "DNA, RNA & protein",
+    category: "Proteins, Assays & Plots",
     needs: ["stats", "grid", "datatable"],
     // It keeps its own store, so the shell does not need to remember the fields as well.
     remember: false,

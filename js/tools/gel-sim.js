@@ -15,7 +15,7 @@
   const MAX_LANES = 6;
 
   XK.registerTool({
-    id: "gel-sim", title: "Agarose & SDS-PAGE gel simulator", symbol: "Gel", category: "Simulations & workflows",
+    id: "gel-sim", title: "Agarose & SDS-PAGE gel simulator", symbol: "Gel", category: "Cloning & Sequences",
     needs: ["figui", "plot", "gel"],
     summary: "Run an agarose or SDS-PAGE gel on screen: ladder, voltage and time, before you pour one.",
     keywords: "gel electrophoresis simulator agarose sds-page ladder 1kb plus 100bp dna ladder pageruler "

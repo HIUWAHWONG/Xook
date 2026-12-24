@@ -16,7 +16,7 @@
   ];
 
   XK.registerTool({
-    id: "inventory", title: "Reagent inventory", symbol: "In", category: "Lab management",
+    id: "inventory", title: "Reagent inventory", symbol: "In", category: "Solutions & Cell Culture",
     remember: false,
     summary: "Track reagents and supplies with locations, and see what is low or expiring.",
     keywords: "inventory reagent stock antibody enzyme kit supplies expiry expiration low stock order list lab management",

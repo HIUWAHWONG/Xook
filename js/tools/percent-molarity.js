@@ -22,7 +22,7 @@
     id: "percent-molarity",
     title: "Percent ↔ molarity",
     symbol: "%M",
-    category: "Solutions & buffers",
+    category: "Solutions & Cell Culture",
     summary: "Convert between % w/v, % w/w and % v/v and molar concentration, then work out the dilution.",
     keywords: "percent to molar molarity conversion w/v w/w v/v concentrated acid hcl sulfuric nitric phosphoric glacial acetic ammonium hydroxide sds glycerol ethanol stock solution dilution density",
     render(root) {

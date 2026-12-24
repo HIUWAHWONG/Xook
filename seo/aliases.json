@@ -1,3 +1,6 @@
 {
- "seq-tools": "sequence-converter"
+ "seq-tools": "sequence-converter",
+ "molarity": "solution-dilution|molarity",
+ "dilution": "solution-dilution|dilution",
+ "serial-dilution": "solution-dilution|serial-dilution"
 }

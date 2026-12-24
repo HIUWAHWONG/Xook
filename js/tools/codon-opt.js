@@ -18,7 +18,7 @@
     id: "codon-opt",
     title: "Codon optimizer",
     symbol: "Co",
-    category: "Sequences",
+    category: "Cloning & Sequences",
     summary: "Reverse-translate amino acid sequences using optimal high-frequency codons for E. coli or Human expression.",
     keywords: "codon optimization reverse translate e coli human protein expression gene synthesis",
     render(root) {

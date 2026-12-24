@@ -547,4 +547,8 @@
   XK.tools = XK.tools || [];
   // app.js replaces this once the shell is running (it also resolves anything waiting on the file).
   XK.registerTool = (def) => XK.tools.push(def);
+  // A panel is a calculator that lives inside another tool's page (the Solution & Dilution Suite tabs): it is
+  // never listed as a tool of its own. The shell renders it with XK.embedPanel.
+  XK.panels = XK.panels || {};
+  XK.registerPanel = (def) => { XK.panels[def.id] = def; };
 })(typeof globalThis !== "undefined" ? globalThis : this);

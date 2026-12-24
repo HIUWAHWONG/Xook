@@ -12,7 +12,7 @@
   }
 
   XK.registerTool({
-    id: "thermocycler-builder", title: "Thermocycler profile builder", symbol: "Tc", category: "Simulations & workflows",
+    id: "thermocycler-builder", title: "Thermocycler profile builder", symbol: "Tc", category: "Cloning & Sequences",
     needs: ["figui", "thermocycler"],
     summary: "Design a PCR, touchdown, qPCR, Gibson or digest profile, see the temperature curve and exact run time, and export Opentrons or PyLabRobot code.",
     keywords: "thermocycler pcr program touchdown pcr qpcr cycling annealing temperature ta extension time ramp rate heated lid gibson assembly restriction digest heat inactivation "

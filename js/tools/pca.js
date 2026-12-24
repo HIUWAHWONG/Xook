@@ -24,7 +24,7 @@
     needs: ["grid", "datatable", "stats", "plot", "figui"],
     title: "PCA analysis",
     symbol: "PC",
-    category: "Data & plots",
+    category: "Proteins, Assays & Plots",
     summary: "Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering.",
     keywords: "pca principal component analysis rna-seq sample clustering qc scatter plot",
     render(root) {

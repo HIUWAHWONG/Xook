@@ -672,7 +672,7 @@
   function banner(container, get, note) {
     const h = XK.ui && XK.ui.h;
     if (!h || !container) return null;
-    const btn = h("button", { type: "button", class: "btn pe-open-btn" }, "Open in Full Plasmid Editor Workbench \u2192");
+    const btn = h("button", { type: "button", class: "btn pe-open-btn" }, "Open in Full Workbench \u2192");
     btn.addEventListener("click", () => {
       let c = null;
       try { c = get(); } catch (e) { c = null; }

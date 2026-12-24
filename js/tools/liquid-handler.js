@@ -18,7 +18,7 @@
   const ramp = (t) => "rgb(" + RAMP[0].map((a, i) => Math.round(a + (RAMP[1][i] - a) * t)).join(",") + ")";
 
   XK.registerTool({
-    id: "liquid-handler", title: "Automated liquid handler simulator", symbol: "Lh", category: "Simulations & workflows",
+    id: "liquid-handler", title: "Automated liquid handler simulator", symbol: "Lh", category: "Proteins, Assays & Plots",
     needs: ["plot", "figui", "grid", "datatable", "liquid-handler"],
     summary: "Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist.",
     keywords: "liquid handler simulator opentrons ot-2 flex worklist dead volume tip change dmso pipetting robot "

@@ -90,8 +90,7 @@
   "tools": [
    "buffer-ph",
    "buffers",
-   "molarity",
-   "dilution",
+   "solution-dilution",
    "percent-molarity",
    "molecular-weight"
   ]
@@ -105,7 +104,7 @@
    "cells",
    "doubling",
    "doseresponse",
-   "serial-dilution",
+   "solution-dilution",
    "tally-counter",
    "plate-map-designer"
   ]

@@ -4,8 +4,8 @@
   const { h, numberField, workbench, pills, unitPills, compute } = XK.ui;
   const U = XK.units, S = XK.solutions;
 
-  XK.registerTool({
-    id: "dilution", title: "Stock dilution (C1V1)", symbol: "Di", category: "Solutions & buffers",
+  XK.registerPanel({
+    id: "dilution", title: "Stock dilution (C1V1)", symbol: "Di", category: "Solutions & Cell Culture",
     summary: "C1·V1 = C2·V2: how much stock to add, and how much diluent.",
     needs: ["benchdiagrams"],
     keywords: "dilution c1v1 c2v2 c1 v1 c2 v2 dilute stock working solution x primer buffer",

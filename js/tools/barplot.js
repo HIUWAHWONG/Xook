@@ -11,7 +11,7 @@
     method: "<p>Two groups: Welch&#39;s t test (unequal variances, Welch&ndash;Satterthwaite df; Welch, <em>Biometrika</em> 34, 28&ndash;35, 1947), paired t test, or Mann&ndash;Whitney U (normal approximation with tie and continuity correction). More than two groups: one-way ANOVA, then pairwise comparisons with Holm&ndash;Bonferroni correction by default (Holm, <em>Scand. J. Stat.</em> 6, 65&ndash;70, 1979), or Bonferroni, Benjamini&ndash;Hochberg false discovery rate (<em>J. R. Stat. Soc. B</em> 57, 289&ndash;300, 1995), Tukey&rsquo;s HSD or Dunn&rsquo;s rank-based test. Error bars show what the option on screen says.</p><p class=\"note\">Scope: with very small n the p value is only as good as the normality assumption (t tests) or the normal approximation (Mann&ndash;Whitney).</p>",
     title: "Bar & dot plot",
     symbol: "Bp",
-    category: "Data & plots",
+    category: "Proteins, Assays & Plots",
     needs: ["plot", "stats", "biostats", "figui", "grid", "datatable"],
     remember: false,
     summary: "Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export.",

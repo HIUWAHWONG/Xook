@@ -29,7 +29,7 @@
     id: "msa-viewer",
     title: "Sequence alignment plot",
     symbol: "Al",
-    category: "Sequences",
+    category: "Cloning & Sequences",
     summary: "Visualize aligned FASTA sequences with color-coded bases, mismatch highlighting, and consensus PNG export.",
     keywords: "sequence alignment msa fasta consensus mutation highlight sanger sequencing plot",
     render(root) {

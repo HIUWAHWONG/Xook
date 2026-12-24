@@ -14,7 +14,7 @@ test("the retired DNA reverse complement tool redirects to the DNA / RNA Convert
   assert.match(stub, /http-equiv="refresh"/);
   assert.ok(!read("sitemap.xml").includes("seq-tools-calculator"), "a redirect stub is not in the sitemap");
   assert.ok(!fs.existsSync(path.join(root, "js/tools/seq-tools.js")));
-  assert.match(read("js/tools-manifest.js"), /"toolAliases"|toolAliases = \{"seq-tools":"sequence-converter"\}/);
+  assert.match(read("js/tools-manifest.js"), /toolAliases = \{[^}]*"seq-tools":"sequence-converter"/);
 });
 
 test("the converter carries one short title and the reverse complement search terms", () => {

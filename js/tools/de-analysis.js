@@ -40,7 +40,7 @@
     needs: ["grid", "datatable", "stats", "plot", "figui", "deviz"],
     title: "DE analysis & volcano",
     symbol: "DE",
-    category: "Data & plots",
+    category: "Proteins, Assays & Plots",
     summary: "Run differential expression (log2FC, Welch's t-test, BH FDR) and generate interactive Volcano plots locally.",
     keywords: "differential expression rna-seq volcano plot log2fc fdr p-value t-test deseq2 galaxy gprofiler enrichr degs bioinformatics",
     render(root) {

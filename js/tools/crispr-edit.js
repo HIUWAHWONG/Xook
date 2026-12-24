@@ -15,7 +15,7 @@
     id: "crispr-edit",
     title: "Sanger CRISPR editing analyzer",
     symbol: "Ce",
-    category: "Simulations & workflows",
+    category: "Cloning & Sequences",
     needs: ["abif", "plot", "figui", "crisprcalc"],
     remember: false,
     summary: "Estimate CRISPR editing efficiency and frameshift rate from a control and an edited Sanger .ab1 read, locally in your browser.",

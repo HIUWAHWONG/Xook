@@ -33,7 +33,7 @@
     id: "flow-panel",
     title: "Flow cytometry panel & compensation",
     symbol: "Fp",
-    category: "Cell culture & bench",
+    category: "Flow & Single-Cell",
     needs: ["plot", "figui", "flowpanel"],
     remember: false,
     summary: "Pick fluorophores for 2-8 antigens, see estimated spillover as a heat map, get bench alerts and a compensation controls checklist.",
@@ -85,7 +85,7 @@
       const reset = h("button", { type: "button", class: "btn" }, "Load example panel");
       reset.addEventListener("click", () => { st.channels = FP.EXAMPLE.map((c) => Object.assign({}, c)); st.overrides = {}; store.touch(); buildRows(); update(); });
       // The same panel (with any typed spillover values) can be opened in the FCS workbench; hidden when this tool is already mounted there.
-      const openSuite = h("button", { type: "button", class: "btn btn-arrow" }, "Open in Integrated FCS Workbench");
+      const openSuite = h("button", { type: "button", class: "btn btn-arrow" }, "Open in Full Workbench");
       openSuite.addEventListener("click", () => XK.sendTo("fcs-viewer", { kind: "fcs-suite", mode: "panel",
         panel: { channels: st.channels.map((c) => ({ dye: c.dye, antigen: c.antigen, abundance: c.abundance })), overrides: st.overrides, yg: !!st.yg } }));
       const inSuite = !!(root.closest && root.closest(".fcs-suite-tool"));

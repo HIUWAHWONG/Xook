@@ -50,7 +50,7 @@
     id: "enrichment-plot",
     title: "Enrichment dot & bar plot",
     symbol: "En",
-    category: "Data & plots",
+    category: "Proteins, Assays & Plots",
     needs: ["plot", "figui", "grid", "datatable", "enrichment"],
     remember: false,
     summary: "Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.",

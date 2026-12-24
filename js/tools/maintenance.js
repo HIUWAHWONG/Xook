@@ -24,7 +24,7 @@
   ];
 
   XK.registerTool({
-    id: "maintenance", title: "Equipment schedule", symbol: "Eq", category: "Lab management",
+    id: "maintenance", title: "Equipment schedule", symbol: "Eq", category: "Solutions & Cell Culture",
     remember: false,
     summary: "Keep calibration and service dates, see what is overdue, and export to your calendar.",
     keywords: "equipment maintenance calibration service schedule pipette biosafety cabinet autoclave reminder due ics calendar",

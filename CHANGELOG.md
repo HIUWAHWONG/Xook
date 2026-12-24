@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.4.0 (2026-12-24)
+
+- The [Solution &amp; Dilution Suite](#/solution-dilution) merges Molarity &amp; mass, Stock dilution (C1V1) and Serial dilution into one three-tab workbench; the old addresses (and their Share links) open the matching tab.
+- The sidebar and home page now start with Workbenches (Flow Cytometry Suite, Plasmid &amp; Cloning Suite, and two suites marked Coming soon) and group every tool into four disciplines: Flow &amp; Single-Cell, Cloning &amp; Sequences, Solutions &amp; Cell Culture, and Proteins, Assays &amp; Plots; tools that also live in a suite carry an In Suite badge and an Open in Full Workbench banner.
+* `XK.pipeline` (js/lib/xook-pipeline.js) is a thin layer over the existing hand-over bus: it names the kinds of packet, resolves retired tool ids to their suite tab and can save protein or dose values as Tubes.
+
 ## 7.3.1 (2026-12-24)
 
 - The [Plasmid Editor](#/plasmid-editor) now has inline Undo and Redo buttons beside Replace and Delete, with step counts and Ctrl/Cmd+Z, Ctrl/Cmd+Y and Ctrl/Cmd+Shift+Z shortcuts that leave text fields alone; Undo on a fresh cloning product closes its tab and Redo reopens it.

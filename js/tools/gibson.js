@@ -16,7 +16,7 @@
     id: "gibson",
     title: "Gibson cloning primers",
     symbol: "Gb",
-    category: "Cloning & PCR",
+    category: "Cloning & Sequences",
     needs: ["plasmidedit"],
     summary: "Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.",
     keywords: "gibson assembly in-fusion seamless cloning overlap primer design homology arm",

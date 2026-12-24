@@ -85,24 +85,6 @@
   "guide": "<p><b>Copies = (mass in g / (length in bp &times; 660 g/mol per bp)) &times; 6.022 &times; 10<sup>23</sup></b>. The\n660 is the average molecular weight of a base pair of double-stranded DNA; single-stranded DNA is about 330 per base\nand RNA about 340.</p>\n<h3>Where standards go wrong</h3>\n<ul>\n<li><b>Use the whole plasmid length, not the insert.</b> A 200 bp amplicon in a 4,500 bp vector weighs 4,700 bp per\ncopy. Using the amplicon length overstates the copy number by more than twentyfold.</li>\n<li><b>Linearise before diluting.</b> Supercoiled plasmid amplifies with a different efficiency from a linear\ntemplate, so a supercoiled standard curve sits parallel to but offset from the samples.</li>\n<li><b>Carrier the dilutions.</b> Below about 10<sup>4</sup> copies/&micro;L, DNA sticks to plastic. Dilute in\nTE with carrier RNA or 0.05% Tween, in low-bind tubes, and make the series fresh.</li>\n<li><b>A260 is the wrong instrument here.</b> It counts nucleotides, not molecules, and reads free nucleotides and\ndegraded template as if they were intact. Quantify a standard fluorometrically.</li>\n</ul>\n<p>The <a href=\"nucleic-acid-calculator\">DNA &amp; RNA quantity tool</a> handles the A260 side, and\n<a href=\"serial-dilution-calculator\">serial dilution</a> gives the volumes for the curve itself.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: a 5,400 bp dsDNA plasmid, 10 ng.<br>Step 1: molecular weight = 5,400 &times; 660 g/mol per bp = 3,564,000 g/mol.<br>Step 2: copies = (10 &times; 10<sup>&minus;9</sup> g &divide; 3,564,000 g/mol) &times; 6.022 &times; 10<sup>23</sup> = 1.69 &times; 10<sup>9</sup> copies, or 2.81 fmol. Dissolving those 10 ng in 1.69 &micro;L would give 10<sup>9</sup> copies/&micro;L, but nobody pipettes that volume; make a larger stock at that concentration and dilute it serially for the standard curve.</p>\n<p><a href=\"#/copy-number?nucleic-acid-type=dsdna&amp;template-length=5400&amp;nucleic-acid-mass=10&amp;nucleic-acid-mass-u=ng\">Load this example into the calculator &rarr;</a></p>\n",
   "title": "DNA Copy Number Calculator (ng to Copies) – Free | Xook"
  },
- "dilution": {
-  "method": "<p><b>C1 × V1 = C2 × V2</b></p><p>Concentration units are converted for you within the same kind (molar, mass per volume, X, %, U per volume). The diluent volume is V2 − V1.</p>",
-  "faq": [
-   [
-    "Can I mix units?",
-    "Within one family, yes &mdash; mg/mL and ng/&micro;L are converted for you. You cannot mix molar with mass-per-volume units without a molecular weight."
-   ]
-  ],
-  "h1": "Dilution Calculator (C1V1 = C2V2)",
-  "related": [
-   "enzyme-kinetics",
-   "percent-molarity",
-   "lab-flow"
-  ],
-  "guideTitle": "Using C<sub>1</sub>V<sub>1</sub> at the bench",
-  "guide": "<p><b>C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub></b>. V<sub>1</sub> is what you take; the diluent is\nV<sub>2</sub> &minus; V<sub>1</sub>, not V<sub>2</sub>.</p>\n<h3>Four things that break it</h3>\n<ul>\n<li><b>A transfer under 1 &micro;L.</b> Make an intermediate dilution rather than trusting the pipette at the bottom of\nits range &mdash; and never set a P200 below about 20 &micro;L.</li>\n<li><b>Mixing units.</b> A stock in mg/mL and a target in &micro;M need the molecular weight to connect them; the\n<a href=\"percent-molarity-calculator\">percent &harr; molarity converter</a> handles the stated-as-a-percentage case.</li>\n<li><b>Adding to a full tube.</b> Add the concentrate to the diluent already in the tube, except for acids, which go\ninto water and never the reverse.</li>\n<li><b>Viscous stocks.</b> Glycerol, DMSO and detergent stocks need a pre-wetted tip and a slow draw, or you transfer\nless than the setting says.</li>\n</ul>\n<h3>Serial versus direct</h3>\n<p>Past about 1:1000, do it in two steps. 1 &micro;L into 999 &micro;L is inaccurate at the draw and badly mixed\nafterwards; two 1:32 steps are more reproducible than one 1:1000. The\n<a href=\"serial-dilution-calculator\">serial dilution calculator</a> lays out the steps.</p>",
-  "title": "Stock Dilution Calculator (C1V1 = C2V2) – Free Lab Tool | Xook"
- },
  "ligation": {
   "method": "<p><b>Insert mass (ng) = Vector mass (ng) × (Insert bp ÷ Vector bp) × Molar Ratio</b></p><p>Standard cohesive-end (sticky) ligations typically use a <b>3:1</b> insert-to-vector molar ratio, while blunt-end ligations often require <b>5:1 to 7:1</b>.</p>",
   "faq": [
@@ -119,33 +101,6 @@
   "description": "Calculate the insert DNA mass (ng) for 1:1, 3:1 or 5:1 insert-to-vector molar ratios in sticky-end and blunt-end ligations. Runs in your browser.",
   "guideTitle": "Setting up a ligation",
   "guide": "<p>Ligation depends on the number of DNA ends, not on mass, so the insert is scaled by its length:</p><p><b>Insert (ng) = vector (ng) &times; [insert length (bp) &divide; vector length (bp)] &times; molar ratio.</b></p><h3>Choosing the ratio</h3><ul><li><b>Sticky ends:</b> 50 ng of linearised vector at <b>3:1</b> insert to vector. Enough collisions without driving concatemers.</li><li><b>Blunt ends, or an insert over 5 kb:</b> 5:1 or 7:1, and 5% PEG-4000 (or a quick-ligation buffer) for the crowding. Blunt ligation is perhaps a hundredfold less efficient; expect to need the extra.</li><li><b>Always run a vector-only control.</b> Linearised vector plus ligase and no insert tells you how many of your colonies are background from uncut or self-ligated plasmid. Without it, a plate of colonies means nothing.</li></ul><h3>Before transforming</h3><p>Chemical transformation takes the ligation neat. For <b>electroporation</b>, heat-inactivate T4 ligase at 65&nbsp;&deg;C for 10 min or clean up on a column: the salt and the bound enzyme cause arcing, and arcing loses the sample. Carry-over salt is also the usual reason a transformation comes out a hundredfold below the cells' rating &mdash; the <a href=\"transformation-efficiency-calculator\">transformation efficiency calculator</a> tells you whether that is what happened.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: 5,400 bp vector at 50 ng, 1,200 bp insert, 3 : 1 insert-to-vector molar ratio, insert stock 20 ng/&micro;L.<br>Step 1: the insert is 1,200 &divide; 5,400 = 0.222 times the vector's length, so an equimolar amount is 50 &times; 0.222 = 11.1 ng.<br>Step 2: multiply by the ratio, 11.1 &times; 3 = 33.3 ng of insert, which is 33.3 &divide; 20 = 1.67 &micro;L of stock. Pipette that beside the vector, then add buffer and ligase. Pipetting under 1 &micro;L is inaccurate, so dilute the stock if the volume comes out smaller.</p>\n<p><a href=\"#/ligation?bp=5400&amp;ng=50&amp;bp-2=1200&amp;insert-vector-molar-ratio=3&amp;insert-concentration=20\">Load this example into the calculator &rarr;</a></p>\n"
- },
- "molarity": {
-  "method": "<p><b>mass (g) = concentration (mol/L) × volume (L) × molecular weight (g/mol)</b></p><p>Use the formula weight on the label, including any water of hydration (e.g. CaCl<sub>2</sub>&middot;2H<sub>2</sub>O = 147.01 g/mol, not 110.98).</p>",
-  "faq": [
-   [
-    "Should I use the hydrated or anhydrous formula weight?",
-    "Use the formula weight printed on the bottle you are weighing from, including any water of hydration (CaCl<sub>2</sub>&middot;2H<sub>2</sub>O is 147.01 g/mol, not 110.98)."
-   ],
-   [
-    "Is this an alternative to the Sigma-Aldrich molarity calculator?",
-    "Yes. It does the same mass, volume and molar concentration arithmetic, runs entirely in your browser, works offline once the page has loaded, and needs no sign-in. It is not affiliated with Sigma-Aldrich; take the molecular weight from the label of the bottle in front of you."
-   ],
-   [
-    "How do I convert a percentage solution (% w/v or wt%) to molarity?",
-    "Molarity (M) = percent &times; 10 &divide; MW for % w/v, and percent &times; 10 &times; density &divide; MW for % w/w (wt%). Example, 37% w/w HCl (MW 36.46, 1.18 g/mL): 37 &times; 10 &times; 1.18 &divide; 36.46 = 12.0 M, or 12.0 mol per litre. Example, 3.5% w/w HCl (density about 1.016 g/mL): 3.5 &times; 10 &times; 1.016 &divide; 36.46 = 0.98 M. Read as % w/v, 3.5% is 0.96 M. The <a href=\"percent-molarity-calculator\">percent to molar converter</a> does this with the density presets."
-   ]
-  ],
-  "h1": "Molarity &amp; Solution Mass Calculator",
-  "related": [
-   "percent-molarity",
-   "buffer-ph",
-   "molecular-weight"
-  ],
-  "title": "Molarity Calculator: Mass, Volume & Concentration | Xook",
-  "description": "Free molarity calculator: find mass (g, mg), volume (mL, µL) or molar concentration (M, mM, µM) from molecular weight. Runs entirely in your browser.",
-  "guideTitle": "How to prepare a molar solution",
-  "guide": "<p><b>Mass (g) = concentration (mol/L) &times; volume (L) &times; molecular weight (g/mol).</b></p><ol><li><b>Check the hydration state first.</b> Use the molecular weight printed on the bottle in front of you, not the one in the protocol. MgCl<sub>2</sub>&middot;6H<sub>2</sub>O is 203.3 g/mol against 95.2 for the anhydrous salt &mdash; weighing by the wrong one puts the solution 2.1&times; out. The <a href=\"molecular-weight-calculator\">molecular weight calculator</a> gives both.</li><li><b>Dissolve in about 80% of the final volume.</b> The solute takes up space of its own, so powder added to a full volume of solvent gives a solution more dilute than intended &mdash; noticeably so above about 1 M.</li><li><b>Adjust the pH before topping up.</b> Titrating adds volume. For Tris and HEPES also mind the temperature: a buffer titrated on a warm bench is a different pH in a cold room, which the <a href=\"buffer-ph-calculator\">buffer pH calculator</a> works out.</li><li><b>Bring to the mark in a volumetric flask or cylinder</b>, not in the beaker you dissolved it in.</li></ol><p>For a solution made by diluting a stock rather than from powder, use the <a href=\"dilution-calculator\">dilution calculator</a>; for a reagent labelled as a percentage, the <a href=\"percent-molarity-calculator\">percent &harr; molarity converter</a>.</p>"
  },
  "nucleic-acid": {
   "method": "<p><b>A260</b>: concentration (ng/µL) = A260 × factor × dilution, with factor 50 (dsDNA), 33 (ssDNA) or 40 (RNA).</p><p><b>Molecular weight</b> (average, as in common biochemistry calculators): dsDNA = bp × 617.96 + 36.04; ssDNA = nt × 308.97 + 18.02; ssRNA = nt × 320.5 + 159.0 g/mol. Moles = mass ÷ MW; copies = moles × 6.022 × 10²³.</p>",
@@ -202,25 +157,6 @@
    "thermocycler-builder"
   ],
   "title": "PCR Master Mix Calculator – Free Online Lab Tool | Xook"
- },
- "serial-dilution": {
-  "method": "<p>Transfer = volume ÷ factor; diluent = volume − transfer. Tube <i>n</i> = start ÷ factor<sup>n</sup>.</p><p>Put the diluent in every tube first, then transfer from the stock to tube 1, mix, tube 1 to tube 2, and so on. Each tube holds the stated volume before its transfer to the next tube; the last tube keeps it all.</p>",
-  "faq": [
-   [
-    "How much should I put in each tube?",
-    "Enough that the transfer volume is comfortable to pipette: with a 1:10 series and 1 mL per tube you move 100 &micro;L each step."
-   ]
-  ],
-  "related": [
-   "enzyme-kinetics",
-   "liquid-handler",
-   "plate-map-designer",
-   "robot-protocol-compiler"
-  ],
-  "guideTitle": "Making a dilution series that holds",
-  "guide": "<p>Each step multiplies the error of the one before it, so a series is only as good as its worst transfer.</p>\n<h3>Keep every transfer above 10 &micro;L</h3>\n<p>A tenfold step as 10 &micro;L into 90 &micro;L is the usual compromise: large enough to pipette accurately, small\nenough not to waste sample. Below about 5 &micro;L the tip's own retention becomes a few percent per step, and over\nsix steps a 2% error compounds to 13%.</p>\n<h3>The three habits that fix most series</h3>\n<ol>\n<li><b>Change tips between every step.</b> Carry-over on the outside of a tip is the single largest source of error in\na series, and it biases every point in the same direction.</li>\n<li><b>Vortex, then wait.</b> Mixing by pipetting up and down leaves a concentration gradient in a viscous sample;\nglycerol stocks and lysates need a proper vortex and a few seconds to settle.</li>\n<li><b>Pre-wet the tip</b> for anything viscous or detergent-containing, or the first draw is short by a measurable\namount.</li>\n</ol>\n<h3>Large dilutions</h3>\n<p>Anything past about 1:1000 should be two steps rather than one: 1 &micro;L into 999 &micro;L is both inaccurate and\nunmixable. For a single-step dilution of a stock, the <a href=\"dilution-calculator\">C<sub>1</sub>V<sub>1</sub>\ncalculator</a> is simpler; for the plate counts at the end of the series, see\n<a href=\"cfu-calculator\">CFU/mL</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: 1 mg/mL stock, tenfold steps, six tubes, 1 mL in each tube.<br>Step 1: the transfer is total volume &divide; factor = 1 mL &divide; 10 = 100 &micro;L, so each tube holds 900 &micro;L of diluent.<br>Step 2: every tube is a tenth of the last, C<sub>n</sub> = 1 mg/mL &divide; 10<sup>n</sup>. Tube 3 is 0.001 mg/mL (1 &micro;g/mL) and tube 6 is 10<sup>&minus;6</sup> mg/mL (1 ng/mL), a 1 : 1,000,000 dilution. Mix by pipetting before each transfer and change the tip between tubes.</p>\n<p><a href=\"#/serial-dilution?starting-concentration=1&amp;starting-concentration-u=mg/mL&amp;dilution-factor-per-step=10&amp;number-of-dilutions=6&amp;volume-in-each-tube=1&amp;volume-in-each-tube-u=mL\">Load this example into the calculator &rarr;</a></p>\n",
-  "scenario": "<p>You have one tube of drug stock and need a dose series for a 96-well assay. Enter the starting concentration, the dilution factor and the number of steps, then follow the volumes tube by tube. When you are happy, send the series to the <a href=\"liquid-handler-calculator\">liquid handler simulator</a> to rehearse the pipetting before any reagent is used.</p>",
-  "title": "Serial Dilution Calculator – Free Online Lab Tool | Xook"
  },
  "codon-opt": {
   "method": "<p>Each amino acid is written back as the single codon used most often by the chosen host (<i>E. coli</i> K-12 or human), so the output is a one-codon-per-residue reverse translation rather than a full optimisation.</p><p>Real gene-synthesis pipelines also balance GC content, avoid repeats, hairpins, cryptic splice sites and unwanted restriction sites, and spread codon usage rather than always picking the top codon. Treat this as a fast first draft and check the sequence before ordering.</p>",
@@ -805,8 +741,7 @@
    ]
   ],
   "related": [
-   "serial-dilution",
-   "dilution"
+   "solution-dilution"
   ],
   "title": "Michaelis-Menten Km & Vmax Calculator (with Inhibitors) | Xook",
   "description": "Fit Km and Vmax from initial rates, compare competitive, uncompetitive and non-competitive inhibition, and see the Lineweaver-Burk plot alongside the direct fit.",
@@ -877,8 +812,7 @@
    ]
   ],
   "related": [
-   "molarity",
-   "dilution",
+   "solution-dilution",
    "molecular-weight"
   ],
   "title": "Percent to Molarity Converter (w/v, w/w, mg/mL) | Xook",
@@ -1005,7 +939,7 @@
   ],
   "related": [
    "buffers",
-   "molarity",
+   "solution-dilution",
    "biochem-sim"
   ],
   "title": "Buffer pH Calculator (Henderson-Hasselbalch) | Xook",
@@ -1036,7 +970,7 @@
    ]
   ],
   "related": [
-   "molarity",
+   "solution-dilution",
    "percent-molarity"
   ],
   "title": "Molecular Weight Calculator from Chemical Formula | Xook",
@@ -1126,7 +1060,7 @@
    ]
   ],
   "related": [
-   "dilution",
+   "solution-dilution",
    "ligation",
    "restriction",
    "biochem-sim",
@@ -1684,7 +1618,7 @@
   ],
   "related": [
    "plate",
-   "serial-dilution",
+   "solution-dilution",
    "lab-flow",
    "plate-reader-parser",
    "pcr-mix",
@@ -1732,7 +1666,7 @@
   ],
   "related": [
    "liquid-handler",
-   "serial-dilution",
+   "solution-dilution",
    "plate",
    "plate-reader-parser",
    "robot-protocol-compiler",
@@ -1821,7 +1755,7 @@
    "plate-map-designer",
    "bead-cleanup-simulator",
    "liquid-handler",
-   "serial-dilution",
+   "solution-dilution",
    "liquid-class-tuner",
    "plate-reader-analyzer",
    "thermocycler-builder",
@@ -2361,6 +2295,72 @@
    "primer-designer",
    "gibson",
    "ab1-viewer"
+  ]
+ },
+ "solution-dilution": {
+  "h1": "Solution &amp; Dilution Calculator: Molarity, C1V1, Serial",
+  "title": "Molarity, Dilution & Serial Dilution Calculator | Xook",
+  "description": "Free solution calculator with three tabs: molarity and mass, C1V1 stock dilution, and serial dilution series. Runs entirely in your browser, offline-capable.",
+  "methodTitle": "How the three calculators work",
+  "method": "<h4>Molarity and mass</h4><p><b>mass (g) = concentration (mol/L) × volume (L) × molecular weight (g/mol)</b></p><p>Use the formula weight on the label, including any water of hydration (e.g. CaCl<sub>2</sub>&middot;2H<sub>2</sub>O = 147.01 g/mol, not 110.98).</p><h4>Stock dilution (C<sub>1</sub>V<sub>1</sub>)</h4><p><b>C1 × V1 = C2 × V2</b></p><p>Concentration units are converted for you within the same kind (molar, mass per volume, X, %, U per volume). The diluent volume is V2 − V1.</p><h4>Serial dilution</h4><p>Transfer = volume ÷ factor; diluent = volume − transfer. Tube <i>n</i> = start ÷ factor<sup>n</sup>.</p><p>Put the diluent in every tube first, then transfer from the stock to tube 1, mix, tube 1 to tube 2, and so on. Each tube holds the stated volume before its transfer to the next tube; the last tube keeps it all.</p>",
+  "faq": [
+   [
+    "Should I use the hydrated or anhydrous formula weight?",
+    "Use the formula weight printed on the bottle you are weighing from, including any water of hydration (CaCl<sub>2</sub>&middot;2H<sub>2</sub>O is 147.01 g/mol, not 110.98)."
+   ],
+   [
+    "Is this an alternative to the Sigma-Aldrich molarity calculator?",
+    "Yes. It does the same mass, volume and molar concentration arithmetic, runs entirely in your browser, works offline once the page has loaded, and needs no sign-in. It is not affiliated with Sigma-Aldrich; take the molecular weight from the label of the bottle in front of you."
+   ],
+   [
+    "How do I convert a percentage solution (% w/v or wt%) to molarity?",
+    "Molarity (M) = percent &times; 10 &divide; MW for % w/v, and percent &times; 10 &times; density &divide; MW for % w/w (wt%). Example, 37% w/w HCl (MW 36.46, 1.18 g/mL): 37 &times; 10 &times; 1.18 &divide; 36.46 = 12.0 M, or 12.0 mol per litre. Example, 3.5% w/w HCl (density about 1.016 g/mL): 3.5 &times; 10 &times; 1.016 &divide; 36.46 = 0.98 M. Read as % w/v, 3.5% is 0.96 M. The <a href=\"percent-molarity-calculator\">percent to molar converter</a> does this with the density presets."
+   ],
+   [
+    "Is molarity the same as molality?",
+    "No. Molarity is moles per litre of solution; molality is moles per kilogram of solvent."
+   ],
+   [
+    "Why does my solution have a different volume than I expected?",
+    "Because the dissolved solid takes up volume; always bring the solution to the final volume after dissolving."
+   ],
+   [
+    "Can I mix units?",
+    "Within one family, yes &mdash; mg/mL and ng/&micro;L are converted for you. You cannot mix molar with mass-per-volume units without a molecular weight."
+   ],
+   [
+    "How do I dilute a stock given as 1000&times; or 10&times;?",
+    "An X stock is a multiple of the working strength, so C<sub>1</sub>/C<sub>2</sub> = X. For a 1000&times; stock add 1/1000 of the final volume; for 10&times;, 1/10. The tool accepts X as a unit, so you can enter the stock as 1000X and the target as 1X."
+   ],
+   [
+    "What if V<sub>1</sub> is larger than V<sub>2</sub>?",
+    "That means the target concentration is higher than the stock, so you cannot dilute to it. Concentrate the stock, make a new stock, or check the units; a mix-up between mM and &micro;M is the usual reason."
+   ],
+   [
+    "How much should I put in each tube?",
+    "Enough that the transfer volume is comfortable to pipette: with a 1:10 series and 1 mL per tube you move 100 &micro;L each step."
+   ],
+   [
+    "What dilution factor should I choose?",
+    "Ten-fold covers a wide range with few tubes; two-fold or three-fold gives a better-resolved curve."
+   ],
+   [
+    "Why discard the last transfer?",
+    "To leave each tube with the same final volume, which keeps later steps consistent."
+   ]
+  ],
+  "guideTitle": "Bench guide: molarity, C1V1 and serial dilution",
+  "guide": "<h3>Molarity and mass</h3><p><b>Mass (g) = concentration (mol/L) &times; volume (L) &times; molecular weight (g/mol).</b></p><ol><li><b>Check the hydration state first.</b> Use the molecular weight printed on the bottle in front of you, not the one in the protocol. MgCl<sub>2</sub>&middot;6H<sub>2</sub>O is 203.3 g/mol against 95.2 for the anhydrous salt &mdash; weighing by the wrong one puts the solution 2.1&times; out. The <a href=\"molecular-weight-calculator\">molecular weight calculator</a> gives both.</li><li><b>Dissolve in about 80% of the final volume.</b> The solute takes up space of its own, so powder added to a full volume of solvent gives a solution more dilute than intended &mdash; noticeably so above about 1 M.</li><li><b>Adjust the pH before topping up.</b> Titrating adds volume. For Tris and HEPES also mind the temperature: a buffer titrated on a warm bench is a different pH in a cold room, which the <a href=\"buffer-ph-calculator\">buffer pH calculator</a> works out.</li><li><b>Bring to the mark in a volumetric flask or cylinder</b>, not in the beaker you dissolved it in.</li></ol><p>For a solution made by diluting a stock rather than from powder, use the <a href=\"dilution-calculator\">dilution calculator</a>; for a reagent labelled as a percentage, the <a href=\"percent-molarity-calculator\">percent &harr; molarity converter</a>.</p><h3>Stock dilution (C<sub>1</sub>V<sub>1</sub>)</h3><p><b>C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub></b>. V<sub>1</sub> is what you take; the diluent is\nV<sub>2</sub> &minus; V<sub>1</sub>, not V<sub>2</sub>.</p>\n<h3>Four things that break it</h3>\n<ul>\n<li><b>A transfer under 1 &micro;L.</b> Make an intermediate dilution rather than trusting the pipette at the bottom of\nits range &mdash; and never set a P200 below about 20 &micro;L.</li>\n<li><b>Mixing units.</b> A stock in mg/mL and a target in &micro;M need the molecular weight to connect them; the\n<a href=\"percent-molarity-calculator\">percent &harr; molarity converter</a> handles the stated-as-a-percentage case.</li>\n<li><b>Adding to a full tube.</b> Add the concentrate to the diluent already in the tube, except for acids, which go\ninto water and never the reverse.</li>\n<li><b>Viscous stocks.</b> Glycerol, DMSO and detergent stocks need a pre-wetted tip and a slow draw, or you transfer\nless than the setting says.</li>\n</ul>\n<h3>Serial versus direct</h3>\n<p>Past about 1:1000, do it in two steps. 1 &micro;L into 999 &micro;L is inaccurate at the draw and badly mixed\nafterwards; two 1:32 steps are more reproducible than one 1:1000. The\n<a href=\"serial-dilution-calculator\">serial dilution calculator</a> lays out the steps.</p><h3>Serial dilution</h3><p>Each step multiplies the error of the one before it, so a series is only as good as its worst transfer.</p>\n<h3>Keep every transfer above 10 &micro;L</h3>\n<p>A tenfold step as 10 &micro;L into 90 &micro;L is the usual compromise: large enough to pipette accurately, small\nenough not to waste sample. Below about 5 &micro;L the tip's own retention becomes a few percent per step, and over\nsix steps a 2% error compounds to 13%.</p>\n<h3>The three habits that fix most series</h3>\n<ol>\n<li><b>Change tips between every step.</b> Carry-over on the outside of a tip is the single largest source of error in\na series, and it biases every point in the same direction.</li>\n<li><b>Vortex, then wait.</b> Mixing by pipetting up and down leaves a concentration gradient in a viscous sample;\nglycerol stocks and lysates need a proper vortex and a few seconds to settle.</li>\n<li><b>Pre-wet the tip</b> for anything viscous or detergent-containing, or the first draw is short by a measurable\namount.</li>\n</ol>\n<h3>Large dilutions</h3>\n<p>Anything past about 1:1000 should be two steps rather than one: 1 &micro;L into 999 &micro;L is both inaccurate and\nunmixable. For a single-step dilution of a stock, the <a href=\"dilution-calculator\">C<sub>1</sub>V<sub>1</sub>\ncalculator</a> is simpler; for the plate counts at the end of the series, see\n<a href=\"cfu-calculator\">CFU/mL</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: 1 mg/mL stock, tenfold steps, six tubes, 1 mL in each tube.<br>Step 1: the transfer is total volume &divide; factor = 1 mL &divide; 10 = 100 &micro;L, so each tube holds 900 &micro;L of diluent.<br>Step 2: every tube is a tenth of the last, C<sub>n</sub> = 1 mg/mL &divide; 10<sup>n</sup>. Tube 3 is 0.001 mg/mL (1 &micro;g/mL) and tube 6 is 10<sup>&minus;6</sup> mg/mL (1 ng/mL), a 1 : 1,000,000 dilution. Mix by pipetting before each transfer and change the tip between tubes.</p>\n<p><a href=\"#/serial-dilution?starting-concentration=1&amp;starting-concentration-u=mg/mL&amp;dilution-factor-per-step=10&amp;number-of-dilutions=6&amp;volume-in-each-tube=1&amp;volume-in-each-tube-u=mL\">Load this example into the calculator &rarr;</a></p>\n",
+  "scenario": "<p>You have one tube of drug stock and need a dose series for a 96-well assay. Enter the starting concentration, the dilution factor and the number of steps, then follow the volumes tube by tube. When you are happy, send the series to the <a href=\"liquid-handler-calculator\">liquid handler simulator</a> to rehearse the pipetting before any reagent is used.</p>",
+  "related": [
+   "percent-molarity",
+   "buffer-ph",
+   "molecular-weight",
+   "enzyme-kinetics",
+   "lab-flow",
+   "liquid-handler",
+   "plate-map-designer",
+   "robot-protocol-compiler"
   ]
  }
 }

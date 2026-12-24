@@ -22,7 +22,7 @@
     needs: ["grid", "datatable", "plot", "figui"],
     title: "Expression heatmap",
     symbol: "Hm",
-    category: "Data & plots",
+    category: "Proteins, Assays & Plots",
     summary: "Generate row-scaled Z-score expression heatmaps from CSV/TSV matrices locally in your browser.",
     keywords: "heatmap z-score gene expression rna-seq clustering visualization png",
     render(root) {

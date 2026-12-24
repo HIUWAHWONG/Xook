@@ -36,7 +36,7 @@
   }
 
   XK.registerTool({
-    id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Data & plots",
+    id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Flow & Single-Cell",
     needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsfigure", "flowpanel", "fcssuite"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
@@ -4414,7 +4414,7 @@
       });
       wrap.classList.add("fcs-wrap");
       root.appendChild(suiteBox);
-      // Hand-over from the stand-alone Panel or MFI page (the "Open in Integrated FCS Workbench" buttons).
+      // Hand-over from the stand-alone Panel or MFI page (the "Open in Full Workbench" buttons).
       const piped = XK.consumePipe && XK.consumePipe("fcs-viewer", root);
       if (piped && piped.payload && piped.payload.kind === "fcs-suite") {
         const pl = piped.payload;
