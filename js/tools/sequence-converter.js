@@ -1,4 +1,4 @@
-/* DNA / RNA sequence converter workspace: input and strand mode on the left, a clickable strand diagram and compact output cards on the right. The rules are in js/lib/seq-convert.js. */
+/* DNA / RNA sequence converter workspace: input and strand mode on the left, a clickable strand diagram and four output cards on the right; the left column also carries the composition and properties card. The rules are in js/lib/seq-convert.js. */
 (function (XK) {
   "use strict";
   const { h } = XK.ui;
@@ -41,7 +41,7 @@
 
       // Sequence box with a quick-action bar in the label row.
       const taId = "sc-seq-" + ++uid;
-      const ta = h("textarea", { id: taId, class: "tk-ta sc-seq", rows: 5, spellcheck: "false", placeholder: "Paste DNA or RNA, FASTA allowed..." });
+      const ta = h("textarea", { id: taId, class: "tk-ta sc-seq", rows: 4, spellcheck: "false", placeholder: "Paste DNA or RNA, FASTA allowed..." });
       ta.value = demo;
       ta.addEventListener("input", () => run());
       const badge = h("span", { class: "sc-badge", "aria-live": "polite" });
@@ -52,7 +52,7 @@
       }, "Paste from the clipboard");
       const labelBar = h("div", { class: "sc-labelbar" }, [
         h("label", { for: taId }, "Sequence (DNA or RNA)"), badge,
-        h("span", { class: "sc-quick" }, [pill("Demo", () => { ta.value = demo; run(); }, "Load an example coding strand"), pill("Clear", () => { ta.value = ""; run(); }, "Empty the box"), pasteBtn])
+        h("span", { class: "sc-quick" }, [pill("Clear", () => { ta.value = ""; run(); }, "Empty the box"), pasteBtn])
       ]);
       const status = XK.seq.statusEl();
 
@@ -79,8 +79,11 @@
       const results = h("div", { class: "sc-results" });
       const grid = h("div", { class: "sc-cards" });
       const pairOut = h("details", { class: "sc-pair-wrap" });
+      pairOut.open = true;
       const alertsEl = h("div");
-      let activeKey = null;
+      const comp = h("div", { class: "card sc-comp", "aria-label": "Composition and properties" });
+      const aaWrap = h("div", { class: "sc-cards sc-aa" });
+      let activeKey = null, revMode = "rev";
 
       function flash(btn, txt) { const o = btn.dataset.l || btn.textContent; btn.dataset.l = o; btn.textContent = txt; btn.classList.add("ok"); setTimeout(() => { btn.textContent = o; btn.classList.remove("ok"); }, 1200); }
       function copy(text, btn) {
@@ -89,18 +92,18 @@
       }
       function select(key, from) {
         activeKey = key;
-        grid.querySelectorAll(".sc-card").forEach((el) => el.classList.toggle("sc-on", el.dataset.key === key));
+        results.querySelectorAll(".sc-card").forEach((el) => el.classList.toggle("sc-on", el.dataset.key === key));
         diagram.querySelectorAll("[data-key]").forEach((el) => el.classList.toggle("sc-on", el.dataset.key === key));
-        if (from === "svg") { const el = grid.querySelector('.sc-card[data-key="' + key + '"]'); if (el) { if (el.scrollIntoView) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); el.focus({ preventScroll: true }); } }
+        if (from === "svg") { const el = results.querySelector('.sc-card[data-key="' + key + '"]'); if (el) { if (el.scrollIntoView) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); el.focus({ preventScroll: true }); } }
       }
       let fastaName = "sequence";
-      function card(key, title, dir, text, note) {
+      function card(key, title, dir, text, note, extra, fkey) {
         const copyBtn = h("button", { type: "button", class: "sc-pill", onclick: (e) => { e.stopPropagation(); copy(text, copyBtn); } }, "Copy");
-        const faBtn = h("button", { type: "button", class: "sc-pill", title: "Copy as FASTA", onclick: (e) => { e.stopPropagation(); copy(C.fasta(fastaName + "_" + key, text), faBtn); } }, "FASTA");
+        const faBtn = h("button", { type: "button", class: "sc-pill", title: "Copy as FASTA", onclick: (e) => { e.stopPropagation(); copy(C.fasta(fastaName + "_" + (fkey || key), text), faBtn); } }, "FASTA");
         const unit = /U/.test(text) && !/T/.test(text) ? "nt" : "bp";
         const protein = key.indexOf("aa") === 0;
         const el = h("div", { class: "sc-card", "data-key": key, tabindex: "-1" }, [
-          h("div", { class: "sc-card-h" }, [h("span", {}, [h("b", {}, title), " ", h("span", { class: "hint" }, dir)]), h("span", { class: "sc-quick" }, text ? [copyBtn, faBtn] : [])]),
+          h("div", { class: "sc-card-h" }, [h("span", {}, [h("b", {}, title), " ", h("span", { class: "hint" }, dir)]), h("span", { class: "sc-quick" }, (extra ? [extra] : []).concat(text ? [copyBtn, faBtn] : []))]),
           h("div", { class: "tk-out sc-seqout" }, text || "-"),
           h("div", { class: "hint sc-meta" }, (text ? (protein ? text.length + " aa" : text.length + " " + unit + " \u00b7 GC " + (C.stats(C.clean(text).seq).gc || 0).toFixed(1) + "%") + (note ? " \u00b7 " : "") : "") + (note || ""))
         ]);
@@ -108,42 +111,71 @@
         return el;
       }
 
-      /** The strand diagram: input over its complement, with the three derived products below. Blocks are clickable. */
+      /** One-line schematic: the input strand and the four products it leads to. The product chips are clickable and jump to their card. */
       function drawDiagram(c, r, mode) {
-        const L = (key, x, y, w, label, cls) => '<g class="sc-blk ' + (cls || "") + '" data-key="' + key + '" role="button" tabindex="0" aria-label="' + label + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="26" rx="6"/><text x="' + (x + w / 2) + '" y="' + (y + 17) + '" text-anchor="middle">' + label + "</text></g>";
-        const topName = mode === "template" ? "Template strand (input)" : mode === "rna" ? "RNA (input)" : "Coding strand (input)";
-        const n = Math.min(10, c.seq.length), top = c.seq.slice(0, n), bot = C.complement(top);
-        let rungs = "";
-        for (let i = 0; i < n; i++) {
-          const x = 200 + i * 22, gc = top[i] === "G" || top[i] === "C", ok = "ACGT".includes(top[i]);
-          rungs += '<text x="' + x + '" y="60" text-anchor="middle" class="sc-base">' + C.spell(top[i], mode === "rna" ? "RNA" : "DNA") + "</text>" +
-            (ok ? '<path class="sc-rung" d="M' + (x - 2.5) + " 66V78" + (gc ? "M" + x + " 66V78" : "") + "M" + (x + 2.5) + ' 66V78"/>' : '<text x="' + x + '" y="76" text-anchor="middle" class="sc-base">.</text>') +
-            '<text x="' + x + '" y="94" text-anchor="middle" class="sc-base">' + C.spell(bot[i], mode === "rna" ? "RNA" : "DNA") + "</text>";
+        const unit = r.alphabet === "RNA" ? "nt" : "bp";
+        const inName = mode === "template" ? "Template" : mode === "rna" ? "RNA" : "Coding";
+        const chip = (key, label) => h("button", { type: "button", class: "sc-chip", "data-key": key, onclick: () => select(key, "svg") }, label);
+        const arrow = () => h("span", { class: "sc-arrow", "aria-hidden": "true" }, "\u2192");
+        diagram.textContent = "";
+        diagram.append(
+          h("span", { class: "sc-chip sc-chip-in" }, ["5\u2032 ", h("b", {}, inName), " 3\u2032 \u00b7 " + c.seq.length + " " + unit]),
+          arrow(), chip("comp", "Complement"), chip("rc", "Reverse complement"), chip("mrna", "mRNA"), chip("rev", revMode === "cdna" ? "cDNA" : "Reverse")
+        );
+      }
+
+      /** Composition and properties card: GC bar, base counts, single-strand molecular weight, estimated Tm and quick actions. */
+      function drawComposition(c, r, mode) {
+        comp.textContent = "";
+        comp.append(h("h3", { class: "sc-comp-h" }, "Composition & Properties"));
+        if (!c.seq) {
+          comp.append(h("p", { class: "hint" }, "Base counts, GC%, molecular weight and Tm appear here once there is a sequence."), actions(null, mode));
+          return;
         }
-        const arrow = (x1, y1, x2, y2, label, lx, ly) => '<path class="sc-arr" d="M' + x1 + " " + y1 + "L" + x2 + " " + y2 + '" marker-end="url(#sc-ah)"/><text x="' + lx + '" y="' + ly + '" class="sc-alabel">' + label + "</text>";
-        diagram.innerHTML = '<svg viewBox="0 0 520 220" role="img" aria-label="Input strand paired with its complement; products below">' +
-          '<defs><marker id="sc-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>' +
-          '<text x="8" y="22" class="sc-end">5\u2032</text>' + L("orig", 24, 8, 470, topName + " \u2192", "sc-b1") + '<text x="504" y="22" class="sc-end">3\u2032</text>' +
-          rungs +
-          '<text x="8" y="136" class="sc-end">3\u2032</text>' + L("comp", 24, 122, 470, "\u2190 Complement (3\u2032 \u2192 5\u2032)", "sc-b2") + '<text x="504" y="136" class="sc-end">5\u2032</text>' +
-          arrow(120, 150, 70, 178, "reverse", 28, 166) + L("rc", 6, 184, 150, "Reverse complement 5\u2032\u21923\u2032", "sc-b3") +
-          arrow(260, 150, 260, 178, "transcription", 268, 166) + L("mrna", 196, 184, 130, "mRNA 5\u2032\u21923\u2032", "sc-b4") +
-          arrow(484, 150, 484, 178, "reverse transcription", 376, 166) + L("cdnaA", 352, 184, 160, "cDNA 5\u2032\u21923\u2032", "sc-b5") +
-          "</svg>";
-        diagram.querySelectorAll("[data-key]").forEach((el) => {
-          el.addEventListener("click", () => select(el.dataset.key, "svg"));
-          el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(el.dataset.key, "svg"); } });
-        });
+        const N = XK.nucleic, s = r.stats, pc = C.percents(s), nt = r.alphabet === "RNA" ? "U" : "T", gc = s.gc;
+        const bar = h("div", { class: "sc-gcbar", role: "img", "aria-label": "GC content " + gc.toFixed(1) + " percent" }, [h("span", { style: "width:" + gc.toFixed(1) + "%" })]);
+        comp.append(h("div", { class: "sc-gcrow" }, [h("b", {}, "GC " + gc.toFixed(1) + "%"), h("span", { class: "hint" }, "AT " + (100 - gc - pc.other).toFixed(1) + "%" + (s.other ? " \u00b7 other " + pc.other.toFixed(1) + "%" : ""))]), bar);
+        const tile = (lbl, n, pct) => h("div", { class: "sc-base-tile" }, [h("b", {}, lbl), h("span", { class: "sc-n" }, String(n)), h("span", { class: "hint" }, pct.toFixed(1) + "%")]);
+        comp.append(h("div", { class: "sc-bases", "aria-label": "Base counts" }, [tile("A", s.A, pc.A), tile(nt, s.T, pc.T), tile("G", s.G, pc.G), tile("C", s.C, pc.C)]));
+        const mw = C.molecularWeight(c.seq, r.alphabet);
+        let tmTxt = null, tmWhy = "";
+        if (/[^ACGT]/.test(c.seq)) tmWhy = "needs A, C, G and T only";
+        else if (c.seq.length < C.TM_MIN || c.seq.length > C.TM_MAX) tmWhy = "shown for " + C.TM_MIN + "\u2013" + C.TM_MAX + " nt";
+        else { try { tmTxt = N.tmNearestNeighbor(c.seq, { oligoNM: 250, naMM: 50 }).tm.toFixed(1) + " \u00b0C"; } catch (e) { tmWhy = "not available"; } }
+        const row = (k, v, hint) => h("div", { class: "sc-prop" }, [h("span", {}, k), h("b", {}, v), hint ? h("span", { class: "hint" }, hint) : null]);
+        comp.append(h("div", { class: "sc-props" }, [
+          row("Single-strand MW", mw === null ? "n/a" : (mw >= 1000 ? (mw / 1000).toFixed(2) + " kDa" : mw.toFixed(1) + " Da"), mw === null ? "needs A, C, G and " + nt + " only" : mw >= 1000 ? mw.toLocaleString("en-US", { maximumFractionDigits: 1 }) + " Da" : null),
+          row("Estimated Tm", tmTxt || "n/a", tmTxt ? null : tmWhy)
+        ]));
+        comp.append(h("p", { class: "hint sc-scope" }, "Estimates, not measurements. MW: unmodified single strand, 5\u2032-OH and 3\u2032-OH, average masses. Tm: nearest-neighbour (SantaLucia 1998), perfect-complement DNA duplex, 250 nM oligo, 50 mM Na+, " + C.TM_MIN + "\u2013" + C.TM_MAX + " nt; not valid for longer sequences or other salts." + (r.alphabet === "RNA" ? " For RNA input the Tm is that of the DNA equivalent." : "")));
+        comp.append(actions(c, mode));
+      }
+      function actions(c, mode) {
+        const wrap = h("div", { class: "sc-actions" });
+        const b = (txt, fn, title) => h("button", { type: "button", class: "sc-pill", title, onclick: fn }, txt);
+        wrap.append(
+          b("Strip Numbers & Spaces", () => { ta.value = C.stripNumbers(ta.value); run(); }, "Remove FASTA headers, digits and whitespace"),
+          b("Uppercase", () => { ta.value = ta.value.toUpperCase(); run(); }, "Convert every letter to upper case"),
+          b("Load Demo", () => { ta.value = demo; run(); }, "Load an example coding strand")
+        );
+        const send = h("button", { type: "button", class: "btn sc-send", disabled: !c || !c.seq, title: "Open the coding strand in the Plasmid Editor Workbench", onclick: () => {
+          const seq = C.codingStrand(c.seq, mode);
+          if (XK.sendTo) XK.sendTo("plasmid-editor", { kind: "plasmid-construct", name: (fastaName || "sequence").slice(0, 60), seq, circular: false, features: [] });
+          else location.hash = "#/plasmid-editor";
+        } }, "Send to Plasmid Editor \u2192");
+        wrap.append(send);
+        return wrap;
       }
 
       function run() {
         XK.seq.update(status, ta.value, { alphabet: "ACGTURYSWKMBDHVN" });
-        results.textContent = ""; grid.textContent = ""; pairOut.textContent = ""; alertsEl.textContent = ""; diagram.textContent = "";
+        results.textContent = ""; grid.textContent = ""; aaWrap.textContent = ""; pairOut.textContent = ""; alertsEl.textContent = ""; diagram.textContent = "";
         const c = C.clean(ta.value);
         const mode = val(modeWrap), frame = val(frameWrap);
         const alerts = [];
         if (c.mixed) alerts.push("The sequence contains both T and U; it is read as " + (mode === "rna" ? "RNA." : "DNA."));
         else if (mode === "rna" && c.kind === "DNA") alerts.push("RNA mode: the T in your sequence is read as U.");
+        else if (c.kind === "RNA" && mode !== "rna") alerts.push("U found and no T: the sequence is read as RNA, so the outputs are spelled with U.");
         if (c.removed) alerts.push({ level: "err", text: c.removed + " character" + (c.removed === 1 ? "" : "s") + " that are not nucleotide codes were removed." });
         if (c.headers > 1) alerts.push(c.headers + " FASTA headers were ignored and the records run together: convert one sequence at a time.");
         const a = XK.benchAlerts(alerts); if (a) alertsEl.appendChild(a);
@@ -151,6 +183,7 @@
         fastaName = hdr || "xook";
         if (!c.seq) {
           badge.textContent = "";
+          drawComposition(c, null, mode);
           results.appendChild(h("p", { class: "hint" }, "Paste a DNA or RNA sequence to see the conversions."));
           return;
         }
@@ -158,23 +191,23 @@
         const s = r.stats;
         const unit = r.alphabet === "RNA" ? "nt" : "bp";
         badge.textContent = s.length + " " + unit + " \u00b7 GC " + s.gc.toFixed(1) + "%";
-        const nt = r.alphabet === "RNA" ? "U" : "T";
-        results.appendChild(h("div", { class: "sc-stats" }, [h("b", {}, s.length + " " + unit), " \u00b7 GC " + s.gc.toFixed(1) + "% \u00b7 A " + s.A + " \u00b7 " + nt + " " + s.T + " \u00b7 G " + s.G + " \u00b7 C " + s.C + (s.other ? " \u00b7 other " + s.other : "")]));
         drawDiagram(c, r, mode);
-        const origTitle = mode === "template" ? "Original (template)" : mode === "rna" ? "Original (RNA)" : "Original (coding)";
+        drawComposition(c, r, mode);
+        const revToggle = h("button", { type: "button", class: "sc-pill sc-toggle", "aria-pressed": String(revMode === "cdna"), title: "Show the first-strand cDNA (reverse complement of the mRNA) instead of the plain reverse", onclick: (e) => { e.stopPropagation(); revMode = revMode === "cdna" ? "rev" : "cdna"; run(); } }, "cDNA 5\u2032\u21923\u2032");
         grid.append(
-          card("rc", "Reverse Complement", "5\u2032\u21923\u2032", r.reverseComplement, mode === "template" ? "This is the coding strand." : "Use for a reverse primer or the antisense strand."),
-          card("orig", origTitle, "5\u2032\u21923\u2032", r.original),
-          card("comp", "Complement", "3\u2032\u21925\u2032", r.complement, "Pairs under the original, not reversed."),
-          card("rev", "Reverse", "3\u2032\u21925\u2032", r.reverse, "Same bases, opposite direction."),
-          card("mrna", "mRNA", "5\u2032\u21923\u2032", r.mrna, mode === "template" ? "Reverse complement, T\u2192U." : mode === "rna" ? "The input itself." : "Same sequence, T\u2192U."),
-          card("cdnaA", "cDNA, first strand", "5\u2032\u21923\u2032", r.cdnaAntisense, "Reverse complement of the mRNA."),
-          card("cdnaS", "cDNA, sense spelling", "5\u2032\u21923\u2032", r.cdnaSense, "The mRNA read as DNA (U\u2192T).")
+          card("rc", "Reverse Complement", "(5\u2032\u21923\u2032)", r.reverseComplement, mode === "template" ? "This is the coding strand." : "Use for a reverse primer or the antisense strand."),
+          card("comp", "Complement", "(3\u2032\u21925\u2032)", r.complement, "Pairs under the original, not reversed."),
+          card("mrna", "mRNA Transcript", "(5\u2032\u21923\u2032)", r.mrna, mode === "template" ? "Reverse complement, T\u2192U." : mode === "rna" ? "The input itself." : "Same sequence, T\u2192U."),
+          revMode === "cdna"
+            ? card("rev", "cDNA First Strand", "(5\u2032\u21923\u2032)", r.cdnaAntisense, "Reverse complement of the mRNA.", revToggle, "cdna")
+            : card("rev", "Reverse", "(3\u2032\u21925\u2032)", r.reverse, "Same bases, opposite direction.", revToggle)
         );
         const frames = frame === "off" ? [] : frame === "all" || frame === "six" ? [0, 1, 2] : [+frame];
-        frames.forEach((f) => grid.appendChild(card("aa" + f, "Translation, frame +" + (f + 1), "N\u2192C", r.protein[f], "* is a stop, X an ambiguous codon.")));
-        if (frame === "six") [0, 1, 2].forEach((f) => grid.appendChild(card("aar" + f, "Translation, frame \u2212" + (f + 1), "N\u2192C", r.proteinReverse[f], "Opposite strand. * is a stop, X an ambiguous codon.")));
+        frames.forEach((f) => aaWrap.appendChild(card("aa" + f, "Amino Acid Translation, frame +" + (f + 1), "N\u2192C", r.protein[f], "* is a stop, X an ambiguous codon.")));
+        if (frame === "six") [0, 1, 2].forEach((f) => aaWrap.appendChild(card("aar" + f, "Amino Acid Translation, frame \u2212" + (f + 1), "N\u2192C", r.proteinReverse[f], "Opposite strand. * is a stop, X an ambiguous codon.")));
+        aaWrap.classList.toggle("sc-aa-one", frames.length === 1 && frame !== "six");
         results.appendChild(grid);
+        if (aaWrap.childNodes.length) results.appendChild(aaWrap);
         if (activeKey) select(activeKey, "keep");
 
         const pre = h("pre", { class: "sc-pair tk-out", "aria-label": "Double-strand base pairing" });
@@ -194,11 +227,14 @@
 
       root.append(h("div", { class: "tk-w" }, [
         h("div", { class: "sc-grid" }, [
-          h("div", { class: "card sc-input" }, [
-            labelBar, ta, status,
-            h("div", { class: "sc-sub" }, "Your sequence is the"), modeWrap,
-            h("div", { class: "sc-sub" }, "Translation"), frameWrap,
-            alertsEl
+          h("div", { class: "sc-left" }, [
+            h("div", { class: "card sc-input" }, [
+              labelBar, ta, status,
+              h("div", { class: "sc-sub" }, "Your sequence is the"), modeWrap,
+              h("div", { class: "sc-sub" }, "Translation"), frameWrap,
+              alertsEl
+            ]),
+            comp
           ]),
           h("div", { class: "card sc-out" }, [diagram, results])
         ]),

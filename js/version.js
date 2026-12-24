@@ -8,6 +8,13 @@
     {
       "version": "7.3.0",
       "date": "2026-12-24",
+      "title": "DNA / RNA Converter",
+      "text": "The now balances its two columns: a Composition & Properties card (GC bar, base counts, single-strand molecular weight, estimated Tm for…",
+      "href": "#/sequence-converter"
+    },
+    {
+      "version": "7.3.0",
+      "date": "2026-12-24",
       "title": "Plasmid map maker",
       "text": "The is now a live split-pane workbench: structured feature rows with map highlight sync, circular or linear topology, GenBank or FASTA…",
       "href": "#/plasmid-map"
@@ -53,14 +60,7 @@
       "title": "Flow cytometry panel & compensation",
       "text": "The spillover matrix is now editable: click any off-diagonal cell to type your own percentage (Enter or click away to keep it, Escape to…",
       "href": "#/flow-panel"
-    },
-    {
-      "version": "7.0.0",
-      "date": "2026-12-24",
-      "title": "Plasmid Editor Workbench",
-      "text": "The new opens GenBank and FASTA plasmids as tabs in one browser-only workspace: a circular or linear map with unique-cutter display and a…",
-      "href": "#/plasmid-editor"
     }
   ];
-  root.XK.recentTools = ["plasmid-map"];
+  root.XK.recentTools = ["sequence-converter","plasmid-map"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

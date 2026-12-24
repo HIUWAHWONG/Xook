@@ -741,7 +741,7 @@ const saved = (await p.locator(".primary-value").first().textContent()).trim();
 if (!/^3\.7\s/.test(saved)) { console.log(`  !! tubes / expected 3.7 µL to save, got ${saved}`); bad++; }
 await p.locator(".pill-btn", { hasText: "Save Tube" }).click();
 await p.waitForTimeout(300);
-check("dilution", "the dock counts the tube", await p.locator(".tubes-btn").textContent(), /Tubes \(1\)/);
+check("dilution", "the dock counts the tube", (await p.locator(".tubes-btn .dock-badge").textContent()) + " " + (await p.locator(".tubes-btn").getAttribute("aria-label")), /^1 Tubes, 1 saved$/);
 // The rack lives in localStorage, so the next tool in the same origin sees it.
 await p.goto(`${base}/index.html#/pcr-mix`, { waitUntil: "domcontentloaded" });
 await p.waitForTimeout(1200);
@@ -895,9 +895,10 @@ await rf.close();
   await lp.waitForTimeout(300);
   await lp.locator(".formula-log").click();
   check("bench-log", "the button confirms with Logged", await lp.locator(".formula-log").textContent(), /Logged/);
-  check("bench-log", "the dock counts the entry", await lp.locator(".log-btn").textContent(), /Bench Log \(1\)/);
-  await lp.locator(".log-btn").click();
+  check("bench-log", "the dock counts the entry", (await lp.locator(".log-btn .dock-badge").textContent()) + " " + (await lp.locator(".log-btn").getAttribute("aria-label")), /^1 Open your 7-day Bench Log, 1 saved$/);
+  // The very first save on a device opens the drawer by itself (7.2.0), so it is already open here.
   await lp.waitForTimeout(200);
+  check("bench-log", "the first save opens the drawer", String(await lp.locator(".log-panel").isVisible()), /^true$/);
   const drawer = await lp.locator(".log-panel").innerText();
   check("bench-log", "the drawer lists tool, input with unit and result", drawer.replace(/\s+/g, " "), /Stock dilution.*Final volume \(V2\) 250 µL/);
   const md = await lp.evaluate(() => window.XK.benchLog.toMarkdown());
@@ -915,7 +916,7 @@ await rf.close();
   check("bench-log", "Got it is remembered", await lp.evaluate(() => localStorage.getItem("xk.help.benchlog")), /^1$/);
   await lp.locator(".log-panel .log-del").click();
   await lp.waitForTimeout(200);
-  check("bench-log", "deleting the entry resets the count", await lp.locator(".log-btn").textContent(), /^\s*Bench Log\s*$/);
+  check("bench-log", "deleting the entry resets the count", String(await lp.locator(".log-btn .dock-badge").isHidden()) + " " + (await lp.locator(".log-btn").getAttribute("aria-label")), /^true Open your 7-day Bench Log$/);
   await lp.close();
 }
 

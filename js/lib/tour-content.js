@@ -655,7 +655,7 @@
     '<rect x="236" y="10" width="60" height="28" rx="5" fill="none" stroke="' + AMBER + '"/><text x="246" y="28" fill="' + AMBER + '">cDNA (&minus;)</text>' +
     '<text x="4" y="62">Transcription copies T\u2192U; reverse transcription makes the complementary DNA strand.</text>');
   const SC_MANUAL = [
-    { id: "sc-workflow", title: "From a pasted sequence to six conversions",
+    { id: "sc-workflow", title: "From a pasted sequence to four outputs",
       steps: [["Paste", "DNA or RNA, with or without a FASTA header, numbers or spaces."], ["Check", "the status line: it says what was stripped and whether the sequence reads as DNA or RNA."], ["Choose", "the input strand card: coding (sense) DNA, template (antisense) DNA or single-stranded RNA."], ["Copy", "the conversion you need, for example the reverse complement for a reverse primer."]] },
     { id: "sc-anti", title: "5\u2032 \u2192 3\u2032 versus 3\u2032 \u2192 5\u2032", svg: scAntiSvg,
       text: "The two strands of a duplex are antiparallel. The complement is written 3\u2032\u21925\u2032 under the original; the reverse complement is that same strand flipped so that it reads 5\u2032\u21923\u2032, which is the way a primer or an antisense strand is written." },
@@ -682,8 +682,8 @@
     manualTitle: "Quick Manual", manual: SC_MANUAL,
     steps: [
       { target: ".sc-input", title: "Paste DNA or RNA", text: "FASTA headers, numbers and spaces are stripped, and the status line says what was removed. IUPAC degenerate bases are kept." },
-      { target: ".sc-diagram", title: "Follow the strand diagram", text: "The input strand sits over its complement, with the reverse complement, mRNA and cDNA below. Click a block to jump to its output card." },
-      { target: ".sc-results", title: "Copy what you need", text: "Each card has the length and GC%, a Copy button and a FASTA button. Use the Translation pills for frame +1 to +3 or all three; the full base-pairing text view is folded under the cards." },
+      { target: ".sc-diagram", title: "Follow the schematic", text: "One line shows the input strand and the four products it leads to. Click a chip to jump to its output card." },
+      { target: ".sc-results", title: "Copy what you need", text: "The four cards (reverse complement, complement, mRNA, reverse or cDNA) each have the length and GC%, a Copy button and a FASTA button. The Composition and Properties card on the left gives GC%, base counts, single-strand molecular weight and an estimated Tm. Use the Translation pills for a frame or all six; the translation card appears under the grid; the full base-pairing text view is folded under the cards." },
     ],
   });
 

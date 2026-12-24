@@ -2,6 +2,7 @@
 
 ## 7.3.0 (2026-12-24)
 
+- The [DNA / RNA Converter](#/sequence-converter) now balances its two columns: a Composition &amp; Properties card (GC bar, base counts, single-strand molecular weight, estimated Tm for 8&ndash;60 nt, cleanup buttons and a Plasmid Editor hand-off) sits under the input, and the outputs are four cards (reverse complement, complement, mRNA, reverse or cDNA) with the translation below.
 - The [Plasmid map maker](#/plasmid-map) is now a live split-pane workbench: structured feature rows with map highlight sync, circular or linear topology, GenBank or FASTA import, and SVG, 300 DPI PNG, vector PDF and GenBank export.
 
 ## 7.2.0 (2026-12-24)

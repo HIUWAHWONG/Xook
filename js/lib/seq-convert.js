@@ -151,7 +151,31 @@
     };
   }
 
-  XK.seqConvert = { IUPAC, COMP, CODON, clean, spell, complement, reverse, reverseComplement, transcribe, codingStrand, fasta, STRANDS, reverseTranscribe,
+  /** Text for the "Strip Numbers & Spaces" action: drops FASTA header lines, digits and whitespace; every letter is kept as typed. */
+  function stripNumbers(raw) { return String(raw == null ? "" : raw).replace(/^[>;].*$/gm, "").replace(/[\d\s]+/g, ""); }
+
+  // Residue masses (g/mol) of unmodified single-stranded nucleic acid with a 5'-OH and a 3'-OH, as monophosphate
+  // residues minus one terminal phosphate (-61.96). DNA values are the ones used in XK.nucleic.oligoMW; the RNA
+  // residues carry one more oxygen on the ribose (+15.999).
+  const MASS = { DNA: { A: 313.21, C: 289.18, G: 329.21, T: 304.2 }, RNA: { A: 329.21, C: 305.18, G: 345.21, T: 306.17 } };
+  const END_CORRECTION = 61.96;
+  /** Single-strand molecular weight in g/mol of a DNA-letter sequence spelled as `alphabet`; null when any base is degenerate or the sequence is empty. */
+  function molecularWeight(seq, alphabet) {
+    if (!seq || /[^ACGT]/.test(seq)) return null;
+    const m = MASS[alphabet === "RNA" ? "RNA" : "DNA"];
+    let w = 0;
+    for (const c of seq) w += m[c];
+    return w - END_CORRECTION;
+  }
+  /** Base percentages of a stats() result (null when empty). */
+  function percents(st) {
+    if (!st.length) return null;
+    const p = (n) => n / st.length * 100;
+    return { A: p(st.A), T: p(st.T), G: p(st.G), C: p(st.C), other: p(st.other) };
+  }
+  const TM_MIN = 8, TM_MAX = 60;
+
+  XK.seqConvert = { stripNumbers, molecularWeight, percents, MASS, TM_MIN, TM_MAX, IUPAC, COMP, CODON, clean, spell, complement, reverse, reverseComplement, transcribe, codingStrand, fasta, STRANDS, reverseTranscribe,
     stats, codonAA, translate, pairView, pairs, convert };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.seqConvert;
 })(typeof window !== "undefined" ? window : globalThis);
