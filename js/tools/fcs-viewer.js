@@ -1457,7 +1457,7 @@
           const label = q.name + " \u00b7 " + (isFinite(pct) ? pct.toFixed(1) : "n/a") + "%";
           if (q.thr) { drawThreshold(layer, q, t, m, pct); continue; }
           const col = q.color || "#111111";
-          const st = { stroke: col, "stroke-width": 1.6, fill: col, "fill-opacity": 0.05, "data-gate": q.id, style: "cursor:pointer" };
+          const st = { stroke: col, "stroke-width": 1.6, fill: col, "fill-opacity": 0.05, "data-gate": q.id, style: "cursor:" + (state.selGate === q.id ? "move" : "pointer") };
           let shape = null, lx = 0, ly = 0;
           if (q.type === "rect") { shape = sv("rect", Object.assign({ x: X(q.rect.x0), y: Y(q.rect.y1), width: X(q.rect.x1) - X(q.rect.x0), height: Y(q.rect.y0) - Y(q.rect.y1) }, st)); lx = X(q.rect.x0) + 4; ly = Y(q.rect.y1) + 13; }
           else if (q.type === "poly") { shape = sv("polygon", Object.assign({ points: q.poly.map((p) => X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" ") }, st)); lx = X(q.poly[0][0]) + 4; ly = Y(q.poly[0][1]) - 6; }
@@ -1499,9 +1499,14 @@
         const X = view.X, Y = view.Y;
         const put = (x, y, spec, cursor, wide, tall) => {
           const w = wide || 9, hh = tall || 9;
-          const n = sv("rect", { x: x - w / 2, y: y - hh / 2, width: w, height: hh, rx: 2, fill: "#fff", stroke: "#e07b00", "stroke-width": 1.6, style: "cursor:" + cursor, class: "fcs-handle" });
-          n.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); beginDrag(e, q, spec); });
-          layer.appendChild(n);
+          const grab = spec.kind === "vertex" || spec.kind === "edge" || spec.kind === "ray";
+          const n = sv("rect", { x: x - w / 2, y: y - hh / 2, width: w, height: hh, rx: 2, fill: "#fff", stroke: "#e07b00", "stroke-width": 1.6, style: "pointer-events:none", class: "fcs-handle" });
+          // Invisible hit area: a 12 px radius around the visible handle so a grab never falls through to the gate body.
+          const hit = sv("circle", { cx: x, cy: y, r: 12, fill: "transparent", style: "cursor:" + (grab && spec.kind !== "edge" ? "grab" : cursor), class: "fcs-handle-hit" });
+          hit.addEventListener("pointerenter", () => n.classList.add("is-hot"));
+          hit.addEventListener("pointerleave", () => n.classList.remove("is-hot"));
+          hit.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); if (spec.kind === "vertex") hit.style.cursor = "grabbing"; beginDrag(e, q, spec); });
+          layer.append(n, hit);
         };
         if (q.thr) {
           const v = thrEff(q), hy = q.thr.axis === "y";
@@ -1703,7 +1708,7 @@
             else if (sp.fx === "hi") iv.hi = Math.max(p.x, iv.lo + minW);
             g.interval = iv;
           } else if (g.type === "poly") {
-            g.poly = s0.poly.map((v, i) => (sp.kind === "vertex" ? (i === sp.i ? [p.x, p.y] : v.slice()) : [v[0] + dx, v[1] + dy]));
+            g.poly = G.dragPolygon(s0.poly, sp, dx, dy, p);
           } else if (g.type === "quad") {
             if (sp.kind === "ray") g.quad = Object.assign({}, s0.quad, { rays: rayDrag(s0.quad, sp.i, p) });
             else g.quad = Object.assign({}, s0.quad, { sx: s0.quad.sx + dx, sy: s0.quad.sy + dy });

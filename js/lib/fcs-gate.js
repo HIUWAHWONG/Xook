@@ -953,6 +953,13 @@
   }
 
   /** Convex hull by Andrew's monotone chain. Returns the hull vertices counter-clockwise without repeating the first. */
+  /**
+   * Gate geometry for one drag step of a polygon or rectangle, from its snapshot.
+   * kind "vertex": only vertex i follows p; "move": every point shifts by (dx, dy).
+   */
+  function dragPolygon(poly, sp, dx, dy, p) {
+    return poly.map((v, i) => (sp.kind === "vertex" ? (i === sp.i ? [p.x, p.y] : v.slice()) : [v[0] + dx, v[1] + dy]));
+  }
   function convexHull(points) {
     const p = points.filter((q) => isFinite(q[0]) && isFinite(q[1])).map((q) => [q[0], q[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     const uniq = p.filter((q, i) => !i || q[0] !== p[i - 1][0] || q[1] !== p[i - 1][1]);
@@ -1601,7 +1608,7 @@
     subsampleIndices, pointInPolygon, applyGate, gateMasks, booleanOp, boolLabel, BOOL_OPS, NOT_OP, channelStats, robustScale, stainIndex, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid, kdeGrid, contourRings, CONTOUR_LEVELS, ridgeOffsets,
     contourSegments, histogram, autoThreshold, spilloverFromSingleStains, spilloverSpreadingMatrix, ssmCSV, mapTemplate, compToJSON, compFromJSON, templateToJSON, templateFromJSON, templateParse,
     batchCSV, simulateTube, demoDatasets, TEMPLATE_SCHEMA, COMP_SCHEMA,
-    pointInEllipse, ellipsePolygon, quadRays, quadSector, rayToBox, rdp, rdpClosed, convexHull, polygonArea, densityPeak, magneticContour, adaptShift,
+    pointInEllipse, ellipsePolygon, quadRays, quadSector, rayToBox, rdp, rdpClosed, dragPolygon, convexHull, polygonArea, densityPeak, magneticContour, adaptShift,
     histogramValley, autoSplit, channelStainIndex, flowAnomaly, formulaEval, formulaRefs, derivedColumns, absoluteCountExpr,
     thresholdRects, setThreshold, thresholdSplit, kde1D, kdeValley, rollingMadQC, solveLinear, unmixingMatrix, buildUnmixing, applyUnmixing, SESSION_SCHEMA, sessionToJSON, sessionParse, GEOM_KEYS, gateGeom, applyGateOverrides, overrideIds, validateOverrides, FLOW_SCHEMA, flowEncode, flowDecode, flowPack, flowUnpack };
 })(typeof globalThis !== "undefined" ? globalThis : this);
