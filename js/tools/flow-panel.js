@@ -1,6 +1,6 @@
 /* Flow cytometry panel & compensation: pick 2-8 fluorophores for your antigens, see an estimated
-   spillover heat map, get bench alerts and a compensation controls checklist. The maths lives in
-   js/lib/flowpanel.js; this file is only the screen. */
+   spillover heat map, get bench alerts and a compensation controls checklist. The maths (including
+   user-typed spillover overrides) lives in js/lib/flowpanel.js; this file is only the screen. */
 (function (XK) {
   "use strict";
   const { h } = XK.ui;
@@ -13,6 +13,20 @@
     const lo = [247, 247, 250], mid = [250, 196, 90], hi = [214, 62, 62];
     const [from, to, k] = t < 0.5 ? [lo, mid, t / 0.5] : [mid, hi, (t - 0.5) / 0.5];
     return "rgb(" + [0, 1, 2].map((i) => mix(from[i], to[i], k)).join(",") + ")";
+  }
+
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const svgEl = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); Object.keys(attrs).forEach((k) => e.setAttribute(k, attrs[k])); return e; };
+
+  /** Geometry shared by the drawing and the interactive overlay. */
+  function layout(cs) {
+    const n = cs.length, narrow = typeof window !== "undefined" && window.innerWidth <= 600;
+    const cell = narrow ? (n <= 5 ? 58 : n <= 7 ? 50 : 46) : (n <= 5 ? 74 : n <= 7 ? 62 : 54);
+    const left = narrow ? 104 : 130, top = 118;
+    // The rotated column headers run up and to the right: leave room after the last column for the longest name.
+    const longest = cs.reduce((m, c) => Math.max(m, c.dye ? c.dye.name.length : 0), 0);
+    const right = Math.max(24, Math.ceil(longest * 6.4 * 0.72 - cell / 2) + 12);
+    return { n, cell, left, top, W: left + cell * n + right, H: top + cell * n + 58 };
   }
 
   XK.registerTool({
@@ -28,34 +42,34 @@
       const store = XK.store("flow-panel", { channels: FP.EXAMPLE.map((c) => Object.assign({}, c)), yg: false });
       const st = store.data;
       if (!Array.isArray(st.channels) || st.channels.length < FP.MIN_CHANNELS) st.channels = FP.EXAMPLE.map((c) => Object.assign({}, c));
-      let svg = null;
+      st.overrides = FP.sanitiseOverrides(st.overrides);   // user-typed spillover values, keyed by dye pair
+      let exportSvg = null;
 
-      const rowsHost = h("div");
+      const rowsHost = h("div", { class: "fp-rows" });
       const stage = h("div", { class: "fig-stage" });
       const notes = h("div");
       const check = h("div", { class: "card" });
       const dyeInfo = h("details", { class: "card" });
 
-      const opts = () => ({ yg: !!st.yg });
+      const opts = () => ({ yg: !!st.yg, overrides: st.overrides });
       const dyeOptions = FP.DYES.map((d) => ({ value: d.id, label: d.name }));
 
       function buildRows() {
         rowsHost.textContent = "";
+        rowsHost.appendChild(h("div", { class: "fp-row fp-row-head", "aria-hidden": "true" },
+          h("span"), h("span", null, "Fluorophore"), h("span", null, "Antigen"), h("span", null, "Abundance"), h("span")));
         st.channels.forEach((ch, i) => {
           const n = i + 1;
           const dye = F.select(ch.dye, dyeOptions, (e) => { ch.dye = e.target.value; store.touch(); update(); });
           const antigen = F.textInput(ch.antigen, "e.g. CD4", (e) => { ch.antigen = e.target.value; store.touch(); update(); });
           const abun = F.select(ch.abundance, FP.ABUNDANCE, (e) => { ch.abundance = e.target.value; store.touch(); update(); });
-          const rm = h("button", { type: "button", class: "btn", "aria-label": "Remove channel " + n }, "Remove");
+          dye.setAttribute("aria-label", "Channel " + n + " fluorophore");
+          antigen.setAttribute("aria-label", "Channel " + n + " antigen");
+          abun.setAttribute("aria-label", "Channel " + n + " abundance");
+          const rm = h("button", { type: "button", class: "btn fp-x", "aria-label": "Remove channel " + n, title: "Remove channel " + n }, "\u00d7");
           rm.disabled = st.channels.length <= FP.MIN_CHANNELS;
           rm.addEventListener("click", () => { st.channels.splice(i, 1); store.touch(); buildRows(); update(); });
-          rowsHost.appendChild(h("div", { class: "card" },
-            h("strong", null, "Channel " + n),
-            h("div", { class: "fig-opts" },
-              F.field("Channel " + n + " fluorophore", dye),
-              F.field("Channel " + n + " antigen", antigen),
-              F.field("Channel " + n + " abundance", abun)),
-            h("p", { class: "tally-actions" }, rm)));
+          rowsHost.appendChild(h("div", { class: "fp-row" }, h("span", { class: "fp-n" }, String(n)), dye, antigen, abun, rm));
         });
         add.disabled = st.channels.length >= FP.MAX_CHANNELS;
       }
@@ -69,17 +83,30 @@
         store.touch(); buildRows(); update();
       });
       const reset = h("button", { type: "button", class: "btn" }, "Load example panel");
-      reset.addEventListener("click", () => { st.channels = FP.EXAMPLE.map((c) => Object.assign({}, c)); store.touch(); buildRows(); update(); });
+      reset.addEventListener("click", () => { st.channels = FP.EXAMPLE.map((c) => Object.assign({}, c)); st.overrides = {}; store.touch(); buildRows(); update(); });
       const ygBox = F.checkbox("Instrument has a 561 nm yellow-green laser", st.yg, (e) => { st.yg = e.target.checked; store.touch(); update(); });
 
-      function drawMatrix(M, cs) {
-        const n = cs.length, cell = n <= 5 ? 74 : n <= 7 ? 62 : 54;
-        const left = 130, top = 110, W = left + cell * n + 20, H = top + cell * n + 54;
+      // The typed spillover values ride in the Share link through this one hidden field (js/lib/share.js packs
+      // form fields by label); the matrix itself is drawn, so without it a link would drop them. Only the dye
+      // pairs of the current panel are written.
+      const shareField = h("input", { type: "text", class: "fp-share", hidden: "", tabindex: "-1", "aria-label": "Spillover edits" });
+      shareField.addEventListener("input", () => { st.overrides = FP.parseOverrides(shareField.value); store.touch(); update(); });
+      const resetEdits = h("button", { type: "button", class: "btn fp-reset", hidden: "" }, "Reset edits");
+      resetEdits.addEventListener("click", () => { st.overrides = {}; store.touch(); update(); });
+      const matrixHead = h("div", { class: "fp-matrix-head" },
+        h("span", { class: "fig-hint" }, "Click a cell to type your own spillover value (%)."), resetEdits);
+      const matrixHost = h("div", { class: "fp-matrix" });
+
+      /** The figure itself, without any interactive layer: this is what is exported. */
+      function drawMatrix(M, cs, custom) {
+        const { n, cell, left, top, W, H } = layout(cs);
+        const nCustom = custom.reduce((k, r) => k + r.filter(Boolean).length, 0);
         const { svg: el, ctx } = P.svgContext(W, H, { font: P.FONTS.sans });
         ctx.fillStyle = "#1a1a1a"; ctx.font = "bold 14px sans"; ctx.textAlign = "left";
         ctx.fillText("Estimated spillover (% of own-channel signal)", 12, 22);
         ctx.font = "11px sans"; ctx.fillStyle = "#555";
         ctx.fillText("Row = dye that spills; column = detector it spills into. Model estimate, not a measurement.", 12, 40);
+        if (nCustom) ctx.fillText(nCustom + " cell" + (nCustom === 1 ? "" : "s") + " set by the user (blue dot).", 12, 56);
         cs.forEach((c, j) => {
           const x = left + j * cell + cell / 2;
           ctx.save(); ctx.translate(x, top - 8); ctx.rotate(-Math.PI / 4);
@@ -97,15 +124,96 @@
             if (s >= FP.SPILL_HIGH) { ctx.strokeStyle = "#8a1c1c"; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, cell - 4, cell - 4); }
             ctx.fillStyle = s >= 14 ? "#ffffff" : "#1a1a1a"; ctx.font = "12px sans"; ctx.textAlign = "center";
             ctx.fillText(FP.pct(s), x + (cell - 2) / 2, y + cell / 2 + 3);
+            if (custom[i][j]) {   // a user-set value: a small dot in the top-right corner, also in exports
+              ctx.fillStyle = s >= 14 ? "#ffffff" : "#1f4fb4";
+              ctx.beginPath(); ctx.arc(x + cell - 10, y + 9, 3.2, 0, Math.PI * 2); ctx.fill();
+            }
           });
         });
         // Legend strip
-        const ly = top + n * cell + 18;
+        const ly = top + n * cell + 12;
         ctx.textAlign = "left"; ctx.font = "11px sans"; ctx.fillStyle = "#555";
         ctx.fillText("0%", left, ly + 24);
         for (let k = 0; k < 10; k++) { ctx.fillStyle = heatColor((k + 0.5) * 2); ctx.fillRect(left + 24 + k * 16, ly + 8, 16, 14); }
         ctx.fillStyle = "#555"; ctx.fillText("20%+  (outlined: " + FP.SPILL_HIGH + "% or more)", left + 24 + 10 * 16 + 6, ly + 24);
+        if (nCustom) {
+          ctx.fillStyle = "#1f4fb4"; ctx.beginPath(); ctx.arc(left + 3, ly + 38, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#555"; ctx.fillText("value set by the user (replaces the model estimate)", left + 12, ly + 42);
+        }
         return el;
+      }
+
+      /** Commit, or cancel, the typed value for the dye pair (i, j). Empty or equal to the model estimate removes the override. */
+      function commitCell(cs, model, i, j, text) {
+        const key = FP.overrideKey(cs[i].dye.id, cs[j].dye.id), v = FP.parsePercent(text);
+        if (String(text).trim() === "") delete st.overrides[key];
+        else if (v == null) return false;
+        else if (Math.abs(v - model[i][j]) < 0.005) delete st.overrides[key];
+        else st.overrides[key] = v;
+        store.touch(); update();
+        return true;
+      }
+
+      /** On-screen copy of the figure: the same drawing plus invisible hit cells, a crosshair and the inline editor. */
+      function interactiveView(figure, M, model, custom, cs) {
+        const { n, cell, left, top, W } = layout(cs);
+        const view = figure.cloneNode(true);
+        view.setAttribute("class", "fp-svg");
+        const cross = svgEl("g", { class: "fp-cross", "pointer-events": "none" });
+        const rowBand = svgEl("rect", { class: "fp-band", x: 4, width: left + n * cell - 4, height: cell - 2 });
+        const colBand = svgEl("rect", { class: "fp-band", y: top, width: cell - 2, height: n * cell });
+        cross.append(rowBand, colBand);
+        view.appendChild(cross);
+        const hideCross = () => { cross.style.display = "none"; };
+        hideCross();
+        let editing = false;
+        function edit(i, j) {
+          if (editing) return;
+          editing = true;
+          const scale = view.getBoundingClientRect().width / W || 1;
+          const input = h("input", { type: "text", class: "fp-cell-input", inputmode: "decimal", autocomplete: "off",
+            "aria-label": "Spillover " + cs[i].dye.name + " into " + cs[j].dye.name + " (percent)", "data-no-remember": "" });
+          input.value = String(+M[i][j].toFixed(2));
+          Object.assign(input.style, { left: (left + j * cell) * scale + "px", top: (top + i * cell) * scale + "px",
+            width: (cell - 2) * scale + "px", height: (cell - 2) * scale + "px" });
+          matrixHost.appendChild(input);
+          input.focus(); input.select();
+          let done = false;
+          const finish = (commit, fromBlur) => {
+            if (done) return;
+            if (commit && !commitCell(cs, model, i, j, input.value)) {
+              if (!fromBlur) { input.classList.add("fp-bad"); input.select(); return; }   // keep the editor open on Enter
+            }
+            done = true;
+            editing = false;
+            if (input.isConnected) input.remove();
+          };
+          input.addEventListener("input", () => input.classList.remove("fp-bad"));
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); finish(true, false); }
+            else if (e.key === "Escape") { e.preventDefault(); finish(false, false); }
+          });
+          input.addEventListener("blur", () => finish(true, true));
+        }
+        cs.forEach((a, i) => cs.forEach((b, j) => {
+          if (i === j) return;
+          const tip = custom[i][j] ? "Custom value (Model estimate: " + FP.pct(model[i][j]) + ")"
+            : "Click to edit (model estimate: " + FP.pct(model[i][j]) + ")";
+          const hit = svgEl("rect", { class: "fp-hit" + (custom[i][j] ? " is-custom" : ""), x: left + j * cell, y: top + i * cell,
+            width: cell - 2, height: cell - 2, fill: "transparent", tabindex: "0", role: "button",
+            "aria-label": "Edit spillover " + a.dye.name + " into " + b.dye.name + ", now " + FP.pct(M[i][j]) + (custom[i][j] ? " (custom value)" : "") });
+          const t = svgEl("title", {}); t.textContent = tip; hit.appendChild(t);
+          hit.addEventListener("click", () => edit(i, j));
+          hit.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); edit(i, j); } });
+          const show = () => {
+            rowBand.setAttribute("y", top + i * cell); colBand.setAttribute("x", left + j * cell);
+            cross.style.display = "";
+          };
+          hit.addEventListener("mouseenter", show); hit.addEventListener("focus", show);
+          hit.addEventListener("mouseleave", hideCross); hit.addEventListener("blur", hideCross);
+          view.appendChild(hit);
+        }));
+        return view;
       }
 
       function buildChecklist(cl) {
@@ -146,11 +254,18 @@
       function update() {
         const o = opts();
         const cs = st.channels.map(FP.normaliseChannel);
-        const M = FP.spilloverMatrix(st.channels, o);
-        stage.textContent = ""; notes.textContent = ""; svg = null;
+        stage.textContent = ""; notes.textContent = ""; exportSvg = null; matrixHost.textContent = "";
+        const live = cs.every((c) => c.dye);
+        const shown = FP.serialiseOverrides(live ? FP.pruneOverrides(st.overrides, st.channels) : st.overrides);
+        if (shareField.value !== shown) shareField.value = shown;
         if (cs.length < FP.MIN_CHANNELS) { stage.appendChild(h("p", { class: "fig-error" }, "Add at least two channels.")); return; }
-        svg = drawMatrix(M, cs);
-        stage.appendChild(svg);
+        const M = FP.spilloverMatrix(st.channels, o), model = FP.modelMatrix(st.channels, o), custom = FP.customCells(st.channels, o);
+        const nCustom = FP.countCustom(st.channels, o);
+        resetEdits.hidden = nCustom === 0;
+        resetEdits.textContent = "Reset edits";
+        exportSvg = drawMatrix(M, cs, custom);
+        matrixHost.appendChild(interactiveView(exportSvg, M, model, custom, cs));
+        stage.append(matrixHead, matrixHost);
 
         const sc = FP.scorePanel(st.channels, o);
         const alerts = FP.panelAlerts(st.channels, o).map((a) => ({ level: a.level, text: a.text }));
@@ -159,8 +274,9 @@
         notes.append(
           h("div", { class: "card" }, h("strong", null, "Panel score " + sc.score + " / 100 (" + sc.grade + ")"),
             h("p", { class: "fig-hint" }, "A rough ranking of how forgiving the panel is: spillover into low-abundance markers from bright dyes costs the most. "
-              + (worst ? "Worst estimated pair: " + cs[worst.from].dye.name + " → " + cs[worst.to].dye.name + " " + FP.pct(worst.spill) + "."
-                : "No pair above 1% spillover."))),
+              + (worst ? "Worst estimated pair: " + cs[worst.from].dye.name + " \u2192 " + cs[worst.to].dye.name + " " + FP.pct(worst.spill) + "."
+                : "No pair above 1% spillover.")
+              + (nCustom ? " " + nCustom + " cell" + (nCustom === 1 ? " is a value you typed" : "s are values you typed") + ", not a model estimate." : ""))),
           XK.benchAlerts(alerts) || h("p", { class: "fig-hint" }, "No bench alerts for this panel."));
         buildChecklist(cl);
         const fEl = XK.formulaBar(FP.summaryLine(st.channels, o));
@@ -171,11 +287,11 @@
         controls: [
           h("section", { class: "card fig-data" },
             h("p", { class: "fig-hint" }, "Choose 2 to 8 channels. Abundance is how strongly the antigen is expressed: High, Medium, Low, or Tertiary (the lowest tier: rare or very dim)."),
-            rowsHost,
+            rowsHost, shareField,
             h("p", { class: "tally-actions" }, add, reset),
             ygBox),
         ],
-        stage: [stage, F.exportBar(() => svg || h("svg"), "flow-spillover-matrix"), notes, check, dyeInfo],
+        stage: [stage, F.exportBar(() => exportSvg || h("svg"), "flow-spillover-matrix"), notes, check, dyeInfo],
       });
 
       buildDyeInfo();

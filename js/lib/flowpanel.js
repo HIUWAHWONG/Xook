@@ -132,11 +132,77 @@
       abundance: ABUNDANCE.includes(ch && ch.abundance) ? ch.abundance : "Medium" };
   }
 
-  /** Square matrix: m[i][j] is the spillover of channel i into the detector of channel j (null on the diagonal). */
-  function spilloverMatrix(channels, opts) {
+  // ---------- user overrides ----------
+  // A user may replace a model estimate with a value measured on their own instrument. Overrides are keyed by the
+  // dye pair ("FITC>PE"), not by channel position, so removing or reordering channels does not move them.
+  // Every function below that reads the matrix takes them from opts.overrides.
+  const overrideKey = (fromId, toId) => fromId + ">" + toId;
+  const roundPct = (v) => Math.round(v * 100) / 100;
+
+  /** Clamp one typed value to 0-100 %, or null when it is not a number. Accepts a decimal comma. */
+  function parsePercent(text) {
+    const t = String(text == null ? "" : text).trim().replace(",", ".").replace(/%$/, "").trim();
+    if (!/^\d*\.?\d+$|^\d+\.$/.test(t)) return null;
+    const v = parseFloat(t);
+    return isFinite(v) ? roundPct(Math.min(100, Math.max(0, v))) : null;
+  }
+
+  /** Keep only overrides for two different known dyes with a finite value in 0-100. Returns a fresh plain object. */
+  function sanitiseOverrides(o) {
+    const out = {};
+    if (!o || typeof o !== "object") return out;
+    Object.keys(o).forEach((k) => {
+      const [a, b] = k.split(">");
+      if (!byId(a) || !byId(b) || a === b || k.split(">").length !== 2) return;
+      const v = typeof o[k] === "number" ? o[k] : parsePercent(o[k]);
+      if (v == null || !isFinite(v)) return;
+      out[k] = roundPct(Math.min(100, Math.max(0, v)));
+    });
+    return out;
+  }
+  /** "FITC>PE=12.5;PE>APC=0.4": the form used in a share link. */
+  const serialiseOverrides = (o) => Object.keys(sanitiseOverrides(o)).sort().map((k) => k + "=" + o[k]).join(";");
+  function parseOverrides(text) {
+    const o = {};
+    String(text || "").split(";").forEach((part) => {
+      const at = part.lastIndexOf("=");
+      if (at < 1) return;
+      o[part.slice(0, at).trim()] = part.slice(at + 1);
+    });
+    return sanitiseOverrides(o);
+  }
+  /** Drop overrides whose dye pair is not in the panel. */
+  function pruneOverrides(o, channels) {
+    const ids = new Set(channels.map(normaliseChannel).filter((c) => c.dye).map((c) => c.dye.id)), out = {};
+    Object.keys(sanitiseOverrides(o)).forEach((k) => { const [a, b] = k.split(">"); if (ids.has(a) && ids.has(b)) out[k] = o[k]; });
+    return out;
+  }
+
+  /** Square matrix of the MODEL estimate only: m[i][j] is the spillover of channel i into the detector of channel j (null on the diagonal). */
+  function modelMatrix(channels, opts) {
     const cs = channels.map(normaliseChannel);
     return cs.map((a, i) => cs.map((b, j) => (i === j || !a.dye || !b.dye ? null : spillover(a.dye, b.dye, opts))));
   }
+
+  /** The matrix every alert, score and checklist reads: the model estimate with any user override laid on top. */
+  function spilloverMatrix(channels, opts) {
+    const cs = channels.map(normaliseChannel), M = modelMatrix(channels, opts);
+    const ov = opts && opts.overrides ? sanitiseOverrides(opts.overrides) : null;
+    if (!ov) return M;
+    return M.map((row, i) => row.map((v, j) => {
+      if (v == null) return v;
+      const k = overrideKey(cs[i].dye.id, cs[j].dye.id);
+      return Object.prototype.hasOwnProperty.call(ov, k) ? ov[k] : v;
+    }));
+  }
+
+  /** Boolean matrix: true where the cell holds a user value. */
+  function customCells(channels, opts) {
+    const cs = channels.map(normaliseChannel);
+    const ov = opts && opts.overrides ? sanitiseOverrides(opts.overrides) : {};
+    return cs.map((a, i) => cs.map((b, j) => !!(i !== j && a.dye && b.dye && Object.prototype.hasOwnProperty.call(ov, overrideKey(a.dye.id, b.dye.id)))));
+  }
+  const countCustom = (channels, opts) => customCells(channels, opts).reduce((n, r) => n + r.filter(Boolean).length, 0);
 
   /** Channels that would be read in the same detector (same laser and filter): they cannot be told apart. */
   function detectorClashes(channels, opts) {
@@ -159,6 +225,7 @@
    */
   function panelAlerts(channels, opts) {
     const cs = channels.map(normaliseChannel), M = spilloverMatrix(channels, opts), out = [];
+    const C = customCells(channels, opts), model = modelMatrix(channels, opts);
     if (cs.length < MIN_CHANNELS) out.push({ level: "warn", kind: "count", text: "Add at least " + MIN_CHANNELS + " channels to see a spillover matrix." });
     if (cs.length > MAX_CHANNELS) out.push({ level: "warn", kind: "count", text: "A panel here is limited to " + MAX_CHANNELS + " channels." });
 
@@ -181,8 +248,14 @@
       const victimSensitive = SENSITIVITY[cs[j].abundance] >= 1.8;
       const level = s >= SPILL_HIGH && victimSensitive ? "err" : "warn";
       out.push({ level, kind: "spill", text: cs[i].dye.name + " → " + cs[j].dye.name + " spillover is about " + pct(s)
-        + " (estimate). " + (victimSensitive ? (cs[j].antigen || cs[j].dye.name) + " is a " + cs[j].abundance.toLowerCase()
+        + (C[i][j] ? " (user value; model estimate " + pct(model[i][j]) + "). " : " (estimate). ") + (victimSensitive ? (cs[j].antigen || cs[j].dye.name) + " is a " + cs[j].abundance.toLowerCase()
           + "-abundance marker, so the spread from " + cs[i].dye.name + " can hide it. Run an FMO control." : "Compensate with a single-stain control.") });
+    }
+
+    const nCustom = C.reduce((n, r) => n + r.filter(Boolean).length, 0);
+    if (nCustom) {
+      out.push({ level: "warn", kind: "custom", text: nCustom + " spillover " + (nCustom === 1 ? "value was" : "values were")
+        + " edited by hand and replace" + (nCustom === 1 ? "s" : "") + " the model estimate in the alerts, score and checklist. Keep them only if they come from your own single-stain controls." });
     }
 
     // Brightness against abundance.
@@ -246,7 +319,7 @@
    * population. Tandem controls should always come from the same vial as the panel.
    */
   function compensationChecklist(channels, opts) {
-    const cs = channels.map(normaliseChannel), M = spilloverMatrix(channels, opts);
+    const cs = channels.map(normaliseChannel), M = spilloverMatrix(channels, opts), C = customCells(channels, opts);
     const rows = [{ name: "Unstained", type: "Unstained", method: "Cells", priority: "Required",
       note: "Same cells, same fixation and permeabilisation as the panel; sets autofluorescence and the negative." }];
     cs.forEach((c, i) => {
@@ -261,11 +334,12 @@
     cs.forEach((c, i) => {
       if (!c.dye) return;
       const inbound = Math.max(0, ...cs.map((d, k) => (k !== i && d.dye ? M[k][i] : 0)));
+      const inboundCustom = cs.some((d, k) => k !== i && d.dye && M[k][i] === inbound && C[k][i]);
       const needed = c.abundance === "Low" || c.abundance === "Tertiary" || inbound >= SPILL_MOD;
       const priority = needed ? "Essential" : c.abundance === "Medium" ? "Recommended" : "Optional";
       rows.push({ name: "FMO " + label(c), type: "FMO", method: "Cells", priority,
         note: "All colours except " + c.dye.name + ". Sets the gate for " + (c.antigen || c.dye.name) + (needed
-          ? (inbound >= SPILL_MOD ? "; it receives about " + pct(inbound) + " spillover from the other channels." : "; a dim marker needs it.") : ".") });
+          ? (inbound >= SPILL_MOD ? "; it receives about " + pct(inbound) + (inboundCustom ? " (user value)" : "") + " spillover from the other channels." : "; a dim marker needs it.") : ".") });
     });
     const text = ["Compensation controls checklist (" + cs.filter((c) => c.dye).length + "-colour panel)"]
       .concat(rows.map((r, n) => (n + 1) + ". [" + r.priority + "] " + r.name + " - " + r.method + ". " + r.note)).join("\n");
@@ -282,7 +356,8 @@
       + "; estimated panel score " + sc.score + "/100 (" + sc.grade + ")"
       + (w ? "; worst spill " + normaliseChannel(channels[w.from]).dye.name + " -> " + normaliseChannel(channels[w.to]).dye.name + " " + pct(M[w.from][w.to]) : "")
       + "; controls: unstained + " + comp.filter((r) => r.type === "Single stain").length + " single stains + "
-      + comp.filter((r) => r.type === "FMO").length + " FMO. Spillover values are model estimates, confirm with single-stain controls.";
+      + comp.filter((r) => r.type === "FMO").length + " FMO. Spillover values are model estimates, confirm with single-stain controls."
+      + (countCustom(channels, opts) ? " " + countCustom(channels, opts) + " cell(s) hand-edited by the user." : "");
   }
 
   /** A starting panel: a T-cell example with a bright dye on a weak marker and two tandems. */
@@ -296,7 +371,8 @@
   ];
 
   XK.flowPanel = { DYES, ABUNDANCE, SENSITIVITY, MIN_CHANNELS, MAX_CHANNELS, SPILL_HIGH, SPILL_MOD, LASER_NAMES, EXAMPLE,
-    byId, emissionBetween, excitationAt, detectorFor, spillover, spilloverMatrix, detectorClashes, panelAlerts,
+    byId, emissionBetween, excitationAt, detectorFor, spillover, spilloverMatrix, modelMatrix, customCells, countCustom,
+    overrideKey, parsePercent, sanitiseOverrides, serialiseOverrides, parseOverrides, pruneOverrides, detectorClashes, panelAlerts,
     scorePanel, compensationChecklist, summaryLine, pct, normaliseChannel };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.flowPanel;
 })(typeof globalThis !== "undefined" ? globalThis : this);

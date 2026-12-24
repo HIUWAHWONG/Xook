@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.0.0";
+  root.XK.version = "7.0.1";
   root.XK.updates = [
+    {
+      "version": "7.0.1",
+      "date": "2026-12-24",
+      "title": "Flow cytometry panel & compensation",
+      "text": "The spillover matrix is now editable: click any off-diagonal cell to type your own percentage (Enter or click away to keep it, Escape to…",
+      "href": "#/flow-panel"
+    },
     {
       "version": "7.0.0",
       "date": "2026-12-24",
@@ -53,14 +60,7 @@
       "title": "Stock dilution (C1V1)",
       "text": "The calculator is now a compact two-column workbench: C1, V1, C2 and V2 with unit pills and Solve-for pills on the left, and a live mixing…",
       "href": "#/dilution"
-    },
-    {
-      "version": "6.8.0",
-      "date": "2026-12-23",
-      "title": "Serial dilution",
-      "text": "The calculator gains 1:2, 1:5, 1:10 and Custom factor pills, a tube-cascade schematic with transfer arrows and a concentration under every…",
-      "href": "#/serial-dilution"
     }
   ];
-  root.XK.recentTools = ["plasmid-editor","fcs-viewer","molarity"];
+  root.XK.recentTools = ["flow-panel","plasmid-editor"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

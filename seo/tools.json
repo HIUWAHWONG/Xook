@@ -1537,6 +1537,10 @@
     "They are estimates from a simplified spectral model, good for ranking risky pairs such as FITC into PE, not for entering into your acquisition software. Always record single-stain controls on your own instrument and let the software calculate the compensation matrix."
    ],
    [
+    "Can I enter my own spillover values?",
+    "Yes. Click any off-diagonal cell of the matrix and type a percentage; the alerts, score, checklist and exports use it, the cell is marked with a dot and its tooltip shows the model estimate, and Reset edits restores the estimates. A typed value is your own number, not something the tool measured, so take it from your single-stain controls."
+   ],
+   [
     "What does the abundance setting do?",
     "It tells the tool how sensitive each channel is to spillover. A low or tertiary (rarest or dimmest) antigen sits close to the noise, so spillover into its detector and a dim dye on it are flagged, and its FMO control is marked essential."
    ],
