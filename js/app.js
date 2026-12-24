@@ -1456,7 +1456,7 @@
     const badge = h("span", { class: "sync-badge", title: "This copy of Xook is a local mirror", hidden: !mirror });
     if (mirror) badge.textContent = mirrorText(mirror);
     return h("footer", { class: "site-footer page" },
-      h("span", null, "Xook v" + XK.version + " · free and open source (MIT) · © 2026 Xiaohua Huang", badge),
+      h("span", null, "Xook v" + XK.version + " · free and open source (MIT) · © 2026 Xook Lab", badge),
       h("nav", { "aria-label": "Site" },
         h("a", { href: (XK.root || "") + "about.html" }, "About"),
         h("a", { href: (XK.root || "") + "guides.html" }, "Guides"),
