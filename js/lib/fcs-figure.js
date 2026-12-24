@@ -204,7 +204,51 @@
     return lines.concat(meth).join("\n\n");
   }
 
-  const api = { MM, WIDTHS, widthPx, presetOf, panelLetter, axisLabel, modal, gridLayout, stripLayout, matrixLayout, treeLayout, panelNodes, stripNodes, sameSpec, specKey, legend };
+  /**
+   * MIFlowCyt-style checklist and methods snippet (Lee et al. 2008) from the facts on screen. Every item carries its origin:
+   * "file" (read from the FCS header), "xook" (a setting of this analysis) or "author" (the file cannot know it: bracketed).
+   * info: {software, samples:[{name, events, version, cytometer, date}], channels:[{label, stain, kind, cof}],
+   *        comp:{applied, source, size, note}, unmix:string|null, gates:[{name, kind, depth, pctParent}], cluster:null|{lines:[string]}}
+   * Returns {items:[{section, item, value, origin}], text}. It lists what the analysis records; it does not make a study compliant.
+   */
+  function miflowcyt(info) {
+    const items = [], add = (section, item, value, origin) => items.push({ section, item, value: String(value), origin });
+    const samples = info.samples || [], chans = info.channels || [];
+    const total = samples.reduce((a, s) => a + (s.events || 0), 0);
+    const uniq = (arr) => arr.filter((v, i) => v && arr.indexOf(v) === i);
+    const SA = "Sample and specimen", IN = "Instrument", AN = "Data analysis";
+    add(SA, "Number of FCS files", samples.length + " (" + nf(total) + " events in total)", "file");
+    add(SA, "File names", samples.map((s) => s.name).join(", ") || "none", "file");
+    add(SA, "Specimen, treatment, staining protocol, viability dye", "[to be completed by the authors]", "author");
+    add(SA, "Fluorochrome-antibody conjugates and clones", "[to be completed by the authors]", "author");
+    const cyts = uniq(samples.map((s) => s.cytometer)), dates = uniq(samples.map((s) => s.date));
+    add(IN, "Cytometer recorded in the file", cyts.join(", ") || "[not recorded in the file]", cyts.length ? "file" : "author");
+    add(IN, "FCS version", uniq(samples.map((s) => s.version)).join(", ") || "[unknown]", "file");
+    add(IN, "Acquisition date", dates.join(", ") || "[not recorded in the file]", dates.length ? "file" : "author");
+    add(IN, "Detector channels", chans.length ? chans.map((c) => c.label + (c.stain && c.stain !== c.label ? " [" + c.stain + "]" : "")).join("; ") : "[none]", "file");
+    add(IN, "Instrument configuration (lasers, filters, voltages, quality control)", "[to be completed by the authors]", "author");
+    const cmp = info.comp || {};
+    const compTxt = info.unmix ? info.unmix : cmp.applied ? (cmp.source || "matrix applied") + (cmp.size ? " (" + cmp.size + " channels)" : "") + (cmp.note ? "; " + cmp.note : "") : "none applied (raw detector values)";
+    add(AN, "Compensation", compTxt, "xook");
+    const asin = chans.filter((c) => c.kind === "asinh"), other = chans.filter((c) => c.kind !== "asinh");
+    add(AN, "Transformation (display and gating)", chans.length ? (asin.length ? "asinh(x / cofactor): " + asin.map((c) => c.label + " " + c.cof).join(", ") : "no listed channel uses asinh") + (other.length ? "; other channels: " + other.map((c) => c.label + " " + c.kind).join(", ") : "") : "[no channels]", "xook");
+    const gates = info.gates || [];
+    add(AN, "Gating hierarchy", gates.length ? gates.map((g) => "  ".repeat(g.depth || 0) + "- " + g.name + " (" + g.kind + (isFinite(g.pctParent) ? ", " + pct(g.pctParent) + " of parent" : "") + ")").join("\n") : "none defined", "xook");
+    add(AN, "Clustering and dimension reduction", info.cluster ? info.cluster.lines.join(" ") : "not used", "xook");
+    add(AN, "Software", (info.software || "Xook (xook.uk)") + "; the analysis ran in the browser and no data left the device", "xook");
+    const sec = (name) => name + "\n" + items.filter((i) => i.section === name).map((i) => "  " + i.item + ": " + i.value.replace(/\n/g, "\n    ") + (i.origin === "file" ? "  [from file]" : "")).join("\n");
+    const methods = "Methods snippet. " + samples.length + " FCS file" + (samples.length === 1 ? "" : "s") + " (" + nf(total) + " events) were analysed with " + (info.software || "Xook (xook.uk)") + ". "
+      + (info.unmix || cmp.applied ? "Compensation: " + compTxt + ". " : "No compensation was applied. ")
+      + (asin.length ? "Fluorescence channels were displayed on an asinh scale (cofactors above); statistics use linear values. " : "")
+      + (gates.length ? "Populations were defined by a hierarchy of " + gates.length + " gate" + (gates.length === 1 ? "" : "s") + " drawn by the operator (above). " : "")
+      + (info.cluster ? info.cluster.lines.join(" ") + " " : "")
+      + "Items in square brackets are not recorded in the files and must be completed by the authors. This summary lists the MIFlowCyt items the analysis can report; it does not by itself make a study compliant.";
+    const text = ["MIFlowCyt-style summary (items follow Lee et al. 2008, Cytometry A 73:926-930)", "", sec(SA), sec(IN), sec(AN), "", methods, "",
+      "Reference: Lee, J. A. et al. MIFlowCyt: the minimum information about a flow cytometry experiment. Cytometry A 73, 926-930 (2008). doi:10.1002/cyto.a.20623"].join("\n");
+    return { items, text };
+  }
+
+  const api = { MM, WIDTHS, widthPx, presetOf, panelLetter, axisLabel, modal, gridLayout, stripLayout, matrixLayout, treeLayout, panelNodes, stripNodes, sameSpec, specKey, legend, miflowcyt };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   const XK = (root && root.XK) || (root.XK = {});
   XK.fcsFigure = api;

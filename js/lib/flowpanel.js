@@ -196,6 +196,17 @@
     }));
   }
 
+  /**
+   * Model estimate of the relative shot-noise spreading index for every channel pair, from a spillover matrix in percent.
+   * Photons spilling from channel i into detector j are Poisson distributed, so the added variance in j grows with the spilled
+   * signal and the spread per square root of the stain brightness grows with sqrt(spillover). The index is sqrt(spill / 100):
+   * it ranks detector pairs by spreading risk. It is not a measured SSM (that needs single-stain controls and the instrument's
+   * detector noise) and its values are not comparable between instruments. Null cells stay null.
+   */
+  function shotNoiseSpread(M) {
+    return M.map((row) => row.map((v) => (v == null ? null : Math.sqrt(Math.max(0, v) / 100))));
+  }
+
   /** Boolean matrix: true where the cell holds a user value. */
   function customCells(channels, opts) {
     const cs = channels.map(normaliseChannel);
@@ -371,7 +382,7 @@
   ];
 
   XK.flowPanel = { DYES, ABUNDANCE, SENSITIVITY, MIN_CHANNELS, MAX_CHANNELS, SPILL_HIGH, SPILL_MOD, LASER_NAMES, EXAMPLE,
-    byId, emissionBetween, excitationAt, detectorFor, spillover, spilloverMatrix, modelMatrix, customCells, countCustom,
+    byId, emissionBetween, excitationAt, detectorFor, spillover, spilloverMatrix, modelMatrix, shotNoiseSpread, customCells, countCustom,
     overrideKey, parsePercent, sanitiseOverrides, serialiseOverrides, parseOverrides, pruneOverrides, detectorClashes, panelAlerts,
     scorePanel, compensationChecklist, summaryLine, pct, normaliseChannel };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.flowPanel;

@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.7.0 (2026-12-24)
+
+- The [Flow Cytometry Suite](#/fcs-viewer) now has a toggleable Spillover Spreading (SSM) heatmap in the Panel &amp; Spillover view, drawn from the panel&#39;s own spillover matrix as a relative shot-noise index, or from measured single-stain controls when they are tagged. A one-click MIFlowCyt-style summary (Quick Actions: copy or save as text) lists the detector channels, compensation, asinh cofactors, gating hierarchy and clustering settings, with square brackets for what the files cannot tell Xook.
+
 ## 7.6.0 (2026-12-24)
 
 - The [qPCR fold change calculator](#/qpcr) now takes one to three reference genes (geometric-mean normalisation with a geNorm-style stability M), an optional Pfaffl efficiency-corrected ratio, replicate QC with one-click exclusion, a Welch&#39;s t test on &Delta;Ct with stars and asymmetric error bars, a bar-and-dots figure with SVG, PNG, PDF and CSV export, and a Copy Methods paragraph. Ct fields no longer overflow the card on phones.
