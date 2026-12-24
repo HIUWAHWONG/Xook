@@ -3017,3 +3017,11 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .pe-toolbar > button, .pe-toolbar > .btn { flex-shrink: 0; }
 /* Plate wells keep their square size on narrow screens; the generic 36px button minimum made neighbours overlap. */
 .pw.well, .pw.head { min-height: 0; }
+
+/* Update pill: bottom right, small, dismissible. */
+.update-pill { position: fixed; right: 14px; bottom: 14px; z-index: 110; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 28px);
+  padding: 6px 8px 6px 14px; border: 1px solid var(--line, #d0d7de); border-radius: 999px; background: var(--card, #fff); color: inherit; font-size: .84rem; box-shadow: 0 4px 16px rgba(0,0,0,.16); }
+.update-pill-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.update-pill-go { flex: none; min-height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: #0066FF; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.update-pill-x { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+@media print { .update-pill { display: none; } }

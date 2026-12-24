@@ -53,3 +53,13 @@ Any tool that takes a table of several columns declares a **column schema** and 
 ## Naming
 
 The global namespace is `XK` (it was `LK`, from LabKeeper). Browser storage keys use `xk.` and `xk-`; `js/lib/legacy-keys.js` copies old `lk.`/`lk-` keys once so returning visitors keep their data. Never reintroduce `LK`.
+
+## Xook Engineering & UI/UX Non-Negotiable Standards
+
+1. No third-party commercial software trademarks anywhere (code, HTML, comments, tests, UI copy). No emoji in UI or icons: use monochrome 14&ndash;16px inline SVGs (`stroke="currentColor"`). Code comments and commit messages are in English only.
+2. Two-column tools at 1024px and wider: controls 360&ndash;400px on the left, `minmax(0, 1fr)` on the right, `align-items: start` (no stretched empty areas). Visualization tools keep the primary canvas above the fold (top under 500px at 1440&times;900) and update live, with no manual Redraw/Calculate click.
+3. Dense tables: `padding: 6px 10px`, `0.84rem`, `tabular-nums`, `vertical-align: middle`, `white-space: nowrap` on short labels, units and pills. Flex toolbars and breadcrumbs: `min-width: 0`, `overflow: hidden`, `text-overflow: ellipsis`, plus a `title` tooltip on dynamic names; `flex-shrink: 0` on action badges.
+4. Put contextual actions where the user's focus is (local Undo/Redo beside edit actions, inline cell editing, single-vertex drag) with the standard shortcuts Ctrl/Cmd+Z, Ctrl/Cmd+Y and Esc.
+5. Result bars: hand-offs on the left (+ Save Tube, + Log, Send to), publication exports on the right (SVG, 300 DPI PNG, vector PDF, CSV). Keep the toggleable xook.uk credit and the Support Xook pill (`XOOK_SUPPORT_URL`, monochrome heart) intact.
+6. Ctrl/Cmd+K is handled in the `keydown` capture phase with `preventDefault()` and `stopPropagation()`, so the browser never takes it. No horizontal overflow and no overlapping top-right buttons at 360&ndash;480px.
+7. Before merging run `npm run build`, `npm test` and `npm run smoke` (including the layout overlap and viewport checks).

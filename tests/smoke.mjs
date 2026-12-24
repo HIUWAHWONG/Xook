@@ -213,6 +213,39 @@ for (const name of ["about.html", "privacy.html", "recipes.html", "reference.htm
   await p.close();
 }
 
+// ---- Ctrl/Cmd+K and "/" are claimed by the page; the update pill appears and dismisses ----
+// This proves in-page handling only: the key reaches the page, the default action is cancelled before any
+// bubbling listener runs (what stops the browser address bar from taking it), and focus lands in the search box.
+// A real browser's omnibox cannot be driven from an automated page, so that part stays a manual check.
+{
+  const p = await ctx.newPage();
+  const errs = watch(p);
+  await p.goto(`${base}/index.html`, { waitUntil: "networkidle" });
+  await p.evaluate(() => { window.__kseen = []; window.addEventListener("keydown", (e) => window.__kseen.push(e.key)); });
+  for (const mod of ["Control", "Meta"]) {
+    await p.keyboard.down(mod); await p.keyboard.press("k"); await p.keyboard.up(mod);
+    const st = await p.evaluate(() => { const a = document.activeElement; return { cls: a && a.className, leaked: window.__kseen.some((x) => x.toLowerCase() === "k") }; });
+    if (!/palette-input/.test(st.cls || "")) note("ctrl-k", `${mod}+K did not focus the search box`);
+    if (st.leaked) note("ctrl-k", `${mod}+K was not stopped in the capture phase`);
+    const cancelled = await p.evaluate((m) => !document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: m === "Control", metaKey: m === "Meta", bubbles: true, cancelable: true })), mod);
+    if (!cancelled) note("ctrl-k", `${mod}+K default action was not cancelled`);
+    await p.keyboard.type("stain");
+    await p.keyboard.down(mod); await p.keyboard.press("k"); await p.keyboard.up(mod);
+    const sel = await p.evaluate(() => { const i = document.activeElement; return i && i.selectionStart === 0 && i.selectionEnd === i.value.length && i.value.length > 0; });
+    if (!sel) note("ctrl-k", `${mod}+K did not select the existing query`);
+    await p.keyboard.press("Escape");
+  }
+  await p.keyboard.press("/");
+  if (!(await p.evaluate(() => /palette-input/.test(document.activeElement.className)))) note("ctrl-k", "/ did not open the search box");
+  await p.keyboard.press("Escape");
+  await p.evaluate(() => XK.showUpdatePill());
+  if (!(await p.locator(".update-pill").isVisible())) note("update-pill", "pill did not show");
+  await p.locator(".update-pill-x").click();
+  if (await p.locator(".update-pill").count()) note("update-pill", "pill did not dismiss");
+  if (errs.length) note("ctrl-k", errs.join("; "));
+  await p.close();
+}
+
 await browser.close();
 server.close();
 

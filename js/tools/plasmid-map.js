@@ -15,7 +15,7 @@
   // Illustrative layouts only: positions are rounded and meant for a first draft, not as reference records.
   const PRESETS = {
     "pLV-CMV-EGFP-Puro": { total: 7450, text: "CMV Promoter, 220, 810, +, #0a66ff, promoter\nEGFP, 860, 1580, +, #1f9d63, cds\nWPRE, 1650, 2240, +, #7a3ff2, tag\nPGK Promoter, 2320, 2820, +, #0e8fa8, promoter\nPuroR, 2850, 3450, +, #d12f2f, resistance\n3' LTR, 3600, 4230, +, #6e6e73, tag\npUC Ori, 4650, 5320, -, #e07a10, origin\nAmpR, 5480, 6340, -, #d12f2f, resistance\n5' LTR, 6650, 7280, +, #6e6e73, tag" },
-    "pUC19": { total: 2686, text: "lacZ alpha, 146, 469, -, , cds\nMCS, 396, 454, +, , tag\npUC Ori, 867, 1455, -, , origin\nAmpR, 1626, 2486, -, , resistance\nAmpR Promoter, 2487, 2591, -, , promoter" },
+    "pUC19": { total: 2686, text: "lacZ alpha, 146, 469, -, , cds\nMCS, 396, 452, +, , tag\npUC Ori, 867, 1455, -, , origin\nAmpR, 1626, 2486, -, , resistance" },
     "pET-28a": { total: 5369, text: "T7 Tag, 207, 239, -, , tag\nHis6 Tag, 270, 287, -, , tag\nT7 Promoter, 370, 386, -, , promoter\nlacI, 773, 1852, +, , cds\nori, 2300, 2890, -, , origin\nKanR, 3000, 3815, -, , resistance\nf1 Ori, 4100, 4555, +, , origin\nT7 Terminator, 4900, 4950, +, , terminator" }
   };
 
