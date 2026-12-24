@@ -182,7 +182,7 @@
   const fmtNum = (v) => String(+Number(v).toPrecision(6));
   function saveButton(o) {
     const h = XK.ui.h;
-    const b = h("button", { type: "button", class: "tube-mini", title: "Keep this value in Active Tubes" }, "+ Save Tube");
+    const b = h("button", { type: "button", class: "tube-mini", title: SAVE_TIP }, "+ Save Tube");
     b.addEventListener("click", () => {
       const raw = typeof o.value === "function" ? o.value() : o.value;
       const v = typeof raw === "number" ? raw : parseFloat(raw);
@@ -192,11 +192,32 @@
       b.textContent = "Saved"; b.classList.add("ok");
       setTimeout(() => { b.textContent = "+ Save Tube"; b.classList.remove("ok"); }, 1600);
       if (root.document && typeof root.CustomEvent === "function") root.document.dispatchEvent(new root.CustomEvent("xk:tube-saved", { detail: res.tube }));
-      if (XK.toast) XK.toast("Saved as " + res.tube.name + " \u00b7 rename it in Tubes");
+      // The shell listens for this event: it updates the dock badge, pulses the button and shows the toast.
     });
     return b;
   }
 
+  // ---------- feedback cues shared by "+ Save Tube" and "+ Log" ----------
+  const SAVE_TIP = "Save this recipe/solution to your top-right Tubes tray for downstream tools";
+  const LOG_TIP = "Record this calculation in your top-right Bench Log";
+  /** The toast line that says where the item went. kind: "tube" | "log"; n: the new count. */
+  function cueText(kind, n) {
+    return kind === "log" ? "Added to Bench Log (" + n + ") \u2014 Open Log \u2197" : "Saved to Tubes (" + n + ") \u2014 View \u2197";
+  }
+  const cueMemory = {};
+  /** True exactly once per device and kind: the first save auto-opens its drawer, later saves stay quiet. */
+  function firstCue(kind, store) {
+    const key = "xk.cue.first." + kind;
+    let st = store;
+    if (!st) { try { st = root.localStorage; } catch (e) { st = null; } }
+    try {
+      if (st) { if (st.getItem(key)) return false; st.setItem(key, "1"); return true; }
+    } catch (e) { /* storage blocked: fall back to this page load only */ }
+    if (cueMemory[key]) return false;
+    cueMemory[key] = true; return true;
+  }
+
   XK.tubes = { MAX, all, count, add, rename, remove, clear, onChange,
-    normUnit, unitKind, parseValue, autoName, fillable, matches, KIND_NAME, saveButton };
+    normUnit, unitKind, parseValue, autoName, fillable, matches, KIND_NAME, saveButton,
+    SAVE_TIP, LOG_TIP, cueText, firstCue };
 })(typeof globalThis !== "undefined" ? globalThis : this);

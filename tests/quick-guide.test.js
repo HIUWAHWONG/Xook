@@ -39,7 +39,8 @@ test("bold markers become bold segments without any HTML", () => {
 
 test("the top bar names the drawer Bench Log and the guide pill is wired with aria-expanded", () => {
   const app = fs.readFileSync(path.join(__dirname, "..", "js/app.js"), "utf8");
-  assert.match(app, /"Bench Log \(" \+ n \+ "\)" : "Bench Log"/);
+  assert.match(app, /setBadge\(logBtn, logBadge, "Open your 7-day Bench Log", n\)/);
+  assert.match(app, /h\("span", \{ class: "log-count", "data-short": "Log" \}, "Bench Log"\)/);
   assert.match(app, /Open your 7-day Bench Log/);
   assert.match(app, /"aria-expanded": guideOpen\[id\]/);
   assert.match(app, /Your Bench Log is empty for today/);

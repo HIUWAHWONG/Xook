@@ -372,12 +372,18 @@
   function toast(msg, action) {
     toastEl.textContent = msg; toastEl.classList.add("is-visible");
     toastEl.classList.toggle("has-action", !!action);
-    if (action) {
+    toastEl.classList.toggle("is-link", !!(action && action.whole));
+    if (action && action.whole) {
+      // The whole line is one real button, so a click, Enter or Space all open the drawer it names.
+      const b = h("button", { type: "button", class: "toast-action toast-whole" }, msg);
+      b.addEventListener("click", (e) => { e.stopPropagation(); toastEl.classList.remove("is-visible"); action.fn(); });
+      toastEl.textContent = ""; toastEl.appendChild(b);
+    } else if (action) {
       const b = h("button", { type: "button", class: "toast-action" }, action.label);
       b.addEventListener("click", (e) => { e.stopPropagation(); toastEl.classList.remove("is-visible"); action.fn(); });
       toastEl.appendChild(b);
     }
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), action ? 5000 : 1800);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), action ? 6000 : 1800);
   }
   XK.toast = toast;
 
@@ -990,9 +996,10 @@
   const TUBES = XK.tubes;
 
   const tubesLabel = h("span", { class: "tubes-count" }, "Tubes");
+  const tubesBadge = h("span", { class: "dock-badge", "aria-hidden": "true", hidden: true });
   const tubesBtn = h("button", { type: "button", class: "tubes-btn", "aria-label": "Tubes", "aria-expanded": "false", "aria-controls": "tubes-panel",
     title: "Values you saved from other tools" },
-    h("span", { class: "tubes-mark", "aria-hidden": "true", html: ICON.tube }), tubesLabel);
+    h("span", { class: "tubes-mark", "aria-hidden": "true", html: ICON.tube }), tubesLabel, tubesBadge);
   const tubesList = h("div", { class: "tubes-list" });
   const tubesPanel = h("div", { class: "tubes-panel", id: "tubes-panel", hidden: true });
   const tubesDock = h("div", { class: "tubes-dock" }, tubesBtn, tubesPanel);
@@ -1029,13 +1036,31 @@
     return null;
   }
 
-  let pulseTimer = null;
-  function pulseDock() {
-    tubesBtn.classList.remove("is-pulse");
-    void tubesBtn.offsetWidth; // restart the animation when two tubes are saved in a row
-    tubesBtn.classList.add("is-pulse");
-    clearTimeout(pulseTimer);
-    pulseTimer = setTimeout(() => tubesBtn.classList.remove("is-pulse"), 700);
+  /** A tabular count pill inside a dock button, shown only while the count is above zero. */
+  function setBadge(btn, badge, name, n) {
+    badge.textContent = n ? String(n) : "";
+    badge.hidden = !n;
+    btn.setAttribute("aria-label", n ? name + ", " + n + " saved" : name);
+  }
+  /** A crisp 600 ms highlight that ties a "+ Save Tube" / "+ Log" click to the dock button it fed. */
+  const PULSE_MS = 600;
+  function pulse(btn) {
+    btn.classList.remove("is-pulse");
+    void btn.offsetWidth; // restart the animation when two items are saved in a row
+    btn.classList.add("is-pulse");
+    clearTimeout(btn._pulseTimer);
+    btn._pulseTimer = setTimeout(() => btn.classList.remove("is-pulse"), PULSE_MS);
+  }
+  const pulseDock = () => pulse(tubesBtn);
+  /** After an item lands: pulse, toast with a shortcut to the drawer, and open it once on this device's very first save. */
+  function cueAfterSave(kind) {
+    const isLog = kind === "log";
+    const n = isLog ? BLOG.count(BLOG.dateKey()) : TUBES.count();
+    pulse(isLog ? logBtn : tubesBtn);
+    const open = () => (isLog ? openLog(true) : openTubes(true));
+    // Deferred so the click that caused the save is not mistaken for an outside click that closes the drawer.
+    if (TUBES.firstCue(kind)) setTimeout(open, 0);
+    toast(TUBES.cueText(kind, n), { whole: true, fn: () => setTimeout(open, 0) });
   }
 
   // ---------- Quick Guide card (shared by the Tubes and Bench Log panels) ----------
@@ -1123,7 +1148,7 @@
 
   function renderTubes() {
     const list = TUBES.all();
-    tubesLabel.textContent = list.length ? "Tubes (" + list.length + ")" : "Tubes";
+    setBadge(tubesBtn, tubesBadge, "Tubes", list.length);
     tubesBtn.classList.toggle("has-tubes", list.length > 0);
     const units = unitsOffered();
     tubesList.innerHTML = "";
@@ -1179,14 +1204,15 @@
   });
   TUBES.onChange(() => { if (!tubesPanel.hasAttribute("hidden")) renderTubes(); });
   // A "+ Save Tube" button inside a tool (XK.tubes.saveButton) announces itself with this event.
-  document.addEventListener("xk:tube-saved", () => { renderTubes(); pulseDock(); });
+  document.addEventListener("xk:tube-saved", () => { renderTubes(); cueAfterSave("tube"); });
 
   // ---------- Today's Bench Log ----------
   const BLOG = XK.benchLog;
   let logDate = BLOG.dateKey();
   const logLabel = h("span", { class: "log-count", "data-short": "Log" }, "Bench Log");
+  const logBadge = h("span", { class: "dock-badge", "aria-hidden": "true", hidden: true });
   const logBtn = h("button", { type: "button", class: "log-btn", "aria-expanded": "false", "aria-controls": "log-panel",
-    title: "Open your 7-day Bench Log", "aria-label": "Open your 7-day Bench Log" }, logLabel);
+    title: "Open your 7-day Bench Log", "aria-label": "Open your 7-day Bench Log" }, logLabel, logBadge);
   const logList = h("div", { class: "tubes-list log-list" });
   const logPanel = h("div", { class: "log-panel", id: "log-panel", hidden: true });
   tubesBtn.after(logBtn);
@@ -1233,16 +1259,9 @@
     if (!cap) { toast("Open a tool to log its result."); return false; }
     const res = BLOG.add(cap);
     if (!res.ok) { toast(res.error); return false; }
-    pulseLog();
+    cueAfterSave("log");
     return true;
   };
-
-  function pulseLog() {
-    logBtn.classList.remove("is-pulse");
-    void logBtn.offsetWidth; // restart the animation when two entries are logged in a row
-    logBtn.classList.add("is-pulse");
-    setTimeout(() => logBtn.classList.remove("is-pulse"), 700);
-  }
 
   function logRow(e, date) {
     const del = h("button", { type: "button", class: "tube-icon log-del", title: "Delete this entry", "aria-label": "Delete entry" }, "×");
@@ -1260,8 +1279,7 @@
   function renderLog() {
     const today = BLOG.dateKey();
     const n = BLOG.count(today);
-    logLabel.textContent = n ? "Bench Log (" + n + ")" : "Bench Log";
-    logLabel.setAttribute("data-short", n ? "Log (" + n + ")" : "Log");
+    setBadge(logBtn, logBadge, "Open your 7-day Bench Log", n);
     logBtn.classList.toggle("has-tubes", n > 0);
     if (logPanel.hasAttribute("hidden")) return;
     const days = BLOG.dates();
@@ -1323,14 +1341,13 @@
     const raw = r.primary.value instanceof Node ? r.primary.value.textContent : r.primary.value;
     const got = r.save || TUBES.parseValue(raw);
     if (!got || !got.value) return null;
-    const b = h("button", { type: "button", class: "pill-btn", title: "Keep this value in Active Tubes" }, "+ Save Tube");
+    const b = h("button", { type: "button", class: "pill-btn", title: TUBES.SAVE_TIP }, "+ Save Tube");
     b.addEventListener("click", () => {
       const res = TUBES.add({ value: got.value, unit: got.unit, toolId: activeTool.id });
       if (!res.ok) { toast(res.error); return; }
       b.textContent = "Saved"; b.classList.add("ok");
       setTimeout(() => { b.textContent = "+ Save Tube"; b.classList.remove("ok"); }, 1600);
-      renderTubes(); pulseDock();
-      toast("Saved as " + res.tube.name + " · rename it in Tubes");
+      renderTubes(); cueAfterSave("tube");
     });
     return b;
   });
