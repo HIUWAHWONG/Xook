@@ -40,9 +40,9 @@
       .then(function (res) { return res.json().catch(function () { return null; }).then(function (data) { return res.ok && (!data || data.success !== false); }); })
       .then(function (ok) {
         if (ok) { say("Thank you. Your message was sent."); form.reset(); }
-        else say("The message could not be sent. Please write to xh.huang@live.cn instead.", true);
+        else say("The message could not be sent. Please write to contact@xook.uk instead.", true);
       })
-      .catch(function () { say("Could not reach the form service. Please write to xh.huang@live.cn instead.", true); })
+      .catch(function () { say("Could not reach the form service. Please write to contact@xook.uk instead.", true); })
       .then(function () { if (timer) clearTimeout(timer); send.disabled = false; });
   });
 })();
