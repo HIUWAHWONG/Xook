@@ -126,3 +126,28 @@ test("workspace wiring: strand cards, frame pills, SVG diagram, (emoji and trade
   for (const t of ["Coding (sense) DNA", "Template (antisense) DNA", "Single-stranded RNA", "All 3 Frames", "FASTA", "sc-diagram", "data-key"]) assert.ok(js.includes(t), t);
   assert.ok(/\.sc-grid \{[^}]*42fr[^}]*58fr/.test(read("css/app.css")));
 });
+
+test("molecular weight: ssDNA matches the oligo formula, ssRNA uses the RNA residue masses, degenerate gives null", () => {
+  const N = require("../js/lib/nucleic.js");
+  assert.ok(Math.abs(S.molecularWeight("ACGTACGT", "DNA") - N.oligoMW("ACGTACGT")) < 1e-9);
+  const dna = S.molecularWeight("ACGTACGT", "DNA"), rna = S.molecularWeight("ACGTACGT", "RNA");
+  assert.ok(Math.abs((rna - dna) - (6 * 16 + 2 * 1.97)) < 0.01);
+  assert.ok(Math.abs(S.molecularWeight("AAAAAA", "RNA") - (6 * 329.21 - 61.96)) < 1e-9);
+  assert.strictEqual(S.molecularWeight("ACGN", "DNA"), null);
+  assert.strictEqual(S.molecularWeight("", "DNA"), null);
+});
+
+test("percentages and strip-numbers helper", () => {
+  const p = S.percents(S.stats("AACG"));
+  assert.deepStrictEqual([p.A, p.G, p.C, p.T], [50, 25, 25, 0]);
+  assert.strictEqual(S.percents(S.stats("")), null);
+  assert.strictEqual(S.stripNumbers(">x\n1 ACGT 5\nacgt 9"), "ACGTacgt");
+});
+
+test("converter layout: composition card, four output cards, translation row, plasmid hand-off", () => {
+  const js = read("js/tools/sequence-converter.js");
+  for (const t of ["Composition & Properties", "Strip Numbers & Spaces", "Uppercase", "Load Demo", "Send to Plasmid Editor", "Reverse Complement", "mRNA Transcript", "Amino Acid Translation", "plasmid-construct", "read as RNA"]) assert.ok(js.includes(t), t);
+  assert.ok(!js.includes('card("cdnaS"') && !js.includes('card("orig"'));
+  const css = read("css/app.css");
+  assert.ok(/\.sc-grid \{[^}]*align-items: stretch/.test(css));
+});
