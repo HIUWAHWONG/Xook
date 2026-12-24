@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.2.0";
+  root.XK.version = "7.3.0";
   root.XK.updates = [
+    {
+      "version": "7.3.0",
+      "date": "2026-12-24",
+      "title": "Plasmid map maker",
+      "text": "The is now a live split-pane workbench: structured feature rows with map highlight sync, circular or linear topology, GenBank or FASTA…",
+      "href": "#/plasmid-map"
+    },
     {
       "version": "7.2.0",
       "date": "2026-12-24",
@@ -53,14 +60,7 @@
       "title": "Plasmid Editor Workbench",
       "text": "The new opens GenBank and FASTA plasmids as tabs in one browser-only workspace: a circular or linear map with unique-cutter display and a…",
       "href": "#/plasmid-editor"
-    },
-    {
-      "version": "6.10.0",
-      "date": "2026-12-23",
-      "title": "FCS flow cytometry analyzer",
-      "text": "The home page is now a quiet, monochrome workspace: one category row, a compact hero, two featured tools such as the , and uniform…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["sequence-converter"];
+  root.XK.recentTools = ["plasmid-map"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

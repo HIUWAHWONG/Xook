@@ -72,7 +72,7 @@ Xook has 79 free browser-based calculators and tools, 15 methodology guides, 40 
 - [PCR & qPCR primer designer](https://xook.uk/primer-designer): Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land.
 - [PCR master mix](https://xook.uk/pcr-mix): Scale a PCR or qPCR recipe to any number of reactions, with water filled in.
 - [Plasmid editor workbench](https://xook.uk/plasmid-editor): Open, edit and annotate a plasmid in one page: circular map, base editor with translation, digest, ligation, Gibson, Golden Gate, mutagenesis and Sanger trace alignment.
-- [Plasmid map maker](https://xook.uk/plasmid-map): Draw publication-ready circular plasmid maps with directional gene features, promoters, and scale ticks.
+- [Plasmid map maker](https://xook.uk/plasmid-map): Draw publication-ready plasmid maps live, with directional features, scale ticks and SVG, PNG, PDF and GenBank export.
 - [Primer & oligo](https://xook.uk/oligo): Tm, GC content, molecular weight and reverse complement of a DNA oligo.
 - [Primer dimer & hairpin](https://xook.uk/dimer): Check a primer pair for self-dimers, cross-dimers and hairpins, with the binding free energy and where it sits.
 - [Restriction digest](https://xook.uk/restriction): Find common restriction enzyme cut sites and predict linear or circular plasmid fragment sizes (bp).
