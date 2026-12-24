@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.5.1 (2026-12-24)
+
+- The [Plasmid Editor](#/plasmid-editor) now opens with the real 2,686 bp pUC19 (GenBank L09137.2) with lacZ&alpha;, polylinker, pUC ori and AmpR at their record coordinates; the CMV promoter and AmpR library entries were corrected against GenBank records.
+* Ctrl/Cmd+K is now claimed in the capture phase so the browser address bar never takes it, the search box selects its existing text, and workbench names and bench shorthand (Stain Index, FMO, C1V1, BCA, Golden Gate) find their tools. A small dismissible &ldquo;New Xook update ready&rdquo; pill offers a reload when a new release has been installed. CLAUDE.md gained the engineering and UI standards.
+
 ## 7.5.0 (2026-12-24)
 
 * Site-wide layout pass: two-column tools no longer stretch the shorter column, input columns stay 360&ndash;400px, tables use a compact tabular-number style with short cells kept on one line, and `tests/layout-audit.mjs` (part of `npm run smoke`) checks every tool at 1440&times;900 and 390&times;844 for overlaps, hidden canvases and bloated cells.

@@ -29,14 +29,16 @@
   function score(entry, query) {
     const words = norm(query).split(" ").filter(Boolean);
     if (!words.length) return 0;
-    const title = norm(entry.title), cat = norm(entry.category), kw = norm(entry.keywords);
-    const titleWords = title.split(" ");
+    const title = norm(entry.title), cat = norm(entry.category), kw = norm(entry.keywords), al = norm(entry.aliases);
+    const titleWords = title.split(" "), aliasWords = al.split(" ");
     let total = 0;
     for (const w of words) {
       let best = -1;
       if (titleWords.includes(w)) best = 100;
       else if (titleWords.some((t) => t.startsWith(w))) best = 80;
       else if (title.includes(w)) best = 60;
+      else if (al && aliasWords.includes(w)) best = 90;
+      else if (al && aliasWords.some((t) => t.startsWith(w))) best = 70;
       else if (cat.includes(w)) best = 35;
       else if (kw.split(" ").some((t) => t === w)) best = 30;
       else if (kw.includes(w)) best = 25;
@@ -64,10 +66,26 @@
     return [id].concat(base.filter((x) => x !== id)).slice(0, cap);
   }
 
+  /**
+   * Names people type that are not in a tool's own title: the workbench suite titles and common bench
+   * shorthand. They are matched like title words, so "stain index" or "golden gate" lands on the right tool.
+   */
+  const ALIASES = {
+    "fcs-viewer": "Flow Cytometry Suite Stain Index FMO",
+    "plasmid-editor": "Plasmid & Cloning Suite Golden Gate",
+    "wb-gel-workbench": "Western Blot & Gel Suite",
+    "assay-plate-workbench": "96-Well Assay & IC50 Suite",
+    "solution-dilution": "C1V1 C1 V1 dilution",
+    "sequence-converter": "DNA / RNA Converter Reverse Complement",
+    "protein-wb": "BCA",
+    "doseresponse": "IC50",
+    "gibson": "Gibson assembly",
+  };
+
   /** Every entry the palette can open. `tools` are manifest rows; `pages` are {kind, slug, title, group, keywords}. */
   function buildEntries(tools, pages) {
     const out = (tools || []).map((t) => ({ kind: "tool", id: t.id, title: t.title, category: t.category,
-      keywords: (t.keywords || "") + " " + (t.summary || ""), href: "#/" + t.id }));
+      keywords: (t.keywords || "") + " " + (t.summary || ""), aliases: ALIASES[t.id] || "", href: "#/" + t.id }));
     for (const p of pages || []) {
       out.push({ kind: p.kind, id: p.slug, title: p.title, category: p.group || "",
         keywords: p.keywords || "", href: "/" + p.slug + (p.kind === "recipe" ? "-recipe" : "-reference") });
@@ -135,7 +153,7 @@
     input.addEventListener("keydown", onKey);
 
     function open() {
-      if (overlay) { input.focus(); return; }
+      if (overlay) { input.focus(); input.select(); return; }
       active = 0; input.value = "";
       overlay = h("div", { class: "palette-overlay", role: "dialog", "aria-modal": "true", "aria-label": "Command palette" },
         h("div", { class: "palette-box" }, input, list, foot));
@@ -143,6 +161,7 @@
       doc.body.appendChild(overlay);
       paint();
       input.focus();
+      input.select();
     }
     function close() {
       if (!overlay) return;
@@ -151,6 +170,6 @@
     return { open, close, isOpen: () => !!overlay };
   }
 
-  XK.commandPalette = { MAX_RECENT, norm, score, search, pushRecent, buildEntries, initialList, mount };
+  XK.commandPalette = { MAX_RECENT, norm, score, search, pushRecent, buildEntries, initialList, mount, ALIASES };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.commandPalette;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -62,3 +62,22 @@ test("empty query shows only the recent tools that still exist", () => {
   assert.deepStrictEqual(list.map((e) => e.id), ["qpcr", "molarity"]);
   assert.deepStrictEqual(P.initialList(entries, []), []);
 });
+
+test("suite titles and bench shorthand reach the right tool", () => {
+  const tools2 = [
+    { id: "fcs-viewer", title: "FCS flow cytometry analyzer", category: "Flow", keywords: "", summary: "" },
+    { id: "plasmid-editor", title: "Plasmid editor workbench", category: "Cloning", keywords: "", summary: "" },
+    { id: "solution-dilution", title: "Solution & Dilution Suite", category: "Solutions", keywords: "", summary: "" },
+    { id: "protein-wb", title: "Protein assay & Western loading", category: "Proteins", keywords: "", summary: "" },
+    { id: "plate-reader-analyzer", title: "Plate reader analyzer", category: "Assays", keywords: "bca", summary: "" },
+  ];
+  const e2 = P.buildEntries(tools2, []);
+  const top = (q) => P.search(e2, q)[0].id;
+  assert.strictEqual(top("Flow Cytometry Suite"), "fcs-viewer");
+  assert.strictEqual(top("Stain Index"), "fcs-viewer");
+  assert.strictEqual(top("FMO"), "fcs-viewer");
+  assert.strictEqual(top("Plasmid & Cloning Suite"), "plasmid-editor");
+  assert.strictEqual(top("Golden Gate"), "plasmid-editor");
+  assert.strictEqual(top("C1V1"), "solution-dilution");
+  assert.strictEqual(top("BCA"), "protein-wb");
+});

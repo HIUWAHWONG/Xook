@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.5.0";
+  root.XK.version = "7.5.1";
   root.XK.updates = [
+    {
+      "version": "7.5.1",
+      "date": "2026-12-24",
+      "title": "Plasmid Editor",
+      "text": "The now opens with the real 2,686 bp pUC19 (GenBank L09137.2) with lacZ&alpha;, polylinker, pUC ori and AmpR at their record coordinates…",
+      "href": "#/plasmid-editor"
+    },
     {
       "version": "7.5.0",
       "date": "2026-12-24",
@@ -53,14 +60,7 @@
       "title": "Tubes and Bench Log feedback",
       "text": ": the top-right Tubes and Bench Log buttons now show a live count and pulse when you press + Save Tube or + Log, a toast confirms where the…",
       "href": "#/log"
-    },
-    {
-      "version": "7.1.3",
-      "date": "2026-12-24",
-      "title": "DNA / RNA Converter",
-      "text": "The now includes the former DNA reverse complement & ORF tool: Reverse Complement leads the results, GC content stays, and translation can…",
-      "href": "#/sequence-converter"
     }
   ];
-  root.XK.recentTools = ["assay-plate-workbench","wb-gel-workbench","solution-dilution"];
+  root.XK.recentTools = ["plasmid-editor","assay-plate-workbench","wb-gel-workbench"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

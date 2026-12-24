@@ -1590,11 +1590,13 @@
     if (e.key === "Escape") { search.value = ""; renderNav(); if (!current) route(); search.blur(); }
   });
   clear.addEventListener("click", () => { search.value = ""; search.focus(); renderNav(); if (!current) route(); });
+  // Capture phase plus preventDefault/stopPropagation: the page claims Ctrl/Cmd+K before the browser or any
+  // other handler can send focus to the address bar.
   document.addEventListener("keydown", (e) => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") || (document.activeElement || {}).isContentEditable;
-    if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); palette.open(); }
+    if (typeof e.key === "string" && e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey) && !e.altKey) { e.preventDefault(); e.stopPropagation(); palette.open(); }
     else if (e.key === "/" && !typing && !palette.isOpen() && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); palette.open(); }
-  });
+  }, { capture: true });
   window.addEventListener("hashchange", route);
   for (const ev of ["pointerenter", "focusin", "touchstart"]) {
     document.addEventListener(ev, (e) => {
@@ -1612,8 +1614,27 @@
     try { await installEvent.userChoice; } catch (e) { /* ignore */ }
     installEvent = null; installBtn.classList.add("is-hidden");
   });
+  // A new release installs in the background (the worker skips waiting), but this page keeps the old scripts
+  // until it reloads. A small dismissible pill offers that reload. Nothing here needs the network: offline or
+  // on an intranet mirror the update check simply fails and no pill appears.
+  XK.showUpdatePill = function () {
+    if (document.querySelector(".update-pill")) return;
+    const reload = h("button", { type: "button", class: "update-pill-go" }, "Reload");
+    const close = h("button", { type: "button", class: "update-pill-x", "aria-label": "Dismiss update notice", title: "Dismiss" }, "\u00d7");
+    const pill = h("div", { class: "update-pill", role: "status" }, h("span", { class: "update-pill-text" }, "New Xook update ready"), reload, close);
+    reload.addEventListener("click", () => location.reload());
+    close.addEventListener("click", () => pill.remove());
+    document.body.appendChild(pill);
+  };
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && location.hostname !== "localhost") {
-    window.addEventListener("load", () => navigator.serviceWorker.register((XK.root || "") + "sw.js").catch(() => {}));
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController) XK.showUpdatePill(); });
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register((XK.root || "") + "sw.js").then((reg) => {
+        const check = () => { try { reg.update().catch(() => {}); } catch (e) { /* ignore */ } };
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+      }).catch(() => {});
+    });
   }
 
   const menuBtn = h("button", { type: "button", class: "menu-btn", "aria-label": "Show tools", "aria-controls": "sidebar" }, h("span"), h("span"), h("span"));

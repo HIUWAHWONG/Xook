@@ -84,7 +84,7 @@ test("the generated version script and the committed js/version.js carry XK.rece
   const real = {}; real.globalThis = real; vm.createContext(real);
   vm.runInContext(fs.readFileSync(path.join(root, "js", "version.js"), "utf8"), real);
   const expected = parseRecentTools(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8"));
-  assert.ok(expected.includes("solution-dilution"), "the newest changelog bullets link the Solution & Dilution Suite");
+  assert.ok(expected.includes("plasmid-editor"), "the newest changelog bullets link the Plasmid Editor");
   assert.deepStrictEqual(Array.from(real.XK.recentTools), expected, "run npm run build");
   for (const id of expected) assert.ok(fs.existsSync(path.join(root, "js", "tools", id + ".js")), id + " is a real tool");
 });
