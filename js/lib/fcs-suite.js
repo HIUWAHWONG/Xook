@@ -213,6 +213,48 @@
     const panelHost = h("div", { class: "fcs-suite-tool" });
     const applyHost = h("div", { class: "card fcs-suite-card" });
 
+    // ---- Spillover spreading (SSM) heatmap beside the spillover matrix ----
+    const ssmCard = h("div", { class: "card fcs-ssm-card" });
+    const ssmState = { on: false, src: "model" };
+    const heatCell = (v, mx) => {
+      const f = v != null && isFinite(v) && mx > 0 ? v / mx : 0;
+      return h("td", { style: "text-align:right;background:hsl(8,75%," + Math.round(97 - 52 * f) + "%);color:" + (f > 0.6 ? "#fff" : "#111") }, v != null && isFinite(v) ? (+v.toFixed(2)).toString() : "\u2013");
+    };
+    function buildSsm() {
+      ssmCard.textContent = "";
+      const measured = ctx.measuredSsm ? ctx.measuredSsm() : null;
+      if (ssmState.src === "measured" && !measured) ssmState.src = "model";
+      const tog = h("button", { type: "button", class: "btn" + (ssmState.on ? " btn-primary" : ""), "aria-pressed": ssmState.on ? "true" : "false",
+        title: "Show or hide the spillover spreading heatmap" }, "Spillover Spreading (SSM) Heatmap");
+      tog.addEventListener("click", () => { ssmState.on = !ssmState.on; buildSsm(); });
+      ssmCard.appendChild(h("p", { class: "tally-actions" }, tog));
+      if (!ssmState.on) return;
+      let names, matrix, kind;
+      if (ssmState.src === "measured" && measured) { names = measured.names; matrix = measured.matrix; kind = "measured"; }
+      else {
+        const d = store().data, cs = (d.channels || []).map(FP.normaliseChannel);
+        if (cs.length < FP.MIN_CHANNELS || cs.some((c) => !c.dye)) { ssmCard.appendChild(h("p", { class: "fig-hint" }, "Choose a dye for every channel to see the spreading estimate.")); return; }
+        matrix = FP.shotNoiseSpread(FP.spilloverMatrix(d.channels, { yg: !!d.yg, overrides: d.overrides }));
+        names = cs.map((c) => channelLabel(c.dye.name, c.antigen)); kind = "model";
+      }
+      if (measured) {
+        const src = h("select", { "aria-label": "SSM source" }, [h("option", { value: "model" }, "Model estimate from this panel"), h("option", { value: "measured" }, "Measured from single-stain FCS samples")]);
+        src.value = ssmState.src; src.addEventListener("change", () => { ssmState.src = src.value; buildSsm(); });
+        ssmCard.appendChild(h("label", { class: "fcs-suite-lbl" }, h("span", null, "Source"), src));
+      }
+      let mx = 0;
+      matrix.forEach((r) => r.forEach((v) => { if (v != null && isFinite(v) && v > mx) mx = v; }));
+      ssmCard.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-matrix fcs-ssm" },
+        h("thead", null, h("tr", null, h("th", null, "Stain \u2192 detector"), names.map((n) => h("th", null, n)))),
+        h("tbody", null, matrix.map((r, i) => h("tr", null, h("th", null, names[i]), r.map((v) => heatCell(v, mx))))))));
+      ssmCard.appendChild(h("p", { class: "fig-hint fcs-scope-line" }, kind === "model"
+        ? "Scope: a relative index, \u221a(spillover fraction), for ranking detector pairs by photon shot-noise spreading risk (Roederer 2001; the SSM itself is Nguyen et al. 2013). It is a model estimate from the panel matrix above, not a measured SSM, and it ignores detector noise and voltages. Use single-stain controls of your own run for the measured value."
+        : "Measured SSM from the single-stain FCS samples (Nguyen et al. 2013): \u221a(\u03c3\u00b2pos,P \u2212 \u03c3\u00b2neg,P) / \u221a(MFIpos,C \u2212 MFIneg,C), computed in the Compensation tab; it needs a bright positive per control and compensated values."));
+      const csv = h("button", { type: "button", class: "btn" }, "Export SSM (.csv)");
+      csv.addEventListener("click", () => XK.data.download(kind === "model" ? "panel-ssm-model.csv" : "fcs-ssm.csv", XK.fcsGate.ssmCSV({ names, matrix: matrix.map((r) => r.map((v) => (v == null ? NaN : v))) }), "text/csv;charset=utf-8"));
+      ssmCard.appendChild(h("p", { class: "tally-actions" }, csv));
+    }
+
     const sel = (opts, value, label) => {
       const s = h("select", { "aria-label": label }, opts.map((o) => h("option", { value: o.value }, o.label)));
       s.value = value; return s;
@@ -220,7 +262,12 @@
     const store = () => XK.store(PANEL, { channels: FP.EXAMPLE.map((c) => Object.assign({}, c)), yg: false });
 
     function mountTool() {
-      return ensureTool(PANEL).then((def) => { panelHost.textContent = ""; def.render(panelHost); buildApply(); })
+      return ensureTool(PANEL).then((def) => {
+        panelHost.textContent = ""; def.render(panelHost);
+        const stage = panelHost.querySelector(".fig-main > .fig-stage");
+        if (stage) stage.after(ssmCard); else panelHost.appendChild(ssmCard);
+        buildApply(); buildSsm();
+      })
         .catch((e) => { panelHost.textContent = ""; panelHost.appendChild(h("p", { class: "fig-error" }, e.message)); });
     }
 
@@ -307,12 +354,12 @@
       panelHost, applyHost);
     mountTool();
     // The mounted tool saves every edit to its store: rebuild the mapping table after any interaction inside it.
-    const later = () => setTimeout(buildApply, 0);
+    const later = () => setTimeout(() => { buildApply(); buildSsm(); }, 0);
     panelHost.addEventListener("change", later);
     panelHost.addEventListener("click", later);
 
     return {
-      refresh: buildApply,
+      refresh: () => { buildApply(); buildSsm(); },
       /** Take a panel handed over from the stand-alone tool: {channels, overrides, yg}. */
       accept(p) {
         const s = store();

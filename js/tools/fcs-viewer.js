@@ -3312,6 +3312,49 @@
           + (r.traj ? " A one-dimensional trajectory was fitted on the UMAP coordinates by a principal curve (Hastie and Stuetzle 1989; local-linear kernel smoother, span 10% of the curve length) starting from cluster C" + (r.traj.root + 1) + "; pseudotime is the normalised arc length of each event\u2019s projection onto the curve and is an ordering, not elapsed time." : "")];
       }
 
+      // ---------- MIFlowCyt-style summary (one click: copy or save) ----------
+      /** Collect the facts on screen for XK.fcsFigure.miflowcyt: files, detectors, compensation, transforms, gate tree, clustering. */
+      function miflowcytInfo() {
+        const t = activeTube();
+        const info = { software: "Xook (xook.uk)", samples: state.tubes.map((q) => ({ name: q.name, events: q.ds.count, version: q.ds.version, cytometer: q.ds.cytometer, date: q.ds.date })), channels: [], comp: { applied: false }, unmix: null, gates: [], cluster: null };
+        if (t) {
+          info.channels = t.ds.channels.filter((c) => !c.isTime && !c.synthetic).map((c) => ({ label: c.label || c.name, stain: c.stain || "", kind: kindOf(c), cof: cofOf(c) }));
+          const cmx = compMatrix(t);
+          if (state.comp && cmx && columnsOf(t).applied) {
+            info.comp = { applied: true, size: cmx.names ? cmx.names.length : 0,
+              source: state.compSource === "embedded" ? "the spillover matrix stored in each file ($SPILLOVER) applied to the linear values" : "an imported, single-stain-derived or panel-view matrix applied to the linear values", note: state.compSource === "embedded" ? "" : state.customNote };
+          }
+          const mk = masksFor(t);
+          const depth = (g) => { let d = 0, q = g; while (q && q.parent && d < 20) { q = state.gates.find((x) => x.id === q.parent); d++; } return d; };
+          const order = [];
+          const walk = (par, d) => state.gates.filter((g) => (g.parent || null) === par).forEach((g) => { order.push(g); walk(g.id, d + 1); });
+          walk(null, 0);
+          state.gates.forEach((g) => { if (!order.includes(g)) order.push(g); });
+          info.gates = order.map((g) => { const m = mk.get(g.id); return { name: g.name, kind: g.type === "bool" ? G.boolLabel(g, state.gates) : g.type, depth: depth(g), pctParent: m && m.parentCount ? (m.count / m.parentCount) * 100 : NaN }; });
+        }
+        if (state.unmix.enabled && state.unmix.model) info.unmix = "spectral unmixing by " + (state.unmix.model.method === "wls" ? "weighted" : "ordinary") + " least squares" + (state.unmix.model.af ? " with an autofluorescence component" : "") + ", replacing compensation";
+        const r = state.cl.res;
+        if (r) {
+          const lines = ["Clustering used " + r.info.n.toLocaleString("en-US") + " of " + r.info.total.toLocaleString("en-US") + " events (" + r.info.pop + ") on " + r.info.names.join(", ") + " after asinh (cofactor " + r.info.cof.join("/") + ")."];
+          lines.push(r.info.method === "leiden" ? "Method: Leiden community detection on a 15-nearest-neighbour shared-neighbour graph, resolution " + r.info.resolution + "." : "Method: 10 x 10 self-organizing map merged into " + r.kUsed + " metaclusters (Ward linkage).");
+          lines.push("UMAP: 15 neighbours, minimum distance 0.1" + (r.traj ? "; pseudotime by principal curve from cluster C" + (r.traj.root + 1) : "") + ". Clusters are exploratory, not validated populations.");
+          info.cluster = { lines };
+        }
+        return info;
+      }
+      function miflowcytText() { return XK.fcsFigure.miflowcyt(miflowcytInfo()).text; }
+      async function copyMiflowcyt() {
+        if (!state.tubes.length) { errorEl.textContent = "Load an FCS sample first."; return; }
+        errorEl.textContent = "";
+        const text = miflowcytText();
+        try { await navigator.clipboard.writeText(text); toast("MIFlowCyt summary copied"); statusEl.textContent = "MIFlowCyt summary copied (" + text.length.toLocaleString("en-US") + " characters). Square brackets mark items the files cannot tell Xook."; }
+        catch (e) { XK.data.download("fcs-miflowcyt-summary.txt", text + "\n", "text/plain;charset=utf-8"); toast("Clipboard unavailable: saved as a file instead"); }
+      }
+      function saveMiflowcyt() {
+        if (!state.tubes.length) { errorEl.textContent = "Load an FCS sample first."; return; }
+        XK.data.download("fcs-miflowcyt-summary.txt", miflowcytText() + "\n", "text/plain;charset=utf-8");
+      }
+
       // ---------- QC workspace: pairwise matrix, SSM heatmap, event rate ----------
       const qcHost = h("div", { class: "fcs-qc" });
       const qcChanBox = h("div", { class: "fcs-cl-chans" });
@@ -4088,7 +4131,9 @@
       const quickActions = h("section", { class: "card fcs-quickactions", "aria-label": "Quick actions" }, h("h3", null, "Quick Actions"),
         btn("Apply Gates to All Tubes", applyGatesToAll, "fcs-qa", "Apply the current gate hierarchy to every loaded FCS sample using the gate-template channel mapping; warns when channels cannot be mapped"),
         btn("Export Gate Stats (.csv)", exportGateStats, "fcs-qa", "Download counts, % parent, % total and MFI for every sample and gate"),
-        btn("Save Session (.xookflow)", () => saveFlow(), "fcs-qa", "Save the whole analysis as one compressed .xookflow file"));
+        btn("Save Session (.xookflow)", () => saveFlow(), "fcs-qa", "Save the whole analysis as one compressed .xookflow file"),
+        btn("Copy MIFlowCyt Summary", copyMiflowcyt, "fcs-qa fcs-miflow", "Copy a MIFlowCyt-style checklist and methods snippet: channels, compensation, asinh cofactors, gate hierarchy and clustering settings"),
+        btn("Save MIFlowCyt Summary (.txt)", saveMiflowcyt, "fcs-qa", "Download the same summary as a text file"));
       // Always-visible support cards (soft blue, no popup): one right under the Figure Studio export bar, one at the foot of the left controls.
       // The link comes from js/lib/site-config.js. Nothing is sent anywhere; it is a plain anchor.
       function supportStrip(compact) {
@@ -4353,6 +4398,7 @@
       const copyMatrix = (m) => (m ? { names: m.names.slice(), matrix: m.matrix.map((r) => r.slice()) } : null);
       const suiteCtx = {
         tubes: () => state.tubes, activeTube,
+        measuredSsm: () => state.ssm,
         gates: () => state.gates.map((g) => ({ id: g.id, name: g.name })),
         columns: (t) => columnsOf(t).columns,
         mask: (t, gateId) => popMask(t, gateId),

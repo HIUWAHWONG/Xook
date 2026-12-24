@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.6.0";
+  root.XK.version = "7.7.0";
   root.XK.updates = [
+    {
+      "version": "7.7.0",
+      "date": "2026-12-24",
+      "title": "Flow Cytometry Suite",
+      "text": "The now has a toggleable Spillover Spreading (SSM) heatmap in the Panel & Spillover view, drawn from the panel's own spillover matrix as a…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.6.0",
       "date": "2026-12-24",
@@ -53,14 +60,7 @@
       "title": "DNA / RNA Converter",
       "text": "The now balances its two columns: a Composition & Properties card (GC bar, base counts, single-strand molecular weight, estimated Tm for…",
       "href": "#/sequence-converter"
-    },
-    {
-      "version": "7.3.0",
-      "date": "2026-12-24",
-      "title": "Plasmid map maker",
-      "text": "The is now a live split-pane workbench: structured feature rows with map highlight sync, circular or linear topology, GenBank or FASTA…",
-      "href": "#/plasmid-map"
     }
   ];
-  root.XK.recentTools = ["qpcr","plasmid-editor"];
+  root.XK.recentTools = ["fcs-viewer","qpcr"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -54,6 +54,14 @@ try {
   const status = await page.locator(".fcs-suite-card [role=status]").first().textContent();
   console.log("import status:", status);
   ok(/Imported \d+ channels/.test(status) || /Fewer than two/.test(status), "import reports a result");
+  // SSM heatmap toggle in the panel view (model estimate, hidden until switched on)
+  ok((await page.locator(".fcs-ssm-card table.fcs-ssm").count()) === 0, "SSM heatmap is hidden until toggled");
+  await page.getByRole("button", { name: "Spillover Spreading (SSM) Heatmap" }).click();
+  await page.waitForTimeout(200);
+  ok((await page.locator(".fcs-ssm-card table.fcs-ssm tbody tr").count()) >= 2, "SSM heatmap shows one row per panel channel");
+  ok(/model estimate/i.test(await page.locator(".fcs-ssm-card .fcs-scope-line").textContent()), "SSM heatmap states it is a model estimate");
+  await page.getByRole("button", { name: "Spillover Spreading (SSM) Heatmap" }).click();
+  ok((await page.locator(".fcs-ssm-card table.fcs-ssm").count()) === 0, "SSM heatmap toggles off");
   const hasPanel = /Imported \d+ channels/.test(status);
   if (hasPanel) {
     const nCh = await page.locator(".fcs-suite-tool .fp-row:not(.fp-row-head)").count();
@@ -116,6 +124,14 @@ try {
     ok(name === "panel" ? /Panel/.test(active) : /MFI/.test(active), name + " hand-over selects its mode (" + active + ")");
     await p2.close();
   }
+  // MIFlowCyt summary from Quick Actions (clipboard is unavailable in headless: it falls back to a file download)
+  await modes.nth(0).click();
+  await page.waitForTimeout(300);
+  const dl = page.waitForEvent("download", { timeout: 8000 });
+  await page.getByRole("button", { name: "Save MIFlowCyt Summary (.txt)" }).click();
+  const d = await dl;
+  const txt = await (await import("node:fs/promises")).readFile(await d.path(), "utf8");
+  ok(/MIFlowCyt-style summary/.test(txt) && /Gating hierarchy/.test(txt) && /asinh\(x \/ cofactor\)/.test(txt) && /Compensation/.test(txt), "MIFlowCyt summary carries channels, transforms, gates and compensation");
   ok(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.slice(0, 3).join(" | ") : ""));
 } finally { await browser.close(); server.close(); }
 process.exit(failed ? 1 : 0);

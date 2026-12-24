@@ -1139,7 +1139,7 @@ await rf.close();
   await pe.selectOption("select[aria-label='Add a demo construct']", "3");
   await pe.getByRole("button", { name: "Auto-annotate" }).click();
   ok("auto-annotate finds EGFP in an unannotated insert", /EGFP/.test(await pe.locator(".pe-notice").innerText()), await pe.locator(".pe-notice").innerText());
-  await pe.locator(".pe-tab", { hasText: "pUC-style" }).click();
+  await pe.locator(".pe-tab", { hasText: "pUC19" }).click();
   await pe.getByRole("tab", { name: "Clone" }).click();
   ok("the ligation wizard reports the incompatible orientation", /ends do not fit/.test(await pe.locator(".pe-wiz-out").innerText()));
   await pe.getByRole("button", { name: "Open product in new tab" }).first().click();
@@ -1152,6 +1152,8 @@ await rf.close();
   await pe.selectOption("select[aria-label='Add a demo construct']", "gg");
   await pe.getByRole("tab", { name: "Clone" }).click();
   await pe.getByRole("tab", { name: "Golden Gate" }).click();
+  // Earlier steps left other constructs open (real pUC19, ligation products) that are ticked by default; assemble only the demo set.
+  for (const row of await pe.locator(".pe-check").all()) await row.locator("input").setChecked(/GG-/.test(await row.innerText()));
   await pe.getByRole("button", { name: "Assemble", exact: true }).click();
   ok("Golden Gate joins the destination and two parts by overhang", /no BsaI site left/.test(await pe.locator(".pe-wiz-out").innerText()));
   await pe.locator(".pe-tab", { hasText: "pCMV-EGFP" }).first().click();

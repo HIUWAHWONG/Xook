@@ -123,3 +123,25 @@ test("wiring: fcs-viewer needs the suite libs, both tools expose the hand-overs,
     bad.forEach((b) => assert.ok(!t.includes(b.toLowerCase()), f + " mentions " + b));
   }
 });
+
+test("shotNoiseSpread is sqrt of the spillover fraction and keeps the diagonal empty", () => {
+  const M = FP.spilloverMatrix(FP.EXAMPLE, {});
+  const S2 = FP.shotNoiseSpread(M);
+  assert.strictEqual(S2[0][0], null);
+  near(S2[0][1], Math.sqrt(M[0][1] / 100), 1e-12);
+  near(FP.shotNoiseSpread([[null, 25], [4, null]])[0][1], 0.5, 1e-12);
+  near(FP.shotNoiseSpread([[null, 25], [4, null]])[1][0], 0.2, 1e-12);
+});
+
+test("miflowcyt lists file facts, settings and bracketed author items", () => {
+  const f = {}; new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/fcs-figure.js"), "utf8"))(f);
+  const r = f.XK.fcsFigure.miflowcyt({ software: "Xook (xook.uk)", samples: [{ name: "a.fcs", events: 1000, version: "FCS3.1", cytometer: "", date: "" }],
+    channels: [{ label: "CD4 FITC", stain: "CD4", kind: "asinh", cof: 150 }, { label: "FSC-A", stain: "", kind: "linear", cof: 150 }],
+    comp: { applied: true, source: "file matrix", size: 3 }, unmix: null, gates: [{ name: "Cells", kind: "polygon", depth: 0, pctParent: 80 }, { name: "CD4+", kind: "rect", depth: 1, pctParent: 40 }],
+    cluster: { lines: ["Leiden."] } });
+  assert.ok(/asinh\(x \/ cofactor\): CD4 FITC 150/.test(r.text));
+  assert.ok(/\n  - CD4\+ \(rect, 40\.0% of parent\)/.test(r.text) || /- CD4\+ \(rect/.test(r.text));
+  assert.ok(/\[not recorded in the file\]/.test(r.text));
+  assert.ok(/doi:10\.1002\/cyto\.a\.20623/.test(r.text));
+  assert.ok(r.items.some((i) => i.origin === "author"));
+});

@@ -75,6 +75,12 @@
       full: "Conant, D. et al. Inference of CRISPR edits from Sanger trace data. CRISPR J. 5, 123–130 (2022). doi:10.1089/crispr.2021.0113", doi: "10.1089/crispr.2021.0113" },
     doench2016: { short: "Doench et al., 2016",
       full: "Doench, J. G. et al. Optimized sgRNA design to maximize activity and minimize off-target effects of CRISPR-Cas9. Nat. Biotechnol. 34, 184–191 (2016). doi:10.1038/nbt.3437", doi: "10.1038/nbt.3437" },
+    lee2008: { short: "Lee et al., 2008",
+      full: "Lee, J. A. et al. MIFlowCyt: the minimum information about a flow cytometry experiment. Cytometry A 73, 926–930 (2008). doi:10.1002/cyto.a.20623", doi: "10.1002/cyto.a.20623" },
+    nguyen2013: { short: "Nguyen et al., 2013",
+      full: "Nguyen, R., Perfetto, S., Mahnke, Y. D., Chattopadhyay, P. & Roederer, M. Quantifying spillover spreading for comparing instrument performance and aiding in multicolor panel design. Cytometry A 83, 306–315 (2013). doi:10.1002/cyto.a.22251", doi: "10.1002/cyto.a.22251" },
+    roederer2001: { short: "Roederer, 2001",
+      full: "Roederer, M. Spectral compensation for flow cytometry: visualization artifacts, limitations, and caveats. Cytometry 45, 194–205 (2001)." },
     hsu2013: { short: "Hsu et al., 2013",
       full: "Hsu, P. D. et al. DNA targeting specificity of RNA-guided Cas9 nucleases. Nat. Biotechnol. 31, 827–832 (2013). doi:10.1038/nbt.2647", doi: "10.1038/nbt.2647" },
   };
