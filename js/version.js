@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.3.0";
+  root.XK.version = "7.3.1";
   root.XK.updates = [
+    {
+      "version": "7.3.1",
+      "date": "2026-12-24",
+      "title": "Plasmid Editor",
+      "text": "The now has inline Undo and Redo buttons beside Replace and Delete, with step counts and Ctrl/Cmd+Z, Ctrl/Cmd+Y and Ctrl/Cmd+Shift+Z…",
+      "href": "#/plasmid-editor"
+    },
     {
       "version": "7.3.0",
       "date": "2026-12-24",
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "The is now an integrated workbench with three modes above the workspace tabs: Analyze FCS, Panel & Spillover and MFI & Stain Index.",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.0.1",
-      "date": "2026-12-24",
-      "title": "Flow cytometry panel & compensation",
-      "text": "The spillover matrix is now editable: click any off-diagonal cell to type your own percentage (Enter or click away to keep it, Escape to…",
-      "href": "#/flow-panel"
     }
   ];
-  root.XK.recentTools = ["sequence-converter","plasmid-map"];
+  root.XK.recentTools = ["plasmid-editor","sequence-converter","plasmid-map"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

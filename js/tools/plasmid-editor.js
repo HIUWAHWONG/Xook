@@ -38,11 +38,15 @@
         curId = t.id;
         return t;
       }
+      // Closed cloning products that Undo removed, so Redo can reopen them (see undo()).
+      const tabRedo = [];
       function setConstruct(t, c, label, coalesce) {
         if (!coalesce) { t.undo.push({ c: t.c, sel: t.sel, caret: t.caret }); if (t.undo.length > 100) t.undo.shift(); }
         t.redo = [];
+        tabRedo.length = 0;
         t.c = c;
         if (label) { t.history.push({ label, c: stamp(c) }); t.hi = t.history.length - 1; if (t.history.length > 14) { t.history.shift(); t.hi = t.history.length - 1; } }
+        refreshUndo();
       }
 
       // ------------------------------------------------------------------ DOM scaffold
@@ -412,8 +416,35 @@
         if (dropped.length) say("Removed feature" + (dropped.length > 1 ? "s" : "") + " that no longer exist: " + dropped.join(", ") + ". Undo brings them back.");
         else if (label) say(label);
       }
+      // Undo and Redo work per tab: base edits, feature edits, circular/linear changes, origin shifts, auto-annotation,
+      // primer and Sanger annotations and history restores all go through setConstruct. A cloning product opens as its own
+      // tab and never changes its source tab. Pressing Undo on a product tab that has no edits of its own closes that tab
+      // and returns to its source; Redo reopens it. Tabs opened any other way (files, demos, selections) are not undone.
       function undo(redo) {
         const t = cur();
+        t.lastType = null;
+        if (redo) {
+          const r = tabRedo[tabRedo.length - 1];
+          if (r && r.tab.parentId === t.id) {
+            tabRedo.pop();
+            tabs.splice(Math.min(r.index, tabs.length), 0, r.tab);
+            curId = r.tab.id;
+            renderAll(true); say("Reopened \u201c" + r.tab.c.name + "\u201d.");
+            return;
+          }
+        }
+        if (!redo && !t.undo.length && t.parentId && tabs.length > 1) {
+          const parent = tabs.find((x) => x.id === t.parentId);
+          if (parent) {
+            const index = tabs.indexOf(t);
+            tabs.splice(index, 1);
+            tabRedo.push({ tab: t, index });
+            curId = parent.id;
+            renderAll(true); say("Closed the cloning product \u201c" + t.c.name + "\u201d. Redo reopens it.");
+            return;
+          }
+        }
+        if (!redo) tabRedo.length = 0;
         const from = redo ? t.redo : t.undo, to = redo ? t.undo : t.redo;
         const s = from.pop();
         if (!s) { say(redo ? "Nothing to redo." : "Nothing to undo."); return; }
@@ -421,11 +452,40 @@
         t.c = s.c; t.sel = s.sel; t.caret = s.caret;
         renderAll(true);
       }
+      function undoBtn(redo) {
+        const t = cur(), n = (redo ? t.redo : t.undo).length;
+        const b = h("button", { type: "button", class: "btn pe-btn pe-undo", "data-undo": redo ? "redo" : "undo", onclick: () => undo(redo) }, [redo ? "Redo" : "Undo", h("small", { class: "pe-undo-n" }, "")]);
+        paintUndo(b, redo, t);
+        return b;
+      }
+      function paintUndo(b, redo, t) {
+        const n = (redo ? t.redo : t.undo).length;
+        const closable = !redo && !n && t.parentId && tabs.length > 1;
+        const reopen = redo && tabRedo.length && tabRedo[tabRedo.length - 1].tab.parentId === t.id;
+        b.disabled = !(n || closable || reopen);
+        b.title = (redo ? "Redo (Ctrl+Y)" : "Undo (Ctrl+Z)") + (n ? ", " + n + " step" + (n > 1 ? "s" : "") : "");
+        b.querySelector(".pe-undo-n").textContent = n ? " " + n : "";
+      }
+      function refreshUndo() {
+        const t = cur();
+        if (!t) return;
+        wrap.querySelectorAll("[data-undo]").forEach((b) => paintUndo(b, b.getAttribute("data-undo") === "redo", t));
+      }
+      // Ctrl/Cmd+Z undoes; Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z redoes. Text fields keep their native undo.
+      const onUndoKey = (ev) => {
+        if (!document.body.contains(wrap)) { document.removeEventListener("keydown", onUndoKey); return; }
+        if (ev.defaultPrevented || ev.altKey || !(ev.ctrlKey || ev.metaKey)) return;
+        const a = document.activeElement || {};
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName || "") || a.isContentEditable) return;
+        const k = (ev.key || "").toLowerCase();
+        if (k === "z") { ev.preventDefault(); undo(ev.shiftKey); }
+        else if (k === "y") { ev.preventDefault(); undo(true); }
+      };
+      document.addEventListener("keydown", onUndoKey);
       seqBox.addEventListener("keydown", (ev) => {
         const t = cur(), n = t.c.seq.length;
         const mod = ev.ctrlKey || ev.metaKey;
-        if (mod && (ev.key === "z" || ev.key === "Z")) { ev.preventDefault(); undo(ev.shiftKey); return; }
-        if (mod && (ev.key === "y" || ev.key === "Y")) { ev.preventDefault(); undo(true); return; }
+        if (mod && /^[zyZY]$/.test(ev.key)) return; // handled by the workspace shortcut
         if (mod && (ev.key === "a" || ev.key === "A")) { ev.preventDefault(); select(t, 0, n); return; }
         if (mod && (ev.key === "c" || ev.key === "C")) { if (t.sel) { ev.preventDefault(); copy(E.selectionInfo(t.c, t.sel.start, t.sel.end).seq, "Copied the selected bases."); } return; }
         if (mod) return;
@@ -516,7 +576,7 @@
             renderAll();
             say("Added " + r.added.length + " feature" + (r.added.length > 1 ? "s" : "") + ": " + r.added.map((f) => f.label).join(", ") + ". These are suggestions from a small built-in library; check each against your plasmid\u2019s record.");
           }, "btn-primary", "Detect common promoters, tags, markers and origins"),
-          btn("Undo", () => undo(false)), btn("Redo", () => undo(true)),
+          undoBtn(false), undoBtn(true),
           h("span", { class: "pe-sep" }),
           btn("GenBank", () => download(safeName(t.c.name) + ".gb", E.toGenBank(t.c), "chemical/seq-na-genbank"), "", "Download as a GenBank file with features"),
           btn("FASTA", () => download(safeName(t.c.name) + ".fasta", E.toFasta(t.c), "text/plain")),
@@ -536,7 +596,8 @@
           need("New tab from selection", () => { const s = E.sliceConstruct(t.c, t.sel.start, t.sel.end, false); addTab(s, "Extracted"); renderAll(); say("Extracted " + fmt(s.seq.length) + " bp into a new tab."); }),
           h("span", { class: "pe-editrow" }, [insIn,
             btn("Replace", () => { const s = t.sel ? t.sel.start : t.caret, z = t.sel ? t.sel.end : t.caret; applyEdit(Math.min(s, z), Math.max(s, z), insIn.value, "Applied."); }, "", "Replace the selection with these bases, or insert at the cursor"),
-            btn("Delete", () => { if (!t.sel) { say("Select bases to delete first."); return; } applyEdit(t.sel.start, t.sel.end, ""); })]));
+            btn("Delete", () => { if (!t.sel) { say("Select bases to delete first."); return; } applyEdit(t.sel.start, t.sel.end, ""); }),
+            undoBtn(false), undoBtn(true)]));
         const form = h("div", { class: "pe-featform", hidden: "" });
         actionsEl.appendChild(form);
         actionsEl._form = form;
@@ -672,7 +733,8 @@
       function openProduct(c, label, parents) {
         const t = cur();
         const hist = [{ label: "Original", c: stamp(t.c) }].concat(parents || [], [{ label, c: stamp(c) }]);
-        addTab(c, label, hist);
+        const nt = addTab(c, label, hist);
+        nt.parentId = t.id;
         renderAll();
       }
       function sideClone() {
@@ -996,7 +1058,7 @@
       // ------------------------------------------------------------------ render all
       function renderAll(keepSide) {
         renderTabs(); renderToolbar(); renderMapOpts(); renderMap(); renderHistory(); renderActions(); renderSeq(); updateStatus();
-        renderSide();
+        renderSide(); refreshUndo();
       }
 
       // ------------------------------------------------------------------ start
