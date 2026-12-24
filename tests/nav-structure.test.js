@@ -100,3 +100,21 @@ test("every manifest tool is in the command palette index and every library the 
   assert.match(read("llms.txt"), /Solution & Dilution Suite/);
   assert.match(read("llms.txt"), /## Flow & Single-Cell/);
 });
+
+test("suite roots appear once, in Workbenches only, and no sidebar category repeats a tool URL", () => {
+  const X = loadManifest();
+  const wb = {}; wb.globalThis = wb;
+  new Function("globalThis", read("js/lib/workbenches.js"))(wb);
+  const suites = wb.XK.workbenches.list.filter((w) => w.ready).map((w) => w.id);
+  assert.deepStrictEqual(suites.slice().sort(), ["assay-plate-workbench", "fcs-viewer", "plasmid-editor", "wb-gel-workbench"]);
+  const ids = X.toolManifest.map((t) => t.id);
+  for (const s of suites) assert.ok(ids.includes(s), s + " is not a tool");
+  // Mirror the shell: Workbenches first, then each discipline group without the suite roots.
+  const links = suites.slice();
+  for (const g of GROUPS) for (const t of X.toolManifest) if (t.category === g && !suites.includes(t.id)) links.push(t.id);
+  assert.strictEqual(new Set(links).size, links.length, "duplicate sidebar link");
+  // Members stay in their discipline groups as lightweight tools.
+  for (const m of ["flow-panel", "flow-cytometry-mfi", "plasmid-map", "restriction"]) assert.ok(links.includes(m), m + " missing");
+  const app = read("js/app.js");
+  assert.strictEqual((app.match(/!isSuiteRoot\(t\.id\)/g) || []).length, 3, "all three category lists must skip suite roots");
+});
