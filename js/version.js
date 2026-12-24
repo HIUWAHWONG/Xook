@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "6.10.0";
+  root.XK.version = "7.0.0";
   root.XK.updates = [
+    {
+      "version": "7.0.0",
+      "date": "2026-12-24",
+      "title": "Plasmid Editor Workbench",
+      "text": "The new opens GenBank and FASTA plasmids as tabs in one browser-only workspace: a circular or linear map with unique-cutter display and a…",
+      "href": "#/plasmid-editor"
+    },
     {
       "version": "6.10.0",
       "date": "2026-12-23",
@@ -53,14 +60,7 @@
       "title": "Serial dilution",
       "text": "The calculator gains 1:2, 1:5, 1:10 and Custom factor pills, a tube-cascade schematic with transfer arrows and a concentration under every…",
       "href": "#/serial-dilution"
-    },
-    {
-      "version": "6.8.0",
-      "date": "2026-12-23",
-      "title": "Centrifuge speed",
-      "text": "The calculator gains an RPM &rarr; RCF / RCF &rarr; RPM switch, cm/mm radius pills, one-click spins (300, 12,000 and 16,000 × g), an…",
-      "href": "#/centrifuge"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer","molarity","ligation","restriction","pcr-mix"];
+  root.XK.recentTools = ["plasmid-editor","fcs-viewer","molarity"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

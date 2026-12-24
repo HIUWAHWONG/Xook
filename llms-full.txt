@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-79 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
+80 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
 
 # Tools
 
@@ -924,7 +924,7 @@ How it is calculated: Seamless assembly. Each fragment is joined to the growing 
 Used for: gibson assembly simulator in-silico cloning restriction ligation simulator colony pcr gel hifi in-fusion seamless cloning virtual cloning plasmid map reading frame frameshift junction overlap
 
 Q: Is this a replacement for a full plasmid-design suite?
-A: No. It rehearses one assembly of a vector and up to three inserts and shows the map, frame and expected gel. It does not hold a feature library, design primers for a whole project or save files.
+A: No. It rehearses one assembly of a vector and up to three inserts and shows the map, frame and expected gel. It does not hold a feature library or save files. For multi-construct editing, GenBank files and auto-annotation, use the Plasmid Editor Workbench (button on this page).
 
 Q: Does it work for HiFi, NEBuilder and In-Fusion?
 A: Yes. They all join fragments through terminal homology, so the same overlap logic applies. The kit changes the reaction conditions, not the sequence that results.
@@ -1209,6 +1209,45 @@ Q: Acid into water, or water into acid?
 A: Acid into water, always, and slowly with stirring. Diluting a concentrated acid releases enough heat to boil the first drops; if those drops are water sitting on top of acid, they flash and throw acid out of the vessel. The same holds for concentrated bases.
 
 Converting a percentage to a concentration: Three different percentages % w/v — grams per 100 mL. 10% SDS is 100 g/L. This is what nearly every lab reagent means. % w/w — grams per 100 g of solution, used for concentrated acids and anything sold by assay. It needs the density to become a concentration. % v/v — millilitres per 100 mL, for ethanol, glycerol, Triton and methanol. Mixing them up is a factor of the density: 37% w/w HCl at 1.19 g/mL is 44% w/v, not 37%. At the bench Glycerol and Triton are measured by weight in practice. They are viscous enough that a pipetted volume is short; weigh them, using the density to convert. SDS above about 10% precipitates in the cold and redissolves at 37 °C. Do not make a 20% stock you will store at 4 °C. v/v is not additive. 50 mL ethanol plus 50 mL water is less than 100 mL; make up to volume rather than adding volumes. For molarity from a formula weight see molarity; for concentrated acids and bases, acid & base molarity.
+
+## Plasmid editor workbench
+
+URL: https://xook.uk/plasmid-editor
+Category: Cloning & PCR
+
+Open, edit and annotate a plasmid in one page: circular map, base editor with translation, digest, ligation, Gibson, Golden Gate, mutagenesis and Sanger trace alignment.
+
+How it is calculated: Constructs and files. Each tab holds one sequence with its features. GenBank files are read for the sequence, topology, feature types, labels, strands, join() and complement() locations and qualifiers, and are written back with the features and a colour qualifier, so a file round-trips. FASTA files open as bare sequences. Editing replaces a span with new bases and moves every feature that lies downstream; a feature that contains the edit is stretched or trimmed, and a feature the edit removes entirely is dropped and named in a notice. Restriction sites. Sites are searched on both strands, so enzymes with non-palindromic sites such as BsaI are found in either orientation. Each cut is stored as a top-strand position and a bottom-strand position, which gives the overhang (5′, 3′ or blunt) and lets Type IIS enzymes cut outside their site. A fragment keeps its own sticky ends, and two ends ligate when they have the same kind of overhang with the same bases. Auto-annotate. DNA elements are matched on both strands by ungapped identity after a 12-mer seed, and coding elements and epitope tags are matched at the protein level in all six frames, so synonymous codon changes do not hide them. The library is a short list of common elements typed from published descriptions and has not been verified against reference records here; treat every hit as a suggestion to check against your own plasmid’s record. Insertions and deletions inside an element are not tolerated. Assembly. Golden Gate cuts every part, discards pieces that still carry a site, and orders the rest by their four-base overhangs into one circle, reporting duplicate or palindromic overhangs. Homology assembly designs primers with an 18–25 bp overlap tail and an annealing part grown to about 58 °C. Mutagenesis changes the fewest bases of the chosen codon. Melting temperatures use the nearest-neighbour model at 50 mM Na^+ and 250 nM primer. Sanger alignment. The base calls are placed on the construct by shared 10-mers and aligned locally (match +2, mismatch −3, gap −4), on either strand and across the origin. This is a check of your own clone, not a variant caller. Everything is an idealised rehearsal on exact sequence. It does not model methylation, star activity, enzyme efficiency, secondary structure or kit chemistry, so confirm real constructs by digest and sequencing.
+
+Used for: plasmid editor genbank gb gbk fasta auto annotate features restriction map circular linear in-silico cloning golden gate gibson site-directed mutagenesis sanger ab1 alignment primers virtual gel multi-construct vector design
+
+Q: Does my sequence leave the browser?
+A: No. Files are read, edited and aligned locally and nothing is uploaded. Tabs are not saved between visits, so export a GenBank file before you close the page.
+
+Q: Which files can I open and save?
+A: GenBank (.gb, .gbk) and FASTA files open as tabs, several at once. You can save a GenBank file with the features, a FASTA file, and the map as SVG or PNG. The SVG and PNG carry a small, optional xook.uk credit line that you can switch off.
+
+Q: How reliable is the auto-annotation?
+A: It matches a short built-in list of common promoters, markers, tags and origins. The element sequences were typed from published descriptions and have not been checked against reference records in this tool, so a hit is a suggestion and a missing hit does not mean the element is absent. Compare against your plasmid’s own record before relying on a label.
+
+Q: Are the demo plasmids the real pUC19, pEGFP or lentiviral vectors?
+A: No. They are illustrative composites assembled from the library elements and a neutral spacer so that every tool has something to work on. They are not the published sequences.
+
+Q: How does it decide whether two ends can be ligated?
+A: Each fragment keeps its top and bottom cut positions. Two ends are compatible when both are 5′ overhangs or both are 3′ overhangs and the single-stranded bases are identical, or when both are blunt. BamHI and BglII fit each other; EcoRI and BamHI do not. A blunt join is flagged because it can go in either orientation.
+
+Q: Can it design a Golden Gate assembly?
+A: It checks one you have designed. Give it a destination vector and the parts, choose BsaI, BsmBI, BbsI or SapI, and it cuts each, orders the pieces by overhang and tells you if an overhang is repeated, palindromic or does not close the circle. It does not choose overhangs for you.
+
+Q: Does the Sanger alignment replace sequence analysis software?
+A: No. It aligns the base calls to your reference and shows the trace around each difference so you can judge whether it is real. It does not trim by quality, call variants or handle mixed templates.
+
+Q: Why is a feature missing after I deleted bases?
+A: A feature that is fully inside the deleted span no longer exists, so it is removed and named in a notice. Undo restores it. Features that overlap the edit only partly are trimmed instead.
+
+At the bench: You have a 4 kb expression vector and an ORF you want to move into it. Open both as tabs, auto-annotate the vector, choose two enzymes that cut once, and send the ORF through the ligation wizard. If the ends do not fit, the wizard says which overhangs clash. If you would rather use overlaps, the Gibson wizard returns primers with overlap tails, and the Sanger tab checks the junctions against the read when the colonies come back.
+
+A short routine for checking a clone in silico: The cheapest place to find a cloning mistake is on screen, before the primers are ordered or the gel is poured. This workbench keeps the steps in one place so that a sequence does not have to be pasted from tool to tool. Before you cut Annotate first. Auto-annotate marks the promoters, tags, markers and origin the library knows, so that you can see what a cut would damage. Treat the labels as a first pass and compare them with the plasmid’s record. Prefer unique cutters. The default view shows enzymes that cut once. An enzyme that cuts twice removes a piece you may need, and it will not give a clean backbone. Read the overhang. Hover an enzyme for its stepped cut. Compatible-end enzymes such as BamHI and BglII leave the same four bases, which is useful for swapping a site and a hazard for directional cloning. After you assemble Check the junctions. A restriction junction should rebuild the site you expect; a seamless junction should not carry a leftover site. Check the frame. The translation track shows the start codon and the first stop. A tag that is one base out of frame translates into a different protein, and it is the commonest silent error in an in-silico clone. Plan the diagnostic digest. Pick two enzymes that give fragments easy to tell apart on the virtual gel for both the empty and the correct construct. Align the Sanger read. Drop the .ab1 file on the Sanger tab and look at the trace at each reported difference before you decide the clone is wrong. Worked example Known: a 2,000 bp cloning vector with a single EcoRI site and a single BamHI site, and a 750 bp insert flanked by EcoRI at the left and BamHI at the right.Step 1: cut both with EcoRI and BamHI. The vector gives a large backbone and a small stuffer; the insert gives a 750 bp piece with an EcoRI end on the left and a BamHI end on the right.Step 2: ligate. The EcoRI overhang AATT and the BamHI overhang GATC each match only their own kind, so the insert fits in one orientation and the other orientation is reported as incompatible.Step 3: the product is the backbone plus the 750 bp insert, circular, with GAATTC and GGATCC rebuilt at the two junctions. Open it in a new tab and run the digest to see the pattern you should expect on the gel.
 
 ## Plasmid map maker
 

@@ -110,6 +110,9 @@
     + '<circle cx="7.5" cy="9.5" r="1.3"/><circle cx="12" cy="9.5" r="1.3"/><circle cx="16.5" cy="9.5" r="1.3"/>'
     + '<circle cx="7.5" cy="14.5" r="1.3"/><circle cx="12" cy="14.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="16.5" cy="14.5" r="1.3" fill="currentColor" stroke="none"/>';
 
+  // A ring with a stepped cut across a double strand: the plasmid editor workbench.
+  I["plasmid-editor"] = '<circle cx="12" cy="12" r="8"/><path d="M12 4v3M4 12h3" stroke-width="1.2"/><path d="M8.5 13.5h3v-3h4" stroke-width="1.8"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>';
+
   // Two antiparallel strands with rungs: the sequence converter.
   I["sequence-converter"] = '<path d="M3 8h14"/><path d="M14 5l3 3-3 3"/><path d="M21 16H7"/><path d="M10 13l-3 3 3 3"/><path d="M7 8v8M12 8v8M17 8v8" stroke-width="1" opacity=".6"/>';
 

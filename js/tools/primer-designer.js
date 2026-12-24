@@ -35,7 +35,7 @@
     title: "PCR & qPCR primer designer",
     symbol: "Pd",
     category: "Cloning & PCR",
-    needs: ["plot", "figui"],
+    needs: ["plot", "figui", "plasmidedit"],
     remember: false,
     summary: "Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land.",
     keywords: "primer design pcr qpcr real time primer3 alternative forward reverse amplicon product size tm gc clamp dimer hairpin template sequence oligo melting temperature",
@@ -57,6 +57,7 @@
         placeholder: "Paste the sequence to amplify. FASTA headers and spaces are ignored.",
         onChange: () => { st.template = seqField.value(); save(); } });
       const seqNote = XK.seq.statusEl();
+      XK.plasmidEdit && XK.plasmidEdit.banner(root, () => ({ name: "pcr_template", seq: XK.seqClean(st.template || "", { alphabet: "ACGT" }).seq, circular: false, features: [] }));
 
       const modeSeg = segmented({ label: "", value: st.mode, onChange: (v) => { st.mode = v; save(); },
         options: [{ value: "pcr", label: "Standard PCR" }, { value: "qpcr", label: "qPCR" }] });

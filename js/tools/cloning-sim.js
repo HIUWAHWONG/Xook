@@ -16,7 +16,7 @@
     title: "In-silico cloning simulator",
     symbol: "Cl",
     category: "Simulations & workflows",
-    needs: ["plot", "figui", "gel", "cloning"],
+    needs: ["plot", "figui", "gel", "cloning", "plasmidedit"],
     summary: "Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything.",
     keywords: "gibson assembly simulator in-silico cloning restriction ligation simulator colony pcr gel "
       + "hifi in-fusion seamless cloning virtual cloning plasmid map reading frame frameshift junction overlap",
@@ -91,6 +91,14 @@
       const info = h("div", { class: "cl-info cl-junctions" });
       const methodsRow = XK.methodsCite.row();
       let mapSvg = null, gelSvg = null, last = null;
+      XK.plasmidEdit && XK.plasmidEdit.banner(root, () => {
+        if (last && last.res && last.res.ok) {
+          return { name: nameIn.value || "assembly", seq: last.res.seq, circular: true,
+            features: (last.res.features || []).map((f) => ({ type: "misc_feature", label: f.name || f.type || "part", start: f.start, end: f.end, strand: f.strand === -1 ? -1 : 1 })) };
+        }
+        const raw = modeSel.value === "seamless" ? vecLin.value : vecCirc.value;
+        return { name: nameIn.value || "vector", seq: XK.seqClean(raw, { alphabet: "ACGT" }).seq, circular: modeSel.value !== "seamless", features: [] };
+      });
 
       function download(name, text, type) {
         const url = URL.createObjectURL(new Blob([text], { type: type || "text/plain" }));
