@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.0.1 (2026-12-24)
+
+- The [Flow cytometry panel &amp; compensation](#/flow-panel) spillover matrix is now editable: click any off-diagonal cell to type your own percentage (Enter or click away to keep it, Escape to cancel). Edited cells carry a blue dot and a &ldquo;Custom value (Model estimate: X%)&rdquo; tooltip, feed the bench alerts, panel score, compensation checklist and the PNG/SVG exports, ride in the Share link, and one <em>Reset edits</em> button restores the model estimates. Channels are now compact one-line rows, and the matrix has crosshair hover and no longer clips long dye names. Typed values are yours, not model estimates: they replace the estimate only for the alerts and checklist, so confirm them with single-stain controls.
+
 ## 7.0.0 (2026-12-24)
 
 - The new [Plasmid Editor Workbench](#/plasmid-editor) opens GenBank and FASTA plasmids as tabs in one browser-only workspace: a circular or linear map with unique-cutter display and a stepped cut diagram for each enzyme, a dual-strand base editor with live translation that shifts features as you edit, auto-annotation of common elements, a digest with a simulated gel, restriction ligation, Gibson-style overlap primers, Golden Gate assembly, site-directed mutagenesis primers, primer-site scanning and Sanger .ab1 alignment. The plasmid map, restriction digest, cloning simulator, primer designer, Gibson and chromatogram tools each gained an understated &ldquo;Open in Full Plasmid Editor Workbench&rdquo; button that carries the current sequence across. The built-in demo plasmids are illustrative composites, not the published sequences, and the annotation library is unverified against reference records.
