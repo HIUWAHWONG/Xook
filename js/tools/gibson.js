@@ -17,6 +17,7 @@
     title: "Gibson cloning primers",
     symbol: "Gb",
     category: "Cloning & PCR",
+    needs: ["plasmidedit"],
     summary: "Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.",
     keywords: "gibson assembly in-fusion seamless cloning overlap primer design homology arm",
     render(root) {
@@ -25,6 +26,12 @@
       const insBox = h("textarea", { class: "tk-ta gb-ins", placeholder: "Insert DNA sequence to amplify (5'->3')...", value: "ATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAGGGCGAGGGCGATGCCACCTACGGCAAGCTGACCCTGAAGTTCATCTGCACCACCGGCAAGCTGCCCGTGCCCTGGCCCACCCTCGTGACCACCCTGACCTACGGCGTGCAGTGCTTCAGCCGCTACCCCGACCACATGAAGCAGCACGACTTCTTCAAGTAA" });
       const vecDn = h("textarea", { class: "tk-ta", placeholder: "Vector sequence immediately DOWNSTREAM of insertion site (5'->3', >=20 bp)...", value: "CTCGAGTCTAGAGGGCCCGTTTAAACCCGCTGATCAGCCT" });
 
+      XK.plasmidEdit && XK.plasmidEdit.banner(root, () => {
+        const cl = (v) => XK.seqClean(v, { alphabet: "ACGT" }).seq;
+        const up = cl(vecUp.value), ins = cl(insBox.value), dn = cl(vecDn.value);
+        return { name: "gibson_design", seq: up + ins + dn, circular: false,
+          features: ins ? [{ type: "misc_feature", label: "Insert", start: up.length, end: up.length + ins.length, strand: 1, color: "#1f9d63" }] : [] };
+      });
       const ovLen = h("input", { type: "number", value: "20", min: "15", max: "40" });
       const annealLen = h("input", { type: "number", value: "20", min: "15", max: "35" });
       const outBox = h("div", { class: "tk-res gb-out" });

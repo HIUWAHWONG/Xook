@@ -67,7 +67,7 @@ test("tools are wired to the workbench, the lazy lib and the unit pills", () => 
 });
 
 test("changelog, version and Support button agree; no commercial names (the repo-wide scan in fcs-parser.test.js covers these files)", () => {
-  assert.match(JSON.parse(read("package.json")).version, /^6\.\d+\.\d+$/);
+  assert.match(JSON.parse(read("package.json")).version, /^\d+\.\d+\.\d+$/);
   const top = read("CHANGELOG.md").split("## 6.7.0")[0];
   for (const id of ["dilution", "serial-dilution", "centrifuge"]) assert.ok(top.includes("(#/" + id + ")"), id);
   for (const f of ["dilution-calculator.html", "serial-dilution-calculator.html", "centrifuge-calculator.html"]) assert.match(read(f), /Support Xook/);

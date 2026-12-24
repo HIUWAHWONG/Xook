@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.0.0 (2026-12-24)
+
+- The new [Plasmid Editor Workbench](#/plasmid-editor) opens GenBank and FASTA plasmids as tabs in one browser-only workspace: a circular or linear map with unique-cutter display and a stepped cut diagram for each enzyme, a dual-strand base editor with live translation that shifts features as you edit, auto-annotation of common elements, a digest with a simulated gel, restriction ligation, Gibson-style overlap primers, Golden Gate assembly, site-directed mutagenesis primers, primer-site scanning and Sanger .ab1 alignment. The plasmid map, restriction digest, cloning simulator, primer designer, Gibson and chromatogram tools each gained an understated &ldquo;Open in Full Plasmid Editor Workbench&rdquo; button that carries the current sequence across. The built-in demo plasmids are illustrative composites, not the published sequences, and the annotation library is unverified against reference records.
+
 ## 6.10.0 (2026-12-23)
 
 - The home page is now a quiet, monochrome workspace: one category row, a compact hero, two featured tools such as the [FCS flow cytometry analyzer](#/fcs-viewer), and uniform three-column cards with one 1.6px line icon per tool (22 tools gained an icon) and outline bookmarks for favorites. No version bump.

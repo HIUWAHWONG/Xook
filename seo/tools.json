@@ -311,7 +311,8 @@
   "related": [
    "transformation-efficiency",
    "cloning-sim",
-   "thermocycler-builder"
+   "thermocycler-builder",
+   "plasmid-editor"
   ],
   "guideTitle": "Designing Gibson overlaps",
   "guide": "<h3>The overlap, not the primer, is what matters</h3>\n<p><b>20&ndash;40 bp of homology</b>, with the overlap itself at <b>T<sub>m</sub> &ge; 48&nbsp;&deg;C</b>, is the usual\ntarget. Shorter overlaps anneal too weakly during the 50&nbsp;&deg;C incubation; much longer ones make expensive\nprimers without improving the join. GC-rich overlaps can be shorter; AT-rich regions need the full 40.</p>\n<h3>What makes an assembly fail</h3>\n<ul>\n<li><b>Repeats and homology elsewhere.</b> Two fragments sharing a terminator or a promoter sequence will assemble in\nthe wrong order. Check every junction against the whole construct, not just its neighbour.</li>\n<li><b>Uncut or singly cut vector.</b> Run a vector-only control through the assembly and transformation. If that plate\nhas colonies, your background is the vector, not the assembly.</li>\n<li><b>Too much DNA.</b> 0.02&ndash;0.5 pmol of fragments in total, with equimolar inserts and a 2&ndash;3 fold molar\nexcess of insert over vector for a two-piece assembly. More DNA gives more concatemer, not more clones.</li>\n<li><b>Hairpins at the junction.</b> The exonuclease chews back 5&prime; ends; a hairpin at the new end stalls the\nanneal.</li>\n</ul>\n<p>Check the annealing regions of each primer in the <a href=\"oligo-calculator\">primer &amp; oligo tool</a>, and linearise\nthe vector cleanly with help from <a href=\"restriction-calculator\">restriction digest</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: the upstream vector ends ...GGTACCGAGCTCGGATCC, the insert starts ATGGTGAGCAAGGGCGAGGAGCTG, and you want a 20 bp overlap plus a 24 bp annealing region.<br>Step 1: the forward primer is the last 20 bp of vector (ttggtaccgagctcggatcc) joined to the first 24 bp of insert, so 20 + 24 = 44 nt.<br>Step 2: the reverse primer is the reverse complement of the first 20 bp downstream plus the reverse complement of the insert's last 24 bp, also 44 nt. Both annealing regions come out at T<sub>m</sub> &asymp; 62.5&nbsp;&deg;C, inside the 5&nbsp;&deg;C window. Press Design Gibson Primers after loading.</p>\n<p><a href=\"#/gibson?1-upstream-vector-sequence=GCTAGCGTTTAAACTTAAGCTTGGTACCGAGCTCGGATCC&amp;1-upstream-vector-sequence-2=ATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAG&amp;1-upstream-vector-sequence-3=CTCGAGTCTAGAGGGCCCGTTTAAACCCGCTGATCAGCCT&amp;bp=20&amp;bp-2=24\">Load this example into the calculator &rarr;</a></p>"
@@ -386,7 +387,8 @@
   "guideTitle": "Drawing a map people can read",
   "guide": "<h3>Get the coordinates from the sequence, not the memory</h3>\n<p>Feature positions drift as a construct is passed around, and a map drawn from an out-of-date list is worse than no\nmap. Take the coordinates from the actual plasmid sequence, and keep position 1 where the vector's own numbering\nstarts so your map matches the supplier's.</p>\n<ul>\n<li><b>Mark strand.</b> A resistance marker or an origin drawn on the wrong strand misleads anyone designing primers\nfrom the map.</li>\n<li><b>Show the unique cutters only.</b> A map with every site is unreadable; the useful ones are those cutting once\nin the whole plasmid, which is what makes them a cloning site. Check with\n<a href=\"restriction-calculator\">restriction digest</a>.</li>\n<li><b>Include the total length in the title.</b> It is the first thing anyone checks against a gel.</li>\n<li><b>Keep feature names short</b> &mdash; AmpR, ori, CMV, EGFP. Long labels overlap on a circle and the map stops\nbeing glanceable.</li>\n</ul>\n<h3>Before you trust it</h3>\n<p>Verify the construct by sequencing across each junction, not just by a diagnostic digest: a digest confirms\nfragment sizes and says nothing about a frameshift at a join. For the insert mass to use in the ligation, see\n<a href=\"ligation-calculator\">DNA ligation</a>.</p>",
   "related": [
-   "cloning-sim"
+   "cloning-sim",
+   "plasmid-editor"
   ]
  },
  "protein-mw": {
@@ -474,7 +476,8 @@
   "related": [
    "lab-flow",
    "gel-sim",
-   "cloning-sim"
+   "cloning-sim",
+   "plasmid-editor"
   ],
   "guideTitle": "Getting a digest to go to completion",
   "guide": "<h3>Units, time and the 5&times; rule</h3>\n<p>One unit cuts 1 &micro;g of lambda DNA in 1 hour. Plasmids are not lambda: supercoiled DNA, methylated sites and\nsites near the end of a fragment all cut more slowly. <b>5&ndash;10 units per &micro;g for 1&ndash;2 hours</b> is the\nusual working figure, and a partial digest almost always means too little enzyme or too little time, not a bad site.</p>\n<h3>Double digests</h3>\n<ul>\n<li><b>Check both enzymes in the same buffer.</b> If no buffer gives both over about 50% activity, digest sequentially\nwith a clean-up in between, lower-salt enzyme first.</li>\n<li><b>Keep glycerol under 5%.</b> Enzyme is supplied in 50% glycerol, so the enzyme volume should stay under a tenth\nof the reaction. Above that, star activity &mdash; cutting at near-matching sites &mdash; starts to show.</li>\n<li><b>Mind the methylation.</b> Dam and Dcm methylation blocks a number of common enzymes on plasmid grown in standard\n<i>E. coli</i>; if a site refuses to cut, that is the first thing to check.</li>\n</ul>\n<h3>Cutting near an end</h3>\n<p>Most enzymes need several bases either side of their site to bind. A site six bases from the end of a PCR product may\nnot cut at all &mdash; add 6&ndash;10 bases of overhang to the primer, which the\n<a href=\"oligo-calculator\">primer &amp; oligo tool</a> will fold into the T<sub>m</sub>. For the ligation that follows,\n<a href=\"ligation-calculator\">DNA ligation</a> gives the insert mass.</p>\n<p>Check that the predicted fragments will actually separate in the <a href=\"gel-sim-calculator\">gel simulator</a> before you pour.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: a 65 bp circular plasmid with one EcoRI site (GAATTC) at position 7 and one BamHI site (GGATCC) at position 43.<br>Step 1: a single cut in a circle only opens it, so EcoRI alone or BamHI alone gives one linear 65 bp fragment.<br>Step 2: cutting with both, the fragments are the distance between the sites, 43 &minus; 7 = 36 bp, and the rest of the circle, 65 &minus; 36 = 29 bp. The table lists each enzyme's positions, so you subtract them yourself. Press Scan Sites after loading.</p>\n<p><a href=\"#/restriction?f1=GCTAGCGAATTCATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGATCCGCGGCCGCTAACTCGAG&amp;f2=circular&amp;f3=all\">Load this example into the calculator &rarr;</a></p>",
@@ -862,7 +865,8 @@
   "related": [
    "qpcr",
    "thermocycler-builder",
-   "sequence-converter"
+   "sequence-converter",
+   "plasmid-editor"
   ],
   "title": "Free PCR & qPCR Primer Designer Calculator (Tm, GC% & Dimer Check) | Xook",
   "description": "Design PCR and qPCR primers with nearest-neighbor Tm, GC content, and hairpin/dimer checks. Free browser-based lab tool—no login required.",
@@ -1189,7 +1193,8 @@
   "related": [
    "crispr-edit",
    "crispr",
-   "fcs-viewer"
+   "fcs-viewer",
+   "plasmid-editor"
   ],
   "method": "<p>The viewer reads the ABIF container that the sequencer writes: the base calls, the per-base Phred quality values, the peak positions and the four raw dye traces. Nothing is re-called; what you see are the instrument&#39;s own calls drawn over its own signal. A position is flagged as mixed when a second peak reaches a set fraction of the primary peak height.</p>",
   "faq": [
@@ -1639,7 +1644,7 @@
   "faq": [
    [
     "Is this a replacement for a full plasmid-design suite?",
-    "No. It rehearses one assembly of a vector and up to three inserts and shows the map, frame and expected gel. It does not hold a feature library, design primers for a whole project or save files."
+    "No. It rehearses one assembly of a vector and up to three inserts and shows the map, frame and expected gel. It does not hold a feature library or save files. For multi-construct editing, GenBank files and auto-annotation, use the Plasmid Editor Workbench (button on this page)."
    ],
    [
     "Does it work for HiFi, NEBuilder and In-Fusion?",
@@ -1658,7 +1663,8 @@
    "gibson",
    "restriction",
    "plasmid-map",
-   "gel-sim"
+   "gel-sim",
+   "plasmid-editor"
   ],
   "guideTitle": "Checking a clone before you build it",
   "guide": "<h3>What a simulation can and cannot catch</h3>\n<p>Most failed clonings fail on something visible in the sequence: an overlap too short to anneal, an insert that goes in backwards, a site that cuts twice, or a fusion shifted out of frame by one base. A simulation finds those in a minute. It cannot see secondary structure at a junction or a poor competent-cell batch, so it narrows the problem rather than guaranteeing the clone.</p>\n<ul>\n<li><b>Overlaps.</b> Keep <b>20&ndash;40 bp</b> with a T<sub>m</sub> of about 48&nbsp;&deg;C or more. Under 15 bp is flagged as likely to fail.</li>\n<li><b>Orientation.</b> Seamless fragments are placed by their ends, so a fragment that fits only reverse-complemented means your arms are on the wrong sides. With two different, incompatible enzymes the insert can only go in one way.</li>\n<li><b>Frame.</b> A tag or fusion partner needs the junction to be a multiple of three bases. Count the bases of any enzyme site between the two coding parts.</li>\n<li><b>Conflicting sites.</b> An enzyme that also cuts the insert or elsewhere in the backbone cuts the construct apart. Pick one that cuts once, with the <a href=\"restriction-calculator\">restriction digest</a> tool.</li>\n</ul>\n<h3>Choosing the verification</h3>\n<p>A colony PCR across the cloning site is quick: the positive clone gives a larger band than the empty vector. A diagnostic digest tells more, because the fragment pattern also reports orientation. Pick an enzyme that cuts once in the insert and once in the backbone, so the two orientations give different sizes. Sequencing across each junction is still the final check; see the <a href=\"gel-sim-calculator\">gel simulator</a> for how well two bands will separate.</p>\n<p>Design the overlap primers with <a href=\"gibson-calculator\">Gibson cloning primers</a> and draw a finished map with the <a href=\"plasmid-map-calculator\">plasmid map maker</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: a 716 bp linearised vector ending in a Kozak, ATG and His-tag, and an EGFP-like insert of 261 bp carrying 25 bp arms that match the vector ends.<br>Step 1: the arms overlap the vector, so they are counted once: 716 + 261 = 977 bp.<br>Step 2: the tag reads ATG to the insert in 30 bases, which is 10 codons, so the insert is in frame and the fusion is 96 amino acids to the stop codon. Press Load demo construct to see this on the map.</p>"
@@ -2310,6 +2316,58 @@
    "seq-tools",
    "oligo",
    "primer-designer"
+  ]
+ },
+ "plasmid-editor": {
+  "h1": "Plasmid Editor Workbench: Map, Annotate, Clone &amp; Align",
+  "title": "Plasmid Editor: GenBank Map, Cloning & Sanger | Xook",
+  "description": "Open GenBank or FASTA plasmids in your browser: circular map, base editor with translation, auto-annotation, digest gel, ligation, Gibson, Golden Gate, mutagenesis and Sanger .ab1 alignment.",
+  "methodTitle": "How the workbench works",
+  "method": "<p><b>Constructs and files.</b> Each tab holds one sequence with its features. GenBank files are read for the sequence, topology, feature types, labels, strands, <code>join()</code> and <code>complement()</code> locations and qualifiers, and are written back with the features and a colour qualifier, so a file round-trips. FASTA files open as bare sequences. Editing replaces a span with new bases and moves every feature that lies downstream; a feature that contains the edit is stretched or trimmed, and a feature the edit removes entirely is dropped and named in a notice.</p><p><b>Restriction sites.</b> Sites are searched on both strands, so enzymes with non-palindromic sites such as BsaI are found in either orientation. Each cut is stored as a top-strand position and a bottom-strand position, which gives the overhang (5&prime;, 3&prime; or blunt) and lets Type IIS enzymes cut outside their site. A fragment keeps its own sticky ends, and two ends ligate when they have the same kind of overhang with the same bases.</p><p><b>Auto-annotate.</b> DNA elements are matched on both strands by ungapped identity after a 12-mer seed, and coding elements and epitope tags are matched at the protein level in all six frames, so synonymous codon changes do not hide them. The library is a short list of common elements typed from published descriptions and has not been verified against reference records here; treat every hit as a suggestion to check against your own plasmid&rsquo;s record. Insertions and deletions inside an element are not tolerated.</p><p><b>Assembly.</b> Golden Gate cuts every part, discards pieces that still carry a site, and orders the rest by their four-base overhangs into one circle, reporting duplicate or palindromic overhangs. Homology assembly designs primers with an 18&ndash;25 bp overlap tail and an annealing part grown to about 58&nbsp;&deg;C. Mutagenesis changes the fewest bases of the chosen codon. Melting temperatures use the nearest-neighbour model at 50&nbsp;mM Na<sup>+</sup> and 250&nbsp;nM primer.</p><p><b>Sanger alignment.</b> The base calls are placed on the construct by shared 10-mers and aligned locally (match +2, mismatch &minus;3, gap &minus;4), on either strand and across the origin. This is a check of your own clone, not a variant caller.</p><p>Everything is an idealised rehearsal on exact sequence. It does not model methylation, star activity, enzyme efficiency, secondary structure or kit chemistry, so confirm real constructs by digest and sequencing.</p>",
+  "faq": [
+   [
+    "Does my sequence leave the browser?",
+    "No. Files are read, edited and aligned locally and nothing is uploaded. Tabs are not saved between visits, so export a GenBank file before you close the page."
+   ],
+   [
+    "Which files can I open and save?",
+    "GenBank (.gb, .gbk) and FASTA files open as tabs, several at once. You can save a GenBank file with the features, a FASTA file, and the map as SVG or PNG. The SVG and PNG carry a small, optional xook.uk credit line that you can switch off."
+   ],
+   [
+    "How reliable is the auto-annotation?",
+    "It matches a short built-in list of common promoters, markers, tags and origins. The element sequences were typed from published descriptions and have not been checked against reference records in this tool, so a hit is a suggestion and a missing hit does not mean the element is absent. Compare against your plasmid&rsquo;s own record before relying on a label."
+   ],
+   [
+    "Are the demo plasmids the real pUC19, pEGFP or lentiviral vectors?",
+    "No. They are illustrative composites assembled from the library elements and a neutral spacer so that every tool has something to work on. They are not the published sequences."
+   ],
+   [
+    "How does it decide whether two ends can be ligated?",
+    "Each fragment keeps its top and bottom cut positions. Two ends are compatible when both are 5&prime; overhangs or both are 3&prime; overhangs and the single-stranded bases are identical, or when both are blunt. BamHI and BglII fit each other; EcoRI and BamHI do not. A blunt join is flagged because it can go in either orientation."
+   ],
+   [
+    "Can it design a Golden Gate assembly?",
+    "It checks one you have designed. Give it a destination vector and the parts, choose BsaI, BsmBI, BbsI or SapI, and it cuts each, orders the pieces by overhang and tells you if an overhang is repeated, palindromic or does not close the circle. It does not choose overhangs for you."
+   ],
+   [
+    "Does the Sanger alignment replace sequence analysis software?",
+    "No. It aligns the base calls to your reference and shows the trace around each difference so you can judge whether it is real. It does not trim by quality, call variants or handle mixed templates."
+   ],
+   [
+    "Why is a feature missing after I deleted bases?",
+    "A feature that is fully inside the deleted span no longer exists, so it is removed and named in a notice. Undo restores it. Features that overlap the edit only partly are trimmed instead."
+   ]
+  ],
+  "guideTitle": "A short routine for checking a clone in silico",
+  "guide": "<p>The cheapest place to find a cloning mistake is on screen, before the primers are ordered or the gel is poured. This workbench keeps the steps in one place so that a sequence does not have to be pasted from tool to tool.</p><h3>Before you cut</h3><ul><li><b>Annotate first.</b> Auto-annotate marks the promoters, tags, markers and origin the library knows, so that you can see what a cut would damage. Treat the labels as a first pass and compare them with the plasmid&rsquo;s record.</li><li><b>Prefer unique cutters.</b> The default view shows enzymes that cut once. An enzyme that cuts twice removes a piece you may need, and it will not give a clean backbone.</li><li><b>Read the overhang.</b> Hover an enzyme for its stepped cut. Compatible-end enzymes such as BamHI and BglII leave the same four bases, which is useful for swapping a site and a hazard for directional cloning.</li></ul><h3>After you assemble</h3><ul><li><b>Check the junctions.</b> A restriction junction should rebuild the site you expect; a seamless junction should not carry a leftover site.</li><li><b>Check the frame.</b> The translation track shows the start codon and the first stop. A tag that is one base out of frame translates into a different protein, and it is the commonest silent error in an in-silico clone.</li><li><b>Plan the diagnostic digest.</b> Pick two enzymes that give fragments easy to tell apart on the virtual gel for both the empty and the correct construct.</li><li><b>Align the Sanger read.</b> Drop the .ab1 file on the Sanger tab and look at the trace at each reported difference before you decide the clone is wrong.</li></ul><h3>Worked example</h3><p class=\"worked\">Known: a 2,000 bp cloning vector with a single EcoRI site and a single BamHI site, and a 750 bp insert flanked by EcoRI at the left and BamHI at the right.<br>Step 1: cut both with EcoRI and BamHI. The vector gives a large backbone and a small stuffer; the insert gives a 750 bp piece with an EcoRI end on the left and a BamHI end on the right.<br>Step 2: ligate. The EcoRI overhang AATT and the BamHI overhang GATC each match only their own kind, so the insert fits in one orientation and the other orientation is reported as incompatible.<br>Step 3: the product is the backbone plus the 750 bp insert, circular, with GAATTC and GGATCC rebuilt at the two junctions. Open it in a new tab and run the digest to see the pattern you should expect on the gel.</p>",
+  "scenario": "<p>You have a 4 kb expression vector and an ORF you want to move into it. Open both as tabs, auto-annotate the vector, choose two enzymes that cut once, and send the ORF through the ligation wizard. If the ends do not fit, the wizard says which overhangs clash. If you would rather use overlaps, the Gibson wizard returns primers with overlap tails, and the Sanger tab checks the junctions against the read when the colonies come back.</p>",
+  "related": [
+   "plasmid-map",
+   "restriction",
+   "cloning-sim",
+   "primer-designer",
+   "gibson",
+   "ab1-viewer"
   ]
  }
 }

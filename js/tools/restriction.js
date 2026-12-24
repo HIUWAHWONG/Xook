@@ -17,7 +17,7 @@
     title: "Restriction digest",
     symbol: "Re",
     category: "Cloning & PCR",
-    needs: ["benchdiagrams", "gel", "cloningdiagrams"],
+    needs: ["benchdiagrams", "gel", "cloningdiagrams", "plasmidedit"],
     summary: "Find common restriction enzyme cut sites and predict linear or circular plasmid fragment sizes (bp).",
     keywords: "restriction enzyme digest cloning ecori bamhi hindiii xhoi bsai plasmid map fragments",
     render(root) {
@@ -39,6 +39,7 @@
       topo.el.classList.add("wb-hidefield");
       const topoPills = pills("Topology", [{ value: "circular", label: "Circular" }, { value: "linear", label: "Linear" }], (v) => { topo.select.value = v; run(); }, "wb-topo");
       const opts = D().ENZYMES.map((e) => ({ value: e[0], label: e[0] + " (" + e[1] + ")" }));
+      XK.plasmidEdit && XK.plasmidEdit.banner(root, () => ({ name: "restriction_sequence", seq: XK.seqClean(seqBox.value, { alphabet: "ACGT" }).seq, circular: topo.select.value === "circular", features: [] }));
       const enz1 = selectField({ label: "Enzyme 1", options: opts, value: "EcoRI", onChange: upd });
       const enz2 = selectField({ label: "Enzyme 2 (optional)", options: [{ value: "", label: "None (single digest)" }].concat(opts), value: "BamHI", onChange: upd });
       const mass = numberField({ label: "DNA mass", value: "1", units: { ng: 1, "µg": 1000 }, unit: "µg", onChange: upd });

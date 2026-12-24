@@ -10,6 +10,7 @@
     category: "Cloning & PCR",
     summary: "Draw publication-ready circular plasmid maps with directional gene features, promoters, and scale ticks.",
     keywords: "plasmid map vector diagram circular cloning promoter resistance png maker",
+    needs: ["plasmidedit"],
     render(root) {
       const T = XK.ui.theme();
       const nameIn = h("input", { value: "pLV-CMV-EGFP-Puro", oninput: () => draw() });
@@ -147,6 +148,19 @@
           alertBox
         ])
       ]));
+      // The map keeps features by position only; the editor opens with placeholder N bases of the same length so the features carry across.
+      XK.plasmidEdit && XK.plasmidEdit.banner(root, () => {
+        const total = Math.max(500, parseInt(sizeIn.value, 10) || 5000);
+        const features = [];
+        featBox.value.split(/\r?\n/).forEach((l) => {
+          const p = l.split(",").map((x) => x.trim());
+          const a = parseFloat(p[1]), b = parseFloat(p[2]);
+          if (p.length < 3 || !isFinite(a) || !isFinite(b)) return;
+          const s = Math.max(0, Math.min(total, Math.min(a, b))), e = Math.max(0, Math.min(total, Math.max(a, b)));
+          if (e > s) features.push({ type: "misc_feature", label: p[0], start: s, end: e, strand: p[3] === "-" ? -1 : 1, color: p[4] && /^#[0-9a-f]{6}$/i.test(p[4]) ? p[4] : "" });
+        });
+        return { name: nameIn.value || "plasmid", seq: "N".repeat(total), circular: true, features };
+      }, "This map has features but no sequence, so the editor opens with placeholder N bases of the same length. Paste the real sequence there.");
       draw();
     }
   });

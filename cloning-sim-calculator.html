@@ -27,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=bbedb28caa">
+  <link rel="stylesheet" href="css/app.css?v=837a31a57f">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"In-silico cloning simulator (Xook)","url":"https://xook.uk/cloning-sim-calculator","inLanguage":"en","keywords":"gibson assembly simulator in-silico cloning restriction ligation simulator colony pcr gel hifi in-fusion seamless cloning virtual cloning plasmid map reading frame frameshift junction overlap","description":"Assemble a vector and inserts on screen: Gibson, HiFi or In-Fusion overlap assembly or two-enzyme restriction ligation, with a plasmid map, reading-frame check, FASTA export and a virtual colony PCR or digest gel.","softwareVersion":"6.10.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything.","Simulations & workflows","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Simulations & workflows","item":"https://xook.uk/#cat-simulations-workflows"},{"@type":"ListItem","position":3,"name":"In-silico cloning simulator","item":"https://xook.uk/cloning-sim-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this a replacement for a full plasmid-design suite?","acceptedAnswer":{"@type":"Answer","text":"No. It rehearses one assembly of a vector and up to three inserts and shows the map, frame and expected gel. It does not hold a feature library, design primers for a whole project or save files."}},{"@type":"Question","name":"Does it work for HiFi, NEBuilder and In-Fusion?","acceptedAnswer":{"@type":"Answer","text":"Yes. They all join fragments through terminal homology, so the same overlap logic applies. The kit changes the reaction conditions, not the sequence that results."}},{"@type":"Question","name":"Why does it say my insert is in reverse orientation?","acceptedAnswer":{"@type":"Answer","text":"The overlaps match only when the fragment is reverse-complemented, or the insert carries its enzyme sites in the opposite order to the vector. Swap the arms or reverse-complement the insert before ordering."}},{"@type":"Question","name":"Is my sequence uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Everything runs in your browser and nothing leaves the page."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"In-silico cloning simulator (Xook)","url":"https://xook.uk/cloning-sim-calculator","inLanguage":"en","keywords":"gibson assembly simulator in-silico cloning restriction ligation simulator colony pcr gel hifi in-fusion seamless cloning virtual cloning plasmid map reading frame frameshift junction overlap","description":"Assemble a vector and inserts on screen: Gibson, HiFi or In-Fusion overlap assembly or two-enzyme restriction ligation, with a plasmid map, reading-frame check, FASTA export and a virtual colony PCR or digest gel.","softwareVersion":"7.0.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything.","Simulations & workflows","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Simulations & workflows","item":"https://xook.uk/#cat-simulations-workflows"},{"@type":"ListItem","position":3,"name":"In-silico cloning simulator","item":"https://xook.uk/cloning-sim-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this a replacement for a full plasmid-design suite?","acceptedAnswer":{"@type":"Answer","text":"No. It rehearses one assembly of a vector and up to three inserts and shows the map, frame and expected gel. It does not hold a feature library or save files. For multi-construct editing, GenBank files and auto-annotation, use the Plasmid Editor Workbench (button on this page)."}},{"@type":"Question","name":"Does it work for HiFi, NEBuilder and In-Fusion?","acceptedAnswer":{"@type":"Answer","text":"Yes. They all join fragments through terminal homology, so the same overlap logic applies. The kit changes the reaction conditions, not the sequence that results."}},{"@type":"Question","name":"Why does it say my insert is in reverse orientation?","acceptedAnswer":{"@type":"Answer","text":"The overlaps match only when the fragment is reverse-complemented, or the insert carries its enzyme sites in the opposite order to the vector. Swap the arms or reverse-complement the insert before ordering."}},{"@type":"Question","name":"Is my sequence uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Everything runs in your browser and nothing leaves the page."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/cloning-sim");</script>
 </head>
@@ -45,7 +45,7 @@
     <h3>How the assembly is simulated</h3>
     <p><b>Seamless assembly.</b> Each fragment is joined to the growing construct where its start exactly matches the end of the construct over 12&ndash;80 bp, the longest match winning, and tried both as written and reverse-complemented. The last fragment must overlap the start of the vector to close the circle. Overlap T<sub>m</sub> uses the nearest-neighbour model at 50&nbsp;mM Na<sup>+</sup> and 250&nbsp;nM.</p><p><b>Restriction ligation.</b> Both enzymes cut the vector once and the larger piece is the backbone. The insert is cut between the same two sites, reverse-complemented if its sites run the other way, and joined where the sticky ends are complementary.</p><p><b>Reading frame.</b> Translation runs from the start codon you give, or from the nearest upstream ATG that reads into the insert, to its first stop codon.</p><p>This is a rehearsal on exact matches and theoretical cut sites. It does not model secondary structure, methylation, star activity or kit efficiency, so confirm real constructs by sequencing the junctions.</p>
     <h3>Is this a replacement for a full plasmid-design suite?</h3>
-    <p>No. It rehearses one assembly of a vector and up to three inserts and shows the map, frame and expected gel. It does not hold a feature library, design primers for a whole project or save files.</p>
+    <p>No. It rehearses one assembly of a vector and up to three inserts and shows the map, frame and expected gel. It does not hold a feature library or save files. For multi-construct editing, GenBank files and auto-annotation, use the Plasmid Editor Workbench (button on this page).</p>
     <h3>Does it work for HiFi, NEBuilder and In-Fusion?</h3>
     <p>Yes. They all join fragments through terminal homology, so the same overlap logic applies. The kit changes the reaction conditions, not the sequence that results.</p>
     <h3>Why does it say my insert is in reverse orientation?</h3>
@@ -72,7 +72,7 @@
     <h2>More simulations &amp; workflows tools</h2>
     <p><a href="gel-sim-calculator">Agarose &amp; SDS-PAGE gel simulator</a> · <a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="biochem-sim-calculator">Biochem equation visualizer</a> · <a href="hardware-bridge-calculator">Hardware bridge console</a> · <a href="liquid-class-tuner-calculator">Liquid class tuner</a> · <a href="plate-map-designer-calculator">Plate map designer</a> · <a href="plate-reader-analyzer-calculator">Plate reader analyzer</a> · <a href="robot-protocol-compiler-calculator">Robot protocol compiler</a> · <a href="crispr-edit-calculator">Sanger CRISPR editing analyzer</a> · <a href="thermocycler-builder-calculator">Thermocycler profile builder</a> · <a href="lab-flow-calculator">Wet-lab flow simulator</a></p>
     <h2>Often used with</h2>
-    <p><a href="gibson-calculator">Gibson cloning primers</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="gel-sim-calculator">Agarose &amp; SDS-PAGE gel simulator</a></p>
+    <p><a href="gibson-calculator">Gibson cloning primers</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="gel-sim-calculator">Agarose &amp; SDS-PAGE gel simulator</a> · <a href="plasmid-editor-calculator">Plasmid editor workbench</a></p>
   </article>
 
   <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
@@ -90,47 +90,48 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=bbedb28caa"></script>
-  <script src="js/lib/units.js?v=bbedb28caa"></script>
-  <script src="js/lib/legacy-keys.js?v=bbedb28caa"></script>
-  <script src="js/lib/bench-log.js?v=bbedb28caa"></script>
-  <script src="js/lib/bench-mode.js?v=bbedb28caa"></script>
-  <script src="js/lib/bench.js?v=bbedb28caa"></script>
-  <script src="js/lib/command-palette.js?v=bbedb28caa"></script>
-  <script src="js/lib/feedback.js?v=bbedb28caa"></script>
-  <script src="js/lib/guardrails.js?v=bbedb28caa"></script>
-  <script src="js/lib/guided-tour.js?v=bbedb28caa"></script>
-  <script src="js/lib/labdata.js?v=bbedb28caa"></script>
-  <script src="js/lib/methods-cite.js?v=bbedb28caa"></script>
-  <script src="js/lib/nucleic.js?v=bbedb28caa"></script>
-  <script src="js/lib/onboarding.js?v=bbedb28caa"></script>
-  <script src="js/lib/pipe-payloads.js?v=bbedb28caa"></script>
-  <script src="js/lib/pipe-units.js?v=bbedb28caa"></script>
-  <script src="js/lib/pipe.js?v=bbedb28caa"></script>
-  <script src="js/lib/plate.js?v=bbedb28caa"></script>
-  <script src="js/lib/qr.js?v=bbedb28caa"></script>
-  <script src="js/lib/quick-guide.js?v=bbedb28caa"></script>
-  <script src="js/lib/seq.js?v=bbedb28caa"></script>
-  <script src="js/lib/share.js?v=bbedb28caa"></script>
-  <script src="js/lib/site-config.js?v=bbedb28caa"></script>
-  <script src="js/lib/solutions.js?v=bbedb28caa"></script>
-  <script src="js/lib/star-counts.js?v=bbedb28caa"></script>
-  <script src="js/lib/testimonials.js?v=bbedb28caa"></script>
-  <script src="js/lib/tour-content.js?v=bbedb28caa"></script>
-  <script src="js/lib/tubes.js?v=bbedb28caa"></script>
-  <script src="js/ui.js?v=bbedb28caa"></script>
-  <script src="js/icons.js?v=bbedb28caa"></script>
-  <script src="js/ads.js?v=bbedb28caa"></script>
-  <script src="js/store.js?v=bbedb28caa"></script>
-  <script src="js/tools-manifest.js?v=bbedb28caa"></script>
+  <script src="js/version.js?v=837a31a57f"></script>
+  <script src="js/lib/units.js?v=837a31a57f"></script>
+  <script src="js/lib/legacy-keys.js?v=837a31a57f"></script>
+  <script src="js/lib/bench-log.js?v=837a31a57f"></script>
+  <script src="js/lib/bench-mode.js?v=837a31a57f"></script>
+  <script src="js/lib/bench.js?v=837a31a57f"></script>
+  <script src="js/lib/command-palette.js?v=837a31a57f"></script>
+  <script src="js/lib/feedback.js?v=837a31a57f"></script>
+  <script src="js/lib/guardrails.js?v=837a31a57f"></script>
+  <script src="js/lib/guided-tour.js?v=837a31a57f"></script>
+  <script src="js/lib/labdata.js?v=837a31a57f"></script>
+  <script src="js/lib/methods-cite.js?v=837a31a57f"></script>
+  <script src="js/lib/nucleic.js?v=837a31a57f"></script>
+  <script src="js/lib/onboarding.js?v=837a31a57f"></script>
+  <script src="js/lib/pipe-payloads.js?v=837a31a57f"></script>
+  <script src="js/lib/pipe-units.js?v=837a31a57f"></script>
+  <script src="js/lib/pipe.js?v=837a31a57f"></script>
+  <script src="js/lib/plate.js?v=837a31a57f"></script>
+  <script src="js/lib/qr.js?v=837a31a57f"></script>
+  <script src="js/lib/quick-guide.js?v=837a31a57f"></script>
+  <script src="js/lib/seq.js?v=837a31a57f"></script>
+  <script src="js/lib/share.js?v=837a31a57f"></script>
+  <script src="js/lib/site-config.js?v=837a31a57f"></script>
+  <script src="js/lib/solutions.js?v=837a31a57f"></script>
+  <script src="js/lib/star-counts.js?v=837a31a57f"></script>
+  <script src="js/lib/testimonials.js?v=837a31a57f"></script>
+  <script src="js/lib/tour-content.js?v=837a31a57f"></script>
+  <script src="js/lib/tubes.js?v=837a31a57f"></script>
+  <script src="js/ui.js?v=837a31a57f"></script>
+  <script src="js/icons.js?v=837a31a57f"></script>
+  <script src="js/ads.js?v=837a31a57f"></script>
+  <script src="js/store.js?v=837a31a57f"></script>
+  <script src="js/tools-manifest.js?v=837a31a57f"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=bbedb28caa"></script>
-  <script src="js/lib/figui.js?v=bbedb28caa"></script>
-  <script src="js/lib/gel-physics.js?v=bbedb28caa"></script>
-  <script src="js/lib/cloning.js?v=bbedb28caa"></script>
-  <script src="js/tools/cloning-sim.js?v=bbedb28caa"></script>
+  <script src="js/lib/plot.js?v=837a31a57f"></script>
+  <script src="js/lib/figui.js?v=837a31a57f"></script>
+  <script src="js/lib/gel-physics.js?v=837a31a57f"></script>
+  <script src="js/lib/cloning.js?v=837a31a57f"></script>
+  <script src="js/lib/plasmid-edit.js?v=837a31a57f"></script>
+  <script src="js/tools/cloning-sim.js?v=837a31a57f"></script>
 
-  <script src="js/app.js?v=bbedb28caa"></script>
+  <script src="js/app.js?v=837a31a57f"></script>
 </body>
 </html>
