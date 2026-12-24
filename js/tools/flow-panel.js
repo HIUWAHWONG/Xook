@@ -47,8 +47,8 @@
 
       const rowsHost = h("div", { class: "fp-rows" });
       const stage = h("div", { class: "fig-stage" });
-      const notes = h("div");
-      const check = h("div", { class: "card" });
+      const notes = h("div", { class: "fp-notes" });
+      const check = h("div", { class: "card fp-check" });
       const dyeInfo = h("details", { class: "card" });
 
       const opts = () => ({ yg: !!st.yg, overrides: st.overrides });

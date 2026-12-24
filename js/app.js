@@ -714,7 +714,7 @@
       !q && filter === "all" ? h("aside", { class: "support-banner", "aria-label": "Support Xook" },
         h("p", null, h("strong", null, "Xook is 100% free, browser-local, and open-methodology \u2014 zero uploads, zero paywalls."),
           " If these tools save you hours at the bench, help keep Xook independent."),
-        h("a", { class: "support-pill support-pill-lg", href: (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook", target: "_blank", rel: "noopener noreferrer" }, "Buy Xook a Coffee on Ko-fi \u2192")) : null,
+        h("a", { class: "support-pill support-pill-lg", href: (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook", target: "_blank", rel: "noopener noreferrer" }, "Support Xook on Ko-fi \u2192")) : null,
       XK.ads && XK.ads.slot("home"),
       pageInfo(null),
       // Curated testimonials sit just above the footer, only on the unfiltered home page.

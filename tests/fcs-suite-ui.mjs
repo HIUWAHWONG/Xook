@@ -33,7 +33,7 @@ try {
   await page.goto(base + "/fcs-viewer-calculator.html");
   await page.getByRole("button", { name: "Demo: PBMC + FMO (simulated)" }).click();
   await page.waitForSelector(".fcs-strip .fcs-chip, .fcs-strip button", { timeout: 15000 }).catch(() => {});
-  const modes = page.locator(".fcs-modebar .fcs-tab");
+  const modes = page.locator(".fcs-modebar .fcs-mode");
   await page.getByRole("button", { name: "Auto Gates" }).first().click();
   await page.waitForTimeout(500);
   const gateNames = async () => (await page.locator(".fcs-crumb").allTextContents()).join("|");
@@ -112,7 +112,7 @@ try {
     await b.click();
     await p2.waitForTimeout(1500);
     ok(/fcs-viewer/.test(p2.url()), name + " button navigates to the workbench");
-    const active = await p2.locator(".fcs-modebar .fcs-tab.is-on").textContent().catch(() => "");
+    const active = await p2.locator(".fcs-modebar .fcs-mode.is-on").textContent().catch(() => "");
     ok(name === "panel" ? /Panel/.test(active) : /MFI/.test(active), name + " hand-over selects its mode (" + active + ")");
     await p2.close();
   }

@@ -4095,7 +4095,7 @@
         const url = (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook";
         return h("div", { class: "support-card" + (compact ? " support-card-sm" : "") },
           h("span", null, compact ? "Saved time on a figure or panel? " : "Saved time on a figure or panel? Xook is free and runs locally in your browser. "),
-          h("a", { href: url, target: "_blank", rel: "noopener noreferrer", title: "Support Xook on Ko-fi" }, "Buy Xook a Coffee \u2192"));
+          h("a", { href: url, target: "_blank", rel: "noopener noreferrer", title: "Support Xook on Ko-fi" }, "Support Xook on Ko-fi \u2192"));
       }
       const exportBar = F.exportBar(exportSvg, "fcs-plot", [], { source: () => sourceData() });
       exportBar.classList.add("fcs-loaded-only");
@@ -4346,7 +4346,7 @@
       // ---------- suite mode bar: Analyze FCS / Panel & Spillover / MFI & Stain Index (js/lib/fcs-suite.js) ----------
       // Switching only hides and shows; samples, gates, compensation and every other state live in this closure.
       state.suiteMode = "analyze";
-      const modeBar = h("div", { class: "fcs-tabs fcs-modebar", role: "tablist", "aria-label": "Workbench mode" });
+      const modeBar = h("div", { class: "fcs-modebar", role: "tablist", "aria-label": "Workbench mode" });
       const modeBtns = {}, modeHosts = {}, modeViews = {};
       const suiteBox = h("div", { class: "fcs-suite" });
       let panelUndo = null;   // snapshot taken by the last "Apply Panel & Matrix to FCS"
@@ -4388,28 +4388,31 @@
       function setMode(m) {
         state.suiteMode = m;
         Object.keys(modeBtns).forEach((k) => { modeBtns[k].classList.toggle("is-on", k === m); modeBtns[k].setAttribute("aria-selected", k === m ? "true" : "false"); });
-        tabBar.hidden = m !== "analyze"; wrapEl.hidden = m !== "analyze"; suiteBox.hidden = m === "analyze";
+        analyzeBox.hidden = m !== "analyze"; suiteBox.hidden = m === "analyze";
         if (m === "analyze") { refreshAll(); return; }
         if (!modeViews[m]) modeViews[m] = m === "panel" ? XK.fcsSuite.mountPanel(modeHosts[m], suiteCtx) : XK.fcsSuite.mountMfi(modeHosts[m], suiteCtx);
         else modeViews[m].refresh();
         Object.keys(modeHosts).forEach((k) => { modeHosts[k].hidden = k !== m; });
       }
       [["analyze", "Analyze FCS"], ["panel", "Panel & Spillover"], ["mfi", "MFI & Stain Index"]].forEach(([k, label]) => {
-        const b = h("button", { type: "button", class: "fcs-tab" + (k === "analyze" ? " is-on" : ""), role: "tab", "aria-selected": k === "analyze" ? "true" : "false" }, label);
+        const b = h("button", { type: "button", class: "fcs-mode" + (k === "analyze" ? " is-on" : ""), role: "tab", "aria-selected": k === "analyze" ? "true" : "false" }, label);
         b.addEventListener("click", () => setMode(k));
         modeBtns[k] = b; modeBar.appendChild(b);
         if (k !== "analyze") { modeHosts[k] = h("div", { class: "fcs-suite-view", hidden: "" }); suiteBox.appendChild(modeHosts[k]); }
       });
       suiteBox.hidden = true;
+      // Everything that belongs to Analyze FCS (workspace tabs, plot area, Batch statistics, export bar) lives in one box,
+      // so the Panel and MFI views never show FCS batch tables.
+      const analyzeBox = h("div", { class: "fcs-analyze" });
       root.appendChild(modeBar);
-      root.appendChild(tabBar);
-      const wrap = F.frame(root, {
+      root.appendChild(analyzeBox);
+      analyzeBox.appendChild(tabBar);
+      const wrap = F.frame(analyzeBox, {
         controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, previewCard, panes.models, panes.fit, panes.cluster, panes.studio, quickActions, supportStrip(true))],
         stage: [stripWrap, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox],
         below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, supportStrip(false), fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
       });
       wrap.classList.add("fcs-wrap");
-      const wrapEl = wrap;
       root.appendChild(suiteBox);
       // Hand-over from the stand-alone Panel or MFI page (the "Open in Integrated FCS Workbench" buttons).
       const piped = XK.consumePipe && XK.consumePipe("fcs-viewer", root);

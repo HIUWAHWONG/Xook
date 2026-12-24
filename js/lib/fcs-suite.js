@@ -299,9 +299,10 @@
 
     const importBtn = h("button", { type: "button", class: "btn" }, "Import from Loaded FCS");
     importBtn.addEventListener("click", importFromFcs);
+    host.classList.add("fcs-split", "fcs-split-panel");
     host.append(
       h("div", { class: "card fcs-suite-card" },
-        h("p", { class: "fig-hint" }, "Plan a panel before the experiment, or read the fluorophores and $SPILLOVER matrix of the sample you have loaded. Everything below is the stand-alone panel tool; your FCS samples and gates stay as they are."),
+        h("p", { class: "fig-hint" }, "Plan a panel, or read the fluorophores and $SPILLOVER matrix of the loaded sample. Your FCS samples and gates stay as they are."),
         h("p", { class: "tally-actions" }, importBtn), status),
       panelHost, applyHost);
     mountTool();
@@ -360,7 +361,7 @@
     function compute() {
       out.textContent = ""; lastRows = [];
       const tubes = ctx.tubes();
-      if (!tubes.length) { out.appendChild(h("p", { class: "fig-hint" }, "No FCS sample is loaded. Enter the values by hand in the calculator below, or load a sample in Analyze FCS.")); return; }
+      if (!tubes.length) { out.appendChild(h("p", { class: "fig-hint" }, "No FCS sample is loaded. Enter the values by hand in the inputs, or load a sample in Analyze FCS.")); return; }
       if (!posSel.value || !chSel.value) { out.appendChild(h("p", { class: "fig-hint" }, "Draw a gate for the positive population in Analyze FCS, then pick it here.")); return; }
       if (negSel.value === posSel.value) { out.appendChild(h("p", { class: "fig-error" }, "Choose a different negative population.")); return; }
       const rows = [];
@@ -398,14 +399,26 @@
     }
     [posSel, negSel, chSel, statSel].forEach((s) => s.addEventListener("change", compute));
 
-    host.append(
-      h("div", { class: "card fcs-suite-card" },
+    host.classList.add("fcs-split", "fcs-split-mfi");
+    const pickCard = h("div", { class: "card fcs-suite-card" },
         h("strong", { style: "display:block;margin-bottom:.4rem" }, "Populate from active FCS gates"),
-        h("p", { class: "fig-hint" }, "Pick a positive and a negative population and a fluorescence channel: every loaded sample is measured on the same gates (per-sample gate overrides apply). Without a sample, use the calculator below."),
+        h("p", { class: "fig-hint" }, "Pick a positive and a negative population and a fluorescence channel: every loaded sample is measured on the same gates (per-sample gate overrides apply). Without a sample, use the manual inputs."),
         h("div", { class: "fcs-suite-grid" }, field("Positive population", posSel), field("Negative population", negSel), field("Channel", chSel), field("MFI statistic", statSel)),
-        note, out),
-      calcHost);
-    ensureTool(MFI).then((def) => def.render(calcHost))
+        note);
+    // Two panes: selectors and manual inputs on the left; live Stain Index, fold change, S/N and the per-sample table on the right.
+    const outCard = h("div", { class: "card fcs-suite-card fcs-mfi-out" }, out);
+    const left = h("div", { class: "fcs-split-l" }, pickCard), right = h("div", { class: "fcs-split-r" });
+    right.appendChild(outCard);
+    host.append(left, right, calcHost);
+    ensureTool(MFI).then((def) => {
+      def.render(calcHost);
+      const grab = (sel) => calcHost.querySelector(sel);
+      const inputs = grab("section.inputs"), result = grab("section.result-card"), method = grab("details.method");
+      if (inputs) left.appendChild(inputs);
+      if (result) right.insertBefore(result, outCard);
+      if (method) right.appendChild(method);
+      calcHost.remove();
+    })
       .catch((e) => calcHost.appendChild(h("p", { class: "fig-error" }, e.message)));
     refresh();
     return {
