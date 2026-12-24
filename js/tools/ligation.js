@@ -100,6 +100,11 @@
             primaryValue = U.fmt(insertMass) + " ng (" + U.fmt(volUl) + " µL)";
           }
 
+          const methods = () => XK.methodsCite.build(() => [
+            "Ligation reactions were set up at an insert-to-vector molar ratio of " + U.fmt(r) + ":1, using " + U.fmt(vm) + " ng of a " + U.fmt(vl) + " bp vector and "
+              + U.fmt(insertMass) + " ng of a " + U.fmt(il) + " bp insert (mass calculated from the lengths, assuming an average of " + D().BP_MASS + " g/mol per base pair of double-stranded DNA) in a total volume of "
+              + U.fmt(tv) + " \u00b5L with 1\u00d7 T4 DNA ligase buffer and ligase. The ligase, its units and the incubation were [ligase, units, temperature and time].",
+          ]);
           const alerts = [];
           if (!isNaN(ic) && ic > 0) alerts.push(XK.benchAlerts.pipette(insertMass / ic, "The insert volume"));
           if (!isNaN(vc) && vc > 0) alerts.push(XK.benchAlerts.pipette(vm / vc, "The vector volume"));
@@ -136,6 +141,7 @@
               + (!isNaN(ic) && ic > 0 ? "; volume = " + U.fmt(insertMass) + " ng / " + U.fmt(ic) + " ng/uL = "
                 + U.fmt(insertMass / ic) + " uL" : ""),
             alerts: alerts.filter(Boolean),
+            methods,
           };
         });
       }

@@ -209,6 +209,14 @@
         const fBar = XK.formulaBar("Standard curve: " + equation + " (r2 = " + P.fmtVal(curve.r2, 5) + ", " + pts.length + " standards); "
           + "unknown = (reading - intercept) / slope x dilution " + dil);
         if (fBar) readout.appendChild(fBar);
+        const mRow = XK.methodsCite.row();
+        mRow.set(() => XK.methodsCite.build(() => [
+          "A standard curve of " + pts.length + " concentrations" + (offset ? " (blank-subtracted using the mean of the zero standard)" : "") + " was fitted to all individual readings by "
+            + (st.fit === "4pl" ? "nonlinear least squares with a four-parameter logistic model" : "ordinary least squares with a straight line") + " (" + equation.replace(/\s+/g, " ") + "; r\u00b2 = " + P.fmtVal(curve.r2, 4) + "). "
+            + (unknowns.length ? "Unknown concentrations were read off the inverse of the fit" + (dil !== 1 ? " and multiplied by the dilution factor " + dil : "") + "; " + nOut + " of " + unknowns.length + " lay outside the range of the standards and are extrapolations. " : ""),
+          "The assay and instrument were [assay, wavelength or detection, instrument].",
+        ]));
+        readout.appendChild(mRow.el);
         if (unknowns.length) {
           readout.appendChild(h("div", { class: "table-wrap", style: "margin-top:12px" }, h("table", null,
             h("thead", null, h("tr", null, h("th", null, "Sample"), h("th", null, "Reading"), h("th", null, "Concentration"))),

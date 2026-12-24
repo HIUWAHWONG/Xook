@@ -114,6 +114,11 @@
             formula: "Mix per tube = " + components.filter((c) => c.perRxn > 0).map((c) => U.fmt(c.perRxn)).join(" + ")
               + " = " + U.fmt(r.mixPerRxn) + " uL; master mix = " + U.fmt(r.mixPerRxn) + " uL x "
               + U.fmt(r.reactionsWithExtra) + " = " + U.fmt(r.mixTotal) + " uL",
+            methods: () => XK.methodsCite.build(() => [
+              "PCR master mix for " + n.value() + " reactions of " + U.fmt(rxn.value()) + " \u00b5L each was prepared with " + (extra.value() || 0) + "% overage (" + U.fmt(r.reactionsWithExtra)
+                + " reaction equivalents). Per reaction: " + r.rows.filter((x) => x.perRxn > 0).map((x) => U.fmt(x.perRxn) + " \u00b5L " + x.name.replace(/\s*\(.*$/, "")).join(", ")
+                + (r.templateVolume > 0 ? "; " + U.fmt(r.templateVolume) + " \u00b5L template was added to each tube" : "") + ". The polymerase, primers and cycling conditions were [polymerase, primer sequences, thermocycler program].",
+            ]),
             alerts: [
               ...r.rows.map((x) => XK.benchAlerts.pipette(x.perRxn, x.name)),
               XK.benchAlerts.pipette(r.templateVolume, "The template"),

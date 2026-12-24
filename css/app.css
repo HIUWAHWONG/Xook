@@ -3049,3 +3049,15 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
   .tk-r > .field { min-width: 0; }
 }
 .qpcr-eff[hidden], .qpcr-fields > [hidden], .qpcr-eff > [hidden] { display: none; }
+
+/* Tube label sheet (Print Labels PDF) */
+.tubes-head .tube-print { margin-left: auto; flex-shrink: 0; white-space: nowrap; }
+.tubes-head .tube-print:hover:not(:disabled) { border-color: var(--accent, currentColor); color: inherit; }
+.tubes-head .tube-print:disabled { opacity: .5; cursor: default; }
+.tubes-labelopts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; padding: 4px 0 2px; }
+.tube-label-select { font: inherit; font-size: 11.5px; min-height: 24px; max-width: 100%; border: 1px solid var(--field-line); border-radius: 6px; background: var(--field-bg, transparent); color: inherit; padding: 0 4px; }
+
+/* Session draft bar */
+.draft-bar .pipe-text::before { content: none; }
+.draft-bar { flex-wrap: wrap; min-width: 0; }
+.draft-bar .draft-restore { min-height: 26px; padding: 0 10px; font-size: 12px; flex-shrink: 0; white-space: nowrap; }

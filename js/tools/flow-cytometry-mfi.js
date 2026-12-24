@@ -73,6 +73,11 @@
             text: "A cell-to-bead ratio of " + U.fmt(c / b, 4) + " means almost no beads were collected, so the "
               + "concentration rests on a handful of events. Add beads, or collect longer." });
           return { primary: { label: "Staining index", value: U.fmt(si, 3) }, rows,
+            methods: () => XK.methodsCite.build(() => [
+              "Marker separation was expressed as a staining index, SI = (MFI positive \u2212 MFI negative) / (2 \u00d7 SD of the negative population) = (" + U.fmt(pos, 4) + " \u2212 " + U.fmt(neg, 4) + ") / (2 \u00d7 " + U.fmt(sd, 4) + ") = " + U.fmt(si, 3)
+                + (neg > 0 ? ", with a fold change in median fluorescence intensity of " + U.fmt(pos / neg, 3) + ". " : ". ")
+                + "Values were taken from [instrument, gating strategy and statistic (median or geometric mean)] and were entered by hand; this tool did not read the acquisition files.",
+            ]),
             formula: "SI = (" + U.fmt(pos, 4) + " - " + U.fmt(neg, 4) + ") / (2 x " + U.fmt(sd, 4) + ") = "
               + U.fmt(si, 3)
               + (isFinite(c) && isFinite(b) && isFinite(bc) && b > 0 && bc > 0

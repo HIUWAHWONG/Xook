@@ -83,7 +83,7 @@
   // served from an old cache. A library missing from it is a tool that cannot open (see sw.js).
   const LIBS = XK.libs || { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
     grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js",
-    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", qpcrfold: "js/lib/qpcr-fold.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsfigure: "js/lib/fcs-figure.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js", workflowsuite: "js/lib/workflow-suite.js", assay: "js/lib/assay-suite.js", panelassay: "js/lib/panel-assay.js", synergy: "js/lib/synergy.js", panelsynergy: "js/lib/panel-synergy.js" };
+    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", qpcrfold: "js/lib/qpcr-fold.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsfigure: "js/lib/fcs-figure.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js", workflowsuite: "js/lib/workflow-suite.js", assay: "js/lib/assay-suite.js", panelassay: "js/lib/panel-assay.js", synergy: "js/lib/synergy.js", panelsynergy: "js/lib/panel-synergy.js", labelpdf: "js/lib/label-pdf.js" };
   const scripts = {};
   function loadScript(src) {
     if (scripts[src]) return scripts[src];
@@ -764,7 +764,7 @@
     const actions = h("div", { class: "tool-actions" },
       favButton(t.id, true),
       actionBtn(ICON.link, "Copy Result & Link", "Copy the result and a link that reopens this tool with your current inputs", () => copyLink(t, body), "copy-link"),
-      t.remember === false ? null : actionBtn(ICON.reset, "Reset", "Restore the default inputs", () => { prefs.del("inputs." + t.id); renderTool(t, body, null); toast("Inputs reset"); }),
+      t.remember === false ? null : actionBtn(ICON.reset, "Reset", "Restore the default inputs", () => { prefs.del("inputs." + t.id); if (XK.sessionDraft) XK.sessionDraft.clear(t.id); renderTool(t, body, null); toast("Inputs reset"); }),
       actionBtn(ICON.print, "Print", "Print or save as PDF", () => window.print()));
     const related = tools.filter((x) => x.category === t.category && x.id !== t.id).slice(0, 4);
     const page = h("div", { class: "page tool" },
@@ -841,6 +841,7 @@
     if (packed && !piping) sharedHit = applyShared(body, packed);
     if (t.remember === false) {
       if (sharedHit) announceShared(body);
+      wireDraft(t, body, true, false);   // such a tool keeps its own state; only the leave-page guard applies
       return;
     }
     const legacy = shared && Array.isArray(shared.v) ? shared : null;
@@ -853,7 +854,62 @@
     const save = () => { clearTimeout(timer); timer = setTimeout(() => prefs.set("inputs." + t.id, readState(fieldsOf(body))), 250); };
     body.addEventListener("input", save);
     body.addEventListener("change", save);
+    wireDraft(t, body, !!(link && (link.state || (link.values && link.values.size))) || piping || sharedHit, true);
   }
+
+  // ---------- session draft: tables and pasted data survive a refresh; leaving with unrecoverable edits warns ----------
+  const guardState = { body: null, dirty: false, hasFile: false, saved: true, flush: null };
+  const draftNow = (body) => ({ f: shareValues(body), g: ((XK.grid && XK.grid.live) || []).map((g) => g.value) });
+  function wireDraft(t, body, arrivedWithState, keepDraft) {
+    const SD = XK.sessionDraft;
+    if (!SD) return;
+    Object.assign(guardState, { body, dirty: false, hasFile: false, saved: true });
+    const now = () => draftNow(body);
+    // Offer the previous session, unless this page was opened by a link or a hand-over that carries its own data.
+    // Grids register while the tool renders, so the comparison is made once the first paint is done.
+    if (!arrivedWithState) {
+      setTimeout(() => {
+        if (activeBody !== body) return;
+        const d = SD.load(t.id);
+        if (!d || !SD.differs(d, now())) return;
+        const bar = h("div", { class: "pipe-bar draft-bar", role: "status" },
+          h("span", { class: "pipe-text" }, "A previous session of this tool was saved on this device."));
+        const restore = h("button", { type: "button", class: "btn btn-primary draft-restore" }, "Restore Previous Session");
+        const drop = h("button", { type: "button", class: "pipe-x", "aria-label": "Dismiss", title: "Dismiss and forget it" }, "\u00d7");
+        restore.addEventListener("click", () => { applyShared(body, d); bar.remove(); toast("Previous session restored"); });
+        drop.addEventListener("click", () => { SD.clear(t.id); bar.remove(); });
+        bar.append(restore, drop);
+        body.insertBefore(bar, body.firstChild);
+      }, 0);
+    }
+    let timer = null;
+    const store = () => {
+      if (activeBody !== body) return;        // another step of a suite has taken over the page
+      guardState.saved = SD.save(t.id, SD.snapshot(now().f, now().g));
+    };
+    const later = () => { clearTimeout(timer); timer = setTimeout(store, 600); };
+    if (keepDraft) ["input", "change", "keyup"].forEach((ev) => body.addEventListener(ev, later));
+    body.addEventListener("input", (e) => { if (e.isTrusted) guardState.dirty = true; });
+    body.addEventListener("change", (e) => {
+      if (!e.isTrusted) return;
+      guardState.dirty = true;
+      if (e.target && e.target.type === "file" && e.target.files && e.target.files.length) guardState.hasFile = true;
+    });
+    body.addEventListener("drop", (e) => {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { guardState.dirty = true; guardState.hasFile = true; }
+    }, true);
+    // Work that left the page (a download, a copy, a log entry) is no longer at risk.
+    body.addEventListener("click", (e) => {
+      const b = e.target && e.target.closest && e.target.closest("button, a");
+      if (b && SD.isExportLabel((b.textContent || "") + " " + (b.getAttribute("title") || ""))) { guardState.dirty = false; guardState.hasFile = false; }
+    });
+    // Tables edited in a grid change without an input event of their own; the page hiding is the last safe moment.
+    guardState.flush = keepDraft ? store : null;
+  }
+  window.addEventListener("pagehide", () => { if (guardState.flush) guardState.flush(); });
+  window.addEventListener("beforeunload", (e) => {
+    if (XK.sessionDraft && XK.sessionDraft.shouldWarn(guardState)) { e.preventDefault(); e.returnValue = ""; }
+  });
   /** Reads both the current UTF-8 packing and the older one; null when it is neither. */
   function decodeState(s) {
     // Size-capped and sanitised: an oversized or malformed hash simply opens the tool with its own defaults.
@@ -1190,6 +1246,33 @@
       h("div", { class: "tube-acts" }, fill, copy, del));
   }
 
+  function labelSelect(key, options, dflt, label) {
+    const cur = prefs.get(key, dflt);
+    const sel = h("select", { class: "tube-label-select", "aria-label": label, "data-no-remember": "" },
+      Object.keys(options).map((k) => h("option", { value: k, selected: k === cur }, options[k])));
+    sel.addEventListener("click", (e) => e.stopPropagation());
+    sel.addEventListener("change", () => prefs.set(key, sel.value));
+    return sel;
+  }
+  async function printLabels(btn) {
+    const all = TUBES.all();
+    const picked = all.filter((t) => tubeSel.has(t.id));
+    const rack = picked.length ? picked : all;
+    if (!rack.length) { toast("There are no tubes to label yet"); return; }
+    btn.disabled = true;
+    try {
+      await loadScript(LIBS.pdfsvg); await loadScript(LIBS.labelpdf);
+      const bytes = XK.labelPdf.build(rack, { page: prefs.get("labelPage", "letter"), size: prefs.get("labelSize", "micro"),
+        toolTitle: (id) => { const t = byId(id); return t ? t.title : ""; } });
+      const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+      const a = h("a", { href: url, download: "xook-tube-labels.pdf" });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast("Label sheet saved (" + rack.length + (rack.length === 1 ? " label)" : " labels)"));
+    } catch (e) { toast("Could not build the label sheet"); }
+    btn.disabled = !TUBES.count();
+  }
+
   function renderTubes() {
     const list = TUBES.all();
     setBadge(tubesBtn, tubesBadge, "Tubes", list.length);
@@ -1221,9 +1304,18 @@
           return b;
         })));
     }
+    // Print Labels (PDF): ticked tubes when there are any, otherwise the whole rack.
+    const printBtn = h("button", { type: "button", class: "tube-clear tube-print", disabled: !list.length,
+      title: "Download a vector PDF sheet of tube labels" }, "Print Labels (PDF)");
+    printBtn.addEventListener("click", () => printLabels(printBtn));
+    const labelOpts = h("div", { class: "tubes-labelopts" },
+      h("span", { class: "hint" }, "Label sheet"),
+      labelSelect("labelPage", { letter: "Letter", a4: "A4" }, "letter", "Page size"),
+      labelSelect("labelSize", { micro: "Microtube 2 \u00d7 0.75 in", cryo: "Cryovial 1.28 \u00d7 0.5 in" }, "micro", "Label size"));
     tubesPanel.append.apply(tubesPanel, [
       h("div", { class: "tubes-head" }, h("b", null, "Active Tubes"), guideButton("tube", renderTubes),
-        h("span", { class: "tubes-cap" }, list.length + " / " + TUBES.MAX)),
+        h("span", { class: "tubes-cap" }, list.length + " / " + TUBES.MAX), printBtn),
+      list.length ? labelOpts : null,
       guideCard("tube", renderTubes),
       tubesList,
       batch,

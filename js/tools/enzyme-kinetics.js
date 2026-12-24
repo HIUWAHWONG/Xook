@@ -297,6 +297,13 @@
         const fBar = XK.formulaBar("v = Vmax [S] / (Km + [S]); Km = " + pm(fit.km, fit.seKm).replace("\u00b1", "+/-")
           + ", Vmax = " + pm(fit.vmax, fit.seVmax).replace("\u00b1", "+/-") + ", r2 = " + P.fmtVal(fit.r2, 5) + ", n = " + fit.n);
         if (fBar) readout.appendChild(fBar);
+        const mRow = XK.methodsCite.row();
+        mRow.set(() => XK.methodsCite.build(() => [
+          "Initial rates (" + fit.n + " substrate concentrations) were fitted to the Michaelis\u2013Menten equation v = Vmax[S]/(Km + [S]) by nonlinear least squares, giving Km = " + pm(fit.km, fit.seKm)
+            + " and Vmax = " + pm(fit.vmax, fit.seVmax) + " (r\u00b2 = " + P.fmtVal(fit.r2, 4) + "; \u00b1 is the standard error of the fit).",
+          "The model assumes single-substrate kinetics on initial rates and does not describe substrate or product inhibition. The enzyme, buffer and assay were [enzyme, conditions, detection].",
+        ]));
+        readout.appendChild(mRow.el);
       }
 
       function draw() {

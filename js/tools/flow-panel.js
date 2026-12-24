@@ -286,6 +286,13 @@
         buildChecklist(cl);
         const fEl = XK.formulaBar(FP.summaryLine(st.channels, o));
         if (fEl) notes.appendChild(fEl);
+        const mRow = XK.methodsCite.row();
+        mRow.set(() => XK.methodsCite.build((cite) => [
+          "A " + cs.length + "-colour panel (" + cs.map((c) => (c.dye && c.dye.name) || "?").join(", ") + ") was designed in silico: pairwise spillover between fluorophores was estimated from catalogue emission data and detector filter settings, "
+            + "and the panel was scored for how forgiving it is to bright-dye spillover into low-abundance markers (score " + sc.score + "/100)" + (nCustom ? "; " + nCustom + " spillover value(s) were entered by hand" : "") + ".",
+          "These values are model estimates, not measurements. Spillover and its spreading were then [measured with single-stained controls on the instrument] " + cite("nguyen2013") + ", and the instrument and filter set were [instrument, configuration].",
+        ]));
+        notes.appendChild(mRow.el);
       }
 
       F.frame(root, {
