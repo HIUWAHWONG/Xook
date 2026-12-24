@@ -119,7 +119,10 @@ const wbCards = await page.locator(".home-workbenches .tool-card").count();
 if (wbCards !== 4) note("index.html", `the Workbenches row holds ${wbCards} cards, expected 4`);
 const readySuites = await page.evaluate(() => XK.workbenches.list.filter((w) => w.ready).length);
 if (await page.locator(".home-workbenches a.tool-card").count() !== readySuites) note("index.html", `${readySuites} workbench cards should be links`);
-if (cards - chains !== ids.length + quick + wbCards) note("index.html", `${ids.length} tools + ${quick} quick cards + ${wbCards} workbench cards, but ${cards - chains} cards on the page`);
+// Suite roots live only in the Workbenches row, so the discipline groups hold every other tool exactly once.
+const suiteIds = await page.evaluate(() => XK.workbenches.list.filter((w) => w.ready).map((w) => w.id));
+const grouped = ids.length - suiteIds.length;
+if (cards - chains !== grouped + quick + wbCards) note("index.html", `${grouped} grouped tools + ${quick} quick cards + ${wbCards} workbench cards, but ${cards - chains} cards on the page`);
 if (toolFiles.length) note("index.html", `downloaded ${toolFiles.length} tool files before any tool was opened`);
 await page.fill("#search", "freezer");
 await page.waitForTimeout(150);

@@ -412,13 +412,19 @@
     const dot = unseenRecent().includes(t.id) && current !== t.id
       ? h("span", { class: "nav-dot", title: "New / recently updated", "aria-label": "New or recently updated" }) : null;
     return h("a", { href: "#/" + t.id, class: "nav-item" + (current === t.id ? " is-active" : ""), "aria-current": current === t.id ? "page" : null },
-      tile(t), h("span", { class: "nav-text" }, t.title), dot);
+      tile(t), h("span", { class: "nav-text" }, t.title), inSuite(t.id) ? h("span", { class: "suite-badge", title: "Also available inside the " + inSuite(t.id).title }, "In Suite") : null, dot);
   }
+  function inSuite(id) { return XK.workbenches ? XK.workbenches.suiteOf(id) : null; }
   /** The integrated suites: a real link for a built one, a muted unlinked line for one that is coming. */
+  /** True for a tool that is a top-level suite: it lives only in the Workbenches section, never in a discipline group. */
+  function isSuiteRoot(id) {
+    const W = XK.workbenches;
+    return !!(W && W.list.some((w) => w.id === id));
+  }
   function workbenchEntries(q) {
     const W = XK.workbenches;
     if (!W) return [];
-    return W.list.filter((w) => !q || (w.title + " workbench suite").toLowerCase().indexOf(q.toLowerCase()) >= 0).map((w) => {
+    return W.list.filter((w) => !q || (w.title + " workbench suite").toLowerCase().indexOf(q.toLowerCase()) >= 0 || (byId(w.id) && matches(byId(w.id), q))).map((w) => {
       const t = w.ready && byId(w.id);
       if (!t) return h("div", { class: "nav-item nav-soon", "aria-disabled": "true", title: w.title + " (coming soon)" }, h("span", { class: "nav-text" }, w.title), h("span", { class: "soon-pill" }, "Coming soon"));
       return h("a", { href: "#/" + w.id, class: "nav-item nav-suite" + (current === w.id ? " is-active" : ""), "aria-current": current === w.id ? "page" : null },
@@ -438,7 +444,7 @@
     const wbs = workbenchEntries(q);
     if (wbs.length) { any = true; nav.appendChild(h("div", { class: "nav-group nav-workbenches" }, h("div", { class: "nav-title" }, "Workbenches"), wbs)); }
     for (const c of categories()) {
-      const items = tools.filter((t) => t.category === c && matches(t, q));
+      const items = tools.filter((t) => t.category === c && !isSuiteRoot(t.id) && matches(t, q));
       if (!items.length) continue;
       any = true;
       const closed = !q && collapsed.includes(c) && !items.some((t) => t.id === current);
@@ -703,12 +709,12 @@
       if (walk) sections.push(walk);
       const chains = chainCards();
       if (chains) sections.push(chains);
-      for (const c of categories()) section(c, tools.filter((t) => t.category === c), catInfo(c).blurb);
+      for (const c of categories()) section(c, tools.filter((t) => t.category === c && !isSuiteRoot(t.id)), catInfo(c).blurb);
     } else if (filter === "fav") {
       section("Favorites", favorites.map(byId).filter(Boolean));
       if (!favorites.length) sections.push(h("p", { class: "muted home-empty" }, "Nothing pinned yet. Use the bookmark icon on any tool card to keep it here."));
     } else {
-      section(filter, tools.filter((t) => t.category === filter), catInfo(filter).blurb);
+      section(filter, tools.filter((t) => t.category === filter && !isSuiteRoot(t.id)), catInfo(filter).blurb);
     }
     return h("div", { class: "page home" },
       h("header", { class: "hero" },
