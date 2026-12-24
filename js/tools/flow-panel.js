@@ -29,7 +29,7 @@
     return { n, cell, left, top, W: left + cell * n + right, H: top + cell * n + 58 };
   }
 
-  XK.registerTool({
+  const def = {
     id: "flow-panel",
     title: "Flow cytometry panel & compensation",
     symbol: "Fp",
@@ -84,6 +84,11 @@
       });
       const reset = h("button", { type: "button", class: "btn" }, "Load example panel");
       reset.addEventListener("click", () => { st.channels = FP.EXAMPLE.map((c) => Object.assign({}, c)); st.overrides = {}; store.touch(); buildRows(); update(); });
+      // The same panel (with any typed spillover values) can be opened in the FCS workbench; hidden when this tool is already mounted there.
+      const openSuite = h("button", { type: "button", class: "btn btn-arrow" }, "Open in Integrated FCS Workbench");
+      openSuite.addEventListener("click", () => XK.sendTo("fcs-viewer", { kind: "fcs-suite", mode: "panel",
+        panel: { channels: st.channels.map((c) => ({ dye: c.dye, antigen: c.antigen, abundance: c.abundance })), overrides: st.overrides, yg: !!st.yg } }));
+      const inSuite = !!(root.closest && root.closest(".fcs-suite-tool"));
       const ygBox = F.checkbox("Instrument has a 561 nm yellow-green laser", st.yg, (e) => { st.yg = e.target.checked; store.touch(); update(); });
 
       // The typed spillover values ride in the Share link through this one hidden field (js/lib/share.js packs
@@ -106,7 +111,7 @@
         ctx.fillText("Estimated spillover (% of own-channel signal)", 12, 22);
         ctx.font = "11px sans"; ctx.fillStyle = "#555";
         ctx.fillText("Row = dye that spills; column = detector it spills into. Model estimate, not a measurement.", 12, 40);
-        if (nCustom) ctx.fillText(nCustom + " cell" + (nCustom === 1 ? "" : "s") + " set by the user (blue dot).", 12, 56);
+        if (nCustom) ctx.fillText(nCustom + " cell" + (nCustom === 1 ? "" : "s") + " typed by the user or imported from a file (blue dot).", 12, 56);
         cs.forEach((c, j) => {
           const x = left + j * cell + cell / 2;
           ctx.save(); ctx.translate(x, top - 8); ctx.rotate(-Math.PI / 4);
@@ -138,7 +143,7 @@
         ctx.fillStyle = "#555"; ctx.fillText("20%+  (outlined: " + FP.SPILL_HIGH + "% or more)", left + 24 + 10 * 16 + 6, ly + 24);
         if (nCustom) {
           ctx.fillStyle = "#1f4fb4"; ctx.beginPath(); ctx.arc(left + 3, ly + 38, 3.2, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#555"; ctx.fillText("value set by the user (replaces the model estimate)", left + 12, ly + 42);
+          ctx.fillStyle = "#555"; ctx.fillText("value typed or imported from a file (replaces the model estimate)", left + 12, ly + 42);
         }
         return el;
       }
@@ -288,7 +293,7 @@
           h("section", { class: "card fig-data" },
             h("p", { class: "fig-hint" }, "Choose 2 to 8 channels. Abundance is how strongly the antigen is expressed: High, Medium, Low, or Tertiary (the lowest tier: rare or very dim)."),
             rowsHost, shareField,
-            h("p", { class: "tally-actions" }, add, reset),
+            h("p", { class: "tally-actions" }, add, reset, inSuite ? null : openSuite),
             ygBox),
         ],
         stage: [stage, F.exportBar(() => exportSvg || h("svg"), "flow-spillover-matrix"), notes, check, dyeInfo],
@@ -298,5 +303,7 @@
       buildRows();
       update();
     },
-  });
+  };
+  XK.registerTool(def);
+  (XK.toolDefs = XK.toolDefs || {})[def.id] = def;
 })(window.XK);

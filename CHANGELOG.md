@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.1.0 (2026-12-24)
+
+- The [FCS flow cytometry analyzer](#/fcs-viewer) is now an integrated workbench with three modes above the workspace tabs: Analyze FCS, Panel &amp; Spillover and MFI &amp; Stain Index. Switching keeps your samples and gates. The panel mode reads the fluorophores and the $SPILLOVER matrix of the loaded sample and can apply a panel matrix back through the normal compensation path (undoable, axis labels read Fluorophore &middot; Antigen); the MFI mode fills median or geometric mean MFI, rSD, Stain Index and signal-to-noise from a positive and a negative gate across every loaded sample. The stand-alone panel and MFI pages stay and gain an Open in Integrated FCS Workbench button.
+
 ## 7.0.1 (2026-12-24)
 
 - The [Flow cytometry panel &amp; compensation](#/flow-panel) spillover matrix is now editable: click any off-diagonal cell to type your own percentage (Enter or click away to keep it, Escape to cancel). Edited cells carry a blue dot and a &ldquo;Custom value (Model estimate: X%)&rdquo; tooltip, feed the bench alerts, panel score, compensation checklist and the PNG/SVG exports, ride in the Share link, and one <em>Reset edits</em> button restores the model estimates. Channels are now compact one-line rows, and the matrix has crosshair hover and no longer clips long dye names. Typed values are yours, not model estimates: they replace the estimate only for the alerts and checklist, so confirm them with single-stain controls.

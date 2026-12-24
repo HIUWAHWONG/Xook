@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.0.1";
+  root.XK.version = "7.1.0";
   root.XK.updates = [
+    {
+      "version": "7.1.0",
+      "date": "2026-12-24",
+      "title": "FCS flow cytometry analyzer",
+      "text": "The is now an integrated workbench with three modes above the workspace tabs: Analyze FCS, Panel & Spillover and MFI & Stain Index.",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.0.1",
       "date": "2026-12-24",
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "The sample strip now wraps onto several rows instead of clipping: 28 px chips, the role menu and remove button only on the active sample…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "6.8.0",
-      "date": "2026-12-23",
-      "title": "Stock dilution (C1V1)",
-      "text": "The calculator is now a compact two-column workbench: C1, V1, C2 and V2 with unit pills and Solve-for pills on the left, and a live mixing…",
-      "href": "#/dilution"
     }
   ];
-  root.XK.recentTools = ["flow-panel","plasmid-editor"];
+  root.XK.recentTools = ["fcs-viewer","flow-panel"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

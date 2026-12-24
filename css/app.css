@@ -2742,3 +2742,14 @@ body:has(.pe-root) .page.tool { max-width: min(1500px, 100%); }
   .fp-matrix .fp-svg { max-width: none; }
   .fp-matrix-head { flex-wrap: wrap; }
 }
+
+/* FCS suite: mode bar and the Panel / MFI views mounted inside the FCS workbench. */
+.fcs-modebar { max-width: 560px; margin: 0 0 10px; }
+.fcs-wrap[hidden], .fcs-tabs[hidden], .fcs-suite[hidden], .fcs-suite-view[hidden] { display: none !important; }
+.fcs-suite-card { margin-bottom: 12px; }
+.fcs-suite-tool { margin-bottom: 12px; }
+.fcs-suite-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 8px 0; }
+.fcs-suite-lbl { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.fcs-suite-lbl select { width: 100%; }
+.fcs-suite .is-best td { font-weight: 600; }
+@media (max-width: 600px) { .fcs-modebar .fcs-tab { font-size: 12px; padding: 7px 2px; } }

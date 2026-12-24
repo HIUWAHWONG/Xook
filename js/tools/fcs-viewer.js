@@ -37,7 +37,7 @@
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Data & plots",
-    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsfigure"],
+    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsfigure", "flowpanel", "fcssuite"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
@@ -2206,6 +2206,7 @@
       }
       document.addEventListener("keydown", function keys(e) {
         if (!root.isConnected) { document.removeEventListener("keydown", keys); return; }
+        if (state.suiteMode && state.suiteMode !== "analyze") return;   // the Panel and MFI views have their own inputs
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const tag = (e.target && e.target.tagName) || "";
         const typing = tag === "INPUT" ? !/^(range|checkbox|radio|color|button|file)$/i.test(e.target.type || "text") : /^(TEXTAREA|SELECT)$/.test(tag);
@@ -2409,7 +2410,7 @@
         const ts = state.tubes, t = activeTube();
         return XK.methodsCite.build(() => [
           "Flow cytometry list-mode files (" + (t ? t.ds.version : "FCS") + ", " + ts.length + " FCS sample" + (ts.length === 1 ? "" : "s") + ") were read and analysed in the browser with Xook. "
-          + (state.comp ? "Compensation was applied as E_comp = E_raw \u00d7 S\u207b\u00b9 using " + (state.compSource === "custom" ? (state.customNote.indexOf("imported") === 0 ? "an imported matrix" : "a spillover matrix estimated from single-stain controls (median of positive minus negative events)") : "the $SPILLOVER matrix stored in each file") + ". " : "No compensation was applied. ")
+          + (state.comp ? "Compensation was applied as E_comp = E_raw \u00d7 S\u207b\u00b9 using " + (state.compSource === "custom" ? (state.customNote.indexOf("imported") === 0 ? "an imported matrix" : state.customNote.indexOf("panel matrix") === 0 ? "a spillover matrix assembled in the Panel & Spillover view (" + state.customNote.replace(/^panel matrix \d+: /, "") + "; cells typed or imported from a file are not model estimates, any other cell is)" : "a spillover matrix estimated from single-stain controls (median of positive minus negative events)") : "the $SPILLOVER matrix stored in each file") + ". " : "No compensation was applied. ")
           + "Axes were displayed as " + [...new Set(Object.values(state.kind).concat(["asinh"]))].join("/") + " (asinh cofactor " + state.globalCof + " unless set per channel); the transforms change the display and gate geometry only, and MFI is reported on linear values.",
           "Gates (" + (state.gates.map((g) => g.name + " [" + (g.type === "bool" ? G.boolLabel(g, state.gates) : g.type) + "]").join(", ") || "none") + ") were drawn on a reference FCS sample and applied unchanged to every FCS sample. Counts, % parent, % total, mean, median and geometric mean MFI (events above zero), CV (SD / mean) and robust CV (1.4826 \u00d7 MAD / median) were calculated from all events, and the Stain Index [(median in \u2212 median out) / (2 \u00d7 robust SD out)] for 1D interval gates; at most 25,000 events per plot were drawn, chosen by a fixed stratified subsample; contour and filled-density plots use a Gaussian-smoothed 80 \u00d7 80 density grid computed from every event of the parent population, with contours at 5, 10, 20, 40, 60 and 80% of the peak density. [Name the cytometer, fluorochromes and acquisition settings.]",
         ].concat(smartMethods(), fitMethods(), clusterMethods()));
@@ -3867,7 +3868,7 @@
         });
         const cmx = compMatrix(t);
         const info = { layout: S.layout, widthMm: S.mm, panels: panels.length, samples: samples.map((q) => ({ name: q.name, events: q.ds.count })), gates: gateInfo, channels: chanSet, transforms: tfSet,
-          compensation: state.comp && cmx && columnsOf(t).applied ? (state.compSource === "embedded" ? "the spillover matrix stored in each file ($SPILLOVER) was applied to the linear values" : "an imported or single-stain-derived matrix was applied to the linear values") : "none applied (raw detector values)",
+          compensation: state.comp && cmx && columnsOf(t).applied ? (state.compSource === "embedded" ? "the spillover matrix stored in each file ($SPILLOVER) was applied to the linear values" : "an imported, single-stain-derived or panel-view matrix was applied to the linear values") : "none applied (raw detector values)",
           modal: panels.some((p) => p.hist), stats: { pct: S.stats, median: S.median }, mfiChannel: state.mfi, software: "Xook (xook.uk)" };
         return { svg, info, note };
       }
@@ -4331,6 +4332,65 @@
       function syncCompBar() { compInput.checked = !!state.comp; compInput.disabled = !state.tubes.length; }
       function syncAxisCtl() { yAxisCtl.classList.toggle("is-off", is1D(state.mode) || state.mode === "kinetics"); }
       stepsEl.classList.add("fcs-loaded-only");
+      // ---------- suite mode bar: Analyze FCS / Panel & Spillover / MFI & Stain Index (js/lib/fcs-suite.js) ----------
+      // Switching only hides and shows; samples, gates, compensation and every other state live in this closure.
+      state.suiteMode = "analyze";
+      const modeBar = h("div", { class: "fcs-tabs fcs-modebar", role: "tablist", "aria-label": "Workbench mode" });
+      const modeBtns = {}, modeHosts = {}, modeViews = {};
+      const suiteBox = h("div", { class: "fcs-suite" });
+      let panelUndo = null;   // snapshot taken by the last "Apply Panel & Matrix to FCS"
+      const copyMatrix = (m) => (m ? { names: m.names.slice(), matrix: m.matrix.map((r) => r.slice()) } : null);
+      const suiteCtx = {
+        tubes: () => state.tubes, activeTube,
+        gates: () => state.gates.map((g) => ({ id: g.id, name: g.name })),
+        columns: (t) => columnsOf(t).columns,
+        mask: (t, gateId) => popMask(t, gateId),
+        fluor: (ds) => ds.channels.filter((c) => !c.isScatter && !c.isTime && !c.synthetic),
+        activeMatrix: () => { const m = activeMatrix(); return m ? copyMatrix(m) : null; },
+        sourceOfMatrix: () => (state.compSource === "custom" ? "the imported or single-stain matrix in use" : "$SPILLOVER stored in the file"),
+        goAnalyze: () => setMode("analyze"),
+        canUndo: () => !!panelUndo,
+        /** Install a panel matrix and Fluorophore \u00b7 Antigen labels through the normal compensation path; undoable. */
+        apply(sp) {
+          const tubes = state.tubes.filter((t) => sp.names.every((nm) => t.ds.channels.some((c) => c.name === nm)));
+          if (!tubes.length) return { ok: false, error: "no loaded sample has all the mapped detectors" };
+          const probe = P.compensate(tubes[0].ds.columns.map((c) => c.subarray(0, 1)), tubes[0].ds.channels, { names: sp.names, matrix: sp.matrix });
+          if (!probe.applied) return { ok: false, error: probe.reason };
+          const snap = { custom: copyMatrix(state.custom), note: state.customNote, source: state.compSource, comp: state.comp, labels: [] };
+          state.tubes.forEach((t) => t.ds.channels.forEach((c) => { const L = sp.labels[c.name]; if (L) { snap.labels.push([c, c.label, c.stain]); c.label = L.label; c.stain = L.stain; } }));
+          state.custom = { names: sp.names.slice(), matrix: sp.matrix.map((r) => r.slice()) };
+          state.customNote = "panel matrix " + (++state.mat.seq) + ": " + sp.note;
+          state.compSource = "custom"; compSrc.value = "custom"; state.comp = true; compBox.querySelector("input").checked = true;
+          panelUndo = snap;
+          cache.clear(); invalidate(); fillSelects(); refreshAll();
+          return { ok: true, tubes: tubes.length };
+        },
+        undo() {
+          const snap = panelUndo; if (!snap) return;
+          snap.labels.forEach(([c, label, stain]) => { c.label = label; c.stain = stain; });
+          state.custom = snap.custom; state.customNote = snap.note; state.compSource = snap.source; compSrc.value = snap.source;
+          state.comp = snap.comp; compBox.querySelector("input").checked = snap.comp;
+          panelUndo = null;
+          cache.clear(); invalidate(); fillSelects(); refreshAll();
+        },
+      };
+      function setMode(m) {
+        state.suiteMode = m;
+        Object.keys(modeBtns).forEach((k) => { modeBtns[k].classList.toggle("is-on", k === m); modeBtns[k].setAttribute("aria-selected", k === m ? "true" : "false"); });
+        tabBar.hidden = m !== "analyze"; wrapEl.hidden = m !== "analyze"; suiteBox.hidden = m === "analyze";
+        if (m === "analyze") { refreshAll(); return; }
+        if (!modeViews[m]) modeViews[m] = m === "panel" ? XK.fcsSuite.mountPanel(modeHosts[m], suiteCtx) : XK.fcsSuite.mountMfi(modeHosts[m], suiteCtx);
+        else modeViews[m].refresh();
+        Object.keys(modeHosts).forEach((k) => { modeHosts[k].hidden = k !== m; });
+      }
+      [["analyze", "Analyze FCS"], ["panel", "Panel & Spillover"], ["mfi", "MFI & Stain Index"]].forEach(([k, label]) => {
+        const b = h("button", { type: "button", class: "fcs-tab" + (k === "analyze" ? " is-on" : ""), role: "tab", "aria-selected": k === "analyze" ? "true" : "false" }, label);
+        b.addEventListener("click", () => setMode(k));
+        modeBtns[k] = b; modeBar.appendChild(b);
+        if (k !== "analyze") { modeHosts[k] = h("div", { class: "fcs-suite-view", hidden: "" }); suiteBox.appendChild(modeHosts[k]); }
+      });
+      suiteBox.hidden = true;
+      root.appendChild(modeBar);
       root.appendChild(tabBar);
       const wrap = F.frame(root, {
         controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, previewCard, panes.models, panes.fit, panes.cluster, panes.studio, quickActions, supportStrip(true))],
@@ -4338,6 +4398,17 @@
         below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, supportStrip(false), fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
       });
       wrap.classList.add("fcs-wrap");
+      const wrapEl = wrap;
+      root.appendChild(suiteBox);
+      // Hand-over from the stand-alone Panel or MFI page (the "Open in Integrated FCS Workbench" buttons).
+      const piped = XK.consumePipe && XK.consumePipe("fcs-viewer", root);
+      if (piped && piped.payload && piped.payload.kind === "fcs-suite") {
+        const pl = piped.payload;
+        setTimeout(() => {
+          if (pl.mode === "panel" && pl.panel) { setMode("panel"); modeViews.panel.accept(pl.panel); }
+          else if (pl.mode === "mfi" && pl.mfi) { setMode("mfi"); modeViews.mfi.accept(pl.mfi); }
+        }, 0);
+      }
       // The tool page header shrinks (title only) so the whole workstation sits on one screen.
       setTimeout(() => { const pg = root.closest && root.closest(".page"); if (pg) pg.classList.add("fcs-page"); }, 0);
       applyTab();

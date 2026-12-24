@@ -4,7 +4,7 @@
   const { h, numberField, layout, compute } = XK.ui;
   const U = XK.units;
 
-  XK.registerTool({
+  const def = {
     id: "flow-cytometry-mfi", title: "Flow cytometry MFI", symbol: "Fl", category: "Cell culture & bench",
     summary: "Staining index, MFI fold change, and cells/µL from counting beads.",
     keywords: "flow cytometry mfi staining index stain index facs counting beads absolute count cells per microlitre fold change unstained fmo",
@@ -19,10 +19,17 @@
       const beads = numberField({ label: "Bead events", value: "3100", placeholder: "leave empty to skip the count", onChange: upd });
       const beadConc = numberField({ label: "Bead stock", value: "1050", units: { "beads/µL": 1 }, hint: "From the lot sheet — it changes between lots", onChange: upd });
 
+      const openInSuite = { el: null };
+      if (!root.closest || !root.closest(".fcs-suite-tool")) {
+        const b = h("button", { type: "button", class: "btn btn-arrow" }, "Open in Integrated FCS Workbench");
+        b.addEventListener("click", () => XK.sendTo("fcs-viewer", { kind: "fcs-suite", mode: "mfi",
+          mfi: { pos: mfiPos.value(), neg: mfiNeg.value(), sd: sdNeg.value() } }));
+        openInSuite.el = h("p", { class: "result-actions" }, b);
+      }
       const result = layout(root, {
         inputs: [mfiPos.el, mfiNeg.el, sdNeg.el,
           h("p", { class: "lead" }, "Counting beads are optional: fill in the events to get an absolute concentration."),
-          cells.el, beads.el, beadConc.el],
+          cells.el, beads.el, beadConc.el, openInSuite.el],
         method: "<p><b>Staining index = (MFI<sub>pos</sub> − MFI<sub>neg</sub>) ÷ (2 × SD<sub>neg</sub>)</b></p>" +
           "<p>The index asks how far the positive population sits from the negative one in units of the " +
           "negative population's own spread, which is why it compares across instruments and settings in a way " +
@@ -75,6 +82,16 @@
         });
       }
       run();
+      // Hand-over points: the FCS workbench fills the three MFI fields, and the stand-alone page can open the workbench.
+      (XK.toolApi = XK.toolApi || {})[def.id] = { set(v) {
+        const r = (x) => (isFinite(x) ? String(+x.toPrecision(6)) : "");
+        if (v.pos != null) mfiPos.set(r(v.pos));
+        if (v.neg != null) mfiNeg.set(r(v.neg));
+        if (v.sd != null) sdNeg.set(r(v.sd));
+        run();
+      } };
     },
-  });
+  };
+  XK.registerTool(def);
+  (XK.toolDefs = XK.toolDefs || {})[def.id] = def;
 })(window.XK);
