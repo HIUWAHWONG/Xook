@@ -4,8 +4,8 @@
   const { h, numberField, workbench, pills, unitPills, compute } = XK.ui;
   const U = XK.units, S = XK.solutions;
 
-  XK.registerTool({
-    id: "serial-dilution", title: "Serial dilution", symbol: "Sd", category: "Solutions & buffers",
+  XK.registerPanel({
+    id: "serial-dilution", title: "Serial dilution", symbol: "Sd", category: "Solutions & Cell Culture",
     summary: "A dilution series: concentration, transfer and diluent volume for every tube.",
     needs: ["benchdiagrams"],
     keywords: "series standard curve log titration fold 1:10 1:2",

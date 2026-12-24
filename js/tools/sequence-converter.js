@@ -29,7 +29,7 @@
     id: "sequence-converter",
     title: "DNA / RNA Converter",
     symbol: "Sq",
-    category: "Sequences",
+    category: "Cloning & Sequences",
     needs: ["seqconvert"],
     summary: "Reverse complement, complement, DNA \u2194 mRNA transcription, and 6-frame translation.",
     keywords: "dna reverse complement orf gc content six frame translation reverse complement transcription reverse transcription dna to rna rna to dna mrna cdna complement reverse iupac degenerate fasta 5 prime 3 prime antisense sense primer",

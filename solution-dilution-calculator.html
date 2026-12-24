@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Molarity, Dilution &amp; Serial Dilution Calculator | Xook</title>
+  <meta name="description" content="Free solution calculator with three tabs: molarity and mass, C1V1 stock dilution, and serial dilution series. Runs entirely in your browser, offline-capable.">
+  <link rel="canonical" href="https://xook.uk/solution-dilution-calculator">
+  
+  <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
+  <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xook">
+  <meta property="og:title" content="Molarity, Dilution &amp; Serial Dilution Calculator | Xook">
+  <meta property="og:description" content="Free solution calculator with three tabs: molarity and mass, C1V1 stock dilution, and serial dilution series. Runs entirely in your browser, offline-capable.">
+  <meta property="og:url" content="https://xook.uk/solution-dilution-calculator">
+  <meta property="og:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Molarity, Dilution &amp; Serial Dilution Calculator | Xook">
+  <meta name="twitter:description" content="Free solution calculator with three tabs: molarity and mass, C1V1 stock dilution, and serial dilution series. Runs entirely in your browser, offline-capable.">
+  <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xook">
+  <link rel="stylesheet" href="css/app.css?v=ce74edf802">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Solution & Dilution Suite (Xook)","url":"https://xook.uk/solution-dilution-calculator","inLanguage":"en","keywords":"molarity calculator mass volume concentration molecular weight c1v1 dilution calculator stock dilute serial dilution series standard curve fold titration solution preparation","description":"Free solution calculator with three tabs: molarity and mass, C1V1 stock dilution, and serial dilution series. Runs entirely in your browser, offline-capable.","softwareVersion":"7.4.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Molarity and mass, C1V1 stock dilution and serial dilution series in one three-tab workbench.","Solutions & Cell Culture","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Solutions & Cell Culture","item":"https://xook.uk/#cat-solutions-cell-culture"},{"@type":"ListItem","position":3,"name":"Solution & Dilution Suite","item":"https://xook.uk/solution-dilution-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I use the hydrated or anhydrous formula weight?","acceptedAnswer":{"@type":"Answer","text":"Use the formula weight printed on the bottle you are weighing from, including any water of hydration (CaCl\u003csub>2\u003c/sub>&middot;2H\u003csub>2\u003c/sub>O is 147.01 g/mol, not 110.98)."}},{"@type":"Question","name":"Is this an alternative to the Sigma-Aldrich molarity calculator?","acceptedAnswer":{"@type":"Answer","text":"Yes. It does the same mass, volume and molar concentration arithmetic, runs entirely in your browser, works offline once the page has loaded, and needs no sign-in. It is not affiliated with Sigma-Aldrich; take the molecular weight from the label of the bottle in front of you."}},{"@type":"Question","name":"How do I convert a percentage solution (% w/v or wt%) to molarity?","acceptedAnswer":{"@type":"Answer","text":"Molarity (M) = percent &times; 10 &divide; MW for % w/v, and percent &times; 10 &times; density &divide; MW for % w/w (wt%). Example, 37% w/w HCl (MW 36.46, 1.18 g/mL): 37 &times; 10 &times; 1.18 &divide; 36.46 = 12.0 M, or 12.0 mol per litre. Example, 3.5% w/w HCl (density about 1.016 g/mL): 3.5 &times; 10 &times; 1.016 &divide; 36.46 = 0.98 M. Read as % w/v, 3.5% is 0.96 M. The \u003ca href=\"percent-molarity-calculator\">percent to molar converter\u003c/a> does this with the density presets."}},{"@type":"Question","name":"Is molarity the same as molality?","acceptedAnswer":{"@type":"Answer","text":"No. Molarity is moles per litre of solution; molality is moles per kilogram of solvent."}},{"@type":"Question","name":"Why does my solution have a different volume than I expected?","acceptedAnswer":{"@type":"Answer","text":"Because the dissolved solid takes up volume; always bring the solution to the final volume after dissolving."}},{"@type":"Question","name":"Can I mix units?","acceptedAnswer":{"@type":"Answer","text":"Within one family, yes &mdash; mg/mL and ng/&micro;L are converted for you. You cannot mix molar with mass-per-volume units without a molecular weight."}},{"@type":"Question","name":"How do I dilute a stock given as 1000&times; or 10&times;?","acceptedAnswer":{"@type":"Answer","text":"An X stock is a multiple of the working strength, so C\u003csub>1\u003c/sub>/C\u003csub>2\u003c/sub> = X. For a 1000&times; stock add 1/1000 of the final volume; for 10&times;, 1/10. The tool accepts X as a unit, so you can enter the stock as 1000X and the target as 1X."}},{"@type":"Question","name":"What if V\u003csub>1\u003c/sub> is larger than V\u003csub>2\u003c/sub>?","acceptedAnswer":{"@type":"Answer","text":"That means the target concentration is higher than the stock, so you cannot dilute to it. Concentrate the stock, make a new stock, or check the units; a mix-up between mM and &micro;M is the usual reason."}},{"@type":"Question","name":"How much should I put in each tube?","acceptedAnswer":{"@type":"Answer","text":"Enough that the transfer volume is comfortable to pipette: with a 1:10 series and 1 mL per tube you move 100 &micro;L each step."}},{"@type":"Question","name":"What dilution factor should I choose?","acceptedAnswer":{"@type":"Answer","text":"Ten-fold covers a wide range with few tubes; two-fold or three-fold gives a better-resolved curve."}},{"@type":"Question","name":"Why discard the last transfer?","acceptedAnswer":{"@type":"Answer","text":"To leave each tube with the same final volume, which keeps later steps consistent."}}]}]</script>
+  <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
+  <script>if(!location.hash)history.replaceState(null,"","#/solution-dilution");</script>
+</head>
+<body>
+  <!-- GENERATED by scripts/build-pages.mjs from scripts/page-template.html. Edit the template, not this file. -->
+  <div id="app"></div>
+  <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
+
+  <article id="page-info" class="page-info" data-tool="solution-dilution">
+    <h1 class="seo-h1">Solution &amp; Dilution Calculator: Molarity, C1V1, Serial</h1>
+    <h2>About the Solution &amp; Dilution Suite tool</h2>
+    <p>Molarity and mass, C1V1 stock dilution and serial dilution series in one three-tab workbench.</p>
+    <h3>How the three calculators work</h3>
+    <h4>Molarity and mass</h4><p><b>mass (g) = concentration (mol/L) × volume (L) × molecular weight (g/mol)</b></p><p>Use the formula weight on the label, including any water of hydration (e.g. CaCl<sub>2</sub>&middot;2H<sub>2</sub>O = 147.01 g/mol, not 110.98).</p><h4>Stock dilution (C<sub>1</sub>V<sub>1</sub>)</h4><p><b>C1 × V1 = C2 × V2</b></p><p>Concentration units are converted for you within the same kind (molar, mass per volume, X, %, U per volume). The diluent volume is V2 − V1.</p><h4>Serial dilution</h4><p>Transfer = volume ÷ factor; diluent = volume − transfer. Tube <i>n</i> = start ÷ factor<sup>n</sup>.</p><p>Put the diluent in every tube first, then transfer from the stock to tube 1, mix, tube 1 to tube 2, and so on. Each tube holds the stated volume before its transfer to the next tube; the last tube keeps it all.</p>
+    <h3>Should I use the hydrated or anhydrous formula weight?</h3>
+    <p>Use the formula weight printed on the bottle you are weighing from, including any water of hydration (CaCl<sub>2</sub>&middot;2H<sub>2</sub>O is 147.01 g/mol, not 110.98).</p>
+    <h3>Is this an alternative to the Sigma-Aldrich molarity calculator?</h3>
+    <p>Yes. It does the same mass, volume and molar concentration arithmetic, runs entirely in your browser, works offline once the page has loaded, and needs no sign-in. It is not affiliated with Sigma-Aldrich; take the molecular weight from the label of the bottle in front of you.</p>
+    <h3>How do I convert a percentage solution (% w/v or wt%) to molarity?</h3>
+    <p>Molarity (M) = percent &times; 10 &divide; MW for % w/v, and percent &times; 10 &times; density &divide; MW for % w/w (wt%). Example, 37% w/w HCl (MW 36.46, 1.18 g/mL): 37 &times; 10 &times; 1.18 &divide; 36.46 = 12.0 M, or 12.0 mol per litre. Example, 3.5% w/w HCl (density about 1.016 g/mL): 3.5 &times; 10 &times; 1.016 &divide; 36.46 = 0.98 M. Read as % w/v, 3.5% is 0.96 M. The <a href="percent-molarity-calculator">percent to molar converter</a> does this with the density presets.</p>
+    <h3>Is molarity the same as molality?</h3>
+    <p>No. Molarity is moles per litre of solution; molality is moles per kilogram of solvent.</p>
+    <h3>Why does my solution have a different volume than I expected?</h3>
+    <p>Because the dissolved solid takes up volume; always bring the solution to the final volume after dissolving.</p>
+    <h3>Can I mix units?</h3>
+    <p>Within one family, yes &mdash; mg/mL and ng/&micro;L are converted for you. You cannot mix molar with mass-per-volume units without a molecular weight.</p>
+    <h3>How do I dilute a stock given as 1000&amp;times; or 10&amp;times;?</h3>
+    <p>An X stock is a multiple of the working strength, so C<sub>1</sub>/C<sub>2</sub> = X. For a 1000&times; stock add 1/1000 of the final volume; for 10&times;, 1/10. The tool accepts X as a unit, so you can enter the stock as 1000X and the target as 1X.</p>
+    <h3>What if V&lt;sub&gt;1&lt;/sub&gt; is larger than V&lt;sub&gt;2&lt;/sub&gt;?</h3>
+    <p>That means the target concentration is higher than the stock, so you cannot dilute to it. Concentrate the stock, make a new stock, or check the units; a mix-up between mM and &micro;M is the usual reason.</p>
+    <h3>How much should I put in each tube?</h3>
+    <p>Enough that the transfer volume is comfortable to pipette: with a 1:10 series and 1 mL per tube you move 100 &micro;L each step.</p>
+    <h3>What dilution factor should I choose?</h3>
+    <p>Ten-fold covers a wide range with few tubes; two-fold or three-fold gives a better-resolved curve.</p>
+    <h3>Why discard the last transfer?</h3>
+    <p>To leave each tube with the same final volume, which keeps later steps consistent.</p>
+    <h2>Worked example</h2>
+    <h3>Molarity and mass</h3><p>To make 500 mL of 0.1 M NaCl (molecular weight 58.44 g/mol), the mass is M &times; V &times; MW = 0.1 mol/L &times; 0.5 L &times; 58.44 g/mol = 2.922 g. For 50 mL of a 10 mM stock of a compound with a molecular weight of 349.4 g/mol, the mass is 0.010 &times; 0.050 &times; 349.4 = 0.175 g. Working backwards, 0.292 g of NaCl dissolved to a final volume of 100 mL has a concentration of (0.292 / 58.44) / 0.1 = 0.050 M.</p><h3>Stock dilution (C<sub>1</sub>V<sub>1</sub>)</h3><p>You have a 100 mM stock of a compound and need 5 mL of a 10 mM working solution. Using C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub>: V<sub>1</sub> = (10 mM &times; 5 mL) / 100 mM = 0.5 mL of stock, and the diluent volume is 5 &minus; 0.5 = 4.5 mL. For an antibody supplied at 1 mg/mL and a working concentration of 2 &micro;g/mL in 10 mL of blocking buffer: V<sub>1</sub> = (2 &micro;g/mL &times; 10 mL) / 1000 &micro;g/mL = 0.02 mL = 20 &micro;L. A 1000&times; antibiotic stock added to 500 mL of medium requires 500 / 1000 = 0.5 mL. Notice that the second and third examples involve small volumes: 20 &micro;L and 0.5 mL can be pipetted, but 2 &micro;L of a viscous solution into 1 mL would not be accurate.</p><h3>Serial dilution</h3><p>A ten-fold series from a 10 mM stock in 900 &micro;L of diluent per tube, transferring 100 &micro;L each time, gives 1 mM, 0.1 mM, 0.01 mM, 1 &micro;M and 0.1 &micro;M in the first five tubes, since each step divides the concentration by 10. A two-fold series of 8 points from 100 &micro;M gives 100, 50, 25, 12.5, 6.25, 3.13, 1.56 and 0.78 &micro;M, with equal volumes of diluent and transfer in each tube, and the last 100 &micro;L of the final tube is discarded to keep the volumes equal.</p>
+    <h2>Notes and limits</h2>
+    <h3>Molarity and mass</h3><p>Use the molecular weight on the bottle, because hydrates (such as CaCl<sub>2</sub>&middot;2H<sub>2</sub>O) weigh more than the anhydrous salt, and purity below 100% changes the mass needed. Dissolve the solid in less than the final volume of solvent, then make up to the mark in a volumetric flask or graduated cylinder, since the volume of the solution is not the volume of solvent added. Very small masses are inaccurate on most balances, so for amounts under about 10 mg it is better to prepare a larger volume and dilute it.</p><h3>Stock dilution (C<sub>1</sub>V<sub>1</sub>)</h3><p>Pipetting accuracy limits how far you can dilute in one step. As a rule, avoid volumes below about 2 &micro;L with a P10 and 10 &micro;L with a P200, and prefer an intermediate dilution: to make a 1:10,000 dilution, do two 1:100 steps (10 &micro;L into 990 &micro;L, then again) rather than 0.1 &micro;L into 1 mL. The calculation assumes that volumes add, which is true for dilute aqueous solutions but not for concentrated mixtures such as ethanol and water, where 50 mL plus 50 mL gives about 96 mL. For such cases, make up to the final volume in a cylinder. Mix thoroughly after each dilution, and keep dilute solutions of proteins and low-concentration nucleic acids in low-binding tubes if they are to be stored.</p><h3>Serial dilution</h3><p>Errors accumulate along a series, because each tube is made from the previous one, so a mistake early in the series carries on through the rest. Use a fresh tip at each step, mix thoroughly before transferring, and avoid transfer volumes below the accurate range of your pipette. For curves that need accuracy, such as standard curves and dose&ndash;response, consider preparing independent dilutions for the key points. Some compounds stick to plastic at low concentrations, so use low-binding tubes or add carrier protein or detergent where appropriate.</p>
+    <h2>A typical bench scenario</h2>
+    <p>You have one tube of drug stock and need a dose series for a 96-well assay. Enter the starting concentration, the dilution factor and the number of steps, then follow the volumes tube by tube. When you are happy, send the series to the <a href="liquid-handler-calculator">liquid handler simulator</a> to rehearse the pipetting before any reagent is used.</p>
+    <h2>Bench guide: molarity, C1V1 and serial dilution</h2>
+    <h3>Molarity and mass</h3><p><b>Mass (g) = concentration (mol/L) &times; volume (L) &times; molecular weight (g/mol).</b></p><ol><li><b>Check the hydration state first.</b> Use the molecular weight printed on the bottle in front of you, not the one in the protocol. MgCl<sub>2</sub>&middot;6H<sub>2</sub>O is 203.3 g/mol against 95.2 for the anhydrous salt &mdash; weighing by the wrong one puts the solution 2.1&times; out. The <a href="molecular-weight-calculator">molecular weight calculator</a> gives both.</li><li><b>Dissolve in about 80% of the final volume.</b> The solute takes up space of its own, so powder added to a full volume of solvent gives a solution more dilute than intended &mdash; noticeably so above about 1 M.</li><li><b>Adjust the pH before topping up.</b> Titrating adds volume. For Tris and HEPES also mind the temperature: a buffer titrated on a warm bench is a different pH in a cold room, which the <a href="buffer-ph-calculator">buffer pH calculator</a> works out.</li><li><b>Bring to the mark in a volumetric flask or cylinder</b>, not in the beaker you dissolved it in.</li></ol><p>For a solution made by diluting a stock rather than from powder, use the <a href="dilution-calculator">dilution calculator</a>; for a reagent labelled as a percentage, the <a href="percent-molarity-calculator">percent &harr; molarity converter</a>.</p><h3>Stock dilution (C<sub>1</sub>V<sub>1</sub>)</h3><p><b>C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub></b>. V<sub>1</sub> is what you take; the diluent is
+    V<sub>2</sub> &minus; V<sub>1</sub>, not V<sub>2</sub>.</p>
+    <h3>Four things that break it</h3>
+    <ul>
+    <li><b>A transfer under 1 &micro;L.</b> Make an intermediate dilution rather than trusting the pipette at the bottom of
+    its range &mdash; and never set a P200 below about 20 &micro;L.</li>
+    <li><b>Mixing units.</b> A stock in mg/mL and a target in &micro;M need the molecular weight to connect them; the
+    <a href="percent-molarity-calculator">percent &harr; molarity converter</a> handles the stated-as-a-percentage case.</li>
+    <li><b>Adding to a full tube.</b> Add the concentrate to the diluent already in the tube, except for acids, which go
+    into water and never the reverse.</li>
+    <li><b>Viscous stocks.</b> Glycerol, DMSO and detergent stocks need a pre-wetted tip and a slow draw, or you transfer
+    less than the setting says.</li>
+    </ul>
+    <h3>Serial versus direct</h3>
+    <p>Past about 1:1000, do it in two steps. 1 &micro;L into 999 &micro;L is inaccurate at the draw and badly mixed
+    afterwards; two 1:32 steps are more reproducible than one 1:1000. The
+    <a href="serial-dilution-calculator">serial dilution calculator</a> lays out the steps.</p><h3>Serial dilution</h3><p>Each step multiplies the error of the one before it, so a series is only as good as its worst transfer.</p>
+    <h3>Keep every transfer above 10 &micro;L</h3>
+    <p>A tenfold step as 10 &micro;L into 90 &micro;L is the usual compromise: large enough to pipette accurately, small
+    enough not to waste sample. Below about 5 &micro;L the tip's own retention becomes a few percent per step, and over
+    six steps a 2% error compounds to 13%.</p>
+    <h3>The three habits that fix most series</h3>
+    <ol>
+    <li><b>Change tips between every step.</b> Carry-over on the outside of a tip is the single largest source of error in
+    a series, and it biases every point in the same direction.</li>
+    <li><b>Vortex, then wait.</b> Mixing by pipetting up and down leaves a concentration gradient in a viscous sample;
+    glycerol stocks and lysates need a proper vortex and a few seconds to settle.</li>
+    <li><b>Pre-wet the tip</b> for anything viscous or detergent-containing, or the first draw is short by a measurable
+    amount.</li>
+    </ol>
+    <h3>Large dilutions</h3>
+    <p>Anything past about 1:1000 should be two steps rather than one: 1 &micro;L into 999 &micro;L is both inaccurate and
+    unmixable. For a single-step dilution of a stock, the <a href="dilution-calculator">C<sub>1</sub>V<sub>1</sub>
+    calculator</a> is simpler; for the plate counts at the end of the series, see
+    <a href="cfu-calculator">CFU/mL</a>.</p>
+    <h3>Worked example</h3>
+    <p class="worked">Known: 1 mg/mL stock, tenfold steps, six tubes, 1 mL in each tube.<br>Step 1: the transfer is total volume &divide; factor = 1 mL &divide; 10 = 100 &micro;L, so each tube holds 900 &micro;L of diluent.<br>Step 2: every tube is a tenth of the last, C<sub>n</sub> = 1 mg/mL &divide; 10<sup>n</sup>. Tube 3 is 0.001 mg/mL (1 &micro;g/mL) and tube 6 is 10<sup>&minus;6</sup> mg/mL (1 ng/mL), a 1 : 1,000,000 dilution. Mix by pipetting before each transfer and change the tip between tubes.</p>
+    <p><a href="#/serial-dilution?starting-concentration=1&amp;starting-concentration-u=mg/mL&amp;dilution-factor-per-step=10&amp;number-of-dilutions=6&amp;volume-in-each-tube=1&amp;volume-in-each-tube-u=mL">Load this example into the calculator &rarr;</a></p>
+    
+    <h2>Common lab recipes</h2>
+    <div class="tool-index">
+    <p><a href="10x-pbs-recipe">10X PBS Buffer</a> &middot; <a href="1x-tbst-recipe">1X TBS &amp; 1X TBST (TBS + 0.1% Tween 20)</a> &middot; <a href="1m-tris-hcl-ph-8-recipe">1M Tris-HCl pH 8.0</a> &middot; <a href="0-5m-edta-ph-8-recipe">0.5M EDTA pH 8.0</a> &middot; <a href="10-percent-sds-recipe">10% SDS Solution</a> &middot; <a href="50x-tae-recipe">50X TAE Buffer</a> &middot; <a href="10x-tbe-recipe">10X TBE Buffer</a> &middot; <a href="ripa-lysis-buffer-recipe">RIPA Lysis Buffer</a> &middot; <a href="70-percent-ethanol-recipe">70% Ethanol</a> &middot; <a href="50mg-ml-kanamycin-recipe">50 mg/mL Kanamycin Stock</a> &middot; <a href="100mg-ml-ampicillin-recipe">100 mg/mL Ampicillin Stock</a> &middot; <a href="1m-mgcl2-recipe">1M MgCl2 Stock</a> &middot; <a href="5m-nacl-recipe">5M NaCl Stock</a> &middot; <a href="4-percent-pfa-recipe">4% Paraformaldehyde Fixative</a> &middot; <a href="lb-broth-agar-recipe">LB Broth and LB Agar</a> &middot; <a href="1x-pbs-calcium-magnesium-free-recipe">1X DPBS (Calcium and Magnesium Free)</a> &middot; <a href="0-25-percent-trypsin-edta-recipe">0.25% Trypsin-EDTA</a> &middot; <a href="freezing-medium-10-dmso-recipe">Cell Freezing Medium (10% DMSO)</a> &middot; <a href="hepes-1m-buffer-recipe">1M HEPES Buffer pH 7.4</a> &middot; <a href="poly-d-lysine-coating-recipe">Poly-D-Lysine Coating Solution</a> &middot; <a href="coomassie-brilliant-blue-stain-recipe">Coomassie R-250 Gel Stain</a> &middot; <a href="sds-page-running-buffer-10x-recipe">10X Tris-Glycine-SDS Running Buffer</a> &middot; <a href="western-transfer-buffer-10x-recipe">10X Towbin Transfer Buffer</a> &middot; <a href="ponceau-s-stain-recipe">0.1% Ponceau S Stain</a> &middot; <a href="5-percent-milk-blocking-recipe">5% Non-Fat Milk Blocking Buffer</a> &middot; <a href="5-percent-bsa-blocking-recipe">5% BSA Blocking Buffer</a> &middot; <a href="1m-dtt-stock-recipe">1M DTT Stock Solution</a> &middot; <a href="10-percent-aps-recipe">10% Ammonium Persulfate (APS)</a> &middot; <a href="ctab-extraction-buffer-recipe">CTAB DNA Extraction Buffer</a> &middot; <a href="te-buffer-1x-recipe">1X TE Buffer pH 8.0</a> &middot; <a href="ssc-buffer-20x-recipe">20X SSC Buffer</a> &middot; <a href="3m-sodium-acetate-ph-5-2-recipe">3M Sodium Acetate pH 5.2</a> &middot; <a href="10mg-ml-rnase-a-recipe">10 mg/mL RNase A Stock</a> &middot; <a href="20mg-ml-proteinase-k-recipe">20 mg/mL Proteinase K Stock</a> &middot; <a href="soc-medium-recipe">SOC Outgrowth Medium</a> &middot; <a href="terrific-broth-recipe">Terrific Broth (TB)</a> &middot; <a href="m9-minimal-medium-recipe">M9 Minimal Salts Medium</a> &middot; <a href="34mg-ml-chloramphenicol-recipe">34 mg/mL Chloramphenicol Stock</a> &middot; <a href="10mg-ml-tetracycline-recipe">10 mg/mL Tetracycline Stock</a> &middot; <a href="iptg-1m-stock-recipe">1M IPTG Recipe (Stock Solution)</a></p>
+    <p><a href="recipes"><b>All 40 lab recipes &rarr;</b></a></p>
+    </div>
+    <h2>Guides that use this tool</h2>
+    <p><a href="guide-buffer-preparation-ph-ionic-strength.html">Laboratory Buffer Preparation: Henderson-Hasselbalch, Temperature Drift &amp; Ionic Strength</a><br><a href="guide-cell-culture-seeding-viability-ic50.html">Cell Culture Seeding Density, Hemocytometer Viability &amp; 4PL Dose-Response IC50 Analysis</a></p>
+    <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
+    <h2>More solutions &amp; cell culture tools</h2>
+    <p><a href="acid-base-molarity-calculator">Acid &amp; base molarity</a> · <a href="antibiotics-calculator">Antibiotic stocks</a> · <a href="antibody-calculator">Antibody dilution</a> · <a href="timers-calculator">Bench timers</a> · <a href="buffer-ph-calculator">Buffer pH &amp; recipe</a> · <a href="buffers-calculator">Buffer recipes</a> · <a href="cells-calculator">Cell count &amp; seeding</a> · <a href="centrifuge-calculator">Centrifuge speed</a> · <a href="cfu-calculator">CFU/mL</a> · <a href="doubling-calculator">Doubling time &amp; passage</a> · <a href="maintenance-calculator">Equipment schedule</a> · <a href="boxes-calculator">Freezer box map</a> · <a href="molecular-weight-calculator">Molecular weight</a> · <a href="percent-molarity-calculator">Percent ↔ molarity</a> · <a href="plate-calculator">Plate layout</a> · <a href="inventory-calculator">Reagent inventory</a> · <a href="rotor-k-calculator">Rotor k-factor &amp; spin time</a> · <a href="tally-counter-calculator">Tally counter</a> · <a href="transfection-mix-calculator">Transfection mix</a> · <a href="labels-calculator">Tube labels &amp; QR</a></p>
+    <h2>Often used with</h2>
+    <p><a href="percent-molarity-calculator">Percent ↔ molarity</a> · <a href="buffer-ph-calculator">Buffer pH &amp; recipe</a> · <a href="molecular-weight-calculator">Molecular weight</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="lab-flow-calculator">Wet-lab flow simulator</a> · <a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="plate-map-designer-calculator">Plate map designer</a> · <a href="robot-protocol-compiler-calculator">Robot protocol compiler</a></p>
+  </article>
+
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a class="support-link" href="https://ko-fi.com/xook" target="_blank" rel="noopener noreferrer" title="Support Xook Development">Support Xook on Ko-fi</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
+  <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
+  <script src="js/version.js?v=ce74edf802"></script>
+  <script src="js/lib/units.js?v=ce74edf802"></script>
+  <script src="js/lib/legacy-keys.js?v=ce74edf802"></script>
+  <script src="js/lib/bench-log.js?v=ce74edf802"></script>
+  <script src="js/lib/bench-mode.js?v=ce74edf802"></script>
+  <script src="js/lib/bench.js?v=ce74edf802"></script>
+  <script src="js/lib/command-palette.js?v=ce74edf802"></script>
+  <script src="js/lib/feedback.js?v=ce74edf802"></script>
+  <script src="js/lib/guardrails.js?v=ce74edf802"></script>
+  <script src="js/lib/guided-tour.js?v=ce74edf802"></script>
+  <script src="js/lib/labdata.js?v=ce74edf802"></script>
+  <script src="js/lib/methods-cite.js?v=ce74edf802"></script>
+  <script src="js/lib/nucleic.js?v=ce74edf802"></script>
+  <script src="js/lib/onboarding.js?v=ce74edf802"></script>
+  <script src="js/lib/pipe-payloads.js?v=ce74edf802"></script>
+  <script src="js/lib/pipe-units.js?v=ce74edf802"></script>
+  <script src="js/lib/pipe.js?v=ce74edf802"></script>
+  <script src="js/lib/plate.js?v=ce74edf802"></script>
+  <script src="js/lib/qr.js?v=ce74edf802"></script>
+  <script src="js/lib/quick-guide.js?v=ce74edf802"></script>
+  <script src="js/lib/seq.js?v=ce74edf802"></script>
+  <script src="js/lib/share.js?v=ce74edf802"></script>
+  <script src="js/lib/site-config.js?v=ce74edf802"></script>
+  <script src="js/lib/solutions.js?v=ce74edf802"></script>
+  <script src="js/lib/star-counts.js?v=ce74edf802"></script>
+  <script src="js/lib/testimonials.js?v=ce74edf802"></script>
+  <script src="js/lib/tour-content.js?v=ce74edf802"></script>
+  <script src="js/lib/tubes.js?v=ce74edf802"></script>
+  <script src="js/lib/workbenches.js?v=ce74edf802"></script>
+  <script src="js/lib/xook-pipeline.js?v=ce74edf802"></script>
+  <script src="js/ui.js?v=ce74edf802"></script>
+  <script src="js/icons.js?v=ce74edf802"></script>
+  <script src="js/ads.js?v=ce74edf802"></script>
+  <script src="js/store.js?v=ce74edf802"></script>
+  <script src="js/tools-manifest.js?v=ce74edf802"></script>
+
+  <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
+  <script src="js/lib/bench-diagrams.js?v=ce74edf802"></script>
+  <script src="js/lib/panel-molarity.js?v=ce74edf802"></script>
+  <script src="js/lib/panel-dilution.js?v=ce74edf802"></script>
+  <script src="js/lib/panel-serial-dilution.js?v=ce74edf802"></script>
+  <script src="js/tools/solution-dilution.js?v=ce74edf802"></script>
+
+  <script src="js/app.js?v=ce74edf802"></script>
+</body>
+</html>

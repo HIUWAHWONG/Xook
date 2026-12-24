@@ -18,7 +18,7 @@
     id: "doubling",
     title: "Doubling time & passage",
     symbol: "Dt",
-    category: "Cell culture & bench",
+    category: "Solutions & Cell Culture",
     summary: "Doubling time from two counts, then how many cells to seed to have what you need on the day you need it.",
     keywords: "doubling time population doubling level pdl growth rate split ratio passage planning seeding density confluence cell culture expansion generation time",
     render(root) {

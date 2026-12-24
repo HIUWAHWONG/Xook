@@ -12,7 +12,7 @@
     id: "plasmid-editor",
     title: "Plasmid editor workbench",
     symbol: "Pe",
-    category: "Cloning & PCR",
+    category: "Cloning & Sequences",
     needs: ["abif", "gel", "plasmidedit", "plasmidclone", "plasmidview"],
     remember: false,
     summary: "Open, edit and annotate a plasmid in one page: circular map, base editor with translation, digest, ligation, Gibson, Golden Gate, mutagenesis and Sanger trace alignment.",

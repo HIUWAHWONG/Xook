@@ -5,7 +5,7 @@
   const P = XK.plate, D = XK.data;
 
   XK.registerTool({
-    id: "plate", title: "Plate layout", symbol: "Pl", category: "Lab management",
+    id: "plate", title: "Plate layout", symbol: "Pl", category: "Solutions & Cell Culture",
     remember: false,
     summary: "Design a 96- or 384-well plate by dragging, then export CSV for your instrument.",
     keywords: "96 well 384 plate map layout qpcr elisa plate reader sample map design template",

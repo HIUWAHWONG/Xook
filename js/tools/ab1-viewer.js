@@ -10,7 +10,7 @@
   const SAMPLE_HET = [27, 52];
 
   XK.registerTool({
-    id: "ab1-viewer", title: "Chromatogram viewer", symbol: "Ab", category: "Sequences",
+    id: "ab1-viewer", title: "Chromatogram viewer", symbol: "Ab", category: "Cloning & Sequences",
     needs: ["abif", "plot", "figui", "plasmidedit"],
     remember: false,
     summary: "Open an .ab1 trace in the browser: peaks, base calls, quality, and mixed positions.",

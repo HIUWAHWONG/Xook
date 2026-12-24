@@ -4,7 +4,7 @@
   const { h } = XK.ui;
 
   XK.registerTool({
-    id: "hardware-bridge", title: "Hardware bridge console", symbol: "Hb", category: "Simulations & workflows",
+    id: "hardware-bridge", title: "Hardware bridge console", symbol: "Hb", category: "Proteins, Assays & Plots",
     needs: ["figui", "hardwarebridge"],
     summary: "Send commands to a serial lab device from the browser, hand a protocol to a local robot companion, or rehearse on a virtual device, with a dry-run guard and STOP.",
     keywords: "hardware bridge webserial web serial usb serial arduino syringe pump peristaltic pump shaker balance g-code gcode command sender serial terminal baud 9600 115200 local companion localhost 8765 "

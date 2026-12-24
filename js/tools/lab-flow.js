@@ -67,7 +67,7 @@
   };
 
   XK.registerTool({
-    id: "lab-flow", title: "Wet-lab flow simulator", symbol: "Fw", category: "Simulations & workflows",
+    id: "lab-flow", title: "Wet-lab flow simulator", symbol: "Fw", category: "Proteins, Assays & Plots",
     needs: ["flow", "figui"],
     remember: false,
     summary: "Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.",

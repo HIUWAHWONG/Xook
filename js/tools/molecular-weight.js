@@ -21,7 +21,7 @@
     id: "molecular-weight",
     title: "Molecular weight",
     symbol: "MW",
-    category: "Solutions & buffers",
+    category: "Solutions & Cell Culture",
     needs: ["chem"],
     summary: "Molecular weight from a chemical formula, hydrates included, and the grams to weigh out.",
     keywords: "molecular weight molar mass formula weight calculator hydrate anhydrous pentahydrate hexahydrate chemical formula grams to weigh molarity percent composition",

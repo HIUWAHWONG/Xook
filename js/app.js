@@ -6,17 +6,12 @@
   const REPO = "https://github.com/HIUWAHWONG/Xook";
 
   // ---------- categories ----------
+  // Four non-overlapping disciplines: every tool belongs to exactly one (tests/nav-structure.test.js).
   const CATEGORIES = [
-    { name: "Solutions & buffers", cls: "cat-sol", blurb: "Molarity, dilutions and recipes" },
-    { name: "Cloning & PCR", cls: "cat-clone", blurb: "Primers, digests, assembly, PCR" },
-    { name: "Sequences", cls: "cat-seq", blurb: "Sequence tools, CRISPR, alignment" },
-    { name: "DNA, RNA & protein", cls: "cat-mol", blurb: "Quantify, convert and normalise" },
-    // "Equipment & bench" held one tool and "Cell culture" held two. A heading above a single
-    // item is not a category, it is a second name for that item, so the two were folded together.
-    { name: "Cell culture & bench", cls: "cat-cell", blurb: "Counting, seeding, passaging and spins" },
-    { name: "Data & plots", cls: "cat-data", blurb: "Analyse results and make figures" },
-    { name: "Lab management", cls: "cat-lab", blurb: "Plates, boxes, labels, inventory" },
-    { name: "Simulations & workflows", cls: "cat-sim", blurb: "Visual protocol graphs and equation sandboxes" },
+    { name: "Flow & Single-Cell", cls: "cat-cell", blurb: "Gating, panels, compensation and MFI" },
+    { name: "Cloning & Sequences", cls: "cat-clone", blurb: "Plasmids, primers, assembly, CRISPR and sequence tools" },
+    { name: "Solutions & Cell Culture", cls: "cat-sol", blurb: "Molarity, dilutions, buffers, cells and the bench itself" },
+    { name: "Proteins, Assays & Plots", cls: "cat-data", blurb: "Westerns, plate assays, statistics, automation and figures" },
   ];
   const catInfo = (name) => CATEGORIES.find((c) => c.name === name) || { name, cls: "cat-other", blurb: "" };
 
@@ -36,7 +31,7 @@
     if (!t) return {};
     const out = { id: t.id, title: t.title };
     try {
-      if (activeBody && activeTool && activeTool.id === t.id) {
+      if (activeBody && activeTool && (activeTool.id === t.id || activeTool.parent === t.id)) {
         const last = XK.lastResult;
         const head = last && activeBody.contains(last.el) && last.r && last.r.primary;
         out.summary = head ? String(head.label).trim() + ": " + String(head.value instanceof Node ? head.value.textContent : head.value).trim() : resultSummary(activeBody);
@@ -50,7 +45,7 @@
   // exported as SVG carries it, so the file can be dropped back in and re-edited (XK.figui.reEdit).
   XK.captureState = () => {
     try {
-      if (activeBody && activeTool && current && activeTool.id === current) {
+      if (activeBody && activeTool && current && (activeTool.id === current || activeTool.parent === current)) {
         return { v: 1, f: shareValues(activeBody), g: ((XK.grid && XK.grid.live) || []).map((g) => g.value) };
       }
     } catch (e) { /* the file is then exported without its data */ }
@@ -88,7 +83,7 @@
   // served from an old cache. A library missing from it is a tool that cannot open (see sw.js).
   const LIBS = XK.libs || { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
     grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js",
-    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsfigure: "js/lib/fcs-figure.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js" };
+    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsfigure: "js/lib/fcs-figure.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js" };
   const scripts = {};
   function loadScript(src) {
     if (scripts[src]) return scripts[src];
@@ -341,7 +336,7 @@
   // Four soft tints group the categories on the home page: flow and raw-file parsers, cloning and
   // sequences, solutions and cell culture, then data and lab management.
   const TINT_IDS = { "fcs-viewer": "flow", "flow-panel": "flow", "flow-cytometry-mfi": "flow", "ab1-viewer": "flow", "plate-reader-parser": "flow" };
-  const TINT_CAT = { "Cloning & PCR": "clone", "Sequences": "clone", "DNA, RNA & protein": "clone", "Solutions & buffers": "sol", "Cell culture & bench": "sol" };
+  const TINT_CAT = { "Flow & Single-Cell": "flow", "Cloning & Sequences": "clone", "Solutions & Cell Culture": "sol" };
   const tintOf = (t) => TINT_IDS[t.id] || ((XK.parserGroup || []).indexOf(t.id) >= 0 ? "flow" : 0) || TINT_CAT[t.category] || "data";
   function tile(t, cls) {
     const art = (XK.icons || {})[t.id];
@@ -419,6 +414,17 @@
     return h("a", { href: "#/" + t.id, class: "nav-item" + (current === t.id ? " is-active" : ""), "aria-current": current === t.id ? "page" : null },
       tile(t), h("span", { class: "nav-text" }, t.title), dot);
   }
+  /** The integrated suites: a real link for a built one, a muted unlinked line for one that is coming. */
+  function workbenchEntries(q) {
+    const W = XK.workbenches;
+    if (!W) return [];
+    return W.list.filter((w) => !q || (w.title + " workbench suite").toLowerCase().indexOf(q.toLowerCase()) >= 0).map((w) => {
+      const t = w.ready && byId(w.id);
+      if (!t) return h("div", { class: "nav-item nav-soon", "aria-disabled": "true", title: w.title + " (coming soon)" }, h("span", { class: "nav-text" }, w.title), h("span", { class: "soon-pill" }, "Coming soon"));
+      return h("a", { href: "#/" + w.id, class: "nav-item nav-suite" + (current === w.id ? " is-active" : ""), "aria-current": current === w.id ? "page" : null },
+        tile(t), h("span", { class: "nav-text" }, w.title));
+    });
+  }
   function renderNav() {
     const q = search.value.trim();
     clear.classList.toggle("is-visible", q.length > 0);
@@ -429,11 +435,8 @@
       any = true;
       nav.appendChild(h("div", { class: "nav-group" }, h("div", { class: "nav-title" }, "Favorites"), favs.map(navItem)));
     }
-    const parsers = (XK.parserGroup || []).map(byId).filter((t) => t && matches(t, q));
-    if (parsers.length) {
-      any = true;
-      nav.appendChild(h("div", { class: "nav-group" }, h("div", { class: "nav-title" }, "Raw Instrument Data Parsers"), parsers.map(navItem)));
-    }
+    const wbs = workbenchEntries(q);
+    if (wbs.length) { any = true; nav.appendChild(h("div", { class: "nav-group nav-workbenches" }, h("div", { class: "nav-title" }, "Workbenches"), wbs)); }
     for (const c of categories()) {
       const items = tools.filter((t) => t.category === c && matches(t, q));
       if (!items.length) continue;
@@ -510,8 +513,7 @@
   })();
 
   // The Flow & Cytometry tab is a shelf across categories, not a category of its own.
-  const FLOW_IDS = ["fcs-viewer", "flow-panel", "flow-cytometry-mfi"];
-  // Faint monochrome schematics for the two flagship cards (decorative, hidden from assistive tech).
+    // Faint monochrome schematics for the two flagship cards (decorative, hidden from assistive tech).
   const FEATURE_ART = {
     "fcs-viewer": '<svg viewBox="0 0 160 110" aria-hidden="true"><path d="M14 8v90h138"/><ellipse cx="88" cy="56" rx="42" ry="24" transform="rotate(-24 88 56)"/><g fill="currentColor" stroke="none"><circle cx="78" cy="60" r="1.6"/><circle cx="92" cy="50" r="1.6"/><circle cx="100" cy="58" r="1.6"/><circle cx="84" cy="68" r="1.6"/><circle cx="70" cy="52" r="1.6"/><circle cx="106" cy="42" r="1.6"/><circle cx="52" cy="82" r="1.6"/><circle cx="126" cy="26" r="1.6"/></g></svg>',
     "plasmid-editor": '<svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="58" cy="55" r="38"/><path d="M58 17v8M20 55h8" stroke-width="1.2"/><path d="M34 30a38 38 0 0 1 46 6" stroke-width="3.4"/><path d="M92 60h60M92 72h60" stroke-width="1.2"/><path d="M118 56v8h8v8" stroke-width="1.6"/></svg>',
@@ -533,9 +535,23 @@
         favButton(t.id)))));
   }
 
+  /** A muted card row of the integrated suites, above the discipline groups. */
+  function workbenchHome() {
+    const W = XK.workbenches;
+    if (!W) return null;
+    return h("section", { class: "home-group home-workbenches" },
+      h("div", { class: "group-head" }, h("h2", { class: "group-title" }, "Workbenches"), h("span", { class: "group-note" }, "End-to-end suites; results hand over between steps")),
+      h("div", { class: "cards" }, W.list.map((w) => {
+        const t = w.ready && byId(w.id);
+        if (!t) return h("div", { class: "tool-card tool-card-soon", "aria-disabled": "true" },
+          h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, w.title), h("span", { class: "tool-card-sum" }, "Planned end-to-end workbench.")), h("span", { class: "soon-pill" }, "Coming soon"));
+        return h("a", { class: "tool-card", href: "#/" + w.id }, tile(t), h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, w.title), h("span", { class: "tool-card-sum" }, t.summary)));
+      })));
+  }
   function card(t) {
+    const suite = XK.workbenches && XK.workbenches.suiteOf(t.id);
     return h("a", { class: "tool-card", href: "#/" + t.id },
-      tile(t), h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, t.title), h("span", { class: "tool-card-sum" }, t.summary)),
+      tile(t), h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, t.title, suite ? h("span", { class: "suite-badge", title: "Also available inside the " + suite.title }, "In Suite") : null), h("span", { class: "tool-card-sum" }, t.summary)),
       favButton(t.id));
   }
 
@@ -639,11 +655,11 @@
     const q = search.value.trim();
     // One row: All, Favorites, the flow cytometry shelf, then the real categories (the four most
     // sought first), then links to the static recipe, guide and reference pages.
-    const lead = ["Cloning & PCR", "Sequences", "Solutions & buffers", "Data & plots"];
+    const lead = [];
     const cats = categories();
     const ordered = lead.filter((c) => cats.includes(c)).concat(cats.filter((c) => !lead.includes(c)));
     const chips = h("div", { class: "chips", role: "tablist", "aria-label": "Filter by category" },
-      [["all", "All"], ["fav", "Favorites"], ["flow", "Flow & Cytometry"]].concat(ordered.map((c) => [c, c])).map(([k, label]) => {
+      [["all", "All"], ["fav", "Favorites"]].concat(ordered.map((c) => [c, c])).map(([k, label]) => {
         const b = h("button", { type: "button", class: "chip" + (filter === k ? " is-active" : ""), role: "tab", "aria-selected": filter === k ? "true" : "false" }, label);
         b.addEventListener("click", () => { filter = k; route(); });
         return b;
@@ -681,7 +697,8 @@
         .map(byId).filter(Boolean).slice(0, 9);
       section(own.length ? "Quick access" : "Most used", picks,
         own.length ? "Your pinned and recent tools" : null, "quick");
-      section("Raw Instrument Data Parsers", (XK.parserGroup || []).map(byId).filter(Boolean), "Open an instrument file in the browser; nothing is uploaded");
+      const wbHome = workbenchHome();
+      if (wbHome) sections.push(wbHome);
       const walk = walkthroughCards();
       if (walk) sections.push(walk);
       const chains = chainCards();
@@ -690,8 +707,6 @@
     } else if (filter === "fav") {
       section("Favorites", favorites.map(byId).filter(Boolean));
       if (!favorites.length) sections.push(h("p", { class: "muted home-empty" }, "Nothing pinned yet. Use the bookmark icon on any tool card to keep it here."));
-    } else if (filter === "flow") {
-      section("Flow & Cytometry", FLOW_IDS.map(byId).filter(Boolean), "Gating, panels, compensation and MFI");
     } else {
       section(filter, tools.filter((t) => t.category === filter), catInfo(filter).blurb);
     }
@@ -727,6 +742,17 @@
       !q && filter === "all" && XK.feedback ? XK.feedback.banner() : null);
   }
 
+  /** "Open in Full Workbench" for a standalone tool that also lives inside a suite (skipped where the tool carries its own hand-over). */
+  function suiteBanner(t) {
+    const W = XK.workbenches, suite = W && W.suiteOf(t.id);
+    if (!suite || W.hasOwnHandoff(t.id)) return null;
+    return h("div", { class: "suite-banner" }, h("span", { class: "suite-banner-text" }, "Also part of the " + suite.title + "."),
+      (() => {
+        const a = h("a", { class: "btn suite-banner-link", href: "#/" + suite.id }, W.LABEL);
+        a.addEventListener("click", (e) => { if (XK.pipeline && XK.pipeline.continueInWorkbench(t.id)) e.preventDefault(); });
+        return a;
+      })());
+  }
   function toolPage(t, link) {
     const body = h("div", { class: "tool-body" });
     const actions = h("div", { class: "tool-actions" },
@@ -738,6 +764,7 @@
     const page = h("div", { class: "page tool" },
       h("a", { class: "back", href: "#/" }, h("span", { class: "back-chev", "aria-hidden": "true" }, "\u2039"), h("span", null, "All tools")),
       h("header", { class: "tool-head" }, pageArt(t), tile(t), h("div", { class: "tool-head-text" }, h("div", { class: "crumb" }, t.category), h("h1", null, t.title), h("p", { class: "lead" }, t.summary)), actions),
+      suiteBanner(t),
       body,
       XK.ads && XK.ads.slot("tool"),
       related.length ? h("section", { class: "related" }, h("h2", { class: "group-title" }, "More " + t.category.toLowerCase() + " tools"), h("div", { class: "cards" }, related.map(card))) : null,
@@ -775,6 +802,8 @@
     });
     return true;
   }
+  /** Render a panel (XK.registerPanel) into a host inside the page of the tool that owns it. */
+  XK.embedPanel = (panel, host, link) => renderTool(panel, host, link || null);
   function renderTool(t, body, link) {
     body.innerHTML = "";
     activeTool = t; activeBody = body;
@@ -783,7 +812,7 @@
     // by a shared link that happens to be open in the same tab.
     const piping = !!(XK.pipe && XK.pipe.hasPipe(t.id));
     XK.lastResult = null;
-    try { t.render(body); } catch (e) { body.appendChild(h("p", { class: "error" }, "This tool failed to load: " + e.message)); return; }
+    try { t.render(body, link); } catch (e) { body.appendChild(h("p", { class: "error" }, "This tool failed to load: " + e.message)); return; }
     // Guided Tour and Quick Manual buttons for the complex workbenches that registered a tour.
     if (XK.guidedTour) { XK.guidedTour.closeAll(); XK.guidedTour.mount(t.id, body); }
     // A tool that draws its own page can still state its formula and scope: t.method is trusted static HTML.
@@ -830,6 +859,9 @@
   /** {key: string} for every field a link may carry: no files, no hidden search boxes. */
   function shareValues(body) {
     const fields = shareFieldsOf(body), keys = keysOf(fields), out = {};
+    // A page with tabs (Solution & Dilution Suite) says which one is open, so a link reopens the same tab.
+    const tabHost = (body.closest && body.closest(".tool-body")) || body, tabEl = tabHost.querySelector && tabHost.querySelector("[data-share-tab]");
+    if (tabEl) out["Calculator tab"] = tabEl.getAttribute("data-share-tab");
     fields.forEach((f, i) => {
       if (f.type === "radio") { if (f.checked) out[keys[i]] = f.value; return; }
       if (f.type === "checkbox") { out[keys[i]] = f.checked ? "1" : "0"; return; }
@@ -1502,8 +1534,13 @@
       return;
     }
     // A tool folded into another keeps its old address: #/seq-tools opens #/sequence-converter.
-    const aliasTo = (XK.toolAliases || {})[id];
-    if (aliasTo && byId(aliasTo)) { location.hash = location.hash.replace(/^#\/?[^?]*/, "#/" + aliasTo); return; }
+    // "tool|tab" means the old tool is now a tab of the new one: the tab rides along as ?tab=.
+    const aliasSpec = ((XK.toolAliases || {})[id] || "").split("|"), aliasTo = aliasSpec[0], aliasTab = aliasSpec[1];
+    if (aliasTo && byId(aliasTo)) {
+      let hash = location.hash.replace(/^#\/?[^?]*/, "#/" + aliasTo);
+      if (aliasTab) hash += (hash.indexOf("?") < 0 ? "?" : "&") + "tab=" + aliasTab;
+      location.hash = hash; return;
+    }
     const t = byId(id);
     current = t ? t.id : null;
     // A chain of Send to hops belongs to the tool it ended on; any other page ends it.

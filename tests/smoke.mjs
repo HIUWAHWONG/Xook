@@ -106,10 +106,11 @@ if (stray.length) note("index.html", `a status-pill child is positioned, so it c
 const chains = await page.locator(".chain-card").count();
 const quick = await page.locator(".cards-quick .tool-card:not(.chain-card)").count();
 if (quick !== 9) note("index.html", `the quick-access grid holds ${quick} cards, expected 9`);
-// The Raw Instrument Data Parsers group lists four tools a second time, as a curated shelf.
-const parserShelf = await page.locator(".home-group:has(h2:text-is('Raw Instrument Data Parsers')) .tool-card").count();
-if (parserShelf !== 4) note("index.html", `the parser group holds ${parserShelf} cards, expected 4`);
-if (cards - chains !== ids.length + quick + parserShelf) note("index.html", `${ids.length} tools + ${quick} quick cards + ${parserShelf} parser cards, but ${cards - chains} cards on the page`);
+// The Workbenches row lists the four suites (two built, two "Coming soon") above the discipline groups.
+const wbCards = await page.locator(".home-workbenches .tool-card").count();
+if (wbCards !== 4) note("index.html", `the Workbenches row holds ${wbCards} cards, expected 4`);
+if (await page.locator(".home-workbenches a.tool-card").count() !== 2) note("index.html", "exactly two workbench cards should be links");
+if (cards - chains !== ids.length + quick + wbCards) note("index.html", `${ids.length} tools + ${quick} quick cards + ${wbCards} workbench cards, but ${cards - chains} cards on the page`);
 if (toolFiles.length) note("index.html", `downloaded ${toolFiles.length} tool files before any tool was opened`);
 await page.fill("#search", "freezer");
 await page.waitForTimeout(150);
@@ -135,11 +136,11 @@ await page.evaluate(() => localStorage.clear());
 // Opening a tool in the shell must move the path, or analytics that count paths see one page view
 // for the whole session. The hash has to survive it: the router reads it.
 await page.goto(`${base}/index.html`, { waitUntil: "networkidle" });
-await page.click('a[href="#/molarity"]');
+await page.click('a[href="#/solution-dilution"]');
 await page.waitForTimeout(300);
 const url = new URL(page.url());
-if (!url.pathname.endsWith("/molarity-calculator")) note("index.html", `the path did not follow the tool: ${url.pathname}`);
-if (url.hash !== "#/molarity") note("index.html", `the hash was lost: ${JSON.stringify(url.hash)}`);
+if (!url.pathname.endsWith("/solution-dilution-calculator")) note("index.html", `the path did not follow the tool: ${url.pathname}`);
+if (url.hash !== "#/solution-dilution") note("index.html", `the hash was lost: ${JSON.stringify(url.hash)}`);
 
 // ---- every tool page renders ----
 for (const id of ids) {
@@ -161,19 +162,19 @@ for (const id of ids) {
 }
 
 // ---- a result carried into the next tool, and a pasted column ----
-await page.goto(`${base}/molarity-calculator.html`, { waitUntil: "networkidle" });
+await page.goto(`${base}/solution-dilution-calculator.html#/solution-dilution?tab=molarity`, { waitUntil: "networkidle" });
 const chain = page.locator(".chain-link");
 if (!(await chain.count())) note("molarity", "no link to carry the concentration into a dilution");
 else {
   await chain.first().click();
   await page.waitForTimeout(400);
-  if (!page.url().includes("#/dilution")) note("molarity", `the chain link did not open the dilution tool: ${page.url()}`);
+  if ((await page.locator(".sd-tab.is-active").getAttribute("data-tab")) !== "dilution") note("molarity", `the chain link did not open the dilution tool: ${page.url()}`);
   // C1 is the first field of the dilution tool; it should hold the molarity just calculated, in
   // the same unit, rather than the tool's own default of 100 µM.
   const c1 = await page.locator(".field input").first().inputValue();
   if (!(Number(c1) > 0) || Number(c1) === 100) note("dilution", `C1 was not pre-filled from the molarity (got ${JSON.stringify(c1)})`);
   // And the handoff must be spent: coming back must not refill it.
-  await page.goto(`${base}/dilution-calculator.html`, { waitUntil: "networkidle" });
+  await page.goto(`${base}/solution-dilution-calculator.html#/solution-dilution?tab=dilution`, { waitUntil: "networkidle" });
   const again = await page.locator(".field input").first().inputValue();
   if (Number(again) !== 100) note("dilution", `the handoff was not consumed: C1 is ${JSON.stringify(again)} on a fresh visit`);
 }

@@ -4,7 +4,7 @@
   const { h } = XK.ui;
 
   XK.registerTool({
-    id: "liquid-class-tuner", title: "Liquid class tuner", symbol: "Lc", category: "Simulations & workflows",
+    id: "liquid-class-tuner", title: "Liquid class tuner", symbol: "Lc", category: "Proteins, Assays & Plots",
     needs: ["figui", "liquidclass"],
     summary: "Tune pipetting for viscous, volatile or foaming liquids: a bench technique card and robot flow rates, air gap and delays.",
     keywords: "liquid class pipetting parameters viscous glycerol ethanol tween foaming genomic dna reverse pipetting pre-wet air gap blow out touch tip flow rate aspirate dispense delay "

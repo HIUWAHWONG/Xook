@@ -34,7 +34,7 @@
   const NONE = "";
 
   XK.registerTool({
-    id: "plate-reader-parser", title: "Plate reader parser", symbol: "Pr", category: "Data & plots",
+    id: "plate-reader-parser", title: "Plate reader parser", symbol: "Pr", category: "Proteins, Assays & Plots",
     summary: "Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.",
     keywords: "plate reader 96 well biotek tecan spectramax absorbance fluorescence blank subtract replicate cv matrix parse elisa cck-8 cck8 mtt celltiter-glo cell viability elisa od450 normalize control ic50",
     needs: ["figui"],

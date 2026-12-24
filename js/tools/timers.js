@@ -15,7 +15,7 @@
   };
 
   XK.registerTool({
-    id: "timers", title: "Bench timers", symbol: "Ti", category: "Lab management",
+    id: "timers", title: "Bench timers", symbol: "Ti", category: "Solutions & Cell Culture",
     remember: false,
     summary: "Run several named countdowns at once for incubations, spins and washes.",
     keywords: "timer countdown stopwatch incubation alarm multiple parallel bench reminder minutes",

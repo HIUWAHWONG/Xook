@@ -23,7 +23,7 @@
     id: "dimer",
     title: "Primer dimer & hairpin",
     symbol: "Pd",
-    category: "Cloning & PCR",
+    category: "Cloning & Sequences",
     summary: "Check a primer pair for self-dimers, cross-dimers and hairpins, with the binding free energy and where it sits.",
     keywords: "primer dimer self dimer cross dimer hairpin secondary structure delta g free energy 3 prime end pcr troubleshooting no product oligoanalyzer primer design check",
     render(root) {

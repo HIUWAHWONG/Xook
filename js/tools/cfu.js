@@ -8,7 +8,7 @@
   const LOW = 30, HIGH = 300;
 
   XK.registerTool({
-    id: "cfu", title: "CFU/mL", symbol: "CF", category: "Cell culture & bench",
+    id: "cfu", title: "CFU/mL", symbol: "CF", category: "Solutions & Cell Culture",
     summary: "Viable count from colony counts, the dilution plated and the volume spread.",
     keywords: "cfu colony forming units viable count spread plate dilution bacteria titre titer tntc",
     render(root) {

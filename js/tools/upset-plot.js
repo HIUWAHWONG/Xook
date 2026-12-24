@@ -32,7 +32,7 @@
     id: "upset-plot",
     title: "UpSet plot",
     symbol: "Us",
-    category: "Data & plots",
+    category: "Proteins, Assays & Plots",
     needs: ["plot", "figui", "sets"],
     remember: false,
     summary: "Compare 3 to 8 gene or sample lists as an UpSet plot, and read off the genes in any intersection.",

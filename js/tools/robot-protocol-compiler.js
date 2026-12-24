@@ -14,7 +14,7 @@
   const SPEEDS = [["Slow", 800], ["Normal", 300], ["Fast", 90], ["Turbo", 20]];
 
   XK.registerTool({
-    id: "robot-protocol-compiler", title: "Robot protocol compiler", symbol: "Rb", category: "Simulations & workflows",
+    id: "robot-protocol-compiler", title: "Robot protocol compiler", symbol: "Rb", category: "Proteins, Assays & Plots",
     needs: ["plot", "figui", "grid", "datatable", "robot", "beadcleanup", "thermocycler"],
     summary: "Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.",
     keywords: "opentrons ot-2 flex pylabrobot python protocol api deck layout worklist compiler robot automation liquid handler dry run tip rack "

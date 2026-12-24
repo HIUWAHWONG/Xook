@@ -15,7 +15,7 @@
     id: "cloning-sim",
     title: "In-silico cloning simulator",
     symbol: "Cl",
-    category: "Simulations & workflows",
+    category: "Cloning & Sequences",
     needs: ["plot", "figui", "gel", "cloning", "plasmidedit"],
     summary: "Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything.",
     keywords: "gibson assembly simulator in-silico cloning restriction ligation simulator colony pcr gel "

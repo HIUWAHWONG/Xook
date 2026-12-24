@@ -12,7 +12,7 @@
     id: "transformation-efficiency",
     title: "Transformation efficiency",
     symbol: "Te",
-    category: "Cloning & PCR",
+    category: "Cloning & Sequences",
     summary: "Work out CFU per µg of DNA from a plate count, correcting for how much of the recovery you plated.",
     keywords: "transformation efficiency competent cells cfu per ug plasmid e coli heat shock electroporation plating colony count dilution recovery soc library",
     render(root) {

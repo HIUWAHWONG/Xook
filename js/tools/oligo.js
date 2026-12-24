@@ -5,7 +5,7 @@
   const U = XK.units, N = XK.nucleic;
 
   XK.registerTool({
-    id: "oligo", title: "Primer & oligo", symbol: "Ol", category: "Cloning & PCR",
+    id: "oligo", title: "Primer & oligo", symbol: "Ol", category: "Cloning & Sequences",
     summary: "Tm, GC content, molecular weight and reverse complement of a DNA oligo.",
     keywords: "primer tm melting temperature gc content reverse complement oligo sequence nearest neighbor mw",
     render(root) {

@@ -13,7 +13,7 @@
     id: "buffer-ph",
     title: "Buffer pH & recipe",
     symbol: "pH",
-    category: "Solutions & buffers",
+    category: "Solutions & Cell Culture",
     summary: "Work out what to weigh for a buffer at a given pH, and what that pH becomes at the temperature you use it.",
     keywords: "buffer ph henderson hasselbalch pka tris hepes mes mops pipes phosphate acetate citrate glycine carbonate temperature coefficient cold room 4 degrees 37 incubator recipe weigh",
     render(root) {

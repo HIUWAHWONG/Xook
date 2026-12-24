@@ -10,7 +10,7 @@
     id: "figure-assembler",
     title: "Multi-panel figure assembler",
     symbol: "Fa",
-    category: "Data & plots",
+    category: "Proteins, Assays & Plots",
     needs: ["plot", "figui", "figassemble"],
     remember: false,
     summary: "Place up to eight pinned figures on a Nature, Cell, Science or PNAS grid with y-axis spines aligned, then export an Illustrator SVG or a 600 dpi PNG.",

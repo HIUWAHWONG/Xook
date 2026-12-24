@@ -29,8 +29,8 @@
   const WALKTHROUGHS = [
     { id: "dosing", title: "From One Stock Tube to Safe 96-Well Dosing",
       text: "You have a single tube of drug stock and a plate of cells waiting. Work out a two-fold dose ladder in the serial dilution tool, then send it to the liquid handler simulator for a virtual run-through. The rehearsal catches pipetting from an empty tube and warns when the DMSO in a well climbs above the 0.1% most cell lines tolerate, before any reagent is spent.",
-      tools: ["serial-dilution", "liquid-handler"],
-      href: "#/serial-dilution?starting-concentration=10&dilution-factor-per-step=2&number-of-dilutions=8&volume-in-each-tube=0.2" },
+      tools: ["solution-dilution", "liquid-handler"],
+      href: "#/solution-dilution?tab=serial-dilution&starting-concentration=10&dilution-factor-per-step=2&number-of-dilutions=8&volume-in-each-tube=0.2" },
     { id: "figures", title: "Turn Raw Plate & qPCR Readings into Publication Figures",
       text: "Paste the raw numbers that come off a plate reader or a qPCR cycler. The parser blanks and averages the wells and the qPCR sheet flags unreliable Ct values, so nothing dirty travels on. Then send the clean result to the bar plot or the IC50 fit and download a vector figure that is ready for a journal.",
       tools: ["plate-reader-parser", "qpcr-plate", "barplot", "doseresponse"],

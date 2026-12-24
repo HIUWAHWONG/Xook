@@ -12,7 +12,7 @@
     id: "antibiotics",
     title: "Antibiotic stocks",
     symbol: "Ab",
-    category: "Solutions & buffers",
+    category: "Solutions & Cell Culture",
     summary: "Stock and working concentrations for the usual antibiotics, and how much stock to add.",
     keywords: "antibiotic stock concentration working ampicillin kanamycin chloramphenicol tetracycline carbenicillin spectinomycin gentamicin puromycin hygromycin blasticidin g418 geneticin zeocin lb agar plate selection dilution",
     render(root) {

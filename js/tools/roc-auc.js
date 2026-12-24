@@ -14,7 +14,7 @@
     method: "<p>The ROC curve plots sensitivity against 1 &minus; specificity at every observed value used as a cutoff; the cutoff rule is &ldquo;value at or above the cutoff is positive&rdquo; (or at or below, if lower values indicate cases). The area under the curve is the trapezoidal area, equal to the Mann&ndash;Whitney U statistic divided by the number of case&ndash;control pairs. Its standard error is DeLong&rsquo;s, from the placement values of each subject, and Hanley and McNeil&rsquo;s formula is shown for comparison. The P value tests AUC = 0.5 with the tie-corrected Mann&ndash;Whitney statistic. The optimal cutoff maximises Youden&rsquo;s J = sensitivity + specificity &minus; 1, and the 2 &times; 2 table at any cutoff gives sensitivity, specificity (Wilson intervals), predictive values, likelihood ratios and Fisher&rsquo;s exact P.</p><p class=\"note\">Scope: a cutoff chosen on the same data it is scored on is optimistic, so confirm it in new samples. Predictive values depend on prevalence; the sample&rsquo;s own case fraction is used unless you enter one. Comparing two correlated curves and covariate-adjusted ROC analysis are not included.</p>",
     title: "ROC Curve & AUC Analyzer",
     symbol: "Ro",
-    category: "Data & plots",
+    category: "Proteins, Assays & Plots",
     needs: ["plot", "stats", "biostats", "roc", "figui", "grid", "datatable"],
     remember: false,
     summary: "Draws a ROC curve, reports AUC with DeLong confidence interval and the Youden cutoff, and gives a live confusion matrix at any threshold.",

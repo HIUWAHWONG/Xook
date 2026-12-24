@@ -52,7 +52,7 @@
     method: "<p>Mass = sum of average residue masses + one water (18.0153 Da). pI is the pH where the net charge from the listed pK<sub>a</sub> values is zero, found by bisection. A<sub>280</sub> extinction coefficient = n<sub>Trp</sub>&middot;5500 + n<sub>Tyr</sub>&middot;1490 (+ n<sub>cystine</sub>&middot;125 when oxidised) M<sup>&minus;1</sup>cm<sup>&minus;1</sup>.</p><p class=\"note\">Scope: a theoretical value from sequence only; it ignores modifications, signal peptides and the folded state, so a measured mass or pI can differ. The pK<sub>a</sub> set is the one used by ExPASy ProtParam; no publication is cited because it was not checked here.</p>",
     title: "Protein MW & pI",
     symbol: "Pr",
-    category: "DNA, RNA & protein",
+    category: "Proteins, Assays & Plots",
     summary: "Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.",
     keywords: "protein molecular weight kda isoelectric point pi extinction coefficient a280 amino acid",
     render(root) {

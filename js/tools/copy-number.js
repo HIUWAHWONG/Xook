@@ -15,7 +15,7 @@
     id: "copy-number",
     title: "DNA copy number",
     symbol: "Cn",
-    category: "DNA, RNA & protein",
+    category: "Cloning & Sequences",
     summary: "Convert DNA/RNA mass (ng, µg, pg) and fragment length (bp/nt) into exact molecule copy numbers.",
     keywords: "nanodrop qubit dna copy number copies ng plasmid qpcr standard curve aav lentivirus",
     render(root) {

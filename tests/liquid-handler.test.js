@@ -377,14 +377,14 @@ test("the tool is registered, lazy-loads its library and has an icon, SEO text a
   const tool = read("js/tools/liquid-handler.js");
   assert.match(tool, /id: "liquid-handler"/);
   assert.match(tool, /title: "Automated liquid handler simulator"/);
-  assert.match(tool, /category: "Simulations & workflows"/);
+  assert.match(tool, /category: "Proteins, Assays & Plots"/);
   assert.match(tool, /needs: \["plot", "figui", "grid", "datatable", "liquid-handler"\]/);
   assert.match(read("scripts/build-pages.mjs"), /"liquid-handler": "js\/lib\/liquid-handler\.js"/);
   assert.match(read("js/app.js"), /"liquid-handler": "js\/lib\/liquid-handler\.js"/);
   assert.match(read("js/icons.js"), /I\["liquid-handler"\]/);
   const seo = JSON.parse(read("seo/tools.json"));
   assert.ok(seo["liquid-handler"].guide.length > 800);
-  for (const id of ["plate", "serial-dilution", "lab-flow", "plate-reader-parser"]) {
+  for (const id of ["plate", "solution-dilution", "lab-flow", "plate-reader-parser"]) {
     assert.ok(seo["liquid-handler"].related.includes(id) && seo[id].related.includes("liquid-handler"), "two-way link with " + id);
   }
   assert.match(read("CHANGELOG.md"), /\[Automated liquid handler simulator\]\(#\/liquid-handler\)/);

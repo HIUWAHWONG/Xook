@@ -2,14 +2,14 @@
 
 > Free, private calculators and tools for the lab bench.
 
-79 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
+77 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
 
 # Tools
 
 ## Acid & base molarity
 
 URL: https://xook.uk/acid-base-molarity
-Category: Solutions & buffers
+Category: Solutions & Cell Culture
 
 What the concentrated bottle actually is in mol/L, and the volume to take for a target.
 
@@ -33,7 +33,7 @@ Diluting from a concentrated bottle: Read the three numbers off the bottle, not 
 ## Agarose & SDS-PAGE gel simulator
 
 URL: https://xook.uk/gel-sim
-Category: Simulations & workflows
+Category: Cloning & Sequences
 
 Run an agarose or SDS-PAGE gel on screen: ladder, voltage and time, before you pour one.
 
@@ -64,7 +64,7 @@ Gel electrophoresis: protocol and bench guide: A gel answers one question — is
 ## Antibiotic stocks
 
 URL: https://xook.uk/antibiotics
-Category: Solutions & buffers
+Category: Solutions & Cell Culture
 
 Stock and working concentrations for the usual antibiotics, and how much stock to add.
 
@@ -89,7 +89,7 @@ Making antibiotic stocks that keep: Solvent and storage decide the shelf life Th
 ## Antibody dilution
 
 URL: https://xook.uk/antibody
-Category: Solutions & buffers
+Category: Solutions & Cell Culture
 
 Calculate antibody stock and blocking buffer volumes by dilution ratio (1:X) or working concentration.
 
@@ -111,7 +111,7 @@ Diluting an antibody: Common dilution cheat sheet Volume of antibody to add to t
 ## Automated liquid handler simulator
 
 URL: https://xook.uk/liquid-handler
-Category: Simulations & workflows
+Category: Proteins, Assays & Plots
 
 Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist.
 
@@ -141,7 +141,7 @@ Checking a liquid-handler protocol before it runs: A liquid handler does exactly
 ## Bar & dot plot
 
 URL: https://xook.uk/barplot
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export.
 
@@ -168,7 +168,7 @@ Plotting a small number of measurements: Show the points A bar with an error bar
 ## Batch DNA/RNA QC
 
 URL: https://xook.uk/batch-nucleic-acid-qc
-Category: DNA, RNA & protein
+Category: Cloning & Sequences
 
 Paste a run of readings: purity flags and the µL to pipette to bring every sample to one concentration.
 
@@ -192,7 +192,7 @@ Normalising a plate of samples: Decide the target from the worst sample, not the
 ## Bead cleanup simulator
 
 URL: https://xook.uk/bead-cleanup-simulator
-Category: Cloning & PCR
+Category: Cloning & Sequences
 
 Bead volumes for SPRI cleanup and double-sided size selection, a modelled size profile and automation steps.
 
@@ -225,7 +225,7 @@ Choosing a bead ratio for cleanup and size selection: SPRI beads bind DNA in a P
 ## Bench timers
 
 URL: https://xook.uk/timers
-Category: Lab management
+Category: Solutions & Cell Culture
 
 Run several named countdowns at once for incubations, spins and washes.
 
@@ -247,7 +247,7 @@ Running several incubations at once: Name every timer Three unnamed countdowns a
 ## Biochem equation visualizer
 
 URL: https://xook.uk/biochem-sim
-Category: Simulations & workflows
+Category: Proteins, Assays & Plots
 
 Hill, PCR, titration, FRET and peak resolution, each as a curve you can move.
 
@@ -269,7 +269,7 @@ Reading the five curves: Hill Raising the Hill coefficient does not move the mid
 ## Buffer pH & recipe
 
 URL: https://xook.uk/buffer-ph
-Category: Solutions & buffers
+Category: Solutions & Cell Culture
 
 Work out what to weigh for a buffer at a given pH, and what that pH becomes at the temperature you use it.
 
@@ -294,7 +294,7 @@ Titrating a buffer that holds: Buffer where the pKa is A buffer works within abo
 ## Buffer recipes
 
 URL: https://xook.uk/buffers
-Category: Solutions & buffers
+Category: Solutions & Cell Culture
 
 Scale standard lab buffer recipes (1X/10X PBS, 1X/50X TAE, Tris-HCl, RIPA) to any target volume.
 
@@ -310,7 +310,7 @@ Making up the buffers a lab actually uses: The ones worth keeping as a concentra
 ## Cell count & seeding
 
 URL: https://xook.uk/cells
-Category: Cell culture & bench
+Category: Solutions & Cell Culture
 
 Cells per mL and viability from a hemocytometer, and how much to seed.
 
@@ -326,7 +326,7 @@ Counting and seeding: Counting the four corner 1 mm × 1 mm squares, each holdin
 ## Centrifuge speed
 
 URL: https://xook.uk/centrifuge
-Category: Cell culture & bench
+Category: Solutions & Cell Culture
 
 Convert rpm to × g (RCF) and back for your rotor.
 
@@ -342,7 +342,7 @@ Converting rpm to × g across rotors: RCF (× g) = 1.118 × 10^−5 × r_max (cm
 ## CFU/mL
 
 URL: https://xook.uk/cfu
-Category: Cell culture & bench
+Category: Solutions & Cell Culture
 
 Viable count from colony counts, the dilution plated and the volume spread.
 
@@ -369,7 +369,7 @@ Counting a plate properly: The 30 to 300 window Below about 30 colonies the Pois
 ## Chromatogram viewer
 
 URL: https://xook.uk/ab1-viewer
-Category: Sequences
+Category: Cloning & Sequences
 
 Open an .ab1 trace in the browser: peaks, base calls, quality, and mixed positions.
 
@@ -393,7 +393,7 @@ Reading a Sanger trace: Where a read is actually good The first 20–40 bases ar
 ## Codon optimizer
 
 URL: https://xook.uk/codon-opt
-Category: Sequences
+Category: Cloning & Sequences
 
 Reverse-translate amino acid sequences using optimal high-frequency codons for E. coli or Human expression.
 
@@ -415,7 +415,7 @@ Optimising a gene for expression: Codon choice is not the only thing that matter
 ## CRISPR sgRNA finder
 
 URL: https://xook.uk/crispr
-Category: Sequences
+Category: Cloning & Sequences
 
 Scan DNA for SpCas9 (5'-NGG) or Cas12a (5'-TTTV) guide targets on both strands, with GC%, on-target and mismatch scores and cloning oligos.
 
@@ -434,7 +434,7 @@ Choosing an sgRNA: What to look at after the score Every NGG on both strands is 
 ## DE analysis & volcano
 
 URL: https://xook.uk/de-analysis
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Run differential expression (log2FC, Welch's t-test, BH FDR) and generate interactive Volcano plots locally.
 
@@ -458,7 +458,7 @@ Reading a differential expression table: Three columns, read together A gene is 
 ## DNA / RNA Converter
 
 URL: https://xook.uk/sequence-converter
-Category: Sequences
+Category: Cloning & Sequences
 
 Reverse complement, complement, DNA ↔ mRNA transcription, and 6-frame translation.
 
@@ -491,7 +491,7 @@ Reading strands without mistakes: Why direction matters Nucleic acid strands are
 ## DNA & RNA quantity
 
 URL: https://xook.uk/nucleic-acid
-Category: DNA, RNA & protein
+Category: Cloning & Sequences
 
 Concentration from A260 with purity checks, and mass ↔ moles ↔ copy number.
 
@@ -507,7 +507,7 @@ Reading a NanoDrop properly: The linear range is narrower than the instrument su
 ## DNA copy number
 
 URL: https://xook.uk/copy-number
-Category: DNA, RNA & protein
+Category: Cloning & Sequences
 
 Convert DNA/RNA mass (ng, µg, pg) and fragment length (bp/nt) into exact molecule copy numbers.
 
@@ -523,7 +523,7 @@ Turning nanograms into copies: Copies = (mass in g / (length in bp × 660 g/mol 
 ## DNA ligation
 
 URL: https://xook.uk/ligation
-Category: Cloning & PCR
+Category: Cloning & Sequences
 
 Calculate insert DNA mass (ng) and volume (µL) required for vector-to-insert molar ratios.
 
@@ -539,7 +539,7 @@ Setting up a ligation: Ligation depends on the number of DNA ends, not on mass, 
 ## Dose-response & IC50
 
 URL: https://xook.uk/doseresponse
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.
 
@@ -566,7 +566,7 @@ Fitting an IC50 you can defend: The curve needs both plateaus A four-parameter f
 ## Doubling time & passage
 
 URL: https://xook.uk/doubling
-Category: Cell culture & bench
+Category: Solutions & Cell Culture
 
 Doubling time from two counts, then how many cells to seed to have what you need on the day you need it.
 
@@ -588,7 +588,7 @@ Measuring a doubling time: Measure it in the exponential phase or not at all A d
 ## Enrichment dot & bar plot
 
 URL: https://xook.uk/enrichment-plot
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.
 
@@ -616,7 +616,7 @@ Reading an enrichment plot: Choose the background first Enrichment asks whether 
 ## Enzyme kinetics & inhibitors
 
 URL: https://xook.uk/enzyme-kinetics
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings.
 
@@ -641,7 +641,7 @@ Measuring Km and Vmax: Initial rates, or nothing else matters Michaelis–Menten
 ## Equipment schedule
 
 URL: https://xook.uk/maintenance
-Category: Lab management
+Category: Solutions & Cell Culture
 
 Keep calibration and service dates, see what is overdue, and export to your calendar.
 
@@ -660,7 +660,7 @@ A maintenance schedule people will keep: Tie each task to a date, an interval an
 ## Expression heatmap
 
 URL: https://xook.uk/heatmap
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Generate row-scaled Z-score expression heatmaps from CSV/TSV matrices locally in your browser.
 
@@ -679,7 +679,7 @@ Making a heatmap that is not misleading: Scale before you colour Raw values put 
 ## FCS flow cytometry analyzer
 
 URL: https://xook.uk/fcs-viewer
-Category: Data & plots
+Category: Flow & Single-Cell
 
 Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.
 
@@ -727,7 +727,7 @@ From a raw .fcs file to a reportable gate: Order of operations Start by checking
 ## Flow cytometry MFI
 
 URL: https://xook.uk/flow-cytometry-mfi
-Category: Cell culture & bench
+Category: Flow & Single-Cell
 
 Staining index, MFI fold change, and cells/µL from counting beads.
 
@@ -751,7 +751,7 @@ Comparing stains across experiments: Why staining index and not fold change A ba
 ## Flow cytometry panel & compensation
 
 URL: https://xook.uk/flow-panel
-Category: Cell culture & bench
+Category: Flow & Single-Cell
 
 Pick fluorophores for 2-8 antigens, see estimated spillover as a heat map, get bench alerts and a compensation controls checklist.
 
@@ -782,7 +782,7 @@ Designing a multicolour flow panel: Match brightness to abundance Put the bright
 ## Freezer box map
 
 URL: https://xook.uk/boxes
-Category: Lab management
+Category: Solutions & Cell Culture
 
 Map what is in every position of your freezer and nitrogen boxes, and find a vial fast.
 
@@ -801,7 +801,7 @@ Keeping a freezer box findable: The position is the identifier A tube labelled o
 ## Gel densitometry
 
 URL: https://xook.uk/gel-densitometry
-Category: DNA, RNA & protein
+Category: Proteins, Assays & Plots
 
 Normalise band intensities to a loading control and to the control group, with SD, SEM and a figure.
 
@@ -834,7 +834,7 @@ Quantifying a blot without fooling yourself: Saturation is the failure you canno
 ## Gene Venn diagram
 
 URL: https://xook.uk/venn
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams.
 
@@ -853,7 +853,7 @@ Comparing lists honestly: Make the lists comparable first Most surprising overla
 ## Gibson cloning primers
 
 URL: https://xook.uk/gibson
-Category: Cloning & PCR
+Category: Cloning & Sequences
 
 Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.
 
@@ -872,7 +872,7 @@ Designing Gibson overlaps: The overlap, not the primer, is what matters 20–40 
 ## Hardware bridge console
 
 URL: https://xook.uk/hardware-bridge
-Category: Simulations & workflows
+Category: Proteins, Assays & Plots
 
 Send commands to a serial lab device from the browser, hand a protocol to a local robot companion, or rehearse on a virtual device, with a dry-run guard and STOP.
 
@@ -905,7 +905,7 @@ Driving lab hardware from the browser, safely: The browser can talk to a USB dev
 ## In-silico cloning simulator
 
 URL: https://xook.uk/cloning-sim
-Category: Simulations & workflows
+Category: Cloning & Sequences
 
 Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything.
 
@@ -930,7 +930,7 @@ Checking a clone before you build it: What a simulation can and cannot catch Mos
 ## Kaplan-Meier Survival Analysis
 
 URL: https://xook.uk/survival-analysis
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Plots Kaplan-Meier curves with censor ticks, confidence bands and a number-at-risk table, and reports median survival, the log-rank test and the hazard ratio.
 
@@ -975,7 +975,7 @@ A short guide to reading a survival curve: Check the data before the curve Every
 ## Liquid class tuner
 
 URL: https://xook.uk/liquid-class-tuner
-Category: Simulations & workflows
+Category: Proteins, Assays & Plots
 
 Tune pipetting for viscous, volatile or foaming liquids: a bench technique card and robot flow rates, air gap and delays.
 
@@ -1002,32 +1002,10 @@ At the bench: You are adding a 50% glycerol enzyme master mix to a plate with an
 
 Pipetting thick, volatile and foaming liquids: Water-based buffers behave well at the pipette’s default settings. Everything else needs a different technique, and a robot will repeat a poor one exactly. Thick liquids Slow down and wait. A viscous liquid needs time to follow the plunger; pause for a second or two before lifting the tip out. Use reverse pipetting and touch the tip to the vessel wall to remove the drop that clings to it. Warm it if you can. On ice a glycerol mix is about twice as thick as at 22 °C. Volatile liquids Pre-wet the tip three times, then use an air gap so the liquid stays in the tip while you move. Foaming liquids Keep the tip just under the surface, dispense slowly and do not blow out. Genomic DNA Use wide-bore tips and slow, even movements so that long strands are not sheared.
 
-## Molarity
-
-URL: https://xook.uk/molarity
-Category: Solutions & buffers
-
-Mass needed for a solution, or its volume or concentration.
-
-How it is calculated: mass (g) = concentration (mol/L) × volume (L) × molecular weight (g/mol) Use the formula weight on the label, including any water of hydration (e.g. CaCl_2·2H_2O = 147.01 g/mol, not 110.98).
-
-Used for: molar mass weigh grams solution make stock mw formula weight
-
-Q: Should I use the hydrated or anhydrous formula weight?
-A: Use the formula weight printed on the bottle you are weighing from, including any water of hydration (CaCl_2·2H_2O is 147.01 g/mol, not 110.98).
-
-Q: Is this an alternative to the Sigma-Aldrich molarity calculator?
-A: Yes. It does the same mass, volume and molar concentration arithmetic, runs entirely in your browser, works offline once the page has loaded, and needs no sign-in. It is not affiliated with Sigma-Aldrich; take the molecular weight from the label of the bottle in front of you.
-
-Q: How do I convert a percentage solution (% w/v or wt%) to molarity?
-A: Molarity (M) = percent × 10 ÷ MW for % w/v, and percent × 10 × density ÷ MW for % w/w (wt%). Example, 37% w/w HCl (MW 36.46, 1.18 g/mL): 37 × 10 × 1.18 ÷ 36.46 = 12.0 M, or 12.0 mol per litre. Example, 3.5% w/w HCl (density about 1.016 g/mL): 3.5 × 10 × 1.016 ÷ 36.46 = 0.98 M. Read as % w/v, 3.5% is 0.96 M. The percent to molar converter does this with the density presets.
-
-How to prepare a molar solution: Mass (g) = concentration (mol/L) × volume (L) × molecular weight (g/mol). Check the hydration state first. Use the molecular weight printed on the bottle in front of you, not the one in the protocol. MgCl_2·6H_2O is 203.3 g/mol against 95.2 for the anhydrous salt — weighing by the wrong one puts the solution 2.1× out. The molecular weight calculator gives both. Dissolve in about 80% of the final volume. The solute takes up space of its own, so powder added to a full volume of solvent gives a solution more dilute than intended — noticeably so above about 1 M. Adjust the pH before topping up. Titrating adds volume. For Tris and HEPES also mind the temperature: a buffer titrated on a warm bench is a different pH in a cold room, which the buffer pH calculator works out. Bring to the mark in a volumetric flask or cylinder, not in the beaker you dissolved it in. For a solution made by diluting a stock rather than from powder, use the dilution calculator; for a reagent labelled as a percentage, the percent ↔ molarity converter.
-
 ## Molecular weight
 
 URL: https://xook.uk/molecular-weight
-Category: Solutions & buffers
+Category: Solutions & Cell Culture
 
 Molecular weight from a chemical formula, hydrates included, and the grams to weigh out.
 
@@ -1052,7 +1030,7 @@ Weighing out the right salt: The hydrate is the mistake Use the molecular weight
 ## Multi-gene qPCR plate analyzer
 
 URL: https://xook.uk/qpcr-plate
-Category: DNA, RNA & protein
+Category: Proteins, Assays & Plots
 
 Paste a raw Ct table, flag bad replicates, normalise to one or more reference genes and get 2^(-ΔΔCt) for every gene.
 
@@ -1082,7 +1060,7 @@ Analysing a multi-gene qPCR plate: Clean the replicates before you normalise Eve
 ## Multi-panel figure assembler
 
 URL: https://xook.uk/figure-assembler
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Place up to eight pinned figures on a Nature, Cell, Science or PNAS grid with y-axis spines aligned, then export an Illustrator SVG or a 600 dpi PNG.
 
@@ -1112,7 +1090,7 @@ Planning a multi-panel figure: A journal figure is judged at its printed size, s
 ## PCA analysis
 
 URL: https://xook.uk/pca
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering.
 
@@ -1131,7 +1109,7 @@ Reading a PCA plot: What the axes mean PC1 is the direction of greatest variance
 ## PCR & qPCR primer designer
 
 URL: https://xook.uk/primer-designer
-Category: Cloning & PCR
+Category: Cloning & Sequences
 
 Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land.
 
@@ -1162,7 +1140,7 @@ Designing a pair, not two primers: The pair has to work together Two individuall
 ## PCR master mix
 
 URL: https://xook.uk/pcr-mix
-Category: Cloning & PCR
+Category: Cloning & Sequences
 
 Scale a PCR or qPCR recipe to any number of reactions, with water filled in.
 
@@ -1178,7 +1156,7 @@ Setting up a master mix: Overage is pipetting, not biology Six reactions drawn f
 ## Percent ↔ molarity
 
 URL: https://xook.uk/percent-molarity
-Category: Solutions & buffers
+Category: Solutions & Cell Culture
 
 Convert between % w/v, % w/w and % v/v and molar concentration, then work out the dilution.
 
@@ -1203,7 +1181,7 @@ Converting a percentage to a concentration: Three different percentages % w/v �
 ## Plasmid editor workbench
 
 URL: https://xook.uk/plasmid-editor
-Category: Cloning & PCR
+Category: Cloning & Sequences
 
 Open, edit and annotate a plasmid in one page: circular map, base editor with translation, digest, ligation, Gibson, Golden Gate, mutagenesis and Sanger trace alignment.
 
@@ -1242,7 +1220,7 @@ A short routine for checking a clone in silico: The cheapest place to find a clo
 ## Plasmid map maker
 
 URL: https://xook.uk/plasmid-map
-Category: Cloning & PCR
+Category: Cloning & Sequences
 
 Draw publication-ready plasmid maps live, with directional features, scale ticks and SVG, PNG, PDF and GenBank export.
 
@@ -1261,7 +1239,7 @@ Drawing a map people can read: Get the coordinates from the sequence, not the me
 ## Plate layout
 
 URL: https://xook.uk/plate
-Category: Lab management
+Category: Solutions & Cell Culture
 
 Design a 96- or 384-well plate by dragging, then export CSV for your instrument.
 
@@ -1280,7 +1258,7 @@ Laying out a plate: Edge wells are not the same as the middle Outer wells evapor
 ## Plate map designer
 
 URL: https://xook.uk/plate-map-designer
-Category: Simulations & workflows
+Category: Proteins, Assays & Plots
 
 Design a 96 or 384-well plate map, step through it at the bench and export a robot-ready pipetting worklist.
 
@@ -1313,7 +1291,7 @@ Designing a plate map that survives analysis: A plate map is the record that let
 ## Plate reader analyzer
 
 URL: https://xook.uk/plate-reader-analyzer
-Category: Simulations & workflows
+Category: Proteins, Assays & Plots
 
 Fit a linear or 4PL standard curve to a 96 or 384-well plate, read samples, flag noisy replicates and cherry-pick wells for the robot.
 
@@ -1343,7 +1321,7 @@ From plate reader export to the next robot step: A plate reader gives a grid of 
 ## Plate reader parser
 
 URL: https://xook.uk/plate-reader-parser
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.
 
@@ -1367,7 +1345,7 @@ Turning a raw plate export into numbers: Blank with the right wells The blank is
 ## Primer & oligo
 
 URL: https://xook.uk/oligo
-Category: Cloning & PCR
+Category: Cloning & Sequences
 
 Tm, GC content, molecular weight and reverse complement of a DNA oligo.
 
@@ -1389,7 +1367,7 @@ Ordering a primer that works: Quick reference: resuspending a lyophilized oligo 
 ## Primer dimer & hairpin
 
 URL: https://xook.uk/dimer
-Category: Cloning & PCR
+Category: Cloning & Sequences
 
 Check a primer pair for self-dimers, cross-dimers and hairpins, with the binding free energy and where it sits.
 
@@ -1414,7 +1392,7 @@ Checking primers before you order: The ΔG figures worth knowing More negative i
 ## Protein assay & Western loading
 
 URL: https://xook.uk/protein-wb
-Category: DNA, RNA & protein
+Category: Proteins, Assays & Plots
 
 Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.
 
@@ -1436,7 +1414,7 @@ Loading a western blot evenly: The standard curve decides everything downstream 
 ## Protein MW & pI
 
 URL: https://xook.uk/protein-mw
-Category: DNA, RNA & protein
+Category: Proteins, Assays & Plots
 
 Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.
 
@@ -1458,7 +1436,7 @@ Quantifying a protein by A280: The extinction coefficient comes from three resid
 ## qPCR fold change & efficiency
 
 URL: https://xook.uk/qpcr
-Category: DNA, RNA & protein
+Category: Proteins, Assays & Plots
 
 Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.
 
@@ -1477,7 +1455,7 @@ Reading a ΔΔCt experiment: The arithmetic is three subtractions; nearly every 
 ## Reagent inventory
 
 URL: https://xook.uk/inventory
-Category: Lab management
+Category: Solutions & Cell Culture
 
 Track reagents and supplies with locations, and see what is low or expiring.
 
@@ -1496,7 +1474,7 @@ Keeping a reagent list that stays true: A list nobody updates is worse than no l
 ## Restriction digest
 
 URL: https://xook.uk/restriction
-Category: Cloning & PCR
+Category: Cloning & Sequences
 
 Find common restriction enzyme cut sites and predict linear or circular plasmid fragment sizes (bp).
 
@@ -1515,7 +1493,7 @@ Getting a digest to go to completion: Units, time and the 5× rule One unit cuts
 ## Robot protocol compiler
 
 URL: https://xook.uk/robot-protocol-compiler
-Category: Simulations & workflows
+Category: Proteins, Assays & Plots
 
 Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.
 
@@ -1548,7 +1526,7 @@ Checking a robot protocol before it moves: A robot repeats a mistake faithfully,
 ## ROC Curve & AUC Analyzer
 
 URL: https://xook.uk/roc-auc
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Draws a ROC curve, reports AUC with DeLong confidence interval and the Youden cutoff, and gives a live confusion matrix at any threshold.
 
@@ -1593,7 +1571,7 @@ A short guide to a diagnostic cutoff: Set the direction first Decide which group
 ## Rotor k-factor & spin time
 
 URL: https://xook.uk/rotor-k
-Category: Cell culture & bench
+Category: Solutions & Cell Culture
 
 Convert a spin between rotors by k-factor, with the correction for running below top speed.
 
@@ -1618,7 +1596,7 @@ Moving a spin between rotors: Matching × g is not enough The same force in a lo
 ## Sample size & power
 
 URL: https://xook.uk/power
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 How many samples per group you need, or the power of the n you have — for two means or two proportions.
 
@@ -1643,7 +1621,7 @@ Working out how many replicates you need: Decide the effect size before you look
 ## Sanger CRISPR editing analyzer
 
 URL: https://xook.uk/crispr-edit
-Category: Simulations & workflows
+Category: Cloning & Sequences
 
 Estimate CRISPR editing efficiency and frameshift rate from a control and an edited Sanger .ab1 read, locally in your browser.
 
@@ -1673,7 +1651,7 @@ Getting a trustworthy Sanger editing estimate: What to sequence Amplify the targ
 ## Sequence alignment plot
 
 URL: https://xook.uk/msa-viewer
-Category: Sequences
+Category: Cloning & Sequences
 
 Visualize aligned FASTA sequences with color-coded bases, mismatch highlighting, and consensus PNG export.
 
@@ -1689,28 +1667,58 @@ A: Yes, for the base calls: align your Sanger reads against the reference, then 
 
 Looking at an alignment: An alignment has equal-length rows That is what makes it one: column 40 is the same position in every sequence. Rows of different lengths mean unaligned FASTA, and nothing read off the columns means anything. Align first (MAFFT, MUSCLE, Clustal Omega), then paste the output with its gaps. Reading it without being misled Identity depends on what you count. Counting gap-only columns inflates it; counting ragged ends deflates it. A percentage quoted without saying which is not comparable with another. Two sequences at 95% identity can differ at every functional residue, and two at 30% can share an identical active site. Look at where the differences fall, not only how many. Long gaps are usually alignment artefacts, especially one sequence carrying a gap nothing else has. Order matters for the eye. Reference first, the rest sorted by similarity, makes a conserved block obvious; a random order hides it. For the properties behind a conservative substitution see protein MW & pI; to check a primer site against a conserved block, primer & oligo.
 
-## Serial dilution
+## Solution & Dilution Suite
 
-URL: https://xook.uk/serial-dilution
-Category: Solutions & buffers
+URL: https://xook.uk/solution-dilution
+Category: Solutions & Cell Culture
 
-A dilution series: concentration, transfer and diluent volume for every tube.
+Molarity and mass, C1V1 stock dilution and serial dilution series in one three-tab workbench.
 
-How it is calculated: Transfer = volume ÷ factor; diluent = volume − transfer. Tube n = start ÷ factor^n. Put the diluent in every tube first, then transfer from the stock to tube 1, mix, tube 1 to tube 2, and so on. Each tube holds the stated volume before its transfer to the next tube; the last tube keeps it all.
+How it is calculated: Molarity and mass mass (g) = concentration (mol/L) × volume (L) × molecular weight (g/mol) Use the formula weight on the label, including any water of hydration (e.g. CaCl_2·2H_2O = 147.01 g/mol, not 110.98). Stock dilution (C_1V_1) C1 × V1 = C2 × V2 Concentration units are converted for you within the same kind (molar, mass per volume, X, %, U per volume). The diluent volume is V2 − V1. Serial dilution Transfer = volume ÷ factor; diluent = volume − transfer. Tube n = start ÷ factor^n. Put the diluent in every tube first, then transfer from the stock to tube 1, mix, tube 1 to tube 2, and so on. Each tube holds the stated volume before its transfer to the next tube; the last tube keeps it all.
 
-Used for: series standard curve log titration fold 1:10 1:2
+Used for: molarity calculator mass volume concentration molecular weight c1v1 dilution calculator stock dilute serial dilution series standard curve fold titration solution preparation
+
+Q: Should I use the hydrated or anhydrous formula weight?
+A: Use the formula weight printed on the bottle you are weighing from, including any water of hydration (CaCl_2·2H_2O is 147.01 g/mol, not 110.98).
+
+Q: Is this an alternative to the Sigma-Aldrich molarity calculator?
+A: Yes. It does the same mass, volume and molar concentration arithmetic, runs entirely in your browser, works offline once the page has loaded, and needs no sign-in. It is not affiliated with Sigma-Aldrich; take the molecular weight from the label of the bottle in front of you.
+
+Q: How do I convert a percentage solution (% w/v or wt%) to molarity?
+A: Molarity (M) = percent × 10 ÷ MW for % w/v, and percent × 10 × density ÷ MW for % w/w (wt%). Example, 37% w/w HCl (MW 36.46, 1.18 g/mL): 37 × 10 × 1.18 ÷ 36.46 = 12.0 M, or 12.0 mol per litre. Example, 3.5% w/w HCl (density about 1.016 g/mL): 3.5 × 10 × 1.016 ÷ 36.46 = 0.98 M. Read as % w/v, 3.5% is 0.96 M. The percent to molar converter does this with the density presets.
+
+Q: Is molarity the same as molality?
+A: No. Molarity is moles per litre of solution; molality is moles per kilogram of solvent.
+
+Q: Why does my solution have a different volume than I expected?
+A: Because the dissolved solid takes up volume; always bring the solution to the final volume after dissolving.
+
+Q: Can I mix units?
+A: Within one family, yes — mg/mL and ng/µL are converted for you. You cannot mix molar with mass-per-volume units without a molecular weight.
+
+Q: How do I dilute a stock given as 1000× or 10×?
+A: An X stock is a multiple of the working strength, so C_1/C_2 = X. For a 1000× stock add 1/1000 of the final volume; for 10×, 1/10. The tool accepts X as a unit, so you can enter the stock as 1000X and the target as 1X.
+
+Q: What if V_1 is larger than V_2?
+A: That means the target concentration is higher than the stock, so you cannot dilute to it. Concentrate the stock, make a new stock, or check the units; a mix-up between mM and µM is the usual reason.
 
 Q: How much should I put in each tube?
 A: Enough that the transfer volume is comfortable to pipette: with a 1:10 series and 1 mL per tube you move 100 µL each step.
 
+Q: What dilution factor should I choose?
+A: Ten-fold covers a wide range with few tubes; two-fold or three-fold gives a better-resolved curve.
+
+Q: Why discard the last transfer?
+A: To leave each tube with the same final volume, which keeps later steps consistent.
+
 At the bench: You have one tube of drug stock and need a dose series for a 96-well assay. Enter the starting concentration, the dilution factor and the number of steps, then follow the volumes tube by tube. When you are happy, send the series to the liquid handler simulator to rehearse the pipetting before any reagent is used.
 
-Making a dilution series that holds: Each step multiplies the error of the one before it, so a series is only as good as its worst transfer. Keep every transfer above 10 µL A tenfold step as 10 µL into 90 µL is the usual compromise: large enough to pipette accurately, small enough not to waste sample. Below about 5 µL the tip's own retention becomes a few percent per step, and over six steps a 2% error compounds to 13%. The three habits that fix most series Change tips between every step. Carry-over on the outside of a tip is the single largest source of error in a series, and it biases every point in the same direction. Vortex, then wait. Mixing by pipetting up and down leaves a concentration gradient in a viscous sample; glycerol stocks and lysates need a proper vortex and a few seconds to settle. Pre-wet the tip for anything viscous or detergent-containing, or the first draw is short by a measurable amount. Large dilutions Anything past about 1:1000 should be two steps rather than one: 1 µL into 999 µL is both inaccurate and unmixable. For a single-step dilution of a stock, the C_1V_1 calculator is simpler; for the plate counts at the end of the series, see CFU/mL. Worked example Known: 1 mg/mL stock, tenfold steps, six tubes, 1 mL in each tube.Step 1: the transfer is total volume ÷ factor = 1 mL ÷ 10 = 100 µL, so each tube holds 900 µL of diluent.Step 2: every tube is a tenth of the last, C_n = 1 mg/mL ÷ 10^n. Tube 3 is 0.001 mg/mL (1 µg/mL) and tube 6 is 10^−6 mg/mL (1 ng/mL), a 1 : 1,000,000 dilution. Mix by pipetting before each transfer and change the tip between tubes. Load this example into the calculator →
+Bench guide: molarity, C1V1 and serial dilution: Molarity and mass Mass (g) = concentration (mol/L) × volume (L) × molecular weight (g/mol). Check the hydration state first. Use the molecular weight printed on the bottle in front of you, not the one in the protocol. MgCl_2·6H_2O is 203.3 g/mol against 95.2 for the anhydrous salt — weighing by the wrong one puts the solution 2.1× out. The molecular weight calculator gives both. Dissolve in about 80% of the final volume. The solute takes up space of its own, so powder added to a full volume of solvent gives a solution more dilute than intended — noticeably so above about 1 M. Adjust the pH before topping up. Titrating adds volume. For Tris and HEPES also mind the temperature: a buffer titrated on a warm bench is a different pH in a cold room, which the buffer pH calculator works out. Bring to the mark in a volumetric flask or cylinder, not in the beaker you dissolved it in. For a solution made by diluting a stock rather than from powder, use the dilution calculator; for a reagent labelled as a percentage, the percent ↔ molarity converter. Stock dilution (C_1V_1) C_1V_1 = C_2V_2. V_1 is what you take; the diluent is V_2 − V_1, not V_2. Four things that break it A transfer under 1 µL. Make an intermediate dilution rather than trusting the pipette at the bottom of its range — and never set a P200 below about 20 µL. Mixing units. A stock in mg/mL and a target in µM need the molecular weight to connect them; the percent ↔ molarity converter handles the stated-as-a-percentage case. Adding to a full tube. Add the concentrate to the diluent already in the tube, except for acids, which go into water and never the reverse. Viscous stocks. Glycerol, DMSO and detergent stocks need a pre-wetted tip and a slow draw, or you transfer less than the setting says. Serial versus direct Past about 1:1000, do it in two steps. 1 µL into 999 µL is inaccurate at the draw and badly mixed afterwards; two 1:32 steps are more reproducible than one 1:1000. The serial dilution calculator lays out the steps. Serial dilution Each step multiplies the error of the one before it, so a series is only as good as its worst transfer. Keep every transfer above 10 µL A tenfold step as 10 µL into 90 µL is the usual compromise: large enough to pipette accurately, small enough not to waste sample. Below about 5 µL the tip's own retention becomes a few percent per step, and over six steps a 2% error compounds to 13%. The three habits that fix most series Change tips between every step. Carry-over on the outside of a tip is the single largest source of error in a series, and it biases every point in the same direction. Vortex, then wait. Mixing by pipetting up and down leaves a concentration gradient in a viscous sample; glycerol stocks and lysates need a proper vortex and a few seconds to settle. Pre-wet the tip for anything viscous or detergent-containing, or the first draw is short by a measurable amount. Large dilutions Anything past about 1:1000 should be two steps rather than one: 1 µL into 999 µL is both inaccurate and unmixable. For a single-step dilution of a stock, the C_1V_1 calculator is simpler; for the plate counts at the end of the series, see CFU/mL. Worked example Known: 1 mg/mL stock, tenfold steps, six tubes, 1 mL in each tube.Step 1: the transfer is total volume ÷ factor = 1 mL ÷ 10 = 100 µL, so each tube holds 900 µL of diluent.Step 2: every tube is a tenth of the last, C_n = 1 mg/mL ÷ 10^n. Tube 3 is 0.001 mg/mL (1 µg/mL) and tube 6 is 10^−6 mg/mL (1 ng/mL), a 1 : 1,000,000 dilution. Mix by pipetting before each transfer and change the tip between tubes. Load this example into the calculator →
 
 ## Standard curve
 
 URL: https://xook.uk/stdcurve
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure.
 
@@ -1735,7 +1743,7 @@ Fitting a standard curve: Linear or four-parameter? ELISA and most immunoassays 
 ## Stat Test Analyzer
 
 URL: https://xook.uk/stat-test
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Checks normality and variance, recommends a t test, ANOVA or rank test with post-hoc comparisons, and draws the figure with P values.
 
@@ -1771,26 +1779,10 @@ At the bench: Load the example: three groups of six values (control, low dose an
 
 A short decision path for choosing a test: Start from the design, not the P value Decide first whether the groups are independent or paired, and how many there are. Independent groups with one measurement per subject use the unpaired family; the same subject measured twice or matched animals use the paired family; two factors crossed with each other need a two-way analysis. Choosing the test after seeing which one gives the smaller P value inflates the false-positive rate. Then look at the data Plot every point. Check whether each group is roughly symmetric, whether any value sits far from the rest and whether the spreads are similar. The Shapiro–Wilk and Brown–Forsythe results on this page support that look but cannot replace it, particularly with fewer than eight values per group. Correct for the number of questions Every extra comparison raises the chance of at least one false positive. Run one omnibus test, then use a post-hoc procedure that adjusts for the number of comparisons: Tukey for all pairs, Dunnett against a control, Games–Howell when variances differ and Dunn for ranks. Report the adjusted P values, the test and n per group.
 
-## Stock dilution (C1V1)
-
-URL: https://xook.uk/dilution
-Category: Solutions & buffers
-
-C1·V1 = C2·V2: how much stock to add, and how much diluent.
-
-How it is calculated: C1 × V1 = C2 × V2 Concentration units are converted for you within the same kind (molar, mass per volume, X, %, U per volume). The diluent volume is V2 − V1.
-
-Used for: dilution c1v1 c2v2 c1 v1 c2 v2 dilute stock working solution x primer buffer
-
-Q: Can I mix units?
-A: Within one family, yes — mg/mL and ng/µL are converted for you. You cannot mix molar with mass-per-volume units without a molecular weight.
-
-Using C_1V_1 at the bench: C_1V_1 = C_2V_2. V_1 is what you take; the diluent is V_2 − V_1, not V_2. Four things that break it A transfer under 1 µL. Make an intermediate dilution rather than trusting the pipette at the bottom of its range — and never set a P200 below about 20 µL. Mixing units. A stock in mg/mL and a target in µM need the molecular weight to connect them; the percent ↔ molarity converter handles the stated-as-a-percentage case. Adding to a full tube. Add the concentrate to the diluent already in the tube, except for acids, which go into water and never the reverse. Viscous stocks. Glycerol, DMSO and detergent stocks need a pre-wetted tip and a slow draw, or you transfer less than the setting says. Serial versus direct Past about 1:1000, do it in two steps. 1 µL into 999 µL is inaccurate at the draw and badly mixed afterwards; two 1:32 steps are more reproducible than one 1:1000. The serial dilution calculator lays out the steps.
-
 ## Tally counter
 
 URL: https://xook.uk/tally-counter
-Category: Cell culture & bench
+Category: Solutions & Cell Culture
 
 Two-channel click counter for cells or colonies, with viability and an undo.
 
@@ -1814,7 +1806,7 @@ Counting by hand without losing the count: Keyboard, not mouse Counting down a m
 ## Thermocycler profile builder
 
 URL: https://xook.uk/thermocycler-builder
-Category: Simulations & workflows
+Category: Cloning & Sequences
 
 Design a PCR, touchdown, qPCR, Gibson or digest profile, see the temperature curve and exact run time, and export Opentrons or PyLabRobot code.
 
@@ -1847,7 +1839,7 @@ Planning a thermal program and instrument time: A thermocycler program is a list
 ## Transfection mix
 
 URL: https://xook.uk/transfection-mix
-Category: Cell culture & bench
+Category: Solutions & Cell Culture
 
 Scale a Lipofectamine or PEI transfection to any number of wells, with the two tubes written out.
 
@@ -1872,7 +1864,7 @@ Setting up a transfection: The two numbers that kill a plate DNA above about 0.5
 ## Transformation efficiency
 
 URL: https://xook.uk/transformation-efficiency
-Category: Cloning & PCR
+Category: Cloning & Sequences
 
 Work out CFU per µg of DNA from a plate count, correcting for how much of the recovery you plated.
 
@@ -1897,7 +1889,7 @@ Measuring competent cells: Include both factors people forget CFU/µg = colonies
 ## Tube labels & QR
 
 URL: https://xook.uk/labels
-Category: Lab management
+Category: Solutions & Cell Culture
 
 Print numbered cryovial and tube labels, with QR codes, on standard label sheets.
 
@@ -1916,7 +1908,7 @@ Labels that survive the freezer: Write it so it is still there in a year Ordinar
 ## UpSet plot
 
 URL: https://xook.uk/upset-plot
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Compare 3 to 8 gene or sample lists as an UpSet plot, and read off the genes in any intersection.
 
@@ -1941,7 +1933,7 @@ Showing intersections past three sets: Where a Venn diagram stops working Three 
 ## Western blot panel composer
 
 URL: https://xook.uk/blot-composer
-Category: Data & plots
+Category: Proteins, Assays & Plots
 
 Crop and label blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.
 
@@ -1969,7 +1961,7 @@ Preparing blot figures that pass image checks: What editors and reviewers look f
 ## Wet-lab flow simulator
 
 URL: https://xook.uk/lab-flow
-Category: Simulations & workflows
+Category: Proteins, Assays & Plots
 
 Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.
 

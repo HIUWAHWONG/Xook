@@ -5,7 +5,7 @@
   const U = XK.units;
 
   XK.registerTool({
-    id: "tally-counter", title: "Tally counter", symbol: "Ta", category: "Cell culture & bench",
+    id: "tally-counter", title: "Tally counter", symbol: "Ta", category: "Solutions & Cell Culture",
     summary: "Two-channel click counter for cells or colonies, with viability and an undo.",
     keywords: "tally counter clicker hand count colonies live dead viability haemocytometer hemocytometer",
     render(root) {

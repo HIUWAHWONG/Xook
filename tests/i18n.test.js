@@ -134,7 +134,7 @@ test("what a language has not translated falls back to English rather than going
   const dir = buildWith([PARTIAL]);
   const html = fs.readFileSync(path.join(dir, "xx", "gibson-calculator.html"), "utf8");
   assert.match(html, /<title>XX oligo XX<\/title>/, "the translated title and tool name should both be used");
-  assert.match(html, /<h2>More cloning &amp; pcr tools<\/h2>/, "an untranslated string should fall back to English");
+  assert.match(html, /<h2>More cloning &amp; sequences tools<\/h2>/, "an untranslated string should fall back to English");
   assert.ok(!html.includes("{title}") && !html.includes("{category}"), "a placeholder reached the page");
   fs.rmSync(dir, { recursive: true, force: true });
 });
@@ -196,7 +196,7 @@ test("the sitemap's lastmod dates track content, not the build clock", () => {
     assert.match(map[file].hash, /^[0-9a-f]{16}$/);
   }
   // The recorded hash must ignore the asset fingerprint, which changes on every build.
-  const html = read("molarity-calculator.html");
+  const html = read("solution-dilution-calculator.html");
   assert.match(html, /\?v=[0-9a-f]+/, "pages do carry a fingerprint");
 });
 

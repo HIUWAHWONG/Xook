@@ -24,7 +24,7 @@
     id: "rotor-k",
     title: "Rotor k-factor & spin time",
     symbol: "kF",
-    category: "Cell culture & bench",
+    category: "Solutions & Cell Culture",
     summary: "Convert a spin between rotors by k-factor, with the correction for running below top speed.",
     keywords: "k factor clearing factor rotor centrifuge ultracentrifuge equivalent spin time conversion sedimentation coefficient svedberg sw41 sw32 type 70 ti tla pelleting rcf",
     render(root) {

@@ -15,7 +15,7 @@
   const KIND_MARK = { positive: "+", negative: "\u2212", blank: "B" };
 
   XK.registerTool({
-    id: "plate-map-designer", title: "Plate map designer", symbol: "Pm", category: "Simulations & workflows",
+    id: "plate-map-designer", title: "Plate map designer", symbol: "Pm", category: "Proteins, Assays & Plots",
     needs: ["plot", "figui", "platemap"],
     summary: "Design a 96 or 384-well plate map, step through it at the bench and export a robot-ready pipetting worklist.",
     keywords: "plate map layout 96 well 384 well serial dilution replicates controls blank worklist csv json opentrons pylabrobot "

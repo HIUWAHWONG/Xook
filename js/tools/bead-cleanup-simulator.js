@@ -12,7 +12,7 @@
   const pct = (v) => (v * 100 >= 10 ? (v * 100).toFixed(0) : (v * 100).toFixed(1)) + "%";
 
   XK.registerTool({
-    id: "bead-cleanup-simulator", title: "Bead cleanup simulator", symbol: "Bc", category: "Cloning & PCR",
+    id: "bead-cleanup-simulator", title: "Bead cleanup simulator", symbol: "Bc", category: "Cloning & Sequences",
     needs: ["plot", "figui", "beadcleanup"],
     summary: "Bead volumes for SPRI cleanup and double-sided size selection, a modelled size profile and automation steps.",
     keywords: "spri bead cleanup ampure xp spriselect size selection double sided left right ratio 0.8x 1.8x ngs library pcr cleanup "

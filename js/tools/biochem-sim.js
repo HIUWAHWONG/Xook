@@ -7,7 +7,7 @@
   const W = 700, H = 380, PAD = { top: 26, right: 20, bottom: 46, left: 62 };
 
   XK.registerTool({
-    id: "biochem-sim", title: "Biochem equation visualizer", symbol: "Bs", category: "Simulations & workflows",
+    id: "biochem-sim", title: "Biochem equation visualizer", symbol: "Bs", category: "Proteins, Assays & Plots",
     needs: ["biochem", "figui"],
     remember: false,
     summary: "Hill, PCR, titration, FRET and peak resolution, each as a curve you can move.",

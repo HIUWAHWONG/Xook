@@ -12,7 +12,7 @@
     id: "transfection-mix",
     title: "Transfection mix",
     symbol: "Tf",
-    category: "Cell culture & bench",
+    category: "Solutions & Cell Culture",
     summary: "Scale a Lipofectamine or PEI transfection to any number of wells, with the two tubes written out.",
     keywords: "transfection mix lipofectamine 2000 3000 pei dna reagent ratio opti-mem serum free master mix 6 well 12 well 24 well 96 well dish plasmid",
     render(root) {

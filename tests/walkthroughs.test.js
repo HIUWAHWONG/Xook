@@ -32,10 +32,10 @@ test("every tool a walkthrough names exists, and the link opens the first of the
 
 test("the dosing link fills fields the serial dilution tool really has", () => {
   const params = new URLSearchParams(O.WALKTHROUGHS[0].href.split("?")[1]);
-  const src = read("js/tools/serial-dilution.js");
+  const src = read("js/lib/panel-serial-dilution.js");
   const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const labels = [...src.matchAll(/label: "([^"]+)"/g)].map((m) => slug(m[1]));
-  for (const k of params.keys()) assert.ok(labels.includes(k), k + " is not a serial-dilution field");
+  for (const k of params.keys()) if (k !== "tab") assert.ok(labels.includes(k), k + " is not a serial-dilution field");
 });
 
 test("a ?try=1 link finds a sample button in each tool it targets", () => {
@@ -62,7 +62,7 @@ test("every tool page carries a FAQ and a bench guide; walkthrough tools carry a
 });
 
 test("built tool pages render the scenario and FAQ below the interface", () => {
-  for (const id of ["cfu", "serial-dilution", "plate-reader-parser"]) {
+  for (const id of ["cfu", "solution-dilution", "plate-reader-parser"]) {
     const html = read(id + "-calculator.html");
     assert.ok(html.includes("A typical bench scenario"), id);
     assert.ok(html.indexOf("A typical bench scenario") > html.indexOf("seo-h1"), id);

@@ -113,8 +113,8 @@ test("wiring: fcs-viewer needs the suite libs, both tools expose the hand-overs,
   assert.ok(/needs: \[[^\]]*"flowpanel"[^\]]*"fcssuite"/.test(viewer));
   assert.ok(viewer.includes("Analyze FCS") && viewer.includes("Panel & Spillover") && viewer.includes("MFI & Stain Index"));
   assert.ok(viewer.includes('consumePipe("fcs-viewer"'));
-  assert.ok(read("js/tools/flow-panel.js").includes("Open in Integrated FCS Workbench"));
-  assert.ok(read("js/tools/flow-cytometry-mfi.js").includes("Open in Integrated FCS Workbench"));
+  assert.ok(read("js/tools/flow-panel.js").includes("Open in Full Workbench"));
+  assert.ok(read("js/tools/flow-cytometry-mfi.js").includes("Open in Full Workbench"));
   assert.ok(read("scripts/build-pages.mjs").includes('fcssuite: "js/lib/fcs-suite.js"'));
   // Names are assembled from fragments so this test file does not contain them literally.
   const bad = [["Flow", "Jo"], ["Graph", "Pad"], ["Fl", "owJo"], ["Fcs", "Express"], ["Kalu", "za"], ["Cyto", "bank"], ["Omi", "ps"]].map((a) => a.join(""));

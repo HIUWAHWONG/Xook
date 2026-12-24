@@ -85,7 +85,7 @@ test("the recipes are in the sitemap and the offline cache, and reachable from t
     assert.ok(sw.includes(`${slug}-recipe.html`), `${slug} is not in the offline cache`);
   }
   // The three tools someone opens while making a reagent up carry the index.
-  for (const id of ["buffers", "molarity", "dilution"]) {
+  for (const id of ["buffers", "solution-dilution"]) {
     assert.ok(read(id + "-calculator.html").includes("Common lab recipes"), `${id} does not link the recipes`);
   }
   assert.ok(!read("qpcr-calculator.html").includes("Common lab recipes"), "and the others do not");

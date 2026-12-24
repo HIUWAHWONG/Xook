@@ -21,7 +21,7 @@
   }
 
   XK.registerTool({
-    id: "plate-reader-analyzer", title: "Plate reader analyzer", symbol: "Pa", category: "Simulations & workflows",
+    id: "plate-reader-analyzer", title: "Plate reader analyzer", symbol: "Pa", category: "Proteins, Assays & Plots",
     needs: ["plot", "figui", "platereader"],
     summary: "Fit a linear or 4PL standard curve to a 96 or 384-well plate, read samples, flag noisy replicates and cherry-pick wells for the robot.",
     keywords: "plate reader analyzer 96 well 384 well absorbance fluorescence standard curve 4pl four parameter logistic linear regression r2 blank subtraction replicate cv bca protein assay elisa od600 "
@@ -269,7 +269,7 @@
           XK.toast(unit() ? "Cannot send: \u201c" + unit() + "\u201d is not a mass concentration unit Xook can convert, or no sample has a concentration in range" : "Set the concentration unit (for example \u00b5g/mL) first, so the Western loading calculator gets \u00b5g/\u00b5L");
           return;
         }
-        XK.sendTo("protein-wb", payload);
+        if (XK.pipeline) XK.pipeline.send("protein-wb", payload); else XK.sendTo("protein-wb", payload);
       }
 
       // ---- cherry-pick ----

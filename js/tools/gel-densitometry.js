@@ -7,7 +7,7 @@
   const U = XK.units;
 
   XK.registerTool({
-    id: "gel-densitometry", title: "Gel densitometry", symbol: "De", category: "DNA, RNA & protein",
+    id: "gel-densitometry", title: "Gel densitometry", symbol: "De", category: "Proteins, Assays & Plots",
     summary: "Normalise band intensities to a loading control and to the control group, with SD, SEM and a figure.",
     keywords: "western blot densitometry band quantification normalise normalize loading control gapdh actin tubulin fold change integrated density phospho total ratio",
     needs: ["plot", "figui", "grid", "datatable", "gelnorm"],

@@ -24,7 +24,7 @@
   ];
 
   XK.registerTool({
-    id: "acid-base-molarity", title: "Acid & base molarity", symbol: "Ac", category: "Solutions & buffers",
+    id: "acid-base-molarity", title: "Acid & base molarity", symbol: "Ac", category: "Solutions & Cell Culture",
     summary: "What the concentrated bottle actually is in mol/L, and the volume to take for a target.",
     keywords: "concentrated acid base molarity hcl sulfuric nitric phosphoric acetic ammonia naoh w/w density stock",
     render(root) {

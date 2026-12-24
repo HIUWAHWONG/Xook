@@ -57,7 +57,7 @@
     remember: false,
     title: "Gene Venn diagram",
     symbol: "Vn",
-    category: "Data & plots",
+    category: "Proteins, Assays & Plots",
     summary: "Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams.",
     keywords: "venn diagram gene list overlap intersection unique rna-seq deg compare",
     render(root) {

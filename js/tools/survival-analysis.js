@@ -10,7 +10,7 @@
     method: "<p>Each group gets a Kaplan&ndash;Meier product-limit curve. Status 1 is an event and 0 a censored observation. The standard error is Greenwood&rsquo;s, and the 95% band is either the log-log (exponential Greenwood) interval, which stays inside 0 and 1, or the plain interval S &plusmn; 1.96 SE clipped to 0 and 1. Median survival is the first time the curve reaches 0.5 or below, and its interval is read where the lower and upper bands first reach 0.5. Groups are compared with the log-rank (Mantel&ndash;Cox) test; the hazard ratio is the log-rank estimate exp((O &minus; E) / V) with a Wald interval.</p><p class=\"note\">Scope: censoring must be unrelated to the outcome. The log-rank test is most powerful when the hazards are proportional; the hazard ratio here is not a Cox model estimate and nothing is adjusted for covariates. With fewer than about five events per group the intervals and the P value are rough.</p>",
     title: "Kaplan-Meier Survival Analysis",
     symbol: "KM",
-    category: "Data & plots",
+    category: "Proteins, Assays & Plots",
     needs: ["plot", "stats", "biostats", "survival", "figui", "grid", "datatable"],
     remember: false,
     summary: "Plots Kaplan-Meier curves with censor ticks, confidence bands and a number-at-risk table, and reports median survival, the log-rank test and the hazard ratio.",

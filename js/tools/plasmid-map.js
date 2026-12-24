@@ -41,7 +41,7 @@
     id: "plasmid-map",
     title: "Plasmid map maker",
     symbol: "Pm",
-    category: "Cloning & PCR",
+    category: "Cloning & Sequences",
     summary: "Draw publication-ready plasmid maps live, with directional features, scale ticks and SVG, PNG, PDF and GenBank export.",
     keywords: "plasmid map vector diagram circular linear cloning promoter resistance svg png pdf genbank maker",
     needs: ["plasmidedit", "plasmidview", "blotgeo", "pdfsvg"],

@@ -5,7 +5,7 @@
   const U = XK.units, B = XK.bench;
 
   XK.registerTool({
-    id: "cells", title: "Cell count & seeding", symbol: "Ce", category: "Cell culture & bench",
+    id: "cells", title: "Cell count & seeding", symbol: "Ce", category: "Solutions & Cell Culture",
     summary: "Cells per mL and viability from a hemocytometer, and how much to seed.",
     keywords: "hemocytometer haemocytometer trypan blue viability cell density seeding plate wells passage split",
     render(root) {

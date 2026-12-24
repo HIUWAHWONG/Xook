@@ -5,9 +5,9 @@ require("../js/lib/command-palette.js");
 const P = globalThis.XK.commandPalette;
 
 const tools = [
-  { id: "molarity", title: "Molarity calculator", category: "Solutions & buffers", keywords: "mass mol concentration", summary: "" },
-  { id: "qpcr", title: "qPCR analysis", category: "DNA, RNA & protein", keywords: "ddct fold change", summary: "" },
-  { id: "restriction", title: "Restriction digest", category: "Cloning & PCR", keywords: "ecori digest", summary: "" },
+  { id: "molarity", title: "Molarity calculator", category: "Solutions & Cell Culture", keywords: "mass mol concentration", summary: "" },
+  { id: "qpcr", title: "qPCR analysis", category: "Proteins, Assays & Plots", keywords: "ddct fold change", summary: "" },
+  { id: "restriction", title: "Restriction digest", category: "Cloning & Sequences", keywords: "ecori digest", summary: "" },
 ];
 const pages = [
   { kind: "recipe", slug: "10x-pbs", title: "10X PBS Buffer", group: "Buffers & stocks", keywords: "phosphate buffered saline" },
