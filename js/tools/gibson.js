@@ -86,6 +86,14 @@
           + "Forward " + fwdPrimer.length + " nt, annealing Tm " + fwdTm.toFixed(1) + " C; "
           + "reverse " + revPrimer.length + " nt, annealing Tm " + revTm.toFixed(1) + " C.");
         if (fEl) outBox.appendChild(fEl);
+        const mRow = XK.methodsCite.row();
+        mRow.set(() => XK.methodsCite.build((cite) => [
+          "Primers for overlap-based isothermal assembly " + cite("gibson") + " were designed in silico: each primer carries a " + ol + " nt homology arm to the neighbouring vector sequence followed by a " + al
+            + " nt insert-specific annealing region (forward " + fwdPrimer.length + " nt, reverse " + revPrimer.length + " nt). Annealing-region melting temperatures were calculated with nearest-neighbour thermodynamics "
+            + cite("santalucia") + " at 250 nM oligonucleotide and 50 mM Na+ (" + fwdTm.toFixed(1) + " and " + revTm.toFixed(1) + " \u00b0C).",
+          "Tm values are predictions under those fixed salt and strand conditions; the polymerase, assembly master mix and incubation were [polymerase, assembly kit, temperature and time].",
+        ]));
+        outBox.appendChild(mRow.el);
         // Hairpin, self-dimer and cross-dimer energies of the two full-length primers, and the order sheet.
         const dEl = XK.seq.diagPanel([{ name: "Gib_F", seq: fwdPrimer }, { name: "Gib_R", seq: revPrimer }], "gibson-primers.csv");
         dEl.classList.add("gb-diag");

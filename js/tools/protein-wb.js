@@ -236,6 +236,16 @@
               .concat([["Dye per lane", fmt(vDye, 2) + " µL"], ["Room for sample + lysis buffer", fmt(room, 2) + " µL"]]),
             table,
             note: warn.length ? warn.join(" ") : null,
+            // Copy Methods: only what this code does (a least-squares line, inverse prediction, a loading plan).
+            methods: () => XK.methodsCite.build(() => [
+              (fit ? "Protein concentration was read from a linear standard curve of absorbance against concentration (" + fit.n + " standards, ordinary least squares, R\u00b2 = "
+                + fit.r2.toFixed(4) + "); each sample was interpolated by inverting the fitted line and multiplied by its dilution factor"
+                + (nImp ? ", except " + nImp + " sample(s) whose concentration was imported from a plate reader analysis" : "") + ". "
+                : "Protein concentrations were imported from a plate reader analysis and multiplied by the dilution factor. ")
+              + "The protein assay used was [assay, reagent and wavelength]. For western blotting, " + ug + " \u00b5g of protein per lane was loaded in " + well + " \u00b5L, made up with lysis buffer and "
+              + strength + "\u00d7 sample buffer (" + fmt(vDye, 2) + " \u00b5L per lane).",
+              "Interpolated values outside the range of the standards are extrapolations; the readings were not corrected for the assay's own non-linearity.",
+            ]),
           };
         });
         if (rows.length && result.querySelector("table")) {

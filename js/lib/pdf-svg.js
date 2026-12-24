@@ -88,14 +88,14 @@
     return out;
   }
 
-  function toPDF(svg) {
+  /** Draw one SVG into a content stream. `alphas` is shared by all pages of a document. */
+  function renderPage(svg, alphas) {
     const wPx = parseFloat(svg.getAttribute("width")), hPx = parseFloat(svg.getAttribute("height"));
     const vb = (svg.getAttribute("viewBox") || "").split(/[\s,]+/).map(parseFloat);
     const vbx = vb.length === 4 ? vb[0] : 0, vby = vb.length === 4 ? vb[1] : 0, vbw = vb.length === 4 ? vb[2] : wPx, vbh = vb.length === 4 ? vb[3] : hPx;
     const pageW = (wPx || vbw) * 0.75, pageH = (hPx || vbh) * 0.75;
     const sc = pageW / vbw;
     const ops = [];
-    const alphas = new Map();
     const gs = (a) => { const k = n3(a); if (!alphas.has(k)) alphas.set(k, "G" + alphas.size); return alphas.get(k); };
     // y is flipped once for the whole page, so text carries its own flipped matrix.
     ops.push(n3(sc) + " 0 0 " + n3(-sc) + " " + n3(-vbx * sc) + " " + n3(pageH + vby * sc) + " cm");
@@ -158,18 +158,27 @@
       }
     };
     walk(svg);
+    return { stream: ops.join("\n"), pageW, pageH };
+  }
 
-    const stream = ops.join("\n");
+  /** Several SVGs become the pages of one vector PDF (each page takes its own SVG's size). */
+  function toPDFPages(svgs) {
+    const alphas = new Map();
+    const pages = svgs.map((svg) => renderPage(svg, alphas));
     const gsRes = Array.from(alphas.entries()).map(([a, name]) => "/" + name + " << /ca " + a + " /CA " + a + " >>").join(" ");
+    const res = "<< /Font << /F1 3 0 R /F2 4 0 R >> /ExtGState << " + gsRes + " >> >>";
+    const kids = pages.map((_, i) => (5 + i * 2) + " 0 R").join(" ");
     const objs = [
       "<< /Type /Catalog /Pages 2 0 R >>",
-      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + n3(pageW) + " " + n3(pageH) + "] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> /ExtGState << " + gsRes + " >> >> >>",
-      "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream",
+      "<< /Type /Pages /Kids [" + kids + "] /Count " + pages.length + " >>",
       "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
       "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"
     ];
-    // The stream is pure ASCII (non-ASCII text is escaped as octal), so string length equals byte length.
+    pages.forEach((pg, i) => {
+      objs.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + n3(pg.pageW) + " " + n3(pg.pageH) + "] /Contents " + (6 + i * 2) + " 0 R /Resources " + res + " >>");
+      objs.push("<< /Length " + pg.stream.length + " >>\nstream\n" + pg.stream + "\nendstream");
+    });
+    // The streams are pure ASCII (non-ASCII text is escaped as octal), so string length equals byte length.
     let pdf = "%PDF-1.4\n";
     const offs = [];
     objs.forEach((o, i) => { offs.push(pdf.length); pdf += (i + 1) + " 0 obj\n" + o + "\nendobj\n"; });
@@ -180,7 +189,8 @@
     for (let i = 0; i < pdf.length; i++) out[i] = pdf.charCodeAt(i) & 255;
     return out;
   }
+  const toPDF = (svg) => toPDFPages([svg]);
 
-  XK.pdfSvg = { toPDF, textWidth, arcToCurves, pathOps };
+  XK.pdfSvg = { toPDF, toPDFPages, textWidth, arcToCurves, pathOps };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pdfSvg;
 })(typeof globalThis !== "undefined" ? globalThis : this);

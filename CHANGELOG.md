@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.10.0 (2026-12-24)
+
+- The Tubes drawer prints a vector PDF sheet of [tube &amp; cryovial labels](#/labels) (Letter or A4), a &ldquo;Restore Previous Session&rdquo; bar brings back tables and pasted data after an accidental refresh, closing the tab warns only when a loaded data file or an unsaved edit would be lost, and Copy Methods now also covers the Western blot protein loading, ligation, PCR mix, restriction digest, Gibson primer, standard curve, enzyme kinetics, flow panel and staining index tools.
+
 ## 7.9.0 (2026-12-24)
 
 - The [Plasmid &amp; Cloning Suite](#/plasmid-editor) Golden Gate step now screens the assembly&#39;s 4-nt overhangs for palindromes, duplicates, reverse-complement pairs and one-base near-matches, and suggests an example non-interfering set. This is a heuristic Hamming-distance screen, not measured ligation fidelity data.

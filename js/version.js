@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.9.0";
+  root.XK.version = "7.10.0";
   root.XK.updates = [
+    {
+      "version": "7.10.0",
+      "date": "2026-12-24",
+      "title": "tube & cryovial labels",
+      "text": "The Tubes drawer prints a vector PDF sheet of (Letter or A4), a &ldquo;Restore Previous Session&rdquo; bar brings back tables and pasted…",
+      "href": "#/labels"
+    },
     {
       "version": "7.9.0",
       "date": "2026-12-24",
@@ -53,14 +60,7 @@
       "title": "Western Blot & Gel Suite",
       "text": "The takes a blot from protein assay to figure in three steps: standard curve and equal-loading volumes, band densitometry with a rolling…",
       "href": "#/wb-gel-workbench"
-    },
-    {
-      "version": "7.4.0",
-      "date": "2026-12-24",
-      "title": "Solution & Dilution Suite",
-      "text": "The merges Molarity & mass, Stock dilution (C1V1) and Serial dilution into one three-tab workbench; the old addresses (and their Share…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["plasmid-editor","assay-plate-workbench"];
+  root.XK.recentTools = ["labels","plasmid-editor"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

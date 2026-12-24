@@ -144,6 +144,12 @@
               + (d.cuts.length ? d.cuts.join(", ") : "no position") + "; fragments " + d.fragments.map((f) => f.size).join(", ") + " bp; single cutters: "
               + (singles.length ? singles.join(", ") : "none among the listed enzymes"),
             alerts,
+            methods: () => XK.methodsCite.build((cite) => [
+              "The " + seq.length + " bp " + (circ ? "circular" : "linear") + " sequence was digested in silico with " + (names.join(" and ") || "no enzyme") + ", using recognition sites from a built-in table of common enzymes " + cite("roberts2015")
+                + (d.cuts.length ? ", giving " + d.fragments.length + " fragment(s) of " + d.fragments.map((f) => f.size).join(", ") + " bp." : "; no cut site was found.")
+                + (mix ? " The digest was planned as " + U.fmt(ng) + " ng DNA in " + U.fmt(tv) + " \u00b5L." : ""),
+              "Cut positions are theoretical and ignore methylation sensitivity and star activity; the enzymes' supplier, buffer and incubation were [supplier, buffer, temperature and time].",
+            ]),
           };
         });
       }
