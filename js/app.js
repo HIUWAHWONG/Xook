@@ -1484,6 +1484,9 @@
       if (pageChanged) jumpToTop();
       return;
     }
+    // A tool folded into another keeps its old address: #/seq-tools opens #/sequence-converter.
+    const aliasTo = (XK.toolAliases || {})[id];
+    if (aliasTo && byId(aliasTo)) { location.hash = location.hash.replace(/^#\/?[^?]*/, "#/" + aliasTo); return; }
     const t = byId(id);
     current = t ? t.id : null;
     // A chain of Send to hops belongs to the tool it ended on; any other page ends it.

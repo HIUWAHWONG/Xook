@@ -13,7 +13,7 @@ const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&
   .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&[a-z]+;/g, "x");
 
 test("page titles are 45-65 characters", () => {
-  const files = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html") && !SKIP.has(f));
+  const files = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html") && !SKIP.has(f) && !fs.readFileSync(path.join(ROOT, f), "utf8").includes('http-equiv="refresh"'));
   assert.ok(files.length > 100);
   const bad = [];
   for (const f of files) {

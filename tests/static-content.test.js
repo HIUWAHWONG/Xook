@@ -9,7 +9,7 @@ const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
-const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html"));
+const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html") && !fs.readFileSync(path.join(ROOT, f), "utf8").includes('http-equiv="refresh"'));
 // Search Console's ownership file is not a page.
 const real = pages.filter((f) => !/^google[0-9a-f]+\.html$/.test(f));
 const GUIDES = JSON.parse(read("seo/guides.json"));

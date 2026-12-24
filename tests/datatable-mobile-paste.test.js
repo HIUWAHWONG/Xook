@@ -97,7 +97,7 @@ const countOf = (re) => (llms.match(re) || []).length;
 
 test("llms.txt links every tool, recipe and reference table", () => {
   assert.match(llms, /^# Xook\n\n> /);
-  const tools = fs.readdirSync(ROOT).filter((f) => /-calculator\.html$/.test(f));
+  const tools = fs.readdirSync(ROOT).filter((f) => /-calculator\.html$/.test(f) && !fs.readFileSync(path.join(ROOT, f), "utf8").includes('http-equiv="refresh"'));
   const recipes = fs.readdirSync(ROOT).filter((f) => /-recipe\.html$/.test(f));
   const refs = fs.readdirSync(ROOT).filter((f) => /-reference\.html$/.test(f));
   assert.ok(tools.length >= 60 && recipes.length >= 40 && refs.length >= 20);
@@ -107,7 +107,7 @@ test("llms.txt links every tool, recipe and reference table", () => {
 });
 
 test("llms-full.txt carries one section per page, with content and no raw entities", () => {
-  const pages = fs.readdirSync(ROOT).filter((f) => /-(calculator|recipe|reference)\.html$/.test(f) || /^guide-.*\.html$/.test(f)).length;
+  const pages = fs.readdirSync(ROOT).filter((f) => (/-(calculator|recipe|reference)\.html$/.test(f) || /^guide-.*\.html$/.test(f)) && !fs.readFileSync(path.join(ROOT, f), "utf8").includes('http-equiv="refresh"')).length;
   assert.strictEqual((full.match(/^URL: https:\/\//gm) || []).length, pages);
   assert.match(full, /^# Tools$/m);
   assert.match(full, /How it is calculated: /);
@@ -117,7 +117,7 @@ test("llms-full.txt carries one section per page, with content and no raw entiti
 });
 
 test("sitemap.xml lists every generated page", () => {
-  const pages = fs.readdirSync(ROOT).filter((f) => /-(calculator|recipe|reference)\.html$/.test(f));
+  const pages = fs.readdirSync(ROOT).filter((f) => /-(calculator|recipe|reference)\.html$/.test(f) && !fs.readFileSync(path.join(ROOT, f), "utf8").includes('http-equiv="refresh"'));
   for (const f of pages) assert.ok(sitemap.includes("/" + f.replace(/\.html$/, "") + "</loc>"), f);
   for (const p of ["recipes", "reference"]) assert.ok(sitemap.includes("/" + p + "</loc>"), p);
 });

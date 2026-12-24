@@ -22,7 +22,6 @@
     dimer: '<path d="M3 8.4h13.2M3 15.6h13.2"/><path d="M8.2 8.4v7.2M11.2 8.4v7.2M14.2 8.4v7.2" stroke-width="1.3"/><path d="M16.2 8.4c2.4 0 3.4 1.4 3.4 3.6s-1 3.6-3.4 3.6"/><circle cx="21" cy="12" r="1.2" fill="currentColor" stroke="none"/>',
 
     // ---------- Sequences ----------
-    "seq-tools": '<path d="M3.5 8.5h14l-2.8-2.8M17.5 8.5l-2.8 2.8"/><path d="M20.5 15.5h-14l2.8-2.8M6.5 15.5l2.8 2.8"/>',
     "codon-opt": '<path d="M3 4.5h4.2v4.2H3zM9.9 4.5h4.2v4.2H9.9zM16.8 4.5H21v4.2h-4.2z"/><path d="M12 10.8v2.8l-1.6-1.6M12 13.6l1.6-1.6"/><path d="M4.5 15.8h15v4.2h-15z"/>',
     crispr: '<circle cx="12" cy="10" r="4.6"/><path d="M12 3.2v2.2M12 14.6v2.2M4.8 10H7M17 10h2.2"/><path d="M3 20.4c2.2-2.2 4.4 2.2 6.6 0s4.4 2.2 6.6 0 4.4 2.2 5.8.6"/>',
     "msa-viewer": '<path d="M3 6h18M3 10.4h18M3 14.8h18M3 19.2h18" stroke-dasharray="3 2.2"/><path d="M14 3.6v17.4" stroke-width="2.8"/>',
