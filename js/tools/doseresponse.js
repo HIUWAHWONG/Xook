@@ -27,7 +27,7 @@
       const piped = XK.consumePipe("doseresponse", root), fill = piped && (XK.pipeData.doseresponseFill(piped.payload) || XK.pipeData.doseSeriesFill(piped.payload));
       if (fill) {
         st.data = fill.data; st.normalise = false;
-        st.look = Object.assign({}, st.look, fill.yLabel ? { xLabel: "Dose", yLabel: fill.yLabel } : { xLabel: "Dose (\u00b5M)" });
+        st.look = Object.assign({}, st.look, fill.yLabel ? { xLabel: fill.xLabel || "Dose", yLabel: fill.yLabel } : { xLabel: "Dose (\u00b5M)" });
         store.touch();
       }
 

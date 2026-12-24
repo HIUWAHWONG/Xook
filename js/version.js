@@ -8,6 +8,13 @@
     {
       "version": "7.5.0",
       "date": "2026-12-24",
+      "title": "96-Well Assay & IC50 Suite",
+      "text": "The joins plate layout, reader normalisation and dose-response fitting: paint blanks, controls and a dilution series and get the…",
+      "href": "#/assay-plate-workbench"
+    },
+    {
+      "version": "7.5.0",
+      "date": "2026-12-24",
       "title": "Western Blot & Gel Suite",
       "text": "The takes a blot from protein assay to figure in three steps: standard curve and equal-loading volumes, band densitometry with a rolling…",
       "href": "#/wb-gel-workbench"
@@ -53,14 +60,7 @@
       "title": "DNA / RNA Converter",
       "text": "The now includes the former DNA reverse complement & ORF tool: Reverse Complement leads the results, GC content stays, and translation can…",
       "href": "#/sequence-converter"
-    },
-    {
-      "version": "7.1.2",
-      "date": "2026-12-24",
-      "title": "FCS flow cytometry analyzer",
-      "text": "The has a clearer layout: the three modes are a compact segmented switcher, the four workspace tabs appear only inside Analyze FCS, Batch…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["wb-gel-workbench","solution-dilution"];
+  root.XK.recentTools = ["assay-plate-workbench","wb-gel-workbench","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

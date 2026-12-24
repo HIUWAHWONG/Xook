@@ -19,7 +19,8 @@
       own: ["plasmid-map", "restriction", "cloning-sim", "primer-designer", "gibson", "ab1-viewer"] },
     { id: "wb-gel-workbench", title: "Western Blot & Gel Suite", ready: true,
       members: ["protein-wb", "gel-densitometry", "barplot"], own: [] },
-    { id: "assay-plate-workbench", title: "96-Well Assay & IC50 Suite", ready: false, members: [], own: [] },
+    { id: "assay-plate-workbench", title: "96-Well Assay & IC50 Suite", ready: true,
+      members: ["plate-map-designer", "doseresponse"], own: [] },
   ];
 
   /** The suite a standalone tool belongs to ({id, title, ready, own}), or null. */

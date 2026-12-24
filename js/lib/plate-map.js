@@ -386,7 +386,27 @@
     return { plate, errors };
   }
 
-  XK.plateMap = { FORMATS, ROW_LETTERS, DEAD_BUFFER, KINDS, CONTROL_LABELS, CSV_HEADER, SCHEMA, wellName, parseWell, parseWells, rectWells,
+  // The plate the designer last showed, kept so a later step (the 96-Well Assay & IC50 Suite) can apply it to a reader matrix.
+  const REMEMBER_KEY = "xk.assay.plate";
+  /** Keep the plate in this browser (never uploaded) and tell a listening page that the layout changed. */
+  function rememberPlate(plate) {
+    try {
+      const text = layoutText(plate);
+      root.localStorage.setItem(REMEMBER_KEY, JSON.stringify({ format: plate.format, text, ts: Date.now() }));
+      if (root.document && typeof root.CustomEvent === "function") root.document.dispatchEvent(new root.CustomEvent("xk:plate-layout"));
+    } catch (e) { /* private mode or storage full: the plate simply is not remembered */ }
+  }
+  /** The remembered plate, or null when none was kept or it does not read back. */
+  function recalledPlate() {
+    try {
+      const raw = JSON.parse(root.localStorage.getItem(REMEMBER_KEY) || "null");
+      if (!raw || !FORMATS[raw.format] || typeof raw.text !== "string" || !raw.text.trim()) return null;
+      const r = parseLayout(raw.text, raw.format);
+      return Object.keys(r.plate.wells).length ? r.plate : null;
+    } catch (e) { return null; }
+  }
+
+  XK.plateMap = { rememberPlate, recalledPlate, FORMATS, ROW_LETTERS, DEAD_BUFFER, KINDS, CONTROL_LABELS, CSV_HEADER, SCHEMA, wellName, parseWell, parseWells, rectWells,
     sortWells, compressWells, emptyPlate, assign, clearWells, serialLayout, replicateLayout, controlLayout, reagentName, sources, summary,
     worklist, toCsv, toJson, stepperSteps, plateText, legend, layoutText, parseLayout, fmt, fmtUl };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.plateMap;

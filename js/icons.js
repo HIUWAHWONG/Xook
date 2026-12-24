@@ -72,6 +72,7 @@
     "fcs-viewer": '<path d="M3.5 3.5v17h17"/><ellipse cx="13" cy="11.5" rx="5.8" ry="3.8" transform="rotate(-28 13 11.5)"/><circle cx="12" cy="12" r=".7"/><circle cx="15" cy="10" r=".7"/><circle cx="10" cy="14" r=".7"/>',
     "flow-cytometry-mfi": '<path d="M3 20h18"/><path d="M3 20c3 0 3-12 6-12s3 12 6 12"/><path d="M9 20c3 0 3-9 6-9s3 9 6 9"/>',
     "wb-gel-workbench": '<rect x="3" y="3" width="7" height="18" rx="1.5"/><path d="M5 8h3M5 12.5h3M5 17h3"/><path d="M13 20V9M13 20h8"/><path d="M15.5 20v-6M18 20v-9M20.5 20v-4"/>',
+    "assay-plate-workbench": '<rect x="3" y="4" width="18" height="12" rx="2"/><circle cx="7.5" cy="8" r="1"/><circle cx="12" cy="8" r="1"/><circle cx="16.5" cy="8" r="1"/><circle cx="7.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="16.5" cy="12" r="1"/><path d="M4 20c4 0 4-3 8-3s4 3 8 3"/>',
     "gel-densitometry": '<rect x="3" y="3" width="8" height="18" rx="1.5"/><path d="M5.5 8h3M5.5 13h3M5.5 17h3"/><path d="M14 19h2.2l1.6-11 1.6 8 1.2-4 1.4 7"/>',
     "survival-analysis": '<path d="M3.5 3.5v17h17"/><path d="M6 6.5h4v4h4v5h3v3h3"/>',
     "molecular-weight": '<path d="M12 3.5l6.5 3.7v7.4L12 18.3l-6.5-3.7V7.2Z"/><path d="M12 18.3v3M18.5 7.2l3-1.7"/>',
