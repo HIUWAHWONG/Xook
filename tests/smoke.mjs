@@ -216,6 +216,15 @@ for (const name of ["about.html", "privacy.html", "recipes.html", "reference.htm
 await browser.close();
 server.close();
 
+// ---- layout audit: overlaps, stretched columns, hidden canvases, bloated cells (see tests/layout-audit.mjs) ----
+{
+  const { runAudit, summarize, CATEGORIES } = await import("./layout-audit.mjs");
+  const results = await runAudit({ chromium, executablePath: process.env.CHROME_PATH || undefined });
+  const { real, counts } = summarize(results);
+  for (const r of real) note(`${r.id} (${r.vp} layout)`, `${CATEGORIES[r.cat]}: ${r.detail}`);
+  console.log("Layout audit: " + Object.entries(counts).map(([c, n]) => `${c} ${n}`).join(", ") + `, ${results.length - real.length} allow-listed.`);
+}
+
 if (failures.length) {
   console.error(`\n${failures.length} page(s) in trouble:\n` + failures.map((f) => "  - " + f).join("\n") + "\n");
   process.exit(1);
