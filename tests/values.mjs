@@ -86,7 +86,6 @@ const tiles = (page, sel) => page.$$eval(sel, (els) => Object.fromEntries(els.ma
   await page.fill('input[name="ct-control-reference"]', "18.05, 18.11, 18.02");
   await page.fill('input[name="ct-treated-target"]', "21.30, 21.42, 21.25");
   await page.fill('input[name="ct-treated-reference"]', "18.10, 18.08, 18.15");
-  await page.getByRole("button", { name: /Calculate Fold Change/i }).click();   // this panel is not live
   await page.waitForTimeout(250);
   const t = await tiles(page, ".tk-box");
   near("qPCR control ΔCt", num(t["Control ΔCt"]), 7.1067, 0.005);

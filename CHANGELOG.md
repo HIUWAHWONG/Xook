@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.6.0 (2026-12-24)
+
+- The [qPCR fold change calculator](#/qpcr) now takes one to three reference genes (geometric-mean normalisation with a geNorm-style stability M), an optional Pfaffl efficiency-corrected ratio, replicate QC with one-click exclusion, a Welch&#39;s t test on &Delta;Ct with stars and asymmetric error bars, a bar-and-dots figure with SVG, PNG, PDF and CSV export, and a Copy Methods paragraph. Ct fields no longer overflow the card on phones.
+
 ## 7.5.1 (2026-12-24)
 
 - The [Plasmid Editor](#/plasmid-editor) now opens with the real 2,686 bp pUC19 (GenBank L09137.2) with lacZ&alpha;, polylinker, pUC ori and AmpR at their record coordinates; the CMV promoter and AmpR library entries were corrected against GenBank records.

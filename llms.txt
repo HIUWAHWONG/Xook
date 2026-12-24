@@ -28,7 +28,7 @@ Xook has 79 free browser-based calculators and tools, 15 methodology guides, 40 
 - [Plate reader parser](https://xook.uk/plate-reader-parser): Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.
 - [Protein assay & Western loading](https://xook.uk/protein-wb): Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.
 - [Protein MW & pI](https://xook.uk/protein-mw): Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.
-- [qPCR fold change & efficiency](https://xook.uk/qpcr): Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope.
+- [qPCR fold change & efficiency](https://xook.uk/qpcr): Calculate relative gene expression fold change (2^-ΔΔCt or Pfaffl) with several reference genes, replicate QC, Welch's t test and a bar plot.
 - [Robot protocol compiler](https://xook.uk/robot-protocol-compiler): Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.
 - [ROC Curve & AUC Analyzer](https://xook.uk/roc-auc): Draws a ROC curve, reports AUC with DeLong confidence interval and the Youden cutoff, and gives a live confusion matrix at any threshold.
 - [Sample size & power](https://xook.uk/power): How many samples per group you need, or the power of the n you have — for two means or two proportions.

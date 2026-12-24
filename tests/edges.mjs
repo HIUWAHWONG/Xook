@@ -209,11 +209,26 @@ await p.close();
 
 p = await open("qpcr");
 await p.fill('input[name="ct-control-target"]', "38.1, 38.4, 38.0");
-// The Ct fields have no input handler, so nothing recalculates until the button is pressed.
-await p.click("button:has-text('Calculate Fold Change')");
+// The result updates live from the Ct fields; a change event commits the edit at once.
+await p.locator('input[name="ct-control-target"]').dispatchEvent("change");
 await p.waitForTimeout(500);
 check("qpcr", "Ct beyond the limit of detection", await body(p), /above 35/i);
 check("qpcr", "formula bar present", await body(p), /ddCt = .*fold = 2\^\(-/);
+await p.close();
+
+// Phone width: nothing in the qPCR card pushes the page wider than the viewport, even with every reference gene shown.
+p = await open("qpcr");
+await p.setViewportSize({ width: 390, height: 844 });
+await p.click("button:has-text('+ Add Reference Gene')");
+await p.click("button:has-text('+ Add Reference Gene')");
+for (const side of ["Control", "Treatment"]) await p.locator(".field").filter({ has: p.locator("label", { hasText: new RegExp("^" + side + ".*Reference 2 Gene Ct") }) }).locator("input").fill("20.1, 20.0, 20.2");
+await p.locator(".field").filter({ has: p.locator("label", { hasText: /^Control.*Reference 3 Gene Ct/ }) }).locator("input").fill("19.5, 19.6, 19.4");
+await p.locator(".field").filter({ has: p.locator("label", { hasText: /^Treatment.*Reference 3 Gene Ct/ }) }).locator("input").fill("19.5, 19.4, 19.6");
+await p.waitForTimeout(500);
+const qOver = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+  wide: [...document.querySelectorAll(".fig-side input, .fig-side select")].filter((e) => e.offsetParent && e.getBoundingClientRect().right > window.innerWidth + 1).length }));
+check("qpcr", "390x844 has no horizontal overflow", String(qOver.sw <= qOver.cw && qOver.wide === 0), /^true$/);
+check("qpcr", "reference stability and test shown", await body(p), /Reference stability \(M\)[\s\S]*Welch/);
 await p.close();
 
 // A worked-example link fills the inputs by label key and must calculate without a button press.
@@ -935,7 +950,6 @@ await rf.close();
   await route(sp, "qpcr");
   await byLabel(sp, "Treatment — Target Gene Ct (replicates)").fill("20.10, 20.20, 20.15");
   await byLabel(sp, "Treatment — Target Gene Ct (replicates)").dispatchEvent("change");
-  await sp.locator("button.btn-primary", { hasText: "Calculate" }).first().click();
   await sp.waitForTimeout(300);
   await sp.locator("button.action", { hasText: "Copy Result & Link" }).click();
   await sp.waitForTimeout(300);

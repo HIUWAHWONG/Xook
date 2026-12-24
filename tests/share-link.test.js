@@ -147,8 +147,9 @@ test("each of the ten tools builds its methods from methodsCite and cites only w
   for (const f of ["barplot", "doseresponse", "qpcr-plate", "qpcr", "de-analysis", "heatmap", "enrichment-plot", "blot-composer", "crispr-edit", "oligo"]) {
     assert.match(read(f), /XK\.methodsCite\.(build|row|button)/, f + " uses methodsCite");
   }
-  // The single-reference qPCR tool applies no efficiency correction and no multi-reference mean.
-  assert.ok(!/cite\("(pfaffl|vandesompele)"\)/.test(read("qpcr")), "qpcr does not claim Pfaffl or Vandesompele");
+  // The qPCR tool cites Pfaffl and Vandesompele only inside the branches that apply them.
+  assert.match(read("qpcr"), /eff \? .*cite\("pfaffl"\)/, "qpcr cites Pfaffl only with efficiency correction on");
+  assert.match(read("qpcr"), /nRefs > 1 \? " " \+ cite\("vandesompele"\)/, "qpcr cites Vandesompele only with several references");
   // The heatmap and enrichment plotter apply no test.
   for (const f of ["heatmap", "enrichment-plot"]) assert.ok(!/cite\("(welch|holm|bh|mannwhitney)"\)/.test(read(f)), f + " cites no test");
   assert.match(read("qpcr-plate"), /cite\("vandesompele"\)/);
