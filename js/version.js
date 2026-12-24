@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.8.0";
+  root.XK.version = "7.9.0";
   root.XK.updates = [
+    {
+      "version": "7.9.0",
+      "date": "2026-12-24",
+      "title": "Plasmid & Cloning Suite",
+      "text": "The Golden Gate step now screens the assembly's 4-nt overhangs for palindromes, duplicates, reverse-complement pairs and one-base…",
+      "href": "#/plasmid-editor"
+    },
     {
       "version": "7.8.0",
       "date": "2026-12-24",
@@ -53,14 +60,7 @@
       "title": "Solution & Dilution Suite",
       "text": "The merges Molarity & mass, Stock dilution (C1V1) and Serial dilution into one three-tab workbench; the old addresses (and their Share…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.3.1",
-      "date": "2026-12-24",
-      "title": "Plasmid Editor",
-      "text": "The now has inline Undo and Redo buttons beside Replace and Delete, with step counts and Ctrl/Cmd+Z, Ctrl/Cmd+Y and Ctrl/Cmd+Shift+Z…",
-      "href": "#/plasmid-editor"
     }
   ];
-  root.XK.recentTools = ["assay-plate-workbench","fcs-viewer"];
+  root.XK.recentTools = ["plasmid-editor","assay-plate-workbench"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

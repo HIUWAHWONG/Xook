@@ -879,6 +879,17 @@
           if (r.order) {
             out.appendChild(h("div", { class: "pe-scroll" }, table(["Order", "Part", "Left overhang", "Right overhang", "Orientation"], r.order.map((p, i) => [String(i + 1), p.label, p.left || "blunt", p.right || "blunt", p.reversed ? "reversed" : "as drawn"]))));
             out.appendChild(h("p", { class: "pe-note" }, "Joins are checked end to end, including the last part back to the first. Each overhang appears once on each side of its junction."));
+            const sc = r.overhangScreen;
+            if (sc) {
+              const al = [];
+              sc.palindromes.forEach((x) => al.push({ level: "warn", text: "Overhang " + x + " is palindromic and can pair with itself." }));
+              sc.collisions.forEach((x) => al.push({ level: "warn", text: "Overhangs " + x[0] + " and " + x[1] + " are reverse complements of each other." }));
+              sc.nearMatches.forEach((x) => al.push({ level: "warn", text: "Overhangs " + x[0] + " and " + x[1] + " differ at one position and may mis-ligate." }));
+              sc.homopolymers.forEach((x) => al.push({ level: "warn", text: "Overhang " + x + " is a single repeated base, which ligates poorly." }));
+              if (al.length) out.appendChild(XK.benchAlerts(al));
+              const sg = C.suggestOverhangs(sc.overhangs.length, [], 2);
+              out.appendChild(h("p", { class: "pe-note" }, "Overhang screen (heuristic, no measured ligation data): checks palindromes, duplicates, reverse-complement pairs and one-base near-matches. Not suited to judging mismatch ligation by base and position; use measured fidelity tables for that. Example non-interfering set of " + sg.overhangs.length + ": " + sg.overhangs.join(", ") + "."));
+            }
           }
           if (r.ok && r.construct) {
             out.appendChild(h("p", null, "Product: " + fmt(r.construct.seq.length) + " bp, circular, no " + enz.value + " site left."));
