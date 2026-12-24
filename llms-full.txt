@@ -11,7 +11,7 @@
 URL: https://xook.uk/assay-plate-workbench
 Category: Proteins, Assays & Plots
 
-Paint a 96-well plate and its dilution series, normalise a plate reader matrix to blank and vehicle, and fit 4PL IC50 curves.
+Paint a 96-well plate and its dilution series, normalise a plate reader matrix to blank and vehicle, and fit 4PL IC50 curves, then score a two-drug checkerboard for Bliss and Loewe synergy.
 
 How it is calculated: Step 1, layout and dilutions. Wells are marked Blank, Negative control (vehicle or untreated), Positive control (kill control) or Sample with a compound name and a concentration. For a series with a constant fold, each tube supplies the next: the last tube needs only what its wells draw plus a 10% allowance, and every earlier tube needs that plus the transfer to the next tube, which is the volume of the next tube divided by the fold. The top tube is made from the stock. A series that is not a constant fold is made tube by tube from the stock. Step 2, normalisation. The mean of the blank wells is subtracted from every well. The vehicle level is the mean blanked signal of the Negative wells and is 100%. Each sample well becomes (well − blank) / (vehicle − blank) × 100. If you tick the kill control as 0%, the percentage is (well − kill) / (vehicle − kill) × 100 with both levels blanked. When vehicle and kill wells are both present the page reports Z′ = 1 − 3 (SD_vehicle + SD_kill) / |mean_vehicle − mean_kill| (Zhang, Chung & Oldenburg, J. Biomol. Screen. 4, 67–73, 1999). Step 3, curve fit. y = bottom + (top − bottom) / (1 + (IC_50/x)^hill) is fitted to every individual reading of each compound by unweighted nonlinear least squares, with the 95% interval taken on log_10(IC_50). The fit has been compared with scipy.optimize.curve_fit on the same data. Scope: the percentages assume the reader signal falls as the effect rises and stays inside the linear range. An IC_50 outside the tested doses is an extrapolation.
 
@@ -43,6 +43,15 @@ A: Six or more, spaced evenly on a log scale, with the highest dose giving close
 
 Q: Does it test whether two IC50 values differ?
 A: No. It fits each compound separately and gives a confidence interval for each IC50. Overlapping intervals are not a formal test, and a comparison of curves needs a model that fits them together.
+
+Q: What is the difference between relative and absolute IC50?
+A: The relative IC50 is the dose half way between the top and bottom plateaus of the fitted curve. The absolute IC50 is the dose at which the fitted curve crosses 50% of the control window, response 50 when the data are percent of vehicle. They are the same only when the plateaus are 0 and 100; if the curve bottoms out at 30%, the relative IC50 is still defined but the 50% line is reached at a higher dose. The page reports both and says when the absolute value is not reached.
+
+Q: How do Bliss and Loewe synergy differ?
+A: Bliss independence expects the combined effect of two independent drugs to be E_A + E_B − E_AE_B from the measured single-agent effects. Loewe additivity asks for the response a drug would give if it were simply the other drug at an equivalent dose, using each single-agent curve. The models can disagree on the same plate, so Step 4 shows both as excess inhibition in percentage points.
+
+Q: What layout does the synergy checkerboard need?
+A: A header row of drug B doses and one row per drug A dose, with a zero dose of each so the single-agent wells are on the plate. Four or more non-zero single-agent doses per drug are needed for the Loewe fits. The scores carry no confidence interval or significance test, so repeat the plate before calling a combination synergistic.
 
 At the bench: You have two compounds to rank on a cell line. In Step 1 you paint three rows per compound over eight 3-fold steps, a vehicle column, a kill column and a blank column, and read off the tube volumes. After the plate is read you paste the grid in Step 2, check the vehicle CV and Z′, and send the percentages on. Step 3 returns an IC50 with its interval, the Hill slope and r² for each compound, and the figure to export.
 

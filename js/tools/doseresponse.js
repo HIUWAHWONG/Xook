@@ -7,11 +7,11 @@
 
   XK.registerTool({
     id: "doseresponse",
-    method: "<p>Four-parameter logistic, <code>y = bottom + (top &minus; bottom)/(1 + (mid/x)<sup>hill</sup>)</code>, fitted to all individual readings by unweighted least squares (Nelder&ndash;Mead simplex, restarted once; Nelder &amp; Mead, <em>Comput. J.</em> 7, 308&ndash;313, 1965). The 95% CI is asymptotic on log<sub>10</sub>(mid) from the numerical Jacobian with Student&#39;s t, df = n &minus; p. Doses of zero are left out.</p><p class=\"note\">Scope: needs plateaus on both sides (or held values) for a trustworthy mid-point; an IC<sub>50</sub> outside the tested doses is an extrapolation.</p>",
+    method: "<p>Four-parameter logistic, <code>y = bottom + (top &minus; bottom)/(1 + (mid/x)<sup>hill</sup>)</code>, fitted to all individual readings by unweighted least squares (Nelder&ndash;Mead simplex, restarted once; Nelder &amp; Mead, <em>Comput. J.</em> 7, 308&ndash;313, 1965). The 95% CI is asymptotic on log<sub>10</sub>(mid) from the numerical Jacobian with Student&#39;s t, df = n &minus; p. Doses of zero are left out. Absolute IC<sub>50</sub> is the dose at which the fitted curve crosses response 50, meaningful for data in percent of control (Sebaugh, <em>Pharm. Stat.</em> 10, 128&ndash;134, 2011).</p><p class=\"note\">Scope: needs plateaus on both sides (or held values) for a trustworthy mid-point; an IC<sub>50</sub> outside the tested doses is an extrapolation.</p>",
     title: "Dose-response & IC50",
     symbol: "IC",
     category: "Proteins, Assays & Plots",
-    needs: ["plot", "stats", "figui", "grid", "datatable"],
+    needs: ["plot", "stats", "figui", "grid", "datatable", "synergy"],
     remember: false,
     summary: "Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.",
     keywords: "ic50 ec50 dose response curve four parameter logistic 4pl hill slope inhibition viability drug screen mtt cck8 cck-8 potency sigmoid",
@@ -65,6 +65,11 @@
         stage: [stage, F.exportBar(() => stage.firstChild, "dose-response", [], { source: () => source }), errorEl, readout],
       });
 
+      // Absolute IC50: the dose where the fitted curve crosses 50 on the response scale (50% of the control window), read off the fit.
+      function absText(f) {
+        const r = XK.synergy ? XK.synergy.ic50(f, 50) : null;
+        return r && r.absoluteReached ? P.fmtVal(r.absolute) : "not reached";
+      }
       function draw() {
         errorEl.textContent = ""; stage.innerHTML = ""; readout.innerHTML = "";
         source = null;
@@ -139,22 +144,24 @@
         const label = curves.some((c) => c.fit && c.fit.decreasing) ? "IC50" : "EC50";
         readout.appendChild(h("div", { class: "table-wrap" }, h("table", null,
           h("thead", null, h("tr", null, h("th", null, "Curve"), h("th", null, label), h("th", null, "95% CI"),
+            h("th", { title: "Dose at which the fitted curve crosses 50 on the response scale (50% of the control window)" }, "Absolute " + label),
             h("th", null, "Hill slope"), h("th", null, "Bottom"), h("th", null, "Top"), h("th", null, "r²"))),
           h("tbody", null, curves.map((cv) => cv.fit ? h("tr", null,
             h("td", null, cv.name),
             h("td", null, P.fmtVal(cv.fit.mid)),
             h("td", null, cv.fit.ci95 ? P.fmtVal(cv.fit.ci95[0]) + " – " + P.fmtVal(cv.fit.ci95[1]) : "—"),
+            h("td", null, absText(cv.fit)),
             h("td", null, P.fmtVal(cv.fit.hill)),
             h("td", null, P.fmtVal(cv.fit.bottom)),
             h("td", null, P.fmtVal(cv.fit.top)),
             h("td", null, P.fmtVal(cv.fit.r2, 4)))
-            : h("tr", null, h("td", null, cv.name), h("td", { colspan: "6" }, cv.error || "could not be fitted")))))));
+            : h("tr", null, h("td", null, cv.name), h("td", { colspan: "7" }, cv.error || "could not be fitted")))))));
         const warn = [], lines = [];
         curves.forEach((cv) => {
           if (!cv.fit) return;
           const f = cv.fit, doses = cv.pts.map((p) => p.x).filter((x) => x > 0);
           lines.push(cv.name + ": " + label + " = " + P.fmtVal(f.mid) + (f.ci95 ? " (95% CI " + P.fmtVal(f.ci95[0]) + "-" + P.fmtVal(f.ci95[1]) + ")" : "")
-            + ", Hill " + P.fmtVal(f.hill) + ", r2 " + P.fmtVal(f.r2, 4) + ", 4PL, n = " + cv.pts.length);
+            + ", absolute " + label + " " + absText(f) + ", Hill " + P.fmtVal(f.hill) + ", r2 " + P.fmtVal(f.r2, 4) + ", 4PL, n = " + cv.pts.length);
           if (f.mid < Math.min(...doses) || f.mid > Math.max(...doses)) warn.push(cv.name + ": the " + label + " of " + P.fmtVal(f.mid) + " lies outside the tested doses (" + P.fmtVal(Math.min(...doses)) + " to " + P.fmtVal(Math.max(...doses)) + "), so it is an extrapolation. Test doses on both sides of it.");
           if (cv.pts.length < 6) warn.push(cv.name + ": only " + cv.pts.length + " points for a four-parameter fit. Six or more doses, spaced evenly on a log scale, are needed.");
           if (f.r2 < 0.9) warn.push({ level: "err", text: cv.name + ": r\u00b2 is " + P.fmtVal(f.r2, 3) + ", so the curve does not describe the readings well. Check for an outlier or a pasted column in the wrong order." });
@@ -186,7 +193,8 @@
           return [norm + "Dose\u2013response data (" + fitted.map((c) => c.name + ", " + c.pts.length + " readings").join("; ") + ") were fitted with a four-parameter logistic model, "
             + "y = Bottom + (Top \u2212 Bottom) / (1 + (" + label + "/x)^Hill), by unweighted nonlinear least squares on all individual readings "
             + "(Nelder\u2013Mead simplex minimisation, restarted once " + cite("nelder") + "). Doses of zero were left out of the fit." + held + " "
-            + "The 95% confidence interval of each " + label + " is the asymptotic interval on log10(" + label + ") from the fit\u2019s numerical Jacobian, "
+            + "The relative " + label + " is the fitted mid-point between the two plateaus; the absolute " + label + " is the dose at which the fitted curve crosses 50 on the response scale, taken as 50% of the control window (valid when the data are percent of control) " + cite("sebaugh2011") + ". "
+            + "The 95% confidence interval of each relative " + label + " is the asymptotic interval on log10(" + label + ") from the fit\u2019s numerical Jacobian, "
             + "using Student\u2019s t distribution with n \u2212 p degrees of freedom."];
         }));
         readout.appendChild(methodsRow.el);

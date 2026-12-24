@@ -6,7 +6,7 @@ Xook has 79 free browser-based calculators and tools, 15 methodology guides, 40 
 
 ## Proteins, Assays & Plots
 
-- [96-Well Assay & IC50 Suite](https://xook.uk/assay-plate-workbench): Paint a 96-well plate and its dilution series, normalise a plate reader matrix to blank and vehicle, and fit 4PL IC50 curves.
+- [96-Well Assay & IC50 Suite](https://xook.uk/assay-plate-workbench): Paint a 96-well plate and its dilution series, normalise a plate reader matrix to blank and vehicle, and fit 4PL IC50 curves, then score a two-drug checkerboard for Bliss and Loewe synergy.
 - [Automated liquid handler simulator](https://xook.uk/liquid-handler): Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist.
 - [Bar & dot plot](https://xook.uk/barplot): Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export.
 - [Biochem equation visualizer](https://xook.uk/biochem-sim): Hill, PCR, titration, FRET and peak resolution, each as a curve you can move.
