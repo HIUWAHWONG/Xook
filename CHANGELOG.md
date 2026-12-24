@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.5.0 (2026-12-24)
+
+- The [Western Blot &amp; Gel Suite](#/wb-gel-workbench) takes a blot from protein assay to figure in three steps: standard curve and equal-loading volumes, band densitometry with a rolling baseline and loading control, then a bar plot with statistics. Each step is the calculator that has its own page, and fold changes move from Step 2 to Step 3 without leaving the page. Version 7.5.0 follows 7.4.0 (7.1.0 was already used).
+
 ## 7.4.0 (2026-12-24)
 
 - The [Solution &amp; Dilution Suite](#/solution-dilution) merges Molarity &amp; mass, Stock dilution (C1V1) and Serial dilution into one three-tab workbench; the old addresses (and their Share links) open the matching tab.

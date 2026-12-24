@@ -106,10 +106,11 @@ if (stray.length) note("index.html", `a status-pill child is positioned, so it c
 const chains = await page.locator(".chain-card").count();
 const quick = await page.locator(".cards-quick .tool-card:not(.chain-card)").count();
 if (quick !== 9) note("index.html", `the quick-access grid holds ${quick} cards, expected 9`);
-// The Workbenches row lists the four suites (two built, two "Coming soon") above the discipline groups.
+// The Workbenches row lists the four suites above the discipline groups; a suite that is not built yet is a "Coming soon" card, not a link.
 const wbCards = await page.locator(".home-workbenches .tool-card").count();
 if (wbCards !== 4) note("index.html", `the Workbenches row holds ${wbCards} cards, expected 4`);
-if (await page.locator(".home-workbenches a.tool-card").count() !== 2) note("index.html", "exactly two workbench cards should be links");
+const readySuites = await page.evaluate(() => XK.workbenches.list.filter((w) => w.ready).length);
+if (await page.locator(".home-workbenches a.tool-card").count() !== readySuites) note("index.html", `${readySuites} workbench cards should be links`);
 if (cards - chains !== ids.length + quick + wbCards) note("index.html", `${ids.length} tools + ${quick} quick cards + ${wbCards} workbench cards, but ${cards - chains} cards on the page`);
 if (toolFiles.length) note("index.html", `downloaded ${toolFiles.length} tool files before any tool was opened`);
 await page.fill("#search", "freezer");

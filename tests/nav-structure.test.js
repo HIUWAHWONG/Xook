@@ -59,7 +59,7 @@ test("workbenches: two built suites, two coming soon with no page, no route and 
   require("../js/lib/workbenches.js");
   const W = globalThis.XK.workbenches;
   assert.deepStrictEqual(W.list.map((w) => w.title), ["Flow Cytometry Suite", "Plasmid & Cloning Suite", "Western Blot & Gel Suite", "96-Well Assay & IC50 Suite"]);
-  assert.deepStrictEqual(W.list.map((w) => w.ready), [true, true, false, false]);
+  assert.deepStrictEqual(W.list.map((w) => w.ready), [true, true, true, false]);
   const X = loadManifest(), ids = X.toolManifest.map((t) => t.id);
   for (const w of W.list.filter((x) => x.ready)) {
     assert.ok(ids.includes(w.id), w.id);

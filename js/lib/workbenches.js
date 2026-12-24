@@ -17,7 +17,8 @@
     { id: "plasmid-editor", title: "Plasmid & Cloning Suite", ready: true,
       members: ["plasmid-map", "restriction", "cloning-sim", "primer-designer", "gibson", "ab1-viewer", "ligation"],
       own: ["plasmid-map", "restriction", "cloning-sim", "primer-designer", "gibson", "ab1-viewer"] },
-    { id: "wb-gel-workbench", title: "Western Blot & Gel Suite", ready: false, members: [], own: [] },
+    { id: "wb-gel-workbench", title: "Western Blot & Gel Suite", ready: true,
+      members: ["protein-wb", "gel-densitometry", "barplot"], own: [] },
     { id: "assay-plate-workbench", title: "96-Well Assay & IC50 Suite", ready: false, members: [], own: [] },
   ];
 

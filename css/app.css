@@ -2961,3 +2961,22 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .sd-tab:hover { background: var(--hover); color: var(--text); }
 .sd-tab.is-active { background: var(--accent-soft); color: var(--accent); }
 .sd-panel { min-width: 0; }
+
+/* Western Blot & Gel Suite and 96-Well Assay & IC50 Suite: numbered step strip over embedded calculators (7.5.0) */
+.ws-steps { display: flex; gap: 4px; margin: 0 0 8px; padding: 3px; list-style: none; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); width: fit-content; max-width: 100%; overflow-x: auto; }
+.ws-steps li { display: block; flex: none; }
+.ws-step { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 550; padding: 6px 14px 6px 8px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.ws-step:hover { background: var(--hover); color: var(--text); }
+.ws-step.is-active { background: var(--accent-soft); color: var(--accent); }
+.ws-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid currentColor; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.ws-lead { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; min-width: 0; }
+.ws-lead:empty { display: none; }
+.ws-panel { min-width: 0; }
+.ws-nav { display: flex; justify-content: space-between; gap: 8px; margin: 14px 0 0; }
+.ws-nav .btn[hidden] { display: none; }
+.ws-card { margin: 0 0 12px; }
+.ws-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.ws-table th, .ws-table td { padding: 6px 10px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ws-table th { color: var(--muted); font-weight: 600; }
+.ws-note { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 560px) { .ws-step { padding: 6px 10px 6px 6px; } .ws-label { max-width: 11ch; overflow: hidden; text-overflow: ellipsis; } }

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Western Blot Workflow: Loading, Densitometry &amp; Plot | Xook</title>
+  <meta name="description" content="Three steps for a Western blot in your browser: BCA or Bradford standard curve with equal-loading volumes, band densitometry with a loading control and rolling baseline, then a bar plot with statistics.">
+  <link rel="canonical" href="https://xook.uk/wb-gel-workbench-calculator">
+  
+  <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
+  <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xook">
+  <meta property="og:title" content="Western Blot Workflow: Loading, Densitometry &amp; Plot | Xook">
+  <meta property="og:description" content="Three steps for a Western blot in your browser: BCA or Bradford standard curve with equal-loading volumes, band densitometry with a loading control and rolling baseline, then a bar plot with statistics.">
+  <meta property="og:url" content="https://xook.uk/wb-gel-workbench-calculator">
+  <meta property="og:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Western Blot Workflow: Loading, Densitometry &amp; Plot | Xook">
+  <meta name="twitter:description" content="Three steps for a Western blot in your browser: BCA or Bradford standard curve with equal-loading volumes, band densitometry with a loading control and rolling baseline, then a bar plot with statistics.">
+  <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xook">
+  <link rel="stylesheet" href="css/app.css?v=512b6d4dd8">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Western Blot & Gel Suite (Xook)","url":"https://xook.uk/wb-gel-workbench-calculator","inLanguage":"en","keywords":"western blot workflow bca bradford protein quantification equal loading lysate loading buffer densitometry band intensity rolling baseline loading control actin gapdh total protein fold change bar plot dot plot sd sem significance publication figure gel quantification","description":"Three steps for a Western blot in your browser: BCA or Bradford standard curve with equal-loading volumes, band densitometry with a loading control and rolling baseline, then a bar plot with statistics.","softwareVersion":"7.5.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Protein assay and loading volumes, band densitometry with a loading control, and a bar plot with statistics in three steps.","Proteins, Assays & Plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Proteins, Assays & Plots","item":"https://xook.uk/#cat-proteins-assays-plots"},{"@type":"ListItem","position":3,"name":"Western Blot & Gel Suite","item":"https://xook.uk/wb-gel-workbench-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do my blot data leave the browser?","acceptedAnswer":{"@type":"Answer","text":"No. The standard curve, the band table and the figure are calculated on your device and nothing is uploaded. Inputs are remembered in this browser only."}},{"@type":"Question","name":"Which assays does the first step handle?","acceptedAnswer":{"@type":"Answer","text":"Any colorimetric protein assay with a standard series, such as BCA or Bradford. You enter the concentration of each standard and its absorbance, then the absorbance and dilution of each lysate. Use standards that bracket your samples, because a lysate outside them is an extrapolation."}},{"@type":"Question","name":"How is equal loading calculated?","acceptedAnswer":{"@type":"Answer","text":"Each lane receives the same mass of protein. The lysate volume is that mass divided by the lysate concentration, the loading buffer is added at its stated strength, and water fills the lane to the same final volume. A lysate too dilute to deliver the mass in the available volume is flagged."}},{"@type":"Question","name":"What does the rolling baseline do?","acceptedAnswer":{"@type":"Answer","text":"For a lane profile, the baseline is the morphological opening of the profile over a window of pixels, the one-dimensional counterpart of a rolling ball, followed by a short moving average. The area under the band above that baseline is its net intensity. Choose a window wider than the band, and check the drawn baseline before accepting the number."}},{"@type":"Question","name":"Can I normalise to total protein instead of a housekeeping protein?","acceptedAnswer":{"@type":"Answer","text":"Yes. Enter the total-protein stain signal of each lane as the protein you choose as the loading control. The tool divides by whatever band you name, so it does not assume the control is a single protein."}},{"@type":"Question","name":"How are phospho and total protein handled?","acceptedAnswer":{"@type":"Answer","text":"Pick the total band as the loading control for the phospho band. The ratio is then phospho over total in the same lane, which is the usual way to report activation."}},{"@type":"Question","name":"Which statistical tests are available?","acceptedAnswer":{"@type":"Answer","text":"The bar plot step offers the tests that Xook&rsquo;s statistics library implements and checks against reference values: t tests and one-way analysis of variance with the usual post-hoc comparisons. The test only runs when each group has replicates, and a result with n of 3 per group should be read as indicative."}},{"@type":"Question","name":"Why is a fold change missing for one lane?","acceptedAnswer":{"@type":"Answer","text":"A band whose net intensity is zero or negative after background subtraction cannot be used in a ratio, so it is left out and named in a warning. Check the background region and the exposure."}}]}]</script>
+  <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
+  <script>if(!location.hash)history.replaceState(null,"","#/wb-gel-workbench");</script>
+</head>
+<body>
+  <!-- GENERATED by scripts/build-pages.mjs from scripts/page-template.html. Edit the template, not this file. -->
+  <div id="app"></div>
+  <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
+
+  <article id="page-info" class="page-info" data-tool="wb-gel-workbench">
+    <h1 class="seo-h1">Western Blot &amp; Gel Suite: Protein Assay, Densitometry &amp; Plot</h1>
+    <h2>About the Western Blot &amp; Gel Suite tool</h2>
+    <p>Protein assay and loading volumes, band densitometry with a loading control, and a bar plot with statistics in three steps.</p>
+    <h3>How the three steps are calculated</h3>
+    <p><b>Step 1, protein assay.</b> The standards are fitted by least squares and each lysate reading is read back through the line, multiplied by its dilution. A reading outside the standards is an extrapolation and is flagged, and a reading below the blank is reported as a problem with the plate rather than as zero. The volume of lysate for a lane is the target mass divided by the concentration; loading buffer and water make up the lane volume.</p><p><b>Step 2, densitometry.</b> Net intensity is the band intensity minus its background, or the area above a rolling baseline when a lane profile is integrated. The ratio is target net intensity divided by loading-control net intensity in the same lane, and the fold change is that ratio divided by the mean ratio of the control group. SD uses n &minus; 1 and SEM is SD divided by &radic;n.</p><p><b>Step 3, plot.</b> The fold changes are drawn as bars or dots with the error measure you choose, and the test is the one offered on that step.</p><p class="note">Scope: band intensities are only proportional to protein inside the linear range of the detection method; a saturated band under-reports a large change.</p>
+    <h3>Do my blot data leave the browser?</h3>
+    <p>No. The standard curve, the band table and the figure are calculated on your device and nothing is uploaded. Inputs are remembered in this browser only.</p>
+    <h3>Which assays does the first step handle?</h3>
+    <p>Any colorimetric protein assay with a standard series, such as BCA or Bradford. You enter the concentration of each standard and its absorbance, then the absorbance and dilution of each lysate. Use standards that bracket your samples, because a lysate outside them is an extrapolation.</p>
+    <h3>How is equal loading calculated?</h3>
+    <p>Each lane receives the same mass of protein. The lysate volume is that mass divided by the lysate concentration, the loading buffer is added at its stated strength, and water fills the lane to the same final volume. A lysate too dilute to deliver the mass in the available volume is flagged.</p>
+    <h3>What does the rolling baseline do?</h3>
+    <p>For a lane profile, the baseline is the morphological opening of the profile over a window of pixels, the one-dimensional counterpart of a rolling ball, followed by a short moving average. The area under the band above that baseline is its net intensity. Choose a window wider than the band, and check the drawn baseline before accepting the number.</p>
+    <h3>Can I normalise to total protein instead of a housekeeping protein?</h3>
+    <p>Yes. Enter the total-protein stain signal of each lane as the protein you choose as the loading control. The tool divides by whatever band you name, so it does not assume the control is a single protein.</p>
+    <h3>How are phospho and total protein handled?</h3>
+    <p>Pick the total band as the loading control for the phospho band. The ratio is then phospho over total in the same lane, which is the usual way to report activation.</p>
+    <h3>Which statistical tests are available?</h3>
+    <p>The bar plot step offers the tests that Xook&rsquo;s statistics library implements and checks against reference values: t tests and one-way analysis of variance with the usual post-hoc comparisons. The test only runs when each group has replicates, and a result with n of 3 per group should be read as indicative.</p>
+    <h3>Why is a fold change missing for one lane?</h3>
+    <p>A band whose net intensity is zero or negative after background subtraction cannot be used in a ratio, so it is left out and named in a warning. Check the background region and the exposure.</p>
+    <h2>A typical bench scenario</h2>
+    <p>You have lysed three groups in triplicate. In Step 1 you enter the BSA standards and the readings, and read off the lysate, buffer and water volume for 30 &micro;g per lane. After the transfer you enter the band intensities of the target and the loading control in Step 2, and in Step 3 the fold changes arrive as a bar plot with the test and the export buttons.</p>
+    <h2>A short routine for quantifying a Western blot</h2>
+    <p>Quantification is only as good as the loading and the exposure, so the routine below starts at the lysate and ends at the figure. The suite keeps the three calculations on one page, but each step is the same calculator that has its own page, so nothing is calculated twice.</p><h3>Before the gel</h3><ul><li><b>Measure every lysate in the same assay run</b>, in duplicate, on a standard series that brackets the samples. Dilute a lysate that reads above the top standard instead of extrapolating.</li><li><b>Load by mass.</b> Equal protein in each lane is a better starting point than equal volume, and the loading control then confirms it rather than rescuing it.</li><li><b>Keep the same final lane volume</b> in every lane, so the wells fill the same way and the bands run alike.</li></ul><h3>Capturing the bands</h3><ul><li><b>Stay in the linear range.</b> Take several exposures and quantify one in which no band of interest is saturated. A saturated control band makes every ratio too large.</li><li><b>Use the same region for every lane</b> of one protein, and a background region close to the band rather than a blank corner of the membrane.</li><li><b>Prefer total protein or a validated control.</b> A housekeeping protein that changes with the treatment is not a control. If the control itself moves, normalise to total protein.</li></ul><h3>Reading the numbers</h3><ul><li><b>Look at the ratio before the fold change.</b> Large differences between replicates of the same group usually come from loading or exposure, not from biology.</li><li><b>Biological replicates are separate lysates</b> prepared on different days, not the same lysate run on three lanes. The test assumes independent replicates.</li><li><b>Report what you did.</b> The figure legend should name the loading control, the background method, the error bar and the test, and the Copy Methods button writes that sentence from the settings on the page.</li></ul><p>Fold changes of about 1.5 or more are usually visible by eye, but a visible change is not a tested one; with three replicates per group a test has little power, so a missing significance mark is not proof of no effect.</p>
+    <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
+    <h2>More proteins, assays &amp; plots tools</h2>
+    <p><a href="liquid-handler-calculator">Automated liquid handler simulator</a> · <a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="biochem-sim-calculator">Biochem equation visualizer</a> · <a href="de-analysis-calculator">DE analysis &amp; volcano</a> · <a href="doseresponse-calculator">Dose-response &amp; IC50</a> · <a href="enrichment-plot-calculator">Enrichment dot &amp; bar plot</a> · <a href="enzyme-kinetics-calculator">Enzyme kinetics &amp; inhibitors</a> · <a href="heatmap-calculator">Expression heatmap</a> · <a href="gel-densitometry-calculator">Gel densitometry</a> · <a href="venn-calculator">Gene Venn diagram</a> · <a href="hardware-bridge-calculator">Hardware bridge console</a> · <a href="survival-analysis-calculator">Kaplan-Meier Survival Analysis</a> · <a href="liquid-class-tuner-calculator">Liquid class tuner</a> · <a href="qpcr-plate-calculator">Multi-gene qPCR plate analyzer</a> · <a href="figure-assembler-calculator">Multi-panel figure assembler</a> · <a href="pca-calculator">PCA analysis</a> · <a href="plate-map-designer-calculator">Plate map designer</a> · <a href="plate-reader-analyzer-calculator">Plate reader analyzer</a> · <a href="plate-reader-parser-calculator">Plate reader parser</a> · <a href="protein-wb-calculator">Protein assay &amp; Western loading</a> · <a href="protein-mw-calculator">Protein MW &amp; pI</a> · <a href="qpcr-calculator">qPCR fold change &amp; efficiency</a> · <a href="robot-protocol-compiler-calculator">Robot protocol compiler</a> · <a href="roc-auc-calculator">ROC Curve &amp; AUC Analyzer</a> · <a href="power-calculator">Sample size &amp; power</a> · <a href="stdcurve-calculator">Standard curve</a> · <a href="stat-test-calculator">Stat Test Analyzer</a> · <a href="upset-plot-calculator">UpSet plot</a> · <a href="blot-composer-calculator">Western blot panel composer</a> · <a href="lab-flow-calculator">Wet-lab flow simulator</a></p>
+    <h2>Often used with</h2>
+    <p><a href="protein-wb-calculator">Protein assay &amp; Western loading</a> · <a href="gel-densitometry-calculator">Gel densitometry</a> · <a href="barplot-calculator">Bar &amp; dot plot</a> · <a href="stat-test-calculator">Stat Test Analyzer</a> · <a href="blot-composer-calculator">Western blot panel composer</a> · <a href="stdcurve-calculator">Standard curve</a></p>
+  </article>
+
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xiaohua Huang</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a class="support-link" href="https://ko-fi.com/xook" target="_blank" rel="noopener noreferrer" title="Support Xook Development">Support Xook on Ko-fi</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+
+  <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
+  <script src="js/version.js?v=512b6d4dd8"></script>
+  <script src="js/lib/units.js?v=512b6d4dd8"></script>
+  <script src="js/lib/legacy-keys.js?v=512b6d4dd8"></script>
+  <script src="js/lib/bench-log.js?v=512b6d4dd8"></script>
+  <script src="js/lib/bench-mode.js?v=512b6d4dd8"></script>
+  <script src="js/lib/bench.js?v=512b6d4dd8"></script>
+  <script src="js/lib/command-palette.js?v=512b6d4dd8"></script>
+  <script src="js/lib/feedback.js?v=512b6d4dd8"></script>
+  <script src="js/lib/guardrails.js?v=512b6d4dd8"></script>
+  <script src="js/lib/guided-tour.js?v=512b6d4dd8"></script>
+  <script src="js/lib/labdata.js?v=512b6d4dd8"></script>
+  <script src="js/lib/methods-cite.js?v=512b6d4dd8"></script>
+  <script src="js/lib/nucleic.js?v=512b6d4dd8"></script>
+  <script src="js/lib/onboarding.js?v=512b6d4dd8"></script>
+  <script src="js/lib/pipe-payloads.js?v=512b6d4dd8"></script>
+  <script src="js/lib/pipe-units.js?v=512b6d4dd8"></script>
+  <script src="js/lib/pipe.js?v=512b6d4dd8"></script>
+  <script src="js/lib/plate.js?v=512b6d4dd8"></script>
+  <script src="js/lib/qr.js?v=512b6d4dd8"></script>
+  <script src="js/lib/quick-guide.js?v=512b6d4dd8"></script>
+  <script src="js/lib/seq.js?v=512b6d4dd8"></script>
+  <script src="js/lib/share.js?v=512b6d4dd8"></script>
+  <script src="js/lib/site-config.js?v=512b6d4dd8"></script>
+  <script src="js/lib/solutions.js?v=512b6d4dd8"></script>
+  <script src="js/lib/star-counts.js?v=512b6d4dd8"></script>
+  <script src="js/lib/testimonials.js?v=512b6d4dd8"></script>
+  <script src="js/lib/tour-content.js?v=512b6d4dd8"></script>
+  <script src="js/lib/tubes.js?v=512b6d4dd8"></script>
+  <script src="js/lib/workbenches.js?v=512b6d4dd8"></script>
+  <script src="js/lib/xook-pipeline.js?v=512b6d4dd8"></script>
+  <script src="js/ui.js?v=512b6d4dd8"></script>
+  <script src="js/icons.js?v=512b6d4dd8"></script>
+  <script src="js/ads.js?v=512b6d4dd8"></script>
+  <script src="js/store.js?v=512b6d4dd8"></script>
+  <script src="js/tools-manifest.js?v=512b6d4dd8"></script>
+
+  <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
+  <script src="js/lib/workflow-suite.js?v=512b6d4dd8"></script>
+  <script src="js/lib/stats.js?v=512b6d4dd8"></script>
+  <script src="js/lib/grid.js?v=512b6d4dd8"></script>
+  <script src="js/lib/datatable.js?v=512b6d4dd8"></script>
+  <script src="js/lib/plot.js?v=512b6d4dd8"></script>
+  <script src="js/lib/figui.js?v=512b6d4dd8"></script>
+  <script src="js/lib/gel-norm.js?v=512b6d4dd8"></script>
+  <script src="js/lib/biostats.js?v=512b6d4dd8"></script>
+  <script src="js/tools/wb-gel-workbench.js?v=512b6d4dd8"></script>
+
+  <script src="js/app.js?v=512b6d4dd8"></script>
+</body>
+</html>
