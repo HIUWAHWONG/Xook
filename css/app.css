@@ -2984,3 +2984,36 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .ws-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 0 0 12px; min-width: 0; }
 .ws-sub { margin: 14px 0 6px; font-size: 14px; }
 .ws-design { min-width: 0; margin: 0 0 12px; }
+
+/* ---------- 7.6 layout standard: balanced split panes, dense tables, compact export bars ----------
+   Written last so it wins over the older per-tool rules. Checked by tests/layout-audit.mjs. */
+@media (min-width: 1024px) {
+  /* A column never stretches to the height of its taller sibling: no empty card bottoms. */
+  .tool-grid, .fig-wrap, .wb-grid, .sc-grid { align-items: start; }
+  /* Inputs stay compact on the left; results and tables get the wide column. */
+  .tool-grid:has(> .inputs:first-child + .result-card) { grid-template-columns: minmax(360px, 400px) minmax(0, 1fr); }
+  .tool-grid > .card { min-width: 0; }
+}
+.tool-body table:not(.dt-table):not(.ws-table) { font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.tool-body table:not(.dt-table):not(.ws-table) th,
+.tool-body table:not(.dt-table):not(.ws-table) td { padding: 6px 10px; vertical-align: middle; white-space: nowrap; }
+.tool-body table:not(.dt-table) th:first-child, .tool-body table:not(.dt-table) td:first-child { padding-left: 0; }
+/* Long prose columns (the last column of a table of four or more, or a cell marked as a note) may wrap. */
+.tool-body table td:last-child:nth-child(n+4):not(:has(> span, > button, > a, > .btn, > input, > select)), .tool-body table td.note, .tool-body table td.notes, .tool-body table td.desc, .tool-body table td.wrap,
+.tool-body table td[class*="note"] { white-space: normal; min-width: 16ch; }
+.tool-body table td .btn, .tool-body table td button, .tool-body table td a.btn { white-space: nowrap; }
+/* A table wider than its card scrolls inside the card, never the page. */
+@media (max-width: 700px) {
+  .tool-body .card table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+/* Compact export and toolbar rows: one line where it fits, balanced settings grids instead of ragged flex lines. */
+.fig-actions .btn, .fig-actions button, .fig-actions a { padding: 0 11px; min-height: 32px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+.fig-actions { gap: 6px; min-width: 0; }
+.tk-r { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
+.tk-r > .field { min-width: 0; }
+.tube-save-row, .result-actions { min-width: 0; }
+/* Dynamic names (files, samples, sequences) truncate with a tooltip instead of pushing neighbours. */
+.tool-head h1, .tool-head .tool-title, .pe-toolbar > *, .fcs-modebar > * { min-width: 0; }
+.pe-toolbar > button, .pe-toolbar > .btn { flex-shrink: 0; }
+/* Plate wells keep their square size on narrow screens; the generic 36px button minimum made neighbours overlap. */
+.pw.well, .pw.head { min-height: 0; }

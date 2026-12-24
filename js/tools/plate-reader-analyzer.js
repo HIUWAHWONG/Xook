@@ -329,7 +329,7 @@
             h("div", { class: "fig-opts" }, F.field("Volume per well (\u00b5L)", volIn), F.field("Destination plate", destSel)),
             h("div", { class: "fig-opts" }, F.field("Destination fill order", orderSel))),
         ],
-        stage: [alertHost, qcHost, stage, plateHost, stdHost, sampleHost, pickHost, formulaHost, methodsRow.el],
+        stage: [stage, alertHost, qcHost, plateHost, stdHost, sampleHost, pickHost, formulaHost, methodsRow.el],
       });
       root.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"),
         h("div", { class: "method-body", html:
