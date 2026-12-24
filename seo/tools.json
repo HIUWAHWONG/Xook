@@ -371,7 +371,8 @@
   "related": [
    "stdcurve",
    "gel-sim",
-   "blot-composer"
+   "blot-composer",
+   "wb-gel-workbench"
   ],
   "guideTitle": "Loading a western blot evenly",
   "guide": "<h3>The standard curve decides everything downstream</h3>\n<p>BCA and Bradford are both non-linear outside their range. Keep every sample <b>inside</b> the standards &mdash; a\nreading above the top standard is extrapolation, not measurement, and a reading below the blank is a plate problem\n(a bubble, the wrong blank well, read too early), not a very dilute sample. An R<sup>2</sup> below about 0.99 means the\nline is not describing the standards at all.</p>\n<h3>Which assay for which sample</h3>\n<ul>\n<li><b>BCA</b> tolerates detergent (up to about 5% SDS) but is thrown by reducing agents: DTT and\n&beta;-mercaptoethanol above about 1 mM inflate every reading.</li>\n<li><b>Bradford</b> tolerates reducing agents but not detergent, and it responds very differently to different\nproteins &mdash; a BSA standard can overstate a protein poor in arginine by twofold.</li>\n<li><b>Dilute the lysis buffer out</b> rather than correcting for it, and include the same buffer in the blank.</li>\n</ul>\n<h3>Loading</h3>\n<p>20&ndash;30 &micro;g per lane is typical for a mini-gel; a 10-well 1.0 mm comb holds about 30 &micro;L, so a sample\nneeding more than that cannot be loaded at the asked-for mass whatever the arithmetic says. Equalise the total volume\nacross lanes with lysis buffer, not just the protein mass, or the lanes run at different speeds. A loading control\noutside the linear range of the detection is the commonest reason a blot \"normalises\" the wrong way &mdash; see\n<a href=\"gel-densitometry-calculator\">gel densitometry</a> for what saturation does to a ratio.</p>\n<p>Pick the acrylamide percentage and run time with the <a href=\"gel-sim-calculator\">SDS-PAGE gel simulator</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: standard curve OD = 0.9303 &times; conc + 0.0812 (BSA, R<sup>2</sup> = 1.000), a sample reading OD 0.620 at a 1 : 5 dilution, 30 &micro;g to load per lane, a 20 &micro;L well and 5&times; loading buffer.<br>Step 1: conc = (0.620 &minus; 0.0812) &divide; 0.9303 &times; 5 = 2.896 &micro;g/&micro;L.<br>Step 2: sample = 30 &divide; 2.896 = 10.36 &micro;L; dye = 20 &divide; 5 = 4.00 &micro;L; lysis buffer = 20 &minus; 10.36 &minus; 4.00 = 5.64 &micro;L. The three volumes add up to the 20 &micro;L well.</p>\n<p><a href=\"#/protein-wb?protein-per-lane=30&amp;well-volume=20&amp;loading-buffer=5\">Load this example into the calculator &rarr;</a></p>\n"
@@ -463,7 +464,8 @@
    "protein-wb",
    "plate-reader-analyzer",
    "figure-assembler",
-   "roc-auc"
+   "roc-auc",
+   "wb-gel-workbench"
   ],
   "guideTitle": "Fitting a standard curve",
   "guide": "<h3>Linear or four-parameter?</h3>\n<p>ELISA and most immunoassays are sigmoidal across their full range, so <b>4PL</b> is the correct model and a straight\nline is valid only in the middle. Fitting a line through everything underestimates high samples and overestimates low\nones &mdash; the two ends where it matters most.</p>\n<ul>\n<li><b>Only read samples inside the standards.</b> Above the top standard is extrapolation, not measurement: dilute\nand re-run. The same below the bottom one.</li>\n<li><b>Weight the fit</b> (1/y or 1/y<sup>2</sup>) when standards span orders of magnitude, or the top points dominate\nand the low end is read off a line never fitted to it.</li>\n<li><b>R<sup>2</sup> is nearly useless here.</b> A clearly curved dataset still gives R<sup>2</sup> above 0.99 on a\nlinear fit. Look at the residuals: a systematic arc means the wrong model, not noise.</li>\n<li><b>Standards in duplicate on every plate.</b> A curve carried over from last week assumes nothing changed about\nthe reagents or the reader.</li>\n</ul>\n<p>For the dilutions behind the standards see <a href=\"serial-dilution-calculator\">serial dilution</a>; for the\nprotein-assay version of the same problem, <a href=\"protein-wb-calculator\">BCA / Bradford &amp; WB loading</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: standards of 0, 200, 400 and 800 &micro;g/mL read A<sub>562</sub> 0.05, 0.25, 0.45 and 0.85, and a lysate diluted 1:2 reads 0.35.<br>Step 1: the straight-line fit gives slope = 0.001 per &micro;g/mL and intercept = 0.05, so y = 0.001x + 0.05 with r<sup>2</sup> = 1.<br>Step 2: x = (0.35 &minus; 0.05) &divide; 0.001 = 300 &micro;g/mL in the diluted sample, and 300 &times; 2 = 600 &micro;g/mL in the original lysate. The reading sits inside the standards, so it is interpolated, not extrapolated.</p>\n<p><a href=\"#/stdcurve?standards=Conc%09A562%0A0%090.05%0A200%090.25%0A400%090.45%0A800%090.85&amp;unknowns=Lysate%090.35&amp;fit=linear&amp;dilution=2\">Load this example into the calculator &rarr;</a></p>",
@@ -495,7 +497,8 @@
    "qpcr-plate",
    "figure-assembler",
    "stat-test",
-   "survival-analysis"
+   "survival-analysis",
+   "wb-gel-workbench"
   ],
   "scenario": "<p>You have three or more replicates per group and need a clean figure for a manuscript. Paste one column per group, choose the test that fits the design, and export a vector SVG with every point shown, so readers see the data as well as the mean.</p>",
   "title": "Bar & Dot Plot Maker with Statistics – Free Tool | Xook"
@@ -1160,7 +1163,8 @@
   "related": [
    "gel-sim",
    "blot-composer",
-   "stat-test"
+   "stat-test",
+   "wb-gel-workbench"
   ],
   "method": "<p>Each band's <b>net intensity</b> is its integrated intensity minus its background: net = intensity &minus; background. For every lane, each target's net intensity is divided by the net intensity of the loading control in that same lane, giving the <b>ratio</b> = net<sub>target</sub> &divide; net<sub>loading</sub>. The ratios of the control group are averaged, and every ratio is divided by that mean, so the <b>fold change</b> of the control group averages exactly 1.00.</p>\n<p>For each group the tool reports the mean of the fold changes, the sample standard deviation (n &minus; 1 in the denominator), the standard error of the mean (SD &divide; &radic;n) and the number of lanes n. A group with one lane has no SD or SEM, and the tool leaves them blank. A band whose net intensity is zero or negative, or a lane with no loading control, is left out and named in a warning rather than turned into a number.</p>\n<p>The tool works on intensity values you provide; it does not segment bands from an image. The result is a ratio of relative band intensities, not an amount of protein, and it is only meaningful when both signals lie inside the linear range of the detection. Normalise each blot separately.</p>",
   "faq": [
@@ -1396,7 +1400,8 @@
    "gel-densitometry",
    "gel-sim",
    "protein-wb",
-   "figure-assembler"
+   "figure-assembler",
+   "wb-gel-workbench"
   ],
   "guideTitle": "Preparing blot figures that pass image checks",
   "guide": "<h3>What editors and reviewers look for</h3>\n<p>Image-integrity checks at <i>Nature</i>, <i>Cell</i>, <i>JBC</i> and <i>PLOS</i> come down to a few habits: crop sensibly, adjust the whole image linearly, mark every splice, and keep the originals.</p>\n<ul>\n<li><b>Cropping.</b> A strip may be cropped to the band of interest, but leave enough of the lane and the nearest size markers to show where it sits. Report the crop and show the full blot with the marker positions in the supplement.</li>\n<li><b>Linear, whole-image adjustment only.</b> Brightness and contrast are acceptable when applied equally across the entire image and when they do not hide background or bands. Gamma, curves, dodge, burn, clone and erase are not. Write the values down: this tool puts them in the formula bar.</li>\n<li><b>Splices.</b> Lanes from different gels, or from non-adjacent positions on one gel, must be separated by a visible divider and mentioned in the legend. A dashed line or a white gap is the usual convention.</li>\n<li><b>Loading controls.</b> Show the control from the same membrane or an identically processed one, and label it with the protein and its size.</li>\n<li><b>Source data.</b> Provide the un-cropped images with the size markers and the cropped region indicated. The second export here is built for exactly that.</li>\n</ul>\n<p>Check the target journal's current author instructions, as wording and formats change. To quantify the bands before you compose the figure use <a href=\"gel-densitometry-calculator\">gel densitometry</a>; to plan the gel see the <a href=\"gel-sim-calculator\">gel simulator</a> and the <a href=\"protein-wb-calculator\">protein and WB loading calculator</a>.</p>"
@@ -2080,7 +2085,8 @@
    "gel-densitometry",
    "doseresponse",
    "survival-analysis",
-   "roc-auc"
+   "roc-auc",
+   "wb-gel-workbench"
   ],
   "guideTitle": "A short decision path for choosing a test",
   "guide": "<h3>Start from the design, not the P value</h3><p>Decide first whether the groups are independent or paired, and how many there are. Independent groups with one measurement per subject use the unpaired family; the same subject measured twice or matched animals use the paired family; two factors crossed with each other need a two-way analysis. Choosing the test after seeing which one gives the smaller P value inflates the false-positive rate.</p><h3>Then look at the data</h3><p>Plot every point. Check whether each group is roughly symmetric, whether any value sits far from the rest and whether the spreads are similar. The Shapiro&ndash;Wilk and Brown&ndash;Forsythe results on this page support that look but cannot replace it, particularly with fewer than eight values per group.</p><h3>Correct for the number of questions</h3><p>Every extra comparison raises the chance of at least one false positive. Run one omnibus test, then use a post-hoc procedure that adjusts for the number of comparisons: Tukey for all pairs, Dunnett against a control, Games&ndash;Howell when variances differ and Dunn for ranks. Report the adjusted P values, the test and n per group.</p>",
@@ -2361,6 +2367,58 @@
    "liquid-handler",
    "plate-map-designer",
    "robot-protocol-compiler"
+  ]
+ },
+ "wb-gel-workbench": {
+  "h1": "Western Blot &amp; Gel Suite: Protein Assay, Densitometry &amp; Plot",
+  "title": "Western Blot Workflow: Loading, Densitometry & Plot | Xook",
+  "description": "Three steps for a Western blot in your browser: BCA or Bradford standard curve with equal-loading volumes, band densitometry with a loading control and rolling baseline, then a bar plot with statistics.",
+  "methodTitle": "How the three steps are calculated",
+  "method": "<p><b>Step 1, protein assay.</b> The standards are fitted by least squares and each lysate reading is read back through the line, multiplied by its dilution. A reading outside the standards is an extrapolation and is flagged, and a reading below the blank is reported as a problem with the plate rather than as zero. The volume of lysate for a lane is the target mass divided by the concentration; loading buffer and water make up the lane volume.</p><p><b>Step 2, densitometry.</b> Net intensity is the band intensity minus its background, or the area above a rolling baseline when a lane profile is integrated. The ratio is target net intensity divided by loading-control net intensity in the same lane, and the fold change is that ratio divided by the mean ratio of the control group. SD uses n &minus; 1 and SEM is SD divided by &radic;n.</p><p><b>Step 3, plot.</b> The fold changes are drawn as bars or dots with the error measure you choose, and the test is the one offered on that step.</p><p class=\"note\">Scope: band intensities are only proportional to protein inside the linear range of the detection method; a saturated band under-reports a large change.</p>",
+  "faq": [
+   [
+    "Do my blot data leave the browser?",
+    "No. The standard curve, the band table and the figure are calculated on your device and nothing is uploaded. Inputs are remembered in this browser only."
+   ],
+   [
+    "Which assays does the first step handle?",
+    "Any colorimetric protein assay with a standard series, such as BCA or Bradford. You enter the concentration of each standard and its absorbance, then the absorbance and dilution of each lysate. Use standards that bracket your samples, because a lysate outside them is an extrapolation."
+   ],
+   [
+    "How is equal loading calculated?",
+    "Each lane receives the same mass of protein. The lysate volume is that mass divided by the lysate concentration, the loading buffer is added at its stated strength, and water fills the lane to the same final volume. A lysate too dilute to deliver the mass in the available volume is flagged."
+   ],
+   [
+    "What does the rolling baseline do?",
+    "For a lane profile, the baseline is the morphological opening of the profile over a window of pixels, the one-dimensional counterpart of a rolling ball, followed by a short moving average. The area under the band above that baseline is its net intensity. Choose a window wider than the band, and check the drawn baseline before accepting the number."
+   ],
+   [
+    "Can I normalise to total protein instead of a housekeeping protein?",
+    "Yes. Enter the total-protein stain signal of each lane as the protein you choose as the loading control. The tool divides by whatever band you name, so it does not assume the control is a single protein."
+   ],
+   [
+    "How are phospho and total protein handled?",
+    "Pick the total band as the loading control for the phospho band. The ratio is then phospho over total in the same lane, which is the usual way to report activation."
+   ],
+   [
+    "Which statistical tests are available?",
+    "The bar plot step offers the tests that Xook&rsquo;s statistics library implements and checks against reference values: t tests and one-way analysis of variance with the usual post-hoc comparisons. The test only runs when each group has replicates, and a result with n of 3 per group should be read as indicative."
+   ],
+   [
+    "Why is a fold change missing for one lane?",
+    "A band whose net intensity is zero or negative after background subtraction cannot be used in a ratio, so it is left out and named in a warning. Check the background region and the exposure."
+   ]
+  ],
+  "guideTitle": "A short routine for quantifying a Western blot",
+  "guide": "<p>Quantification is only as good as the loading and the exposure, so the routine below starts at the lysate and ends at the figure. The suite keeps the three calculations on one page, but each step is the same calculator that has its own page, so nothing is calculated twice.</p><h3>Before the gel</h3><ul><li><b>Measure every lysate in the same assay run</b>, in duplicate, on a standard series that brackets the samples. Dilute a lysate that reads above the top standard instead of extrapolating.</li><li><b>Load by mass.</b> Equal protein in each lane is a better starting point than equal volume, and the loading control then confirms it rather than rescuing it.</li><li><b>Keep the same final lane volume</b> in every lane, so the wells fill the same way and the bands run alike.</li></ul><h3>Capturing the bands</h3><ul><li><b>Stay in the linear range.</b> Take several exposures and quantify one in which no band of interest is saturated. A saturated control band makes every ratio too large.</li><li><b>Use the same region for every lane</b> of one protein, and a background region close to the band rather than a blank corner of the membrane.</li><li><b>Prefer total protein or a validated control.</b> A housekeeping protein that changes with the treatment is not a control. If the control itself moves, normalise to total protein.</li></ul><h3>Reading the numbers</h3><ul><li><b>Look at the ratio before the fold change.</b> Large differences between replicates of the same group usually come from loading or exposure, not from biology.</li><li><b>Biological replicates are separate lysates</b> prepared on different days, not the same lysate run on three lanes. The test assumes independent replicates.</li><li><b>Report what you did.</b> The figure legend should name the loading control, the background method, the error bar and the test, and the Copy Methods button writes that sentence from the settings on the page.</li></ul><p>Fold changes of about 1.5 or more are usually visible by eye, but a visible change is not a tested one; with three replicates per group a test has little power, so a missing significance mark is not proof of no effect.</p>",
+  "scenario": "<p>You have lysed three groups in triplicate. In Step 1 you enter the BSA standards and the readings, and read off the lysate, buffer and water volume for 30 &micro;g per lane. After the transfer you enter the band intensities of the target and the loading control in Step 2, and in Step 3 the fold changes arrive as a bar plot with the test and the export buttons.</p>",
+  "related": [
+   "protein-wb",
+   "gel-densitometry",
+   "barplot",
+   "stat-test",
+   "blot-composer",
+   "stdcurve"
   ]
  }
 }

@@ -83,7 +83,7 @@
   // served from an old cache. A library missing from it is a tool that cannot open (see sw.js).
   const LIBS = XK.libs || { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
     grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js",
-    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsfigure: "js/lib/fcs-figure.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js" };
+    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsfigure: "js/lib/fcs-figure.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js", workflowsuite: "js/lib/workflow-suite.js" };
   const scripts = {};
   function loadScript(src) {
     if (scripts[src]) return scripts[src];
@@ -804,6 +804,12 @@
   }
   /** Render a panel (XK.registerPanel) into a host inside the page of the tool that owns it. */
   XK.embedPanel = (panel, host, link) => renderTool(panel, host, link || null);
+  /** Render a registered tool (fetching it first) inside a suite page; `parent` is the suite that owns the page. */
+  XK.embedTool = (id, host, link, parent) => {
+    const t = byId(id);
+    if (!t) return Promise.reject(new Error("unknown tool " + id));
+    return loadTool(t).then((real) => { real.parent = parent; renderTool(real, host, link || null); });
+  };
   function renderTool(t, body, link) {
     body.innerHTML = "";
     activeTool = t; activeBody = body;

@@ -146,6 +146,8 @@
     const packet = { target, sourceId: String(src.id || ""), sourceTitle: String(src.title || src.id || ""),
       payload: body, summary, ts: Date.now() };
     try { write(packet); } catch (e) { return null; }   // a payload that cannot be serialised
+    // A suite page (js/lib/workflow-suite.js) can take the packet to one of its own steps without leaving the page.
+    if (typeof XK.pipe.intercept === "function") { try { if (XK.pipe.intercept(target, packet)) return packet; } catch (e) { /* fall through to the route */ } }
     if (src.id) pushChain(src, target);
     if (root.location) root.location.hash = "#/" + target;
     return packet;

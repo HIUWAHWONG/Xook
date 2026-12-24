@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-Xook has 77 free browser-based calculators and tools, 15 methodology guides, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+Xook has 78 free browser-based calculators and tools, 15 methodology guides, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
 
 ## Solutions & Cell Culture
 
@@ -84,6 +84,7 @@ Xook has 77 free browser-based calculators and tools, 15 methodology guides, 40 
 - [Standard curve](https://xook.uk/stdcurve): Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure.
 - [Stat Test Analyzer](https://xook.uk/stat-test): Checks normality and variance, recommends a t test, ANOVA or rank test with post-hoc comparisons, and draws the figure with P values.
 - [UpSet plot](https://xook.uk/upset-plot): Compare 3 to 8 gene or sample lists as an UpSet plot, and read off the genes in any intersection.
+- [Western Blot & Gel Suite](https://xook.uk/wb-gel-workbench): Protein assay and loading volumes, band densitometry with a loading control, and a bar plot with statistics in three steps.
 - [Western blot panel composer](https://xook.uk/blot-composer): Crop and label blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.
 - [Wet-lab flow simulator](https://xook.uk/lab-flow): Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.
 

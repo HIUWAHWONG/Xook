@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-77 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
+78 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
 
 # Tools
 
@@ -1929,6 +1929,45 @@ Q: How are the lists matched?
 A: Each list is split on newlines, commas, tabs and semicolons, stray quotes and spaces are stripped, and repeats within one list are dropped. Case-insensitive matching is on by default, so TP53 and tp53 are one gene; turn it off and they are two. Whichever spelling appeared first is the one shown back.
 
 Showing intersections past three sets: Where a Venn diagram stops working Three sets are fine, four are hard to draw truthfully and five are unreadable. An UpSet plot shows the same information as a sorted bar chart of intersection sizes with a matrix underneath saying which sets each bar belongs to, so twenty sets are as legible as three. Intersections here are disjoint. The bar for "A and B" is the number in A and B and not in C, which is what a Venn region shows too — and not what "the A–B overlap" usually means in a sentence. Say which you mean when quoting a number. Normalise identifiers first. Mixed symbols and Ensembl IDs, trailing version numbers and species differences shrink every intersection for reasons unrelated to biology. Sort by size, not by set order, and show the set totals alongside: a large intersection between two large sets may be less surprising than a small one between two small sets. Cut every list the same way. Lists at different thresholds overlap poorly even when the data agree. For two or three sets a Venn diagram is still clearer; the lists usually come from differential expression.
+
+## Western Blot & Gel Suite
+
+URL: https://xook.uk/wb-gel-workbench
+Category: Proteins, Assays & Plots
+
+Protein assay and loading volumes, band densitometry with a loading control, and a bar plot with statistics in three steps.
+
+How it is calculated: Step 1, protein assay. The standards are fitted by least squares and each lysate reading is read back through the line, multiplied by its dilution. A reading outside the standards is an extrapolation and is flagged, and a reading below the blank is reported as a problem with the plate rather than as zero. The volume of lysate for a lane is the target mass divided by the concentration; loading buffer and water make up the lane volume. Step 2, densitometry. Net intensity is the band intensity minus its background, or the area above a rolling baseline when a lane profile is integrated. The ratio is target net intensity divided by loading-control net intensity in the same lane, and the fold change is that ratio divided by the mean ratio of the control group. SD uses n − 1 and SEM is SD divided by √n. Step 3, plot. The fold changes are drawn as bars or dots with the error measure you choose, and the test is the one offered on that step. Scope: band intensities are only proportional to protein inside the linear range of the detection method; a saturated band under-reports a large change.
+
+Used for: western blot workflow bca bradford protein quantification equal loading lysate loading buffer densitometry band intensity rolling baseline loading control actin gapdh total protein fold change bar plot dot plot sd sem significance publication figure gel quantification
+
+Q: Do my blot data leave the browser?
+A: No. The standard curve, the band table and the figure are calculated on your device and nothing is uploaded. Inputs are remembered in this browser only.
+
+Q: Which assays does the first step handle?
+A: Any colorimetric protein assay with a standard series, such as BCA or Bradford. You enter the concentration of each standard and its absorbance, then the absorbance and dilution of each lysate. Use standards that bracket your samples, because a lysate outside them is an extrapolation.
+
+Q: How is equal loading calculated?
+A: Each lane receives the same mass of protein. The lysate volume is that mass divided by the lysate concentration, the loading buffer is added at its stated strength, and water fills the lane to the same final volume. A lysate too dilute to deliver the mass in the available volume is flagged.
+
+Q: What does the rolling baseline do?
+A: For a lane profile, the baseline is the morphological opening of the profile over a window of pixels, the one-dimensional counterpart of a rolling ball, followed by a short moving average. The area under the band above that baseline is its net intensity. Choose a window wider than the band, and check the drawn baseline before accepting the number.
+
+Q: Can I normalise to total protein instead of a housekeeping protein?
+A: Yes. Enter the total-protein stain signal of each lane as the protein you choose as the loading control. The tool divides by whatever band you name, so it does not assume the control is a single protein.
+
+Q: How are phospho and total protein handled?
+A: Pick the total band as the loading control for the phospho band. The ratio is then phospho over total in the same lane, which is the usual way to report activation.
+
+Q: Which statistical tests are available?
+A: The bar plot step offers the tests that Xook’s statistics library implements and checks against reference values: t tests and one-way analysis of variance with the usual post-hoc comparisons. The test only runs when each group has replicates, and a result with n of 3 per group should be read as indicative.
+
+Q: Why is a fold change missing for one lane?
+A: A band whose net intensity is zero or negative after background subtraction cannot be used in a ratio, so it is left out and named in a warning. Check the background region and the exposure.
+
+At the bench: You have lysed three groups in triplicate. In Step 1 you enter the BSA standards and the readings, and read off the lysate, buffer and water volume for 30 µg per lane. After the transfer you enter the band intensities of the target and the loading control in Step 2, and in Step 3 the fold changes arrive as a bar plot with the test and the export buttons.
+
+A short routine for quantifying a Western blot: Quantification is only as good as the loading and the exposure, so the routine below starts at the lysate and ends at the figure. The suite keeps the three calculations on one page, but each step is the same calculator that has its own page, so nothing is calculated twice. Before the gel Measure every lysate in the same assay run, in duplicate, on a standard series that brackets the samples. Dilute a lysate that reads above the top standard instead of extrapolating. Load by mass. Equal protein in each lane is a better starting point than equal volume, and the loading control then confirms it rather than rescuing it. Keep the same final lane volume in every lane, so the wells fill the same way and the bands run alike. Capturing the bands Stay in the linear range. Take several exposures and quantify one in which no band of interest is saturated. A saturated control band makes every ratio too large. Use the same region for every lane of one protein, and a background region close to the band rather than a blank corner of the membrane. Prefer total protein or a validated control. A housekeeping protein that changes with the treatment is not a control. If the control itself moves, normalise to total protein. Reading the numbers Look at the ratio before the fold change. Large differences between replicates of the same group usually come from loading or exposure, not from biology. Biological replicates are separate lysates prepared on different days, not the same lysate run on three lanes. The test assumes independent replicates. Report what you did. The figure legend should name the loading control, the background method, the error bar and the test, and the Copy Methods button writes that sentence from the settings on the page. Fold changes of about 1.5 or more are usually visible by eye, but a visible change is not a tested one; with three replicates per group a test has little power, so a missing significance mark is not proof of no effect.
 
 ## Western blot panel composer
 
