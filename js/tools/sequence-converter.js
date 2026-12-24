@@ -10,7 +10,7 @@
     { value: "template", title: "Template (antisense) DNA", dir: "3\u2032 \u2192 5\u2032", arrows: "rev" },
     { value: "rna", title: "Single-stranded RNA", dir: "5\u2032 \u2192 3\u2032", arrows: "rna" },
   ];
-  const FRAMES = [["off", "Off"], ["0", "Frame +1"], ["1", "Frame +2"], ["2", "Frame +3"], ["all", "All 3 Frames"]];
+  const FRAMES = [["off", "Off"], ["0", "Frame +1"], ["1", "Frame +2"], ["2", "Frame +3"], ["all", "All 3 Frames"], ["six", "All 6 Frames"]];
 
   /** A small direction-arrow icon for a strand-mode card (inline SVG, monochrome). */
   function modeIcon(kind) {
@@ -27,12 +27,12 @@
 
   XK.registerTool({
     id: "sequence-converter",
-    title: "DNA/RNA sequence converter",
+    title: "DNA / RNA Converter",
     symbol: "Sq",
     category: "Sequences",
     needs: ["seqconvert"],
-    summary: "Convert a DNA or RNA sequence to its complement, reverse, reverse complement, mRNA and cDNA, with a base-pairing view and optional translation.",
-    keywords: "reverse complement transcription reverse transcription dna to rna rna to dna mrna cdna complement reverse iupac degenerate fasta 5 prime 3 prime antisense sense primer",
+    summary: "Reverse complement, complement, DNA \u2194 mRNA transcription, and 6-frame translation.",
+    keywords: "dna reverse complement orf gc content six frame translation reverse complement transcription reverse transcription dna to rna rna to dna mrna cdna complement reverse iupac degenerate fasta 5 prime 3 prime antisense sense primer",
     render(root) {
       const C = XK.seqConvert;
       const demo = ">demo_coding_strand\nATGGCTAGCAAAGGAGAAGAACTTTTCACTGGAGTTGTCCCAATTCTT";
@@ -163,16 +163,17 @@
         drawDiagram(c, r, mode);
         const origTitle = mode === "template" ? "Original (template)" : mode === "rna" ? "Original (RNA)" : "Original (coding)";
         grid.append(
+          card("rc", "Reverse Complement", "5\u2032\u21923\u2032", r.reverseComplement, mode === "template" ? "This is the coding strand." : "Use for a reverse primer or the antisense strand."),
           card("orig", origTitle, "5\u2032\u21923\u2032", r.original),
-          card("rc", "Reverse complement", "5\u2032\u21923\u2032", r.reverseComplement, mode === "template" ? "This is the coding strand." : "Use for a reverse primer or the antisense strand."),
           card("comp", "Complement", "3\u2032\u21925\u2032", r.complement, "Pairs under the original, not reversed."),
           card("rev", "Reverse", "3\u2032\u21925\u2032", r.reverse, "Same bases, opposite direction."),
           card("mrna", "mRNA", "5\u2032\u21923\u2032", r.mrna, mode === "template" ? "Reverse complement, T\u2192U." : mode === "rna" ? "The input itself." : "Same sequence, T\u2192U."),
           card("cdnaA", "cDNA, first strand", "5\u2032\u21923\u2032", r.cdnaAntisense, "Reverse complement of the mRNA."),
           card("cdnaS", "cDNA, sense spelling", "5\u2032\u21923\u2032", r.cdnaSense, "The mRNA read as DNA (U\u2192T).")
         );
-        const frames = frame === "off" ? [] : frame === "all" ? [0, 1, 2] : [+frame];
+        const frames = frame === "off" ? [] : frame === "all" || frame === "six" ? [0, 1, 2] : [+frame];
         frames.forEach((f) => grid.appendChild(card("aa" + f, "Translation, frame +" + (f + 1), "N\u2192C", r.protein[f], "* is a stop, X an ambiguous codon.")));
+        if (frame === "six") [0, 1, 2].forEach((f) => grid.appendChild(card("aar" + f, "Translation, frame \u2212" + (f + 1), "N\u2192C", r.proteinReverse[f], "Opposite strand. * is a stop, X an ambiguous codon.")));
         results.appendChild(grid);
         if (activeKey) select(activeKey, "keep");
 

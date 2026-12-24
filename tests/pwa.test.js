@@ -54,7 +54,7 @@ test("the Apple touch icon exists at the size iOS asks for, and is opaque", () =
 
 test("every generated page offers that icon and asks to be added to the home screen", () => {
   // Search Console's verification file is a bare token page, not one of ours.
-  const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html") && !/^google[0-9a-f]+\.html$/.test(f));
+  const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html") && !/^google[0-9a-f]+\.html$/.test(f) && !fs.readFileSync(path.join(ROOT, f), "utf8").includes('http-equiv="refresh"'));
   assert.ok(pages.length > 50, "the build should have produced the pages first");
   for (const file of pages) {
     const html = read(file);

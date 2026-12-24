@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.1.3 (2026-12-24)
+
+- The [DNA / RNA Converter](#/sequence-converter) now includes the former DNA reverse complement &amp; ORF tool: Reverse Complement leads the results, GC content stays, and translation can show all six frames. The old address still redirects.
+
 ## 7.1.2 (2026-12-24)
 
 - The [FCS flow cytometry analyzer](#/fcs-viewer) has a clearer layout: the three modes are a compact segmented switcher, the four workspace tabs appear only inside Analyze FCS, Batch statistics and the export bar stay in Analyze FCS, and Panel &amp; Spillover and MFI &amp; Stain Index open as two-pane views with the matrix, alerts and live Stain Index visible beside the inputs.

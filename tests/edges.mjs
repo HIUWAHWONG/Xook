@@ -143,13 +143,13 @@ await p.waitForTimeout(400);
 check("crispr", "no PAM in the target", await body(p), /No NGG PAM/i);
 await p.close();
 
-p = await open("seq-tools");
+p = await open("sequence-converter");
 await p.fill("textarea", "ACGUACGU");
 await p.waitForTimeout(400);
-check("seq-tools", "RNA read as DNA", await body(p), /read as RNA/i);
+check("sequence-converter", "RNA read as DNA", await body(p), /read as RNA/i);
 await p.fill("textarea", "ACGTxxACGT");
 await p.waitForTimeout(400);
-check("seq-tools", "stray letters reported", await body(p), /not nucleotide codes/i);
+check("sequence-converter", "stray letters reported", await body(p), /not nucleotide codes/i);
 await p.close();
 
 p = await open("msa-viewer");

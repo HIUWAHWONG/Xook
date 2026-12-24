@@ -145,6 +145,8 @@
       cdnaSense: spell(rt.sense, "DNA"),
       cdnaAntisense: spell(rt.antisense, "DNA"),
       protein: [0, 1, 2].map((f) => translate(mrna, f)),
+      // The three frames of the opposite strand (reverse complement of the mRNA), for a six-frame read.
+      proteinReverse: [0, 1, 2].map((f) => translate(reverseComplement(mrna), f)),
       stats: stats(seq),
     };
   }

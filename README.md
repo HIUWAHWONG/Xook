@@ -52,7 +52,7 @@ Every link opens the tool on its own page at xook.uk.
 | [DNA & RNA quantity](https://xook.uk/nucleic-acid-calculator) | Concentration from A260 with purity checks, and mass ↔ moles ↔ copy number. |
 | [DNA copy number](https://xook.uk/copy-number-calculator) | Convert DNA/RNA mass (ng, µg, pg) and fragment length (bp/nt) into exact molecule copy numbers. |
 | [DNA ligation](https://xook.uk/ligation-calculator) | Calculate insert DNA mass (ng) and volume (µL) required for vector-to-insert molar ratios. |
-| [DNA reverse complement & ORF](https://xook.uk/seq-tools-calculator) | Compute reverse complement, GC%, and 6-frame amino acid translations locally in your browser. |
+| [DNA / RNA Converter](https://xook.uk/sequence-converter-calculator) | Reverse complement, complement, DNA ↔ mRNA transcription, and 6-frame translation. |
 | [Gibson cloning primers](https://xook.uk/gibson-calculator) | Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning. |
 | [In-silico cloning simulator](https://xook.uk/cloning-sim-calculator) | Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything. |
 | [PCR & qPCR primer designer](https://xook.uk/primer-designer-calculator) | Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land. |

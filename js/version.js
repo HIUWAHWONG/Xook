@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.1.2";
+  root.XK.version = "7.1.3";
   root.XK.updates = [
+    {
+      "version": "7.1.3",
+      "date": "2026-12-24",
+      "title": "DNA / RNA Converter",
+      "text": "The now includes the former DNA reverse complement & ORF tool: Reverse Complement leads the results, GC content stays, and translation can…",
+      "href": "#/sequence-converter"
+    },
     {
       "version": "7.1.2",
       "date": "2026-12-24",
@@ -53,14 +60,7 @@
       "title": "Xook mark",
       "text": "The new : the Maya numeral 8 redrawn as a monoline &ldquo;data bus&rdquo; (three hollow nodes over one capped bar) in a blue-to-cyan…",
       "href": "#/molarity"
-    },
-    {
-      "version": "6.10.0",
-      "date": "2026-12-23",
-      "title": "Copy Result & Link",
-      "text": "Every calculator's now copies a clean result line plus a reproducible link: the inputs ride in the address (up to about 4 KB, otherwise the…",
-      "href": "#/molarity"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer"];
+  root.XK.recentTools = ["sequence-converter","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

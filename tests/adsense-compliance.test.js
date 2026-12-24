@@ -60,7 +60,7 @@ test("no third-party product name appears in built pages or scripts", () => {
     const rel = path.posix.join(d, e.name);
     if (e.isDirectory()) walk(rel); else if (/\.js$/.test(e.name)) files.push(rel); } };
   walk("js");
-  for (const f of [...fs.readdirSync(ROOT).filter((x) => x.endsWith(".html")), ...files]) {
+  for (const f of [...fs.readdirSync(ROOT).filter((x) => x.endsWith(".html") && !fs.readFileSync(path.join(ROOT, x), "utf8").includes('http-equiv="refresh"')), ...files]) {
     const m = read(f).match(re);
     assert.ok(!m, `${f} mentions a third-party product: ${m && m[0]}`);
   }
