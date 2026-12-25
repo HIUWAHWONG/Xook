@@ -27,7 +27,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=3f6d4d243f">
+  <link rel="stylesheet" href="css/app.css?v=021f8555e4">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Stat Test Analyzer (Xook)","url":"https://xook.uk/stat-test-calculator","inLanguage":"en","keywords":"statistics hypothesis test t test welch student paired mann whitney wilcoxon anova welch anova kruskal wallis tukey dunnett dunn bonferroni holm benjamini hochberg fdr multiple testing correction games howell shapiro wilk normality levene brown forsythe two-way anova post hoc multiple comparisons p value significance asterisk bracket violin box scatter bar","description":"Check normality and equal variance, get a test recommendation, then run t tests, Mann-Whitney, ANOVA, Kruskal-Wallis, Tukey, Dunnett or two-way ANOVA. Runs in your browser.","softwareVersion":"7.10.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Checks normality and variance, recommends a t test, ANOVA or rank test with post-hoc comparisons, and draws the figure with P values.","Proteins, Assays & Plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Proteins, Assays & Plots","item":"https://xook.uk/#cat-proteins-assays-plots"},{"@type":"ListItem","position":3,"name":"Stat Test Analyzer","item":"https://xook.uk/stat-test-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which test should I use for two groups?","acceptedAnswer":{"@type":"Answer","text":"Use an unpaired t test when the values within each group are roughly bell-shaped, Welch&rsquo;s version when the spreads differ, a paired test when the same subjects were measured twice, and a rank test (Mann&ndash;Whitney or Wilcoxon) when the values are clearly skewed or ordinal. The advisor on this page applies exactly that logic and shows the reasons."}},{"@type":"Question","name":"Should I test normality before every t test?","acceptedAnswer":{"@type":"Answer","text":"A normality test with fewer than about eight values per group has little power, so a pass does not show that the data are normal. Use the check together with the design, the plotted points and prior knowledge of the measurement. Welch&rsquo;s t test is a safe default for unpaired data because it does not need equal variances."}},{"@type":"Question","name":"Why does the Mann&ndash;Whitney P value never go below 0.05 for small groups?","acceptedAnswer":{"@type":"Answer","text":"With three values in each group there are only 20 possible arrangements, so the smallest two-sided exact P value is 0.1. The same limit applies to a Wilcoxon signed-rank test with five pairs (0.0625). The page warns you when the sample is too small for a test to reach significance."}},{"@type":"Question","name":"What is the difference between Tukey, Dunnett and Dunn?","acceptedAnswer":{"@type":"Answer","text":"Tukey&rsquo;s test compares every pair of means after an ANOVA. Dunnett&rsquo;s test compares each group only with a control, which gives it more power for that smaller set of questions. Dunn&rsquo;s test is the rank-based counterpart used after Kruskal&ndash;Wallis."}},{"@type":"Question","name":"Are the P values the same as in R or Python?","acceptedAnswer":{"@type":"Answer","text":"The tests are checked against SciPy and statsmodels in the project&rsquo;s test suite. Tukey, Games&ndash;Howell and Dunnett P values are computed by numerical integration and agree to about six decimals with SciPy&rsquo;s studentized range distribution and, for Dunnett, to within its Monte Carlo error."}},{"@type":"Question","name":"How are paired data entered?","acceptedAnswer":{"@type":"Answer","text":"Put the two conditions in two columns and tick the paired box. Row 1 of the first column is paired with row 1 of the second, so both columns need the same number of values. The figure draws a line for each pair."}},{"@type":"Question","name":"Can I test qPCR, flow cytometry or plate reader results?","acceptedAnswer":{"@type":"Answer","text":"Yes. The FCS analyzer, the qPCR plate analyzer, the plate reader analyzer and the gel densitometry tool each have a Send to Stat Test button. Replicates are identified from the sample names, and the page tells you how the groups were formed."}},{"@type":"Question","name":"Is my data uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Every calculation and the figure are produced in your browser and nothing is sent to a server."}},{"@type":"Question","name":"What does the adjusted P value mean?","acceptedAnswer":{"@type":"Answer","text":"It is the P value after accounting for how many comparisons were made together, so that the chance of one or more false positives across the family stays at the stated level. Compare the adjusted value, not the raw one, with 0.05."}},{"@type":"Question","name":"Can I enter unequal group sizes?","acceptedAnswer":{"@type":"Answer","text":"Yes. Columns may have different numbers of values. Paired designs need equal numbers because values are matched by row."}},{"@type":"Question","name":"How do I show asterisks instead of exact P values?","acceptedAnswer":{"@type":"Answer","text":"Set P values to Asterisks. The key (* P &lt; 0.05, ** P &lt; 0.01, *** P &lt; 0.001, **** P &lt; 0.0001) is added to the legend that Copy Legend writes."}},{"@type":"Question","name":"Which figure sizes can I export?","acceptedAnswer":{"@type":"Answer","text":"Use the Appearance panel to pick a Nature, Cell, Science, PNAS or Elsevier width. The export bar saves SVG with live text, PNG at 300, 600 or 1,000 dpi and a Source Data (.csv) file."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -100,52 +100,52 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=3f6d4d243f"></script>
-  <script src="js/lib/units.js?v=3f6d4d243f"></script>
-  <script src="js/lib/legacy-keys.js?v=3f6d4d243f"></script>
-  <script src="js/lib/bench-log.js?v=3f6d4d243f"></script>
-  <script src="js/lib/bench-mode.js?v=3f6d4d243f"></script>
-  <script src="js/lib/bench.js?v=3f6d4d243f"></script>
-  <script src="js/lib/command-palette.js?v=3f6d4d243f"></script>
-  <script src="js/lib/feedback.js?v=3f6d4d243f"></script>
-  <script src="js/lib/guardrails.js?v=3f6d4d243f"></script>
-  <script src="js/lib/guided-tour.js?v=3f6d4d243f"></script>
-  <script src="js/lib/labdata.js?v=3f6d4d243f"></script>
-  <script src="js/lib/methods-cite.js?v=3f6d4d243f"></script>
-  <script src="js/lib/nucleic.js?v=3f6d4d243f"></script>
-  <script src="js/lib/onboarding.js?v=3f6d4d243f"></script>
-  <script src="js/lib/pipe-payloads.js?v=3f6d4d243f"></script>
-  <script src="js/lib/pipe-units.js?v=3f6d4d243f"></script>
-  <script src="js/lib/pipe.js?v=3f6d4d243f"></script>
-  <script src="js/lib/plate.js?v=3f6d4d243f"></script>
-  <script src="js/lib/qr.js?v=3f6d4d243f"></script>
-  <script src="js/lib/quick-guide.js?v=3f6d4d243f"></script>
-  <script src="js/lib/seq.js?v=3f6d4d243f"></script>
-  <script src="js/lib/session-draft.js?v=3f6d4d243f"></script>
-  <script src="js/lib/share.js?v=3f6d4d243f"></script>
-  <script src="js/lib/site-config.js?v=3f6d4d243f"></script>
-  <script src="js/lib/solutions.js?v=3f6d4d243f"></script>
-  <script src="js/lib/star-counts.js?v=3f6d4d243f"></script>
-  <script src="js/lib/testimonials.js?v=3f6d4d243f"></script>
-  <script src="js/lib/tour-content.js?v=3f6d4d243f"></script>
-  <script src="js/lib/tubes.js?v=3f6d4d243f"></script>
-  <script src="js/lib/workbenches.js?v=3f6d4d243f"></script>
-  <script src="js/lib/xook-pipeline.js?v=3f6d4d243f"></script>
-  <script src="js/ui.js?v=3f6d4d243f"></script>
-  <script src="js/icons.js?v=3f6d4d243f"></script>
-  <script src="js/ads.js?v=3f6d4d243f"></script>
-  <script src="js/store.js?v=3f6d4d243f"></script>
-  <script src="js/tools-manifest.js?v=3f6d4d243f"></script>
+  <script src="js/version.js?v=021f8555e4"></script>
+  <script src="js/lib/units.js?v=021f8555e4"></script>
+  <script src="js/lib/legacy-keys.js?v=021f8555e4"></script>
+  <script src="js/lib/bench-log.js?v=021f8555e4"></script>
+  <script src="js/lib/bench-mode.js?v=021f8555e4"></script>
+  <script src="js/lib/bench.js?v=021f8555e4"></script>
+  <script src="js/lib/command-palette.js?v=021f8555e4"></script>
+  <script src="js/lib/feedback.js?v=021f8555e4"></script>
+  <script src="js/lib/guardrails.js?v=021f8555e4"></script>
+  <script src="js/lib/guided-tour.js?v=021f8555e4"></script>
+  <script src="js/lib/labdata.js?v=021f8555e4"></script>
+  <script src="js/lib/methods-cite.js?v=021f8555e4"></script>
+  <script src="js/lib/nucleic.js?v=021f8555e4"></script>
+  <script src="js/lib/onboarding.js?v=021f8555e4"></script>
+  <script src="js/lib/pipe-payloads.js?v=021f8555e4"></script>
+  <script src="js/lib/pipe-units.js?v=021f8555e4"></script>
+  <script src="js/lib/pipe.js?v=021f8555e4"></script>
+  <script src="js/lib/plate.js?v=021f8555e4"></script>
+  <script src="js/lib/qr.js?v=021f8555e4"></script>
+  <script src="js/lib/quick-guide.js?v=021f8555e4"></script>
+  <script src="js/lib/seq.js?v=021f8555e4"></script>
+  <script src="js/lib/session-draft.js?v=021f8555e4"></script>
+  <script src="js/lib/share.js?v=021f8555e4"></script>
+  <script src="js/lib/site-config.js?v=021f8555e4"></script>
+  <script src="js/lib/solutions.js?v=021f8555e4"></script>
+  <script src="js/lib/star-counts.js?v=021f8555e4"></script>
+  <script src="js/lib/testimonials.js?v=021f8555e4"></script>
+  <script src="js/lib/tour-content.js?v=021f8555e4"></script>
+  <script src="js/lib/tubes.js?v=021f8555e4"></script>
+  <script src="js/lib/workbenches.js?v=021f8555e4"></script>
+  <script src="js/lib/xook-pipeline.js?v=021f8555e4"></script>
+  <script src="js/ui.js?v=021f8555e4"></script>
+  <script src="js/icons.js?v=021f8555e4"></script>
+  <script src="js/ads.js?v=021f8555e4"></script>
+  <script src="js/store.js?v=021f8555e4"></script>
+  <script src="js/tools-manifest.js?v=021f8555e4"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=3f6d4d243f"></script>
-  <script src="js/lib/stats.js?v=3f6d4d243f"></script>
-  <script src="js/lib/biostats.js?v=3f6d4d243f"></script>
-  <script src="js/lib/figui.js?v=3f6d4d243f"></script>
-  <script src="js/lib/grid.js?v=3f6d4d243f"></script>
-  <script src="js/lib/datatable.js?v=3f6d4d243f"></script>
-  <script src="js/tools/stat-test.js?v=3f6d4d243f"></script>
+  <script src="js/lib/plot.js?v=021f8555e4"></script>
+  <script src="js/lib/stats.js?v=021f8555e4"></script>
+  <script src="js/lib/biostats.js?v=021f8555e4"></script>
+  <script src="js/lib/figui.js?v=021f8555e4"></script>
+  <script src="js/lib/grid.js?v=021f8555e4"></script>
+  <script src="js/lib/datatable.js?v=021f8555e4"></script>
+  <script src="js/tools/stat-test.js?v=021f8555e4"></script>
 
-  <script src="js/app.js?v=3f6d4d243f"></script>
+  <script src="js/app.js?v=021f8555e4"></script>
 </body>
 </html>
