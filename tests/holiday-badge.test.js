@@ -68,12 +68,30 @@ test("a runtime without the Chinese calendar degrades to no lunar badge", () => 
   finally { Intl.DateTimeFormat = Orig; }
 });
 
-test("every theme has a tooltip, an accent and a monochrome 1.5px icon", () => {
+test("every theme has a tooltip, an accent and 24x24 monochrome X variants", () => {
   assert.strictEqual(S.holidays.length, 16);
   for (const t of S.holidays) {
     assert.ok(t.tooltip && /^#[0-9A-F]{6}$/i.test(t.accentColor), t.id);
-    assert.ok(t.svg.includes('stroke="currentColor"') && t.svg.includes('stroke-width="1.5"') && t.svg.includes('width="16"'), t.id);
+    assert.ok(Array.isArray(t.variants) && t.variants.length >= 1, t.id);
+    for (const v of t.variants) {
+      assert.ok(v.startsWith('<svg width="24" height="24" viewBox="0 0 24 24"') && v.includes('stroke="currentColor"'), t.id);
+      assert.ok(!/#[0-9a-f]{3,6}(?!\))/i.test(v.replace(/var\([^)]*\)/g, "")), t.id + " uses only currentColor and theme variables");
+    }
   }
+});
+
+test("variant choice: ?variant= previews, otherwise random once per session", () => {
+  const theme = { id: "x", variants: ["a", "b", "c"] };
+  const store = {}; 
+  globalThis.window = { location: { search: "", hash: "" }, sessionStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } } };
+  try {
+    const first = S.getHolidayVariant(theme);
+    assert.ok(["a", "b", "c"].includes(first));
+    for (let i = 0; i < 20; i++) assert.strictEqual(S.getHolidayVariant(theme), first);
+    globalThis.window.location.search = "?holiday=x&variant=4";
+    assert.strictEqual(S.getHolidayVariant(theme), "b");
+    assert.strictEqual(S.getHolidayVariant({ id: "y", variants: [] }), "");
+  } finally { delete globalThis.window; }
 });
 
 test("?holiday=<id> overrides the date", () => {

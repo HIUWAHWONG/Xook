@@ -3062,8 +3062,11 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .draft-bar { flex-wrap: wrap; min-width: 0; }
 .draft-bar .draft-restore { min-height: 26px; padding: 0 10px; font-size: 12px; flex-shrink: 0; white-space: nowrap; }
 
-/* Seasonal holiday badge: a quiet 16px line icon beside the brand name; the accent colour is set inline on the badge only. */
-.holiday-badge { display: inline-flex; align-items: center; vertical-align: middle; margin-left: 6px; flex-shrink: 0; cursor: default; }
-.holiday-badge svg { display: block; width: 16px; height: 16px; transition: transform .2s ease; }
-.holiday-badge:hover svg { transform: scale(1.15) rotate(8deg); }
-@media (prefers-reduced-motion: reduce) { .holiday-badge svg { transition: none; } .holiday-badge:hover svg { transform: none; } }
+/* Seasonal logo: the holiday X replaces the brand mark inside the same 30px tile; --holiday-hole is the tile colour for cut-outs. */
+.brand-mark { --holiday-hole: #fff; }
+@media (prefers-color-scheme: dark) { .brand-mark { --holiday-hole: #0B0F19; } }
+.brand-mark.is-holiday svg svg { width: 24px; height: 24px; }
+.brand-mark.is-holiday > svg { transition: transform .2s ease; }
+.brand-mark.is-holiday:hover > svg { transform: scale(1.08) rotate(6deg); }
+@media (prefers-reduced-motion: reduce) { .brand-mark.is-holiday svg svg { width: 24px; height: 24px; }
+.brand-mark.is-holiday > svg { transition: none; } .brand-mark.is-holiday:hover > svg { transform: none; } }

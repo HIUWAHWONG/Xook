@@ -13,42 +13,96 @@
   // same string into the static page template, so the app shell and static pages always match.
   var XOOK_SUPPORT_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.5S3.5 15 3.5 8.8A4.8 4.8 0 0 1 12 5.8a4.8 4.8 0 0 1 8.5 3c0 6.2-8.5 11.7-8.5 11.7Z"/></svg>';
 
-  // Perpetual holiday badge definitions: one entry per badge (id, tooltip, accentColor, 16px monochrome
-  // line icon). Only the badge takes accentColor; the rest of the UI stays neutral. Which badge is
-  // active is computed for any year by getActiveHoliday() below, so nothing needs updating each year.
+  // Perpetual holiday logo definitions: one entry per holiday (id, tooltip, accentColor, variants). When a holiday is
+  // active, one variant replaces the Xook "X" mark in the sidebar (same box, no layout shift). Only the mark takes
+  // accentColor; var(--holiday-hole) is the tile colour for cut-outs and follows the light/dark theme. Which holiday
+  // is active is computed for any year by getActiveHoliday() below, so nothing needs updating each year.
   var HOLIDAY_THEMES = [
     { id: "new-year", tooltip: "Happy New Year from Xook", accentColor: "#D97706",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>' },
-    { id: "lunar-new-year", tooltip: "Happy Lunar New Year", accentColor: "#B91C1C",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3h6M12 3v2M7 8a5 5 0 0 1 10 0v6a5 5 0 0 1-10 0V8zM12 19v3M9 22h6M7 11h10"/></svg>' },
-    { id: "women-in-science", tooltip: "International Day of Women and Girls in Science", accentColor: "#7C3AED",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(150 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(90 12 12)"/></svg>' },
-    { id: "valentines-day", tooltip: "Happy Valentine's Day", accentColor: "#BE123C",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.5s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10.5c0 5.5-7 10-7 10z"/></svg>' },
-    { id: "pi-day", tooltip: "Happy Pi Day (3.14)", accentColor: "#2563EB",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7v11a2 2 0 0 1-2 2M15 7v9a2 2 0 0 0 2 2h1"/></svg>' },
-    { id: "st-patricks-day", tooltip: "Happy St. Patrick's Day", accentColor: "#15803D",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 13c-1.5-2.5-4.5-3-5.5-1s.5 4.5 3.5 4c-3-.5-4.5 2-3.5 4s4 1.5 5.5-1M12 13c1.5-2.5 4.5-3 5.5-1s-.5 4.5-3.5 4c3-.5 4.5 2 3.5 4s-4 1.5-5.5-1M12 13v8"/></svg>' },
-    { id: "easter", tooltip: "Happy Easter", accentColor: "#7E22CE",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3c-4 0-7 5.5-7 10.5A7 7 0 0 0 12 21a7 7 0 0 0 7-7.5C19 8.5 16 3 12 3z"/><path d="M5.5 12.5c2.5-1.5 4 1.5 6.5 0s4-1.5 6.5 0"/></svg>' },
-    { id: "earth-day", tooltip: "Earth Day", accentColor: "#15803D",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>' },
-    { id: "dna-day", tooltip: "Celebrating DNA Day", accentColor: "#059669",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9M8.5 6.5h7M8.5 17.5h7"/></svg>' },
-    { id: "independence-day", tooltip: "Happy 4th of July", accentColor: "#1D4ED8",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="12 2 14.9 8.6 22 9.3 16.6 14 18.2 21 12 17.3 5.8 21 7.4 14 2 9.3 9.1 8.6 12 2"/></svg>' },
-    { id: "qixi-festival", tooltip: "Happy Qixi Festival", accentColor: "#9D174D",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 18C7 11 17 11 20 18"/><circle cx="7" cy="9" r="1.5"/><circle cx="17" cy="9" r="1.5"/></svg>' },
-    { id: "mid-autumn-festival", tooltip: "Happy Mid-Autumn Festival", accentColor: "#B45309",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/><circle cx="17.5" cy="6.5" r="1"/></svg>' },
-    { id: "nobel-week", tooltip: "Nobel Prize Week", accentColor: "#B45309",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 21l5-2.5L17 21l-1.5-6.5"/></svg>' },
-    { id: "halloween", tooltip: "Happy Halloween", accentColor: "#C2410C",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4c0-1.5 1-2 2-2M8 7c-3 0-5 2.5-5 6s2 6 5 6h8c3 0 5-2.5 5-6s-2-6-5-6H8z"/><path d="M12 7v12M8.5 7.5c-1 3.5-1 7.5 0 11M15.5 7.5c1 3.5 1 7.5 0 11"/></svg>' },
-    { id: "thanksgiving", tooltip: "Happy Thanksgiving", accentColor: "#B45309",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v19M12 6l-4-3M12 6l4-3M12 11l-5-3.5M12 11l5-3.5M12 16l-4-3M12 16l4-3"/></svg>' },
-    { id: "winter-holidays", tooltip: "Season's Greetings from Xook", accentColor: "#0F766E",
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v20M4.93 7l14.14 10M19.07 7L4.93 17M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2"/></svg>' }
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>'
+      ] },
+    { id: "lunar-new-year", tooltip: "Happy Lunar New Year", accentColor: "#DC2626",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      // Chinese knot X
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=" stroke-linejoin="round"" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/><rect x="9.5" y="9.5" width="5" height="5" transform="rotate(45 12 12)" fill="var(--holiday-hole, #fff)"/></svg>'
+      ] },
+    { id: "women-in-science", tooltip: "International Day of Women and Girls in Science", accentColor: "#8B5CF6",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-45 12 12)"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>'
+      ] },
+    { id: "valentines-day", tooltip: "Happy Valentine's Day", accentColor: "#E11D48",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      // Ribbon X with center heart
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l4.5 4.5M19 5l-4.5 4.5M5 19l4.5-4.5M19 19l-4.5-4.5"/><path d="M12 15.2s-3.5-2.2-3.5-4.7a2.1 2.1 0 0 1 3.5-1.5 2.1 2.1 0 0 1 3.5 1.5c0 2.5-3.5 4.7-3.5 4.7z"/></svg>'
+      ] },
+    { id: "pi-day", tooltip: "Happy Pi Day (3.14)", accentColor: "#3B82F6",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5 6c4 0 9 7 14 13M19 6c-5 6-10 13-14 13"/><path d="M6 5h12"/></svg>'
+      ] },
+    { id: "st-patricks-day", tooltip: "Happy St. Patrick's Day", accentColor: "#16A34A",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/><circle cx="12" cy="8.5" r="2"/><circle cx="8.5" cy="12" r="2"/><circle cx="15.5" cy="12" r="2"/></svg>'
+      ] },
+    { id: "easter", tooltip: "Happy Easter", accentColor: "#9333EA",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5 5l4 4M19 5l-4 4M5 19l4-4M19 19l-4-4"/><ellipse cx="12" cy="12" rx="3.5" ry="4.5"/></svg>'
+      ] },
+    { id: "earth-day", tooltip: "Earth Day", accentColor: "#16A34A",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>'
+      ] },
+    { id: "dna-day", tooltip: "Celebrating DNA Day", accentColor: "#10B981",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      // Double-helix X
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5 4c3 4 11 12 14 16M19 4c-3 4-11 12-14 16"/><path d="M7.5 7.5h9M7.5 16.5h9"/></svg>'
+      ] },
+    { id: "independence-day", tooltip: "Happy 4th of July", accentColor: "#2563EB",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5"/><polygon points="12 8 13.2 10.6 16 11 14 13 14.5 15.8 12 14.4 9.5 15.8 10 13 8 11 10.8 10.6 12 8"/></svg>'
+      ] },
+    { id: "qixi-festival", tooltip: "Happy Qixi Festival", accentColor: "#DB2777",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 17c4-7 12-7 16 0M4 7c4 7 12 7 16 0"/><circle cx="7" cy="12" r="1" fill="currentColor"/><circle cx="17" cy="12" r="1" fill="currentColor"/></svg>'
+      ] },
+    { id: "mid-autumn-festival", tooltip: "Happy Mid-Autumn Festival", accentColor: "#D97706",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="7.5" stroke-dasharray="3 2"/><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>'
+      ] },
+    { id: "nobel-week", tooltip: "Nobel Prize Week", accentColor: "#D97706",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/><circle cx="12" cy="12" r="4.5" fill="var(--holiday-hole, #fff)"/></svg>'
+      ] },
+    { id: "halloween", tooltip: "Happy Halloween", accentColor: "#EA580C",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      // Cobweb X
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/><path d="M8.5 8.5Q12 10 15.5 8.5M15.5 8.5Q14 12 15.5 15.5M15.5 15.5Q12 14 8.5 15.5M8.5 15.5Q10 12 8.5 8.5"/></svg>'
+      ] },
+    { id: "thanksgiving", tooltip: "Happy Thanksgiving", accentColor: "#D97706",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/><path d="M8 5v3H5M16 5v3h3M8 19v-3H5M16 19v-3h3"/></svg>'
+      ] },
+    { id: "winter-holidays", tooltip: "Season's Greetings from Xook", accentColor: "#38BDF8",
+      // Each entry is a full-mark replacement (24x24 viewBox, X silhouette); push more SVG strings to add designs.
+      variants: [
+      // Snowflake X
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/><path d="M8 5v3H5M16 5v3h3M8 19v-3H5M16 19v-3h3"/><circle cx="12" cy="12" r="2"/></svg>'
+      ] }
   ];
 
   // Fixed Gregorian dates as "MM-DD" ranges (inclusive), recurring every year.
@@ -140,9 +194,25 @@
     }
     return null;
   }
+
+  // Pick one variant of a holiday: ?variant=<index> previews a specific design; otherwise a random one is chosen
+  // once per session (sessionStorage) so it does not change while navigating. Falls back to the first variant.
+  function getHolidayVariant(theme) {
+    if (!theme || !theme.variants || !theme.variants.length) return "";
+    var n = theme.variants.length, idx = -1;
+    try {
+      var m = typeof window !== "undefined" && window.location && /[?&]variant=(\d+)/.exec((window.location.search || "") + (window.location.hash || ""));
+      if (m) return theme.variants[parseInt(m[1], 10) % n];
+      var key = "xk.holiday." + theme.id, store = typeof window !== "undefined" && window.sessionStorage;
+      var saved = store && store.getItem(key);
+      if (saved !== null && saved !== false && saved !== "" && /^\d+$/.test(String(saved))) idx = parseInt(saved, 10);
+      if (idx < 0 || idx >= n) { idx = Math.floor(Math.random() * n); if (store) store.setItem(key, String(idx)); }
+    } catch (e) { if (idx < 0 || idx >= n) idx = 0; }
+    return theme.variants[idx];
+  }
   root.XOOK_SUPPORT_ICON = XOOK_SUPPORT_ICON;
   root.XOOK_SUPPORT_URL = XOOK_SUPPORT_URL;
   root.XOOK_SUPPORT_LABEL = XOOK_SUPPORT_LABEL;
   root.XK = root.XK || {};
-  root.XK.site = { supportUrl: XOOK_SUPPORT_URL, supportLabel: XOOK_SUPPORT_LABEL, supportIcon: XOOK_SUPPORT_ICON, holidays: HOLIDAY_THEMES, getActiveHoliday: getActiveHoliday };
+  root.XK.site = { supportUrl: XOOK_SUPPORT_URL, supportLabel: XOOK_SUPPORT_LABEL, supportIcon: XOOK_SUPPORT_ICON, holidays: HOLIDAY_THEMES, getActiveHoliday: getActiveHoliday, getHolidayVariant: getHolidayVariant };
 })(typeof window !== "undefined" ? window : globalThis);
