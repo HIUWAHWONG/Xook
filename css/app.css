@@ -3061,3 +3061,9 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .draft-bar .pipe-text::before { content: none; }
 .draft-bar { flex-wrap: wrap; min-width: 0; }
 .draft-bar .draft-restore { min-height: 26px; padding: 0 10px; font-size: 12px; flex-shrink: 0; white-space: nowrap; }
+
+/* Seasonal holiday badge: a quiet 16px line icon beside the brand name; the accent colour is set inline on the badge only. */
+.holiday-badge { display: inline-flex; align-items: center; vertical-align: middle; margin-left: 6px; flex-shrink: 0; cursor: default; }
+.holiday-badge svg { display: block; width: 16px; height: 16px; transition: transform .2s ease; }
+.holiday-badge:hover svg { transform: scale(1.15) rotate(8deg); }
+@media (prefers-reduced-motion: reduce) { .holiday-badge svg { transition: none; } .holiday-badge:hover svg { transform: none; } }

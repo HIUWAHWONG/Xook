@@ -382,6 +382,15 @@
   }
   XK.toast = toast;
 
+  // Seasonal badge: a small line-art icon beside the brand name (see XK.site.getActiveHoliday in js/lib/site-config.js).
+  function holidayBadge() {
+    const hd = XK.site && XK.site.getActiveHoliday && XK.site.getActiveHoliday();
+    if (!hd) return null;
+    const el = h("span", { class: "holiday-badge", title: hd.tooltip, role: "img", "aria-label": hd.tooltip, html: hd.svg });
+    el.style.color = hd.accentColor;
+    return el;
+  }
+
   // ---------- sidebar ----------
   const search = h("input", { type: "search", id: "search", placeholder: "Search " + tools.length + " tools…", autocomplete: "off", "aria-label": "Search tools" });
   const clear = h("button", { type: "button", class: "search-clear", "aria-label": "Clear search", title: "Clear" }, "×");
@@ -396,7 +405,7 @@
     h("div", { class: "brand-row" },
       h("a", { class: "brand", href: "#/" },
         h("span", { class: "brand-mark", "aria-hidden": "true", html: ICON.mark }),
-        h("span", null, h("span", { class: "brand-name" }, "Xook"),
+        h("span", null, h("span", { class: "brand-name" }, "Xook"), holidayBadge(),
           h("span", { class: "brand-sub" }, "\u201cshohk\u201d \u00b7 Calculate · Plot · Simulate")))),
     h("div", { class: "search-box" }, search, clear, moreBtn),
     installBtn,
@@ -1771,7 +1780,7 @@
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".palette-trigger")) palette.open(); });
   const supportPill = h("a", { class: "support-pill", href: (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook", target: "_blank", rel: "noopener noreferrer", title: "Support Xook on Ko-fi" },
       h("span", { class: "sp-icon", "aria-hidden": "true", html: XK.site.supportIcon }), h("span", null, "Support", h("span", { class: "sp-long" }, " Xook")));
-  const topbar = h("header", { class: "topbar" }, menuBtn, h("a", { class: "brand-name", href: "#/" }, "Xook"), paletteBtn);
+  const topbar = h("header", { class: "topbar" }, menuBtn, h("a", { class: "brand-name", href: "#/" }, "Xook"), holidayBadge(), paletteBtn);
 
   // Brand and All tools links always land on the home page: clear the search, close the drawer, and
   // re-render even when the hash is already "#/" (no hashchange fires then).
