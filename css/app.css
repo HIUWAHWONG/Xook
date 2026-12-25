@@ -3062,11 +3062,7 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .draft-bar { flex-wrap: wrap; min-width: 0; }
 .draft-bar .draft-restore { min-height: 26px; padding: 0 10px; font-size: 12px; flex-shrink: 0; white-space: nowrap; }
 
-/* Seasonal logo: the holiday X replaces the brand mark inside the same 30px tile; --holiday-hole is the tile colour for cut-outs. */
-.brand-mark { --holiday-hole: #fff; }
-@media (prefers-color-scheme: dark) { .brand-mark { --holiday-hole: #0B0F19; } }
-.brand-mark.is-holiday svg svg { width: 24px; height: 24px; }
+/* Seasonal logo: the holiday decoration is layered over the original mark inside the same 30px tile. */
 .brand-mark.is-holiday > svg { transition: transform .2s ease; }
 .brand-mark.is-holiday:hover > svg { transform: scale(1.08) rotate(6deg); }
-@media (prefers-reduced-motion: reduce) { .brand-mark.is-holiday svg svg { width: 24px; height: 24px; }
-.brand-mark.is-holiday > svg { transition: none; } .brand-mark.is-holiday:hover > svg { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .brand-mark.is-holiday > svg { transition: none; } .brand-mark.is-holiday:hover > svg { transform: none; } }

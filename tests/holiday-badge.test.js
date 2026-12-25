@@ -68,16 +68,16 @@ test("a runtime without the Chinese calendar degrades to no lunar badge", () => 
   finally { Intl.DateTimeFormat = Orig; }
 });
 
-test("every theme has a tooltip, an accent and 24x24 mascot X variants", () => {
+test("every theme has a tooltip, an accent and decoration fragments for the original mark", () => {
   assert.strictEqual(S.holidays.length, 16);
   for (const t of S.holidays) {
     assert.ok(t.tooltip && /^#[0-9A-F]{6}$/i.test(t.accentColor), t.id);
     assert.ok(Array.isArray(t.variants) && t.variants.length >= 1, t.id);
     for (const v of t.variants) {
-      assert.ok(v.startsWith('<svg width="24" height="24" viewBox="0 0 24 24"') && v.endsWith("</svg>"), t.id);
+      assert.ok(v.startsWith('<g class="holiday-deco"') && v.endsWith("</g>"), t.id + " is a decoration fragment");
       assert.ok(v.includes('stroke-linecap="round"'), t.id + " uses rounded caps");
       assert.ok(!/<script|\son\w+=|href=/i.test(v), t.id + " is inert markup");
-      assert.strictEqual((v.match(/<svg/g) || []).length, 1, t.id + " is a single svg");
+      assert.ok(!/<svg/.test(v), t.id + " layers onto the original mark, not a new svg");
     }
   }
   for (const id of ["winter-holidays", "new-year", "lunar-new-year", "valentines-day", "easter", "mid-autumn-festival", "halloween", "thanksgiving"]) {

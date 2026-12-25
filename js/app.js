@@ -382,16 +382,15 @@
   }
   XK.toast = toast;
 
-  // Seasonal logo: when a holiday is active, a stylized X replaces the brand mark inside the same 30px box
-  // (see XK.site.getActiveHoliday and getHolidayVariant in js/lib/site-config.js). Returns the mark node.
+  // Seasonal logo: when a holiday is active, its decoration (hat, ears, antlers and the like) is layered on top of the
+  // original Xook mark, which stays intact underneath (see XK.site.getActiveHoliday and getHolidayVariant in
+  // js/lib/site-config.js). The variant is a 32x32 SVG fragment inserted before the mark's closing tag. Returns the node.
   function brandMark() {
     const mark = h("span", { class: "brand-mark", "aria-hidden": "true", html: ICON.mark });
     const hd = XK.site && XK.site.getActiveHoliday && XK.site.getActiveHoliday();
     const art = hd && XK.site.getHolidayVariant(hd);
     if (!art) return mark;
-    // Same tile as the default mark (.bm-bg), with the 24x24 variant centred inside the 32x32 viewBox.
-    const inner = art.replace("<svg ", '<svg x="4" y="4" ');
-    mark.innerHTML = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect class="bm-bg" x=".5" y=".5" width="31" height="31" rx="7.5" fill="#FFFFFF" stroke="#E2E8F0"/>' + inner + "</svg>";
+    mark.innerHTML = ICON.mark.replace(/<\/svg>$/, art + "</svg>");
     mark.classList.add("is-holiday");
     mark.style.color = hd.accentColor;
     mark.setAttribute("role", "img");

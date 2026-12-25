@@ -3,7 +3,7 @@
 ## 7.10.0 (2026-12-24)
 
 - The Tubes drawer prints a vector PDF sheet of [tube &amp; cryovial labels](#/labels) (Letter or A4), a &ldquo;Restore Previous Session&rdquo; bar brings back tables and pasted data after an accidental refresh, closing the tab warns only when a loaded data file or an unsaved edit would be lost, and Copy Methods now also covers the Western blot protein loading, ligation, PCR mix, restriction digest, Gibson primer, standard curve, enzyme kinetics, flow panel and staining index tools.
-* A small line-art seasonal logo now replaces the Xook mark with a cute mascot X (one random design per session, or ?variant=N to preview) on fixed, floating and lunar holidays and science days (calculated for every year; Easter, Thanksgiving and the Lunar New Year, Qixi and Mid-Autumn festivals included) (add ?holiday=pi-day to the address to preview any badge).
+* A small line-art seasonal logo now decorates the original Xook mark with a festive accessory such as a hat, ears or antlers (one random design per session, or ?variant=N to preview) on fixed, floating and lunar holidays and science days (calculated for every year; Easter, Thanksgiving and the Lunar New Year, Qixi and Mid-Autumn festivals included) (add ?holiday=pi-day to the address to preview any badge).
 
 ## 7.9.0 (2026-12-24)
 
