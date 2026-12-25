@@ -68,15 +68,20 @@ test("a runtime without the Chinese calendar degrades to no lunar badge", () => 
   finally { Intl.DateTimeFormat = Orig; }
 });
 
-test("every theme has a tooltip, an accent and 24x24 monochrome X variants", () => {
+test("every theme has a tooltip, an accent and 24x24 mascot X variants", () => {
   assert.strictEqual(S.holidays.length, 16);
   for (const t of S.holidays) {
     assert.ok(t.tooltip && /^#[0-9A-F]{6}$/i.test(t.accentColor), t.id);
     assert.ok(Array.isArray(t.variants) && t.variants.length >= 1, t.id);
     for (const v of t.variants) {
-      assert.ok(v.startsWith('<svg width="24" height="24" viewBox="0 0 24 24"') && v.includes('stroke="currentColor"'), t.id);
-      assert.ok(!/#[0-9a-f]{3,6}(?!\))/i.test(v.replace(/var\([^)]*\)/g, "")), t.id + " uses only currentColor and theme variables");
+      assert.ok(v.startsWith('<svg width="24" height="24" viewBox="0 0 24 24"') && v.endsWith("</svg>"), t.id);
+      assert.ok(v.includes('stroke-linecap="round"'), t.id + " uses rounded caps");
+      assert.ok(!/<script|\son\w+=|href=/i.test(v), t.id + " is inert markup");
+      assert.strictEqual((v.match(/<svg/g) || []).length, 1, t.id + " is a single svg");
     }
+  }
+  for (const id of ["winter-holidays", "new-year", "lunar-new-year", "valentines-day", "easter", "mid-autumn-festival", "halloween", "thanksgiving"]) {
+    assert.ok(S.holidays.find((t) => t.id === id).variants.length >= 2, id + " has two designs");
   }
 });
 
