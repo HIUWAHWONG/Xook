@@ -347,6 +347,8 @@
   }
 
   const ICON = {
+    // The same tube with its liquid filled in, shown while the rack holds something.
+    tubeFull: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M9.6 12.2h4.8l-1.5 7.3a1 1 0 0 1-1.8 0z" fill="currentColor" fill-opacity=".38"/><path d="M8 3.2h8M9 3.2v4.3l2.1 12a1 1 0 0 0 1.8 0L15 7.5V3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     star: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
     // Favorites: a quiet outline bookmark (14px); css/app.css tints it blue when on or hovered.
     pin: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6.5 3.5h11v17L12 16.5l-5.5 4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
@@ -843,6 +845,11 @@
     const piping = !!(XK.pipe && XK.pipe.hasPipe(t.id));
     XK.lastResult = null;
     try { t.render(body, link); } catch (e) { body.appendChild(h("p", { class: "error" }, "This tool failed to load: " + e.message)); return; }
+    snapshotDefaults(body);
+    // Offered after the remembered or shared inputs below were applied, so a value the person set is never overwritten.
+    const namedValues = link && link.values ? Array.from(link.values.keys()).filter((k) => k !== "tab") : [];   // ?tab= only picks a suite tab
+    const handedOver = piping || !!(link && link.state) || namedValues.length > 0;
+    setTimeout(() => { if (activeBody === body) offerAutofill(body, handedOver); }, 0);
     // Guided Tour and Quick Manual buttons for the complex workbenches that registered a tour.
     if (XK.guidedTour) { XK.guidedTour.closeAll(); XK.guidedTour.mount(t.id, body); }
     // A tool that draws its own page can still state its formula and scope: t.method is trusted static HTML.
@@ -1115,9 +1122,10 @@
 
   const tubesLabel = h("span", { class: "tubes-count" }, "Tubes");
   const tubesBadge = h("span", { class: "dock-badge", "aria-hidden": "true", hidden: true });
+  const tubesMark = h("span", { class: "tubes-mark", "aria-hidden": "true", html: ICON.tube });
   const tubesBtn = h("button", { type: "button", class: "tubes-btn", "aria-label": "Tubes", "aria-expanded": "false", "aria-controls": "tubes-panel",
     title: "Values you saved from other tools" },
-    h("span", { class: "tubes-mark", "aria-hidden": "true", html: ICON.tube }), tubesLabel, tubesBadge);
+    tubesMark, tubesLabel, tubesBadge);
   const tubesList = h("div", { class: "tubes-list" });
   const tubesPanel = h("div", { class: "tubes-panel", id: "tubes-panel", hidden: true });
   const tubesDock = h("div", { class: "tubes-dock" }, tubesBtn, tubesPanel);
@@ -1131,28 +1139,82 @@
     return out;
   }
 
-  /** Put a tube into the first field whose unit menu offers that very unit. Returns the field's label. */
-  function fillTube(tube) {
-    if (!activeBody) return null;
-    const want = TUBES.normUnit(tube.unit);
-    for (const field of Array.from(activeBody.querySelectorAll(".field"))) {
+  // Values the fields carried when the tool first drew them: "still at its default" is judged against these.
+  const fieldDefaults = new WeakMap();
+  function snapshotDefaults(body) {
+    body.querySelectorAll(".field .input-group input").forEach((i) => fieldDefaults.set(i, i.value));
+  }
+  /** Every number field of the tool on screen, with the units it offers and whether it is blank or untouched. */
+  function fieldInfos() {
+    if (!activeBody) return [];
+    const out = [];
+    activeBody.querySelectorAll(".field").forEach((field) => {
       const input = field.querySelector(".input-group input");
-      if (!input) continue;
+      if (!input) return;
       const select = field.querySelector(".input-group select");
       const tag = field.querySelector(".unit-tag");
-      if (select) {
-        const opt = Array.from(select.options).find((o) => TUBES.normUnit(o.value) === want);
-        if (!opt) continue;
-        select.value = opt.value;
-      } else if (!tag || TUBES.normUnit(tag.textContent) !== want) continue;
-      input.value = tube.value;
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      if (select) select.dispatchEvent(new Event("change", { bubbles: true }));
+      const units = select ? Array.from(select.options).map((o) => o.value) : tag ? [tag.textContent] : [];
       const label = field.querySelector("label");
-      return (label && label.textContent.trim()) || "this tool";
+      const v = input.value.trim();
+      out.push({ field, input, select, units, label: (label && label.textContent.trim()) || "this tool",
+        empty: v === "" || (fieldDefaults.has(input) && v === String(fieldDefaults.get(input)).trim()) });
+    });
+    return out;
+  }
+  /** Write a tube into one of fieldInfos()'s fields (unit menu first), fire the tool's own input events and flash the field. */
+  function writeTube(info, tube) {
+    const want = TUBES.normUnit(tube.unit);
+    if (info.select) {
+      const opt = Array.from(info.select.options).find((o) => TUBES.normUnit(o.value) === want);
+      if (!opt) return false;
+      info.select.value = opt.value;
+    }
+    info.input.value = tube.value;
+    info.input.dispatchEvent(new Event("input", { bubbles: true }));
+    if (info.select) info.select.dispatchEvent(new Event("change", { bubbles: true }));
+    info.input.classList.add("tube-filled");
+    setTimeout(() => info.input.classList.remove("tube-filled"), 1600);
+    return true;
+  }
+
+  /** Put a tube into the first field whose unit menu offers that very unit. Returns the field's label. */
+  function fillTube(tube) {
+    const want = TUBES.normUnit(tube.unit);
+    if (!want) return null;
+    for (const info of fieldInfos()) {
+      if (!info.units.some((u) => TUBES.normUnit(u) === want)) continue;
+      if (writeTube(info, tube)) return info.label;
     }
     return null;
   }
+
+  /** The slim "Detected in Tube ..." bar above the inputs: only for fields that are blank or still at their default. */
+  function offerAutofill(body, handedOver) {
+    if (body._tubeBar) body._tubeBar.remove();   // only this body's own bar: a suite nests several panels
+    if (handedOver || !XK.tubeUx || !TUBES.count()) return;
+    const infos = fieldInfos();
+    const offers = XK.tubeUx.autofillOffers(TUBES.all(), infos, 2);
+    if (!offers.length || !infos.length) return;
+    const bar = h("div", { class: "tube-autofill", role: "status" });
+    const items = h("span", { class: "tube-autofill-items" });
+    offers.forEach((o) => {
+      const t = o.tube;
+      const fill = h("button", { type: "button", class: "tube-autofill-fill", title: "Put " + t.value + " " + t.unit + " into this field" }, "Fill " + o.label);
+      fill.addEventListener("click", () => {
+        const info = fieldInfos().find((x) => x.input === infos[o.field].input);
+        if (info && writeTube(info, t)) { fill.disabled = true; fill.textContent = "Filled"; }
+      });
+      items.appendChild(h("span", { class: "tube-autofill-item" },
+        h("span", { class: "tube-autofill-text" }, "Detected in ", h("b", null, t.name), ": " + t.value + (t.unit ? " " + t.unit : "")), fill));
+    });
+    body._tubeBar = bar;
+    const dismiss = h("button", { type: "button", class: "tube-autofill-x", "aria-label": "Dismiss", title: "Dismiss" }, "\u00d7");
+    dismiss.addEventListener("click", () => bar.remove());
+    bar.append(items, dismiss);
+    body.insertBefore(bar, body.firstChild);   // like the shared-link bar: above the whole tool, outside any card a tool redraws
+  }
+
+  function localStorageOrNull() { try { return window.localStorage; } catch (e) { return null; } }
 
   /** A tabular count pill inside a dock button, shown only while the count is above zero. */
   function setBadge(btn, badge, name, n) {
@@ -1171,13 +1233,16 @@
   }
   const pulseDock = () => pulse(tubesBtn);
   /** After an item lands: pulse, toast with a shortcut to the drawer, and open it once on this device's very first save. */
-  function cueAfterSave(kind) {
+  function cueAfterSave(kind, src, quiet) {
     const isLog = kind === "log";
     const n = isLog ? BLOG.count(BLOG.dateKey()) : TUBES.count();
+    if (!isLog) XK.tubeUx.markSeen(localStorageOrNull());   // saving a tube retires the one-time tip for good
+    // A dot flies from the button to the dock pill, and the pill pulses when it lands.
+    if (src && !isLog) XK.tubeUx.flyTo(src, tubesBtn, () => pulse(tubesBtn)); else
     pulse(isLog ? logBtn : tubesBtn);
     const open = () => (isLog ? openLog(true) : openTubes(true));
     // Deferred so the click that caused the save is not mistaken for an outside click that closes the drawer.
-    if (TUBES.firstCue(kind)) setTimeout(open, 0);
+    if (!quiet && TUBES.firstCue(kind)) setTimeout(open, 0);   // a chip hand-over leaves the drawer shut: the next page shows its own bar
     toast(TUBES.cueText(kind, n), { whole: true, fn: () => setTimeout(open, 0) });
   }
 
@@ -1295,6 +1360,8 @@
     const list = TUBES.all();
     setBadge(tubesBtn, tubesBadge, "Tubes", list.length);
     tubesBtn.classList.toggle("has-tubes", list.length > 0);
+    tubesMark.innerHTML = list.length ? ICON.tubeFull : ICON.tube;
+    tubesBtn.title = list.length ? "Active Tubes (" + list.length + "): hover for a quick preview" : "Values you saved from other tools";
     const units = unitsOffered();
     tubesList.innerHTML = "";
     Array.from(tubeSel).forEach((id) => { if (!list.some((t) => t.id === id)) tubeSel.delete(id); });
@@ -1323,6 +1390,7 @@
         })));
     }
     // Print Labels (PDF): ticked tubes when there are any, otherwise the whole rack.
+    const elnBtn = elnButton("tube-clear tube-eln", !list.length);
     const printBtn = h("button", { type: "button", class: "tube-clear tube-print", disabled: !list.length,
       title: "Download a vector PDF sheet of tube labels" }, "Print Labels (PDF)");
     printBtn.addEventListener("click", () => printLabels(printBtn));
@@ -1332,7 +1400,7 @@
       labelSelect("labelSize", { micro: "Microtube 2 \u00d7 0.75 in", cryo: "Cryovial 1.28 \u00d7 0.5 in" }, "micro", "Label size"));
     tubesPanel.append.apply(tubesPanel, [
       h("div", { class: "tubes-head" }, h("b", null, "Active Tubes"), guideButton("tube", renderTubes),
-        h("span", { class: "tubes-cap" }, list.length + " / " + TUBES.MAX), printBtn),
+        h("span", { class: "tubes-cap" }, list.length + " / " + TUBES.MAX), elnBtn, printBtn),
       list.length ? labelOpts : null,
       guideCard("tube", renderTubes),
       tubesList,
@@ -1341,6 +1409,46 @@
         h("span", { class: "hint" }, activeBody ? "Highlighted tubes fit a field on this page." : "Open a tool to fill a tube into it."),
         list.length ? clearAll : null)].filter(Boolean));
   }
+
+  // ---------- quick preview and the lab notebook note ----------
+  const elnText = () => XK.tubeUx.elnNote(TUBES.all(), { now: new Date(), toolTitle: (id) => { const t = byId(id); return t ? t.title : ""; } });
+  /** A "Copy as ELN Note" button: timestamped Markdown of every tube on the rack, with a brief Copied! state. */
+  function elnButton(cls, disabled) {
+    const b = h("button", { type: "button", class: cls, disabled: !!disabled, title: "Copy the tubes as a timestamped note for an electronic lab notebook" }, "Copy as ELN Note");
+    b.addEventListener("click", async (e) => {
+      e.stopPropagation(); // the drawer is not re-rendered by this click, but the outside-click closer must not run
+      const text = elnText();
+      try { await navigator.clipboard.writeText(text); }
+      catch (err) { const ta = h("textarea", null); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (_) {} ta.remove(); }
+      b.textContent = "Copied!"; b.classList.add("ok");
+      setTimeout(() => { b.textContent = "Copy as ELN Note"; b.classList.remove("ok"); }, 1400);
+    });
+    return b;
+  }
+  const peek = h("div", { class: "tubes-peek", id: "tubes-peek", role: "tooltip", hidden: true });
+  tubesDock.appendChild(peek);
+  let peekTimer = null;
+  function showPeek() {
+    const list = TUBES.all();
+    if (!list.length || !tubesPanel.hasAttribute("hidden")) return;
+    const recent = list.slice(-3).reverse();
+    peek.textContent = "";
+    peek.append.apply(peek, [
+      h("div", { class: "peek-head" }, h("b", null, "Active Tubes"), h("span", { class: "tubes-cap" }, list.length + " / " + TUBES.MAX)),
+      recent.map((t) => { const src = byId(t.toolId); return h("div", { class: "peek-row" },
+        h("span", { class: "peek-name", title: t.name }, t.name),
+        h("span", { class: "peek-val" }, t.value + (t.unit ? " " + t.unit : "")),
+        src ? h("span", { class: "peek-from", title: src.title }, src.title) : null); }),
+      list.length > 3 ? h("div", { class: "peek-more" }, "+ " + (list.length - 3) + " more in the rack") : null,
+      h("div", { class: "peek-foot" }, elnButton("tube-clear tube-eln", false))].flat().filter(Boolean));   // append(null) would write the text "null"
+    peek.removeAttribute("hidden");
+  }
+  const hidePeek = () => { clearTimeout(peekTimer); peek.setAttribute("hidden", ""); };
+  // Hover preview is for a mouse; touch and keyboard use the drawer, which carries the same button.
+  const canHover = () => window.matchMedia && window.matchMedia("(hover: hover)").matches;
+  tubesBtn.addEventListener("mouseenter", () => { if (canHover()) { clearTimeout(peekTimer); peekTimer = setTimeout(showPeek, 200); } });
+  tubesDock.addEventListener("mouseleave", hidePeek);
+  tubesBtn.addEventListener("click", hidePeek);
 
   function openTubes(on) {
     const show = on === undefined ? tubesPanel.hasAttribute("hidden") : on;
@@ -1358,7 +1466,10 @@
   });
   TUBES.onChange(() => { if (!tubesPanel.hasAttribute("hidden")) renderTubes(); });
   // A "+ Save Tube" button inside a tool (XK.tubes.saveButton) announces itself with this event.
-  document.addEventListener("xk:tube-saved", () => { renderTubes(); cueAfterSave("tube"); });
+  document.addEventListener("xk:tube-saved", () => {
+    const a = document.activeElement;
+    renderTubes(); cueAfterSave("tube", a && a.tagName === "BUTTON" ? a : null);
+  });
 
   // ---------- Today's Bench Log ----------
   const BLOG = XK.benchLog;
@@ -1497,13 +1608,56 @@
     if (!got || !got.value) return null;
     const b = h("button", { type: "button", class: "pill-btn", title: TUBES.SAVE_TIP }, "+ Save Tube");
     b.addEventListener("click", () => {
-      const res = TUBES.add({ value: got.value, unit: got.unit, toolId: activeTool.id });
-      if (!res.ok) { toast(res.error); return; }
+      const res = saveResult(got);
+      if (!res) return;
       b.textContent = "Saved"; b.classList.add("ok");
       setTimeout(() => { b.textContent = "+ Save Tube"; b.classList.remove("ok"); }, 1600);
-      renderTubes(); cueAfterSave("tube");
+      cueAfterSave("tube", b);
     });
     return b;
+  });
+  // First-time tip, directly under the result's buttons: only while this device never saved a tube and the rack is empty.
+  XK.resultExtras.push((r) => {
+    const ux = XK.tubeUx;
+    if (!activeTool || !r || !r.primary || !ux || !ux.onboardingDue(localStorageOrNull(), TUBES.count())) return null;
+    const raw = r.primary.value instanceof Node ? r.primary.value.textContent : r.primary.value;
+    const got = r.save || TUBES.parseValue(raw);
+    if (!got || !got.value) return null;
+    const x = h("button", { type: "button", class: "tube-tip-x" }, "Got it");
+    const tip = h("div", { class: "tube-tip", role: "note" }, h("span", null, ux.ONBOARD_TEXT), x);
+    x.addEventListener("click", () => { ux.markSeen(localStorageOrNull()); tip.remove(); });
+    // A tool that draws several results shows the tip once.
+    requestAnimationFrame(() => { if (document.querySelector(".tube-tip") !== tip) tip.remove(); });
+    return tip;
+  });
+  /** Save a parsed result number to the rack. Returns the new tube, or null (with a toast) when the rack is full. */
+  function saveResult(got) {
+    const res = TUBES.add({ value: got.value, unit: got.unit, toolId: activeTool.id });
+    if (!res.ok) { toast(res.error); return null; }
+    renderTubes();
+    return res.tube;
+  }
+  // "Save & continue" chips under a finished result: save the number, then open the calculator that takes it.
+  XK.resultExtras.push((r) => {
+    if (!activeTool || !r || !r.primary || !XK.tubeUx) return null;
+    const raw = r.primary.value instanceof Node ? r.primary.value.textContent : r.primary.value;
+    const got = r.save || TUBES.parseValue(raw);
+    if (!got || !got.value) return null;
+    const chips = XK.tubeUx.chipsFor(got.unit, activeTool.id);
+    if (!chips.length) return null;
+    const row = h("div", { class: "next-chips" }, h("span", { class: "next-chips-label" }, "Save & continue \u2192"));
+    chips.forEach((c) => {
+      const b = h("button", { type: "button", class: "next-chip", title: "Save this result to a Tube and open " + c.label }, c.label);
+      b.addEventListener("click", () => {
+        const last = TUBES.all().pop();
+        const same = last && last.value === String(got.value) && last.unit === got.unit && last.toolId === activeTool.id;
+        if (!same && !saveResult(got)) return;
+        cueAfterSave("tube", b, true);
+        setTimeout(() => { location.hash = c.hash; }, 160);
+      });
+      row.appendChild(b);
+    });
+    return row;
   });
   XK.resultHooks.push(() => {
     if (!activeTool || activeTool.remember === false) return null;
