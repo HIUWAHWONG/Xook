@@ -41,7 +41,7 @@ test("shell wires badges, 600 ms pulse and a clickable toast", () => {
   assert.match(app, /setBadge\(tubesBtn, tubesBadge/);
   assert.match(app, /setBadge\(logBtn, logBadge/);
   assert.match(app, /cueAfterSave\("log"\)/);
-  assert.match(app, /cueAfterSave\("tube"\)/);
+  assert.match(app, /cueAfterSave\("tube"[,)]/);
   assert.match(app, /class: "toast-action toast-whole"/); // a real button: keyboard reachable
   assert.match(css, /\.tubes-btn\.is-pulse, \.log-btn\.is-pulse \{ animation: tube-pulse \.6s/);
   assert.match(css, /\.dock-badge \{[^}]*font-variant-numeric: tabular-nums/);

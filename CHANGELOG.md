@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.11.0 (2026-12-26)
+
+- [Active Tubes](#/solution-dilution) are easier to find and use: the Tubes pill shows a filled tube with a count and previews your latest tubes on hover (with Copy as ELN Note), saving a result flies a dot to the pill, finished results offer &ldquo;Save &amp; continue&rdquo; chips for the next calculator, and a slim bar offers to fill matching blank fields from your tubes.
+
 ## 7.10.0 (2026-12-24)
 
 - The Tubes drawer prints a vector PDF sheet of [tube &amp; cryovial labels](#/labels) (Letter or A4), a &ldquo;Restore Previous Session&rdquo; bar brings back tables and pasted data after an accidental refresh, closing the tab warns only when a loaded data file or an unsaved edit would be lost, and Copy Methods now also covers the Western blot protein loading, ligation, PCR mix, restriction digest, Gibson primer, standard curve, enzyme kinetics, flow panel and staining index tools.

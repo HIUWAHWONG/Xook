@@ -378,6 +378,12 @@
     // A tool that can state its methods passes r.methods: a function returning the paragraph for the settings in use.
     if (typeof r.methods === "function" && XK.methodsCite) actions.appendChild(XK.methodsCite.button(r.methods));
     el.appendChild(actions);
+    // Rows that continue from a finished result (shell-only, like the hooks above).
+    for (const make of XK.resultExtras) {
+      let row = null;
+      try { row = make(r); } catch (e) { row = null; }
+      if (row) el.appendChild(row);
+    }
     // One quiet line, shown until it is closed or one of the features it names has been used.
     const O = XK.onboarding;
     if (O && typeof localStorage !== "undefined" && O.hintVisible(localStorage)) {
@@ -544,6 +550,7 @@
   XK.seqClean = seqClean;
   // Builders for the buttons under a result; the shell fills this in (see showResult).
   XK.resultHooks = XK.resultHooks || [];
+  XK.resultExtras = XK.resultExtras || [];
   XK.tools = XK.tools || [];
   // app.js replaces this once the shell is running (it also resolves anything waiting on the file).
   XK.registerTool = (def) => XK.tools.push(def);
