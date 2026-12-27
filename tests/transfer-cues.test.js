@@ -9,16 +9,22 @@ const app = fs.readFileSync(root + "/js/app.js", "utf8");
 test("hero strip carries the browser-local, transfer-code and action cues", () => {
   assert.match(ui, /100% Browser-Local \\u00b7 No Account Needed/);
   assert.match(ui, /Cross-Device Transfer Code \(XOOK-\.\.\.\) & \.json Backup/);
-  assert.match(ui, /Open Transfer \/ Restore/);
-  assert.match(ui, /zero login required/);
+    assert.match(ui, /zero login required/);
 });
-test("quick-start pill and nudge are wired into the home page and favorites", () => {
-  assert.match(ui, /Transfer Key \/ Team Pass/);
-  assert.match(app, /labMemoryUI\.transferPill\(\)/);
+test("the category tab bar carries no transfer entry; nudge is wired into the home page and favorites", () => {
+  assert.ok(!/Transfer Key \/ Team Pass/.test(ui) && !/transferPill/.test(app));
+  assert.ok(!/lm-sep/.test(ui), "no raw separator dot between the strip items");
   assert.match(app, /labMemoryUI\.nudge\(\)/);
   assert.match(app, /labMemoryUI\.refresh\(\)/);
 });
 test("nudge stays closed once a key was made or it was dismissed", () => {
   assert.match(ui, /xk\.hint\.transfer/);
   assert.ok((ui.match(/markHint\(\)/g) || []).length >= 5);
+});
+
+test("home cards carry at most two capability pills and Log is icon-only on phones", () => {
+  assert.match(app, /out\.slice\(0, 2\)/);
+  for (const label of ["Local File", "Poka-Yoke", "BOM \\u00b7 Print", "Tube Sync"]) assert.ok(app.includes(label), label);
+  const css = fs.readFileSync(root + "/css/app.css", "utf8");
+  assert.match(css, /\.topbar \.log-btn \{ position: relative; width: 36px/);
 });

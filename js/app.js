@@ -560,6 +560,7 @@
           h("span", { class: "feature-kicker" }, "Featured"),
           h("span", { class: "feature-title" }, t.title),
           h("span", { class: "feature-sum" }, t.summary),
+          capsOf(t.id).length ? h("span", { class: "cap-row" }, capsOf(t.id).map(([label, tip]) => h("span", { class: "cap-pill", title: tip }, label))) : null,
           h("span", { class: "feature-go" }, "Open tool \u2192")),
         favButton(t.id)))));
   }
@@ -577,10 +578,26 @@
         return h("a", { class: "tool-card", href: "#/" + w.id }, tile(t), h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, w.title), h("span", { class: "tool-card-sum" }, t.summary)));
       })));
   }
+  // Capability micro-badges on tool cards. Each list was taken from the tool's own code: file inputs,
+  // XK.guard wiring and "+ Save Tube" buttons. BOM printing comes from XK.benchBom.supports().
+  const CAP_FILE = ["ab1-viewer", "blot-composer", "crispr-edit", "fcs-viewer", "figure-assembler", "pca", "plasmid-editor", "plasmid-map", "plate-reader-analyzer", "gel-densitometry", "robot-protocol-compiler", "thermocycler-builder"];
+  const CAP_GUARD = ["antibody", "bead-cleanup-simulator", "liquid-handler", "percent-molarity", "robot-protocol-compiler", "thermocycler-builder", "hardware-bridge", "solution-dilution", "dilution", "serial-dilution"];
+  const CAP_TUBE = ["fcs-viewer", "gel-densitometry", "roc-auc", "survival-analysis"];
+  /** Up to two badges, most distinctive first. */
+  function capsOf(id) {
+    const out = [];
+    if (CAP_FILE.includes(id)) out.push(["Local File", "Opens files from your computer; nothing is uploaded"]);
+    if (CAP_GUARD.includes(id)) out.push(["Poka-Yoke", "Built-in guardrails flag unsafe or implausible values"]);
+    if (XK.benchBom && XK.benchBom.supports && XK.benchBom.supports(id)) out.push(["BOM \u00b7 Print", "Printable bench card and consumables list"]);
+    if (CAP_TUBE.includes(id)) out.push(["Tube Sync", "Results can be saved to Active Tubes"]);
+    return out.slice(0, 2);
+  }
   function card(t) {
     const suite = XK.workbenches && XK.workbenches.suiteOf(t.id);
+    const caps = capsOf(t.id);
     return h("a", { class: "tool-card", href: "#/" + t.id },
-      tile(t), h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, t.title, suite ? h("span", { class: "suite-badge", title: "Also available inside the " + suite.title }, "In Suite") : null), h("span", { class: "tool-card-sum" }, t.summary)),
+      tile(t), h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, t.title, suite ? h("span", { class: "suite-badge", title: "Also available inside the " + suite.title }, "In Suite") : null), h("span", { class: "tool-card-sum" }, t.summary),
+        caps.length ? h("span", { class: "cap-row" }, caps.map(([label, tip]) => h("span", { class: "cap-pill", title: tip }, label))) : null),
       favButton(t.id));
   }
 
@@ -712,8 +729,6 @@
         title: "Band sizes for common DNA and protein ladders, and reaction parameters for common restriction enzymes" },
         "Reference tables (" + XK.referenceCount + ")"));
     }
-    // Quick-start pill: opens the Lab Key & Backup drawer to make or paste a transfer key or team pass.
-    if (XK.labMemoryUI && XK.labMemoryUI.transferPill) chips.insertBefore(XK.labMemoryUI.transferPill(), chips.children[2] || null);   // right after All / Favorites so it stays on screen
     const sections = [];
     const section = (title, list, note, kind) => list.length && sections.push(h("section", { class: "home-group" + (kind ? " home-" + kind : "") },
       h("div", { class: "group-head" }, h("h2", { class: "group-title" }, title), note ? h("span", { class: "group-note" }, note) : null),
@@ -1506,7 +1521,8 @@
   const logLabel = h("span", { class: "log-count", "data-short": "Log" }, "Bench Log");
   const logBadge = h("span", { class: "dock-badge", "aria-hidden": "true", hidden: true });
   const logBtn = h("button", { type: "button", class: "log-btn", "aria-expanded": "false", "aria-controls": "log-panel",
-    title: "Open your 7-day Bench Log", "aria-label": "Open your 7-day Bench Log" }, logLabel, logBadge);
+    title: "Open your 7-day Bench Log", "aria-label": "Open your 7-day Bench Log" },
+    h("span", { class: "log-ico", "aria-hidden": "true", html: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M6 5.5h4M6 8h4M6 10.5h2"/></svg>' }), logLabel, logBadge);
   const logList = h("div", { class: "tubes-list log-list" });
   const logPanel = h("div", { class: "log-panel", id: "log-panel", hidden: true });
   tubesBtn.after(logBtn);
