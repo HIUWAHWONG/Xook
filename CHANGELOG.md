@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.19.0 (2026-12-27)
+
+- [Lab Pass and figure standard](#/barplot) lets a PI sign a Member Pass offline (ECDSA P-256 with a passphrase-protected .xookkey file) and share it by link, e-mail or a printable QR poster; members who trust the lab&#39;s key get one house style (font, tick and title sizes, 1.25 px axes, Okabe-Ito or custom palette, 300 dpi) on their figure exports. Every tool stays free and unchanged without a pass.
+
 ## 7.18.0 (2026-12-27)
 
 - [Anonymous workflow counter](#/solution-dilution) counts only fixed event names (such as a Consumables List export or a local .fcs parse) and an optional tool name, with no cookies, IP addresses or inputs; the privacy page and footer say so, and the optional Cloudflare Worker stores integers only.

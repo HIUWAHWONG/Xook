@@ -1885,6 +1885,14 @@
       });
       return;
     }
+    // An invite link (#pass=XOOK-PASS-...) opens the Lab Pass review. It never applies itself.
+    const invite = XK.labAuth ? XK.labAuth.passFromHash(location.hash) : "";
+    if (invite) {
+      history.replaceState(null, "", location.pathname + location.search + "#/");
+      if (XK.labAuthUI) XK.labAuthUI.review(invite);
+      route();
+      return;
+    }
     const { id, shared, values, preset } = parseHash();
     // Only a change of page scrolls; a same-page update (Share link restore, query-only hash) stays put.
     const pageChanged = id !== lastRouteId;
@@ -2084,6 +2092,8 @@
   placeDock();
   if (phoneBar && phoneBar.addEventListener) phoneBar.addEventListener("change", placeDock);
   renderTubes();
-  route();
+  // Re-check a stored Lab Pass (signature, expiry, revocation) without blocking the first paint.
+  // Only a stored pass delays the first route, and only by the local signature check (a few milliseconds).
+  if (XK.labAuth && XK.labAuth.hasStored()) XK.labAuth.init().then(route, route); else route();
   if (stars) stars.load();
 })(window.XK);

@@ -37,7 +37,8 @@
     hist.addEventListener("click", () => openHistoryDrawer());
     const sync = () => { dot.hidden = !LM().getHistory().length; };
     sync(); LM().onChange(sync);
-    return h("div", { class: "lm-ghost-row" }, key, hist);
+    const row = h("div", { class: "lm-ghost-row" }, key, hist);
+    return XK.labAuthUI ? h("div", { class: "lm-ghost-wrap" }, row, XK.labAuthUI.chip()) : row;
   }
 
   // ---------- drawer shell ----------
@@ -88,15 +89,18 @@
       const select = (id) => {
         Object.keys(panes).forEach((k) => { panes[k].hidden = k !== id; tabs[k].setAttribute("aria-selected", k === id ? "true" : "false"); tabs[k].classList.toggle("is-on", k === id); });
       };
-      [["backup", "Backup & Sync"], ["restore", "Restore & Import"]].forEach(([id, label]) => {
+      const tabList = [["backup", "Backup & Sync"], ["restore", "Restore & Import"]];
+      if (XK.labAuthUI) tabList.push(["pass", "Lab Pass"]);
+      tabList.forEach(([id, label]) => {
         tabs[id] = h("button", { type: "button", role: "tab", class: "lm-tab" }, label);
         tabs[id].addEventListener("click", () => select(id));
         tabBar.appendChild(tabs[id]);
       });
       panes.backup = backupPane(); panes.restore = restorePane();
-      body.append(tabBar, panes.backup, panes.restore,
+      if (XK.labAuthUI) panes.pass = XK.labAuthUI.pane({ copyText, flash });
+      body.append(tabBar, panes.backup, panes.restore, panes.pass || null,
         h("p", { class: "lm-trust" }, icon("shield"), "100% browser-local. Your profile and keys are encoded locally and never sent to a server."));
-      select(startTab === "restore" ? "restore" : "backup");
+      select(startTab === "restore" ? "restore" : startTab === "pass" && panes.pass ? "pass" : "backup");
     });
   }
 

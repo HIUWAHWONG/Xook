@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.18.0";
+  root.XK.version = "7.19.0";
   root.XK.updates = [
+    {
+      "version": "7.19.0",
+      "date": "2026-12-27",
+      "title": "Lab Pass and figure standard",
+      "text": "lets a PI sign a Member Pass offline (ECDSA P-256 with a passphrase-protected .xookkey file) and share it by link, e-mail or a printable QR…",
+      "href": "#/barplot"
+    },
     {
       "version": "7.18.0",
       "date": "2026-12-27",
@@ -53,14 +60,7 @@
       "title": "Dilution calculators",
       "text": "now state every dilution in plain words (Take 20.0 µL Stock + 80.0 µL Diluent = 100.0 µL Total, 5X Factor / 1:4 Ratio), the serial dilution…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.11.0",
-      "date": "2026-12-26",
-      "title": "Active Tubes",
-      "text": "are easier to find and use: the Tubes pill shows a filled tube with a count and previews your latest tubes on hover (with Copy as ELN…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["solution-dilution","pcr-mix"];
+  root.XK.recentTools = ["barplot","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

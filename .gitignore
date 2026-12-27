@@ -2,3 +2,10 @@
 _site/
 node_modules/
 node_modules
+
+# Lab Pass signing keys must never be committed
+*.xookkey
+*private*.jwk
+*master-key*
+*.pem
+node_modules_pw
