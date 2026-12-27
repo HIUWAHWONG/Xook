@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.19.0";
+  root.XK.version = "7.20.0";
   root.XK.updates = [
+    {
+      "version": "7.20.0",
+      "date": "2026-12-27",
+      "title": "Transfer Key on the home page",
+      "text": "adds a one-line &ldquo;100% Browser-Local &middot; No Account Needed&rdquo; strip with an Open Transfer / Restore pill (it shows your saved…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.19.0",
       "date": "2026-12-27",
@@ -53,14 +60,7 @@
       "title": "Bench Guardrail Banner",
       "text": "gives every warning in Xook one look: rose blockers that lock Copy and Save until fixed, amber bench warnings with a one-click fix (scale…",
       "href": "#/pcr-mix"
-    },
-    {
-      "version": "7.12.0",
-      "date": "2026-12-27",
-      "title": "Dilution calculators",
-      "text": "now state every dilution in plain words (Take 20.0 µL Stock + 80.0 µL Diluent = 100.0 µL Total, 5X Factor / 1:4 Ratio), the serial dilution…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["barplot","solution-dilution"];
+  root.XK.recentTools = ["solution-dilution","barplot"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
