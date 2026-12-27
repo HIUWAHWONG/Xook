@@ -503,6 +503,26 @@
         h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, c.title), h("span", { class: "tool-card-sum" }, c.text))))));
   }
 
+  /** Quick-Start Shortcuts: four daily bottlenecks, each one click from the right tool (or the Lab Key drawer). */
+  function quickStarts() {
+    const sv = (d) => '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + "</svg>";
+    const items = [
+      { t: "Zero-Error Recipes", x: "Dilutions with a <1 \u00b5L guardrail, master mix with overage, printable bench cards", href: "#/solution-dilution?tab=dilution", icon: sv('<path d="M6 2h4M7 2v4L3.5 12.5A1.2 1.2 0 0 0 4.6 14h6.8a1.2 1.2 0 0 0 1.1-1.5L9 6V2"/>') },
+      { t: "Raw Data \u2192 Figure", x: "Paste qPCR or plate readings; statistics and SVG/PNG figures", href: "#/qpcr-plate", icon: sv('<path d="M2.5 13.5h11M4 13V8M7.5 13V4M11 13V6.5"/>') },
+      { t: "Local .FCS Flow", x: "Open .fcs files in your browser, gate, overlay samples, export figures", href: "#/fcs-viewer", icon: sv('<circle cx="5" cy="10.5" r="1.4"/><circle cx="8.5" cy="6" r="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><path d="M2.5 2.5v11h11"/>') },
+      { t: "Transfer & Lab Standard", x: "Zero-account XOOK-... key and shared team figure rules", drawer: true, icon: sv('<circle cx="5" cy="10.8" r="2.7"/><path d="m7 8.9 6-6M10.6 5.4l1.8 1.8M12.2 3.8l1.4 1.4"/>') },
+    ];
+    return h("section", { class: "home-quickstarts", "aria-label": "Quick-Start Shortcuts" }, items.map((it) => {
+      const inner = [h("span", { class: "qs-ico", "aria-hidden": "true", html: it.icon }),
+        h("span", { class: "qs-text" }, h("span", { class: "qs-title" }, it.t), h("span", { class: "qs-sub" }, it.x))];
+      if (it.drawer) {
+        const b = h("button", { type: "button", class: "qs-card", title: it.x }, inner);
+        b.addEventListener("click", () => { if (XK.labMemoryUI) XK.labMemoryUI.openKeyDrawer(); });
+        return b;
+      }
+      return h("a", { class: "qs-card", href: it.href, title: it.x }, inner);
+    }));
+  }
   /** "Guided Bench Workflows": three compact pills; each opens its first tool and turns on the step bar. */
   function workflowPills() {
     const WF = XK.workflows;
@@ -838,11 +858,12 @@
           })()),
         // The count is the real length of the manifest, so it can never drift from the tool list.
         h("div", { class: "hero-line" },
-          h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools for flow cytometry, molecular cloning, and bench math."),
+          h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools built for daily bench productivity: preventing pipetting errors, parsing raw data, and exporting publication-ready figures in seconds."),
           !q && filter === "all" ? (() => { const b = h("button", { type: "button", class: "hero-tour", title: "A 15-second tour: search, hand-offs and Transfer Key" }, "Quick Tour"); b.addEventListener("click", quickTour); return b; })() : null,
           // Only on an unfiltered, unsearched home page.
           !q && filter === "all" ? updateCapsule() : null),
         !q && filter === "all" && XK.labMemoryUI ? XK.labMemoryUI.metaBar() : null),
+      !q && filter === "all" ? quickStarts() : null,
       chips,
       sections.length ? sections : h("p", { class: "muted" }, "No tool matches “" + q + "”."),
       !q && filter === "all" ? h("aside", { class: "support-banner", "aria-label": "Support Xook" },
@@ -1771,6 +1792,23 @@
       row.appendChild(b);
     });
     return row;
+  });
+  // "Continue Workflow": save the number and open the next bench tool (js/lib/continue-flow.js has the chain).
+  XK.resultExtras.push((r) => {
+    if (!activeTool || !r || !r.primary || !XK.continueFlow || !XK.continueFlow.forTool(activeTool.id)) return null;
+    const id = activeTool.id;
+    return XK.continueFlow.node({
+      toolId: id,
+      payload: typeof r.continuePayload === "function" ? r.continuePayload : null,
+      save: () => {
+        const raw = r.primary.value instanceof Node ? r.primary.value.textContent : r.primary.value;
+        const got = r.save || TUBES.parseValue(raw);
+        if (!got || !got.value) return null;
+        const last = TUBES.all().pop();
+        if (last && last.value === String(got.value) && last.unit === got.unit && last.toolId === id) return last;
+        return saveResult(got);
+      },
+    });
   });
   XK.resultHooks.push(() => {
     if (!activeTool || activeTool.remember === false) return null;
