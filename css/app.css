@@ -79,8 +79,8 @@ code, .seq, kbd { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospa
 /* ---------- sidebar ---------- */
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); padding: 22px 6px 2px; }
 .brand-mark {
-  width: 30px; height: 30px; display: grid; place-items: center; flex: none; }
-.brand-mark svg { display: block; width: 30px; height: 30px; }
+  width: 40px; height: 40px; display: grid; place-items: center; flex: none; border-radius: 10px; }
+.brand-mark svg { display: block; width: 40px; height: 40px; overflow: visible; }
 .brand-name { display: block; font-weight: 650; font-size: 17px; letter-spacing: -.01em; color: var(--text); }
 .brand-sub { display: block; font-size: 12px; color: var(--muted); }
 .search-box { position: relative; }
@@ -3062,7 +3062,7 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .draft-bar { flex-wrap: wrap; min-width: 0; }
 .draft-bar .draft-restore { min-height: 26px; padding: 0 10px; font-size: 12px; flex-shrink: 0; white-space: nowrap; }
 
-/* Seasonal logo: the holiday decoration is layered over the original mark inside the same 30px tile. */
+/* Seasonal logo: the holiday decoration is layered over the original mark inside the same 40px tile. */
 .brand-mark.is-holiday > svg { transition: transform .2s ease; }
 .brand-mark.is-holiday:hover > svg { transform: scale(1.08) rotate(6deg); }
 @media (prefers-reduced-motion: reduce) { .brand-mark.is-holiday > svg { transition: none; } .brand-mark.is-holiday:hover > svg { transform: none; } }
