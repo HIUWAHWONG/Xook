@@ -358,6 +358,7 @@
     }
     if (r.steps) el.appendChild(h("ol", { class: "steps" }, r.steps.map((s) => h("li", null, s))));
     const aEl = benchAlerts(r.alerts); if (aEl) el.appendChild(aEl);
+    if (r.extra instanceof Node) el.appendChild(r.extra);
     const fEl = formulaBar(r.formula, resultMetrics(r)); if (fEl) { el.appendChild(fEl); lines.push("Formula: " + r.formula); }
     if (r.note) el.appendChild(h("p", { class: "note" }, r.note));
     // Outbound links (r.links: [{label, href, title}]) open in a new tab and are never part of the copied text.
@@ -479,6 +480,26 @@
   }
 
   /**
+   * The Dilution Factor / Mixing Ratio toggle. A hidden select keeps the choice in Share links and saved inputs.
+   * mode() is "factor" (1 in X total) or "mix" (1 : Y parts diluent); both name the same dilution, 5X = 1:4.
+   */
+  function ratioToggle(onChange) {
+    const OPTS = [{ value: "factor", label: "Dilution Factor (1 in X total)", title: "5X means 1 part stock + 4 parts diluent = 5 parts total" },
+      { value: "mix", label: "Mixing Ratio (1 : Y parts)", title: "1:4 means 1 part stock + 4 parts diluent = 5 parts total" }];
+    const sel = h("select", { class: "xk-select", hidden: "hidden", "aria-label": "Ratio convention", tabindex: "-1" }, OPTS.map((o) => h("option", { value: o.value }, o.label)));
+    const hint = h("div", { class: "hint" });
+    const p = pills("Ratio convention", OPTS, (v) => { const prev = sel.value; sel.value = v; sync(); if (onChange) onChange(v, prev); }, "dil-toggle");
+    function sync() {
+      p.set(sel.value);
+      hint.textContent = sel.value === "mix" ? "1:4 = 1 part stock + 4 parts diluent = 5 parts total (5X)." : "5X = 1 part stock + 4 parts diluent = 5 parts total (1:4).";
+    }
+    sel.addEventListener("change", sync);
+    sync();
+    const el = h("div", { class: "field" }, [h("label", null, "Ratio convention"), p.el, sel, hint]);
+    return { el, select: sel, mode: () => sel.value, sync };
+  }
+
+  /**
    * Unit pills for a numberField: the unit menu stays in the DOM (Share links, saved inputs and the Bench Log read it)
    * but is hidden, and the pills drive it. A unit outside `list` that arrives from a Share link gets its own pill.
    */
@@ -547,6 +568,7 @@
   XK.metricsFromFormula = metricsFromFormula;
   XK.baseline = { metricOf, resultMetrics, baselineLine, get: baseGet, set: baseSet };
   XK.benchAlerts = benchAlerts;
+  XK.ui.ratioToggle = ratioToggle;
   XK.seqClean = seqClean;
   // Builders for the buttons under a result; the shell fills this in (see showResult).
   XK.resultHooks = XK.resultHooks || [];
