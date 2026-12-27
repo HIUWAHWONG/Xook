@@ -96,8 +96,8 @@
         const msgs = [];
         for (const g of groups) {
           const where = g.sample + " / " + g.gene;
-          if (g.flags.includes("undetermined")) msgs.push({ level: "err", text: where + ": Undetermined well(s) with no Ct. They are left out of the mean; exclude them to clear this flag." });
-          if (g.flags.includes("high")) msgs.push({ level: "err", text: where + ": Ct above " + C.CT_MAX + ". That is at or past the limit of detection for most assays, so the value is not a measurement." });
+          if (g.flags.includes("undetermined")) msgs.push({ level: "warn", text: where + ": Undetermined well(s) with no Ct. They are left out of the mean; exclude them to clear this flag." });
+          if (g.flags.includes("high")) msgs.push({ level: "warn", text: where + ": Ct above " + C.CT_MAX + ". That is at or past the limit of detection for most assays, so the value is not a measurement." });
           if (g.flags.includes("spread")) msgs.push(where + ": replicate SD " + g.sd.toFixed(2) + " is above " + C.SD_MAX + " (n = " + g.n + "). Look for an outlier well.");
         }
         return { groups, el: XK.benchAlerts(msgs.slice(0, 12).concat(msgs.length > 12 ? ["…and " + (msgs.length - 12) + " more flagged groups."] : [])) };

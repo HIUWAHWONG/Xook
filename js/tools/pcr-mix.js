@@ -88,8 +88,20 @@
           if (bad.length) { draw(null); return { error: "Every component needs a volume of zero or more: check " + bad.map((c) => c.name).join(", ") + "." }; }
           let r;
           try { r = B.masterMix({ components, reactions: n.value(), extraPct: extra.value(), rxnVolume: rxn.value(), templateVolume: tpl.value() }); }
-          catch (e) { draw(null); throw e; }
+          catch (e) {
+            draw(null);
+            // Components exceed the reaction volume (negative water): offer the one-click scale-up.
+            const used = components.reduce((t, c) => t + (c.perRxn > 0 ? c.perRxn : 0), 0) + (tpl.value() > 0 ? tpl.value() : 0);
+            if (/more than the reaction volume/.test(e.message) && rxn.value() < 50 && used <= 50) {
+              return { error: e.message + " The water volume would be negative.", fixLabel: "Scale Reaction to 50 \u00b5L", onFix: () => { rxn.set("50"); upd(); } };
+            }
+            throw e;
+          }
           const ordered = D0().pipettingOrder(r.rows);
+          // A volume under 1 uL: ten times the reaction (and so every component) lifts it into pipettable range.
+          const scaleFix = rxn.value() * 10 <= 500 ? { label: "Scale Up Volume 10X", run: () => {
+            list.querySelectorAll(".component-row").forEach((row) => { const v = row.querySelectorAll("input")[1]; const x = U.num(v.value); if (x > 0) v.value = String(+(x * 10).toPrecision(6)); });
+            rxn.set(String(+(rxn.value() * 10).toPrecision(6))); if (tpl.value() > 0) tpl.set(String(+(tpl.value() * 10).toPrecision(6))); upd(); } } : null;
           draw({ rows: ordered.map((x) => ({ name: x.name, perRxn: x.perRxn })), template: r.templateVolume, rxn: rxn.value(), ta: ta.value(), bp: amp.value() });
           // Final primer concentration (volume x stock / reaction volume) and template mass, shown when they can be known.
           const ps = pstock.value(), extras = [];
@@ -120,8 +132,11 @@
                 + (r.templateVolume > 0 ? "; " + U.fmt(r.templateVolume) + " \u00b5L template was added to each tube" : "") + ". The polymerase, primers and cycling conditions were [polymerase, primer sequences, thermocycler program].",
             ]),
             alerts: [
-              ...r.rows.map((x) => XK.benchAlerts.pipette(x.perRxn, x.name)),
-              XK.benchAlerts.pipette(r.templateVolume, "The template"),
+              ...r.rows.map((x) => XK.benchAlerts.pipette(x.perRxn, x.name, { fix: scaleFix })),
+              XK.benchAlerts.pipette(r.templateVolume, "The template", { fix: scaleFix }),
+              // N >= 4 with no overage: the last tubes come up short by the dead volume of the pipette tip.
+              n.value() >= 4 && !(extra.value() > 0) ? { level: "warn", text: "No extra volume is added for " + n.value() + " reactions, so the last tube is likely to come up short.",
+                fixLabel: "Apply N + 1 Overage", onFix: () => { extra.set(String(Math.ceil(100 / n.value()))); extraPills.sync(); upd(); } } : null,
             ].filter(Boolean),
           };
         });

@@ -40,7 +40,7 @@
         const counts = { overdue: 0, soon: 0, ok: 0, unknown: 0 };
         for (const it of st.items) counts[L.dueStatus(it).key]++;
         const warn = [];
-        if (counts.overdue) warn.push({ level: "err", text: counts.overdue + " item" + (counts.overdue === 1 ? " is" : "s are") + " overdue. Data from equipment past its calibration or service date can be questioned later: flag it in the notebook until it is done." });
+        if (counts.overdue) warn.push({ level: "warn", text: counts.overdue + " item" + (counts.overdue === 1 ? " is" : "s are") + " overdue. Data from equipment past its calibration or service date can be questioned later: flag it in the notebook until it is done." });
         if (counts.unknown) warn.push(counts.unknown + " item" + (counts.unknown === 1 ? " has" : "s have") + " no usable last-done date or interval, so no due date can be worked out.");
         const badInt = st.items.filter((it) => it.everyDays !== "" && it.everyDays !== undefined && !(Number(it.everyDays) > 0)).length;
         if (badInt) warn.push(badInt + " item" + (badInt === 1 ? " has" : "s have") + " an interval that is not a positive number of days.");

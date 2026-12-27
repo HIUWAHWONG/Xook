@@ -3121,9 +3121,31 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .dil-toggle { margin-top: 0; }
 .dil-extras { display: grid; gap: 8px; margin-top: 12px; min-width: 0; }
 .dil-line { margin: 0; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
-.dil-low { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; padding: 8px 11px; border: 1px solid var(--warn); border-radius: 10px;
-  background: var(--soft-orange); color: var(--ink-orange); font-size: 12.5px; line-height: 1.45; }
-.dil-low svg { flex: none; }
-.dil-low span { flex: 1 1 14em; min-width: 0; }
 .dil-plan-btn { flex-shrink: 0; }
 .dil-plan { margin: 0; padding: 8px 11px 8px 28px; border: 1px solid var(--line); border-radius: 10px; font-size: 12.5px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+
+/* ---------- Bench Guardrail Banner (js/lib/guardrail-ui.js): error / warn / info tiers ---------- */
+.bench-alerts { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; min-width: 0; }
+.bench-alert { display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid transparent;
+  font-size: 12.5px; line-height: 1.45; box-shadow: none; }
+.bench-alert .gr-icon { flex: none; margin-top: 2px; }
+.bench-alert .gr-body { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.bench-alert .gr-title { font-weight: 600; }
+.bench-alert.gr-error { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+.bench-alert.gr-warn { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+.bench-alert.gr-info { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.bench-alert .gr-fix, .bench-alert .gr-close, .gr-more { font: inherit; cursor: pointer; }
+.bench-alert .gr-fix { flex: none; align-self: center; margin-left: auto; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor;
+  background: transparent; color: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.bench-alert .gr-fix:hover:not(:disabled) { background: rgba(255, 255, 255, .6); }
+.bench-alert .gr-fix:disabled { opacity: .6; cursor: default; }
+.bench-alert .gr-close { flex: none; margin-left: auto; padding: 0 4px; border: 0; background: transparent; color: inherit; font-size: 15px; line-height: 1; opacity: .7; }
+.gr-more { align-self: flex-start; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 12px; }
+.gr-locked { opacity: .45; cursor: not-allowed; pointer-events: none; }
+@media (max-width: 520px) { .bench-alert { flex-wrap: wrap; } .bench-alert .gr-fix { margin-left: 22px; } }
+@media (prefers-color-scheme: dark) {
+  .bench-alert.gr-error { background: rgba(244, 63, 94, .12); border-color: rgba(244, 63, 94, .35); color: #fda4af; }
+  .bench-alert.gr-warn { background: rgba(245, 158, 11, .12); border-color: rgba(245, 158, 11, .35); color: #fcd34d; }
+  .bench-alert.gr-info { background: rgba(59, 130, 246, .12); border-color: rgba(59, 130, 246, .35); color: #93c5fd; }
+  .bench-alert .gr-fix:hover:not(:disabled) { background: rgba(255, 255, 255, .08); }
+}

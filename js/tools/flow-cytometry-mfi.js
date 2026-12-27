@@ -69,7 +69,7 @@
           if (isFinite(b) && b > 0 && b < 1000) alerts.push("Only " + U.fmt(b, 4) + " bead events. The count's own "
             + "Poisson error is 1/sqrt(n) = " + U.fmt(100 / Math.sqrt(b), 3) + "%, which goes straight into the "
             + "concentration: collect at least 1,000 beads for a figure worth quoting.");
-          if (isFinite(c) && isFinite(b) && b > 0 && c / b > 1000) alerts.push({ level: "err",
+          if (isFinite(c) && isFinite(b) && b > 0 && c / b > 1000) alerts.push({ level: "warn",
             text: "A cell-to-bead ratio of " + U.fmt(c / b, 4) + " means almost no beads were collected, so the "
               + "concentration rests on a handful of events. Add beads, or collect longer." });
           return { primary: { label: "Staining index", value: U.fmt(si, 3) }, rows,

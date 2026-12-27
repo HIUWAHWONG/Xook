@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.13.0 (2026-12-27)
+
+- [Bench Guardrail Banner](#/pcr-mix) gives every warning in Xook one look: rose blockers that lock Copy and Save until fixed, amber bench warnings with a one-click fix (scale the reaction, apply N + 1 overage, reduce &micro;g or switch to a thicker gel) and blue notes for clean-ups the tool did for you, shown at the top of the result and capped at three.
+
 ## 7.12.0 (2026-12-27)
 
 - [Dilution calculators](#/solution-dilution) now state every dilution in plain words (Take 20.0 &micro;L Stock + 80.0 &micro;L Diluent = 100.0 &micro;L Total, 5X Factor / 1:4 Ratio), the serial dilution and antibody tools have a Dilution Factor (1 in X) or Mixing Ratio (1 : Y) toggle, and a stock transfer under 1 &micro;L gets a warning with a two-step intermediate dilution plan.

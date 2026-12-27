@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.12.0";
+  root.XK.version = "7.13.0";
   root.XK.updates = [
+    {
+      "version": "7.13.0",
+      "date": "2026-12-27",
+      "title": "Bench Guardrail Banner",
+      "text": "gives every warning in Xook one look: rose blockers that lock Copy and Save until fixed, amber bench warnings with a one-click fix (scale…",
+      "href": "#/pcr-mix"
+    },
     {
       "version": "7.12.0",
       "date": "2026-12-27",
@@ -53,14 +60,7 @@
       "title": "qPCR fold change calculator",
       "text": "The now takes one to three reference genes (geometric-mean normalisation with a geNorm-style stability M), an optional Pfaffl…",
       "href": "#/qpcr"
-    },
-    {
-      "version": "7.5.1",
-      "date": "2026-12-24",
-      "title": "Plasmid Editor",
-      "text": "The now opens with the real 2,686 bp pUC19 (GenBank L09137.2) with lacZ&alpha;, polylinker, pUC ori and AmpR at their record coordinates…",
-      "href": "#/plasmid-editor"
     }
   ];
-  root.XK.recentTools = ["solution-dilution"];
+  root.XK.recentTools = ["pcr-mix","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
