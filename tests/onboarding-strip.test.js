@@ -126,19 +126,20 @@ test("the demo profile carries no key material", () => {
 });
 
 // ---------- demo .fcs ----------
-test("the quick demo tube is a labelled, simulated 2,000-event CD4 FITC / CD8 PE sample", () => {
+test("the quick demo tube is a labelled, simulated three-tube (Unstained, Control, Treated) 6,000-event CD4 FITC / CD8 PE sample", () => {
   const ctx = {};
   new Function("globalThis", read("js/lib/fcs-gate.js"))(ctx);
   const q = ctx.XK.fcsGate.demoDatasets().quick;
-  const ds = q.tubes[0].ds;
-  assert.equal(ds.count, 2000);
+  assert.deepEqual(q.tubes.map((t) => t.role), ["unstained", "sample", "sample"]);
+  const ds = q.tubes[1].ds;
+  assert.equal(ds.count, 6000);
   const names = ds.channels.map((c) => c.name);
   for (const n of ["FSC-A", "SSC-A", "FITC-A", "PE-A"]) assert.ok(names.includes(n), n);
   assert.deepEqual(ds.channels.filter((c) => c.stain).map((c) => c.stain), ["CD4 FITC", "CD8 PE"]);
-  assert.ok(ds.simulated && /simulated/i.test(q.tubes[0].name) && /Simulated data/.test(q.note));
+  assert.ok(ds.simulated && /simulated/i.test(q.tubes[1].name) && /Simulated data/.test(q.note));
   const fitc = ds.columns[names.indexOf("FITC-A")], pe = ds.columns[names.indexOf("PE-A")];
   let both = 0, cd4 = 0, cd8 = 0;
   for (let i = 0; i < ds.count; i++) { const a = fitc[i] > 3000, b = pe[i] > 3000; if (a && b) both++; if (a) cd4++; if (b) cd8++; }
-  assert.ok(cd4 > 300 && cd8 > 150, "both subsets are populated: " + cd4 + ", " + cd8);
-  assert.ok(both < 40, "CD4 and CD8 are mutually exclusive apart from spillover: " + both);
+  assert.ok(cd4 > 900 && cd8 > 450, "both subsets are populated: " + cd4 + ", " + cd8);
+  assert.ok(both < 120, "CD4 and CD8 are mutually exclusive apart from spillover: " + both);
 });

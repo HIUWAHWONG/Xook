@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.22.0";
+  root.XK.version = "7.23.0";
   root.XK.updates = [
+    {
+      "version": "7.23.0",
+      "date": "2026-12-27",
+      "title": "FCS gating craft",
+      "text": "caches the pseudocolor dots in an offscreen canvas under a light SVG gate layer (a gate drag on 100,000 events went from about 215 ms to…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.22.0",
       "date": "2026-12-27",
@@ -53,14 +60,7 @@
       "title": "Embed mode and team presets",
       "text": "let a lab put any calculator in a notebook page or wiki with the new Embed button (add ?embed=1 for a chrome-free card that posts each…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.15.0",
-      "date": "2026-12-27",
-      "title": "Bench craft polish",
-      "text": "steadies every number with fixed-width digits, formats results without floating-point noise (1.5 × 10−4), moves drawers and toggles on one…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["oligo","solution-dilution"];
+  root.XK.recentTools = ["fcs-viewer","oligo"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

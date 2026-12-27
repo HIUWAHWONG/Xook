@@ -87,12 +87,37 @@
     for (let i = 0; i < col.length; i++) if ((!mask || mask[i]) && isFinite(col[i])) out[k++] = col[i];
     return k === n ? out.sort() : out.subarray(0, k).sort();
   }
+  /** Median of the finite values of `col` where `mask` is set (or all), by quickselect: linear time, no full sort. */
+  function medianOf(col, mask) {
+    let n = 0;
+    const tmp = new Float32Array(col.length);
+    for (let i = 0; i < col.length; i++) if ((!mask || mask[i]) && isFinite(col[i])) tmp[n++] = col[i];
+    if (!n) return NaN;
+    const sel = (k) => {
+      let lo = 0, hi = n - 1;
+      while (lo < hi) {
+        const pv = tmp[(lo + hi) >> 1];
+        let i = lo, j = hi;
+        while (i <= j) { while (tmp[i] < pv) i++; while (tmp[j] > pv) j--; if (i <= j) { const t = tmp[i]; tmp[i] = tmp[j]; tmp[j] = t; i++; j--; } }
+        if (k <= j) hi = j; else if (k >= i) lo = i; else return tmp[k];
+      }
+      return tmp[k];
+    };
+    const mid = n >> 1, upper = sel(mid);
+    if (n % 2) return upper;
+    let lower = -Infinity;
+    for (let i = 0; i < mid; i++) if (tmp[i] > lower) lower = tmp[i];
+    return (lower + upper) / 2;
+  }
   function quantile(col, mask, q) { return quantileSorted(sortedValues(col, mask), q); }
 
   /** A sensible view of one axis in transformed units: [lo, hi]. */
+  const sortedAll = new WeakMap();
   function axisView(col, kind, cofactor, rangeHint) {
     const f = transformFn(kind, cofactor);
-    const s = sortedValues(col, null);
+    // Columns are never modified after they are built, so the sorted copy used for the view limits is kept per column.
+    let s = sortedAll.get(col);
+    if (!s) { s = sortedValues(col, null); sortedAll.set(col, s); }
     const top = quantileSorted(s, 0.9995), bottom = quantileSorted(s, 0.0005);
     if (kind === "linear") {
       const hi = rangeHint > 0 && rangeHint >= top ? rangeHint : top * 1.08;
@@ -274,7 +299,7 @@
   function channelStats(col, mask) {
     const s = sortedValues(col, mask);
     const n = s.length;
-    if (!n) return { n: 0, mean: NaN, median: NaN, cv: NaN, gmean: NaN, rcv: NaN, positive: 0 };
+    if (!n) return { n: 0, mean: NaN, median: NaN, cv: NaN, gmean: NaN, rcv: NaN, rsd: NaN, positive: 0 };
     let sum = 0, logSum = 0, pos = 0;
     for (let i = 0; i < n; i++) { sum += s[i]; if (s[i] > 0) { logSum += Math.log(s[i]); pos++; } }
     const mean = sum / n;
@@ -284,7 +309,7 @@
     const rs = robustScale(s);
     return { n, mean, median: rs.median, cv: mean !== 0 && isFinite(sd) ? (sd / Math.abs(mean)) * 100 : NaN,
       gmean: pos ? Math.exp(logSum / pos) : NaN, positive: pos,
-      rcv: rs.median !== 0 ? (1.4826 * rs.mad) / Math.abs(rs.median) * 100 : NaN };
+      rcv: rs.median !== 0 ? (1.4826 * rs.mad) / Math.abs(rs.median) * 100 : NaN, rsd: 1.4826 * rs.mad };
   }
 
   /**
@@ -312,9 +337,9 @@
     const masks = gateMasks(gates, columns, channels, count);
     const col = mfiChannel >= 0 ? columns[mfiChannel] : null;
     const rows = [];
-    const stat = (mask) => (col ? channelStats(col, mask) : { mean: NaN, median: NaN, cv: NaN, gmean: NaN, rcv: NaN });
+    const stat = (mask) => (col ? channelStats(col, mask) : { mean: NaN, median: NaN, cv: NaN, gmean: NaN, rcv: NaN, rsd: NaN });
     const allStat = stat(null);
-    rows.push({ sample: tubeName, gate: "All events", events: count, pctParent: 100, pctTotal: 100, mean: allStat.mean, median: allStat.median, cv: allStat.cv, gmean: allStat.gmean, rcv: allStat.rcv, si: NaN });
+    rows.push({ sample: tubeName, gate: "All events", events: count, pctParent: 100, pctTotal: 100, mean: allStat.mean, median: allStat.median, cv: allStat.cv, gmean: allStat.gmean, rcv: allStat.rcv, rsd: allStat.rsd, si: NaN });
     for (const g of gates) {
       const m = masks.get(g.id), s = stat(m.mask);
       let si = NaN;
@@ -325,7 +350,7 @@
       }
       rows.push({ sample: tubeName, gate: g.name, id: g.id, events: m.count,
         pctParent: m.parentCount ? (m.count / m.parentCount) * 100 : NaN,
-        pctTotal: count ? (m.count / count) * 100 : NaN, mean: s.mean, median: s.median, cv: s.cv, gmean: s.gmean, rcv: s.rcv, si, ok: m.ok });
+        pctTotal: count ? (m.count / count) * 100 : NaN, mean: s.mean, median: s.median, cv: s.cv, gmean: s.gmean, rcv: s.rcv, rsd: s.rsd, si, ok: m.ok });
     }
     return rows;
   }
@@ -755,9 +780,9 @@
   // ---- batch statistics as CSV ----
   const csvCell = (v) => { const s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   function batchCSV(rows, channelLabel) {
-    const head = ["Sample", "Gate", "Events", "% Parent", "% Total", "Mean MFI", "Median MFI", "Geometric mean MFI", "CV%", "Robust CV%", "Stain Index"];
+    const head = ["Sample", "Gate", "Events", "% Parent", "% Total", "Mean MFI", "Median MFI", "Geometric mean MFI", "CV%", "Robust CV%", "rSD", "Stain Index"];
     const f = (v, d) => (isFinite(v) ? String(+v.toFixed(d)) : "");
-    const lines = [head.join(",")].concat(rows.map((r) => [r.sample, r.gate, r.events, f(r.pctParent, 3), f(r.pctTotal, 3), f(r.mean, 2), f(r.median, 2), f(r.gmean, 2), f(r.cv, 2), f(r.rcv, 2), f(r.si, 3)].map(csvCell).join(",")));
+    const lines = [head.join(",")].concat(rows.map((r) => [r.sample, r.gate, r.events, f(r.pctParent, 3), f(r.pctTotal, 3), f(r.mean, 2), f(r.median, 2), f(r.gmean, 2), f(r.cv, 2), f(r.rcv, 2), f(r.rsd, 2), f(r.si, 3)].map(csvCell).join(",")));
     if (channelLabel) lines.push("", csvCell("MFI channel: " + channelLabel));
     return lines.join("\n") + "\n";
   }
@@ -856,25 +881,29 @@
         { name: "B530-A", stain: "Annexin V FITC", med: 8000, spread: 0.5, noise: 100, decide: (g) => g === "early" || g === "late" },
         { name: "Y585-A", stain: "PI", med: 9000, spread: 0.5, noise: 100, decide: (g) => g === "late" || g === "necro" },
       ] });
-    // A small two-colour tube for a first look: 2,000 events, CD4 FITC and CD8 PE on mutually exclusive T-cell subsets.
+    // A small two-colour panel for a first look: Unstained, Control and Treated tubes, CD4 FITC and CD8 PE on mutually exclusive T-cell subsets.
     const quickSpill = { names: ["FITC-A", "PE-A"], matrix: [[1, 0.12], [0.01, 1]] };
-    const quick = simulateTube({ name: "Quick demo (simulated)", seed: 7, events: 2000, debris: 0.06, doublets: 0.04, duration: 30000,
+    const quickTube = (name, seed, pT4, pT8, stained) => simulateTube({ name, seed, events: 6000, debris: 0.06, doublets: 0.04, duration: 30000,
       cellTypes: (R) => {
         const u = R.u();
-        if (u < 0.30) return { pop: "T4", fsc: 70000, fscSd: 8000, ssc: 26000, sscSd: 5000 };
-        if (u < 0.45) return { pop: "T8", fsc: 70000, fscSd: 8000, ssc: 26000, sscSd: 5000 };
+        if (u < pT4) return { pop: "T4", fsc: 70000, fscSd: 8000, ssc: 26000, sscSd: 5000 };
+        if (u < pT4 + pT8) return { pop: "T8", fsc: 70000, fscSd: 8000, ssc: 26000, sscSd: 5000 };
         if (u < 0.70) return { pop: "other", fsc: 72000, fscSd: 9000, ssc: 28000, sscSd: 6000 };
         if (u < 0.85) return { pop: "mono", fsc: 120000, fscSd: 16000, ssc: 55000, sscSd: 12000 };
         return { pop: "gran", fsc: 100000, fscSd: 14000, ssc: 120000, sscSd: 20000 };
       },
       spill: quickSpill,
       fluors: [
-        { name: "FITC-A", stain: "CD4 FITC", med: 9000, spread: 0.45, noise: 90, decide: (g) => g === "T4" },
-        { name: "PE-A", stain: "CD8 PE", med: 8000, spread: 0.45, noise: 90, decide: (g) => g === "T8" },
+        { name: "FITC-A", stain: "CD4 FITC", med: 9000, spread: 0.45, noise: 90, decide: (g) => stained && g === "T4" },
+        { name: "PE-A", stain: "CD8 PE", med: 8000, spread: 0.45, noise: 90, decide: (g) => stained && g === "T8" },
       ] });
     return {
-      quick: { title: "Quick demo: CD4 FITC and CD8 PE (simulated)", note: "Simulated data: 2,000 events with FSC-A, SSC-A, CD4 FITC and CD8 PE, generated in this browser. Not from a real sample.",
-        tubes: [{ name: "Quick demo (simulated)", role: "sample", ds: quick }] },
+      quick: { title: "Quick demo: CD4 FITC and CD8 PE (simulated)", note: "Simulated data: three tubes of 6,000 events (Unstained, Control, Treated) with FSC-A, SSC-A, CD4 FITC and CD8 PE, generated in this browser. Treated has a lower CD4 fraction and a higher CD8 fraction. Not from a real sample.",
+        tubes: [
+          { name: "Unstained (simulated)", role: "unstained", ds: quickTube("Unstained (simulated)", 7, 0.30, 0.15, false) },
+          { name: "Control (simulated)", role: "sample", ds: quickTube("Control (simulated)", 8, 0.30, 0.15, true) },
+          { name: "Treated (simulated)", role: "sample", ds: quickTube("Treated (simulated)", 9, 0.18, 0.27, true) },
+        ] },
       pbmc: { title: "Human PBMC immunophenotyping (simulated)", note: "Simulated data: FSC-A, FSC-H, SSC-A, CD3, CD4, CD8 plus a CD4 FMO tube. Not from a real donor.",
         tubes: [
           { name: "PBMC donor A (simulated)", role: "sample", ds: pbmc("PBMC donor A (simulated)", 101, 0.62, 0.3) },
@@ -1622,7 +1651,7 @@
     return out.join("\n") + "\n";
   }
 
-  XK.fcsGate = { groupSummary, groupSummaryCSV, DEFAULT_COFACTOR, SUBSAMPLE_ABOVE, KINDS, transformFn, inverseFn, axisTicks, axisView, fmtLinear, quantile, sortedValues,
+  XK.fcsGate = { groupSummary, groupSummaryCSV, medianOf, DEFAULT_COFACTOR, SUBSAMPLE_ABOVE, KINDS, transformFn, inverseFn, axisTicks, axisView, fmtLinear, quantile, sortedValues,
     subsampleIndices, pointInPolygon, applyGate, gateMasks, booleanOp, boolLabel, BOOL_OPS, NOT_OP, channelStats, robustScale, stainIndex, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid, kdeGrid, contourRings, CONTOUR_LEVELS, ridgeOffsets,
     contourSegments, histogram, autoThreshold, spilloverFromSingleStains, spilloverSpreadingMatrix, ssmCSV, mapTemplate, compToJSON, compFromJSON, templateToJSON, templateFromJSON, templateParse,
     batchCSV, simulateTube, demoDatasets, TEMPLATE_SCHEMA, COMP_SCHEMA,

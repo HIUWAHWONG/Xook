@@ -415,7 +415,7 @@ test("tubeRows fills gMFI and rCV for every gate and the Stain Index for interva
   assert.ok(isNaN(rows[0].si) && isNaN(rows[2].si));
   assert.ok(isFinite(rows[1].si) && rows[1].si > 5);
   assert.ok(isFinite(rows[1].gmean) && isFinite(rows[1].rcv));
-  assert.ok(/Geometric mean MFI,CV%,Robust CV%,Stain Index/.test(G.batchCSV(rows, "FITC-A").split("\n")[0]));
+  assert.ok(/Geometric mean MFI,CV%,Robust CV%,rSD,Stain Index/.test(G.batchCSV(rows, "FITC-A").split("\n")[0]));
 });
 
 // ---- the site-wide legal guard ----
@@ -1389,7 +1389,7 @@ test("FCS polish: grouped toolbar, sample count badge, header above the plot and
 
 test("the viewer is a compact workstation with marginals, live cutoff readout, undo and on-axis controls", () => {
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
-  for (const re of [/FCS Samples \(/, /btn\("Clear", /, /Apply Compensation/, /role: "switch"/, /Auto Gates/, /Threshold Cutoff/, /\\u21a9 Undo/, /\\u21aa Redo/, /Reset View & Axes/, /Reset All Gates/, /\\u2190 Parent/, /function marginalBand/, /function drawLive/, /In Gate /, /Above /, /fcs-dim/, /Boolean \/ Templates/, /fcs-plotbox/, /state\.marginals = !!on/]) assert.match(src, re, String(re));
+  for (const re of [/FCS Samples \(/, /btn\("Clear", /, /Apply Compensation/, /role: "switch"/, /Auto Gates/, /Threshold Cutoff/, /\\u21a9 Undo/, /\\u21aa Redo/, /Reset View & Axes/, /Reset All Gates/, /\\u2190 Parent/, /function marginalBand/, /function drawLive/, /fcs-livepill-box/, /Above /, /fcs-dim/, /Boolean \/ Templates/, /fcs-plotbox/, /state\.marginals = !!on/]) assert.match(src, re, String(re));
   assert.match(src, /marginals: true/);
   for (const re of [/\.fcs-plotbox/, /\.fcs-compbar/, /\.fcs-switch-track/, /\.fcs-seg-btn/, /\.fcs-gate-pct/, /minmax\(0, 270px\)/]) assert.match(css, re, String(re));
   // The step banner and the gate-list paragraph no longer sit on the page.
