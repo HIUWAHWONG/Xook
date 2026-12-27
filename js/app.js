@@ -796,6 +796,7 @@
       h("header", { class: "tool-head" }, pageArt(t), tile(t), h("div", { class: "tool-head-text" }, h("div", { class: "crumb" }, t.category), h("h1", null, t.title), h("p", { class: "lead" }, t.summary)), actions),
       suiteBanner(t),
       body,
+      XK.benchCards ? XK.benchCards.render(t.id) : null,
       XK.ads && XK.ads.slot("tool"),
       related.length ? h("section", { class: "related" }, h("h2", { class: "group-title" }, "More " + t.category.toLowerCase() + " tools"), h("div", { class: "cards" }, related.map(card))) : null,
       pageInfo(t.id),
@@ -1689,6 +1690,8 @@
     b.addEventListener("click", () => copyValueLink(t, body));
     return b;
   });
+  // Printable bench card and consumables list, for the recipe tools only (js/lib/bench-bom.js decides which).
+  XK.resultExtras.push((r) => (activeTool && XK.benchBom ? XK.benchBom.row(activeTool.id, activeTool.title, r) : null));
 
   // ---------- static page content (SEO article from the HTML) ----------
   // The article is in the HTML so search engines see it without running scripts.
@@ -1702,6 +1705,8 @@
   // The article opens with an <h1> so that the raw HTML names the page without a script running.
   // Once the app is up, the page header carries that title, so the spare heading comes out.
   if (infoEl) { const seoH1 = infoEl.querySelector(".seo-h1"); if (seoH1) seoH1.remove(); }
+  // The methodology and bench questions are drawn as accordions under the tool (js/lib/bench-cards.js); the copy in the HTML is for crawlers.
+  if (infoEl) infoEl.querySelectorAll("[data-bench-static]").forEach((n) => n.remove());
   // The written background is worth having for readers and for search engines, but it is long and it
   // is not what anyone came for. It is folded away on a phone and open on a wide screen; either way
   // the text is in the page.
