@@ -224,6 +224,8 @@
               h("td", null, u.name), h("td", null, P.fmtVal(u.reading)),
               h("td", null, isFinite(u.conc) ? P.fmtVal(u.conc) + (u.outside ? " (outside the standards)" : "") : "off the curve")))))));
         }
+        // The curve carries no concentration unit, so nothing is sent; the next tool opens for the samples to be entered there.
+        if (unknowns.length && XK.continueFlow) { const cf = XK.continueFlow.node({ toolId: "stdcurve" }); if (cf) readout.appendChild(cf); }
         lastRows = [["Sample", "Reading", "Concentration"]].concat(unknowns.map((u) => [u.name, u.reading, isFinite(u.conc) ? Number(u.conc.toPrecision(5)) : ""]));
         if (unknowns.some((u) => u.outside)) {
           readout.appendChild(h("p", { class: "fig-hint" },

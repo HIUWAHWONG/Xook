@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.21.0";
+  root.XK.version = "7.22.0";
   root.XK.updates = [
+    {
+      "version": "7.22.0",
+      "date": "2026-12-27",
+      "title": "Continue Workflow",
+      "text": "adds a one-line \"Next:\" pill under finished Oligo Tm, PCR Master Mix, Cell Count and Protein Std Curve results that saves the number to…",
+      "href": "#/oligo"
+    },
     {
       "version": "7.21.0",
       "date": "2026-12-27",
@@ -53,14 +60,7 @@
       "title": "Bench craft polish",
       "text": "steadies every number with fixed-width digits, formats results without floating-point noise (1.5 × 10−4), moves drawers and toggles on one…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.14.0",
-      "date": "2026-12-27",
-      "title": "Lab Key & Backup",
-      "text": "keeps your lab defaults, favorites and saved presets in this browser only, and moves them to another device with a Sync Key, a Magic Link…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["solution-dilution"];
+  root.XK.recentTools = ["oligo","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

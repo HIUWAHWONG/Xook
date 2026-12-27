@@ -3468,3 +3468,23 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
 /* Capability micro-badges on home cards (js/app.js capsOf) */
 .cap-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; min-width: 0; }
 .cap-pill { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; line-height: 1; color: #64748b; background: transparent; white-space: nowrap; flex-shrink: 0; }
+
+/* Continue Workflow pill under a finished result (js/lib/continue-flow.js) */
+.cf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; min-width: 0; }
+.cf-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.cf-pill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 28px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; }
+.cf-pill:hover { border-color: var(--accent); color: var(--accent); }
+.cf-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-arrow { display: inline-flex; flex: none; }
+@media print { .cf-row { display: none !important; } }
+
+/* Home Quick-Start Shortcuts */
+.home-quickstarts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 6px; min-width: 0; }
+.qs-card { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.qs-card:hover { border-color: var(--accent); }
+.qs-ico { display: inline-flex; flex: none; margin-top: 2px; color: var(--accent, #2563eb); }
+.qs-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qs-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qs-sub { font-size: 12px; line-height: 1.35; color: var(--muted); }
+@media (max-width: 1100px) { .home-quickstarts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .qs-title { white-space: normal; line-height: 1.25; } .qs-sub { display: none; } .qs-card { align-items: center; padding: 8px 10px; } }
