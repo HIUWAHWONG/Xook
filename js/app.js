@@ -130,6 +130,7 @@
   function toggleFavorite(id) {
     favorites = favorites.includes(id) ? favorites.filter((x) => x !== id) : favorites.concat(id);
     prefs.set("favorites", favorites);
+    if (XK.labMemoryUI && XK.labMemoryUI.refresh) XK.labMemoryUI.refresh();
     renderNav();
     document.querySelectorAll('[data-fav="' + id + '"]').forEach(syncFavButton);
     // Shared count: fire and forget, local favourites never wait for it or depend on it.
@@ -711,6 +712,8 @@
         title: "Band sizes for common DNA and protein ladders, and reaction parameters for common restriction enzymes" },
         "Reference tables (" + XK.referenceCount + ")"));
     }
+    // Quick-start pill: opens the Lab Key & Backup drawer to make or paste a transfer key or team pass.
+    if (XK.labMemoryUI && XK.labMemoryUI.transferPill) chips.insertBefore(XK.labMemoryUI.transferPill(), chips.children[2] || null);   // right after All / Favorites so it stays on screen
     const sections = [];
     const section = (title, list, note, kind) => list.length && sections.push(h("section", { class: "home-group" + (kind ? " home-" + kind : "") },
       h("div", { class: "group-head" }, h("h2", { class: "group-title" }, title), note ? h("span", { class: "group-note" }, note) : null),
@@ -739,6 +742,7 @@
       section(filter, tools.filter((t) => t.category === filter && !isSuiteRoot(t.id)), catInfo(filter).blurb);
     }
     return h("div", { class: "page home" },
+      !q && filter === "all" && XK.labMemoryUI && XK.labMemoryUI.nudge ? XK.labMemoryUI.nudge() : null,
       h("header", { class: "hero" },
         h("div", { class: "hero-backdrop", "aria-hidden": "true", html: HERO_BACKDROP }),
         h("div", { class: "hero-top" },
