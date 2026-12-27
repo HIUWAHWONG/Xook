@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.16.0 (2026-12-27)
+
+- [Embed mode and team presets](#/solution-dilution) let a lab put any calculator in a notebook page or wiki with the new Embed button (add ?embed=1 for a chrome-free card that posts each result to the host page), share one tool&#39;s saved preset with a read-only Copy Team Preset Link in Lab Key &amp; Backup, and every page now ends with a quiet Research Use Only line plus Privacy, Methodology and Lab / Enterprise links.
+
 ## 7.15.0 (2026-12-27)
 
 - [Bench craft polish](#/solution-dilution) steadies every number with fixed-width digits, formats results without floating-point noise (1.5 &times; 10<sup>&minus;4</sup>), moves drawers and toggles on one damped curve, focuses the first input on desktop, copies the result with Ctrl/Cmd+Enter, and draws calmer empty states and cleaner exported figures.

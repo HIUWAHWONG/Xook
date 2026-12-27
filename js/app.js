@@ -354,6 +354,7 @@
     pin: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6.5 3.5h11v17L12 16.5l-5.5 4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
     link: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     reset: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    embed: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="m8.5 7.5-4.5 4.5 4.5 4.5M15.5 7.5l4.5 4.5-4.5 4.5M13.5 5.5l-3 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     print: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 9V3.5h10V9M7 17.5H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9.5h14a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-2M7 14h10v6.5H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     flask: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 3h6M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.2 15h9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     // The mark is the split geometric X on a white tile (colours via .bm-* classes in css/app.css). Source: scripts/render-brand.mjs.
@@ -787,7 +788,8 @@
       favButton(t.id, true),
       actionBtn(ICON.link, "Copy Result & Link", "Copy the result and a link that reopens this tool with your current inputs", () => copyLink(t, body), "copy-link"),
       t.remember === false ? null : actionBtn(ICON.reset, "Reset", "Restore the default inputs", () => { prefs.del("inputs." + t.id); if (XK.sessionDraft) XK.sessionDraft.clear(t.id); renderTool(t, body, null); toast("Inputs reset"); }),
-      actionBtn(ICON.print, "Print", "Print or save as PDF", () => window.print()));
+      actionBtn(ICON.print, "Print", "Print or save as PDF", () => window.print()),
+      actionBtn(ICON.embed, "Embed", "Copy an <iframe> snippet that shows this calculator on another page", () => copyEmbed(t)));
     const related = tools.filter((x) => x.category === t.category && x.id !== t.id).slice(0, 4);
     const page = h("div", { class: "page tool" },
       h("a", { class: "back", href: "#/" }, h("span", { class: "back-chev", "aria-hidden": "true" }, "\u2039"), h("span", null, "All tools")),
@@ -807,6 +809,11 @@
         .catch((e) => { body.innerHTML = ""; body.appendChild(h("p", { class: "error" }, "This tool " + e.message + ". Check your connection and reload the page.")); });
     }
     return page;
+  }
+  async function copyEmbed(t) {
+    const snippet = XK.embed.iframeSnippet(t.id, t.title, location);
+    try { await navigator.clipboard.writeText(snippet); toast("Embed snippet copied"); }
+    catch (e) { window.prompt("Copy this embed snippet:", snippet); }
   }
   function actionBtn(icon, label, title, fn, feature) {
     const b = h("button", { type: "button", class: "action", title, "data-hint-feature": feature || null }, h("span", { class: "icon", "aria-hidden": "true", html: icon }), h("span", { class: "label" }, label));
@@ -878,15 +885,16 @@
     // The packed form of this release is keyed by label; an older link was positional.
     const packed = shared && !Array.isArray(shared.v) && shared.f && typeof shared.f === "object" ? shared : null;
     let sharedHit = false;
+    const presetNote = link && link.preset ? "Loaded shared lab preset \u2014 inputs are ready to run." : null;
     if (packed && !piping) sharedHit = applyShared(body, packed);
     if (t.remember === false) {
-      if (sharedHit) announceShared(body);
+      if (sharedHit) announceShared(body, presetNote);
       wireDraft(t, body, true, false);   // such a tool keeps its own state; only the leave-page guard applies
       return;
     }
     const legacy = shared && Array.isArray(shared.v) ? shared : null;
     const restored = (legacy && applyState(fields, legacy)) || (!sharedHit && applyState(fields, prefs.get("inputs." + t.id, null)));
-    if (sharedHit) announceShared(body);
+    if (sharedHit) announceShared(body, presetNote);
     else if (legacy && restored) toast("Opened with shared inputs");
     // Named values are applied last and win: they are what the sender actually typed.
     if (link && link.values && applyParams(fields, link.values)) toast("Opened with shared values");
@@ -1002,8 +1010,8 @@
   }
   // Only a button that computes is pressed for the person: never one that saves, adds or deletes.
   const CALC_BTN = /^(calculate|run|analy[sz]e|plot|optimi[sz]e|redraw|compute|fit|generate)\b/i;
-  function announceShared(body) {
-    const bar = XK.share && XK.share.notice("Loaded shared parameters");
+  function announceShared(body, message) {
+    const bar = XK.share && XK.share.notice(message || "Loaded shared parameters");
     if (bar) body.insertBefore(bar, body.firstChild);
   }
   /** The summary of the result on screen, or "" when this tool has not produced one (yet). */
@@ -1744,7 +1752,14 @@
         h("a", { href: (XK.root || "") + "contact.html" }, "Contact"),
         h("a", { class: "support-link", href: (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook", target: "_blank", rel: "noopener noreferrer", title: (XK.site && XK.site.supportLabel) || "Support Xook Development" }, "Support Xook on Ko-fi"),
         h("a", { href: REPO, target: "_blank", rel: "noopener" }, "GitHub"),
-        h("a", { href: "https://github.com/HIUWAHWONG/HPDFTool", target: "_blank", rel: "noopener" }, "HPDFTool")));
+        h("a", { href: "https://github.com/HIUWAHWONG/HPDFTool", target: "_blank", rel: "noopener" }, "HPDFTool")),
+      // Institutional trust strip: research-use notice and the three pages a lab manager looks for.
+      h("div", { class: "site-compliance" },
+        h("span", null, "Research Use Only (RUO) \u00b7 Not for clinical diagnostic procedures."),
+        h("nav", { "aria-label": "Compliance" },
+          h("a", { href: (XK.root || "") + "privacy.html" }, "Privacy (100% Browser-Local)"),
+          h("a", { href: (XK.root || "") + "about.html#editorial-policy" }, "Methodology & Benchmarks"),
+          h("a", { href: "mailto:contact@xook.uk?subject=Lab%20%2F%20Enterprise%20inquiry" }, "Lab / Enterprise Inquiries"))));
   }
 
   // ---------- routing ----------
@@ -1754,12 +1769,21 @@
     const params = new URLSearchParams(query || "");
     // "s" is the packed form an older Copy link produced; everything else is a named input value, so
     // a shared link stays readable and survives a tool gaining or losing a field.
-    const values = [...params.keys()].filter((k) => k !== "s").length ? params : null;
+    // "preset" (a team preset link) and "embed" are page modes, not input values.
+    const values = [...params.keys()].filter((k) => k !== "s" && k !== "preset" && k !== "embed").length ? params : null;
     const id = decodeURIComponent(path);
     // A figure dropped back in for re-editing leaves its tool state here for the tool it belongs to.
     const pend = XK.pendingShared && XK.pendingShared.tool === id ? XK.pendingShared : null;
     if (pend) XK.pendingShared = null;
-    return { id, shared: pend ? pend.state : params.get("s") ? decodeState(params.get("s")) : null, values };
+    // A team preset carries one tool's inputs; it only applies to the tool it was made for. It may ride in
+    // the real query (?preset=) or in the hash, and it never touches the visitor's own saved defaults.
+    let preset = null;
+    const presetRaw = params.get("preset") || new URLSearchParams(location.search).get("preset");
+    if (presetRaw && !pend && XK.embed) {
+      const p = XK.embed.presetDecode(presetRaw);
+      if (p && p.tool === id) preset = p;
+    }
+    return { id, shared: pend ? pend.state : preset ? preset.state : params.get("s") ? decodeState(params.get("s")) : null, values, preset: !!preset };
   }
   function badgePage() {
     const page = h("div", { class: "page" }, h("p", { class: "muted loading" }, "Loading\u2026"));
@@ -1818,6 +1842,8 @@
   /** Called by js/ui.js after each result: a settled calculation (1.5 s without change) joins the history. */
   XK.onResult = (r, el) => {
     clearTimeout(histTimer);
+    // Embed mode: every settled result goes to the host page, whether or not anyone touched the form.
+    if (XK.embed.active && activeBody && current && activeBody.contains(el)) XK.embed.emit(current, shareValues(activeBody), XK.embed.resultData(r));
     if (!userTouched || !XK.labMemory) return;
     histTimer = setTimeout(() => {
       if (!activeTool || !activeBody || !activeBody.contains(el)) return;
@@ -1828,6 +1854,17 @@
     }, 1500);
   };
   ["input", "change"].forEach((t) => main.addEventListener(t, (e) => { if (e.isTrusted) userTouched = true; }, true));
+  // A tool that draws its own result page posts no structured result; in embed mode its on-screen summary is sent instead.
+  let embedTimer = null;
+  if (XK.embed.active) ["input", "change"].forEach((t) => main.addEventListener(t, () => {
+    const started = Date.now();
+    clearTimeout(embedTimer);
+    embedTimer = setTimeout(() => {
+      if (!activeBody || !current || XK.embed.lastAt() >= started) return;
+      const summary = resultSummary(activeBody);
+      if (summary) XK.embed.emit(current, shareValues(activeBody), { summary });
+    }, 700);
+  }, true));
 
   function route() {
     // A Magic Link (#key=XOOK-...) restores the profile, then the address bar goes back to the home page.
@@ -1840,7 +1877,7 @@
       });
       return;
     }
-    const { id, shared, values } = parseHash();
+    const { id, shared, values, preset } = parseHash();
     // Only a change of page scrolls; a same-page update (Share link restore, query-only hash) stays put.
     const pageChanged = id !== lastRouteId;
     lastRouteId = id;
@@ -1880,7 +1917,7 @@
     XK.linkParams = values;
     main.innerHTML = "";
     document.body.classList.toggle("is-home", !t);   // the home page gets the white canvas (css/app.css)
-    main.appendChild(t ? toolPage(t, { state: shared, values }) : homePage());
+    main.appendChild(t ? toolPage(t, { state: shared, values, preset }) : homePage());
     main.appendChild(footer());
     document.title = t ? t.title + " · Xook" : "Xook · Free lab calculators and tools";
     virtualPath(t ? t.id + "-calculator" : "");
@@ -1892,7 +1929,8 @@
       prefs.set("recent", recent);
       prefs.set("paletteRecent", XK.commandPalette.pushRecent(prefs.get("paletteRecent", []), t.id));
       main.focus({ preventScroll: true });
-      if (shared || values) history.replaceState(null, "", "#/" + t.id);
+      if (shared || values) history.replaceState(null, "", preset ? location.pathname + XK.embed.withoutParam(location.search, "preset") + "#/" + t.id : "#/" + t.id);
+      if (XK.embed.active) XK.embed.setCredit(t.id);
     }
     renderTubes();
     if (t && values && values.get("try")) loadSampleWhenReady(t.id);
