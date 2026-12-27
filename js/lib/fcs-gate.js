@@ -856,7 +856,25 @@
         { name: "B530-A", stain: "Annexin V FITC", med: 8000, spread: 0.5, noise: 100, decide: (g) => g === "early" || g === "late" },
         { name: "Y585-A", stain: "PI", med: 9000, spread: 0.5, noise: 100, decide: (g) => g === "late" || g === "necro" },
       ] });
+    // A small two-colour tube for a first look: 2,000 events, CD4 FITC and CD8 PE on mutually exclusive T-cell subsets.
+    const quickSpill = { names: ["FITC-A", "PE-A"], matrix: [[1, 0.12], [0.01, 1]] };
+    const quick = simulateTube({ name: "Quick demo (simulated)", seed: 7, events: 2000, debris: 0.06, doublets: 0.04, duration: 30000,
+      cellTypes: (R) => {
+        const u = R.u();
+        if (u < 0.30) return { pop: "T4", fsc: 70000, fscSd: 8000, ssc: 26000, sscSd: 5000 };
+        if (u < 0.45) return { pop: "T8", fsc: 70000, fscSd: 8000, ssc: 26000, sscSd: 5000 };
+        if (u < 0.70) return { pop: "other", fsc: 72000, fscSd: 9000, ssc: 28000, sscSd: 6000 };
+        if (u < 0.85) return { pop: "mono", fsc: 120000, fscSd: 16000, ssc: 55000, sscSd: 12000 };
+        return { pop: "gran", fsc: 100000, fscSd: 14000, ssc: 120000, sscSd: 20000 };
+      },
+      spill: quickSpill,
+      fluors: [
+        { name: "FITC-A", stain: "CD4 FITC", med: 9000, spread: 0.45, noise: 90, decide: (g) => g === "T4" },
+        { name: "PE-A", stain: "CD8 PE", med: 8000, spread: 0.45, noise: 90, decide: (g) => g === "T8" },
+      ] });
     return {
+      quick: { title: "Quick demo: CD4 FITC and CD8 PE (simulated)", note: "Simulated data: 2,000 events with FSC-A, SSC-A, CD4 FITC and CD8 PE, generated in this browser. Not from a real sample.",
+        tubes: [{ name: "Quick demo (simulated)", role: "sample", ds: quick }] },
       pbmc: { title: "Human PBMC immunophenotyping (simulated)", note: "Simulated data: FSC-A, FSC-H, SSC-A, CD3, CD4, CD8 plus a CD4 FMO tube. Not from a real donor.",
         tubes: [
           { name: "PBMC donor A (simulated)", role: "sample", ds: pbmc("PBMC donor A (simulated)", 101, 0.62, 0.3) },

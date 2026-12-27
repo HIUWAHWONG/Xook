@@ -354,6 +354,8 @@
     // Favorites: a quiet outline bookmark (14px); css/app.css tints it blue when on or hovered.
     pin: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6.5 3.5h11v17L12 16.5l-5.5 4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
     link: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    // Load Sample: a four-point spark (monochrome line art).
+    sparkle: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9zM19 3.5v3M17.5 5h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     reset: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     embed: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="m8.5 7.5-4.5 4.5 4.5 4.5M15.5 7.5l4.5 4.5-4.5 4.5M13.5 5.5l-3 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     print: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 9V3.5h10V9M7 17.5H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9.5h14a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-2M7 14h10v6.5H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
@@ -499,6 +501,66 @@
       h("div", { class: "group-head" }, h("h2", { class: "group-title" }, "Workflow chains"), h("span", { class: "group-note" }, "Results hand over to the next tool")),
       h("div", { class: "cards cards-quick" }, O.CHAINS.map((c) => h("a", { class: "tool-card chain-card", href: c.href },
         h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, c.title), h("span", { class: "tool-card-sum" }, c.text))))));
+  }
+
+  /** "Guided Bench Workflows": three compact pills; each opens its first tool and turns on the step bar. */
+  function workflowPills() {
+    const WF = XK.workflows;
+    if (!WF) return null;
+    return h("section", { class: "home-group home-workflows", "aria-label": "Guided Bench Workflows" },
+      h("div", { class: "group-head" }, h("h2", { class: "group-title" }, "Guided Bench Workflows"), h("span", { class: "group-note" }, "A step bar walks you through the tools in order")),
+      h("div", { class: "wf-pills" }, WF.WORKFLOWS.map((w) => {
+        const b = h("button", { type: "button", class: "wf-pill", "data-workflow": w.id, title: w.steps.map((x) => x.label).join(" \u2192 ") },
+          h("span", { class: "wf-pill-title" }, w.title), h("span", { class: "wf-pill-steps" }, w.steps.map((x) => x.label).join(" \u2192 ")));
+        b.addEventListener("click", () => { WF.start(sessionStorage, w.id); location.hash = w.steps[0].href; });
+        return b;
+      })));
+  }
+  /** The slim step bar at the top of a tool page while a workflow is open and this tool is one of its steps. */
+  function workflowBar(toolId) {
+    const WF = XK.workflows;
+    let m = null;
+    try { m = WF ? WF.barModel(sessionStorage, toolId) : null; } catch (e) { m = null; }
+    if (!m) return null;
+    const close = h("button", { type: "button", class: "wf-close", "aria-label": "Close workflow", title: "Close workflow" }, "\u00d7");
+    const bar = h("div", { class: "wf-bar", role: "status", "data-workflow-bar": m.workflow.id },
+      h("span", { class: "wf-bar-name", title: m.workflow.title }, m.workflow.title),
+      h("span", { class: "wf-bar-step" }, "Step " + m.index + " of " + m.total + " \u00b7 " + m.current.label),
+      m.next ? h("a", { class: "wf-next", href: m.next.href }, "Next: " + m.next.label + " \u2192") : h("span", { class: "wf-done" }, "Last step"),
+      close);
+    close.addEventListener("click", () => { WF.dismiss(sessionStorage); bar.remove(); });
+    return bar;
+  }
+  /** "Quick Tour": three cards, about fifteen seconds. Opens from the hero line of the home page. */
+  function quickTour() {
+    const key = XK.onboarding ? XK.onboarding.shortcutLabel(navigator) : "Ctrl+K";
+    const cards = [
+      { t: "Search anything", x: "Press " + key + " from any page to jump to a tool, a recipe or a reagent. The same box also answers a question such as \u201c1x tbst\u201d." },
+      { t: "Hand results over", x: "Active Tubes (top right) keeps a result you saved, and the Send to buttons open the next tool with that value already filled in." },
+      { t: "Move between computers", x: "Open Transfer / Restore on the home page makes a Transfer Key (XOOK-\u2026) for your favorites, presets and lab defaults. No account is needed." },
+    ];
+    let i = 0;
+    const back = h("button", { type: "button", class: "btn qt-back" }, "Back");
+    const nextB = h("button", { type: "button", class: "btn btn-primary qt-next" }, "Next");
+    const close = h("button", { type: "button", class: "qt-close", "aria-label": "Close tour", title: "Close" }, "\u00d7");
+    const title = h("h2", { class: "qt-title", id: "qt-title" }), text = h("p", { class: "qt-text" }), count = h("span", { class: "qt-count" });
+    const dlg = h("div", { class: "qt-card", role: "dialog", "aria-modal": "true", "aria-labelledby": "qt-title" }, close, count, title, text, h("div", { class: "qt-actions" }, back, nextB));
+    const scrim = h("div", { class: "qt-scrim" }, dlg);
+    const done = () => { scrim.remove(); document.removeEventListener("keydown", onKey, true); };
+    function onKey(e) { if (e.key === "Escape") { e.preventDefault(); done(); } }
+    function fill() {
+      count.textContent = (i + 1) + " / " + cards.length;
+      title.textContent = cards[i].t; text.textContent = cards[i].x;
+      back.disabled = i === 0; nextB.textContent = i === cards.length - 1 ? "Done" : "Next";
+    }
+    back.addEventListener("click", () => { if (i > 0) { i--; fill(); } });
+    nextB.addEventListener("click", () => { if (i < cards.length - 1) { i++; fill(); } else done(); });
+    close.addEventListener("click", done);
+    scrim.addEventListener("click", (e) => { if (e.target === scrim) done(); });
+    document.addEventListener("keydown", onKey, true);
+    fill();
+    document.body.appendChild(scrim);
+    nextB.focus();
   }
 
   /**
@@ -749,6 +811,8 @@
       if (walk) sections.push(walk);
       const chains = chainCards();
       if (chains) sections.push(chains);
+      const flows = workflowPills();
+      if (flows) sections.push(flows);
       for (const c of categories()) section(c, tools.filter((t) => t.category === c && !isSuiteRoot(t.id)), catInfo(c).blurb);
     } else if (filter === "fav") {
       section("Favorites", favorites.map(byId).filter(Boolean));
@@ -775,6 +839,7 @@
         // The count is the real length of the manifest, so it can never drift from the tool list.
         h("div", { class: "hero-line" },
           h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools for flow cytometry, molecular cloning, and bench math."),
+          !q && filter === "all" ? (() => { const b = h("button", { type: "button", class: "hero-tour", title: "A 15-second tour: search, hand-offs and Transfer Key" }, "Quick Tour"); b.addEventListener("click", quickTour); return b; })() : null,
           // Only on an unfiltered, unsearched home page.
           !q && filter === "all" ? updateCapsule() : null),
         !q && filter === "all" && XK.labMemoryUI ? XK.labMemoryUI.metaBar() : null),
@@ -806,12 +871,14 @@
     const actions = h("div", { class: "tool-actions" },
       favButton(t.id, true),
       actionBtn(ICON.link, "Copy Result & Link", "Copy the result and a link that reopens this tool with your current inputs", () => copyLink(t, body), "copy-link"),
+      XK.samples && XK.samples.has(t.id) ? actionBtn(ICON.sparkle, "Load Sample", "Fill this tool with a ready-made example so you can see a result right away", () => { renderTool(t, body, XK.samples.linkFor(t.id)); }, "load-sample") : null,
       t.remember === false ? null : actionBtn(ICON.reset, "Reset", "Restore the default inputs", () => { prefs.del("inputs." + t.id); if (XK.sessionDraft) XK.sessionDraft.clear(t.id); renderTool(t, body, null); toast("Inputs reset"); }),
       actionBtn(ICON.print, "Print", "Print or save as PDF", () => window.print()),
       actionBtn(ICON.embed, "Embed", "Copy an <iframe> snippet that shows this calculator on another page", () => copyEmbed(t)));
     const related = tools.filter((x) => x.category === t.category && x.id !== t.id).slice(0, 4);
     const page = h("div", { class: "page tool" },
       h("a", { class: "back", href: "#/" }, h("span", { class: "back-chev", "aria-hidden": "true" }, "\u2039"), h("span", null, "All tools")),
+      workflowBar(t.id),
       h("header", { class: "tool-head" }, pageArt(t), tile(t), h("div", { class: "tool-head-text" }, h("div", { class: "crumb" }, t.category), h("h1", null, t.title), h("p", { class: "lead" }, t.summary)), actions),
       suiteBanner(t),
       body,
@@ -905,7 +972,7 @@
     // The packed form of this release is keyed by label; an older link was positional.
     const packed = shared && !Array.isArray(shared.v) && shared.f && typeof shared.f === "object" ? shared : null;
     let sharedHit = false;
-    const presetNote = link && link.preset ? "Loaded shared lab preset \u2014 inputs are ready to run." : null;
+    const presetNote = link && link.preset ? "Loaded shared lab preset \u2014 inputs are ready to run." : (link && link.note) || null;
     if (packed && !piping) sharedHit = applyShared(body, packed);
     if (t.remember === false) {
       if (sharedHit) announceShared(body, presetNote);
@@ -917,7 +984,7 @@
     if (sharedHit) announceShared(body, presetNote);
     else if (legacy && restored) toast("Opened with shared inputs");
     // Named values are applied last and win: they are what the sender actually typed.
-    if (link && link.values && applyParams(fields, link.values)) toast("Opened with shared values");
+    if (link && link.values && applyParams(fields, link.values)) toast(link.note || "Opened with shared values");
     let timer = null;
     const save = () => { clearTimeout(timer); timer = setTimeout(() => prefs.set("inputs." + t.id, readState(fieldsOf(body))), 250); };
     body.addEventListener("input", save);
@@ -1712,6 +1779,8 @@
     b.addEventListener("click", () => copyValueLink(t, body));
     return b;
   });
+  // The method attribution strip under a result (js/lib/method-strip.js decides which tools have one).
+  XK.resultStrips.push((r) => (activeTool && XK.methodStrip ? XK.methodStrip.row(activeTool.id, r) : null));
   // Printable bench card and consumables list, for the recipe tools only (js/lib/bench-bom.js decides which).
   XK.resultExtras.push((r) => (activeTool && XK.benchBom ? XK.benchBom.row(activeTool.id, activeTool.title, r) : null));
 

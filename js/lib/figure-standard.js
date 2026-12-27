@@ -38,8 +38,12 @@
   let memoryOff = false;
 
   /** The tokens to apply right now, or null (no pass, switch off). Includes `org` for the badge. */
+  /** The local demo (js/lib/demo-profile.js) stands in for a pass only when no real pass is active. It is not signed. */
+  function demoPass() {
+    return XK.demoProfile && XK.demoProfile.standardOn() ? { org: "Demo Lab (local demo)", standard: DEFAULT_STANDARD, demo: true } : null;
+  }
   function current() {
-    const a = XK.labAuth && XK.labAuth.active();
+    const a = (XK.labAuth && XK.labAuth.active()) || demoPass();
     if (!a || memoryOff || !enabled()) return null;
     return Object.assign(resolve(a.standard), { org: a.org });
   }
@@ -71,12 +75,12 @@
 
   /** The "Lab Standard Active: {org}" switch for the Style drawer. `h` is XK.ui.h; onToggle runs after a change. */
   function badge(h, onToggle) {
-    const tok = current(), a = XK.labAuth && XK.labAuth.active();
+    const tok = current(), a = (XK.labAuth && XK.labAuth.active()) || demoPass();
     if (!a) return null;
     const box = h("input", { type: "checkbox", "data-no-remember": "", "aria-label": "Apply the lab figure standard" });
     box.checked = !!tok;
     box.addEventListener("change", () => { setEnabled(box.checked); if (onToggle) onToggle(); });
-    const label = h("label", { class: "fig-check lab-std-badge", title: "Lab Pass from " + a.org + ". Switch off to export with Xook's default style." },
+    const label = h("label", { class: "fig-check lab-std-badge", title: (a.demo ? "Local demo standard (not a Lab Pass). Reset it in Lab Key & Backup. " : "Lab Pass from " + a.org + ". ") + "Switch off to export with Xook's default style." },
       box, "Lab Standard Active: ", h("b", null, a.org));
     return label;
   }

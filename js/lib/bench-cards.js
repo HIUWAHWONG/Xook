@@ -303,6 +303,6 @@
     return h("div", { class: "bench-cards" }, method, faq);
   }
 
-  XK.benchCards = { DATA, IDS, has, plain, faqFor, staticHtml, render, VERIFIED, UNBENCHED };
+  XK.benchCards = { DATA, IDS, has, plain, faqFor, staticHtml, render, refHtml, VERIFIED, UNBENCHED };
   if (typeof module === "object" && module.exports) module.exports = XK.benchCards;
 })(typeof globalThis !== "undefined" ? globalThis : this);

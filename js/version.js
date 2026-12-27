@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.20.0";
+  root.XK.version = "7.21.0";
   root.XK.updates = [
+    {
+      "version": "7.21.0",
+      "date": "2026-12-27",
+      "title": "Load Sample and method strip",
+      "text": "adds a visible Method line with a Formula & Citation drawer under the result of the core calculators, a Load Sample button for the…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.20.0",
       "date": "2026-12-27",
@@ -53,14 +60,7 @@
       "title": "Lab Key & Backup",
       "text": "keeps your lab defaults, favorites and saved presets in this browser only, and moves them to another device with a Sync Key, a Magic Link…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.13.0",
-      "date": "2026-12-27",
-      "title": "Bench Guardrail Banner",
-      "text": "gives every warning in Xook one look: rose blockers that lock Copy and Save until fixed, amber bench warnings with a one-click fix (scale…",
-      "href": "#/pcr-mix"
     }
   ];
-  root.XK.recentTools = ["solution-dilution","barplot"];
+  root.XK.recentTools = ["solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

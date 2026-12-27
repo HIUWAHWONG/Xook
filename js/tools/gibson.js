@@ -86,7 +86,7 @@
           + "Forward " + fwdPrimer.length + " nt, annealing Tm " + fwdTm.toFixed(1) + " C; "
           + "reverse " + revPrimer.length + " nt, annealing Tm " + revTm.toFixed(1) + " C.");
         if (fEl) outBox.appendChild(fEl);
-        const mRow = XK.methodsCite.row();
+        const mRow = XK.methodsCite.row("gibson");
         mRow.set(() => XK.methodsCite.build((cite) => [
           "Primers for overlap-based isothermal assembly " + cite("gibson") + " were designed in silico: each primer carries a " + ol + " nt homology arm to the neighbouring vector sequence followed by a " + al
             + " nt insert-specific annealing region (forward " + fwdPrimer.length + " nt, reverse " + revPrimer.length + " nt). Annealing-region melting temperatures were calculated with nearest-neighbour thermodynamics "

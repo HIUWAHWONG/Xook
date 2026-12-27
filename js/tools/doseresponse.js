@@ -34,7 +34,7 @@
       const stage = h("div", { class: "fig-stage" });
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });
-      const methodsRow = XK.methodsCite.row();
+      const methodsRow = XK.methodsCite.row("doseresponse");
       let source = null;   // for Source Data (.csv) and Copy Legend
 
       // A dose column and one response column per compound; a repeated dose row is a replicate.
