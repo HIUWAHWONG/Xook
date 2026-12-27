@@ -36,10 +36,10 @@ ${glyphTight("g")}
 `;
 }
 
-// Inline header mark (30px tile, white with a hairline, tight padding). Colours come from the .bm-* classes in css/app.css so one string serves both themes.
+// Inline header mark (40px tile, white with a hairline, tight padding). Colours come from the .bm-* classes in css/app.css so one string serves both themes.
 // Glyph scale 20/256 maps the 128..384 span onto 6..26 of the 32 box.
 export function inlineMark() {
-  return `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmg" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="26" y2="0"><stop class="bm-a" offset="0" stop-color="${LIGHT.a}"/><stop class="bm-b" offset="1" stop-color="${LIGHT.b}"/></linearGradient></defs><rect class="bm-bg" x=".5" y=".5" width="31" height="31" rx="7.5" fill="${LIGHT.bg}" stroke="${LIGHT.border}"/><g transform="translate(-4 -4) scale(.078125)">${glyph("bmg")}</g></svg>`;
+  return `<svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true" focusable="false"><defs><linearGradient id="bmg" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="26" y2="0"><stop class="bm-a" offset="0" stop-color="${LIGHT.a}"/><stop class="bm-b" offset="1" stop-color="${LIGHT.b}"/></linearGradient></defs><rect class="bm-bg" x=".5" y=".5" width="31" height="31" rx="7.5" fill="${LIGHT.bg}" stroke="${LIGHT.border}"/><g transform="translate(-4 -2.4) scale(.078125)">${glyph("bmg")}</g></svg>`;
 }
 
 // A standalone square asset: full-bleed light background, glyph centred and scaled so its farthest point sits `fill` of half the side from the centre.
