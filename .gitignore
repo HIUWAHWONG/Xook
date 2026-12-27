@@ -8,3 +8,4 @@ node_modules
 *private*.jwk
 *master-key*
 *.pem
+node_modules_pw
