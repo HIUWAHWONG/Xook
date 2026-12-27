@@ -340,6 +340,7 @@
       return;
     }
     XK.lastResult = { r, el };   // read by the header "Copy Result & Link" button
+    if (XK.onResult) XK.onResult(r, el);   // Lab Memory: settled calculations join the history
     // Guardrails take the fixed slot at the top of the result, so a warning never moves the inputs under the cursor.
     const aEl = benchAlerts(r.alerts); if (aEl) el.appendChild(aEl);
     const lines = [];

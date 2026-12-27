@@ -1,0 +1,224 @@
+/*
+ * Xook - Lab Memory interface: the home metadata strip, the two sidebar ghost buttons and the two drawers
+ * (Lab Key & Backup, Calculation History). All state lives in XK.labMemory (js/lib/lab-memory.js).
+ * Icons are 14px monochrome line art (stroke = currentColor); nothing here sends data anywhere.
+ */
+(function (root) {
+  "use strict";
+  const XK = (root.XK = root.XK || {});
+  const LM = () => XK.labMemory;
+  const h = (...a) => XK.ui.h(...a);
+
+  const svg = (d) => '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + "</svg>";
+  const ICON = {
+    shield: svg('<path d="M8 1.8 13 3.6v4c0 3-2 5.2-5 6.6-3-1.4-5-3.6-5-6.6v-4z"/><path d="m5.8 8 1.6 1.6L10.4 6.6"/>'),
+    key: svg('<circle cx="5" cy="10.8" r="2.7"/><path d="m7 8.9 6-6M10.6 5.4l1.8 1.8M12.2 3.8l1.4 1.4"/>'),
+    clock: svg('<circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.3 1.5"/>'),
+    close: svg('<path d="m4 4 8 8M12 4l-8 8"/>'),
+  };
+  const icon = (name) => h("span", { class: "lm-ico", "aria-hidden": "true", html: ICON[name] });
+
+  // ---------- entry points ----------
+  /** One quiet line under the hero subtitle. */
+  function metaBar() {
+    const n = LM().presetCount() + LM().getFavorites().length;
+    const btn = h("button", { type: "button", class: "lm-meta-btn", title: "Back up or move your lab profile to another device" },
+      icon("key"), "Sync Key" + (n ? " \u00b7 " + n + " saved" : " / Restore"));
+    btn.addEventListener("click", () => openKeyDrawer());
+    return h("p", { class: "lm-meta" }, icon("shield"), h("span", null, "Browser-local \u00b7 No account required"),
+      h("span", { class: "lm-sep", "aria-hidden": "true" }, "\u00b7"), btn);
+  }
+  /** Two borderless buttons for the bottom of the sidebar. */
+  function sidebarButtons() {
+    const key = h("button", { type: "button", class: "lm-ghost lm-key-btn" }, icon("key"), "Lab Key");
+    const dot = h("span", { class: "lm-dot", "aria-hidden": "true", hidden: true });
+    const hist = h("button", { type: "button", class: "lm-ghost lm-hist-btn" }, icon("clock"), "History", dot);
+    key.addEventListener("click", () => openKeyDrawer());
+    hist.addEventListener("click", () => openHistoryDrawer());
+    const sync = () => { dot.hidden = !LM().getHistory().length; };
+    sync(); LM().onChange(sync);
+    return h("div", { class: "lm-ghost-row" }, key, hist);
+  }
+
+  // ---------- drawer shell ----------
+  let open = null;
+  function closeDrawer() {
+    if (!open) return;
+    const o = open; open = null;
+    o.scrim.remove(); o.panel.remove(); document.removeEventListener("keydown", o.onKey, true);
+    if (o.prev && o.prev.focus) o.prev.focus();
+  }
+  function drawer(title, build) {
+    closeDrawer();
+    const prev = document.activeElement;
+    const x = h("button", { type: "button", class: "lm-x", "aria-label": "Close", title: "Close (Esc)" }, icon("close"));
+    const body = h("div", { class: "lm-body" });
+    const panel = h("aside", { class: "lm-drawer", role: "dialog", "aria-modal": "true", "aria-label": title },
+      h("div", { class: "lm-head" }, h("b", null, title), x), body);
+    const scrim = h("div", { class: "lm-scrim" });
+    const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); closeDrawer(); } };
+    document.addEventListener("keydown", onKey, true);
+    scrim.addEventListener("click", closeDrawer); x.addEventListener("click", closeDrawer);
+    document.body.append(scrim, panel);
+    open = { scrim, panel, onKey, prev };
+    build(body);
+    x.focus();
+  }
+  const say = (m) => { if (XK.toast) XK.toast(m); };
+  function flash(btn, text) {
+    const was = btn.textContent;
+    btn.textContent = text; btn.classList.add("is-ok");
+    setTimeout(() => { btn.textContent = was; btn.classList.remove("is-ok"); }, 1600);
+  }
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+      const ta = h("textarea", { style: "position:fixed;opacity:0" }, t);
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      ta.remove(); return ok;
+    }
+  }
+
+  // ---------- Lab Key & Backup ----------
+  function openKeyDrawer(startTab) {
+    drawer("Lab Key & Backup", (body) => {
+      const tabBar = h("div", { class: "lm-tabs", role: "tablist" });
+      const panes = {};
+      const tabs = {};
+      const select = (id) => {
+        Object.keys(panes).forEach((k) => { panes[k].hidden = k !== id; tabs[k].setAttribute("aria-selected", k === id ? "true" : "false"); tabs[k].classList.toggle("is-on", k === id); });
+      };
+      [["backup", "Backup & Sync"], ["restore", "Restore & Import"]].forEach(([id, label]) => {
+        tabs[id] = h("button", { type: "button", role: "tab", class: "lm-tab" }, label);
+        tabs[id].addEventListener("click", () => select(id));
+        tabBar.appendChild(tabs[id]);
+      });
+      panes.backup = backupPane(); panes.restore = restorePane();
+      body.append(tabBar, panes.backup, panes.restore,
+        h("p", { class: "lm-trust" }, icon("shield"), "100% browser-local. Your profile and keys are encoded locally and never sent to a server."));
+      select(startTab === "restore" ? "restore" : "backup");
+    });
+  }
+
+  function backupPane() {
+    const err = h("p", { class: "lm-msg is-err", role: "alert", hidden: true });
+    const key = async () => LM().encodeLabKey();
+    const copyKey = h("button", { type: "button", class: "lm-btn is-primary" }, "Copy Sync Key");
+    const copyLink = h("button", { type: "button", class: "lm-btn" }, "Copy Magic Link");
+    copyKey.addEventListener("click", async () => flash(copyKey, (await copyText(await key())) ? "Copied!" : "Copy failed"));
+    copyLink.addEventListener("click", async () => flash(copyLink, (await copyText(LM().magicLink(await key()))) ? "Copied!" : "Copy failed"));
+
+    const email = h("input", { type: "email", class: "lm-input", placeholder: "you@lab.org", autocomplete: "email", "aria-label": "Backup e-mail address", value: LM().getPrefs().backupEmail || "" });
+    const send = h("button", { type: "button", class: "lm-btn" }, "Email Key");
+    send.addEventListener("click", async () => {
+      err.hidden = true;
+      const v = email.value.trim();
+      if (!LM().isEmail(v)) { err.textContent = "Enter a valid e-mail address."; err.hidden = false; return; }
+      LM().setPref("backupEmail", v);
+      const k = await key();
+      location.href = LM().mailtoDraft(v, k, LM().magicLink(k));
+    });
+    const dl = h("button", { type: "button", class: "lm-btn" }, "Download .json Backup");
+    dl.addEventListener("click", () => {
+      const url = URL.createObjectURL(new Blob([LM().backupText()], { type: "application/json" }));
+      const a = h("a", { href: url, download: LM().backupName() });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      flash(dl, "Downloaded");
+    });
+    return h("div", { class: "lm-pane" },
+      h("section", { class: "lm-sec" }, h("h3", null, "Quick transfer"),
+        h("p", { class: "lm-help" }, "Carries your lab defaults, favorites and saved presets to another browser."),
+        h("div", { class: "lm-row" }, copyKey, copyLink),
+        h("div", { class: "lm-row lm-mail" }, email, send), err),
+      h("section", { class: "lm-sec" }, h("h3", null, "Permanent file archive"),
+        h("p", { class: "lm-help" }, "Also includes your calculation history."), h("div", { class: "lm-row" }, dl)));
+  }
+
+  function restorePane() {
+    const msg = h("p", { class: "lm-msg", role: "status", hidden: true });
+    const show = (text, bad) => { msg.textContent = text; msg.hidden = false; msg.classList.toggle("is-err", !!bad); msg.setAttribute("role", bad ? "alert" : "status"); };
+    const done = (res) => {
+      if (!res.ok) return show(res.error, true);
+      if (XK.reloadFavorites) XK.reloadFavorites();
+      show("Lab profile restored.", false); say("Lab profile restored");
+    };
+    const input = h("input", { type: "text", class: "lm-input", placeholder: "XOOK-\u2026 or a Magic Link", autocomplete: "off", spellcheck: "false", "aria-label": "Sync Key or Magic Link" });
+    const apply = h("button", { type: "button", class: "lm-btn is-primary" }, "Apply Key");
+    const go = async () => { if (!input.value.trim()) return show("Paste a Sync Key or Magic Link first.", true); done(await LM().applyKey(input.value)); };
+    apply.addEventListener("click", go);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+    const file = h("input", { type: "file", accept: ".json,application/json", hidden: true, "aria-label": "Upload a Xook .json backup" });
+    const read = (f) => {
+      if (!f) return;
+      if (f.size > 262144) return show("That file is too large to be a Xook profile.", true);
+      const r = new FileReader();
+      r.onload = () => done(LM().importJsonText(String(r.result)));
+      r.onerror = () => show("The file could not be read.", true);
+      r.readAsText(f);
+    };
+    file.addEventListener("change", () => { read(file.files[0]); file.value = ""; });
+    const drop = h("button", { type: "button", class: "lm-drop" }, "Choose a .json backup, or drop it here");
+    drop.addEventListener("click", () => file.click());
+    ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("is-over"); }));
+    ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("is-over"); }));
+    drop.addEventListener("drop", (e) => read(e.dataTransfer && e.dataTransfer.files[0]));
+    return h("div", { class: "lm-pane" },
+      h("section", { class: "lm-sec" }, h("h3", null, "Paste Sync Key or Magic URL"), h("div", { class: "lm-row lm-mail" }, input, apply)),
+      h("section", { class: "lm-sec" }, h("h3", null, "Upload .json file"), drop, file), msg);
+  }
+
+  // ---------- Calculation History ----------
+  const ago = (ts) => {
+    const s = Math.max(0, (Date.now() - ts) / 1000);
+    if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + " min ago";
+    if (s < 86400) return Math.floor(s / 3600) + " h ago"; return Math.floor(s / 86400) + " d ago";
+  };
+  function openHistoryDrawer() {
+    drawer("Calculation History", (body) => {
+      const render = () => {
+        body.textContent = "";
+        const slug = XK.currentTool ? XK.currentTool() : "";
+        if (slug && XK.captureInputs) body.appendChild(presetSection(slug, render));
+        const hist = LM().getHistory();
+        const sec = h("section", { class: "lm-sec" }, h("h3", null, "Last " + LM().MAX_HISTORY + " calculations"));
+        if (!hist.length) sec.appendChild(h("p", { class: "lm-help" }, "Nothing yet. Completed calculations appear here, in this browser only."));
+        hist.forEach((e) => {
+          const b = h("button", { type: "button", class: "lm-item", title: "Restore these inputs" },
+            h("span", { class: "lm-item-t" }, e.title || e.slug), h("span", { class: "lm-item-s" }, e.summary || ""), h("span", { class: "lm-item-a" }, ago(e.timestamp)));
+          b.addEventListener("click", () => { closeDrawer(); XK.restoreInputs && XK.restoreInputs(e.slug, e.inputs); });
+          sec.appendChild(b);
+        });
+        if (hist.length) {
+          const clr = h("button", { type: "button", class: "lm-btn" }, "Clear history");
+          clr.addEventListener("click", () => { LM().clearHistory(); render(); });
+          sec.appendChild(h("div", { class: "lm-row" }, clr));
+        }
+        body.append(sec, h("p", { class: "lm-trust" }, icon("shield"), "Stored only in this browser. History is not part of a Sync Key; the .json backup includes it."));
+      };
+      render();
+    });
+  }
+  function presetSection(slug, rerender) {
+    const name = h("input", { type: "text", class: "lm-input", maxlength: "60", placeholder: "Preset name, e.g. 20 \u00b5L Taq PCR", "aria-label": "Preset name" });
+    const save = h("button", { type: "button", class: "lm-btn is-primary" }, "Save preset");
+    const msg = h("p", { class: "lm-msg is-err", role: "alert", hidden: true });
+    save.addEventListener("click", () => {
+      const r = LM().savePreset(slug, name.value, XK.captureInputs());
+      if (!r.ok) { msg.textContent = r.error; msg.hidden = false; return; }
+      say("Preset saved"); rerender();
+    });
+    const sec = h("section", { class: "lm-sec" }, h("h3", null, "Presets for this tool"),
+      h("div", { class: "lm-row lm-mail" }, name, save), msg);
+    LM().getPresets(slug).forEach((p) => {
+      const use = h("button", { type: "button", class: "lm-item", title: "Apply this preset" }, h("span", { class: "lm-item-t" }, p.name));
+      use.addEventListener("click", () => { closeDrawer(); XK.restoreInputs && XK.restoreInputs(slug, p.inputs); });
+      const del = h("button", { type: "button", class: "lm-x", "aria-label": "Delete preset " + p.name, title: "Delete" }, icon("close"));
+      del.addEventListener("click", () => { LM().deletePreset(slug, p.name); rerender(); });
+      sec.appendChild(h("div", { class: "lm-preset" }, use, del));
+    });
+    return sec;
+  }
+
+  XK.labMemoryUI = { metaBar, sidebarButtons, openKeyDrawer, openHistoryDrawer, closeDrawer };
+})(typeof globalThis !== "undefined" ? globalThis : this);

@@ -58,5 +58,5 @@ test("lock disables export buttons and unlock restores them", () => {
 });
 test("the renderer carries the three tier colours in the stylesheet", () => {
   const css = fs.readFileSync(path.join(__dirname, "..", "css/app.css"), "utf8");
-  for (const c of ["#fff1f2", "#fecdd3", "#be123c", "#fffbeb", "#fde68a", "#b45309", "#eff6ff", "#bfdbfe", "#1d4ed8"]) assert.ok(css.includes(c), c);
+  for (const c of ["#fff1f2", "#fecdd3", "#be123c", "#fffbeb", "#fde68a", "#b45309", "#f8fafc", "#e2e8f0", "#475569"]) assert.ok(css.includes(c), c);
 });
