@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.14.0 (2026-12-27)
+
+- [Lab Key &amp; Backup](#/solution-dilution) keeps your lab defaults, favorites and saved presets in this browser only, and moves them to another device with a Sync Key, a Magic Link, an e-mail draft or a .json file; a History drawer restores recent calculations and saves named presets, and warning banners now share one quieter look.
+
 ## 7.13.0 (2026-12-27)
 
 - [Bench Guardrail Banner](#/pcr-mix) gives every warning in Xook one look: rose blockers that lock Copy and Save until fixed, amber bench warnings with a one-click fix (scale the reaction, apply N + 1 overage, reduce &micro;g or switch to a thicker gel) and blue notes for clean-ups the tool did for you, shown at the top of the result and capped at three.

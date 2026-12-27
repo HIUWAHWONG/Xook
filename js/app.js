@@ -421,6 +421,7 @@
     h("div", { class: "search-box" }, search, clear, moreBtn),
     installBtn,
     nav,
+    XK.labMemoryUI ? XK.labMemoryUI.sidebarButtons() : null,
     h("div", { class: "sidebar-foot" },
       h("a", { href: (XK.root || "") + "guides.html" }, "Guides"),
       h("a", { href: REPO, target: "_blank", rel: "noopener" }, "GitHub"),
@@ -755,7 +756,8 @@
         h("div", { class: "hero-line" },
           h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools for flow cytometry, molecular cloning, and bench math."),
           // Only on an unfiltered, unsearched home page.
-          !q && filter === "all" ? updateCapsule() : null)),
+          !q && filter === "all" ? updateCapsule() : null),
+        !q && filter === "all" && XK.labMemoryUI ? XK.labMemoryUI.metaBar() : null),
       chips,
       sections.length ? sections : h("p", { class: "muted" }, "No tool matches “" + q + "”."),
       !q && filter === "all" ? h("aside", { class: "support-banner", "aria-label": "Support Xook" },
@@ -1790,7 +1792,41 @@
     setTimeout(look, 0);
   }
 
+  // ---------- Lab Memory hooks: capture, restore and history recording ----------
+  let userTouched = false;   // history records only what a person actually did on this page, not a remembered refill
+  let histTimer = null;
+  XK.captureInputs = () => (activeBody ? shareValues(activeBody) : {});
+  XK.restoreInputs = (slug, inputs) => {
+    const packed = XK.share.pack(inputs || {}, []).s;
+    const hash = "#/" + slug + (packed ? "?s=" + packed : "");
+    if (location.hash === hash) route(); else location.hash = hash;
+  };
+  XK.reloadFavorites = () => { favorites = prefs.get("favorites", []).filter(byId); renderNav(); };
+  /** Called by js/ui.js after each result: a settled calculation (1.5 s without change) joins the history. */
+  XK.onResult = (r, el) => {
+    clearTimeout(histTimer);
+    if (!userTouched || !XK.labMemory) return;
+    histTimer = setTimeout(() => {
+      if (!activeTool || !activeBody || !activeBody.contains(el)) return;
+      const head = r && r.primary;
+      const val = head ? String(head.value instanceof Node ? head.value.textContent : head.value).trim() : "";
+      if (!val) return;
+      XK.labMemory.recordCalc({ slug: current || activeTool.id, title: activeTool.title, inputs: shareValues(activeBody), summary: String(head.label).trim() + ": " + val });
+    }, 1500);
+  };
+  ["input", "change"].forEach((t) => main.addEventListener(t, (e) => { if (e.isTrusted) userTouched = true; }, true));
+
   function route() {
+    // A Magic Link (#key=XOOK-...) restores the profile, then the address bar goes back to the home page.
+    const magicKey = XK.labMemory ? XK.labMemory.keyFromHash(location.hash) : "";
+    if (magicKey) {
+      history.replaceState(null, "", location.pathname + location.search + "#/");
+      XK.labMemory.applyKey(magicKey).then((res) => {
+        if (res.ok) { XK.reloadFavorites(); toast("Lab profile restored from key"); } else toast(res.error);
+        route();
+      });
+      return;
+    }
     const { id, shared, values } = parseHash();
     // Only a change of page scrolls; a same-page update (Share link restore, query-only hash) stays put.
     const pageChanged = id !== lastRouteId;
@@ -1822,6 +1858,8 @@
     // A chain of Send to hops belongs to the tool it ended on; any other page ends it.
     if (XK.pipe) XK.pipe.settleChain(t ? t.id : "");
     if (t) markSeen(t.id);
+    if (t && XK.labMemory) XK.labMemory.recordVisit(t.id);
+    userTouched = false;
     activeTool = null; activeBody = null;
     // A tool that carries more state than its fields - a graph, a layout - reads its own parameter
     // here. The address bar is tidied up at the end of this function and a tool loaded on demand

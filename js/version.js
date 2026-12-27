@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.13.0";
+  root.XK.version = "7.14.0";
   root.XK.updates = [
+    {
+      "version": "7.14.0",
+      "date": "2026-12-27",
+      "title": "Lab Key & Backup",
+      "text": "keeps your lab defaults, favorites and saved presets in this browser only, and moves them to another device with a Sync Key, a Magic Link…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.13.0",
       "date": "2026-12-27",
@@ -53,14 +60,7 @@
       "title": "Flow Cytometry Suite",
       "text": "The now has a toggleable Spillover Spreading (SSM) heatmap in the Panel & Spillover view, drawn from the panel's own spillover matrix as a…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.6.0",
-      "date": "2026-12-24",
-      "title": "qPCR fold change calculator",
-      "text": "The now takes one to three reference genes (geometric-mean normalisation with a geNorm-style stability M), an optional Pfaffl…",
-      "href": "#/qpcr"
     }
   ];
-  root.XK.recentTools = ["pcr-mix","solution-dilution"];
+  root.XK.recentTools = ["solution-dilution","pcr-mix"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
