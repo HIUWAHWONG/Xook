@@ -245,7 +245,33 @@
     drop.addEventListener("drop", (e) => read(e.dataTransfer && e.dataTransfer.files[0]));
     return h("div", { class: "lm-pane" },
       h("section", { class: "lm-sec" }, h("h3", null, "Paste Sync Key or Magic URL"), h("div", { class: "lm-row lm-mail" }, input, apply)),
-      h("section", { class: "lm-sec" }, h("h3", null, "Upload .json file"), drop, file), msg);
+      h("section", { class: "lm-sec" }, h("h3", null, "Upload .json file"), drop, file),
+      demoSection(show), msg);
+  }
+
+  /** Load Demo Lab Profile / reset: sample lab defaults, favorites, presets and a local demo figure standard. */
+  function demoSection(show) {
+    const D = XK.demoProfile;
+    if (!D) return null;
+    const demo = D.create(LM(), root.localStorage);
+    const load = h("button", { type: "button", class: "lm-btn is-primary" }, "Load Demo Lab Profile");
+    const reset = h("button", { type: "button", class: "lm-btn" }, "Reset demo");
+    const sync = () => { load.hidden = demo.isOn(); reset.hidden = !demo.isOn(); };
+    load.addEventListener("click", () => {
+      const r = demo.load();
+      if (!r.ok) return show(r.error, true);
+      if (XK.reloadFavorites) XK.reloadFavorites();
+      refresh(); sync(); show("Demo lab profile loaded: 3 favorites, 2 saved presets and the demo figure standard. Open any plot and look at its Style drawer.", false);
+    });
+    reset.addEventListener("click", () => {
+      demo.reset();
+      if (XK.reloadFavorites) XK.reloadFavorites();
+      refresh(); sync(); show("Demo removed. Your own favorites, presets and defaults were not touched.", false);
+    });
+    sync();
+    return h("section", { class: "lm-sec", "data-demo-profile": "" }, h("h3", null, "Try a demo lab profile"),
+      h("p", { class: "lm-help" }, "Adds sample lab defaults, three favorites, two saved presets and a local demo figure standard (Arial, Okabe-Ito colours, 300 dpi). It is not a Lab Pass and nothing in it is signed. Reset removes only what it added."),
+      h("div", { class: "lm-row" }, load, reset));
   }
 
   // ---------- Calculation History ----------

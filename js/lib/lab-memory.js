@@ -135,6 +135,8 @@
     const ls = store();
     try { const v = JSON.parse((ls && ls.getItem(FAV_KEY)) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, 200) : []; } catch (e) { return []; }
   }
+  /** Take the given tool ids out of the favorites (used to undo the demo profile). */
+  function removeFavorites(ids) { const drop = new Set(ids); return setFavorites(getFavorites().filter((f) => !drop.has(f))); }
   function setFavorites(list) {
     const ls = store();
     try { if (ls) ls.setItem(FAV_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
@@ -313,7 +315,7 @@
   }
 
   XK.labMemory = { KEY, MAX_BYTES, MAX_HISTORY, MAX_RECENT, PREFIX, isEmail, getPrefs, setPref, recordVisit, getRecent,
-    recordCalc, getHistory, clearHistory, savePreset, deletePreset, getPresets, presetCount, getFavorites, profile, merge,
+    recordCalc, getHistory, clearHistory, savePreset, deletePreset, getPresets, presetCount, getFavorites, removeFavorites, profile, merge,
     encodeLabKey, decodeLabKey, applyKey, importJsonText, backupName, backupText, magicLink, keyFromHash, mailtoDraft,
     onChange, cleanInputs, normalise };
 })(typeof globalThis !== "undefined" ? globalThis : this);

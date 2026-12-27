@@ -503,6 +503,66 @@
         h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, c.title), h("span", { class: "tool-card-sum" }, c.text))))));
   }
 
+  /** "Guided Bench Workflows": three compact pills; each opens its first tool and turns on the step bar. */
+  function workflowPills() {
+    const WF = XK.workflows;
+    if (!WF) return null;
+    return h("section", { class: "home-group home-workflows", "aria-label": "Guided Bench Workflows" },
+      h("div", { class: "group-head" }, h("h2", { class: "group-title" }, "Guided Bench Workflows"), h("span", { class: "group-note" }, "A step bar walks you through the tools in order")),
+      h("div", { class: "wf-pills" }, WF.WORKFLOWS.map((w) => {
+        const b = h("button", { type: "button", class: "wf-pill", "data-workflow": w.id, title: w.steps.map((x) => x.label).join(" \u2192 ") },
+          h("span", { class: "wf-pill-title" }, w.title), h("span", { class: "wf-pill-steps" }, w.steps.map((x) => x.label).join(" \u2192 ")));
+        b.addEventListener("click", () => { WF.start(sessionStorage, w.id); location.hash = w.steps[0].href; });
+        return b;
+      })));
+  }
+  /** The slim step bar at the top of a tool page while a workflow is open and this tool is one of its steps. */
+  function workflowBar(toolId) {
+    const WF = XK.workflows;
+    let m = null;
+    try { m = WF ? WF.barModel(sessionStorage, toolId) : null; } catch (e) { m = null; }
+    if (!m) return null;
+    const close = h("button", { type: "button", class: "wf-close", "aria-label": "Close workflow", title: "Close workflow" }, "\u00d7");
+    const bar = h("div", { class: "wf-bar", role: "status", "data-workflow-bar": m.workflow.id },
+      h("span", { class: "wf-bar-name", title: m.workflow.title }, m.workflow.title),
+      h("span", { class: "wf-bar-step" }, "Step " + m.index + " of " + m.total + " \u00b7 " + m.current.label),
+      m.next ? h("a", { class: "wf-next", href: m.next.href }, "Next: " + m.next.label + " \u2192") : h("span", { class: "wf-done" }, "Last step"),
+      close);
+    close.addEventListener("click", () => { WF.dismiss(sessionStorage); bar.remove(); });
+    return bar;
+  }
+  /** "Quick Tour": three cards, about fifteen seconds. Opens from the hero line of the home page. */
+  function quickTour() {
+    const key = XK.onboarding ? XK.onboarding.shortcutLabel(navigator) : "Ctrl+K";
+    const cards = [
+      { t: "Search anything", x: "Press " + key + " from any page to jump to a tool, a recipe or a reagent. The same box also answers a question such as \u201c1x tbst\u201d." },
+      { t: "Hand results over", x: "Active Tubes (top right) keeps a result you saved, and the Send to buttons open the next tool with that value already filled in." },
+      { t: "Move between computers", x: "Open Transfer / Restore on the home page makes a Transfer Key (XOOK-\u2026) for your favorites, presets and lab defaults. No account is needed." },
+    ];
+    let i = 0;
+    const back = h("button", { type: "button", class: "btn qt-back" }, "Back");
+    const nextB = h("button", { type: "button", class: "btn btn-primary qt-next" }, "Next");
+    const close = h("button", { type: "button", class: "qt-close", "aria-label": "Close tour", title: "Close" }, "\u00d7");
+    const title = h("h2", { class: "qt-title", id: "qt-title" }), text = h("p", { class: "qt-text" }), count = h("span", { class: "qt-count" });
+    const dlg = h("div", { class: "qt-card", role: "dialog", "aria-modal": "true", "aria-labelledby": "qt-title" }, close, count, title, text, h("div", { class: "qt-actions" }, back, nextB));
+    const scrim = h("div", { class: "qt-scrim" }, dlg);
+    const done = () => { scrim.remove(); document.removeEventListener("keydown", onKey, true); };
+    function onKey(e) { if (e.key === "Escape") { e.preventDefault(); done(); } }
+    function fill() {
+      count.textContent = (i + 1) + " / " + cards.length;
+      title.textContent = cards[i].t; text.textContent = cards[i].x;
+      back.disabled = i === 0; nextB.textContent = i === cards.length - 1 ? "Done" : "Next";
+    }
+    back.addEventListener("click", () => { if (i > 0) { i--; fill(); } });
+    nextB.addEventListener("click", () => { if (i < cards.length - 1) { i++; fill(); } else done(); });
+    close.addEventListener("click", done);
+    scrim.addEventListener("click", (e) => { if (e.target === scrim) done(); });
+    document.addEventListener("keydown", onKey, true);
+    fill();
+    document.body.appendChild(scrim);
+    nextB.focus();
+  }
+
   /**
    * "New here?" row: three short lab stories, each with a one-click start that opens the first tool
    * with example values or example data already in place.
@@ -736,6 +796,8 @@
       if (walk) sections.push(walk);
       const chains = chainCards();
       if (chains) sections.push(chains);
+      const flows = workflowPills();
+      if (flows) sections.push(flows);
       for (const c of categories()) section(c, tools.filter((t) => t.category === c && !isSuiteRoot(t.id)), catInfo(c).blurb);
     } else if (filter === "fav") {
       section("Favorites", favorites.map(byId).filter(Boolean));
@@ -762,6 +824,7 @@
         // The count is the real length of the manifest, so it can never drift from the tool list.
         h("div", { class: "hero-line" },
           h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools for flow cytometry, molecular cloning, and bench math."),
+          !q && filter === "all" ? (() => { const b = h("button", { type: "button", class: "hero-tour", title: "A 15-second tour: search, hand-offs and Transfer Key" }, "Quick Tour"); b.addEventListener("click", quickTour); return b; })() : null,
           // Only on an unfiltered, unsearched home page.
           !q && filter === "all" ? updateCapsule() : null),
         !q && filter === "all" && XK.labMemoryUI ? XK.labMemoryUI.metaBar() : null),
@@ -800,6 +863,7 @@
     const related = tools.filter((x) => x.category === t.category && x.id !== t.id).slice(0, 4);
     const page = h("div", { class: "page tool" },
       h("a", { class: "back", href: "#/" }, h("span", { class: "back-chev", "aria-hidden": "true" }, "\u2039"), h("span", null, "All tools")),
+      workflowBar(t.id),
       h("header", { class: "tool-head" }, pageArt(t), tile(t), h("div", { class: "tool-head-text" }, h("div", { class: "crumb" }, t.category), h("h1", null, t.title), h("p", { class: "lead" }, t.summary)), actions),
       suiteBanner(t),
       body,

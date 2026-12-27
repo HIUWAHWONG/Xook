@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.21.0 (2026-12-27)
+
+- [Load Sample and method strip](#/solution-dilution) adds a visible Method line with a Formula &amp; Citation drawer under the result of the core calculators, a Load Sample button for the dilution, PCR master mix, qPCR and dose-response tools, a 2,000-event simulated Load Demo .FCS, three Guided Bench Workflows with a step bar, a Quick Tour and a Demo Lab Profile.
+
 ## 7.20.0 (2026-12-27)
 
 - [Transfer Key on the home page](#/solution-dilution) adds a one-line &ldquo;100% Browser-Local &middot; No Account Needed&rdquo; strip with an Open Transfer / Restore pill (it shows your saved count or active Lab Pass), a Transfer Key / Team Pass quick-start pill, and a dismissible first-action tip.
