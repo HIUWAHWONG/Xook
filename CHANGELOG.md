@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.22.0 (2026-12-27)
+
+- [FCS gating craft](#/fcs-viewer) caches the pseudocolor dots in an offscreen canvas under a light SVG gate layer (a gate drag on 100,000 events went from about 215 ms to about 26 ms per move in our benchmark), adds a 1.5 px gate outline with a white halo, 6 px vertex handles with edge double-click insert and Delete for a vertex, a floating gate pill with the population percentage and median MFI, Sync Gates to All Tubes with an rSD column, an Overlay / Ridge plot style in the colour-vision-safe Okabe-Ito palette, inline arcsinh Cofactor sliders (50 to 5000, slider or mouse wheel), a three-tube Load Demo .FCS (Unstained, Control, Treated), and a Compose Figure window that lays out up to four views on a 1 &times; 2, 1 &times; 3 or 2 &times; 2 grid for a transparent 300 dpi PNG or a vector SVG.
+
 ## 7.21.0 (2026-12-27)
 
 - [Load Sample and method strip](#/solution-dilution) adds a visible Method line with a Formula &amp; Citation drawer under the result of the core calculators, a Load Sample button for the dilution, PCR master mix, qPCR and dose-response tools, a 2,000-event simulated Load Demo .FCS, three Guided Bench Workflows with a step bar, a Quick Tour and a Demo Lab Profile.

@@ -8,7 +8,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 
 test("6.7.0: FCS left rail has the preview and quick-action cards above the support card", () => {
   const src = read("js/tools/fcs-viewer.js");
-  for (const re of [/Active Population Preview/, /\+ Auto-Gate Cells & Singlets/, /Apply Gates to All Tubes/, /Export Gate Stats \(\.csv\)/, /Save Session \(\.xookflow\)/, /fcs-pv-bars/, /function updatePreview/, /function applyGatesToAll/])
+  for (const re of [/Active Population Preview/, /\+ Auto-Gate Cells & Singlets/, /Sync Gates to All Tubes/, /Export Gate Stats \(\.csv\)/, /Save Session \(\.xookflow\)/, /fcs-pv-bars/, /function updatePreview/, /function applyGatesToAll/])
     assert.match(src, re, String(re));
   assert.ok(/previewCard, panes\.models[\s\S]*panes\.studio, quickActions, supportStrip\(true\)/.test(src), "support card stays last");
   // The live preview is throttled like liveCount and unmapped channels raise a warning through the template mapper.
