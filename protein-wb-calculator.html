@@ -27,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=298f84be8b">
+  <link rel="stylesheet" href="css/app.css?v=12898de73f">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Protein assay & Western loading (Xook)","url":"https://xook.uk/protein-wb-calculator","inLanguage":"en","keywords":"bca bradford bsa protein assay standard curve western blot loading volume ug ul lysate quantification","description":"Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot. Free, no sign-up, runs in your browser.","softwareVersion":"7.17.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.","Proteins, Assays & Plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Proteins, Assays & Plots","item":"https://xook.uk/#cat-proteins-assays-plots"},{"@type":"ListItem","position":3,"name":"Protein assay & Western loading","item":"https://xook.uk/protein-wb-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"My sample reads higher than the top standard. Can I still use the number?","acceptedAnswer":{"@type":"Answer","text":"No. Outside the standards the concentration is extrapolated from the line, not measured against anything, and BCA flattens at the top of its range so the real value is usually higher than the line says. Dilute the sample and read it again."}},{"@type":"Question","name":"My sample is too concentrated to load. What now?","acceptedAnswer":{"@type":"Answer","text":"Dilute it in lysis buffer and enter the dilution factor, or lower the micrograms per lane. When the volume needed does not fit the well the tool says so, and says the most that will fit."}},{"@type":"Question","name":"BCA or Bradford?","acceptedAnswer":{"@type":"Answer","text":"BCA tolerates detergents such as those in RIPA; Bradford does not, but tolerates reducing agents. Use the matching standard curve either way."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Protein assay & Western loading (Xook)","url":"https://xook.uk/protein-wb-calculator","inLanguage":"en","keywords":"bca bradford bsa protein assay standard curve western blot loading volume ug ul lysate quantification","description":"Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot. Free, no sign-up, runs in your browser.","softwareVersion":"7.19.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.","Proteins, Assays & Plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Proteins, Assays & Plots","item":"https://xook.uk/#cat-proteins-assays-plots"},{"@type":"ListItem","position":3,"name":"Protein assay & Western loading","item":"https://xook.uk/protein-wb-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"My sample reads higher than the top standard. Can I still use the number?","acceptedAnswer":{"@type":"Answer","text":"No. Outside the standards the concentration is extrapolated from the line, not measured against anything, and BCA flattens at the top of its range so the real value is usually higher than the line says. Dilute the sample and read it again."}},{"@type":"Question","name":"My sample is too concentrated to load. What now?","acceptedAnswer":{"@type":"Answer","text":"Dilute it in lysis buffer and enter the dilution factor, or lower the micrograms per lane. When the volume needed does not fit the well the tool says so, and says the most that will fit."}},{"@type":"Question","name":"BCA or Bradford?","acceptedAnswer":{"@type":"Answer","text":"BCA tolerates detergents such as those in RIPA; Bradford does not, but tolerates reducing agents. Use the matching standard curve either way."}},{"@type":"Question","name":"Why is lysis buffer added to every lane?","acceptedAnswer":{"@type":"Answer","text":"So each lane has the same total volume and the same buffer composition. Unequal volumes can overfill a well or change how the band runs, which makes lanes harder to compare."}},{"@type":"Question","name":"Can I load replicate standards?","acceptedAnswer":{"@type":"Answer","text":"Yes. Add a replicate column to the standards table and the curve is fitted to the readings you enter. Duplicates show a pipetting problem that a single reading hides."}},{"@type":"Question","name":"What if the sample volume is larger than the room in the well?","acceptedAnswer":{"@type":"Answer","text":"The result shows the room left after the loading dye. If a lane needs more sample than that, load fewer µg, concentrate the lysate, or use a larger well volume; Xook will not shrink the dye to make it fit."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/protein-wb");</script>
 </head>
@@ -50,6 +50,20 @@
     <p>Dilute it in lysis buffer and enter the dilution factor, or lower the micrograms per lane. When the volume needed does not fit the well the tool says so, and says the most that will fit.</p>
     <h3>BCA or Bradford?</h3>
     <p>BCA tolerates detergents such as those in RIPA; Bradford does not, but tolerates reducing agents. Use the matching standard curve either way.</p>
+    <div class="bench-static" data-bench-static>
+    <h2>Methodology &amp; Reference Formula</h2>
+    <ul><li>Standard curve: OD = m &times; c + b (least squares), or a four-parameter logistic</li><li>c<sub>sample</sub> = (OD &minus; b) / m &times; dilution</li><li>volume per lane = &micro;g per lane / c<sub>sample</sub>; dye = well volume / dye fold; lysis buffer = well volume &minus; sample &minus; dye</li></ul>
+    <p><b>Assumptions.</b> Samples read inside the range of the standards; outside it the curve is an extrapolation. Standards and samples are in the same buffer, and the blank is already subtracted. Lane volumes are equalised with lysis buffer, so every lane has the same volume and composition.</p>
+    <p><b>References.</b> Smith, P. K. et al. Measurement of protein using bicinchoninic acid. <i>Anal. Biochem.</i> 150, 76&ndash;85 (1985). Bradford, M. M. A rapid and sensitive method for the quantitation of microgram quantities of protein utilizing the principle of protein-dye binding. <i>Anal. Biochem.</i> 72, 248&ndash;254 (1976).</p>
+    <p>Deterministic client-side calculation · Cross-validated against reference benchmarks</p>
+    <h2>Bench FAQ</h2>
+    <h3>Why is lysis buffer added to every lane?</h3>
+    <p>So each lane has the same total volume and the same buffer composition. Unequal volumes can overfill a well or change how the band runs, which makes lanes harder to compare.</p>
+    <h3>Can I load replicate standards?</h3>
+    <p>Yes. Add a replicate column to the standards table and the curve is fitted to the readings you enter. Duplicates show a pipetting problem that a single reading hides.</p>
+    <h3>What if the sample volume is larger than the room in the well?</h3>
+    <p>The result shows the room left after the loading dye. If a lane needs more sample than that, load fewer &micro;g, concentrate the lysate, or use a larger well volume; Xook will not shrink the dye to make it fit.</p>
+    </div>
     <h2>Loading a western blot evenly</h2>
     <h3>The standard curve decides everything downstream</h3>
     <p>BCA and Bradford are both non-linear outside their range. Keep every sample <b>inside</b> the standards &mdash; a
@@ -97,6 +111,7 @@
       <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
     </nav>
     <div class="site-compliance">
+      <span class="zero-pii-note">Zero-PII Policy: Your inputs, sequences, and files never leave your browser. We count only anonymous aggregate button clicks (e.g., recipe exports) with no cookies or IP tracking to guide tool improvements.</span>
       <span>Research Use Only (RUO) &middot; Not for clinical diagnostic procedures.</span>
       <nav aria-label="Compliance">
         <a href="privacy.html">Privacy (100% Browser-Local)</a>
@@ -107,57 +122,60 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=298f84be8b"></script>
-  <script src="js/lib/units.js?v=298f84be8b"></script>
-  <script src="js/lib/legacy-keys.js?v=298f84be8b"></script>
-  <script src="js/lib/bench-log.js?v=298f84be8b"></script>
-  <script src="js/lib/bench-mode.js?v=298f84be8b"></script>
-  <script src="js/lib/bench.js?v=298f84be8b"></script>
-  <script src="js/lib/command-palette.js?v=298f84be8b"></script>
-  <script src="js/lib/embed.js?v=298f84be8b"></script>
-  <script src="js/lib/feedback.js?v=298f84be8b"></script>
-  <script src="js/lib/figure-standard.js?v=298f84be8b"></script>
-  <script src="js/lib/guardrail-ui.js?v=298f84be8b"></script>
-  <script src="js/lib/guardrails.js?v=298f84be8b"></script>
-  <script src="js/lib/guided-tour.js?v=298f84be8b"></script>
-  <script src="js/lib/lab-auth-ui.js?v=298f84be8b"></script>
-  <script src="js/lib/lab-auth.js?v=298f84be8b"></script>
-  <script src="js/lib/lab-memory-ui.js?v=298f84be8b"></script>
-  <script src="js/lib/lab-memory.js?v=298f84be8b"></script>
-  <script src="js/lib/labdata.js?v=298f84be8b"></script>
-  <script src="js/lib/methods-cite.js?v=298f84be8b"></script>
-  <script src="js/lib/nucleic.js?v=298f84be8b"></script>
-  <script src="js/lib/onboarding.js?v=298f84be8b"></script>
-  <script src="js/lib/pipe-payloads.js?v=298f84be8b"></script>
-  <script src="js/lib/pipe-units.js?v=298f84be8b"></script>
-  <script src="js/lib/pipe.js?v=298f84be8b"></script>
-  <script src="js/lib/plate.js?v=298f84be8b"></script>
-  <script src="js/lib/qr.js?v=298f84be8b"></script>
-  <script src="js/lib/quick-guide.js?v=298f84be8b"></script>
-  <script src="js/lib/seq.js?v=298f84be8b"></script>
-  <script src="js/lib/session-draft.js?v=298f84be8b"></script>
-  <script src="js/lib/share.js?v=298f84be8b"></script>
-  <script src="js/lib/site-config.js?v=298f84be8b"></script>
-  <script src="js/lib/solutions.js?v=298f84be8b"></script>
-  <script src="js/lib/star-counts.js?v=298f84be8b"></script>
-  <script src="js/lib/testimonials.js?v=298f84be8b"></script>
-  <script src="js/lib/tour-content.js?v=298f84be8b"></script>
-  <script src="js/lib/tube-ux.js?v=298f84be8b"></script>
-  <script src="js/lib/tubes.js?v=298f84be8b"></script>
-  <script src="js/lib/workbenches.js?v=298f84be8b"></script>
-  <script src="js/lib/xook-pipeline.js?v=298f84be8b"></script>
-  <script src="js/ui.js?v=298f84be8b"></script>
-  <script src="js/icons.js?v=298f84be8b"></script>
-  <script src="js/ads.js?v=298f84be8b"></script>
-  <script src="js/store.js?v=298f84be8b"></script>
-  <script src="js/tools-manifest.js?v=298f84be8b"></script>
+  <script src="js/version.js?v=12898de73f"></script>
+  <script src="js/lib/units.js?v=12898de73f"></script>
+  <script src="js/lib/legacy-keys.js?v=12898de73f"></script>
+  <script src="js/lib/bench-bom.js?v=12898de73f"></script>
+  <script src="js/lib/bench-cards.js?v=12898de73f"></script>
+  <script src="js/lib/bench-log.js?v=12898de73f"></script>
+  <script src="js/lib/bench-mode.js?v=12898de73f"></script>
+  <script src="js/lib/bench.js?v=12898de73f"></script>
+  <script src="js/lib/command-palette.js?v=12898de73f"></script>
+  <script src="js/lib/embed.js?v=12898de73f"></script>
+  <script src="js/lib/feedback.js?v=12898de73f"></script>
+  <script src="js/lib/figure-standard.js?v=12898de73f"></script>
+  <script src="js/lib/guardrail-ui.js?v=12898de73f"></script>
+  <script src="js/lib/guardrails.js?v=12898de73f"></script>
+  <script src="js/lib/guided-tour.js?v=12898de73f"></script>
+  <script src="js/lib/lab-auth-ui.js?v=12898de73f"></script>
+  <script src="js/lib/lab-auth.js?v=12898de73f"></script>
+  <script src="js/lib/lab-memory-ui.js?v=12898de73f"></script>
+  <script src="js/lib/lab-memory.js?v=12898de73f"></script>
+  <script src="js/lib/labdata.js?v=12898de73f"></script>
+  <script src="js/lib/methods-cite.js?v=12898de73f"></script>
+  <script src="js/lib/nucleic.js?v=12898de73f"></script>
+  <script src="js/lib/onboarding.js?v=12898de73f"></script>
+  <script src="js/lib/pipe-payloads.js?v=12898de73f"></script>
+  <script src="js/lib/pipe-units.js?v=12898de73f"></script>
+  <script src="js/lib/pipe.js?v=12898de73f"></script>
+  <script src="js/lib/plate.js?v=12898de73f"></script>
+  <script src="js/lib/qr.js?v=12898de73f"></script>
+  <script src="js/lib/quick-guide.js?v=12898de73f"></script>
+  <script src="js/lib/seq.js?v=12898de73f"></script>
+  <script src="js/lib/session-draft.js?v=12898de73f"></script>
+  <script src="js/lib/share.js?v=12898de73f"></script>
+  <script src="js/lib/site-config.js?v=12898de73f"></script>
+  <script src="js/lib/solutions.js?v=12898de73f"></script>
+  <script src="js/lib/star-counts.js?v=12898de73f"></script>
+  <script src="js/lib/telemetry.js?v=12898de73f"></script>
+  <script src="js/lib/testimonials.js?v=12898de73f"></script>
+  <script src="js/lib/tour-content.js?v=12898de73f"></script>
+  <script src="js/lib/tube-ux.js?v=12898de73f"></script>
+  <script src="js/lib/tubes.js?v=12898de73f"></script>
+  <script src="js/lib/workbenches.js?v=12898de73f"></script>
+  <script src="js/lib/xook-pipeline.js?v=12898de73f"></script>
+  <script src="js/ui.js?v=12898de73f"></script>
+  <script src="js/icons.js?v=12898de73f"></script>
+  <script src="js/ads.js?v=12898de73f"></script>
+  <script src="js/store.js?v=12898de73f"></script>
+  <script src="js/tools-manifest.js?v=12898de73f"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/stats.js?v=298f84be8b"></script>
-  <script src="js/lib/grid.js?v=298f84be8b"></script>
-  <script src="js/lib/datatable.js?v=298f84be8b"></script>
-  <script src="js/tools/protein-wb.js?v=298f84be8b"></script>
+  <script src="js/lib/stats.js?v=12898de73f"></script>
+  <script src="js/lib/grid.js?v=12898de73f"></script>
+  <script src="js/lib/datatable.js?v=12898de73f"></script>
+  <script src="js/tools/protein-wb.js?v=12898de73f"></script>
 
-  <script src="js/app.js?v=298f84be8b"></script>
+  <script src="js/app.js?v=12898de73f"></script>
 </body>
 </html>

@@ -164,6 +164,7 @@
     if (!alive(p)) { clear(); return null; }
     if (p.target !== targetToolId) return null;
     clear();
+    if (XK.trackMetric) XK.trackMetric("tube_handoff", targetToolId);
     if (container && root.document && XK.ui && XK.ui.h) container.insertBefore(statusBar(p.sourceTitle || p.sourceId, p.summary), container.firstChild);
     return { sourceId: p.sourceId, sourceTitle: p.sourceTitle, payload: p.payload, summary: p.summary || "" };
   }

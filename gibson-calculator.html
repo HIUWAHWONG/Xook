@@ -27,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=298f84be8b">
+  <link rel="stylesheet" href="css/app.css?v=12898de73f">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Gibson cloning primers (Xook)","url":"https://xook.uk/gibson-calculator","inLanguage":"en","keywords":"gibson assembly in-fusion seamless cloning overlap primer design homology arm","description":"Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning. Free, no sign-up, runs in your browser.","softwareVersion":"7.17.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.","Cloning & Sequences","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Cloning & Sequences","item":"https://xook.uk/#cat-cloning-sequences"},{"@type":"ListItem","position":3,"name":"Gibson cloning primers","item":"https://xook.uk/gibson-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long should the overlap be?","acceptedAnswer":{"@type":"Answer","text":"15&ndash;25 bp works for most Gibson and In-Fusion reactions. Longer overlaps help with difficult or GC-rich junctions."}},{"@type":"Question","name":"Does this work for In-Fusion and NEBuilder?","acceptedAnswer":{"@type":"Answer","text":"Yes. All of these seamless cloning kits join fragments through terminal homology, so the primer design is the same."}},{"@type":"Question","name":"How long should the overlap be?","acceptedAnswer":{"@type":"Answer","text":"Twenty base pairs is common for two-fragment assemblies; use 25 to 40 for several fragments."}},{"@type":"Question","name":"Does this work for In-Fusion?","acceptedAnswer":{"@type":"Answer","text":"Yes, since both use 5&prime; homology arms, although the recommended lengths differ by manufacturer; follow their instructions."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Gibson cloning primers (Xook)","url":"https://xook.uk/gibson-calculator","inLanguage":"en","keywords":"gibson assembly in-fusion seamless cloning overlap primer design homology arm","description":"Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning. Free, no sign-up, runs in your browser.","softwareVersion":"7.19.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.","Cloning & Sequences","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Cloning & Sequences","item":"https://xook.uk/#cat-cloning-sequences"},{"@type":"ListItem","position":3,"name":"Gibson cloning primers","item":"https://xook.uk/gibson-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long should the overlap be?","acceptedAnswer":{"@type":"Answer","text":"15&ndash;25 bp works for most Gibson and In-Fusion reactions. Longer overlaps help with difficult or GC-rich junctions."}},{"@type":"Question","name":"Does this work for In-Fusion and NEBuilder?","acceptedAnswer":{"@type":"Answer","text":"Yes. All of these seamless cloning kits join fragments through terminal homology, so the primer design is the same."}},{"@type":"Question","name":"Does this work for In-Fusion?","acceptedAnswer":{"@type":"Answer","text":"Yes, since both use 5&prime; homology arms, although the recommended lengths differ by manufacturer; follow their instructions."}},{"@type":"Question","name":"Which part of the primer sets the annealing temperature?","acceptedAnswer":{"@type":"Answer","text":"The 3′ insert-specific region. In the first cycles only that part pairs with the template; the 5′ overlap is there so the products can assemble later. Xook therefore reports the annealing Tm of that region alone."}},{"@type":"Question","name":"Can I order the primers straight from the result?","acceptedAnswer":{"@type":"Answer","text":"Yes. The diagnostics panel under the primers gives hairpin, self-dimer and cross-dimer estimates for the two full-length primers and a CSV order sheet. Treat the estimates as a screen, since they model perfect stems only."}},{"@type":"Question","name":"Does this list the assembly reaction amounts?","acceptedAnswer":{"@type":"Answer","text":"No. Xook designs the primers and, in the Consumables List, assumes a generic 20 µL reaction with 10 µL of 2X master mix. Use your kit’s own amounts for the fragments and the mix."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/gibson");</script>
 </head>
@@ -52,6 +52,20 @@
     <p>Twenty base pairs is common for two-fragment assemblies; use 25 to 40 for several fragments.</p>
     <h3>Does this work for In-Fusion?</h3>
     <p>Yes, since both use 5&prime; homology arms, although the recommended lengths differ by manufacturer; follow their instructions.</p>
+    <div class="bench-static" data-bench-static>
+    <h2>Methodology &amp; Reference Formula</h2>
+    <ul><li>Forward primer = last o nt of the upstream vector + first a nt of the insert</li><li>Reverse primer = reverse complement of (first o nt of the downstream vector) + reverse complement of (last a nt of the insert)</li><li>Annealing-region Tm: nearest-neighbour model (SantaLucia 1998), 250 nM primer, 50 mM Na<sup>+</sup></li></ul>
+    <p><b>Assumptions.</b> The overlap arms are exact vector sequence; the tool does not check them against a map. Tm is reported for the annealing region only, not for the whole primer. Hairpin and dimer checks use perfect stems only, with no mismatches and no Mg<sup>2+</sup>.</p>
+    <p><b>References.</b> Gibson, D. G. et al. Enzymatic assembly of DNA molecules up to several hundred kilobases. Nat. Methods 6, 343–345 (2009). doi:10.1038/nmeth.1318 SantaLucia, J. Jr. A unified view of polymer, dumbbell, and oligonucleotide DNA nearest-neighbor thermodynamics. Proc. Natl Acad. Sci. USA 95, 1460–1465 (1998). doi:10.1073/pnas.95.4.1460</p>
+    <p>Deterministic client-side calculation · Covered by the repository unit tests</p>
+    <h2>Bench FAQ</h2>
+    <h3>Which part of the primer sets the annealing temperature?</h3>
+    <p>The 3&prime; insert-specific region. In the first cycles only that part pairs with the template; the 5&prime; overlap is there so the products can assemble later. Xook therefore reports the annealing Tm of that region alone.</p>
+    <h3>Can I order the primers straight from the result?</h3>
+    <p>Yes. The diagnostics panel under the primers gives hairpin, self-dimer and cross-dimer estimates for the two full-length primers and a CSV order sheet. Treat the estimates as a screen, since they model perfect stems only.</p>
+    <h3>Does this list the assembly reaction amounts?</h3>
+    <p>No. Xook designs the primers and, in the Consumables List, assumes a generic 20 &micro;L reaction with 10 &micro;L of 2X master mix. Use your kit&rsquo;s own amounts for the fragments and the mix.</p>
+    </div>
     <h2>Worked example</h2>
     <p>Each primer has a 5&prime; overlap that matches the neighbouring fragment and a 3&prime; region that anneals to the template. With a 20 bp overlap and a 20 nt annealing region, each primer is 40 nt long. In the output, lowercase letters mark the vector homology arm and uppercase letters mark the insert-specific sequence. After PCR, the insert has 20 bp of identity with each end of the linearised vector, and the exonuclease, polymerase and ligase of the assembly mix join the pieces in about 15&ndash;60 minutes at 50&nbsp;&deg;C.</p>
     <h2>Notes and limits</h2>
@@ -99,6 +113,7 @@
       <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
     </nav>
     <div class="site-compliance">
+      <span class="zero-pii-note">Zero-PII Policy: Your inputs, sequences, and files never leave your browser. We count only anonymous aggregate button clicks (e.g., recipe exports) with no cookies or IP tracking to guide tool improvements.</span>
       <span>Research Use Only (RUO) &middot; Not for clinical diagnostic procedures.</span>
       <nav aria-label="Compliance">
         <a href="privacy.html">Privacy (100% Browser-Local)</a>
@@ -109,55 +124,58 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=298f84be8b"></script>
-  <script src="js/lib/units.js?v=298f84be8b"></script>
-  <script src="js/lib/legacy-keys.js?v=298f84be8b"></script>
-  <script src="js/lib/bench-log.js?v=298f84be8b"></script>
-  <script src="js/lib/bench-mode.js?v=298f84be8b"></script>
-  <script src="js/lib/bench.js?v=298f84be8b"></script>
-  <script src="js/lib/command-palette.js?v=298f84be8b"></script>
-  <script src="js/lib/embed.js?v=298f84be8b"></script>
-  <script src="js/lib/feedback.js?v=298f84be8b"></script>
-  <script src="js/lib/figure-standard.js?v=298f84be8b"></script>
-  <script src="js/lib/guardrail-ui.js?v=298f84be8b"></script>
-  <script src="js/lib/guardrails.js?v=298f84be8b"></script>
-  <script src="js/lib/guided-tour.js?v=298f84be8b"></script>
-  <script src="js/lib/lab-auth-ui.js?v=298f84be8b"></script>
-  <script src="js/lib/lab-auth.js?v=298f84be8b"></script>
-  <script src="js/lib/lab-memory-ui.js?v=298f84be8b"></script>
-  <script src="js/lib/lab-memory.js?v=298f84be8b"></script>
-  <script src="js/lib/labdata.js?v=298f84be8b"></script>
-  <script src="js/lib/methods-cite.js?v=298f84be8b"></script>
-  <script src="js/lib/nucleic.js?v=298f84be8b"></script>
-  <script src="js/lib/onboarding.js?v=298f84be8b"></script>
-  <script src="js/lib/pipe-payloads.js?v=298f84be8b"></script>
-  <script src="js/lib/pipe-units.js?v=298f84be8b"></script>
-  <script src="js/lib/pipe.js?v=298f84be8b"></script>
-  <script src="js/lib/plate.js?v=298f84be8b"></script>
-  <script src="js/lib/qr.js?v=298f84be8b"></script>
-  <script src="js/lib/quick-guide.js?v=298f84be8b"></script>
-  <script src="js/lib/seq.js?v=298f84be8b"></script>
-  <script src="js/lib/session-draft.js?v=298f84be8b"></script>
-  <script src="js/lib/share.js?v=298f84be8b"></script>
-  <script src="js/lib/site-config.js?v=298f84be8b"></script>
-  <script src="js/lib/solutions.js?v=298f84be8b"></script>
-  <script src="js/lib/star-counts.js?v=298f84be8b"></script>
-  <script src="js/lib/testimonials.js?v=298f84be8b"></script>
-  <script src="js/lib/tour-content.js?v=298f84be8b"></script>
-  <script src="js/lib/tube-ux.js?v=298f84be8b"></script>
-  <script src="js/lib/tubes.js?v=298f84be8b"></script>
-  <script src="js/lib/workbenches.js?v=298f84be8b"></script>
-  <script src="js/lib/xook-pipeline.js?v=298f84be8b"></script>
-  <script src="js/ui.js?v=298f84be8b"></script>
-  <script src="js/icons.js?v=298f84be8b"></script>
-  <script src="js/ads.js?v=298f84be8b"></script>
-  <script src="js/store.js?v=298f84be8b"></script>
-  <script src="js/tools-manifest.js?v=298f84be8b"></script>
+  <script src="js/version.js?v=12898de73f"></script>
+  <script src="js/lib/units.js?v=12898de73f"></script>
+  <script src="js/lib/legacy-keys.js?v=12898de73f"></script>
+  <script src="js/lib/bench-bom.js?v=12898de73f"></script>
+  <script src="js/lib/bench-cards.js?v=12898de73f"></script>
+  <script src="js/lib/bench-log.js?v=12898de73f"></script>
+  <script src="js/lib/bench-mode.js?v=12898de73f"></script>
+  <script src="js/lib/bench.js?v=12898de73f"></script>
+  <script src="js/lib/command-palette.js?v=12898de73f"></script>
+  <script src="js/lib/embed.js?v=12898de73f"></script>
+  <script src="js/lib/feedback.js?v=12898de73f"></script>
+  <script src="js/lib/figure-standard.js?v=12898de73f"></script>
+  <script src="js/lib/guardrail-ui.js?v=12898de73f"></script>
+  <script src="js/lib/guardrails.js?v=12898de73f"></script>
+  <script src="js/lib/guided-tour.js?v=12898de73f"></script>
+  <script src="js/lib/lab-auth-ui.js?v=12898de73f"></script>
+  <script src="js/lib/lab-auth.js?v=12898de73f"></script>
+  <script src="js/lib/lab-memory-ui.js?v=12898de73f"></script>
+  <script src="js/lib/lab-memory.js?v=12898de73f"></script>
+  <script src="js/lib/labdata.js?v=12898de73f"></script>
+  <script src="js/lib/methods-cite.js?v=12898de73f"></script>
+  <script src="js/lib/nucleic.js?v=12898de73f"></script>
+  <script src="js/lib/onboarding.js?v=12898de73f"></script>
+  <script src="js/lib/pipe-payloads.js?v=12898de73f"></script>
+  <script src="js/lib/pipe-units.js?v=12898de73f"></script>
+  <script src="js/lib/pipe.js?v=12898de73f"></script>
+  <script src="js/lib/plate.js?v=12898de73f"></script>
+  <script src="js/lib/qr.js?v=12898de73f"></script>
+  <script src="js/lib/quick-guide.js?v=12898de73f"></script>
+  <script src="js/lib/seq.js?v=12898de73f"></script>
+  <script src="js/lib/session-draft.js?v=12898de73f"></script>
+  <script src="js/lib/share.js?v=12898de73f"></script>
+  <script src="js/lib/site-config.js?v=12898de73f"></script>
+  <script src="js/lib/solutions.js?v=12898de73f"></script>
+  <script src="js/lib/star-counts.js?v=12898de73f"></script>
+  <script src="js/lib/telemetry.js?v=12898de73f"></script>
+  <script src="js/lib/testimonials.js?v=12898de73f"></script>
+  <script src="js/lib/tour-content.js?v=12898de73f"></script>
+  <script src="js/lib/tube-ux.js?v=12898de73f"></script>
+  <script src="js/lib/tubes.js?v=12898de73f"></script>
+  <script src="js/lib/workbenches.js?v=12898de73f"></script>
+  <script src="js/lib/xook-pipeline.js?v=12898de73f"></script>
+  <script src="js/ui.js?v=12898de73f"></script>
+  <script src="js/icons.js?v=12898de73f"></script>
+  <script src="js/ads.js?v=12898de73f"></script>
+  <script src="js/store.js?v=12898de73f"></script>
+  <script src="js/tools-manifest.js?v=12898de73f"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plasmid-edit.js?v=298f84be8b"></script>
-  <script src="js/tools/gibson.js?v=298f84be8b"></script>
+  <script src="js/lib/plasmid-edit.js?v=12898de73f"></script>
+  <script src="js/tools/gibson.js?v=12898de73f"></script>
 
-  <script src="js/app.js?v=298f84be8b"></script>
+  <script src="js/app.js?v=12898de73f"></script>
 </body>
 </html>

@@ -109,8 +109,8 @@
     const key = async () => LM().encodeLabKey();
     const copyKey = h("button", { type: "button", class: "lm-btn is-primary" }, "Copy Sync Key");
     const copyLink = h("button", { type: "button", class: "lm-btn" }, "Copy Magic Link");
-    copyKey.addEventListener("click", async () => flash(copyKey, (await copyText(await key())) ? "Copied!" : "Copy failed"));
-    copyLink.addEventListener("click", async () => flash(copyLink, (await copyText(LM().magicLink(await key()))) ? "Copied!" : "Copy failed"));
+    copyKey.addEventListener("click", async () => { if (XK.trackMetric) XK.trackMetric("sync_key_created"); return flash(copyKey, (await copyText(await key())) ? "Copied!" : "Copy failed"); });
+    copyLink.addEventListener("click", async () => { if (XK.trackMetric) XK.trackMetric("sync_key_created"); return flash(copyLink, (await copyText(LM().magicLink(await key()))) ? "Copied!" : "Copy failed"); });
 
     const email = h("input", { type: "email", class: "lm-input", placeholder: "you@lab.org", autocomplete: "email", "aria-label": "Backup e-mail address", value: LM().getPrefs().backupEmail || "" });
     const send = h("button", { type: "button", class: "lm-btn" }, "Email Key");
@@ -120,6 +120,7 @@
       if (!LM().isEmail(v)) { err.textContent = "Enter a valid e-mail address."; err.hidden = false; return; }
       LM().setPref("backupEmail", v);
       const k = await key();
+      if (XK.trackMetric) XK.trackMetric("sync_key_created");
       location.href = LM().mailtoDraft(v, k, LM().magicLink(k));
     });
     const dl = h("button", { type: "button", class: "lm-btn" }, "Download .json Backup");
@@ -160,6 +161,7 @@
       const chosen = presets.find((p) => p.name === pick.value);
       const link = XK.embed.presetLink(slug, chosen ? chosen.name : "", chosen ? chosen.inputs : XK.captureInputs(), root.location);
       if (!link) { msg.textContent = "Nothing to share yet, or the values are too large for a link."; msg.hidden = false; return; }
+      if (XK.trackMetric) XK.trackMetric("team_preset_shared", slug);
       flash(btn, (await copyText(link)) ? "Copied!" : "Copy failed");
     });
     return h("section", { class: "lm-sec" }, h("h3", null, "Team preset for this tool"),
