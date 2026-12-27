@@ -733,7 +733,22 @@
   function exportBar(getSVG, basename, extraButtons, opts) {
     opts = opts || {};
     const st = Object.assign(defaultStyle(), { dpi: 600 });
-    if (pending.style && pending.tool === (XK.currentTool ? XK.currentTool() : "")) { Object.assign(st, pending.style); pending.style = null; }
+    const restored = !!(pending.style && pending.tool === (XK.currentTool ? XK.currentTool() : ""));
+    if (restored) { Object.assign(st, pending.style); pending.style = null; }
+    // A trusted Lab Pass supplies the house palette and the default PNG resolution (js/lib/figure-standard.js).
+    const stdTok = () => (XK.figureStandard ? XK.figureStandard.current() : null);
+    let stdApplied = false;
+    const syncStandard = () => {
+      const tok = stdTok();
+      if (tok) {
+        if (tok.custom) STYLE_PALETTES.lab = tok.colours;
+        st.palette = tok.paletteKey;
+        if (DPIS.includes(tok.dpi)) st.dpi = tok.dpi;
+        stdApplied = true;
+      } else if (stdApplied) { st.palette = "default"; stdApplied = false; }
+      return tok;
+    };
+    if (!restored) syncStandard();
     const inputs = {};
     const btn = (label, fn, cls) => {
       const b = h("button", { type: "button", class: "btn " + (cls || "") }, label);
@@ -746,6 +761,8 @@
       if (!live) return live;
       let out = live;
       if (!isPlainStyle(st) || st.transparent) out = applyStyle(live.cloneNode(true), st, true);
+      const lab = stdTok();
+      if (lab) { if (out === live) out = live.cloneNode(true); XK.figureStandard.applyToSVG(out, lab); }
       // The credit goes on a copy only: the figure on screen never carries it.
       const credit = XK.credit && XK.credit.enabled();
       if (credit && out === live) out = live.cloneNode(true);
@@ -797,19 +814,33 @@
     }
     const update = () => { pngBtn.textContent = "PNG (" + st.dpi + " dpi)"; refresh(); };
 
+    function paletteLabels() {
+      const a = XK.labAuth && XK.labAuth.active();
+      const list = STYLE_PALETTE_LABELS.slice();
+      if (a && Array.isArray(a.standard.p)) { STYLE_PALETTES.lab = a.standard.p.slice(); list.splice(1, 0, ["lab", "Lab standard (" + a.org + ")"]); }
+      return list;
+    }
+    // Re-read the pass after the switch changes and refresh the controls to match.
+    const onStandardToggle = () => {
+      syncStandard();
+      if (inputs.palette) { inputs.palette.value = st.palette; }
+      if (inputs.dpi) inputs.dpi.value = String(st.dpi);
+      update();
+    };
     const drawer = h("details", { class: "fig-style" }, h("summary", null, "Style"),
       h("div", { class: "fig-opts" },
         field("Preset", noRemember(inputs.preset = select(st.preset, Object.keys(PRESETS).map((k) => ({ value: k, label: PRESETS[k].label })),
           (e) => { st.preset = e.target.value; update(); }))),
-        field("Palette", noRemember(inputs.palette = select(st.palette, STYLE_PALETTE_LABELS.map(([value, label]) => ({ value, label })),
+        field("Palette", noRemember(inputs.palette = select(st.palette, paletteLabels().map(([value, label]) => ({ value, label })),
           (e) => { st.palette = e.target.value; update(); }))),
-        field("PNG resolution", noRemember(select(String(st.dpi), DPIS.map((d) => ({ value: String(d), label: d + " dpi" })),
+        field("PNG resolution", noRemember(inputs.dpi = select(String(st.dpi), DPIS.map((d) => ({ value: String(d), label: d + " dpi" })),
           (e) => { st.dpi = +e.target.value; update(); }))),
         field("Plot Title", noRemember(inputs.title = textInput(st.title, "default", (e) => { st.title = e.target.value; update(); }))),
         field("X Label", noRemember(inputs.xLabel = textInput(st.xLabel, "default", (e) => { st.xLabel = e.target.value; update(); }))),
         field("Y Label", noRemember(inputs.yLabel = textInput(st.yLabel, "default", (e) => { st.yLabel = e.target.value; update(); })))),
       h("div", { class: "fig-checks" },
         noRemember(checkbox("Transparent background", st.transparent, (e) => { st.transparent = e.target.checked; })),
+        XK.figureStandard ? XK.figureStandard.badge(h, onStandardToggle) : null,
         XK.credit ? XK.credit.toggle(h) : null),
       h("p", { class: "note" }, "Style changes the figure and its downloads. Titles and labels replace the ones the tool drew; leave a box empty to keep the default. Click a title or axis label on the figure to edit it in place (Enter saves, Esc cancels). The transparent background applies to downloads only. The SVG opens at its true size in millimetres with editable text, and carries the figure's data and settings so it can be imported back here later."));
 

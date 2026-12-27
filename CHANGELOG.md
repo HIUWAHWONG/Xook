@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.17.0 (2026-12-27)
+
+- [Lab Pass and figure standard](#/barplot) lets a PI sign a Member Pass offline (ECDSA P-256 with a passphrase-protected .xookkey file) and share it by link, e-mail or a printable QR poster; members who trust the lab&#39;s key get one house style (font, tick and title sizes, 1.25 px axes, Okabe-Ito or custom palette, 300 dpi) on their figure exports. Every tool stays free and unchanged without a pass.
+
 ## 7.16.0 (2026-12-27)
 
 - [Embed mode and team presets](#/solution-dilution) let a lab put any calculator in a notebook page or wiki with the new Embed button (add ?embed=1 for a chrome-free card that posts each result to the host page), share one tool&#39;s saved preset with a read-only Copy Team Preset Link in Lab Key &amp; Backup, and every page now ends with a quiet Research Use Only line plus Privacy, Methodology and Lab / Enterprise links.
