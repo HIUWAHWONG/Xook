@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.20.0 (2026-12-27)
+
+- [Transfer Key on the home page](#/solution-dilution) adds a one-line &ldquo;100% Browser-Local &middot; No Account Needed&rdquo; strip with an Open Transfer / Restore pill (it shows your saved count or active Lab Pass), a Transfer Key / Team Pass quick-start pill, and a dismissible first-action tip.
+
 ## 7.19.0 (2026-12-27)
 
 - [Lab Pass and figure standard](#/barplot) lets a PI sign a Member Pass offline (ECDSA P-256 with a passphrase-protected .xookkey file) and share it by link, e-mail or a printable QR poster; members who trust the lab&#39;s key get one house style (font, tick and title sizes, 1.25 px axes, Okabe-Ito or custom palette, 300 dpi) on their figure exports. Every tool stays free and unchanged without a pass.

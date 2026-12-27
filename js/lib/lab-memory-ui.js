@@ -15,18 +15,63 @@
     key: svg('<circle cx="5" cy="10.8" r="2.7"/><path d="m7 8.9 6-6M10.6 5.4l1.8 1.8M12.2 3.8l1.4 1.4"/>'),
     clock: svg('<circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.3 1.5"/>'),
     close: svg('<path d="m4 4 8 8M12 4l-8 8"/>'),
+    repeat: svg('<path d="M3 7V6a2 2 0 0 1 2-2h7M10 1.8 12.2 4 10 6.2M13 9v1a2 2 0 0 1-2 2H4M6 14.2 3.8 12 6 9.8"/>'),
   };
   const icon = (name) => h("span", { class: "lm-ico", "aria-hidden": "true", html: ICON[name] });
 
   // ---------- entry points ----------
+  // ---------- transfer cues (home strip, quick-start pill, first-action nudge) ----------
+  const HINT_KEY = "xk.hint.transfer";   // "1" once a transfer key was made or the nudge was closed
+  const syncers = [];
+  const hintDone = () => { try { return localStorage.getItem(HINT_KEY) === "1"; } catch (e) { return false; } };
+  function markHint() {
+    try { localStorage.setItem(HINT_KEY, "1"); } catch (e) { /* storage blocked: the nudge just stays closed this tab */ }
+    refresh();
+  }
+  /** Re-evaluate every home cue; called after favorites or presets change. */
+  function refresh() { syncers.slice().forEach((f) => { try { f(); } catch (e) { /* a detached node never breaks the page */ } }); }
+  const savedCount = () => LM().presetCount() + LM().getFavorites().length;
+  /** Short label for the action pill: the active pass org, else the saved count, else a plain call. */
+  function transferLabel() {
+    const a = XK.labAuth && XK.labAuth.active && XK.labAuth.active();
+    if (a && a.org) return "Active: " + a.org + " \u00b7 Transfer \u2192";
+    const np = LM().presetCount(), nf = LM().getFavorites().length, n = np + nf;
+    if (n) return n + (np && !nf ? (n === 1 ? " Preset" : " Presets") : !np ? (n === 1 ? " Favorite" : " Favorites") : " Saved") + (np && nf ? "" : " Saved") + " \u00b7 Transfer \u2192";
+    return "Open Transfer / Restore \u2192";
+  }
+  const TRANSFER_TIP = "Move your saved units, favorites, and lab recipes between office and wet-bench PCs using a short text key, email link, or .json file\u2014zero login required.";
   /** One quiet line under the hero subtitle. */
   function metaBar() {
-    const n = LM().presetCount() + LM().getFavorites().length;
-    const btn = h("button", { type: "button", class: "lm-meta-btn", title: "Back up or move your lab profile to another device" },
-      icon("key"), "Sync Key" + (n ? " \u00b7 " + n + " saved" : " / Restore"));
+    const btn = h("button", { type: "button", class: "lm-meta-btn lm-meta-action", title: TRANSFER_TIP });
     btn.addEventListener("click", () => openKeyDrawer());
-    return h("p", { class: "lm-meta" }, icon("shield"), h("span", null, "Browser-local \u00b7 No account required"),
-      h("span", { class: "lm-sep", "aria-hidden": "true" }, "\u00b7"), btn);
+    const sync = () => { const t = transferLabel(); btn.textContent = t; btn.title = TRANSFER_TIP; if (t.indexOf("Active:") === 0) btn.title = t.replace(/ \u00b7 Transfer \u2192$/, "") + ". " + TRANSFER_TIP; };
+    sync(); syncers.push(sync); LM().onChange(sync);
+    if (XK.labAuth && XK.labAuth.onChange) XK.labAuth.onChange(sync);
+    const sep = () => h("span", { class: "lm-sep", "aria-hidden": "true" }, "\u00b7");
+    return h("div", { class: "lm-meta", role: "group", "aria-label": "Browser-local storage and cross-device transfer" },
+      h("span", { class: "lm-meta-item" }, icon("shield"), h("span", null, "100% Browser-Local \u00b7 No Account Needed")),
+      sep(),
+      h("span", { class: "lm-meta-item lm-meta-key" }, icon("key"), h("span", null, "Cross-Device Transfer Code (XOOK-...) & .json Backup")),
+      btn);
+  }
+  /** Quick-start pill for the home chip row: opens the Lab Key drawer on the transfer tab. */
+  function transferPill() {
+    const b = h("button", { type: "button", class: "chip chip-transfer", title: "Generate or paste a XOOK-... Transfer Key or a XOOK-PASS-... team invite" },
+      icon("repeat"), "Transfer Key / Team Pass");
+    b.addEventListener("click", () => openKeyDrawer());
+    return b;
+  }
+  /** Dismissible one-line tip shown once something is worth carrying and no key was made yet. */
+  function nudge() {
+    const copy = h("button", { type: "button", class: "lm-nudge-link" }, "Copy a Transfer Key");
+    const x = h("button", { type: "button", class: "lm-nudge-x", "aria-label": "Dismiss tip", title: "Dismiss" }, h("span", { "aria-hidden": "true", html: ICON.close }));
+    const el = h("div", { class: "lm-nudge", role: "note", hidden: true },
+      icon("key"), h("span", { class: "lm-nudge-t" }, "Tip: Switching between office and bench computers? ", copy, " to bring your favorites along without an account."), x);
+    copy.addEventListener("click", () => openKeyDrawer());
+    x.addEventListener("click", markHint);
+    const sync = () => { el.hidden = hintDone() || !savedCount(); };
+    sync(); syncers.push(sync); LM().onChange(sync);
+    return el;
   }
   /** Two borderless buttons for the bottom of the sidebar. */
   function sidebarButtons() {
@@ -109,8 +154,8 @@
     const key = async () => LM().encodeLabKey();
     const copyKey = h("button", { type: "button", class: "lm-btn is-primary" }, "Copy Sync Key");
     const copyLink = h("button", { type: "button", class: "lm-btn" }, "Copy Magic Link");
-    copyKey.addEventListener("click", async () => { if (XK.trackMetric) XK.trackMetric("sync_key_created"); return flash(copyKey, (await copyText(await key())) ? "Copied!" : "Copy failed"); });
-    copyLink.addEventListener("click", async () => { if (XK.trackMetric) XK.trackMetric("sync_key_created"); return flash(copyLink, (await copyText(LM().magicLink(await key()))) ? "Copied!" : "Copy failed"); });
+    copyKey.addEventListener("click", async () => { if (XK.trackMetric) XK.trackMetric("sync_key_created"); markHint(); return flash(copyKey, (await copyText(await key())) ? "Copied!" : "Copy failed"); });
+    copyLink.addEventListener("click", async () => { if (XK.trackMetric) XK.trackMetric("sync_key_created"); markHint(); return flash(copyLink, (await copyText(LM().magicLink(await key()))) ? "Copied!" : "Copy failed"); });
 
     const email = h("input", { type: "email", class: "lm-input", placeholder: "you@lab.org", autocomplete: "email", "aria-label": "Backup e-mail address", value: LM().getPrefs().backupEmail || "" });
     const send = h("button", { type: "button", class: "lm-btn" }, "Email Key");
@@ -121,6 +166,7 @@
       LM().setPref("backupEmail", v);
       const k = await key();
       if (XK.trackMetric) XK.trackMetric("sync_key_created");
+      markHint();
       location.href = LM().mailtoDraft(v, k, LM().magicLink(k));
     });
     const dl = h("button", { type: "button", class: "lm-btn" }, "Download .json Backup");
@@ -129,7 +175,7 @@
       const a = h("a", { href: url, download: LM().backupName() });
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-      flash(dl, "Downloaded");
+      markHint(); flash(dl, "Downloaded");
     });
     return h("div", { class: "lm-pane" },
       h("section", { class: "lm-sec" }, h("h3", null, "Quick transfer"),
@@ -254,5 +300,5 @@
     return sec;
   }
 
-  XK.labMemoryUI = { metaBar, sidebarButtons, openKeyDrawer, openHistoryDrawer, closeDrawer };
+  XK.labMemoryUI = { metaBar, transferPill, nudge, refresh, sidebarButtons, openKeyDrawer, openHistoryDrawer, closeDrawer };
 })(typeof globalThis !== "undefined" ? globalThis : this);
