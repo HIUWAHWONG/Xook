@@ -14,108 +14,84 @@
   var XOOK_SUPPORT_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.5S3.5 15 3.5 8.8A4.8 4.8 0 0 1 12 5.8a4.8 4.8 0 0 1 8.5 3c0 6.2-8.5 11.7-8.5 11.7Z"/></svg>';
 
   // Perpetual holiday logo definitions: one entry per holiday (id, tooltip, accentColor, variants). When a holiday is
-  // active, one variant is layered ON TOP of the original Xook split-X mark in the sidebar (same 30px tile, no layout
-  // shift), so the real logo stays recognisable. A variant is a fragment of SVG elements in the mark's 32x32 viewBox
-  // (hats, ears, antlers and the like) wrapped in <g class="holiday-deco">; the X arm tips sit at (8,8), (24,8),
-  // (8,24) and (24,24) and its centre at (16,16). White shapes carry a muted outline so they stay visible on light
-  // and dark tiles. Push more fragments into a holiday's variants array to add designs; one is chosen per session.
+  // active, one variant is layered ON TOP of the original Xook split-X mark in the sidebar (same 40px tile, no layout
+  // shift), so the real logo stays recognisable. A variant is a fragment of SVG elements in the mark's 32x32 viewBox,
+  // wrapped in <g class="holiday-deco">. Every accessory is drawn upright in local coordinates (base at the origin,
+  // about 13 units tall, 35-42% of the icon height), then placed on the top-right arm tip of the X at (24, 9.2) and tilted
+  // 18-22 degrees. Light shapes carry a 1px #CBD5E1 outline so they stay visible on light and dark tiles. Push more fragments into a holiday's variants array to add designs; one is chosen per session.
   // Which holiday is active is computed for any year by getActiveHoliday() below, so nothing needs updating each year.
   var HOLIDAY_THEMES = [
     { id: "winter-holidays", tooltip: "Season's Greetings from Xook", accentColor: "#EF4444",
       variants: [
-      // Santa hat on the top-left arm
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(8 9) scale(.78)"><path d="M-4 -1C-3.5 -5.5 1.5 -7 5 -4.5L3 -0.8Z" fill="#EF4444"/><rect x="-4.6" y="-2.2" width="9" height="2.4" rx="1.2" transform="rotate(-10)" fill="#F8FAFC" stroke="#94A3B8" stroke-width=".7"/><circle cx="5.2" cy="-4.8" r="1.8" fill="#F8FAFC" stroke="#94A3B8" stroke-width=".7"/></g></g>',
-      // Reindeer antlers and a red nose
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5V2M9 4L6.6 2.2M23 6.5V2M23 4L25.4 2.2" stroke="#D97706" stroke-width="1.8" fill="none"/><circle cx="16" cy="16" r="2.6" fill="#EF4444" stroke="#FEE2E2" stroke-width=".8"/></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(22)"><path d="M-5.5 0C-5.5 -7 -1.5 -12 3.8 -11.6C8 -11.2 10.2 -8 9.8 -4.2C8 -5.6 6.4 -3.4 5.5 0Z" fill="#DC2626" stroke="#991B1B" stroke-width=".7"/><rect x="-6.6" y="-2.8" width="13.2" height="3.6" rx="1.8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width=".8"/><circle cx="9.8" cy="-4" r="2.4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width=".8"/></g></g>',
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(20)"><path d="M-1 0L-2 -6.5M-2 -6.5L-5.5 -9.5M-2 -6.5L-2.5 -12M1.5 0L3 -6.5M3 -6.5L6.5 -9.5M3 -6.5L3.5 -12" fill="none" stroke="#92400E" stroke-width="1.7"/></g></g>'
       ] },
     { id: "new-year", tooltip: "Happy New Year from Xook", accentColor: "#F59E0B",
       variants: [
-      // Party cone hat with confetti
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(8 9) scale(.78)"><path d="M-3.5 -1L-.5 -7.5L3.5 -1.5Z" fill="#F59E0B"/><circle cx="-.5" cy="-8" r="1.3" fill="#F43F5E"/></g><circle cx="19" cy="3.2" r=".9" fill="#F43F5E"/><circle cx="27" cy="5" r="1" fill="#FBBF24"/><circle cx="29" cy="11" r=".9" fill="#34D399"/></g>',
-      // Firework burst at the top-right arm
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(25.5 6)"><g stroke="#F59E0B" stroke-width="1.3" fill="none"><line x1="2.5" y1="0.0" x2="5.2" y2="0.0"/><line x1="1.77" y1="1.77" x2="3.68" y2="3.68"/><line x1="0.0" y1="2.5" x2="0.0" y2="5.2"/><line x1="-1.77" y1="1.77" x2="-3.68" y2="3.68"/><line x1="-2.5" y1="0.0" x2="-5.2" y2="0.0"/><line x1="-1.77" y1="-1.77" x2="-3.68" y2="-3.68"/><line x1="0.0" y1="-2.5" x2="0.0" y2="-5.2"/><line x1="1.77" y1="-1.77" x2="3.68" y2="-3.68"/></g></g><circle cx="4" cy="4.5" r="1" fill="#F43F5E"/><circle cx="3" cy="28" r=".9" fill="#34D399"/></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(20)"><path d="M-6 0L-6.6 -9.6L-3 -5.6L0 -11.6L3 -5.6L6.6 -9.6L6 0Z" fill="#F59E0B" stroke="#B45309" stroke-width=".8"/><circle cx="0" cy="-3" r="1.1" fill="#DC2626"/><circle cx="-6.6" cy="-9.8" r="1.2" fill="#FDE68A"/><circle cx="0" cy="-11.8" r="1.2" fill="#FDE68A"/><circle cx="6.6" cy="-9.8" r="1.2" fill="#FDE68A"/></g></g>',
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(22)"><path d="M-5 0L0 -13L5 0Z" fill="#F43F5E" stroke="#BE123C" stroke-width=".8"/><path d="M-3 -4.6H3M-1.6 -8.6H1.6" stroke="#FFFFFF" stroke-width="1.2" fill="none"/><circle cx="0" cy="-13" r="1.6" fill="#FBBF24" stroke="#B45309" stroke-width=".6"/></g></g>'
       ] },
     { id: "lunar-new-year", tooltip: "Happy Lunar New Year", accentColor: "#EF4444",
       variants: [
-      // Red and gold cap with a hanging lantern
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(8 9) scale(.78)"><path d="M-3.8 -1C-3.8 -5.8 3.8 -5.8 3.8 -1Z" fill="#DC2626"/><rect x="-4.2" y="-2.2" width="8.4" height="1.8" rx=".9" fill="#FBBF24"/><circle cx="0" cy="-5.6" r="1.3" fill="#FBBF24"/></g><line x1="27" y1="9" x2="27" y2="12" stroke="#FBBF24" stroke-width="1.2"/><rect x="25" y="12" width="4" height="5.2" rx="2" fill="#EF4444" stroke="#FBBF24" stroke-width=".9"/></g>',
-      // Red envelope in the corner
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><rect x="21" y="19" width="8" height="10.5" rx="1.5" fill="#DC2626" stroke="#FBBF24" stroke-width=".9"/><circle cx="25" cy="24.5" r="1.8" fill="#FBBF24"/><path d="M21 21l4 2.6 4-2.6" fill="none" stroke="#FBBF24" stroke-width=".8"/></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(20)"><path d="M0 -13V-11.4" stroke="#B45309" stroke-width="1.2"/><rect x="-2.6" y="-12" width="5.2" height="2" rx=".8" fill="#F59E0B" stroke="#B45309" stroke-width=".6"/><ellipse cx="0" cy="-6.2" rx="5.2" ry="4.6" fill="#DC2626" stroke="#991B1B" stroke-width=".7"/><path d="M0 -10.8V-1.6" stroke="#FBBF24" stroke-width=".8" fill="none"/><rect x="-2.6" y="-2.2" width="5.2" height="1.8" rx=".8" fill="#F59E0B" stroke="#B45309" stroke-width=".6"/><path d="M0 -.4V1.4" stroke="#F59E0B" stroke-width="1.2"/></g></g>',
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(20)"><rect x="-4.4" y="-12" width="8.8" height="12" rx="1.4" fill="#DC2626" stroke="#FBBF24" stroke-width=".8"/><path d="M-4.4 -8L0 -5.2L4.4 -8" fill="none" stroke="#FBBF24" stroke-width=".8"/><circle cx="0" cy="-5.2" r="1.7" fill="#FBBF24"/></g></g>'
       ] },
     { id: "valentines-day", tooltip: "Happy Valentine's Day", accentColor: "#F43F5E",
       variants: [
-      // Angel wings and a floating heart
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13C2 9.5 .5 15 3 17.5C4 18.5 5.5 18 7 16.5Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width=".7"/><path d="M25 13C30 9.5 31.5 15 29 17.5C28 18.5 26.5 18 25 16.5Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width=".7"/><g transform="translate(16 4.2)"><path d="M0 4C0 4 -3.6 1.8 -3.6 -.6C-3.6 -1.8 -2.7 -2.6 -1.7 -2.6C-.9 -2.6 -.3 -2.2 0 -1.6C.3 -2.2 .9 -2.6 1.7 -2.6C2.7 -2.6 3.6 -1.8 3.6 -.6C3.6 1.8 0 4 0 4Z" fill="#F43F5E"/></g></g>',
-      // Heart in the gap with love sparks
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 16.2) scale(1.15)"><path d="M0 4C0 4 -3.6 1.8 -3.6 -.6C-3.6 -1.8 -2.7 -2.6 -1.7 -2.6C-.9 -2.6 -.3 -2.2 0 -1.6C.3 -2.2 .9 -2.6 1.7 -2.6C2.7 -2.6 3.6 -1.8 3.6 -.6C3.6 1.8 0 4 0 4Z" fill="#F43F5E" stroke="#FFF1F2" stroke-width=".8"/></g><path d="M28 3v3M26.5 4.5h3M4 26v2.4M2.8 27.2h2.4" stroke="#F43F5E" stroke-width="1.2" fill="none"/></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(18)"><g transform="translate(-3.4 -.8) scale(.82)"><path  d="M0 0C-6.2 -4.2 -6.8 -9.4 -3.3 -10.8C-1.7 -11.4 -.4 -10.6 0 -9.3C.4 -10.6 1.7 -11.4 3.3 -10.8C6.8 -9.4 6.2 -4.2 0 0Z" fill="#FDA4AF" stroke="#FB7185" stroke-width=".8"/></g><g transform="translate(2.2 1.2)"><path  d="M0 0C-6.2 -4.2 -6.8 -9.4 -3.3 -10.8C-1.7 -11.4 -.4 -10.6 0 -9.3C.4 -10.6 1.7 -11.4 3.3 -10.8C6.8 -9.4 6.2 -4.2 0 0Z" fill="#E11D48" stroke="#9F1239" stroke-width=".8"/></g></g></g>',
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(22)"><g transform="translate(0 1.2) scale(1.08)"><path  d="M0 0C-6.2 -4.2 -6.8 -9.4 -3.3 -10.8C-1.7 -11.4 -.4 -10.6 0 -9.3C.4 -10.6 1.7 -11.4 3.3 -10.8C6.8 -9.4 6.2 -4.2 0 0Z" fill="#E11D48" stroke="#9F1239" stroke-width=".8"/></g><g transform="translate(6.6 -9.4) scale(.4)"><path  d="M0 0C-6.2 -4.2 -6.8 -9.4 -3.3 -10.8C-1.7 -11.4 -.4 -10.6 0 -9.3C.4 -10.6 1.7 -11.4 3.3 -10.8C6.8 -9.4 6.2 -4.2 0 0Z" fill="#FDA4AF" stroke="#FB7185" stroke-width=".8"/></g></g></g>'
       ] },
     { id: "women-in-science", tooltip: "International Day of Women and Girls in Science", accentColor: "#A855F7",
       variants: [
-      // Lab safety goggles across the mark
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g fill="#C084FC" fill-opacity=".2" stroke="#C084FC" stroke-width="1.6"><rect x="8.5" y="13.6" width="7" height="5" rx="2"/><rect x="16.5" y="13.6" width="7" height="5" rx="2"/></g><path d="M15.5 16h1M8.5 16H4M23.5 16H28" stroke="#C084FC" stroke-width="1.6" fill="none"/></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(20)"><path d="M-1.9 -12.4H1.9V-7.6L6.2 -1.2C6.8 -.2 6.1 .8 5 .8H-5C-6.1 .8 -6.8 -.2 -6.2 -1.2L-1.9 -7.6Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width=".8"/><path d="M-4.6 -3.2H4.6L6.2 -1.2C6.8 -.2 6.1 .8 5 .8H-5C-6.1 .8 -6.8 -.2 -6.2 -1.2Z" fill="#A855F7"/><circle cx="1" cy="-1.6" r=".9" fill="#F5D0FE"/></g></g>'
       ] },
     { id: "pi-day", tooltip: "Happy Pi Day (3.14)", accentColor: "#3B82F6",
       variants: [
-      // Mortarboard cap with a tassel
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(8 9) scale(.78)"><polygon points="0,-8 7,-5 0,-2 -7,-5" fill="#1D4ED8" stroke="#93C5FD" stroke-width=".9"/><path d="M5.6 -4.3V-.6" stroke="#FBBF24" stroke-width="1.4" fill="none"/></g></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(20)"><path d="M-4.6 -5.6V-1.4C-2 .4 2 .4 4.6 -1.4V-5.6" fill="#1E40AF" stroke="#1E3A8A" stroke-width=".7"/><polygon points="0,-12.8 8.4,-8.4 0,-4 -8.4,-8.4" fill="#1D4ED8" stroke="#1E3A8A" stroke-width=".7"/><path d="M6.4 -8.2V-3" stroke="#FBBF24" stroke-width="1.2" fill="none"/><circle cx="6.4" cy="-2.6" r="1.1" fill="#FBBF24"/></g></g>'
       ] },
     { id: "st-patricks-day", tooltip: "Happy St. Patrick's Day", accentColor: "#22C55E",
       variants: [
-      // Green top hat with a gold buckle
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(8 9) scale(.78)"><rect x="-3.8" y="-8" width="7.6" height="5.6" rx="1" fill="#16A34A"/><rect x="-5.6" y="-3" width="11.2" height="2" rx="1" fill="#15803D"/><rect x="-1.2" y="-5.4" width="2.4" height="1.8" fill="none" stroke="#FBBF24" stroke-width="1"/></g></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(20)"><rect x="-8" y="-3" width="16" height="3.2" rx="1.6" fill="#16A34A" stroke="#14532D" stroke-width=".7"/><rect x="-4.6" y="-12.6" width="9.2" height="10" rx="1.2" fill="#16A34A" stroke="#14532D" stroke-width=".7"/><rect x="-4.6" y="-6.2" width="9.2" height="3" fill="#14532D"/><rect x="-1.7" y="-6.6" width="3.4" height="3.8" rx=".5" fill="none" stroke="#F59E0B" stroke-width="1"/></g></g>'
       ] },
     { id: "easter", tooltip: "Happy Easter", accentColor: "#EC4899",
       variants: [
-      // Floppy bunny ears
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(8 9) scale(.78)"><ellipse cx="-1" cy="-6" rx="1.8" ry="4.2" transform="rotate(-12 -1 -6)" fill="#F8FAFC" stroke="#94A3B8" stroke-width=".7"/><ellipse cx="-1" cy="-5.8" rx=".8" ry="2.6" transform="rotate(-12 -1 -6)" fill="#F472B6"/></g><g transform="translate(24 9) scale(.78)"><ellipse cx="1" cy="-6" rx="1.8" ry="4.2" transform="rotate(12 1 -6)" fill="#F8FAFC" stroke="#94A3B8" stroke-width=".7"/><ellipse cx="1" cy="-5.8" rx=".8" ry="2.6" transform="rotate(12 1 -6)" fill="#F472B6"/></g></g>',
-      // Painted Easter egg in the corner
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="25" cy="23" rx="3.6" ry="4.6" fill="#C084FC" stroke="#F5F3FF" stroke-width=".8"/><path d="M21.6 23l1.7-1.5 1.7 1.5 1.7-1.5 1.7 1.5" fill="none" stroke="#FDE68A" stroke-width="1.1"/></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(20)"><g transform="rotate(-12 -3 0)"><ellipse cx="-3" cy="-6.6" rx="2.7" ry="6.4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/><ellipse cx="-3" cy="-6.2" rx="1.2" ry="4.2" fill="#F472B6"/></g><g transform="rotate(14 3.4 0)"><ellipse cx="3.4" cy="-7" rx="2.7" ry="6.4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/><ellipse cx="3.4" cy="-6.6" rx="1.2" ry="4.2" fill="#F472B6"/></g></g></g>',
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(18)"><ellipse cx="0" cy="-6.4" rx="5" ry="6.6" fill="#F9A8D4" stroke="#BE185D" stroke-width=".8"/><path d="M-4.9 -7.4L-2.5 -9L0 -7.4L2.5 -9L4.9 -7.4" fill="none" stroke="#FFFFFF" stroke-width="1.2"/><path d="M-4.4 -3.8L-2 -2.4L0 -3.8L2 -2.4L4.4 -3.8" fill="none" stroke="#A78BFA" stroke-width="1.1"/></g></g>'
       ] },
     { id: "earth-day", tooltip: "Earth Day", accentColor: "#22C55E",
       variants: [
-      // Green sprout on the top-left arm
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6.2V1.8" stroke="#22C55E" stroke-width="1.6" fill="none"/><path d="M8 3.6C8 1 12 .5 13 2.8C12 5 8 4.6 8 3.6Z" fill="#22C55E"/><path d="M8 4.4C8 2.2 4.4 1.6 3.6 3.6C4.4 5.6 8 5.4 8 4.4Z" fill="#4ADE80"/></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(18)"><path d="M0 .6V-7.6" stroke="#15803D" stroke-width="1.7" fill="none"/><path d="M0 -6.6C0 -11.6 6.6 -13 8.4 -9.6C6.6 -6 1 -5.6 0 -6.6Z" fill="#22C55E" stroke="#15803D" stroke-width=".7"/><path d="M0 -4.4C0 -8 -6 -9 -7.2 -6.2C-5.8 -3 -.4 -2.8 0 -4.4Z" fill="#4ADE80" stroke="#15803D" stroke-width=".7"/></g></g>'
       ] },
     { id: "dna-day", tooltip: "Celebrating DNA Day", accentColor: "#10B981",
       variants: [
-      // Base-pair rungs across the arms
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12H20" stroke="#34D399" stroke-width="1.6" fill="none"/><path d="M12 20H20" stroke="#FBBF24" stroke-width="1.6" fill="none"/><path d="M10 10H22" stroke="#F472B6" stroke-width="1.4" fill="none"/></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(18)"><path d="M-3.4 .4C-3.4 -4 3.4 -4 3.4 -6.4S-3.4 -9 -3.4 -12.8" fill="none" stroke="#10B981" stroke-width="1.6"/><path d="M3.4 .4C3.4 -4 -3.4 -4 -3.4 -6.4S3.4 -9 3.4 -12.8" fill="none" stroke="#0EA5E9" stroke-width="1.6"/><path d="M-2.4 -9.6H2.4M-2.4 -3.2H2.4" stroke="#F59E0B" stroke-width="1.2" fill="none"/></g></g>'
       ] },
     { id: "independence-day", tooltip: "Happy 4th of July", accentColor: "#EF4444",
       variants: [
-      // Red, white and blue top hat
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(8 9) scale(.78)"><rect x="-3.8" y="-8" width="7.6" height="5.6" rx="1" fill="#EF4444"/><rect x="-3.8" y="-5" width="7.6" height="2.4" fill="#1D4ED8"/><rect x="-5.6" y="-3" width="11.2" height="2" rx="1" fill="#F8FAFC" stroke="#94A3B8" stroke-width=".7"/></g></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(20)"><rect x="-8" y="-3" width="16" height="3.2" rx="1.6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width=".8"/><rect x="-4.6" y="-12.8" width="9.2" height="10" rx="1.2" fill="#1D4ED8" stroke="#1E3A8A" stroke-width=".7"/><rect x="-4.6" y="-6" width="9.2" height="3" fill="#DC2626"/><g transform="translate(0 -9.4)"><polygon points="0.00,-2.20 0.53,-0.73 2.09,-0.68 0.86,0.28 1.29,1.78 0.00,0.90 -1.29,1.78 -0.86,0.28 -2.09,-0.68 -0.53,-0.73" fill="#FFFFFF" stroke="#FFFFFF" stroke-width=".7"/></g></g></g>'
       ] },
     { id: "qixi-festival", tooltip: "Happy Qixi Festival", accentColor: "#EC4899",
       variants: [
-      // Two magpies meeting above the mark
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(9 4.5)"><path d="M-4.5 1.5C-3 -2 -.5 -2.4 1.5 -1L3.5 -1.8 2 1C.5 2.4 -2.5 2.6 -4.5 1.5Z" fill="#1E293B" stroke="#F472B6" stroke-width=".8"/></g><g transform="translate(23 4.5) scale(-1 1)"><path d="M-4.5 1.5C-3 -2 -.5 -2.4 1.5 -1L3.5 -1.8 2 1C.5 2.4 -2.5 2.6 -4.5 1.5Z" fill="#1E293B" stroke="#F472B6" stroke-width=".8"/></g><circle cx="16" cy="3" r="1" fill="#F472B6"/></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(18)"><g transform="translate(0 -6.4)"><polygon points="0.00,-6.60 1.65,-2.27 6.28,-2.04 2.66,0.87 3.88,5.34 0.00,2.80 -3.88,5.34 -2.66,0.87 -6.28,-2.04 -1.65,-2.27" fill="#FBBF24" stroke="#B45309" stroke-width=".7"/></g><g transform="translate(6.4 -1.4) scale(.42)"><path  d="M0 0C-6.2 -4.2 -6.8 -9.4 -3.3 -10.8C-1.7 -11.4 -.4 -10.6 0 -9.3C.4 -10.6 1.7 -11.4 3.3 -10.8C6.8 -9.4 6.2 -4.2 0 0Z" fill="#EC4899" stroke="#BE185D" stroke-width=".8"/></g></g></g>'
       ] },
     { id: "mid-autumn-festival", tooltip: "Happy Mid-Autumn Festival", accentColor: "#D97706",
       variants: [
-      // Glowing full moon behind the mark
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="13.4" fill="#FDE68A" fill-opacity=".3" stroke="#F59E0B" stroke-width="1"/><circle cx="26" cy="5.5" r="1" fill="#FBBF24"/></g>',
-      // Mooncake in the corner
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><circle cx="25" cy="24" r="4.6" fill="#B45309" stroke="#FDE68A" stroke-width=".9"/><path d="M25 20.8v6.4M21.8 24h6.4M22.7 21.7l4.6 4.6M27.3 21.7l-4.6 4.6" fill="none" stroke="#FDE68A" stroke-width=".8"/></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(18)"><circle cx="0" cy="-6.4" r="6.2" fill="#FDE68A" stroke="#D97706" stroke-width=".8"/><circle cx="-2" cy="-8.2" r="1.3" fill="#FCD34D"/><circle cx="2.2" cy="-4.6" r="1.7" fill="#FCD34D"/><circle cx="2.4" cy="-9" r=".8" fill="#FCD34D"/></g></g>',
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(18)"><circle cx="0" cy="-5.4" r="5.8" fill="#B45309" stroke="#FDE68A" stroke-width=".8"/><path d="M0 -9.4V-1.4M-4 -5.4H4M-2.9 -8.3L2.9 -2.5M2.9 -8.3L-2.9 -2.5" fill="none" stroke="#FDE68A" stroke-width=".8"/></g></g>'
       ] },
     { id: "nobel-week", tooltip: "Nobel Prize Week", accentColor: "#D97706",
       variants: [
-      // Gold medal on a ribbon
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17.5L16 24L21 17.5" fill="none" stroke="#F43F5E" stroke-width="1.8"/><circle cx="16" cy="26.4" r="3.6" fill="#FBBF24" stroke="#B45309" stroke-width=".9"/><circle cx="16" cy="26.4" r="1.2" fill="#B45309"/></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(18)"><path d="M-4 1L-.6 -4.2M4 1L.6 -4.2" fill="none" stroke="#E11D48" stroke-width="2.6"/><circle cx="0" cy="-8.2" r="4.9" fill="#FBBF24" stroke="#B45309" stroke-width=".8"/><circle cx="0" cy="-8.2" r="2.7" fill="none" stroke="#B45309" stroke-width=".8"/></g></g>'
       ] },
     { id: "halloween", tooltip: "Happy Halloween", accentColor: "#EA580C",
       variants: [
-      // Witch hat with a gold buckle
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(8 9) scale(.78)"><path d="M0 -9L4.8 -2.6H-4.8Z" fill="#6D28D9"/><rect x="-6.6" y="-3" width="13.2" height="2.2" rx="1.1" fill="#4C1D95"/><rect x="-1.6" y="-4.6" width="3.2" height="1.5" fill="#FBBF24"/></g></g>',
-      // Little pumpkin in the corner
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="27" cy="27" rx="3.8" ry="3.2" fill="#F97316" stroke="#9A3412" stroke-width=".7"/><path d="M27 23.8V22" stroke="#16A34A" stroke-width="1.6" fill="none"/></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(22)"><ellipse cx="0" cy="-1.8" rx="8.2" ry="2.3" fill="#4C1D95" stroke="#2E1065" stroke-width=".7"/><path d="M-3.4 -2.4C-2.4 -7 -.6 -10 2.6 -13C3 -10.4 4.2 -7.6 3.6 -2.4Z" fill="#4C1D95" stroke="#2E1065" stroke-width=".7"/><path d="M-3 -4.4H3.4L3.6 -2.6H-3.2Z" fill="#F59E0B"/></g></g>',
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(18)"><ellipse cx="0" cy="-5" rx="6.6" ry="5.2" fill="#F97316" stroke="#9A3412" stroke-width=".8"/><path d="M-2.4 -9.6C-4 -6.6 -4 -3.4 -2.4 -.6M2.4 -9.6C4 -6.6 4 -3.4 2.4 -.6" fill="none" stroke="#9A3412" stroke-width=".7"/><path d="M0 -10.2V-12.6" stroke="#15803D" stroke-width="1.6" fill="none"/></g></g>'
       ] },
     { id: "thanksgiving", tooltip: "Happy Thanksgiving", accentColor: "#D97706",
       variants: [
-      // Autumn leaf on the top-left arm
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(8 9) scale(.78)"><path d="M-4.5 -.5C-5 -5.5 -.5 -8 4 -7C4.4 -2.6 1 .6 -4.5 -.5Z" fill="#EA580C"/><path d="M-3.6 -1L2.6 -5.8" stroke="#7C2D12" stroke-width=".8" fill="none"/></g></g>',
-      // Acorn cap
-      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(8 9) scale(.78)"><ellipse cx="0" cy="-4" rx="4.8" ry="3.3" fill="#92400E"/><rect x="-.8" y="-8.4" width="1.6" height="2.2" rx=".8" fill="#78350F"/><path d="M-3.8 -4.6H3.8M-3.4 -3.2H3.4" stroke="#D97706" stroke-width=".7" fill="none"/></g></g>'
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(20)"><polygon points="0,-13 2,-9.6 4.6,-10.4 3.8,-6.6 7,-6 5,-3.6 6,-1.6 1,-2.4 1,.6 -1,.6 -1,-2.4 -6,-1.6 -5,-3.6 -7,-6 -3.8,-6.6 -4.6,-10.4 -2,-9.6" fill="#EA580C" stroke="#9A3412" stroke-width=".7"/><path d="M0 .6V-8" stroke="#9A3412" stroke-width=".7" fill="none"/></g></g>',
+      '<g class="holiday-deco" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 9.2) rotate(20)"><rect x="-8" y="-3" width="16" height="3.2" rx="1.6" fill="#1E293B" stroke="#0F172A" stroke-width=".7"/><path d="M-4.6 -2.6L-3.8 -12.4H3.8L4.6 -2.6Z" fill="#1E293B" stroke="#0F172A" stroke-width=".7"/><path d="M-4.4 -6.2H4.4L4.6 -3.6H-4.6Z" fill="#D97706"/><rect x="-1.6" y="-6.4" width="3.2" height="3.2" rx=".4" fill="none" stroke="#FDE68A" stroke-width=".9"/></g></g>'
       ] }
   ];
 
