@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.18.0 (2026-12-27)
+
+- [Anonymous workflow counter](#/solution-dilution) counts only fixed event names (such as a Consumables List export or a local .fcs parse) and an optional tool name, with no cookies, IP addresses or inputs; the privacy page and footer say so, and the optional Cloudflare Worker stores integers only.
+
 ## 7.17.0 (2026-12-27)
 
 - [Bench Card &amp; Consumables List](#/pcr-mix) puts a Print Bench Card button (one sheet with check boxes, Date and Operator lines and guardrail notes) and a Consumables List button (reagent and lab-consumable bill of materials with editable catalog numbers, Markdown and procurement CSV export) on the dilution, serial dilution, molarity, PCR master mix, ligation, Gibson, buffer, cell seeding and Western loading tools; thirteen core tools also gain a collapsed Methodology &amp; Reference Formula panel and three Bench FAQ questions with matching FAQPage markup, all checked by a new golden benchmark test suite.

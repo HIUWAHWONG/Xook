@@ -141,6 +141,7 @@
       updatedAt: Date.now(),
     };
     writeAll(list.concat([t]));
+    if (root.XK && root.XK.trackMetric) root.XK.trackMetric("tube_handoff", /^[a-z0-9-]+$/.test(t.toolId) ? t.toolId : "");
     return { ok: true, tube: t };
   }
 

@@ -1442,6 +1442,7 @@
     b.addEventListener("click", async (e) => {
       e.stopPropagation(); // the drawer is not re-rendered by this click, but the outside-click closer must not run
       const text = elnText();
+      if (XK.trackMetric) XK.trackMetric("eln_copied", current || "");
       try { await navigator.clipboard.writeText(text); }
       catch (err) { const ta = h("textarea", null); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (_) {} ta.remove(); }
       b.textContent = "Copied!"; b.classList.add("ok");
@@ -1589,6 +1590,7 @@
     const copy = h("button", { type: "button", class: "btn-copy log-eln", disabled: entries.length ? null : "" }, "Copy for ELN (Markdown)");
     copy.addEventListener("click", async () => {
       const text = BLOG.toMarkdown(logDate);
+      if (XK.trackMetric) XK.trackMetric("eln_copied", "bench-log");
       try { await navigator.clipboard.writeText(text); }
       catch (err) { const t = h("textarea", null); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (_) {} t.remove(); }
       copy.textContent = "Copied"; copy.classList.add("ok");
@@ -1760,6 +1762,7 @@
         h("a", { href: "https://github.com/HIUWAHWONG/HPDFTool", target: "_blank", rel: "noopener" }, "HPDFTool")),
       // Institutional trust strip: research-use notice and the three pages a lab manager looks for.
       h("div", { class: "site-compliance" },
+        h("span", { class: "zero-pii-note" }, "Zero-PII Policy: Your inputs, sequences, and files never leave your browser. We count only anonymous aggregate button clicks (e.g., recipe exports) with no cookies or IP tracking to guide tool improvements."),
         h("span", null, "Research Use Only (RUO) \u00b7 Not for clinical diagnostic procedures."),
         h("nav", { "aria-label": "Compliance" },
           h("a", { href: (XK.root || "") + "privacy.html" }, "Privacy (100% Browser-Local)"),
@@ -1786,7 +1789,7 @@
     const presetRaw = params.get("preset") || new URLSearchParams(location.search).get("preset");
     if (presetRaw && !pend && XK.embed) {
       const p = XK.embed.presetDecode(presetRaw);
-      if (p && p.tool === id) preset = p;
+      if (p && p.tool === id) { preset = p; if (XK.trackMetric) XK.trackMetric("team_preset_shared", id); }
     }
     return { id, shared: pend ? pend.state : preset ? preset.state : params.get("s") ? decodeState(params.get("s")) : null, values, preset: !!preset };
   }
@@ -1935,7 +1938,7 @@
       prefs.set("paletteRecent", XK.commandPalette.pushRecent(prefs.get("paletteRecent", []), t.id));
       main.focus({ preventScroll: true });
       if (shared || values) history.replaceState(null, "", preset ? location.pathname + XK.embed.withoutParam(location.search, "preset") + "#/" + t.id : "#/" + t.id);
-      if (XK.embed.active) XK.embed.setCredit(t.id);
+      if (XK.embed.active) { XK.embed.setCredit(t.id); if (XK.trackMetric) XK.trackMetric("embed_loaded", t.id); }
     }
     renderTubes();
     if (t && values && values.get("try")) loadSampleWhenReady(t.id);

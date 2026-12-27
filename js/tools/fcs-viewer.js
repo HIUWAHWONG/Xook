@@ -211,6 +211,7 @@
           r.onload = () => {
             try {
               const ds = P.parse(r.result);
+              if (XK.trackMetric) XK.trackMetric("fcs_parsed_local", "fcs-viewer");
               addTube(ds, f.name.replace(/\.[^.]+$/, ""), "sample");
             } catch (e) { errorEl.textContent += f.name + ": " + e.message + " "; }
             done();

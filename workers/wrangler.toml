@@ -1,0 +1,14 @@
+# Anonymous workflow counter. Deploy from this folder; see the CHANGELOG / README note for steps.
+#   npx wrangler kv namespace create XOOK_METRICS      (paste the printed id below)
+#   npx wrangler secret put ADMIN_STATS_TOKEN
+#   npx wrangler deploy
+name = "xook-metrics"
+main = "metrics-worker.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "XOOK_METRICS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Serve the worker on the site's own path so beacons are same-origin.
+routes = [{ pattern = "xook.uk/api/metrics*", zone_name = "xook.uk" }]
