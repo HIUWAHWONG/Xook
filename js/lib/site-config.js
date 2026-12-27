@@ -204,5 +204,7 @@
   root.XOOK_SUPPORT_URL = XOOK_SUPPORT_URL;
   root.XOOK_SUPPORT_LABEL = XOOK_SUPPORT_LABEL;
   root.XK = root.XK || {};
-  root.XK.site = { supportUrl: XOOK_SUPPORT_URL, supportLabel: XOOK_SUPPORT_LABEL, supportIcon: XOOK_SUPPORT_ICON, holidays: HOLIDAY_THEMES, getActiveHoliday: getActiveHoliday, getHolidayVariant: getHolidayVariant };
+  // Anonymous workflow counter endpoint (see js/lib/telemetry.js). Empty string disables it.
+  var XOOK_METRICS_ENDPOINT = "/api/metrics";
+  root.XK.site = { metricsEndpoint: XOOK_METRICS_ENDPOINT, supportUrl: XOOK_SUPPORT_URL, supportLabel: XOOK_SUPPORT_LABEL, supportIcon: XOOK_SUPPORT_ICON, holidays: HOLIDAY_THEMES, getActiveHoliday: getActiveHoliday, getHolidayVariant: getHolidayVariant };
 })(typeof window !== "undefined" ? window : globalThis);

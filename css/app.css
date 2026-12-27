@@ -3323,6 +3323,7 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
 /* ---------- compliance strip (footer) ---------- */
 .site-compliance { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px;
   padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.site-compliance .zero-pii-note { flex: 1 1 100%; }
 .site-compliance nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .site-compliance a { color: var(--muted); }
 .site-compliance a:hover { color: var(--accent); }

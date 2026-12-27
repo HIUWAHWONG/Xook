@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.17.0";
+  root.XK.version = "7.18.0";
   root.XK.updates = [
+    {
+      "version": "7.18.0",
+      "date": "2026-12-27",
+      "title": "Anonymous workflow counter",
+      "text": "counts only fixed event names (such as a Consumables List export or a local .fcs parse) and an optional tool name, with no cookies, IP…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.17.0",
       "date": "2026-12-27",
@@ -53,14 +60,7 @@
       "title": "Active Tubes",
       "text": "are easier to find and use: the Tubes pill shows a filled tube with a count and previews your latest tubes on hover (with Copy as ELN…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.10.0",
-      "date": "2026-12-24",
-      "title": "tube & cryovial labels",
-      "text": "The Tubes drawer prints a vector PDF sheet of (Letter or A4), a &ldquo;Restore Previous Session&rdquo; bar brings back tables and pasted…",
-      "href": "#/labels"
     }
   ];
-  root.XK.recentTools = ["pcr-mix","solution-dilution"];
+  root.XK.recentTools = ["solution-dilution","pcr-mix"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

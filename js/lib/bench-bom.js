@@ -520,9 +520,9 @@
             h("td", { class: "bb-stock" }, it.aliquot || ""), h("td", null, sku), h("td", null, note));
         })))) : h("p", { class: "bb-empty" }, "Nothing inferred for this section."));
     const mk = h("button", { type: "button", class: "btn bb-btn" }, "Copy Markdown (ELN / Slack)");
-    mk.addEventListener("click", async () => { await copyText(toMarkdown(bom, pageUrl(toolId))); mk.textContent = "Copied"; setTimeout(() => { mk.textContent = "Copy Markdown (ELN / Slack)"; }, 1400); });
+    mk.addEventListener("click", async () => { if (XK.trackMetric) XK.trackMetric("bom_exported", toolId); await copyText(toMarkdown(bom, pageUrl(toolId))); mk.textContent = "Copied"; setTimeout(() => { mk.textContent = "Copy Markdown (ELN / Slack)"; }, 1400); });
     const dl = h("button", { type: "button", class: "btn bb-btn" }, "Download Procurement CSV");
-    dl.addEventListener("click", () => download("xook-bom-" + toolId + ".csv", toCsv(bom), "text/csv"));
+    dl.addEventListener("click", () => { if (XK.trackMetric) XK.trackMetric("bom_exported", toolId); download("xook-bom-" + toolId + ".csv", toCsv(bom), "text/csv"); });
     const closeBtn = h("button", { type: "button", class: "bb-x", "aria-label": "Close", title: "Close" }, ico("close"));
     closeBtn.addEventListener("click", closeModal);
     const card = h("div", { class: "bb-card", role: "dialog", "aria-modal": "true", "aria-labelledby": "bb-title" },
@@ -545,7 +545,7 @@
     if (toolId === "cells" && r) { const n = normalise(r); if (!/^mix$/i.test((n.primary && n.primary.label) || "") && !n.rows.some(([k]) => /^mix$/i.test(k))) return null; }
     if (which === "print") {
       const pr = h("button", { type: "button", class: "btn-copy bb-ghost", title: "Print a one-sheet bench card with check boxes" }, ico("printer"), "Print Bench Card");
-      pr.addEventListener("click", () => printCard(toolId, title));
+      pr.addEventListener("click", () => { if (XK.trackMetric) XK.trackMetric("bench_card_printed", toolId); printCard(toolId, title); });
       return pr;
     }
     const bo = h("button", { type: "button", class: "btn-copy bb-ghost", title: "List the reagents and consumables this run needs" }, ico("box"), "Consumables List");
