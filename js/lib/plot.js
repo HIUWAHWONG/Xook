@@ -224,8 +224,8 @@
     warm: ["#8c2d04", "#cc4c02", "#ec7014", "#fe9929", "#fec44f", "#993404", "#d95f0e", "#fe9929"],
   };
   const FONTS = {
-    sans: "Arial, Helvetica, 'Helvetica Neue', sans-serif",
-    system: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    sans: "Arial, Helvetica, 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    system: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
     serif: "'Times New Roman', Times, serif",
     mono: "'SF Mono', ui-monospace, Menlo, Consolas, monospace",
   };
@@ -795,10 +795,21 @@
   }
 
   // ---------- export ----------
+  /** Round every coordinate in an exported SVG to two decimals so files carry no 12.000000000000002 artifacts. */
+  function roundGeometry(root) {
+    const r2 = (t) => t.replace(/-?\d*\.\d{3,}(?:e[-+]?\d+)?/gi, (m) => String(+parseFloat(m).toFixed(2)));
+    const ATTRS = ["x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "rx", "ry", "width", "height", "points", "d", "transform"];
+    const all = [root].concat(Array.from(root.querySelectorAll("*")));
+    all.forEach((n) => {
+      for (const a of ATTRS) { const v = n.getAttribute && n.getAttribute(a); if (v && /\d\.\d{3,}/.test(v)) n.setAttribute(a, r2(v)); }
+    });
+  }
   function toSVGString(svg) {
     const copy = svg.cloneNode(true);
     copy.setAttribute("xmlns", NS);
     copy.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+    roundGeometry(copy);
+    if (!copy.getAttribute("font-family") && !(copy.getAttribute("style") || "").includes("font-family")) copy.setAttribute("font-family", FONTS.system);
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(copy);
   }
   function saveSVG(svg, filename) {
@@ -827,5 +838,5 @@
     } finally { URL.revokeObjectURL(url); }
   }
 
-  XK.plot = { MM_PER_PT, PX_PER_MM, PX_PER_PT, ptToMm, mmToPx, measureTextMm, measureTextFallbackMm, wrapMm, formatScientificUnicode, fmtAxis, densityAlpha, densityRadiusMm, beeswarm, svgContext, figure, niceStep, niceTicks, stepDecimals, logTicks, fmtTick, fmtVal, jitter, toSVGString, saveSVG, savePNG, repelLabels, PALETTES, FONTS };
+  XK.plot = { MM_PER_PT, PX_PER_MM, PX_PER_PT, ptToMm, mmToPx, measureTextMm, measureTextFallbackMm, wrapMm, formatScientificUnicode, fmtAxis, densityAlpha, densityRadiusMm, beeswarm, svgContext, figure, niceStep, niceTicks, stepDecimals, logTicks, fmtTick, fmtVal, jitter, roundGeometry, toSVGString, saveSVG, savePNG, repelLabels, PALETTES, FONTS };
 })(typeof globalThis !== "undefined" ? globalThis : this);

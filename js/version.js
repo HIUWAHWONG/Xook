@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.14.0";
+  root.XK.version = "7.15.0";
   root.XK.updates = [
+    {
+      "version": "7.15.0",
+      "date": "2026-12-27",
+      "title": "Bench craft polish",
+      "text": "steadies every number with fixed-width digits, formats results without floating-point noise (1.5 × 10−4), moves drawers and toggles on one…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.14.0",
       "date": "2026-12-27",
@@ -53,14 +60,7 @@
       "title": "96-Well Assay & IC50 Suite",
       "text": "The gains Step 4, drug combination synergy: paste a dose checkerboard and get a Loewe additivity and Bliss independence score heatmap…",
       "href": "#/assay-plate-workbench"
-    },
-    {
-      "version": "7.7.0",
-      "date": "2026-12-24",
-      "title": "Flow Cytometry Suite",
-      "text": "The now has a toggleable Spillover Spreading (SSM) heatmap in the Panel & Spillover view, drawn from the panel's own spillover matrix as a…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["solution-dilution","pcr-mix"];
+  root.XK.recentTools = ["solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

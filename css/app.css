@@ -3209,3 +3209,38 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 }
 @media (max-width: 480px) { .lm-drawer { width: 100vw; } .lm-mail { flex-wrap: wrap; } }
 @media print { .lm-drawer, .lm-scrim, .lm-ghost-row, .lm-meta { display: none; } }
+
+/* ---------- 7.15.0: craft pass - stable numerals, concentric radii, one damped motion curve, calm empty states ---------- */
+:root { --ease-snap: cubic-bezier(0.16, 1, 0.3, 1); --dur-snap: 180ms; }
+/* Numerals never change width while a value updates: inputs, readouts, badges, pills, chips, tables and chart text. */
+input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .primary-value, .unit-tag, .tile, .dock-badge, .nav-dot,
+.copied-pill, .toast, .guard-banner, .gb-text, svg text, .fig-stage text { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+/* Concentric corners: inner radius = outer radius - the gap between them. */
+.segmented { border-radius: 10px; padding: 3px; }
+.segmented label { border-radius: 7px; }
+.card .primary { border-radius: 10px; }
+.search-box input { border-radius: 10px; }
+.input-group .unit-tag { border-radius: 0 9px 9px 0; }
+.tubes-panel, .log-panel { border-radius: var(--radius); }
+.tubes-panel .lm-item, .log-panel .tube-row { border-radius: calc(var(--radius) - 6px); }
+/* One tactile curve for drawers, popovers, toggles, banners and toasts. */
+.segmented label, .pill-btn, .btn, .btn-copy, .nav-item, .toast, .copied-pill, .guide-pill, .lm-item, .tube-row, .guard-banner {
+  transition-property: background-color, color, border-color, box-shadow, opacity, transform;
+  transition-duration: var(--dur-snap); transition-timing-function: var(--ease-snap); }
+.toast { transition-duration: var(--dur-snap); transition-timing-function: var(--ease-snap); }
+@keyframes xk-pop-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes xk-drawer-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@keyframes xk-rise-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.tubes-panel:not([hidden]), .log-panel:not([hidden]), .news-pop:not([hidden]), .palette-box, [data-popover]:not([hidden]) {
+  animation: xk-pop-in var(--dur-snap) var(--ease-snap); transform-origin: top right; }
+.lm-drawer, .lm-panel { animation: xk-drawer-in var(--dur-snap) var(--ease-snap); }
+.guardrail, .guard-banner, .bench-alert { animation: xk-rise-in var(--dur-snap) var(--ease-snap); }
+@media (prefers-reduced-motion: reduce) {
+  .tubes-panel, .log-panel, .news-pop, .palette-box, [data-popover], .lm-drawer, .lm-panel, .guardrail, .guard-banner, .bench-alert { animation: none !important; }
+  .segmented label, .pill-btn, .btn, .toast { transition-duration: 0.01ms; }
+}
+/* Empty states: a 24px line icon over one muted sentence. */
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 14px; text-align: center; color: var(--muted); }
+.empty-state .empty-ico { display: inline-flex; line-height: 0; opacity: .75; }
+.empty-state .empty-text { margin: 0; font-size: 13px; line-height: 1.5; max-width: 30ch; }
+.empty-state b { color: var(--text); font-weight: 600; }

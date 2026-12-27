@@ -182,7 +182,7 @@
         if (slug && XK.captureInputs) body.appendChild(presetSection(slug, render));
         const hist = LM().getHistory();
         const sec = h("section", { class: "lm-sec" }, h("h3", null, "Last " + LM().MAX_HISTORY + " calculations"));
-        if (!hist.length) sec.appendChild(h("p", { class: "lm-help" }, "Nothing yet. Completed calculations appear here, in this browser only."));
+        if (!hist.length) sec.appendChild(XK.ui.emptyState("clock", "No calculations yet. Finished results appear here, in this browser only."));
         hist.forEach((e) => {
           const b = h("button", { type: "button", class: "lm-item", title: "Restore these inputs" },
             h("span", { class: "lm-item-t" }, e.title || e.slug), h("span", { class: "lm-item-s" }, e.summary || ""), h("span", { class: "lm-item-a" }, ago(e.timestamp)));

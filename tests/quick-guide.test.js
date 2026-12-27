@@ -43,5 +43,5 @@ test("the top bar names the drawer Bench Log and the guide pill is wired with ar
   assert.match(app, /h\("span", \{ class: "log-count", "data-short": "Log" \}, "Bench Log"\)/);
   assert.match(app, /Open your 7-day Bench Log/);
   assert.match(app, /"aria-expanded": guideOpen\[id\]/);
-  assert.match(app, /Your Bench Log is empty for today/);
+  assert.match(app, /Nothing logged for this day/);
 });
