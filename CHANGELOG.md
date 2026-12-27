@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.22.0 (2026-12-27)
+
+- [Continue Workflow](#/oligo) adds a one-line "Next:" pill under finished Oligo Tm, PCR Master Mix, Cell Count and Protein Std Curve results that saves the number to Active Tubes and opens the next bench tool, and the home page gains four Quick-Start Shortcuts.
+
 ## 7.21.0 (2026-12-27)
 
 - [Load Sample and method strip](#/solution-dilution) adds a visible Method line with a Formula &amp; Citation drawer under the result of the core calculators, a Load Sample button for the dilution, PCR master mix, qPCR and dose-response tools, a 2,000-event simulated Load Demo .FCS, three Guided Bench Workflows with a step bar, a Quick Tour and a Demo Lab Profile.
