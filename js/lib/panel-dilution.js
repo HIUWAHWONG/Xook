@@ -46,6 +46,7 @@
       });
       const result = wb.result;
       const D = () => XK.benchDiagrams;
+      let planOpen = false;   // the 2-step plan stays open while the inputs change
       function run() {
         solve.set(emptyKey() || "");
         compute(result, () => {
@@ -65,13 +66,14 @@
           drawing({ v1: r.v1, diluent: r.diluent, v2: r.v2, labels: { c1: c1Text, c2: c2Text, v1: v1Text, dil: dilText, v2: v2Text } });
           const alerts = [];
           const g = XK.guard && XK.guard.pipetteVolume(r.v1 * 1e6), gd = XK.guard && XK.guard.pipetteVolume(r.diluent * 1e6), gs = XK.guard && XK.guard.stockVsTarget(r.c1, r.c2, "");
-          if (g) alerts.push(g.text);
+          // A stock transfer under 1 uL gets the amber callout and the two-step plan below, not a second line here.
           if (gd && (!g || gd.text !== g.text)) alerts.push(gd.text);
           if (gs) alerts.push("The stock (" + c1Text + ") is not above the final concentration (" + c2Text + "), so it cannot be diluted to it.");
-          if (!g && r.v1 > 0 && r.v1 < 1e-6) alerts.push("Stock volume V1 is under 1 µL (" + v1Text + "), hard to pipette accurately. Consider an intermediate 10× serial dilution.");
           if (!gd && r.diluent > 0 && r.diluent < 1e-6) alerts.push("Diluent volume is under 1 µL (" + dilText + "); increase final volume V2 for better accuracy.");
           const formula = `${c1Text} × ${v1Text} = ${c2Text} × ${v2Text} (1 : ${U.fmt(r.factor)})`;
-          return { primary: { label, value }, alerts, formula,
+          const extra = r.v1 > 0 && r.v2 > r.v1 ? XK.guard.dilutionExtras({ takeUl: r.v1 * 1e6, totalUl: r.v2 * 1e6, what: "Stock", open: planOpen,
+            onToggle: (o) => { planOpen = o; run(); } }) : null;
+          return { primary: { label, value }, alerts, extra, formula,
             // The bench card: what to pipette, in the order it is done.
             steps: ["Pipette " + v1Text + " of stock (" + c1Text + ").", "Add " + dilText + " of diluent.",
               "Mix to " + v2Text + " at " + c2Text + ", a 1 : " + U.fmt(r.factor) + " dilution."],

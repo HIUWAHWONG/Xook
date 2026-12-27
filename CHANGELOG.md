@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.12.0 (2026-12-27)
+
+- [Dilution calculators](#/solution-dilution) now state every dilution in plain words (Take 20.0 &micro;L Stock + 80.0 &micro;L Diluent = 100.0 &micro;L Total, 5X Factor / 1:4 Ratio), the serial dilution and antibody tools have a Dilution Factor (1 in X) or Mixing Ratio (1 : Y) toggle, and a stock transfer under 1 &micro;L gets a warning with a two-step intermediate dilution plan.
+
 ## 7.11.0 (2026-12-26)
 
 - [Active Tubes](#/solution-dilution) are easier to find and use: the Tubes pill shows a filled tube with a count and previews your latest tubes on hover (with Copy as ELN Note), saving a result flies a dot to the pill, finished results offer &ldquo;Save &amp; continue&rdquo; chips for the next calculator, and a slim bar offers to fill matching blank fields from your tubes.

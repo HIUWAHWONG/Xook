@@ -3116,3 +3116,14 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 @media (prefers-reduced-motion: reduce) { .tube-fly { transition: none; } .tube-filled { animation: none; border-color: var(--accent); } }
 @media (max-width: 900px) { .tubes-peek { display: none; } }
 @media print { .tube-autofill, .next-chips, .tube-tip, .tubes-peek { display: none !important; } }
+
+/* Dilution ratio convention toggle, bench sentence and low-volume callout */
+.dil-toggle { margin-top: 0; }
+.dil-extras { display: grid; gap: 8px; margin-top: 12px; min-width: 0; }
+.dil-line { margin: 0; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.dil-low { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; padding: 8px 11px; border: 1px solid var(--warn); border-radius: 10px;
+  background: var(--soft-orange); color: var(--ink-orange); font-size: 12.5px; line-height: 1.45; }
+.dil-low svg { flex: none; }
+.dil-low span { flex: 1 1 14em; min-width: 0; }
+.dil-plan-btn { flex-shrink: 0; }
+.dil-plan { margin: 0; padding: 8px 11px 8px 28px; border: 1px solid var(--line); border-radius: 10px; font-size: 12.5px; line-height: 1.5; font-variant-numeric: tabular-nums; }

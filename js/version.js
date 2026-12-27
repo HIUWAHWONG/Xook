@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.11.0";
+  root.XK.version = "7.12.0";
   root.XK.updates = [
+    {
+      "version": "7.12.0",
+      "date": "2026-12-27",
+      "title": "Dilution calculators",
+      "text": "now state every dilution in plain words (Take 20.0 µL Stock + 80.0 µL Diluent = 100.0 µL Total, 5X Factor / 1:4 Ratio), the serial dilution…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.11.0",
       "date": "2026-12-26",
@@ -53,14 +60,7 @@
       "title": "Plasmid Editor",
       "text": "The now opens with the real 2,686 bp pUC19 (GenBank L09137.2) with lacZ&alpha;, polylinker, pUC ori and AmpR at their record coordinates…",
       "href": "#/plasmid-editor"
-    },
-    {
-      "version": "7.5.0",
-      "date": "2026-12-24",
-      "title": "96-Well Assay & IC50 Suite",
-      "text": "The joins plate layout, reader normalisation and dose-response fitting: paint blanks, controls and a dilution series and get the…",
-      "href": "#/assay-plate-workbench"
     }
   ];
-  root.XK.recentTools = ["solution-dilution","labels"];
+  root.XK.recentTools = ["solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

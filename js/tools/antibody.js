@@ -29,7 +29,14 @@
         modeSel,
       ]);
 
-      const ratioInput = numberField({ label: "Dilution factor (1 : X)", value: "1000", onChange: upd });
+      const ratioInput = numberField({ label: "Dilution value", value: "1000", onChange: upd });
+      // Factor mode reads the box as 1 in X total; mixing mode as 1 : Y parts diluent. Switching converts the box so the dilution stays the same.
+      const toggle = XK.ui.ratioToggle((mode, prev) => {
+        const v = ratioInput.value();
+        if (!isNaN(v)) ratioInput.set(String(XK.guard.fromFactor(XK.guard.toFactor(v, prev), mode)));
+        run();
+      });
+      let planOpen = false;
       const stockConc = numberField({ label: "Antibody stock concentration", value: "0.5", units: MASS_CONC, unit: "mg/mL", onChange: upd });
       const workConc = numberField({ label: "Target working concentration", value: "0.5", units: MASS_CONC, unit: "µg/mL", onChange: upd });
       const finalVol = numberField({ label: "Total working volume needed", value: "5", units: U.VOLUME, unit: "mL", onChange: upd });
@@ -38,6 +45,7 @@
         inputs: [
           h("p", { class: "lead" }, "Prepare primary or secondary antibody working solutions for Western blot, IF, or flow cytometry."),
           modeField,
+          toggle.el,
           ratioInput.el,
           stockConc.el,
           workConc.el,
@@ -52,6 +60,7 @@
       function toggleMode() {
         const isRatio = modeSel.value === "ratio";
         ratioInput.el.style.display = isRatio ? "" : "none";
+        toggle.el.style.display = isRatio ? "" : "none";
         stockConc.el.style.display = isRatio ? "none" : "";
         workConc.el.style.display = isRatio ? "none" : "";
         run();
@@ -64,8 +73,8 @@
 
           let factor = 0;
           if (modeSel.value === "ratio") {
-            factor = ratioInput.value();
-            if (isNaN(factor) || factor <= 1) return { empty: "Enter a dilution factor greater than 1 (e.g., 1000 for 1:1000)." };
+            factor = XK.guard.toFactor(ratioInput.value(), toggle.mode());
+            if (isNaN(factor) || factor <= 1) return { empty: toggle.mode() === "mix" ? "Enter a mixing ratio above 0 (e.g., 999 for 1 : 999)." : "Enter a dilution factor greater than 1 (e.g., 1000 for 1:1000)." };
           } else {
             const c1 = stockConc.base();
             const c2 = workConc.base();
@@ -87,8 +96,8 @@
             ],
             formula: "V(antibody) = V(total) " + U.fmt(vTotal * 1000, 4) + " mL / dilution factor " + U.fmt(factor, 4)
               + " = " + U.fmt(vAb * 1e6, 4) + " uL; diluent = " + U.fmt(vBuf * 1000, 4) + " mL",
-            alerts: [XK.benchAlerts.pipette(vAb * 1e6, "The antibody stock"),
-              factor > 20000 ? "A 1:" + U.fmt(factor) + " dilution is far beyond the usual range for a primary antibody: check the stock concentration and units." : null,
+            extra: XK.guard.dilutionExtras({ takeUl: vAb * 1e6, totalUl: vTotal * 1e6, what: "Antibody", open: planOpen, onToggle: (o) => { planOpen = o; run(); } }),
+            alerts: [factor > 20000 ? "A 1:" + U.fmt(factor) + " dilution is far beyond the usual range for a primary antibody: check the stock concentration and units." : null,
               vTotal > 0.5 ? "Over 500 mL of working solution: check that the volume is in mL, not µL." : null].filter(Boolean),
           };
         });
