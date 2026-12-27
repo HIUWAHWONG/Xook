@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.15.0";
+  root.XK.version = "7.16.0";
   root.XK.updates = [
+    {
+      "version": "7.16.0",
+      "date": "2026-12-27",
+      "title": "Bench Card & Consumables List",
+      "text": "puts a Print Bench Card button (one sheet with check boxes, Date and Operator lines and guardrail notes) and a Consumables List button…",
+      "href": "#/pcr-mix"
+    },
     {
       "version": "7.15.0",
       "date": "2026-12-27",
@@ -53,14 +60,7 @@
       "title": "Plasmid & Cloning Suite",
       "text": "The Golden Gate step now screens the assembly's 4-nt overhangs for palindromes, duplicates, reverse-complement pairs and one-base…",
       "href": "#/plasmid-editor"
-    },
-    {
-      "version": "7.8.0",
-      "date": "2026-12-24",
-      "title": "96-Well Assay & IC50 Suite",
-      "text": "The gains Step 4, drug combination synergy: paste a dose checkerboard and get a Loewe additivity and Bliss independence score heatmap…",
-      "href": "#/assay-plate-workbench"
     }
   ];
-  root.XK.recentTools = ["solution-dilution"];
+  root.XK.recentTools = ["pcr-mix","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1,11 +1,11 @@
 {
   "name": "xook",
-  "version": "7.15.0",
+  "version": "7.16.0",
   "description": "Free, open-source calculators and tools for the bench, running entirely in your browser.",
   "private": true,
   "license": "MIT",
   "scripts": {
-    "test": "node --test tests/*.test.js",
+    "test": "node --test tests/*.test.js tests/*.test.mjs",
     "build": "node scripts/build-pages.mjs",
     "check": "node scripts/build-pages.mjs --check",
     "smoke": "node tests/smoke.mjs",

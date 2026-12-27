@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.16.0 (2026-12-27)
+
+- [Bench Card &amp; Consumables List](#/pcr-mix) puts a Print Bench Card button (one sheet with check boxes, Date and Operator lines and guardrail notes) and a Consumables List button (reagent and lab-consumable bill of materials with editable catalog numbers, Markdown and procurement CSV export) on the dilution, serial dilution, molarity, PCR master mix, ligation, Gibson, buffer, cell seeding and Western loading tools; thirteen core tools also gain a collapsed Methodology &amp; Reference Formula panel and three Bench FAQ questions with matching FAQPage markup, all checked by a new golden benchmark test suite.
+
 ## 7.15.0 (2026-12-27)
 
 - [Bench craft polish](#/solution-dilution) steadies every number with fixed-width digits, formats results without floating-point noise (1.5 &times; 10<sup>&minus;4</sup>), moves drawers and toggles on one damped curve, focuses the first input on desktop, copies the result with Ctrl/Cmd+Enter, and draws calmer empty states and cleaner exported figures.

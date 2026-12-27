@@ -27,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=95944a9550">
+  <link rel="stylesheet" href="css/app.css?v=0073d70d03">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Centrifuge speed (Xook)","url":"https://xook.uk/centrifuge-calculator","inLanguage":"en","keywords":"rpm rcf g force xg spin rotor radius centrifugation","description":"Convert centrifuge speed between RPM and relative centrifugal force (RCF, × g) using the rotor radius, so a protocol reproduces on any centrifuge.","softwareVersion":"7.15.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Convert rpm to × g (RCF) and back for your rotor.","Solutions & Cell Culture","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Solutions & Cell Culture","item":"https://xook.uk/#cat-solutions-cell-culture"},{"@type":"ListItem","position":3,"name":"Centrifuge speed","item":"https://xook.uk/centrifuge-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where do I find my rotor radius?","acceptedAnswer":{"@type":"Answer","text":"On the rotor itself or in its manual &mdash; measured from the centre of rotation to the bottom of the tube. Microcentrifuge rotors are usually 7&ndash;9 cm."}},{"@type":"Question","name":"Why do papers give &times; g instead of rpm?","acceptedAnswer":{"@type":"Answer","text":"Because rpm depends on the rotor radius, and rpm values from different centrifuges are not comparable. &times; g (relative centrifugal force) is a property of the sample, so a protocol in &times; g works on any centrifuge."}},{"@type":"Question","name":"What radius should I enter?","acceptedAnswer":{"@type":"Answer","text":"The rotor&rsquo;s maximum radius if the protocol says so or if you only need to match a catalogue value; otherwise the radius to the middle of the sample, and say which you chose."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Centrifuge speed (Xook)","url":"https://xook.uk/centrifuge-calculator","inLanguage":"en","keywords":"rpm rcf g force xg spin rotor radius centrifugation","description":"Convert centrifuge speed between RPM and relative centrifugal force (RCF, × g) using the rotor radius, so a protocol reproduces on any centrifuge.","softwareVersion":"7.16.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Convert rpm to × g (RCF) and back for your rotor.","Solutions & Cell Culture","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Solutions & Cell Culture","item":"https://xook.uk/#cat-solutions-cell-culture"},{"@type":"ListItem","position":3,"name":"Centrifuge speed","item":"https://xook.uk/centrifuge-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where do I find my rotor radius?","acceptedAnswer":{"@type":"Answer","text":"On the rotor itself or in its manual &mdash; measured from the centre of rotation to the bottom of the tube. Microcentrifuge rotors are usually 7&ndash;9 cm."}},{"@type":"Question","name":"Why do papers give &times; g instead of rpm?","acceptedAnswer":{"@type":"Answer","text":"Because rpm depends on the rotor radius, and rpm values from different centrifuges are not comparable. &times; g (relative centrifugal force) is a property of the sample, so a protocol in &times; g works on any centrifuge."}},{"@type":"Question","name":"What radius should I enter?","acceptedAnswer":{"@type":"Answer","text":"The rotor&rsquo;s maximum radius if the protocol says so or if you only need to match a catalogue value; otherwise the radius to the middle of the sample, and say which you chose."}},{"@type":"Question","name":"Why does the same rpm give a different g in another rotor?","acceptedAnswer":{"@type":"Answer","text":"Because g grows with the radius. A rotor with a larger radius gives more force at the same rpm, so a protocol should always quote g (or the rotor and rpm), not rpm alone."}},{"@type":"Question","name":"How exact is the constant in the RCF formula?","acceptedAnswer":{"@type":"Answer","text":"It follows from standard gravity, 980.665 cm s−2. Local gravity differs from that by well under 1%, which is far below the uncertainty of the rotor radius you enter."}},{"@type":"Question","name":"Does the tool show the force at the top of the tube too?","acceptedAnswer":{"@type":"Answer","text":"Yes. Add rmin and Xook reports the force at rmin, rav and rmax, since the force across a spinning tube differs by the ratio of those radii."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/centrifuge");</script>
 </head>
@@ -50,6 +50,20 @@
     <p>Because rpm depends on the rotor radius, and rpm values from different centrifuges are not comparable. &times; g (relative centrifugal force) is a property of the sample, so a protocol in &times; g works on any centrifuge.</p>
     <h3>What radius should I enter?</h3>
     <p>The rotor&rsquo;s maximum radius if the protocol says so or if you only need to match a catalogue value; otherwise the radius to the middle of the sample, and say which you chose.</p>
+    <div class="bench-static" data-bench-static>
+    <h2>Methodology &amp; Reference Formula</h2>
+    <ul><li>RCF (&times; g) = 1.118 &times; 10<sup>&minus;5</sup> &times; r (cm) &times; rpm<sup>2</sup></li><li>rpm = &radic;(RCF / (1.118 &times; 10<sup>&minus;5</sup> &times; r))</li></ul>
+    <p><b>Assumptions.</b> r is the distance from the rotation axis to the point of interest, usually r<sub>max</sub> at the bottom of the tube. The constant is (2&pi;/60)<sup>2</sup> / 980.665 cm s<sup>&minus;2</sup>, using standard gravity. The rotor reads true; a tachometer error of 2% in rpm is 4% in g.</p>
+    <p>A physical identity (centripetal acceleration over standard gravity), not an empirical model.</p>
+    <p>Deterministic client-side calculation · Cross-validated against reference benchmarks</p>
+    <h2>Bench FAQ</h2>
+    <h3>Why does the same rpm give a different g in another rotor?</h3>
+    <p>Because g grows with the radius. A rotor with a larger radius gives more force at the same rpm, so a protocol should always quote g (or the rotor and rpm), not rpm alone.</p>
+    <h3>How exact is the constant in the RCF formula?</h3>
+    <p>It follows from standard gravity, 980.665 cm s<sup>&minus;2</sup>. Local gravity differs from that by well under 1%, which is far below the uncertainty of the rotor radius you enter.</p>
+    <h3>Does the tool show the force at the top of the tube too?</h3>
+    <p>Yes. Add r<sub>min</sub> and Xook reports the force at r<sub>min</sub>, r<sub>av</sub> and r<sub>max</sub>, since the force across a spinning tube differs by the ratio of those radii.</p>
+    </div>
     <h2>Worked example</h2>
     <p>A rotor has a maximum radius of 10 cm and the protocol calls for 12,000 rpm. RCF = 1.118 &times; 10<sup>&minus;5</sup> &times; 10 &times; 12,000<sup>2</sup> = 1.118 &times; 10<sup>&minus;4</sup> &times; 1.44 &times; 10<sup>8</sup> = 16,099 &times; g. Going the other way, a protocol specifies 5,000 &times; g and you have a rotor with a radius of 8 cm: rpm = &radic;(5,000 / (1.118 &times; 10<sup>&minus;5</sup> &times; 8)) = &radic;(5.59 &times; 10<sup>7</sup>) = 7,477 rpm. If you used the same rpm on a larger-radius rotor (say 15 cm), the same 7,477 rpm would give 1.118 &times; 10<sup>&minus;5</sup> &times; 15 &times; 7,477<sup>2</sup> = 9,375 &times; g, almost twice the intended force, which is why protocols should give &times; g, not rpm.</p>
     <h2>Notes and limits</h2>
@@ -80,51 +94,53 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=95944a9550"></script>
-  <script src="js/lib/units.js?v=95944a9550"></script>
-  <script src="js/lib/legacy-keys.js?v=95944a9550"></script>
-  <script src="js/lib/bench-log.js?v=95944a9550"></script>
-  <script src="js/lib/bench-mode.js?v=95944a9550"></script>
-  <script src="js/lib/bench.js?v=95944a9550"></script>
-  <script src="js/lib/command-palette.js?v=95944a9550"></script>
-  <script src="js/lib/feedback.js?v=95944a9550"></script>
-  <script src="js/lib/guardrail-ui.js?v=95944a9550"></script>
-  <script src="js/lib/guardrails.js?v=95944a9550"></script>
-  <script src="js/lib/guided-tour.js?v=95944a9550"></script>
-  <script src="js/lib/lab-memory-ui.js?v=95944a9550"></script>
-  <script src="js/lib/lab-memory.js?v=95944a9550"></script>
-  <script src="js/lib/labdata.js?v=95944a9550"></script>
-  <script src="js/lib/methods-cite.js?v=95944a9550"></script>
-  <script src="js/lib/nucleic.js?v=95944a9550"></script>
-  <script src="js/lib/onboarding.js?v=95944a9550"></script>
-  <script src="js/lib/pipe-payloads.js?v=95944a9550"></script>
-  <script src="js/lib/pipe-units.js?v=95944a9550"></script>
-  <script src="js/lib/pipe.js?v=95944a9550"></script>
-  <script src="js/lib/plate.js?v=95944a9550"></script>
-  <script src="js/lib/qr.js?v=95944a9550"></script>
-  <script src="js/lib/quick-guide.js?v=95944a9550"></script>
-  <script src="js/lib/seq.js?v=95944a9550"></script>
-  <script src="js/lib/session-draft.js?v=95944a9550"></script>
-  <script src="js/lib/share.js?v=95944a9550"></script>
-  <script src="js/lib/site-config.js?v=95944a9550"></script>
-  <script src="js/lib/solutions.js?v=95944a9550"></script>
-  <script src="js/lib/star-counts.js?v=95944a9550"></script>
-  <script src="js/lib/testimonials.js?v=95944a9550"></script>
-  <script src="js/lib/tour-content.js?v=95944a9550"></script>
-  <script src="js/lib/tube-ux.js?v=95944a9550"></script>
-  <script src="js/lib/tubes.js?v=95944a9550"></script>
-  <script src="js/lib/workbenches.js?v=95944a9550"></script>
-  <script src="js/lib/xook-pipeline.js?v=95944a9550"></script>
-  <script src="js/ui.js?v=95944a9550"></script>
-  <script src="js/icons.js?v=95944a9550"></script>
-  <script src="js/ads.js?v=95944a9550"></script>
-  <script src="js/store.js?v=95944a9550"></script>
-  <script src="js/tools-manifest.js?v=95944a9550"></script>
+  <script src="js/version.js?v=0073d70d03"></script>
+  <script src="js/lib/units.js?v=0073d70d03"></script>
+  <script src="js/lib/legacy-keys.js?v=0073d70d03"></script>
+  <script src="js/lib/bench-bom.js?v=0073d70d03"></script>
+  <script src="js/lib/bench-cards.js?v=0073d70d03"></script>
+  <script src="js/lib/bench-log.js?v=0073d70d03"></script>
+  <script src="js/lib/bench-mode.js?v=0073d70d03"></script>
+  <script src="js/lib/bench.js?v=0073d70d03"></script>
+  <script src="js/lib/command-palette.js?v=0073d70d03"></script>
+  <script src="js/lib/feedback.js?v=0073d70d03"></script>
+  <script src="js/lib/guardrail-ui.js?v=0073d70d03"></script>
+  <script src="js/lib/guardrails.js?v=0073d70d03"></script>
+  <script src="js/lib/guided-tour.js?v=0073d70d03"></script>
+  <script src="js/lib/lab-memory-ui.js?v=0073d70d03"></script>
+  <script src="js/lib/lab-memory.js?v=0073d70d03"></script>
+  <script src="js/lib/labdata.js?v=0073d70d03"></script>
+  <script src="js/lib/methods-cite.js?v=0073d70d03"></script>
+  <script src="js/lib/nucleic.js?v=0073d70d03"></script>
+  <script src="js/lib/onboarding.js?v=0073d70d03"></script>
+  <script src="js/lib/pipe-payloads.js?v=0073d70d03"></script>
+  <script src="js/lib/pipe-units.js?v=0073d70d03"></script>
+  <script src="js/lib/pipe.js?v=0073d70d03"></script>
+  <script src="js/lib/plate.js?v=0073d70d03"></script>
+  <script src="js/lib/qr.js?v=0073d70d03"></script>
+  <script src="js/lib/quick-guide.js?v=0073d70d03"></script>
+  <script src="js/lib/seq.js?v=0073d70d03"></script>
+  <script src="js/lib/session-draft.js?v=0073d70d03"></script>
+  <script src="js/lib/share.js?v=0073d70d03"></script>
+  <script src="js/lib/site-config.js?v=0073d70d03"></script>
+  <script src="js/lib/solutions.js?v=0073d70d03"></script>
+  <script src="js/lib/star-counts.js?v=0073d70d03"></script>
+  <script src="js/lib/testimonials.js?v=0073d70d03"></script>
+  <script src="js/lib/tour-content.js?v=0073d70d03"></script>
+  <script src="js/lib/tube-ux.js?v=0073d70d03"></script>
+  <script src="js/lib/tubes.js?v=0073d70d03"></script>
+  <script src="js/lib/workbenches.js?v=0073d70d03"></script>
+  <script src="js/lib/xook-pipeline.js?v=0073d70d03"></script>
+  <script src="js/ui.js?v=0073d70d03"></script>
+  <script src="js/icons.js?v=0073d70d03"></script>
+  <script src="js/ads.js?v=0073d70d03"></script>
+  <script src="js/store.js?v=0073d70d03"></script>
+  <script src="js/tools-manifest.js?v=0073d70d03"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/bench-diagrams.js?v=95944a9550"></script>
-  <script src="js/tools/centrifuge.js?v=95944a9550"></script>
+  <script src="js/lib/bench-diagrams.js?v=0073d70d03"></script>
+  <script src="js/tools/centrifuge.js?v=0073d70d03"></script>
 
-  <script src="js/app.js?v=95944a9550"></script>
+  <script src="js/app.js?v=0073d70d03"></script>
 </body>
 </html>

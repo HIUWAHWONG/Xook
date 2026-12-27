@@ -27,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=95944a9550">
+  <link rel="stylesheet" href="css/app.css?v=0073d70d03">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"PCR master mix (Xook)","url":"https://xook.uk/pcr-mix-calculator","inLanguage":"en","keywords":"pcr qpcr master mix reaction recipe pipetting reagent setup","description":"Scale a PCR or qPCR recipe to any number of reactions, with water filled in. Free, no sign-up, runs in your browser.","softwareVersion":"7.15.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Scale a PCR or qPCR recipe to any number of reactions, with water filled in.","Cloning & Sequences","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Cloning & Sequences","item":"https://xook.uk/#cat-cloning-sequences"},{"@type":"ListItem","position":3,"name":"PCR master mix","item":"https://xook.uk/pcr-mix-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much extra should I add?","acceptedAnswer":{"@type":"Answer","text":"About 10% for ten reactions or fewer; 5% is enough for large plates. The extra covers what stays in the tip and tube."}},{"@type":"Question","name":"Should the template be part of the master mix?","acceptedAnswer":{"@type":"Answer","text":"Usually not; the template is added to each tube separately so that every reaction receives its own sample."}},{"@type":"Question","name":"How much extra should I make?","acceptedAnswer":{"@type":"Answer","text":"Ten percent is a typical default for pipetting loss; use more for viscous mixes and less for large batches."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"PCR master mix (Xook)","url":"https://xook.uk/pcr-mix-calculator","inLanguage":"en","keywords":"pcr qpcr master mix reaction recipe pipetting reagent setup","description":"Scale a PCR or qPCR recipe to any number of reactions, with water filled in. Free, no sign-up, runs in your browser.","softwareVersion":"7.16.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Scale a PCR or qPCR recipe to any number of reactions, with water filled in.","Cloning & Sequences","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Cloning & Sequences","item":"https://xook.uk/#cat-cloning-sequences"},{"@type":"ListItem","position":3,"name":"PCR master mix","item":"https://xook.uk/pcr-mix-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much extra should I add?","acceptedAnswer":{"@type":"Answer","text":"About 10% for ten reactions or fewer; 5% is enough for large plates. The extra covers what stays in the tip and tube."}},{"@type":"Question","name":"Should the template be part of the master mix?","acceptedAnswer":{"@type":"Answer","text":"Usually not; the template is added to each tube separately so that every reaction receives its own sample."}},{"@type":"Question","name":"How much extra should I make?","acceptedAnswer":{"@type":"Answer","text":"Ten percent is a typical default for pipetting loss; use more for viscous mixes and less for large batches."}},{"@type":"Question","name":"What is the difference between N + 1 and +10% overage?","acceptedAnswer":{"@type":"Answer","text":"N + 1 adds one extra reaction, +10% adds a tenth of N. They agree at 10 reactions; at 24 reactions N + 1 is about 4% extra while +10% adds more than two reactions. Xook’s Apply N + 1 Overage fix sets the percentage to about 100/N."}},{"@type":"Question","name":"How do I check the final primer concentration?","acceptedAnswer":{"@type":"Answer","text":"Use Cfinal = Cstock × v / Vrxn. One µL of a 10 µM primer in a 25 µL reaction is 0.4 µM, which is the value Xook shows next to the table."}},{"@type":"Question","name":"Should the controls be counted in N?","acceptedAnswer":{"@type":"Answer","text":"Yes. A no-template and a positive control are tubes like any other, and each draws master mix. Include them in the reaction count before the overage is applied so the last tube is not short."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/pcr-mix");</script>
 </head>
@@ -50,6 +50,20 @@
     <p>Usually not; the template is added to each tube separately so that every reaction receives its own sample.</p>
     <h3>How much extra should I make?</h3>
     <p>Ten percent is a typical default for pipetting loss; use more for viscous mixes and less for large batches.</p>
+    <div class="bench-static" data-bench-static>
+    <h2>Methodology &amp; Reference Formula</h2>
+    <ul><li>V<sub>mix,i</sub> = v<sub>i</sub> &times; N &times; (1 + o), for each component i with per-reaction volume v<sub>i</sub></li><li>Water per reaction = V<sub>rxn</sub> &minus; V<sub>template</sub> &minus; &Sigma;v<sub>i</sub></li><li>Final primer concentration = C<sub>stock</sub> &times; v<sub>primer</sub> / V<sub>rxn</sub></li></ul>
+    <p><b>Assumptions.</b> Per-reaction volumes follow your polymerase supplier; Xook does not know the enzyme. The overage o is a percentage of N and stands in for pipetting dead volume; it is not modelled further. Template is added to each tube separately unless you add it as a component.</p>
+    <p><b>References.</b> Saiki, R. K. et al. Primer-directed enzymatic amplification of DNA with a thermostable DNA polymerase. <i>Science</i> 239, 487&ndash;491 (1988).</p>
+    <p>Deterministic client-side calculation · Cross-validated against reference benchmarks</p>
+    <h2>Bench FAQ</h2>
+    <h3>What is the difference between N + 1 and +10% overage?</h3>
+    <p>N + 1 adds one extra reaction, +10% adds a tenth of N. They agree at 10 reactions; at 24 reactions N + 1 is about 4% extra while +10% adds more than two reactions. Xook&rsquo;s <i>Apply N + 1 Overage</i> fix sets the percentage to about 100/N.</p>
+    <h3>How do I check the final primer concentration?</h3>
+    <p>Use C<sub>final</sub> = C<sub>stock</sub> &times; v / V<sub>rxn</sub>. One &micro;L of a 10 &micro;M primer in a 25 &micro;L reaction is 0.4 &micro;M, which is the value Xook shows next to the table.</p>
+    <h3>Should the controls be counted in N?</h3>
+    <p>Yes. A no-template and a positive control are tubes like any other, and each draws master mix. Include them in the reaction count before the overage is applied so the last tube is not short.</p>
+    </div>
     <h2>Worked example</h2>
     <p>For a 25 &micro;L reaction with 12.5 &micro;L of 2&times; master mix, 1 &micro;L each of forward and reverse primer (10 &micro;M) and 1 &micro;L of template, water is 25 &minus; 12.5 &minus; 1 &minus; 1 &minus; 1 = 9.5 &micro;L. For 10 reactions plus 10% extra (11 reaction equivalents) the master mix needs 137.5 &micro;L of 2&times; mix, 11 &micro;L of each primer and 104.5 &micro;L of water, and each tube receives 24 &micro;L of master mix plus 1 &micro;L of template.</p>
     <h2>Notes and limits</h2>
@@ -101,52 +115,54 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=95944a9550"></script>
-  <script src="js/lib/units.js?v=95944a9550"></script>
-  <script src="js/lib/legacy-keys.js?v=95944a9550"></script>
-  <script src="js/lib/bench-log.js?v=95944a9550"></script>
-  <script src="js/lib/bench-mode.js?v=95944a9550"></script>
-  <script src="js/lib/bench.js?v=95944a9550"></script>
-  <script src="js/lib/command-palette.js?v=95944a9550"></script>
-  <script src="js/lib/feedback.js?v=95944a9550"></script>
-  <script src="js/lib/guardrail-ui.js?v=95944a9550"></script>
-  <script src="js/lib/guardrails.js?v=95944a9550"></script>
-  <script src="js/lib/guided-tour.js?v=95944a9550"></script>
-  <script src="js/lib/lab-memory-ui.js?v=95944a9550"></script>
-  <script src="js/lib/lab-memory.js?v=95944a9550"></script>
-  <script src="js/lib/labdata.js?v=95944a9550"></script>
-  <script src="js/lib/methods-cite.js?v=95944a9550"></script>
-  <script src="js/lib/nucleic.js?v=95944a9550"></script>
-  <script src="js/lib/onboarding.js?v=95944a9550"></script>
-  <script src="js/lib/pipe-payloads.js?v=95944a9550"></script>
-  <script src="js/lib/pipe-units.js?v=95944a9550"></script>
-  <script src="js/lib/pipe.js?v=95944a9550"></script>
-  <script src="js/lib/plate.js?v=95944a9550"></script>
-  <script src="js/lib/qr.js?v=95944a9550"></script>
-  <script src="js/lib/quick-guide.js?v=95944a9550"></script>
-  <script src="js/lib/seq.js?v=95944a9550"></script>
-  <script src="js/lib/session-draft.js?v=95944a9550"></script>
-  <script src="js/lib/share.js?v=95944a9550"></script>
-  <script src="js/lib/site-config.js?v=95944a9550"></script>
-  <script src="js/lib/solutions.js?v=95944a9550"></script>
-  <script src="js/lib/star-counts.js?v=95944a9550"></script>
-  <script src="js/lib/testimonials.js?v=95944a9550"></script>
-  <script src="js/lib/tour-content.js?v=95944a9550"></script>
-  <script src="js/lib/tube-ux.js?v=95944a9550"></script>
-  <script src="js/lib/tubes.js?v=95944a9550"></script>
-  <script src="js/lib/workbenches.js?v=95944a9550"></script>
-  <script src="js/lib/xook-pipeline.js?v=95944a9550"></script>
-  <script src="js/ui.js?v=95944a9550"></script>
-  <script src="js/icons.js?v=95944a9550"></script>
-  <script src="js/ads.js?v=95944a9550"></script>
-  <script src="js/store.js?v=95944a9550"></script>
-  <script src="js/tools-manifest.js?v=95944a9550"></script>
+  <script src="js/version.js?v=0073d70d03"></script>
+  <script src="js/lib/units.js?v=0073d70d03"></script>
+  <script src="js/lib/legacy-keys.js?v=0073d70d03"></script>
+  <script src="js/lib/bench-bom.js?v=0073d70d03"></script>
+  <script src="js/lib/bench-cards.js?v=0073d70d03"></script>
+  <script src="js/lib/bench-log.js?v=0073d70d03"></script>
+  <script src="js/lib/bench-mode.js?v=0073d70d03"></script>
+  <script src="js/lib/bench.js?v=0073d70d03"></script>
+  <script src="js/lib/command-palette.js?v=0073d70d03"></script>
+  <script src="js/lib/feedback.js?v=0073d70d03"></script>
+  <script src="js/lib/guardrail-ui.js?v=0073d70d03"></script>
+  <script src="js/lib/guardrails.js?v=0073d70d03"></script>
+  <script src="js/lib/guided-tour.js?v=0073d70d03"></script>
+  <script src="js/lib/lab-memory-ui.js?v=0073d70d03"></script>
+  <script src="js/lib/lab-memory.js?v=0073d70d03"></script>
+  <script src="js/lib/labdata.js?v=0073d70d03"></script>
+  <script src="js/lib/methods-cite.js?v=0073d70d03"></script>
+  <script src="js/lib/nucleic.js?v=0073d70d03"></script>
+  <script src="js/lib/onboarding.js?v=0073d70d03"></script>
+  <script src="js/lib/pipe-payloads.js?v=0073d70d03"></script>
+  <script src="js/lib/pipe-units.js?v=0073d70d03"></script>
+  <script src="js/lib/pipe.js?v=0073d70d03"></script>
+  <script src="js/lib/plate.js?v=0073d70d03"></script>
+  <script src="js/lib/qr.js?v=0073d70d03"></script>
+  <script src="js/lib/quick-guide.js?v=0073d70d03"></script>
+  <script src="js/lib/seq.js?v=0073d70d03"></script>
+  <script src="js/lib/session-draft.js?v=0073d70d03"></script>
+  <script src="js/lib/share.js?v=0073d70d03"></script>
+  <script src="js/lib/site-config.js?v=0073d70d03"></script>
+  <script src="js/lib/solutions.js?v=0073d70d03"></script>
+  <script src="js/lib/star-counts.js?v=0073d70d03"></script>
+  <script src="js/lib/testimonials.js?v=0073d70d03"></script>
+  <script src="js/lib/tour-content.js?v=0073d70d03"></script>
+  <script src="js/lib/tube-ux.js?v=0073d70d03"></script>
+  <script src="js/lib/tubes.js?v=0073d70d03"></script>
+  <script src="js/lib/workbenches.js?v=0073d70d03"></script>
+  <script src="js/lib/xook-pipeline.js?v=0073d70d03"></script>
+  <script src="js/ui.js?v=0073d70d03"></script>
+  <script src="js/icons.js?v=0073d70d03"></script>
+  <script src="js/ads.js?v=0073d70d03"></script>
+  <script src="js/store.js?v=0073d70d03"></script>
+  <script src="js/tools-manifest.js?v=0073d70d03"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/bench-diagrams.js?v=95944a9550"></script>
-  <script src="js/lib/cloning-diagrams.js?v=95944a9550"></script>
-  <script src="js/tools/pcr-mix.js?v=95944a9550"></script>
+  <script src="js/lib/bench-diagrams.js?v=0073d70d03"></script>
+  <script src="js/lib/cloning-diagrams.js?v=0073d70d03"></script>
+  <script src="js/tools/pcr-mix.js?v=0073d70d03"></script>
 
-  <script src="js/app.js?v=95944a9550"></script>
+  <script src="js/app.js?v=0073d70d03"></script>
 </body>
 </html>
