@@ -1695,6 +1695,14 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
   .log-btn .log-count { font-size: 0; }
   .log-btn .log-count::before { content: attr(data-short); font-size: 12.5px; }
 }
+/* Phones: Log is an icon-only 36px button (count pill stays), so the right edge never clips at 360-414px. */
+.log-btn .log-ico { display: none; }
+@media (max-width: 480px) {
+  .topbar .log-btn { position: relative; width: 36px; min-width: 36px; padding: 0; justify-content: center; }
+  .topbar .log-btn .log-ico { display: inline-flex; }
+  .topbar .log-btn .log-count { display: none; }
+  .topbar .log-btn .dock-badge { position: absolute; top: -4px; right: -4px; }
+}
 
 /* FCS: compare overlay, concatenation, SSM and UMAP + SOM tab */
 .fcs-concat { margin: 8px 0; padding: 8px 12px; }
@@ -3153,14 +3161,17 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 
 /* ---------- Lab Memory: home strip, sidebar ghost buttons and drawers (js/lib/lab-memory-ui.js) ---------- */
 .lm-ico { display: inline-flex; flex: none; }
-.lm-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 6px 0 0; font-size: 12.5px; color: #64748b; min-width: 0; }
-.lm-meta .lm-sep { opacity: .6; }
+.lm-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; font-size: 12.5px; color: #64748b; min-width: 0; }
 .lm-meta-btn, .lm-ghost { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: #64748b; font: inherit; cursor: pointer; border-radius: 999px; }
 .lm-meta-btn { padding: 2px 8px; font-size: 12.5px; }
-.lm-meta-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
-.lm-meta-action { flex-shrink: 0; margin-left: 4px; border: 1px solid var(--line); color: var(--text); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.lm-meta-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 2px 8px; white-space: nowrap; }
+.lm-meta-action { flex-shrink: 0; max-width: 100%; border: 1px solid var(--line); color: var(--text); white-space: nowrap; }
+.lm-meta-action .lm-short { display: none; }
+.lm-status { padding: 0 6px; border-radius: 999px; background: #eff6ff; color: var(--accent, #2563eb); font-size: 11.5px; }
+.lm-status[hidden] { display: none; }
+.lm-meta-action .lm-arrow { margin-left: 2px; }
+@media (max-width: 640px) { .lm-meta-action .lm-long { display: none; } .lm-meta-action .lm-short { display: inline; } .lm-meta-action .lm-status { display: none; } }
 .lm-meta-action:hover { border-color: var(--accent, #2563eb); color: var(--accent, #2563eb); }
-.chip-transfer { border-style: dashed; color: var(--accent, #2563eb); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .lm-nudge { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 8px 6px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12.5px; color: #64748b; min-width: 0; }
 .lm-nudge[hidden] { display: none; }
 .lm-nudge-t { min-width: 0; flex: 1 1 auto; }
@@ -3453,3 +3464,7 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
 .qt-text { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--text); }
 .qt-actions { display: flex; justify-content: flex-end; gap: 8px; }
 @media print { .wf-bar, .qt-scrim { display: none !important; } }
+
+/* Capability micro-badges on home cards (js/app.js capsOf) */
+.cap-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; min-width: 0; }
+.cap-pill { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; line-height: 1; color: #64748b; background: transparent; white-space: nowrap; flex-shrink: 0; }

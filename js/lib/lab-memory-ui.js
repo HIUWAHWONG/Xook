@@ -31,35 +31,34 @@
   /** Re-evaluate every home cue; called after favorites or presets change. */
   function refresh() { syncers.slice().forEach((f) => { try { f(); } catch (e) { /* a detached node never breaks the page */ } }); }
   const savedCount = () => LM().presetCount() + LM().getFavorites().length;
-  /** Short label for the action pill: the active pass org, else the saved count, else a plain call. */
-  function transferLabel() {
+  /** Short status for the transfer pill: the active Lab Pass org, else the saved count, else nothing. */
+  function transferStatus() {
     const a = XK.labAuth && XK.labAuth.active && XK.labAuth.active();
-    if (a && a.org) return "Active: " + a.org + " \u00b7 Transfer \u2192";
+    if (a && a.org) return "Active: " + a.org;
     const np = LM().presetCount(), nf = LM().getFavorites().length, n = np + nf;
-    if (n) return n + (np && !nf ? (n === 1 ? " Preset" : " Presets") : !np ? (n === 1 ? " Favorite" : " Favorites") : " Saved") + (np && nf ? "" : " Saved") + " \u00b7 Transfer \u2192";
-    return "Open Transfer / Restore \u2192";
+    if (!n) return "";
+    return n + (np && nf ? " Saved" : np ? (n === 1 ? " Preset Saved" : " Presets Saved") : (n === 1 ? " Favorite Saved" : " Favorites Saved"));
   }
   const TRANSFER_TIP = "Move your saved units, favorites, and lab recipes between office and wet-bench PCs using a short text key, email link, or .json file\u2014zero login required.";
-  /** One quiet line under the hero subtitle. */
+  /** Hero utility strip: two flex-wrapped pills, so a line break can never strand a separator dot. */
   function metaBar() {
-    const btn = h("button", { type: "button", class: "lm-meta-btn lm-meta-action", title: TRANSFER_TIP });
+    const status = h("span", { class: "lm-status", hidden: true });
+    const btn = h("button", { type: "button", class: "lm-meta-btn lm-meta-action", title: TRANSFER_TIP },
+      icon("key"),
+      h("span", { class: "lm-long" }, "Cross-Device Transfer Code (XOOK-...) & .json Backup"),
+      h("span", { class: "lm-short" }, "Transfer Key (XOOK-...) & .json Backup"),
+      status, h("span", { class: "lm-arrow", "aria-hidden": "true" }, "\u2192"));
     btn.addEventListener("click", () => openKeyDrawer());
-    const sync = () => { const t = transferLabel(); btn.textContent = t; btn.title = TRANSFER_TIP; if (t.indexOf("Active:") === 0) btn.title = t.replace(/ \u00b7 Transfer \u2192$/, "") + ". " + TRANSFER_TIP; };
+    const sync = () => {
+      const t = transferStatus();
+      status.textContent = t; status.hidden = !t;
+      btn.title = (t ? t + ". " : "") + TRANSFER_TIP;
+    };
     sync(); syncers.push(sync); LM().onChange(sync);
     if (XK.labAuth && XK.labAuth.onChange) XK.labAuth.onChange(sync);
-    const sep = () => h("span", { class: "lm-sep", "aria-hidden": "true" }, "\u00b7");
     return h("div", { class: "lm-meta", role: "group", "aria-label": "Browser-local storage and cross-device transfer" },
       h("span", { class: "lm-meta-item" }, icon("shield"), h("span", null, "100% Browser-Local \u00b7 No Account Needed")),
-      sep(),
-      h("span", { class: "lm-meta-item lm-meta-key" }, icon("key"), h("span", null, "Cross-Device Transfer Code (XOOK-...) & .json Backup")),
       btn);
-  }
-  /** Quick-start pill for the home chip row: opens the Lab Key drawer on the transfer tab. */
-  function transferPill() {
-    const b = h("button", { type: "button", class: "chip chip-transfer", title: "Generate or paste a XOOK-... Transfer Key or a XOOK-PASS-... team invite" },
-      icon("repeat"), "Transfer Key / Team Pass");
-    b.addEventListener("click", () => openKeyDrawer());
-    return b;
   }
   /** Dismissible one-line tip shown once something is worth carrying and no key was made yet. */
   function nudge() {
@@ -326,5 +325,5 @@
     return sec;
   }
 
-  XK.labMemoryUI = { metaBar, transferPill, nudge, refresh, sidebarButtons, openKeyDrawer, openHistoryDrawer, closeDrawer };
+  XK.labMemoryUI = { metaBar, nudge, refresh, sidebarButtons, openKeyDrawer, openHistoryDrawer, closeDrawer };
 })(typeof globalThis !== "undefined" ? globalThis : this);
