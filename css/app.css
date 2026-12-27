@@ -3320,3 +3320,26 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
 .bcard-a { padding: 0 0 12px; font-size: .88rem; line-height: 1.55; color: var(--muted); }
 .bcard-a i { color: var(--text); }
 @media print { .bench-cards { display: none !important; } }
+/* ---------- compliance strip (footer) ---------- */
+.site-compliance { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px;
+  padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.site-compliance nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.site-compliance a { color: var(--muted); }
+.site-compliance a:hover { color: var(--accent); }
+
+/* ---------- embed mode (?embed=1): the calculator card alone ---------- */
+.xk-embed .topbar, .xk-embed .sidebar, .xk-embed .scrim, .xk-embed .site-footer, .xk-embed #static-footer,
+.xk-embed .back, .xk-embed .tool-actions, .xk-embed .related, .xk-embed .report, .xk-embed .page-info,
+.xk-embed .info-wrap, .xk-embed .tubes-dock, .xk-embed .support-pill, .xk-embed .ad-slot, .xk-embed .tool-head .tile,
+.xk-embed .tool-head .crumb, .xk-embed .tool-head .lead, .xk-embed .tool-head > :not(.tool-head-text) { display: none !important; }
+.xk-embed #app { display: block; min-height: 0; }
+.xk-embed body { background: var(--bg); }
+.xk-embed .badge-toast, .xk-embed .news-pop { display: none !important; }
+.xk-embed .main, .xk-embed .page { padding: 12px 14px 34px; max-width: none; margin: 0; }
+.xk-embed .tool-head { margin: 0 0 8px; padding: 0; }
+.xk-embed .tool-head h1 { font-size: 17px; margin: 0; }
+.xk-embed .embed-credit { position: fixed; right: 10px; bottom: 8px; z-index: 5; font-size: 12px; color: var(--muted); text-decoration: none;
+  background: var(--panel); padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; }
+.xk-embed .embed-credit:hover { color: var(--accent); }
+.embed-credit { display: none; }
+.xk-embed .embed-credit { display: inline-block; }

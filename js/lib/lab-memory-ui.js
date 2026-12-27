@@ -131,8 +131,36 @@
         h("p", { class: "lm-help" }, "Carries your lab defaults, favorites and saved presets to another browser."),
         h("div", { class: "lm-row" }, copyKey, copyLink),
         h("div", { class: "lm-row lm-mail" }, email, send), err),
+      teamPresetSection(),
       h("section", { class: "lm-sec" }, h("h3", null, "Permanent file archive"),
         h("p", { class: "lm-help" }, "Also includes your calculation history."), h("div", { class: "lm-row" }, dl)));
+  }
+
+  /**
+   * Copy Team Preset Link: one tool's saved preset (or its current inputs) as a link a PI can hand to the
+   * whole lab. The link carries that tool's values only; opening it never changes the visitor's lab
+   * defaults, favorites or saved presets.
+   */
+  function teamPresetSection() {
+    const slug = XK.currentTool ? XK.currentTool() : "";
+    if (!slug || !XK.captureInputs || !XK.embed) return null;
+    const presets = LM().getPresets(slug);
+    const pick = h("select", { class: "lm-input", "aria-label": "Preset to share" },
+      h("option", { value: "" }, "Current inputs"),
+      presets.map((p) => h("option", { value: p.name }, p.name)));
+    if (presets.length) pick.value = presets[0].name;
+    const msg = h("p", { class: "lm-msg is-err", role: "alert", hidden: true });
+    const btn = h("button", { type: "button", class: "lm-btn" }, "Copy Team Preset Link");
+    btn.addEventListener("click", async () => {
+      msg.hidden = true;
+      const chosen = presets.find((p) => p.name === pick.value);
+      const link = XK.embed.presetLink(slug, chosen ? chosen.name : "", chosen ? chosen.inputs : XK.captureInputs(), root.location);
+      if (!link) { msg.textContent = "Nothing to share yet, or the values are too large for a link."; msg.hidden = false; return; }
+      flash(btn, (await copyText(link)) ? "Copied!" : "Copy failed");
+    });
+    return h("section", { class: "lm-sec" }, h("h3", null, "Team preset for this tool"),
+      h("p", { class: "lm-help" }, "A read-only link that fills this tool with a standard recipe. It does not change the recipient's own defaults or favorites."),
+      h("div", { class: "lm-row lm-mail" }, pick, btn), msg);
   }
 
   function restorePane() {

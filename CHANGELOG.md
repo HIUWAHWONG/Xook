@@ -1,8 +1,12 @@
 # Changelog
 
-## 7.16.0 (2026-12-27)
+## 7.17.0 (2026-12-27)
 
 - [Bench Card &amp; Consumables List](#/pcr-mix) puts a Print Bench Card button (one sheet with check boxes, Date and Operator lines and guardrail notes) and a Consumables List button (reagent and lab-consumable bill of materials with editable catalog numbers, Markdown and procurement CSV export) on the dilution, serial dilution, molarity, PCR master mix, ligation, Gibson, buffer, cell seeding and Western loading tools; thirteen core tools also gain a collapsed Methodology &amp; Reference Formula panel and three Bench FAQ questions with matching FAQPage markup, all checked by a new golden benchmark test suite.
+
+## 7.16.0 (2026-12-27)
+
+- [Embed mode and team presets](#/solution-dilution) let a lab put any calculator in a notebook page or wiki with the new Embed button (add ?embed=1 for a chrome-free card that posts each result to the host page), share one tool&#39;s saved preset with a read-only Copy Team Preset Link in Lab Key &amp; Backup, and every page now ends with a quiet Research Use Only line plus Privacy, Methodology and Lab / Enterprise links.
 
 ## 7.15.0 (2026-12-27)
 
