@@ -200,15 +200,9 @@
           if (blank.length) warn.push(`${blank.map((r) => r.name).join(", ")} read below the blank. That is a problem with the plate — a bubble, the wrong blank well, or a reading taken too early — not a very dilute sample.`);
           const outside = rows.filter((r) => !r.imported && r.conc > 0 && (r.od > odHigh || r.od < odLow));
           if (outside.length) warn.push(`${outside.map((r) => r.name).join(", ")} read outside the standards. Those concentrations are extrapolated, not measured: dilute or concentrate and read again.`);
-          const tight = rows.filter((r) => r.note === "too dilute for this lane");
-          if (tight.length) {
-            const best = Math.min(...tight.map((r) => r.conc * room));
-            warn.push(`${tight.map((r) => r.name).join(", ")} cannot reach ${ug} µg in ${well} µL. The most that fits is about ${best.toFixed(1)} µg — load that across every lane, or concentrate the sample.`);
-          }
-
           // The same findings, as structured alerts: the serious ones mark the whole plate as not
           // trustworthy, rather than being one sentence among several in a note.
-          const alerts = warn.map((text, i) => (i === 0 && fit && fit.r2 < R2_FLOOR ? { level: "err", text } : text));
+          const alerts = warn.map((text, i) => text);
           for (const r of rows) {
             if (r.conc > 0 && isFinite(r.vSample)) {
               const a = XK.benchAlerts.pipette(r.vSample, r.name + "'s sample volume");
@@ -216,9 +210,15 @@
             }
           }
           const over = rows.filter((r) => isFinite(r.vSample) && r.vSample + vDye > well + 1e-9);
-          if (over.length) alerts.push({ level: "err",
-            text: over.map((r) => r.name).join(", ") + " would need more than the " + well
-              + " µL the well holds once the dye is in. Load less protein per lane, or use a larger well." });
+          if (over.length) {
+            // The most protein every lane can carry in this well, and the one-click ways out.
+            const best = Math.min(...rows.filter((r) => r.conc > 0).map((r) => r.conc * room));
+            const names = over.map((r) => r.name).join(", ");
+            const msg = names + " would need more than the " + well + " \u00b5L the well holds once the dye is in (about " + best.toFixed(1) + " \u00b5g fits).";
+            if (well < 50) alerts.push({ level: "warn", text: msg, fixLabel: "Switch to 1.5mm Thick Gel (50 \u00b5L)", onFix: () => { st.vol = "50"; volIn.set("50"); upd(); } });
+            if (isFinite(best) && best >= 0.1) alerts.push({ level: "warn", text: well < 50 ? "Or load less protein in every lane." : msg,
+              fixLabel: "Reduce Target \u00b5g", onFix: () => { const v = String(Math.floor(best * 10) / 10); st.ug = v; ugIn.set(v); upd(); } });
+          }
 
           const nImp = rows.filter((r) => r.imported).length;
           const loadLine = "sample uL = " + ug + " ug / conc, made up to " + fmt(room, 2) + " uL with lysis buffer plus " + fmt(vDye, 2) + " uL of " + strength + "x dye";

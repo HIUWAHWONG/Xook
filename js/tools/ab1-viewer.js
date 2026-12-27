@@ -159,7 +159,7 @@
         const qAlerts = [];
         if (quals.length) {
           const pctQ20 = (q20 / quals.length) * 100;
-          if (pctQ20 < 50) qAlerts.push({ level: "err", text: "Only " + pctQ20.toFixed(0)
+          if (pctQ20 < 50) qAlerts.push({ level: "warn", text: "Only " + pctQ20.toFixed(0)
             + "% of calls reach Q20. A read this poor should be re-run rather than trimmed into shape." });
           else if (pctQ20 < 80) qAlerts.push(pctQ20.toFixed(0) + "% of calls reach Q20: usable after trimming the ends, "
             + "but treat single-base differences in the low-quality stretches as unconfirmed.");

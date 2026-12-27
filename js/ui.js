@@ -106,13 +106,10 @@
   function benchAlerts(checks) {
     const list = (checks || []).filter(Boolean);
     if (!list.length) return null;
-    return h("div", { class: "bench-alerts", role: "status" }, list.map((item) => {
-      const isErr = typeof item === "object" && item.level === "err";
-      const text = typeof item === "object" ? item.text : String(item);
-      return h("div", { class: "bench-alert" + (isErr ? " is-err" : "") },
-        h("span", { class: "bench-alert-dot", "aria-hidden": "true" }, "!"),
-        h("span", null, text));
-    }));
+    // One renderer for every tool: js/lib/guardrail-ui.js (three tiers, sorted, capped, optional one-click fix).
+    if (XK.guardrailUI) return XK.guardrailUI.render(list);
+    return h("div", { class: "bench-alerts", role: "status" }, list.map((item) => h("div", { class: "bench-alert" },
+      h("span", null, typeof item === "object" ? item.text : String(item)))));
   }
 
   // ---- Pin baseline: lock the headline numbers of a result and show how later runs differ from them ----
@@ -249,8 +246,10 @@
     if (!(ul > 0) || ul >= min) return null;
     const fold = Math.ceil((min / ul) * 10) / 10;
     const show = (x) => (x >= 0.1 ? x.toFixed(2) : x.toPrecision(2));
-    return what + " comes to " + show(ul) + " \u00b5L, below the " + min + " \u00b5L most pipettes hold to. "
+    const text = what + " comes to " + show(ul) + " \u00b5L, below the " + min + " \u00b5L most pipettes hold to. "
       + "Dilute that stock " + fold + "-fold and take " + show(ul * fold) + " \u00b5L instead.";
+    // opts.fix = {label, run}: the tool's own one-click workaround (scale the batch, make an intermediate, ...).
+    return opts.fix ? { level: "warn", text, fixLabel: opts.fix.label, onFix: opts.fix.run } : text;
   };
 
   /** Primer melting temperatures: out of range on their own, or too far apart from each other. */
@@ -321,8 +320,8 @@
     if (invalid.length) alerts.push({ level: "err",
       text: "Removed characters that are not nucleotide codes: " + invalid.map((c) => c + " \u00d7" + bad[c]).join(", ")
         + ". Check the paste \u2014 a protein sequence or a stray column reads as nonsense here." });
-    if (headers) alerts.push(headers === 1 ? "A FASTA header was ignored."
-      : headers + " FASTA headers were ignored, and the records have been run together: this handles one sequence at a time.");
+    if (headers) alerts.push({ level: headers === 1 ? "info" : "warn", text: headers === 1 ? "Stripped the FASTA header."
+      : headers + " FASTA headers were ignored, and the records have been run together: this handles one sequence at a time." });
     if (odd.length) alerts.push(odd.length + " ambiguous base" + (odd.length === 1 ? "" : "s")
       + " kept (" + odd.join(", ") + "); counts and weights treat these as the average of what they stand for.");
     return { seq: seq.join(""), length: seq.length, invalid, headers, ambiguous: seq.length - seq.filter((c) => "ACGTU".includes(c)).length, alerts };
@@ -334,8 +333,15 @@
       el.appendChild(h("p", { class: "muted" }, (r && r.empty) || "Fill in the inputs to see the result."));
       return;
     }
-    if (r.error) { el.appendChild(h("p", { class: "error", role: "alert" }, r.error)); return; }
+    if (r.error) {
+      // A tier-1 blocker: what is wrong and why, with the tool's one-click fix when it supplies one (r.fixLabel, r.onFix).
+      const box = benchAlerts([{ level: "error", text: r.error, fixLabel: r.fixLabel, onFix: r.onFix }]);
+      el.appendChild(box || h("p", { class: "error", role: "alert" }, r.error));
+      return;
+    }
     XK.lastResult = { r, el };   // read by the header "Copy Result & Link" button
+    // Guardrails take the fixed slot at the top of the result, so a warning never moves the inputs under the cursor.
+    const aEl = benchAlerts(r.alerts); if (aEl) el.appendChild(aEl);
     const lines = [];
     if (r.primary) {
       el.appendChild(h("div", { class: "primary" }, h("div", { class: "primary-label" }, r.primary.label),
@@ -357,7 +363,6 @@
       r.table.rows.forEach((row) => lines.push(row.map(cell).join("\t")));
     }
     if (r.steps) el.appendChild(h("ol", { class: "steps" }, r.steps.map((s) => h("li", null, s))));
-    const aEl = benchAlerts(r.alerts); if (aEl) el.appendChild(aEl);
     if (r.extra instanceof Node) el.appendChild(r.extra);
     const fEl = formulaBar(r.formula, resultMetrics(r)); if (fEl) { el.appendChild(fEl); lines.push("Formula: " + r.formula); }
     if (r.note) el.appendChild(h("p", { class: "note" }, r.note));
@@ -379,12 +384,15 @@
     // A tool that can state its methods passes r.methods: a function returning the paragraph for the settings in use.
     if (typeof r.methods === "function" && XK.methodsCite) actions.appendChild(XK.methodsCite.button(r.methods));
     el.appendChild(actions);
+    // A tier-1 error means the numbers are not usable: lock the hand-offs so an invalid value is never saved or copied.
+    const blocked = !!(XK.guardrailUI && aEl && aEl.getAttribute("data-blocked") === "1");
     // Rows that continue from a finished result (shell-only, like the hooks above).
     for (const make of XK.resultExtras) {
       let row = null;
       try { row = make(r); } catch (e) { row = null; }
       if (row) el.appendChild(row);
     }
+    if (blocked) XK.guardrailUI.lock(el, true);
     // One quiet line, shown until it is closed or one of the features it names has been used.
     const O = XK.onboarding;
     if (O && typeof localStorage !== "undefined" && O.hintVisible(localStorage)) {

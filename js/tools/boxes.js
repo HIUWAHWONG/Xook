@@ -94,7 +94,7 @@
         // grid
         const g = L.boxGrid(b);
         const total = g.rows * g.cols, warn = [];
-        if (g.used >= total) warn.push({ level: "err", text: "This box is full (" + g.used + " of " + total + "). Start a new box rather than stacking vials in the lids." });
+        if (g.used >= total) warn.push({ level: "warn", text: "This box is full (" + g.used + " of " + total + "). Start a new box rather than stacking vials in the lids." });
         else if (g.used >= total * 0.9) warn.push("This box is " + g.used + " of " + total + " full: plan the next one before the freezer is open.");
         if (!String(b.location || "").trim()) warn.push("No location is recorded for this box, so a vial in it cannot be found by search results alone.");
         if (!alertHost.parentNode && grid.parentNode) grid.parentNode.insertBefore(alertHost, grid);

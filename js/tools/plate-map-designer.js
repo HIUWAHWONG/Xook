@@ -356,7 +356,7 @@
 
         const alerts = [];
         if (seed && sum.wellsUsed && sum.wellsUsed !== seed.wells) alerts.push("The seeding plan fills " + seed.wells + " well" + (seed.wells === 1 ? "" : "s") + " (" + seed.note + "), but this plate map uses " + sum.wellsUsed + ".");
-        if (sum.overfull.length) alerts.push({ level: "err", text: sum.overfull.length + " well" + (sum.overfull.length === 1 ? "" : "s") + " hold more than the " + sum.maxUl + " \u00b5L a " + plate.format + "-well plate takes (red rings): " + P.compressWells(sum.overfull, plate.format) + "." });
+        if (sum.overfull.length) alerts.push({ level: "warn", text: sum.overfull.length + " well" + (sum.overfull.length === 1 ? "" : "s") + " hold more than the " + sum.maxUl + " \u00b5L a " + plate.format + "-well plate takes (red rings): " + P.compressWells(sum.overfull, plate.format) + "." });
         const small = Object.keys(plate.wells).filter((n) => plate.wells[n].volUl > 0 && plate.wells[n].volUl < 1);
         if (small.length) alerts.push("Volumes under 1 \u00b5L in " + P.compressWells(small, plate.format) + " are below what most pipettes deliver accurately.");
         const lowest = Math.min.apply(null, Object.keys(plate.wells).map((n) => plate.wells[n].volUl).filter((v) => v >= 1));

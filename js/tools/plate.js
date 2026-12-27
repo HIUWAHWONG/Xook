@@ -46,7 +46,7 @@
         }).length;
         if (edge > 0 && entries.length < rows * cols * 0.75) warn.push(edge + " sample well" + (edge === 1 ? " is" : "s are") + " on the plate edge, where evaporation and temperature gradients bias the readings. Fill the edge with buffer or controls if the layout allows.");
         const out = entries.filter(([k]) => { const w = P.parseWell(k); return !w || w.r >= rows || w.c >= cols; }).length;
-        if (out) warn.push({ level: "err", text: out + " labelled well" + (out === 1 ? " is" : "s are") + " outside this plate format and will be dropped from the export." });
+        if (out) warn.push({ level: "warn", text: out + " labelled well" + (out === 1 ? " is" : "s are") + " outside this plate format and will be dropped from the export." });
         const names = {};
         entries.forEach(([k, v]) => { const n = v.name || ""; if (n) names[n] = (names[n] || 0) + 1; });
         const singles = Object.values(names).filter((n) => n === 1).length;

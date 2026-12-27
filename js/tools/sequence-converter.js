@@ -176,7 +176,7 @@
         if (c.mixed) alerts.push("The sequence contains both T and U; it is read as " + (mode === "rna" ? "RNA." : "DNA."));
         else if (mode === "rna" && c.kind === "DNA") alerts.push("RNA mode: the T in your sequence is read as U.");
         else if (c.kind === "RNA" && mode !== "rna") alerts.push("U found and no T: the sequence is read as RNA, so the outputs are spelled with U.");
-        if (c.removed) alerts.push({ level: "err", text: c.removed + " character" + (c.removed === 1 ? "" : "s") + " that are not nucleotide codes were removed." });
+        if (c.removed) alerts.push({ level: "info", text: c.removed + " character" + (c.removed === 1 ? "" : "s") + " that are not nucleotide codes were removed." });
         if (c.headers > 1) alerts.push(c.headers + " FASTA headers were ignored and the records run together: convert one sequence at a time.");
         const a = XK.benchAlerts(alerts); if (a) alertsEl.appendChild(a);
         const hdr = (ta.value.match(/^>\s*(\S+)/m) || [])[1];

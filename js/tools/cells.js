@@ -36,7 +36,7 @@
           else if (r.perSquare > 200) alerts.push("About " + U.fmt(r.perSquare, 3)
             + " cells per square. Above 200 they overlap and are undercounted, so the figure reads low: dilute about "
             + U.fmt(r.perSquare / 100, 2) + "x further and count again.");
-          if (!isNaN(r.viability) && r.viability < 80) alerts.push({ level: "err",
+          if (!isNaN(r.viability) && r.viability < 80) alerts.push({ level: "warn",
             text: "Viability is " + U.fmt(r.viability, 3) + "%. Below about 80% the culture is in trouble, and seeding "
               + "from it gives a plate whose growth will not match the numbers below." });
           return { primary: { label: "Live cells", value: U.fmt(r.liveMl, 3) + " cells/mL" },

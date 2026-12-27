@@ -103,15 +103,13 @@
     if (!(takeUl > 0) || !(totalUl > takeUl)) return null;
     const wrap = h("div", { class: "dil-extras" }, [h("p", { class: "dil-line" }, dilutionLine(takeUl, totalUl, opts.what))]);
     if (takeUl >= MIN_STOCK_UL) return wrap;
-    const icon = root.document.createElementNS(NS, "svg");
-    icon.setAttribute("viewBox", "0 0 16 16"); icon.setAttribute("width", "14"); icon.setAttribute("height", "14"); icon.setAttribute("aria-hidden", "true");
-    icon.setAttribute("fill", "none"); icon.setAttribute("stroke", "currentColor"); icon.setAttribute("stroke-width", "1.5");
-    const tri = root.document.createElementNS(NS, "path"); tri.setAttribute("d", "M8 2.5 14.5 13.5h-13zM8 6.5v3.2M8 11.6v.1");
-    icon.appendChild(tri);
     const plan = twoStepPlan(totalUl, totalUl / takeUl);
-    const btn = h("button", { type: "button", class: "btn-copy dil-plan-btn", "aria-expanded": opts.open ? "true" : "false" }, "Generate 2-Step Intermediate Dilution");
-    btn.addEventListener("click", () => { if (opts.onToggle) opts.onToggle(!opts.open); });
-    wrap.appendChild(h("div", { class: "dil-low", role: "status" }, [icon, h("span", null, "Low pipetting volume (< 1.0 " + MU + "): High error risk on standard pipettes."), btn]));
+    const low = XK.renderBenchGuardrail({ level: "warn", text: "Low pipetting volume (< 1.0 " + MU + "): high error risk on standard pipettes.",
+      fixLabel: opts.open ? "Hide 10X Intermediate Plan" : "Auto 10X Intermediate Dilution", onFix: () => { if (opts.onToggle) opts.onToggle(!opts.open); } });
+    low.classList.add("dil-low");
+    const fixBtn = low.querySelector(".gr-fix");
+    if (fixBtn) fixBtn.setAttribute("aria-expanded", opts.open ? "true" : "false");
+    wrap.appendChild(low);
     if (opts.open) {
       wrap.appendChild(plan ? h("ol", { class: "dil-plan" }, planLines(plan).map((t) => h("li", null, t)))
         : h("p", { class: "dil-plan hint" }, "No single 10X, 20X or 100X working stock keeps every step at 2.0 " + MU + " or more here. Make a larger final volume or dilute in three steps."));
