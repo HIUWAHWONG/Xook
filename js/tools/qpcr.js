@@ -23,7 +23,7 @@
       const T = XK.ui.theme();
       const store = XK.store("qpcr", { look: { yLabel: "Relative expression (fold change)", palette: "bright", legend: false }, error: "sd" });
       const st = store.data;
-      const methodsRow = XK.methodsCite.row();
+      const methodsRow = XK.methodsCite.row("qpcr");
       const stage = h("div", { class: "fig-stage" });
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });

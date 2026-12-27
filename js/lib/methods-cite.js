@@ -160,11 +160,16 @@
     return b;
   }
 
-  /** A small row to drop into a result area: {el, set(getText)} so the text can follow each redraw. */
-  function row() {
+  /**
+   * A small row to drop into a result area: {el, set(getText)} so the text can follow each redraw.
+   * With a strip id (see js/lib/method-strip.js) the element also carries the method attribution strip above the button.
+   */
+  function row(stripId) {
     let getText = () => "";
     const wrap = XK.ui.h("div", { class: "result-actions methods-row" }, button(() => getText()));
-    return { el: wrap, set(fn) { getText = fn; } };
+    const strip = stripId && XK.methodStrip ? XK.methodStrip.build(stripId, () => getText()) : null;
+    const el = strip ? XK.ui.h("div", { class: "methods-with-strip" }, strip, wrap) : wrap;
+    return { el, set(fn) { getText = fn; } };
   }
 
   XK.methodsCite = { SITE, URL, DOI, REFS, build, button, row };

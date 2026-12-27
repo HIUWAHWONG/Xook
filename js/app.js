@@ -353,6 +353,8 @@
     // Favorites: a quiet outline bookmark (14px); css/app.css tints it blue when on or hovered.
     pin: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6.5 3.5h11v17L12 16.5l-5.5 4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
     link: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    // Load Sample: a four-point spark (monochrome line art).
+    sparkle: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9zM19 3.5v3M17.5 5h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     reset: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     embed: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="m8.5 7.5-4.5 4.5 4.5 4.5M15.5 7.5l4.5 4.5-4.5 4.5M13.5 5.5l-3 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     print: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 9V3.5h10V9M7 17.5H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9.5h14a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-2M7 14h10v6.5H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
@@ -787,6 +789,7 @@
     const actions = h("div", { class: "tool-actions" },
       favButton(t.id, true),
       actionBtn(ICON.link, "Copy Result & Link", "Copy the result and a link that reopens this tool with your current inputs", () => copyLink(t, body), "copy-link"),
+      XK.samples && XK.samples.has(t.id) ? actionBtn(ICON.sparkle, "Load Sample", "Fill this tool with a ready-made example so you can see a result right away", () => { renderTool(t, body, XK.samples.linkFor(t.id)); }, "load-sample") : null,
       t.remember === false ? null : actionBtn(ICON.reset, "Reset", "Restore the default inputs", () => { prefs.del("inputs." + t.id); if (XK.sessionDraft) XK.sessionDraft.clear(t.id); renderTool(t, body, null); toast("Inputs reset"); }),
       actionBtn(ICON.print, "Print", "Print or save as PDF", () => window.print()),
       actionBtn(ICON.embed, "Embed", "Copy an <iframe> snippet that shows this calculator on another page", () => copyEmbed(t)));
@@ -886,7 +889,7 @@
     // The packed form of this release is keyed by label; an older link was positional.
     const packed = shared && !Array.isArray(shared.v) && shared.f && typeof shared.f === "object" ? shared : null;
     let sharedHit = false;
-    const presetNote = link && link.preset ? "Loaded shared lab preset \u2014 inputs are ready to run." : null;
+    const presetNote = link && link.preset ? "Loaded shared lab preset \u2014 inputs are ready to run." : (link && link.note) || null;
     if (packed && !piping) sharedHit = applyShared(body, packed);
     if (t.remember === false) {
       if (sharedHit) announceShared(body, presetNote);
@@ -898,7 +901,7 @@
     if (sharedHit) announceShared(body, presetNote);
     else if (legacy && restored) toast("Opened with shared inputs");
     // Named values are applied last and win: they are what the sender actually typed.
-    if (link && link.values && applyParams(fields, link.values)) toast("Opened with shared values");
+    if (link && link.values && applyParams(fields, link.values)) toast(link.note || "Opened with shared values");
     let timer = null;
     const save = () => { clearTimeout(timer); timer = setTimeout(() => prefs.set("inputs." + t.id, readState(fieldsOf(body))), 250); };
     body.addEventListener("input", save);
@@ -1692,6 +1695,8 @@
     b.addEventListener("click", () => copyValueLink(t, body));
     return b;
   });
+  // The method attribution strip under a result (js/lib/method-strip.js decides which tools have one).
+  XK.resultStrips.push((r) => (activeTool && XK.methodStrip ? XK.methodStrip.row(activeTool.id, r) : null));
   // Printable bench card and consumables list, for the recipe tools only (js/lib/bench-bom.js decides which).
   XK.resultExtras.push((r) => (activeTool && XK.benchBom ? XK.benchBom.row(activeTool.id, activeTool.title, r) : null));
 

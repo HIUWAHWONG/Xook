@@ -2396,7 +2396,7 @@
         methodsRow.set(() => methodsText());
         renderFit();
       }
-      const methodsRow = XK.methodsCite.row();
+      const methodsRow = XK.methodsCite.row("fcs-viewer");
       /** Methods sentences for the fit that is on screen: the model as the code applies it, and where it stops being valid. */
       function fitMethods() {
         const f = state.fit, t = activeTube();
@@ -4001,7 +4001,7 @@
       }
 
       // ---------- frame ----------
-      const demoRow = h("p", { class: "tally-actions fcs-demos" }, btn("Demo: PBMC + FMO (simulated)", () => loadDemo("pbmc"), "btn-primary"), btn("Demo: Annexin V / PI (simulated)", () => loadDemo("apoptosis")),
+      const demoRow = h("p", { class: "tally-actions fcs-demos" }, btn("Load Demo .FCS", () => loadDemo("quick"), "btn-primary"), btn("Demo: PBMC + FMO (simulated)", () => loadDemo("pbmc")), btn("Demo: Annexin V / PI (simulated)", () => loadDemo("apoptosis")),
         btn("Demo: Cell cycle (simulated)", () => loadDemo("cycle")), btn("Demo: CFSE dilution (simulated)", () => loadDemo("dye")));
       // Five task-oriented workspaces. state.tab keeps the finer-grained id the rest of the tool uses
       // (plot and gates share the Gate & Plot workspace).

@@ -3384,3 +3384,37 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
   .xk-poster-note { margin-top: 10mm; font-size: 9pt; color: #333; }
 }
 .lm-btn .lm-ico { margin-right: 6px; vertical-align: -2px; }
+
+/* Method attribution strip (js/lib/method-strip.js): one hairline line under a result, a drawer behind a pill. */
+.mstrip { margin: 12px 0 0; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; font-size: 12px; line-height: 1.45; color: #334155; min-width: 0; }
+.mstrip-head { display: flex; align-items: center; gap: 10px; padding: 7px 10px; min-width: 0; }
+.mstrip-line { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
+.mstrip-line b { flex-shrink: 0; font-weight: 600; }
+.mstrip-ico { flex-shrink: 0; display: inline-flex; color: #0f766e; }
+.mstrip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mstrip-cite { color: #64748b; }
+.mstrip-toggle { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; color: #334155; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.mstrip-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.mstrip-toggle svg { transition: transform .15s ease; }
+.mstrip-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.mstrip-body { border-top: 1px solid #e2e8f0; padding: 8px 12px 10px; }
+.mstrip-body h4 { margin: 8px 0 3px; font-size: 12px; font-weight: 600; color: #0f172a; }
+.mstrip-body h4:first-child { margin-top: 0; }
+.mstrip-body ul, .mstrip-body ol { margin: 0; padding-left: 18px; }
+.mstrip-body li { margin: 2px 0; }
+.mstrip-formula li { font-variant-numeric: tabular-nums; }
+.mstrip-vars, .mstrip-note { margin: 4px 0 0; color: #475569; }
+.mstrip-verify { display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #e2e8f0; color: #0f766e; }
+.mstrip-verify-ico { flex-shrink: 0; display: inline-flex; margin-top: 1px; }
+.mstrip-copy { margin-top: 8px; }
+.methods-with-strip { min-width: 0; }
+@media (prefers-color-scheme: dark) {
+  .mstrip { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .14); color: #cbd5e1; }
+  .mstrip-toggle { background: transparent; border-color: rgba(255, 255, 255, .22); color: #cbd5e1; }
+  .mstrip-body, .mstrip-verify { border-color: rgba(255, 255, 255, .14); }
+  .mstrip-body h4 { color: #f1f5f9; }
+  .mstrip-ico, .mstrip-verify { color: #5eead4; }
+  .mstrip-cite, .mstrip-vars, .mstrip-note { color: #94a3b8; }
+}
+@media (max-width: 560px) { .mstrip-head { flex-wrap: wrap; } .mstrip-line { flex-basis: 100%; white-space: normal; } }
+@media print { .mstrip-toggle { display: none; } .mstrip-body { display: block !important; } }

@@ -373,6 +373,12 @@
       el.appendChild(h("div", { class: "result-links" }, links.map((l) =>
         h("a", { class: "btn btn-ext", href: l.href, target: "_blank", rel: "noopener noreferrer", title: l.title || "" }, l.label))));
     }
+    // The method line sits directly under the readouts, above the buttons that act on them.
+    for (const make of XK.resultStrips) {
+      let strip = null;
+      try { strip = make(r); } catch (e) { strip = null; }
+      if (strip) el.appendChild(strip);
+    }
     const actions = h("div", { class: "result-actions" }, copyButton(() => lines.concat(r.steps || []).join("\n")));
     // Anything else that acts on a finished result - saving it to the rack, sharing the inputs that
     // produced it - registers a builder here. They belong to the shell, so a tool rendered on its own
@@ -593,6 +599,7 @@
   // Builders for the buttons under a result; the shell fills this in (see showResult).
   XK.resultHooks = XK.resultHooks || [];
   XK.resultExtras = XK.resultExtras || [];
+  XK.resultStrips = XK.resultStrips || [];
   XK.tools = XK.tools || [];
   // app.js replaces this once the shell is running (it also resolves anything waiting on the file).
   XK.registerTool = (def) => XK.tools.push(def);
