@@ -94,9 +94,9 @@ const tiles = (page, sel) => page.$$eval(sel, (els) => Object.fromEntries(els.ma
   near("qPCR fold change", num(t["Relative Fold Change"]), 14.86, 0.02);
   // Amplification efficiency from a standard curve slope: E = (10^(-1/slope) - 1) x 100.
   // slope -3.32 -> 100.07%; slope -3.58 -> 90.3%
-  await page.fill('input[type="number"]', "-3.32");
+  await page.fill('input[name="curve-slope"]', "-3.32");
   await page.waitForTimeout(200);
-  const eff = await page.innerText(".tk-w");
+  const eff = await page.innerText(".qpcr-curve-out");
   near("qPCR efficiency at slope -3.32 (%)", num((eff.match(/([\d.]+)\s*%/) || [])[1]), 100.07, 0.3);
   await page.close();
 }
