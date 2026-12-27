@@ -36,6 +36,7 @@
     sig = sig || 4;
     if (x === null || x === undefined || !isFinite(x)) return "–";
     if (x === 0) return "0";
+    x = parseFloat(x.toPrecision(12));   // drop IEEE-754 noise such as 19.999999999999996
     const abs = Math.abs(x);
     if (abs >= 1e7 || abs < 1e-4) {
       const [m, e] = x.toExponential(sig - 1).split("e");
@@ -50,6 +51,33 @@
       s = parts.join(".");
     }
     return s;
+  }
+  const SUP = { "0": "\u2070", "1": "\u00b9", "2": "\u00b2", "3": "\u00b3", "4": "\u2074", "5": "\u2075", "6": "\u2076", "7": "\u2077", "8": "\u2078", "9": "\u2079", "-": "\u207b" };
+  /**
+   * The one number formatter for display: `sig` significant figures (default 4), IEEE-754 noise removed first
+   * (19.999999999999996 -> "20"), trailing zeros stripped, thousands separators from 10,000, and scientific
+   * notation ("1.5 \u00d7 10\u207b\u2074") outside [1e-4, 1e7). opts.plain writes the exponent as "e-4" for copy and CSV.
+   */
+  function formatSciNumber(x, sig, opts) {
+    sig = Math.min(Math.max(sig || 4, 1), 15);
+    if (typeof x === "string") x = parseFloat(x);
+    if (x === null || x === undefined || typeof x !== "number" || !isFinite(x)) return "\u2013";
+    if (x === 0) return "0";
+    // Rounding to 12 significant digits first removes representation noise before the display rounding.
+    x = parseFloat(x.toPrecision(12));
+    const abs = Math.abs(x), minus = x < 0 ? "\u2212" : "";
+    if (abs >= 1e7 || abs < 1e-4) {
+      const parts = Math.abs(x).toExponential(sig - 1).split("e");
+      const mant = String(parseFloat(parts[0])), exp = parseInt(parts[1], 10);
+      if (opts && opts.plain) return (x < 0 ? "-" : "") + mant + "e" + exp;
+      return minus + mant + " \u00d7 10" + String(exp).split("").map((c) => SUP[c] || c).join("");
+    }
+    const digits = Math.max(0, sig - 1 - Math.floor(Math.log10(abs)));
+    let s = Math.abs(x).toFixed(Math.min(digits, 12));
+    if (s.indexOf(".") >= 0) s = s.replace(/\.?0+$/, "");
+    if (parseFloat(s) === 0) return "0";
+    if (abs >= 1e4) { const q = s.split("."); q[0] = q[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","); s = q.join("."); }
+    return (x < 0 ? (opts && opts.plain ? "-" : "\u2212") : "") + s;
   }
   /**
    * An exponent, written so it survives being copied.
@@ -89,8 +117,9 @@
     return parseFloat(t);
   }
 
-  const api = { MASS, VOLUME, MOLAR, AMOUNT, CONC, toBase, fromBase, concFamily, concToBase, concFromBase, fmt, best, num };
+  const api = { MASS, VOLUME, MOLAR, AMOUNT, CONC, toBase, fromBase, concFamily, concToBase, concFromBase, fmt, best, num, formatSciNumber };
   root.XK = root.XK || {};
   root.XK.units = api;
+  root.XK.formatSciNumber = formatSciNumber;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

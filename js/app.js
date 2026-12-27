@@ -477,7 +477,7 @@
       });
       nav.appendChild(h("div", { class: "nav-group" }, head, closed ? null : items.map(navItem)));
     }
-    if (!any) nav.appendChild(h("p", { class: "muted nav-empty" }, "No tool matches “" + q + "”."));
+    if (!any) nav.appendChild(XK.ui.emptyState("search", "No tool matches \u201c" + q + "\u201d. Try a shorter word."));
   }
 
   // ---------- pages ----------
@@ -838,6 +838,18 @@
     if (!t) return Promise.reject(new Error("unknown tool " + id));
     return loadTool(t).then((real) => { real.parent = parent; renderTool(real, host, link || null); });
   };
+  /** Desktop only: put the caret in the first empty numeric input so typing can start without the mouse. */
+  function focusPrimaryInput(body) {
+    if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)").matches) return;
+    setTimeout(() => {
+      if (activeBody !== body || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) return;
+      const inputs = Array.from(body.querySelectorAll(".input-group input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]), input[type=number]"));
+      const ok = (i) => !i.disabled && !i.readOnly && !i.closest("[hidden]") && i.offsetParent !== null;
+      const first = inputs.find((i) => ok(i) && i.value === "") || inputs.find(ok);
+      if (first) { try { first.focus({ preventScroll: true }); if (first.select) first.select(); } catch (_) { /* ignore */ } }
+    }, 60);
+  }
+
   function renderTool(t, body, link) {
     body.innerHTML = "";
     activeTool = t; activeBody = body;
@@ -861,6 +873,7 @@
     const crumb = XK.pipe && XK.pipe.breadcrumb(t.id, t.title);
     if (crumb) body.insertBefore(crumb, body.firstChild);
     const fields = fieldsOf(body);
+    focusPrimaryInput(body);
     const shared = link && link.state;
     // The packed form of this release is keyed by label; an older link was positional.
     const packed = shared && !Array.isArray(shared.v) && shared.f && typeof shared.f === "object" ? shared : null;
@@ -1369,8 +1382,8 @@
     Array.from(tubeSel).forEach((id) => { if (!list.some((t) => t.id === id)) tubeSel.delete(id); });
     const selectable = list.length >= 2;
     if (!list.length) {
-      tubesList.appendChild(h("p", { class: "tubes-empty" },
-        "Nothing saved yet. Any result with a number has a ", h("b", null, "+ Save Tube"), " button — what you keep here can be filled straight into another tool."));
+      tubesList.appendChild(XK.ui.emptyState("tube",
+        "Nothing saved yet. Use ", h("b", null, "+ Save Tube"), " on any result to keep it here."));
     } else {
       list.slice().reverse().forEach((t) => tubesList.appendChild(tubeRow(t, units, selectable)));
     }
@@ -1559,8 +1572,8 @@
     pick.addEventListener("change", () => { logDate = pick.value; renderLog(); });
     logList.innerHTML = "";
     if (!entries.length) {
-      logList.appendChild(h("p", { class: "tubes-empty" },
-        "Your Bench Log is empty for today. Click ", h("b", null, "+ Log"), " next to any calculation result to save it automatically\u2014no more numbers scribbled on gloves or paper towels!"));
+      logList.appendChild(XK.ui.emptyState("log",
+        "Nothing logged for this day. Use ", h("b", null, "+ Log"), " next to any result to record it."));
     } else {
       entries.slice().reverse().forEach((e) => logList.appendChild(logRow(e, logDate)));
     }
@@ -1905,6 +1918,23 @@
     if (typeof e.key === "string" && e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey) && !e.altKey) { e.preventDefault(); e.stopPropagation(); palette.open(); }
     else if (e.key === "/" && !typing && !palette.isOpen() && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); palette.open(); }
   }, { capture: true });
+  // Ctrl/Cmd+Enter copies the primary result (the tool's own Copy button, so the text is identical) and says so inline.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.defaultPrevented) return;
+    if (palette.isOpen() || !activeBody) return;
+    const btn = activeBody.querySelector(".result-actions .btn-copy");
+    if (!btn || btn.disabled || btn.closest("[hidden]")) return;
+    e.preventDefault();
+    btn.click();
+    toast("Copied");
+  });
+  // Escape closes the innermost open popover (disclosure menus, details popovers) when nothing above it handled the key.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    const open = document.querySelector("details.popover[open], details[data-popover][open], [data-popover]:not([hidden])");
+    if (!open) return;
+    if (open.tagName === "DETAILS") open.removeAttribute("open"); else open.hidden = true;
+  });
   window.addEventListener("hashchange", route);
   for (const ev of ["pointerenter", "focusin", "touchstart"]) {
     document.addEventListener(ev, (e) => {

@@ -570,7 +570,18 @@
     return { result, diagram };
   }
 
-  XK.ui = { theme, h, glyph, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton,
+  // Empty states: one 24px monochrome line-art icon (stroke 1.5) and a single calm sentence.
+  const EMPTY_ICONS = {
+    tube: '<path d="M9 3h6M10 3v6.5L5.6 18a2.2 2.2 0 0 0 2 3.2h8.8a2.2 2.2 0 0 0 2-3.2L14 9.5V3"/><path d="M7.6 15h8.8"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.9-4.9"/>',
+    log: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>',
+  };
+  function emptyState(kind, ...children) {
+    const svg = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (EMPTY_ICONS[kind] || EMPTY_ICONS.search) + "</svg>";
+    return h("div", { class: "empty-state" }, h("span", { class: "empty-ico", "aria-hidden": "true", html: svg }), h("p", { class: "empty-text" }, ...children));
+  }
+  XK.ui = { emptyState, theme, h, glyph, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton,
     formulaBar, metricsFromFormula, benchAlerts, seqClean, pills, valuePills, unitPills, workbench };
   // Also on XK itself: tools reach for these by name, and they are not only part of a result.
   XK.formulaBar = formulaBar;
