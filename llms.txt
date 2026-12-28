@@ -92,8 +92,8 @@ Xook has 79 free browser-based calculators and tools, 15 methodology guides, 40 
 ## Flow & Single-Cell
 
 - [FCS flow cytometry analyzer](https://xook.uk/fcs-viewer): Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.
-- [Flow cytometry MFI](https://xook.uk/flow-cytometry-mfi): Staining index, MFI fold change, and cells/µL from counting beads.
-- [Flow cytometry panel & compensation](https://xook.uk/flow-panel): Pick fluorophores for 2-8 antigens, see estimated spillover as a heat map, get bench alerts and a compensation controls checklist.
+- [MFI & Stain Index](https://xook.uk/flow-cytometry-mfi): Staining index, MFI fold change, and cells/µL from counting beads.
+- [Panel & Spillover](https://xook.uk/flow-panel): Pick fluorophores for 2-8 antigens, see estimated spillover as a heat map, get bench alerts and a compensation controls checklist.
 
 ## Guides
 

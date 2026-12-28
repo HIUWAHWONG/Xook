@@ -510,7 +510,7 @@
       { t: "Zero-Error Recipes", x: "Dilutions with a <1 \u00b5L guardrail, master mix with overage, printable bench cards", href: "#/solution-dilution?tab=dilution", icon: sv('<path d="M6 2h4M7 2v4L3.5 12.5A1.2 1.2 0 0 0 4.6 14h6.8a1.2 1.2 0 0 0 1.1-1.5L9 6V2"/>') },
       { t: "Raw Data \u2192 Figure", x: "Paste qPCR or plate readings; statistics and SVG/PNG figures", href: "#/qpcr-plate", icon: sv('<path d="M2.5 13.5h11M4 13V8M7.5 13V4M11 13V6.5"/>') },
       { t: "Local .FCS Flow", x: "Open .fcs files in your browser, gate, overlay samples, export figures", href: "#/fcs-viewer", icon: sv('<circle cx="5" cy="10.5" r="1.4"/><circle cx="8.5" cy="6" r="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><path d="M2.5 2.5v11h11"/>') },
-      { t: "Transfer & Lab Standard", x: "Zero-account XOOK-... key and shared team figure rules", drawer: true, icon: sv('<circle cx="5" cy="10.8" r="2.7"/><path d="m7 8.9 6-6M10.6 5.4l1.8 1.8M12.2 3.8l1.4 1.4"/>') },
+      { t: "Publication-Ready Figures", x: "Vector SVG, 300 DPI PNG, true vector PDF, and print-ready bench cards", href: "#/barplot", icon: sv('<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5 11V8.5M8 11V5.5M11 11V7"/>') },
     ];
     return h("section", { class: "home-quickstarts", "aria-label": "Quick-Start Shortcuts" }, items.map((it) => {
       const inner = [h("span", { class: "qs-ico", "aria-hidden": "true", html: it.icon }),
@@ -841,7 +841,6 @@
       section(filter, tools.filter((t) => t.category === filter && !isSuiteRoot(t.id)), catInfo(filter).blurb);
     }
     return h("div", { class: "page home" },
-      !q && filter === "all" && XK.labMemoryUI && XK.labMemoryUI.nudge ? XK.labMemoryUI.nudge() : null,
       h("header", { class: "hero" },
         h("div", { class: "hero-backdrop", "aria-hidden": "true", html: HERO_BACKDROP }),
         h("div", { class: "hero-top" },

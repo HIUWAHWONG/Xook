@@ -18,7 +18,7 @@ test("the four requested hand-offs are defined and join a guided workflow", () =
 });
 test("home shows four shortcuts and the productivity subtitle", () => {
   const app = fs.readFileSync(root + "/js/app.js", "utf8");
-  for (const t of ["Zero-Error Recipes", "Raw Data \\u2192 Figure", "Local .FCS Flow", "Transfer & Lab Standard"]) assert.ok(app.includes(t), t);
+  for (const t of ["Zero-Error Recipes", "Raw Data \\u2192 Figure", "Local .FCS Flow", "Publication-Ready Figures"]) assert.ok(app.includes(t), t);
   assert.match(app, /built for daily bench productivity/);
   assert.ok(!/60 ?fps/i.test(app), "no unmeasured frame-rate claim");
 });

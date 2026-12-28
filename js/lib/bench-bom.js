@@ -3,7 +3,7 @@
  *
  * Two quiet actions for the wet-lab recipe tools, both built from the result that is on screen:
  *   - Print Bench Card: a one-sheet, high-contrast recipe card with check boxes, a Date / Operator line
- *     and the guardrail notes, printed through a hidden .bench-card node and the @media print rules.
+ *     and the guardrail notes, printed through a hidden .bench-print-card node and the @media print rules.
  *   - Consumables List: a Reagent & Consumable BOM inferred from the same numbers. Reagent quantities are
  *     read from the result tables (so any N + 1 or % overage the tool applied is already in them);
  *     consumables are inferred by simple, stated rules (8-tube strips = ceil(N / 8), one plate format
@@ -446,7 +446,7 @@
   // ---------- print ----------
   /** The bench card node for the current result. Pure of side effects; printCard() attaches and prints it. */
   function benchCardNode(toolId, title, parts) {
-    const card = h("div", { class: "bench-card", "aria-hidden": "true" });
+    const card = h("div", { class: "bench-print-card", "aria-hidden": "true" });
     card.appendChild(h("h1", { class: "bc-title" }, title));
     card.appendChild(h("p", { class: "bc-meta" }, h("span", null, "Date: ___________"), h("span", null, "Operator: ___________")));
     const box = () => h("span", { class: "bc-box" });

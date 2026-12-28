@@ -3300,27 +3300,27 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
 @media (max-width: 480px) { .bb-card { padding: 14px; } .bb-foot .btn { flex: 1 1 100%; } }
 
 /* The card exists only to be printed: it is hidden on screen and is the only thing on the sheet. */
-.bench-card { display: none; }
+.bench-print-card { display: none; }
 @media print {
-  body.bench-printing > *:not(.bench-card) { display: none !important; }
-  body.bench-printing .bench-card { display: block !important; color: #000; background: #fff; font: 11pt/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .bench-card .bc-title { font-size: 16pt; margin: 0 0 6pt; color: #000; }
-  .bench-card .bc-meta { display: flex; justify-content: space-between; gap: 18pt; margin: 0 0 12pt; padding-bottom: 6pt; border-bottom: 1pt solid #000; }
-  .bench-card .bc-primary { margin: 0 0 8pt; }
-  .bench-card .bc-table { width: 100%; border-collapse: collapse; margin: 0 0 10pt; font-variant-numeric: tabular-nums; }
-  .bench-card .bc-table th, .bench-card .bc-table td { padding: 4pt 6pt; border-bottom: .5pt solid #000; text-align: left; vertical-align: middle; }
-  .bench-card .bc-table th { font-size: 9pt; text-transform: uppercase; letter-spacing: .04em; border-bottom-width: 1pt; }
-  .bench-card .bc-num { text-align: right !important; white-space: nowrap; }
-  .bench-card .bc-chk { width: 18pt; }
-  .bench-card .bc-box { display: inline-block; width: 9pt; height: 9pt; border: 1pt solid #000; margin-right: 6pt; vertical-align: -1pt; }
-  .bench-card .bc-chk .bc-box { margin-right: 0; }
-  .bench-card .bc-steps { list-style: none; padding: 0; margin: 0 0 10pt; }
-  .bench-card .bc-steps li { margin: 0 0 4pt; }
-  .bench-card .bc-note, .bench-card .bc-formula { margin: 0 0 8pt; font-size: 10pt; }
-  .bench-card .bc-formula { font-family: ui-monospace, Menlo, Consolas, monospace; }
-  .bench-card .bc-alerts { margin: 0 0 10pt; padding-left: 14pt; font-size: 10pt; }
-  .bench-card .bc-foot { margin: 14pt 0 0; padding-top: 6pt; border-top: .5pt solid #000; font-size: 9pt; }
-  .bench-card tr, .bench-card .bc-steps li { break-inside: avoid; }
+  body.bench-printing > *:not(.bench-print-card) { display: none !important; }
+  body.bench-printing .bench-print-card { display: block !important; color: #000; background: #fff; font: 11pt/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .bench-print-card .bc-title { font-size: 16pt; margin: 0 0 6pt; color: #000; }
+  .bench-print-card .bc-meta { display: flex; justify-content: space-between; gap: 18pt; margin: 0 0 12pt; padding-bottom: 6pt; border-bottom: 1pt solid #000; }
+  .bench-print-card .bc-primary { margin: 0 0 8pt; }
+  .bench-print-card .bc-table { width: 100%; border-collapse: collapse; margin: 0 0 10pt; font-variant-numeric: tabular-nums; }
+  .bench-print-card .bc-table th, .bench-print-card .bc-table td { padding: 4pt 6pt; border-bottom: .5pt solid #000; text-align: left; vertical-align: middle; }
+  .bench-print-card .bc-table th { font-size: 9pt; text-transform: uppercase; letter-spacing: .04em; border-bottom-width: 1pt; }
+  .bench-print-card .bc-num { text-align: right !important; white-space: nowrap; }
+  .bench-print-card .bc-chk { width: 18pt; }
+  .bench-print-card .bc-box { display: inline-block; width: 9pt; height: 9pt; border: 1pt solid #000; margin-right: 6pt; vertical-align: -1pt; }
+  .bench-print-card .bc-chk .bc-box { margin-right: 0; }
+  .bench-print-card .bc-steps { list-style: none; padding: 0; margin: 0 0 10pt; }
+  .bench-print-card .bc-steps li { margin: 0 0 4pt; }
+  .bench-print-card .bc-note, .bench-print-card .bc-formula { margin: 0 0 8pt; font-size: 10pt; }
+  .bench-print-card .bc-formula { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .bench-print-card .bc-alerts { margin: 0 0 10pt; padding-left: 14pt; font-size: 10pt; }
+  .bench-print-card .bc-foot { margin: 14pt 0 0; padding-top: 6pt; border-top: .5pt solid #000; font-size: 9pt; }
+  .bench-print-card tr, .bench-print-card .bc-steps li { break-inside: avoid; }
 }
 
 /* ---------- Methodology & Reference Formula and Bench FAQ accordions (js/lib/bench-cards.js) ---------- */
@@ -3521,3 +3521,11 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
 .qs-sub { font-size: 12px; line-height: 1.35; color: var(--muted); }
 @media (max-width: 1100px) { .home-quickstarts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .qs-title { white-space: normal; line-height: 1.25; } .qs-sub { display: none; } .qs-card { align-items: center; padding: 8px 10px; } }
+
+/* ---------- 7.24: mobile form-control overflow guard (<= 640px) ---------- */
+@media (max-width: 640px) {
+  .tool-body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  .tool-body select, .tool-body textarea { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; }
+  .tool-body .field, .tool-body .row-inline > * { min-width: 0; }
+  .row-2, .row-3, .qpcr-fields, .qpcr-eff { grid-template-columns: minmax(0, 1fr); }
+}

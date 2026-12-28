@@ -14,7 +14,7 @@ test("hero strip carries the browser-local, transfer-code and action cues", () =
 test("the category tab bar carries no transfer entry; nudge is wired into the home page and favorites", () => {
   assert.ok(!/Transfer Key \/ Team Pass/.test(ui) && !/transferPill/.test(app));
   assert.ok(!/lm-sep/.test(ui), "no raw separator dot between the strip items");
-  assert.match(app, /labMemoryUI\.nudge\(\)/);
+  assert.ok(!/labMemoryUI\.nudge\(\)/.test(app), "the hero carries one Transfer entry, no tip banner");
   assert.match(app, /labMemoryUI\.refresh\(\)/);
 });
 test("nudge stays closed once a key was made or it was dismissed", () => {
