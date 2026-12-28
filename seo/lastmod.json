@@ -280,16 +280,16 @@
   "date": "2026-12-27"
  },
  "guide-flow-cytometry-gating-mfi.html": {
-  "hash": "e3e7b49fc01a1cbf",
-  "date": "2026-12-27"
+  "hash": "c955cf215cb3d165",
+  "date": "2026-12-28"
  },
  "guide-stain-index-antibody-titration.html": {
-  "hash": "b5d42f3536356cae",
-  "date": "2026-12-27"
+  "hash": "77b96a909f26ade2",
+  "date": "2026-12-28"
  },
  "guide-spectral-unmixing-autofluorescence.html": {
-  "hash": "6505e396de322d4e",
-  "date": "2026-12-27"
+  "hash": "a162302b36a0cc67",
+  "date": "2026-12-28"
  },
  "guide-high-dimensional-umap-leiden-cytometry.html": {
   "hash": "4856a2b37422a906",
@@ -312,8 +312,8 @@
   "date": "2026-12-27"
  },
  "index.html": {
-  "hash": "6941cf31ce0f2358",
-  "date": "2026-12-27"
+  "hash": "d24bf7c49881710f",
+  "date": "2026-12-28"
  },
  "assay-plate-workbench-calculator.html": {
   "hash": "1a0ec3804b96aebb",
@@ -368,8 +368,8 @@
   "date": "2026-12-27"
  },
  "cells-calculator.html": {
-  "hash": "673c346b4be064e5",
-  "date": "2026-12-27"
+  "hash": "d3798810f6797295",
+  "date": "2026-12-28"
  },
  "centrifuge-calculator.html": {
   "hash": "2489675a696807bc",
@@ -436,16 +436,8 @@
   "date": "2026-12-27"
  },
  "fcs-viewer-calculator.html": {
-  "hash": "69f3fc95429bcea6",
-  "date": "2026-12-27"
- },
- "flow-cytometry-mfi-calculator.html": {
-  "hash": "7c44da021fcb5d5f",
-  "date": "2026-12-27"
- },
- "flow-panel-calculator.html": {
-  "hash": "6a882c4c579b7487",
-  "date": "2026-12-27"
+  "hash": "4467eb12a2070659",
+  "date": "2026-12-28"
  },
  "boxes-calculator.html": {
   "hash": "ef89ddc7eae2886a",
@@ -479,6 +471,10 @@
   "hash": "b0fba050f27893fe",
   "date": "2026-12-27"
  },
+ "flow-cytometry-mfi-calculator.html": {
+  "hash": "9da13b48dd5c3bac",
+  "date": "2026-12-28"
+ },
  "molecular-weight-calculator.html": {
   "hash": "16e4e0827f624ce8",
   "date": "2026-12-27"
@@ -490,6 +486,10 @@
  "figure-assembler-calculator.html": {
   "hash": "78e2593bb372091c",
   "date": "2026-12-27"
+ },
+ "flow-panel-calculator.html": {
+  "hash": "ebe1994be81b8f53",
+  "date": "2026-12-28"
  },
  "pca-calculator.html": {
   "hash": "98caff98a60f338d",
@@ -584,8 +584,8 @@
   "date": "2026-12-27"
  },
  "solution-dilution-calculator.html": {
-  "hash": "89042c0a7f4e6fc3",
-  "date": "2026-12-27"
+  "hash": "5415e9662ec5b06d",
+  "date": "2026-12-28"
  },
  "stdcurve-calculator.html": {
   "hash": "1403481d155d1634",

@@ -70,15 +70,15 @@
   <url><loc>https://xook.uk/guide-lab-automation-worklists-opentrons</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/guide-buffer-preparation-ph-ionic-strength</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/guide-cell-culture-seeding-viability-ic50</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://xook.uk/guide-flow-cytometry-gating-mfi</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://xook.uk/guide-stain-index-antibody-titration</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://xook.uk/guide-spectral-unmixing-autofluorescence</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://xook.uk/guide-flow-cytometry-gating-mfi</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://xook.uk/guide-stain-index-antibody-titration</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://xook.uk/guide-spectral-unmixing-autofluorescence</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://xook.uk/guide-high-dimensional-umap-leiden-cytometry</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/guide-biostatistics-test-selection</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/guide-kaplan-meier-survival-analysis</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/guide-roc-curve-auc-biomarkers</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/guides</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://xook.uk/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://xook.uk/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://xook.uk/assay-plate-workbench-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/acid-base-molarity-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/gel-sim-calculator</loc><lastmod>2026-12-27</lastmod></url>
@@ -92,7 +92,7 @@
   <url><loc>https://xook.uk/biochem-sim-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/buffer-ph-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/buffers-calculator</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://xook.uk/cells-calculator</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://xook.uk/cells-calculator</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://xook.uk/centrifuge-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/cfu-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/ab1-viewer-calculator</loc><lastmod>2026-12-27</lastmod></url>
@@ -109,9 +109,7 @@
   <url><loc>https://xook.uk/enzyme-kinetics-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/maintenance-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/heatmap-calculator</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://xook.uk/fcs-viewer-calculator</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://xook.uk/flow-cytometry-mfi-calculator</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://xook.uk/flow-panel-calculator</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://xook.uk/fcs-viewer-calculator</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://xook.uk/boxes-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/gel-densitometry-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/venn-calculator</loc><lastmod>2026-12-27</lastmod></url>
@@ -120,9 +118,11 @@
   <url><loc>https://xook.uk/cloning-sim-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/survival-analysis-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/liquid-class-tuner-calculator</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://xook.uk/flow-cytometry-mfi-calculator</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://xook.uk/molecular-weight-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/qpcr-plate-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/figure-assembler-calculator</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://xook.uk/flow-panel-calculator</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://xook.uk/pca-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/primer-designer-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/pcr-mix-calculator</loc><lastmod>2026-12-27</lastmod></url>
@@ -146,7 +146,7 @@
   <url><loc>https://xook.uk/power-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/crispr-edit-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/msa-viewer-calculator</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://xook.uk/solution-dilution-calculator</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://xook.uk/solution-dilution-calculator</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://xook.uk/stdcurve-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/stat-test-calculator</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://xook.uk/tally-counter-calculator</loc><lastmod>2026-12-27</lastmod></url>

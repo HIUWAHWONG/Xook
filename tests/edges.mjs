@@ -996,7 +996,7 @@ await rf.close();
   check("methods", "Welch is cited for the t test", await clip(sp), /Welch[\s\S]*Biometrika/);
   // A layout() tool puts the button beside Copy result.
   await route(sp, "oligo");
-  await sp.locator("button", { hasText: "Copy Methods" }).click();
+  await sp.getByRole("button", { name: "Copy Methods", exact: true }).first().click();
   await sp.waitForTimeout(300);
   check("methods", "oligo cites SantaLucia 1998 with the salt and concentration in use", await clip(sp), /SantaLucia, 1998[\s\S]*250 nM[\s\S]*50 mM Na\+/);
   await sctx.close();

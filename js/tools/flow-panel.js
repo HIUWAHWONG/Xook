@@ -31,7 +31,7 @@
 
   const def = {
     id: "flow-panel",
-    title: "Flow cytometry panel & compensation",
+    title: "Panel & Spillover",
     symbol: "Fp",
     category: "Flow & Single-Cell",
     needs: ["plot", "figui", "flowpanel"],

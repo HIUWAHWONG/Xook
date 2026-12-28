@@ -109,8 +109,8 @@ test("markdown export is a checklist with both sections and the attribution line
 test("wiring: hooks, print rules, modal styles and the attribution line are in place", () => {
   const app = read("js/app.js"), css = read("css/app.css"), src = read("js/lib/bench-bom.js");
   assert.match(app, /resultExtras\.push\(\(r\) => \(activeTool && XK\.benchBom \? XK\.benchBom\.row\(/);
-  assert.match(css, /body\.bench-printing > \*:not\(\.bench-card\)/);
-  assert.match(css, /\.bench-card \.bc-box/);
+  assert.match(css, /body\.bench-printing > \*:not\(\.bench-print-card\)/);
+  assert.match(css, /\.bench-print-card \.bc-box/);
   assert.match(src, /Print Bench Card/);
   assert.match(src, /Consumables List/);
   assert.match(src, /Copy Markdown \(ELN \/ Slack\)/);

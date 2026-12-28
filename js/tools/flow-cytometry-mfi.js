@@ -5,7 +5,7 @@
   const U = XK.units;
 
   const def = {
-    id: "flow-cytometry-mfi", title: "Flow cytometry MFI", symbol: "Fl", category: "Flow & Single-Cell",
+    id: "flow-cytometry-mfi", title: "MFI & Stain Index", symbol: "Fl", category: "Flow & Single-Cell",
     summary: "Staining index, MFI fold change, and cells/µL from counting beads.",
     keywords: "flow cytometry mfi staining index stain index facs counting beads absolute count cells per microlitre fold change unstained fmo",
     render(root) {

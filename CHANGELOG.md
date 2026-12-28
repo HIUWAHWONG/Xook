@@ -4,6 +4,8 @@
 
 - [FCS gating craft](#/fcs-viewer) caches the pseudocolor dots in an offscreen canvas under a light SVG gate layer (a gate drag on 100,000 events went from about 215 ms to about 26 ms per move in our benchmark), adds a 1.5 px gate outline with a white halo, 6 px vertex handles with edge double-click insert and Delete for a vertex, a floating gate pill with the population percentage and median MFI, Sync Gates to All Tubes with an rSD column, an Overlay / Ridge plot style in the colour-vision-safe Okabe-Ito palette, inline arcsinh Cofactor sliders (50 to 5000, slider or mouse wheel), a three-tube Load Demo .FCS (Unstained, Control, Treated), and a Compose Figure window that lays out up to four views on a 1 &times; 2, 1 &times; 3 or 2 &times; 2 grid for a transparent 300 dpi PNG or a vector SVG.
 
+* Fix: Bench Mode step cards were hidden by the print-card rule that shared their class name (now `bench-print-card`); the dilution FAQ no longer names a reagent vendor; the home page keeps a single Transfer entry and a Publication-Ready Figures quick-start; the flow sub-tools are titled Panel &amp; Spillover and MFI &amp; Stain Index; form controls cannot overflow on phones.
+
 ## 7.22.0 (2026-12-27)
 
 - [Continue Workflow](#/oligo) adds a one-line "Next:" pill under finished Oligo Tm, PCR Master Mix, Cell Count and Protein Std Curve results that saves the number to Active Tubes and opens the next bench tool, and the home page gains four Quick-Start Shortcuts.
