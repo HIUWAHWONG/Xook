@@ -18,7 +18,13 @@ test("the four requested hand-offs are defined and join a guided workflow", () =
 });
 test("home shows four shortcuts and the productivity subtitle", () => {
   const app = fs.readFileSync(root + "/js/app.js", "utf8");
-  for (const t of ["Zero-Error Recipes", "Raw Data \\u2192 Figure", "Local .FCS Flow", "Publication-Ready Figures"]) assert.ok(app.includes(t), t);
-  assert.match(app, /built for daily bench productivity/);
+  for (const t of ["Dilution & Master Mix", "Paste Data \\u2192 Plot", "Local .FCS Flow", "Bench Cards & Exports"]) assert.ok(app.includes(t), t);
+  assert.match(app, /built for daily wet-lab bench productivity\./);
   assert.ok(!/60 ?fps/i.test(app), "no unmeasured frame-rate claim");
+});
+test("Quick Tour is a four-step spotlight tour and the ticker no longer repeats the Transfer Key strip", () => {
+  const app = fs.readFileSync(root + "/js/app.js", "utf8");
+  for (const t of ["Pick a workflow to start", "Search reagents, not just tools", "Build your personal bench", "Sync across lab PCs without login", "qt-spot"]) assert.ok(app.includes(t), t);
+  const v = fs.readFileSync(root + "/js/version.js", "utf8");
+  assert.ok(!/Transfer Key on the home page/.test(v.split("XK.updates")[1] || ""));
 });

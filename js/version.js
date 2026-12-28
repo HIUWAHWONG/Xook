@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.23.0";
+  root.XK.version = "7.24.0";
   root.XK.updates = [
+    {
+      "version": "7.24.0",
+      "date": "2026-12-28",
+      "title": "Spotlight Quick Tour",
+      "text": "is now a four-step walkthrough that dims the page and highlights the workflow cards, search, Favorites bookmark and Transfer Key, and the…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.23.0",
       "date": "2026-12-27",
@@ -24,13 +31,6 @@
       "date": "2026-12-27",
       "title": "Load Sample and method strip",
       "text": "adds a visible Method line with a Formula & Citation drawer under the result of the core calculators, a Load Sample button for the…",
-      "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.20.0",
-      "date": "2026-12-27",
-      "title": "Transfer Key on the home page",
-      "text": "adds a one-line &ldquo;100% Browser-Local &middot; No Account Needed&rdquo; strip with an Open Transfer / Restore pill (it shows your saved…",
       "href": "#/solution-dilution"
     },
     {
@@ -62,5 +62,5 @@
       "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer","oligo"];
+  root.XK.recentTools = ["solution-dilution","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -507,14 +507,15 @@
   function quickStarts() {
     const sv = (d) => '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + "</svg>";
     const items = [
-      { t: "Zero-Error Recipes", x: "Dilutions with a <1 \u00b5L guardrail, master mix with overage, printable bench cards", href: "#/solution-dilution?tab=dilution", icon: sv('<path d="M6 2h4M7 2v4L3.5 12.5A1.2 1.2 0 0 0 4.6 14h6.8a1.2 1.2 0 0 0 1.1-1.5L9 6V2"/>') },
-      { t: "Raw Data \u2192 Figure", x: "Paste qPCR or plate readings; statistics and SVG/PNG figures", href: "#/qpcr-plate", icon: sv('<path d="M2.5 13.5h11M4 13V8M7.5 13V4M11 13V6.5"/>') },
-      { t: "Local .FCS Flow", x: "Open .fcs files in your browser, gate, overlay samples, export figures", href: "#/fcs-viewer", icon: sv('<circle cx="5" cy="10.5" r="1.4"/><circle cx="8.5" cy="6" r="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><path d="M2.5 2.5v11h11"/>') },
-      { t: "Publication-Ready Figures", x: "Vector SVG, 300 DPI PNG, true vector PDF, and print-ready bench cards", href: "#/barplot", icon: sv('<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5 11V8.5M8 11V5.5M11 11V7"/>') },
+      { t: "Dilution & Master Mix", x: "Calculate stock dilutions, <1 \u00b5L volume alerts, and master mix overage.", href: "#/solution-dilution?tab=dilution", icon: sv('<path d="M6 2h4M7 2v4L3.5 12.5A1.2 1.2 0 0 0 4.6 14h6.8a1.2 1.2 0 0 0 1.1-1.5L9 6V2"/>') },
+      { t: "Paste Data \u2192 Plot", x: "Paste qPCR, ELISA, or plate numbers for instant stats and clean charts.", href: "#/qpcr-plate", icon: sv('<path d="M2.5 13.5h11M4 13V8M7.5 13V4M11 13V6.5"/>') },
+      { t: "Local .FCS Flow", x: "Drop .fcs files in your browser to gate, compensate, and overlay samples.", href: "#/fcs-viewer", icon: sv('<circle cx="5" cy="10.5" r="1.4"/><circle cx="8.5" cy="6" r="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><path d="M2.5 2.5v11h11"/>') },
+      { t: "Bench Cards & Exports", x: "Print clean bench cards for the wet lab, or export 300 DPI PNG, SVG, and PDF.", href: "#/barplot", icon: sv('<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5 11V8.5M8 11V5.5M11 11V7"/>') },
     ];
     return h("section", { class: "home-quickstarts", "aria-label": "Quick-Start Shortcuts" }, items.map((it) => {
       const inner = [h("span", { class: "qs-ico", "aria-hidden": "true", html: it.icon }),
-        h("span", { class: "qs-text" }, h("span", { class: "qs-title" }, it.t), h("span", { class: "qs-sub" }, it.x))];
+        h("span", { class: "qs-text" }, h("span", { class: "qs-title" }, it.t), h("span", { class: "qs-sub" }, it.x)),
+        h("span", { class: "qs-arrow", "aria-hidden": "true" }, "\u2192")];
       if (it.drawer) {
         const b = h("button", { type: "button", class: "qs-card", title: it.x }, inner);
         b.addEventListener("click", () => { if (XK.labMemoryUI) XK.labMemoryUI.openKeyDrawer(); });
@@ -551,13 +552,16 @@
     close.addEventListener("click", () => { WF.dismiss(sessionStorage); bar.remove(); });
     return bar;
   }
-  /** "Quick Tour": three cards, about fifteen seconds. Opens from the hero line of the home page. */
+  /** "Quick Tour": a 4-step spotlight tour. A dark backdrop cuts out the element each step is about. */
   function quickTour() {
     const key = XK.onboarding ? XK.onboarding.shortcutLabel(navigator) : "Ctrl+K";
-    const cards = [
-      { t: "Search anything", x: "Press " + key + " from any page to jump to a tool, a recipe or a reagent. The same box also answers a question such as \u201c1x tbst\u201d." },
-      { t: "Hand results over", x: "Active Tubes (top right) keeps a result you saved, and the Send to buttons open the next tool with that value already filled in." },
-      { t: "Move between computers", x: "Open Transfer / Restore on the home page makes a Transfer Key (XOOK-\u2026) for your favorites, presets and lab defaults. No account is needed." },
+    const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const pick = (sels) => { for (const s of sels) { const el = Array.from(document.querySelectorAll(s)).find(visible); if (el) return el; } return null; };
+    const steps = [
+      { t: "Pick a workflow to start", x: "Click any card to jump straight into a tool, or filter all " + tools.length + " tools by category below.", target: () => pick([".home-quickstarts"]) },
+      { t: "Search reagents, not just tools", x: "Press " + key + " anywhere. Type a tool name or a direct query like \u20181x TBST\u2019 for instant recipes.", target: () => pick([".sidebar .search-box", "#palette-trigger", ".palette-trigger"]) },
+      { t: "Build your personal bench", x: "Click the bookmark icon on any tool to pin it under Favorites for one-click daily access.", target: () => pick([".home .tool-card"]), reveal: true },
+      { t: "Sync across lab PCs without login", x: "No accounts or cloud uploads. Copy your XOOK- transfer key anytime to move your favorites and logs to another PC.", target: () => pick([".lm-meta-btn", ".lm-meta"]) },
     ];
     let i = 0;
     const back = h("button", { type: "button", class: "btn qt-back" }, "Back");
@@ -565,21 +569,41 @@
     const close = h("button", { type: "button", class: "qt-close", "aria-label": "Close tour", title: "Close" }, "\u00d7");
     const title = h("h2", { class: "qt-title", id: "qt-title" }), text = h("p", { class: "qt-text" }), count = h("span", { class: "qt-count" });
     const dlg = h("div", { class: "qt-card", role: "dialog", "aria-modal": "true", "aria-labelledby": "qt-title" }, close, count, title, text, h("div", { class: "qt-actions" }, back, nextB));
-    const scrim = h("div", { class: "qt-scrim" }, dlg);
-    const done = () => { scrim.remove(); document.removeEventListener("keydown", onKey, true); };
-    function onKey(e) { if (e.key === "Escape") { e.preventDefault(); done(); } }
-    function fill() {
-      count.textContent = (i + 1) + " / " + cards.length;
-      title.textContent = cards[i].t; text.textContent = cards[i].x;
-      back.disabled = i === 0; nextB.textContent = i === cards.length - 1 ? "Done" : "Next";
+    const spot = h("div", { class: "qt-spot", "aria-hidden": "true" });
+    const scrim = h("div", { class: "qt-scrim" }, spot, dlg);
+    let target = null;
+    function place() {
+      const pad = 6, vw = window.innerWidth, vh = window.innerHeight;
+      if (!target || !visible(target)) { spot.style.display = "none"; dlg.style.cssText = ""; return; }
+      const r = target.getBoundingClientRect();
+      spot.style.display = "block";
+      spot.style.left = Math.max(0, r.left - pad) + "px"; spot.style.top = Math.max(0, r.top - pad) + "px";
+      spot.style.width = Math.min(vw, r.width + pad * 2) + "px"; spot.style.height = Math.min(vh, r.height + pad * 2) + "px";
+      const cw = Math.min(380, vw - 24), ch = dlg.offsetHeight || 190;
+      const below = r.bottom + pad + 12 + ch <= vh, above = r.top - pad - 12 - ch >= 0;
+      let top = below ? r.bottom + pad + 12 : above ? r.top - pad - 12 - ch : Math.max(12, vh - ch - 12);
+      let left = Math.min(Math.max(12, r.left), vw - cw - 12);
+      dlg.style.position = "fixed"; dlg.style.width = cw + "px"; dlg.style.left = left + "px"; dlg.style.top = top + "px";
     }
+    function fill() {
+      count.textContent = (i + 1) + " / " + steps.length;
+      title.textContent = steps[i].t; text.textContent = steps[i].x;
+      back.disabled = i === 0; nextB.textContent = i === steps.length - 1 ? "Done" : "Next";
+      target = steps[i].target();
+      document.body.classList.toggle("qt-reveal", !!steps[i].reveal);
+      if (target && target.scrollIntoView) target.scrollIntoView({ block: "center", inline: "nearest" });
+      place();
+      setTimeout(place, 60);
+    }
+    const done = () => { document.body.classList.remove("qt-reveal"); scrim.remove(); document.removeEventListener("keydown", onKey, true); window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); };
+    function onKey(e) { if (e.key === "Escape") { e.preventDefault(); done(); } }
     back.addEventListener("click", () => { if (i > 0) { i--; fill(); } });
-    nextB.addEventListener("click", () => { if (i < cards.length - 1) { i++; fill(); } else done(); });
+    nextB.addEventListener("click", () => { if (i < steps.length - 1) { i++; fill(); } else done(); });
     close.addEventListener("click", done);
-    scrim.addEventListener("click", (e) => { if (e.target === scrim) done(); });
     document.addEventListener("keydown", onKey, true);
-    fill();
+    window.addEventListener("resize", place); window.addEventListener("scroll", place, true);
     document.body.appendChild(scrim);
+    fill();
     nextB.focus();
   }
 
@@ -857,8 +881,8 @@
           })()),
         // The count is the real length of the manifest, so it can never drift from the tool list.
         h("div", { class: "hero-line" },
-          h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools built for daily bench productivity: preventing pipetting errors, parsing raw data, and exporting publication-ready figures in seconds."),
-          !q && filter === "all" ? (() => { const b = h("button", { type: "button", class: "hero-tour", title: "A 15-second tour: search, hand-offs and Transfer Key" }, "Quick Tour"); b.addEventListener("click", quickTour); return b; })() : null,
+          h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools built for daily wet-lab bench productivity."),
+          !q && filter === "all" ? (() => { const b = h("button", { type: "button", class: "hero-tour", title: "A 4-step tour of how to use Xook" }, "Quick Tour"); b.addEventListener("click", quickTour); return b; })() : null,
           // Only on an unfiltered, unsearched home page.
           !q && filter === "all" ? updateCapsule() : null),
         !q && filter === "all" && XK.labMemoryUI ? XK.labMemoryUI.metaBar() : null),

@@ -3457,7 +3457,11 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
 .wf-close, .qt-close { flex-shrink: 0; border: 0; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
 .hero-tour { flex-shrink: 0; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--accent); font: inherit; font-size: 12.5px; padding: 3px 11px; cursor: pointer; white-space: nowrap; }
 .hero-tour:hover { border-color: var(--accent); }
-.qt-scrim { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, .38); }
+.qt-scrim { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.qt-spot { position: fixed; z-index: 1; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(15, 23, 42, .6), 0 0 0 2px var(--accent, #2563eb); pointer-events: none; transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease; }
+.qt-spot[style*="display: none"] { box-shadow: none; }
+.qt-card { z-index: 2; }
+body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
 .qt-card { position: relative; width: min(420px, 100%); padding: 20px 22px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel, #fff); box-shadow: var(--shadow-lift); }
 .qt-close { position: absolute; top: 8px; right: 10px; }
 .qt-count { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -3514,12 +3518,15 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
 /* Home Quick-Start Shortcuts */
 .home-quickstarts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 6px; min-width: 0; }
 .qs-card { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
-.qs-card:hover { border-color: var(--accent); }
+.qs-card:hover, .qs-card:focus-visible { border-color: var(--accent); background: var(--accent-soft, rgba(37, 99, 235, .05)); }
+.qs-arrow { flex: none; align-self: center; margin-left: auto; color: var(--muted); transition: transform .15s ease, color .15s ease; }
+.qs-card:hover .qs-arrow, .qs-card:focus-visible .qs-arrow { color: var(--accent); transform: translateX(3px); }
 .qs-ico { display: inline-flex; flex: none; margin-top: 2px; color: var(--accent, #2563eb); }
 .qs-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .qs-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qs-sub { font-size: 12px; line-height: 1.35; color: var(--muted); }
 @media (max-width: 1100px) { .home-quickstarts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .qs-arrow, .qt-spot { transition: none; } }
 @media (max-width: 640px) { .qs-title { white-space: normal; line-height: 1.25; } .qs-sub { display: none; } .qs-card { align-items: center; padding: 8px 10px; } }
 
 /* ---------- 7.24: mobile form-control overflow guard (<= 640px) ---------- */
