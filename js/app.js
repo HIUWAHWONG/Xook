@@ -560,7 +560,7 @@
     const steps = [
       { t: "Pick a workflow to start", x: "Click any card to jump straight into a tool, or filter all " + tools.length + " tools by category below.", target: () => pick([".home-quickstarts"]) },
       { t: "Search reagents, not just tools", x: "Press " + key + " anywhere. Type a tool name or a direct query like \u20181x TBST\u2019 for instant recipes.", target: () => pick([".sidebar .search-box", "#palette-trigger", ".palette-trigger"]) },
-      { t: "Build your personal bench", x: "Click the bookmark icon on any tool to pin it under Favorites for one-click daily access.", target: () => pick([".home .tool-card"]), reveal: true },
+      { t: "Build your personal bench", x: "Click the bookmark icon on any tool to pin it under Favorites for one-click daily access.", target: () => pick([".home .tool-card"]), reveal: true, extra: () => Array.from(document.querySelectorAll(".home .chips .chip")).find((c) => /^Favorites/.test(c.textContent.trim())) || null },
       { t: "Sync across lab PCs without login", x: "No accounts or cloud uploads. Copy your XOOK- transfer key anytime to move your favorites and logs to another PC.", target: () => pick([".lm-meta-btn", ".lm-meta"]) },
     ];
     let i = 0;
@@ -570,15 +570,26 @@
     const title = h("h2", { class: "qt-title", id: "qt-title" }), text = h("p", { class: "qt-text" }), count = h("span", { class: "qt-count" });
     const dlg = h("div", { class: "qt-card", role: "dialog", "aria-modal": "true", "aria-labelledby": "qt-title" }, close, count, title, text, h("div", { class: "qt-actions" }, back, nextB));
     const spot = h("div", { class: "qt-spot", "aria-hidden": "true" });
-    const scrim = h("div", { class: "qt-scrim" }, spot, dlg);
-    let target = null;
+    const spot2 = h("div", { class: "qt-spot qt-spot-extra", "aria-hidden": "true" });
+    const dim = h("div", { class: "qt-dim", "aria-hidden": "true" });
+    const scrim = h("div", { class: "qt-scrim" }, dim, spot, spot2, dlg);
+    let target = null, extra = null;
     function place() {
       const pad = 6, vw = window.innerWidth, vh = window.innerHeight;
-      if (!target || !visible(target)) { spot.style.display = "none"; dlg.style.cssText = ""; return; }
+      if (!target || !visible(target)) { spot.style.display = "none"; spot2.style.display = "none"; dim.style.clipPath = ""; dlg.style.cssText = ""; return; }
       const r = target.getBoundingClientRect();
       spot.style.display = "block";
       spot.style.left = Math.max(0, r.left - pad) + "px"; spot.style.top = Math.max(0, r.top - pad) + "px";
       spot.style.width = Math.min(vw, r.width + pad * 2) + "px"; spot.style.height = Math.min(vh, r.height + pad * 2) + "px";
+      if (extra && visible(extra)) {
+        const e = extra.getBoundingClientRect();
+        spot2.style.display = "block";
+        spot2.style.left = Math.max(0, e.left - pad) + "px"; spot2.style.top = Math.max(0, e.top - pad) + "px";
+        spot2.style.width = (e.width + pad * 2) + "px"; spot2.style.height = (e.height + pad * 2) + "px";
+      } else spot2.style.display = "none";
+      // The dim layer is the whole viewport minus one or two rectangles (even-odd cutout).
+      const hole = (el) => { const q = el.getBoundingClientRect(); const x = Math.max(0, q.left - pad), y = Math.max(0, q.top - pad); return "M" + x + " " + y + "h" + (q.width + pad * 2) + "v" + (q.height + pad * 2) + "h-" + (q.width + pad * 2) + "z"; };
+      dim.style.clipPath = 'path(evenodd, "M0 0H' + vw + "V" + vh + "H0z" + hole(target) + (extra && visible(extra) ? hole(extra) : "") + '")';
       const cw = Math.min(380, vw - 24), ch = dlg.offsetHeight || 190;
       const below = r.bottom + pad + 12 + ch <= vh, above = r.top - pad - 12 - ch >= 0;
       let top = below ? r.bottom + pad + 12 : above ? r.top - pad - 12 - ch : Math.max(12, vh - ch - 12);
@@ -589,7 +600,7 @@
       count.textContent = (i + 1) + " / " + steps.length;
       title.textContent = steps[i].t; text.textContent = steps[i].x;
       back.disabled = i === 0; nextB.textContent = i === steps.length - 1 ? "Done" : "Next";
-      target = steps[i].target();
+      target = steps[i].target(); extra = steps[i].extra ? steps[i].extra() : null;
       document.body.classList.toggle("qt-reveal", !!steps[i].reveal);
       if (target && target.scrollIntoView) target.scrollIntoView({ block: "center", inline: "nearest" });
       place();
