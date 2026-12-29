@@ -3593,8 +3593,8 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
 }
 
 /* ---------- responsive audit: tablet portrait, split-screen and iPad landscape ---------- */
-/* Sidebar becomes the drawer below 1024px (the 900px block above covers phones; this fills 901-1023px). */
-@media (min-width: 901px) and (max-width: 1023px) {
+/* Sidebar becomes the drawer below 1080px (the 900px block above covers phones; this fills 901-1079px). */
+@media (min-width: 901px) and (max-width: 1079px) {
   #app { grid-template-columns: 1fr; }
   .topbar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 20; height: 52px; padding: 0 14px;
     background: var(--side); border-bottom: 1px solid var(--line); }
@@ -3606,8 +3606,8 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
   body.nav-open .scrim { display: block; position: fixed; inset: 52px 0 0 0; z-index: 25; background: rgba(0, 0, 0, .25); }
   .main { padding: 22px 16px 48px; }
 }
-/* Inputs and results stack in one column below 1100px (specificity matches the split-pane rule). */
-@media (max-width: 1099px) {
+/* Inputs and results stack in one column below 900px (specificity matches the split-pane rule). */
+@media (max-width: 899px) {
   .tool-grid, .tool-grid:has(> .inputs:first-child + .result-card) { grid-template-columns: minmax(0, 1fr); }
   .result-card { position: static; }
 }
@@ -3623,3 +3623,18 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
   .tool-body select, .tool-body textarea, .sheet td, .sheet-h { font-size: 16px; }
 }
 .site-footer nav { flex-wrap: wrap; row-gap: 6px; min-width: 0; }
+
+/* ---------- iPad audit: compact side-by-side workbench from 900px ---------- */
+@media (min-width: 900px) {
+  .tool-grid, .fig-wrap, .wb-grid, .sc-grid { align-items: start; }
+  .tool-grid:has(> .inputs:first-child + .result-card) { grid-template-columns: minmax(310px, 360px) minmax(0, 1fr); }
+  .tool-grid > .inputs { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+}
+/* Input cards keep fields tightly grouped and never stretch to the height of the result card. */
+.tool-grid > .inputs { display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; height: auto; align-self: start; }
+.tool-grid > .inputs > * { margin-top: 0; margin-bottom: 0; }
+/* Long-form notes sit full width under the workbench. */
+.tool-grid > .bench-notes, .tool-grid > details.method { grid-column: 1 / -1; }
+@media (max-width: 1180px) {
+  .result-card svg:not(.icon):not([class*="ico"]) { max-height: 180px; width: auto; max-width: 100%; }
+}
