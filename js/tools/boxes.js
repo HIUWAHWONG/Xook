@@ -97,7 +97,15 @@
         if (g.used >= total) warn.push({ level: "warn", text: "This box is full (" + g.used + " of " + total + "). Start a new box rather than stacking vials in the lids." });
         else if (g.used >= total * 0.9) warn.push("This box is " + g.used + " of " + total + " full: plan the next one before the freezer is open.");
         if (!String(b.location || "").trim()) warn.push("No location is recorded for this box, so a vial in it cannot be found by search results alone.");
-        if (!alertHost.parentNode && grid.parentNode) grid.parentNode.insertBefore(alertHost, grid);
+        // Alerts sit above the two-pane layout, never inside it, so the plate keeps the main column.
+        const layout = grid.parentNode;
+        if (!alertHost.parentNode && layout && layout.parentNode) layout.parentNode.insertBefore(alertHost, layout);
+        // Keep one position focused so the detail pane always shows something editable.
+        const cells = g.grid.flat();
+        if (!selected || !cells.some((c) => c.name === selected)) {
+          const first = cells.find((c) => c.vial) || cells[0];
+          selected = first ? first.name : null;
+        }
         alertHost.innerHTML = "";
         const aEl = XK.benchAlerts(warn); if (aEl) alertHost.appendChild(aEl);
         grid.innerHTML = "";

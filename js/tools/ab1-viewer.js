@@ -67,22 +67,27 @@
         { value: "0.25", label: "25%" }, { value: "0.35", label: "35%" }],
       (e) => { threshold = Number(e.target.value); draw(); });
 
-      const nav = (label, fn) => { const b = h("button", { type: "button", class: "btn" }, label); b.addEventListener("click", fn); return b; };
-      const prev = nav("← Back", () => { start = Math.max(0, start - view().span); draw(); });
-      const next = nav("Forward →", () => { start = Math.min(Math.max(0, trace.locs.length - view().span), start + view().span); draw(); });
+      const nav = (label, fn, cls) => { const b = h("button", { type: "button", class: "btn" + (cls ? " " + cls : "") }, label); b.addEventListener("click", fn); return b; };
+      const prev = nav("Back", () => { start = Math.max(0, start - view().span); draw(); }, "btn-arrow-back");
+      const next = nav("Forward", () => { start = Math.min(Math.max(0, trace.locs.length - view().span), start + view().span); draw(); }, "btn-arrow");
 
       const seqBox = h("pre", { class: "ab1-seq" });
       const copySeq = nav("Copy sequence", () => {
         if (navigator.clipboard) navigator.clipboard.writeText(trace.bases).then(() => XK.toast("Sequence copied"), () => {});
       });
 
+      const copyFasta = nav("Copy FASTA", () => {
+        const text = ">" + (trace.sample || "read") + "\n" + trace.bases.replace(/(.{60})/g, "$1\n").replace(/\n$/, "") + "\n";
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => XK.toast("FASTA copied"), () => {});
+      });
+
       F.frame(root, {
         controls: [drop, errorEl,
           F.field("Window", spanSel), F.field("Call a second peak from", thrSel),
-          h("p", { class: "tally-actions" }, prev, next), status],
+          h("p", { class: "list-actions" }, prev, next), status],
         stage: [stage, F.exportBar(() => svg, "chromatogram")],
-        below: h("div", null, readout, h("div", { class: "card" }, h("h3", null, "Base calls"), seqBox,
-          h("p", { class: "tally-actions" }, copySeq))),
+        below: h("div", null, readout, h("div", { class: "card ab1-calls" },
+          h("div", { class: "ab1-calls-head" }, h("h3", null, "Base calls"), h("div", { class: "ab1-calls-acts" }, copySeq, copyFasta)), seqBox)),
       });
 
       /** The slice of calls on screen. */
@@ -131,10 +136,11 @@
             fill: q >= 30 ? "#1e9e4a" : q >= 20 ? "#f0b429" : "#d4342c", "fill-opacity": 0.8 }));
         }
         fig.svg.appendChild(svgNode("text", { x: 56, y: 18, "font-size": 12, fill: "#444" },
-          trace.sample + " · calls " + (from + 1) + "–" + to + " of " + v.n));
+          (String(trace.sample || "").length > 28 ? String(trace.sample).slice(0, 27) + "\u2026" : trace.sample) + " \u00b7 calls " + (from + 1) + "\u2013" + to + " of " + v.n));
         keys.forEach((k, i) => {
-          fig.svg.appendChild(svgNode("rect", { x: 300 + i * 46, y: 8, width: 10, height: 10, fill: COLOUR[k] }));
-          fig.svg.appendChild(svgNode("text", { x: 314 + i * 46, y: 17, "font-size": 12, fill: "#444" }, k));
+          // The legend is anchored to the right edge so a long sample name never runs into the A swatch.
+          fig.svg.appendChild(svgNode("rect", { x: 676 + i * 42, y: 8, width: 10, height: 10, fill: COLOUR[k] }));
+          fig.svg.appendChild(svgNode("text", { x: 690 + i * 42, y: 17, "font-size": 12, fill: "#444" }, k));
         });
 
         svg = fig.svg;
@@ -182,7 +188,7 @@
           : "A second peak is a flag to look at the trace yourself, not a genotype: a dye blob, a slipped repeat "
             + "and the end of a read all look like this."));
 
-        seqBox.textContent = trace.bases.replace(/(.{60})/g, "$1\n");
+        seqBox.textContent = trace.bases.replace(/(.{10})(?=.)/g, "$1 ");
         status.textContent = span > 0 && v.n > v.span ? "Showing " + (from + 1) + "–" + to + " of " + v.n + " calls." : "";
       }
 

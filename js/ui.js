@@ -189,11 +189,13 @@
     if (metrics === undefined) metrics = metricsFromFormula(formula);
     const btn = h("button", { type: "button", class: "formula-copy", title: "Copy formula for lab notebook" }, "Copy");
     btn.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(formula); } catch (_) {}
+      try { await navigator.clipboard.writeText(XK.typeset ? XK.typeset.plain(formula) : formula); } catch (_) {}
       btn.textContent = "Copied"; btn.classList.add("ok");
       setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1400);
     });
-    const bar = h("div", { class: "formula-bar" }, h("code", { class: "formula-text" }, formula));
+    // The formula owns a full-width block; the three micro actions sit as one group directly below it.
+    const actions = h("div", { class: "formula-actions" });
+    const bar = h("div", { class: "formula-bar" }, h("code", { class: "formula-text", html: XK.typeset ? XK.typeset.html(formula) : null }, XK.typeset ? null : formula), actions);
     // "+ Log" exists only inside the shell, which registers XK.logHook; a tool rendered on its own has none.
     if (typeof XK.logHook === "function") {
       const log = h("button", { type: "button", class: "formula-copy formula-log", title: (XK.tubes && XK.tubes.LOG_TIP) || "Record this calculation in your top-right Bench Log" }, "+ Log");
@@ -204,9 +206,9 @@
         log.textContent = "Logged"; log.classList.add("ok");
         setTimeout(() => { log.textContent = "+ Log"; log.classList.remove("ok"); }, 1400);
       });
-      bar.appendChild(log);
+      actions.appendChild(log);
     }
-    bar.appendChild(btn);
+    actions.appendChild(btn);
     const tool = toolKey();
     if (tool && metrics && metrics.length) {
       const pinned = baseGet(tool);
@@ -223,7 +225,7 @@
         if (now) { baseSet(tool, null); show(null); } else { baseSet(tool, metrics); show(metrics); }
       });
       show(pinned);
-      bar.insertBefore(pin, bar.querySelector(".formula-log") || btn);
+      actions.insertBefore(pin, actions.querySelector(".formula-log") || btn);
       bar.appendChild(diff);
     }
     return bar;
@@ -540,32 +542,34 @@
   }
 
   /**
-   * Unit pills for a numberField: the unit menu stays in the DOM (Share links, saved inputs and the Bench Log read it)
-   * but is hidden, and the pills drive it. A unit outside `list` that arrives from a Share link gets its own pill.
+   * One-click unit choice: the unit stays a single select attached to the number box, with every unit (common and extended)
+   * in grouped optgroups. There is no second row of unit pills and no "more" button. `list` is kept in the signature
+   * for older callers; the units that exist in the select define the groups.
    */
-  function unitPills(field, list) {
+  const UNIT_GROUPS = [
+    ["Molar concentration", /^[mµunpf]?M$/], ["Mass concentration", /^[mµun]?g\/[mµun]?L$/], ["Activity", /^U\//],
+    ["Fold and percent", /^(X|%.*)$/], ["Volume", /^[mµun]?L$/], ["Mass", /^[mµun]?g$/], ["Amount", /^[mµunpf]?mol$/],
+  ];
+  function unitPills(field) {
     const sel = field.select;
-    if (!sel) return null;
+    if (!sel || sel.querySelector("optgroup")) return null;
+    const opts = Array.from(sel.options), cur = sel.value;
+    const buckets = new Map();
+    opts.forEach((o) => {
+      const hit = UNIT_GROUPS.find(([, re]) => re.test(o.value));
+      const key = hit ? hit[0] : "Other";
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(o);
+    });
     field.el.classList.add("wb-unit");
-    let group = null;
-    const render = () => {
-      const cur = sel.value, opts = list.includes(cur) ? list : list.concat([cur]);
-      const next = pills(sel.getAttribute("aria-label") || "Unit", opts.map((u) => ({ value: u, label: u === "% (w/v)" ? "%" : u, title: u === "% (w/v)" ? "% (w/v)" : "" })), (u) => {
-        sel.value = u; sel.dispatchEvent(new Event("change", { bubbles: true }));
-      }, "wb-unitpills");
-      next.set(cur);
-      // Units outside the pills stay reachable through the menu behind a "more" pill.
-      if (Array.from(sel.options).some((o) => !opts.includes(o.value))) {
-        const more = h("button", { type: "button", class: "wb-pill wb-more", title: "More units", "aria-label": "More units", "aria-expanded": String(field.el.classList.contains("wb-more-open")) }, "\u2026");
-        more.addEventListener("click", () => { const on = field.el.classList.toggle("wb-more-open"); more.setAttribute("aria-expanded", String(on)); });
-        next.el.appendChild(more);
-      }
-      if (group) group.el.replaceWith(next.el); else field.el.querySelector(".input-group").after(next.el);
-      group = next;
-    };
-    sel.addEventListener("change", render);
-    render();
-    return { sync: render };
+    if (buckets.size > 1) {
+      sel.textContent = "";
+      UNIT_GROUPS.map((g) => g[0]).concat(["Other"]).forEach((name) => {
+        if (buckets.has(name)) sel.appendChild(h("optgroup", { label: name }, buckets.get(name)));
+      });
+      sel.value = cur;
+    }
+    return { sync() {} };
   }
 
   /**

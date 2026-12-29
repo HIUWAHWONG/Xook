@@ -566,9 +566,10 @@
   /** A restrained "Send to" row. items: [{target, label, build}]; build() returns a payload or null. */
   function sendRow(items) {
     const h = XK.ui.h;
-    const row = h("div", { class: "pipe-send" }, h("span", { class: "pipe-send-label" }, "Send to", XK.ui.glyph("arrow", 14)));
+    const row = h("div", { class: "pipe-send" });
     for (const it of items) {
-      const b = h("button", { type: "button", class: "btn", title: "Open " + it.label + " with this result" }, it.label);
+      // One complete button per destination ("Send to Robot Compiler"), with the line-icon arrow after the label.
+      const b = h("button", { type: "button", class: "btn btn-arrow", title: "Open " + it.label + " with this result" }, "Send to " + it.label);
       b.addEventListener("click", () => { const p = it.build(); if (p) XK.sendTo(it.target, p); else if (it.hint && XK.toast) XK.toast(it.hint); });
       row.appendChild(b);
     }

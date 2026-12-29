@@ -26,11 +26,11 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/googlesyndication|adtrafficquality|xook-stars|Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.goto(base + "/fcs-viewer-calculator.html");
-  await page.getByRole("button", { name: "Load Demo .FCS" }).click();
+  await page.getByRole("button", { name: "Demo: Basic Multicolor Panel" }).click();
   await page.waitForSelector("svg.fcs-plot", { timeout: 15000 });
   const chips = await page.locator(".fcs-strip .fcs-tube-name, .fcs-strip [role=tab]").allTextContents();
   const stripText = (await page.locator(".fcs-strip").first().textContent()) || "";
-  ok(/Unstained/.test(stripText) && /Control/.test(stripText) && /Treated/.test(stripText), "Load Demo .FCS opens Unstained, Control and Treated: " + stripText.slice(0, 80));
+  ok(/Unstained/.test(stripText) && /Control/.test(stripText) && /Treated/.test(stripText), "Basic Multicolor Panel demo opens Unstained, Control and Treated: " + stripText.slice(0, 80));
   void chips;
   ok((await page.locator("svg.fcs-plot image.fcs-raster").count()) === 1, "pseudocolor dots are one cached raster image under the SVG gate layer");
   ok((await page.locator("svg.fcs-plot .fcs-dots, svg.fcs-plot path[stroke-linecap=round]").count()) === 0, "the dot layer is not 25,000 vector marks on screen");

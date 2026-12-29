@@ -184,7 +184,7 @@
 
     const list = h("div", { class: "bt-list", role: "list" });
     const nameIn = h("input", { type: "text", class: "bt-name", placeholder: "Label (optional)", maxlength: "28", "aria-label": "Timer label", autocomplete: "off" });
-    const timeIn = h("input", { type: "text", class: "bt-time", placeholder: "mm:ss, 90s or 12m", "aria-label": "Custom time", inputmode: "text", autocomplete: "off" });
+    const timeIn = h("input", { type: "text", class: "bt-time", placeholder: "e.g. 90s, 2m, 05:00", "aria-label": "Custom time", inputmode: "text", autocomplete: "off" });
     const startB = h("button", { type: "button", class: "btn btn-primary bt-start" }, "Start");
     const closeB = h("button", { type: "button", class: "bt-close", "aria-label": "Close timer", title: "Close (timers keep running)" }, "\u00d7");
     const miniTime = h("span", { class: "bt-mini-time" }, "0:00");
@@ -251,7 +251,7 @@
       }
       if (!panel.hidden) {
         list.textContent = "";
-        if (!state.channels.length) list.appendChild(h("p", { class: "bt-empty" }, "Tap a preset to start. Your calculator stays as you left it."));
+        if (!state.channels.length) list.appendChild(h("p", { class: "bt-empty" }, "Click any preset to start immediately \u00b7 Runs in background"));
         state.channels.forEach((c) => list.appendChild(row(c, now)));
       }
       const nx = state.next(now);

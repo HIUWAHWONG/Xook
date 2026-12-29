@@ -317,7 +317,7 @@
           h("section", { class: "card fig-data" }, [
             h("strong", { style: "display:block;margin-bottom:.6rem", html: "1. Relative Gene Expression (2<sup>&minus;&Delta;&Delta;Ct</sup> / Pfaffl)" }),
             h("div", { class: "qpcr-fields" }, [cTarg.field, cRef[0].field, cRef[1].field, cRef[2].field, tTarg.field, tRef[0].field, tRef[1].field, tRef[2].field]),
-            h("div", { class: "fig-opts" }, [addRef, dropRef]),
+            h("div", { class: "fig-opts list-actions" }, [addRef, dropRef]),
             h("div", { class: "field" }, [h("label", {}, "Error bars"), errSel]),
             h("div", { class: "fig-opts" }, [effCheck]),
             effBox,

@@ -43,7 +43,8 @@ const near = (name, got, want, tol) => {
   checked.push(name);
   if (!(Math.abs(got - want) <= tol)) failures.push(`${name}: got ${got}, expected ${want} ±${tol}`);
 };
-const num = (s) => parseFloat(String(s).replace(/[^\d.eE+-]/g, ""));
+// Superscript exponents in units (M\u22121) carry a real minus sign; drop them so only the value is read.
+const num = (s) => parseFloat(String(s).replace(/\u2212[\d.]+/g, "").replace(/[^\d.eE+-]/g, ""));
 
 /** Read a tool's result tiles as { label: value }. */
 const tiles = (page, sel) => page.$$eval(sel, (els) => Object.fromEntries(els.map((el) => {
