@@ -204,17 +204,42 @@
     const page = (body.closest && body.closest(".tool")) || document;
     const bar = page.querySelector(".tool-actions");
     if (!bar) return false;
-    bar.querySelectorAll(".gt-btn").forEach((b) => b.remove());
+    bar.querySelectorAll(".gt-btn, .gt-help-wrap").forEach((b) => b.remove());
     const h = ui().h;
-    const mk = (label, title, fn) => {
-      const b = h("button", { type: "button", class: "action gt-btn", title }, h("span", { class: "label" }, label));
-      b.addEventListener("click", fn);
-      if (label === "Quick Manual") { b.classList.add("gt-manual-btn"); b.setAttribute("data-gt", id); b.setAttribute("aria-expanded", drawer && drawer.id === id ? "true" : "false"); }
-      return b;
-    };
-    const first = bar.firstChild;
-    if (cfg.steps && cfg.steps.length) bar.insertBefore(mk("Guided Tour", "Step-by-step walkthrough of the controls (Esc to leave)", () => startTour(id, body)), first);
-    if (cfg.manual && cfg.manual.length) bar.insertBefore(mk("Quick Manual", "Open a searchable reference beside the workspace", () => openManual(id)), first);
+    const hasTour = !!(cfg.steps && cfg.steps.length), hasManual = !!(cfg.manual && cfg.manual.length);
+    if (!hasTour && !hasManual) return true;
+    // One compact "?" button keeps the tool title clear on tablets. With both helpers it opens a two-item menu.
+    const runTour = () => startTour(id, body), runManual = () => openManual(id);
+    const btn = h("button", { type: "button", class: "action gt-btn gt-help", "aria-haspopup": hasTour && hasManual ? "menu" : null, "aria-expanded": "false", "data-gt": id,
+      "aria-label": hasTour && hasManual ? "Help: Guided Tour and Quick Manual" : hasTour ? "Guided Tour" : "Quick Manual",
+      title: hasTour && hasManual ? "Guided Tour and Quick Manual" : hasTour ? "Guided Tour: step-by-step walkthrough (Esc to leave)" : "Quick Manual: searchable reference beside the workspace" },
+      h("span", { class: "gt-q", "aria-hidden": "true" }, "?"));
+    if (hasManual && !hasTour) btn.classList.add("gt-manual-btn");
+    const wrap = h("span", { class: "gt-help-wrap" }, btn);
+    if (hasTour && hasManual) {
+      const menu = h("div", { class: "gt-help-menu", role: "menu", hidden: true });
+      const item = (label, title, fn, extra) => {
+        const b = h("button", { type: "button", class: "gt-help-item" + (extra ? " " + extra : ""), role: "menuitem", title }, label);
+        b.addEventListener("click", () => { closeMenu(); fn(); });
+        return b;
+      };
+      const manualItem = item("Quick Manual", "Open a searchable reference beside the workspace", runManual, "gt-manual-btn");
+      manualItem.setAttribute("data-gt", id);
+      manualItem.setAttribute("aria-expanded", drawer && drawer.id === id ? "true" : "false");
+      menu.append(item("Guided Tour", "Step-by-step walkthrough of the controls (Esc to leave)", runTour), manualItem);
+      const closeMenu = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); document.removeEventListener("click", outside, true); };
+      const outside = (e) => { if (!wrap.contains(e.target)) closeMenu(); };
+      btn.addEventListener("click", () => {
+        if (!menu.hidden) { closeMenu(); return; }
+        menu.hidden = false; btn.setAttribute("aria-expanded", "true");
+        document.addEventListener("click", outside, true);
+      });
+      menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMenu(); btn.focus(); } });
+      wrap.appendChild(menu);
+    } else {
+      btn.addEventListener("click", hasTour ? runTour : runManual);
+    }
+    bar.insertBefore(wrap, bar.firstChild);
     return true;
   }
 

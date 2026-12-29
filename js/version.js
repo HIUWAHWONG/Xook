@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.27.0";
+  root.XK.version = "7.28.0";
   root.XK.updates = [
+    {
+      "version": "7.28.0",
+      "date": "2026-12-29",
+      "title": "Wet-Lab Quartet in the top bar",
+      "text": "puts Bench Mode, a floating multi-channel Timer (1, 5, 15 and 30 min presets or a custom time), Tubes and Bench Log side by side with a…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.27.0",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Continue Workflow",
       "text": "adds a one-line \"Next:\" pill under finished Oligo Tm, PCR Master Mix, Cell Count and Protein Std Curve results that saves the number to…",
       "href": "#/oligo"
-    },
-    {
-      "version": "7.21.0",
-      "date": "2026-12-27",
-      "title": "Load Sample and method strip",
-      "text": "adds a visible Method line with a Formula & Citation drawer under the result of the core calculators, a Load Sample button for the…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["solution-dilution","primer-resuspension","protein-mw","cells"];
+  root.XK.recentTools = ["solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
