@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Antibody Dilution Calculator (1:1000, µL Stock &amp; Buffer) | Xook</title>
-  <meta name="description" content="Calculate exact antibody stock (µL) and blocking buffer volumes for Western blot, IF, and flow cytometry dilutions. Free, instant, and offline.">
+  <title>Antibody Dilution Calculator: Western Blot &amp; IP | Xook</title>
+  <meta name="description" content="Antibody dilution calculator for western blot (1:1000, 1:5000 into 5 or 10 mL), antibody diluent recipes (5% BSA vs milk in TBST), and how much antibody to use for IP.">
   <link rel="canonical" href="https://xook.uk/antibody-calculator">
   
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Antibody Dilution Calculator (1:1000, µL Stock &amp; Buffer) | Xook">
-  <meta property="og:description" content="Calculate exact antibody stock (µL) and blocking buffer volumes for Western blot, IF, and flow cytometry dilutions. Free, instant, and offline.">
+  <meta property="og:title" content="Antibody Dilution Calculator: Western Blot &amp; IP | Xook">
+  <meta property="og:description" content="Antibody dilution calculator for western blot (1:1000, 1:5000 into 5 or 10 mL), antibody diluent recipes (5% BSA vs milk in TBST), and how much antibody to use for IP.">
   <meta property="og:url" content="https://xook.uk/antibody-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Antibody Dilution Calculator (1:1000, µL Stock &amp; Buffer) | Xook">
-  <meta name="twitter:description" content="Calculate exact antibody stock (µL) and blocking buffer volumes for Western blot, IF, and flow cytometry dilutions. Free, instant, and offline.">
+  <meta name="twitter:title" content="Antibody Dilution Calculator: Western Blot &amp; IP | Xook">
+  <meta name="twitter:description" content="Antibody dilution calculator for western blot (1:1000, 1:5000 into 5 or 10 mL), antibody diluent recipes (5% BSA vs milk in TBST), and how much antibody to use for IP.">
   <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
@@ -27,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=0db0bffb74">
+  <link rel="stylesheet" href="css/app.css?v=bca0b67030">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Antibody dilution (Xook)","url":"https://xook.uk/antibody-calculator","inLanguage":"en","keywords":"antibody western blot wb flow cytometry facs if ihc dilution ratio blocking buffer","description":"Calculate exact antibody stock (µL) and blocking buffer volumes for Western blot, IF, and flow cytometry dilutions. Free, instant, and offline.","softwareVersion":"7.26.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Calculate antibody stock and blocking buffer volumes by dilution ratio (1:X) or working concentration.","Solutions & Cell Culture","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Solutions & Cell Culture","item":"https://xook.uk/#cat-solutions-cell-culture"},{"@type":"ListItem","position":3,"name":"Antibody dilution","item":"https://xook.uk/antibody-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What dilution should I start with?","acceptedAnswer":{"@type":"Answer","text":"Use the range on the datasheet, then titrate. Western blots are often 1:1000, immunofluorescence 1:200&ndash;1:500."}},{"@type":"Question","name":"How much antibody do I add for a 1:1000 dilution in 5 mL or 10 mL of blocking buffer?","acceptedAnswer":{"@type":"Answer","text":"Divide the volume by the dilution: \u003cb>5 &micro;L\u003c/b> of antibody in 5 mL, or \u003cb>10 &micro;L\u003c/b> in 10 mL, of blocking buffer (1:1000 means 1 part antibody to 1000 parts total). Anything below about 2 &micro;L is hard to pipette accurately, so for a small volume make a larger batch or an intermediate dilution first."}},{"@type":"Question","name":"How do I calculate 1:500 and 1:2000 antibody dilutions?","acceptedAnswer":{"@type":"Answer","text":"For 1:500 add 10 &micro;L per 5 mL (20 &micro;L per 10 mL); for 1:2000 add 2.5 &micro;L per 5 mL (5 &micro;L per 10 mL). To test both, make the 1:500 first and then dilute it serially: mixing 5 mL of 1:500 with 5 mL of buffer gives 1:1000, and 5 mL of that with 5 mL of buffer gives 1:2000. Each 1:2 step halves the concentration, and the whole series costs only the first 10 &micro;L of antibody. The calculator above does the same arithmetic for any volume or stock concentration."}},{"@type":"Question","name":"What is the difference between dilution factor and working concentration?","acceptedAnswer":{"@type":"Answer","text":"A dilution factor such as 1:1000 describes how many parts of diluent accompany one part of the stock, so it depends on the stock concentration printed on the vial. A working concentration, for example 1 &micro;g/mL, is independent of the stock. If a lot has a different stock concentration, convert the datasheet recommendation to a concentration first so that results stay comparable between lots."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Antibody dilution (Xook)","url":"https://xook.uk/antibody-calculator","inLanguage":"en","keywords":"antibody western blot wb flow cytometry facs if ihc dilution ratio blocking buffer","description":"Antibody dilution calculator for western blot (1:1000, 1:5000 into 5 or 10 mL), antibody diluent recipes (5% BSA vs milk in TBST), and how much antibody to use for IP.","softwareVersion":"7.27.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Calculate antibody stock and blocking buffer volumes by dilution ratio (1:X) or working concentration.","Solutions & Cell Culture","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Solutions & Cell Culture","item":"https://xook.uk/#cat-solutions-cell-culture"},{"@type":"ListItem","position":3,"name":"Antibody dilution","item":"https://xook.uk/antibody-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What dilution should I start with?","acceptedAnswer":{"@type":"Answer","text":"Use the range on the datasheet, then titrate. Western blots are often 1:1000, immunofluorescence 1:200&ndash;1:500."}},{"@type":"Question","name":"How much antibody do I add for a 1:1000 dilution in 5 mL or 10 mL of blocking buffer?","acceptedAnswer":{"@type":"Answer","text":"Divide the volume by the dilution: \u003cb>5 &micro;L\u003c/b> of antibody in 5 mL, or \u003cb>10 &micro;L\u003c/b> in 10 mL, of blocking buffer (1:1000 means 1 part antibody to 1000 parts total). Anything below about 2 &micro;L is hard to pipette accurately, so for a small volume make a larger batch or an intermediate dilution first."}},{"@type":"Question","name":"How do I calculate 1:500 and 1:2000 antibody dilutions?","acceptedAnswer":{"@type":"Answer","text":"For 1:500 add 10 &micro;L per 5 mL (20 &micro;L per 10 mL); for 1:2000 add 2.5 &micro;L per 5 mL (5 &micro;L per 10 mL). To test both, make the 1:500 first and then dilute it serially: mixing 5 mL of 1:500 with 5 mL of buffer gives 1:1000, and 5 mL of that with 5 mL of buffer gives 1:2000. Each 1:2 step halves the concentration, and the whole series costs only the first 10 &micro;L of antibody. The calculator above does the same arithmetic for any volume or stock concentration."}},{"@type":"Question","name":"What is the difference between dilution factor and working concentration?","acceptedAnswer":{"@type":"Answer","text":"A dilution factor such as 1:1000 describes how many parts of diluent accompany one part of the stock, so it depends on the stock concentration printed on the vial. A working concentration, for example 1 &micro;g/mL, is independent of the stock. If a lot has a different stock concentration, convert the datasheet recommendation to a concentration first so that results stay comparable between lots."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/antibody");</script>
 </head>
@@ -39,7 +39,7 @@
   <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
 
   <article id="page-info" class="page-info" data-tool="antibody">
-    <h1 class="seo-h1">Antibody dilution</h1>
+    <h1 class="seo-h1">Antibody Dilution Calculator (Western Blot 1:1000, Diluent &amp; IP Amounts)</h1>
     <h2>About the Antibody dilution tool</h2>
     <p>Calculate antibody stock and blocking buffer volumes by dilution ratio (1:X) or working concentration.</p>
     <h3>How it's calculated</h3>
@@ -52,7 +52,46 @@
     <p>For 1:500 add 10 &micro;L per 5 mL (20 &micro;L per 10 mL); for 1:2000 add 2.5 &micro;L per 5 mL (5 &micro;L per 10 mL). To test both, make the 1:500 first and then dilute it serially: mixing 5 mL of 1:500 with 5 mL of buffer gives 1:1000, and 5 mL of that with 5 mL of buffer gives 1:2000. Each 1:2 step halves the concentration, and the whole series costs only the first 10 &micro;L of antibody. The calculator above does the same arithmetic for any volume or stock concentration.</p>
     <h3>What is the difference between dilution factor and working concentration?</h3>
     <p>A dilution factor such as 1:1000 describes how many parts of diluent accompany one part of the stock, so it depends on the stock concentration printed on the vial. A working concentration, for example 1 &micro;g/mL, is independent of the stock. If a lot has a different stock concentration, convert the datasheet recommendation to a concentration first so that results stay comparable between lots.</p>
-    <h2>Diluting an antibody</h2>
+    <h2>Western blot antibody dilution, diluent and IP amounts</h2>
+    <h3>Western blot antibody dilution at a glance</h3>
+    <p>A 1:1000 dilution means 1 part antibody in 1000 parts total. The volume of antibody is the final volume divided by the dilution factor. The calculator does it for any ratio, and these are the usual cases:</p>
+    <div class="table-wrap"><table class="tk-table">
+    <thead><tr><th>Dilution</th><th>Into 5 mL diluent</th><th>Into 10 mL diluent</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">1:500</th><td>10 &micro;L</td><td>20 &micro;L</td></tr>
+    <tr><th scope="row">1:1000</th><td>5 &micro;L</td><td>10 &micro;L</td></tr>
+    <tr><th scope="row">1:2000</th><td>2.5 &micro;L</td><td>5 &micro;L</td></tr>
+    <tr><th scope="row">1:5000</th><td>1 &micro;L</td><td>2 &micro;L</td></tr>
+    <tr><th scope="row">1:10,000</th><td>0.5 &micro;L</td><td>1 &micro;L</td></tr>
+    </tbody></table></div>
+    <p>Below about 2&nbsp;&micro;L it is more accurate to make a larger volume or an intermediate dilution. Start with the supplier's recommended dilution, and optimise from there with a titration.</p>
+    <h3>Antibody diluent recipes: 5% BSA vs 5% milk in TBST</h3>
+    <div class="table-wrap"><table class="tk-table">
+    <thead><tr><th>Diluent</th><th>Recipe (50 mL)</th><th>Good for</th><th>Avoid for</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">5% BSA in TBST</th><td>2.5 g BSA in 50 mL TBST</td><td>Phospho-specific antibodies, many primary antibodies, low background</td><td>Nothing in particular; it costs more</td></tr>
+    <tr><th scope="row">5% non-fat milk in TBST</th><td>2.5 g milk powder in 50 mL TBST</td><td>Routine total-protein blots, cheap and effective blocking</td><td>Phospho-proteins (casein is a phosphoprotein), biotin-streptavidin detection</td></tr>
+    </tbody></table></div>
+    <p>Dissolve BSA or milk slowly in TBST, filter milk through a coarse filter if it is gritty, and make fresh solutions, or store at 4&nbsp;&deg;C for a few days. If you reuse a primary antibody dilution, a little sodium azide (0.02%) keeps it from growing things, but never use azide with HRP-conjugated antibodies, as it inhibits the enzyme.</p>
+    <h3>How much antibody to use for IP (immunoprecipitation)</h3>
+    <p>As a starting point, use <b>1&ndash;5&nbsp;&micro;g of antibody per 500&nbsp;&micro;g to 1&nbsp;mg of total lysate</b>, with about 20&ndash;30&nbsp;&micro;L of a 50% slurry of protein A/G beads. A larger amount of antibody does not always give more pulldown and can raise the background. Titrate it, include an isotype-matched IgG control, and always keep an input sample.</p>
+    <div class="table-wrap"><table class="tk-table">
+    <thead><tr><th>Lysate</th><th>Antibody (starting point)</th><th>Beads (50% slurry)</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">500 &micro;g</th><td>1&ndash;2.5 &micro;g</td><td>20 &micro;L</td></tr>
+    <tr><th scope="row">1 mg</th><td>2&ndash;5 &micro;g</td><td>30 &micro;L</td></tr>
+    </tbody></table></div>
+    <p>These figures are typical starting points. For your own antibody, the supplier's datasheet and a pilot titration are the best guide.</p>
+    <aside class="bench-notes" aria-label="Bench Notes &amp; Friendly Reminders">
+    <h3>Bench Notes &amp; Friendly Reminders</h3>
+    <ul>
+    <li>Spin the antibody vial for a few seconds before opening it, so no droplets are lost on the cap.</li>
+    <li>Mix the antibody into the diluent by gentle inversion, not vigorous vortexing, which can damage antibodies.</li>
+    <li>Use BSA instead of milk for phospho-specific antibodies, and skip azide for HRP-conjugated ones.</li>
+    <li>Pipetting under 2 &micro;L is imprecise: make a bigger volume or an intermediate dilution.</li>
+    </ul>
+    </aside>
+    <p class="bench-closing">Double-check your pipette volume setting before dispensing. Wishing you clean results and a smooth day at the bench!</p>
     <h3>Common dilution cheat sheet</h3>
     <p>Volume of antibody to add to the blocking buffer (V = total volume &divide; dilution).</p>
     <div class="table-wrap"><table class="tk-table">
@@ -112,63 +151,63 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=0db0bffb74"></script>
-  <script src="js/lib/units.js?v=0db0bffb74"></script>
-  <script src="js/lib/legacy-keys.js?v=0db0bffb74"></script>
-  <script src="js/lib/bench-bom.js?v=0db0bffb74"></script>
-  <script src="js/lib/bench-cards.js?v=0db0bffb74"></script>
-  <script src="js/lib/bench-log.js?v=0db0bffb74"></script>
-  <script src="js/lib/bench-mode.js?v=0db0bffb74"></script>
-  <script src="js/lib/bench-ux.js?v=0db0bffb74"></script>
-  <script src="js/lib/bench.js?v=0db0bffb74"></script>
-  <script src="js/lib/command-palette.js?v=0db0bffb74"></script>
-  <script src="js/lib/continue-flow.js?v=0db0bffb74"></script>
-  <script src="js/lib/demo-profile.js?v=0db0bffb74"></script>
-  <script src="js/lib/embed.js?v=0db0bffb74"></script>
-  <script src="js/lib/feedback.js?v=0db0bffb74"></script>
-  <script src="js/lib/figure-standard.js?v=0db0bffb74"></script>
-  <script src="js/lib/guardrail-ui.js?v=0db0bffb74"></script>
-  <script src="js/lib/guardrails.js?v=0db0bffb74"></script>
-  <script src="js/lib/guided-tour.js?v=0db0bffb74"></script>
-  <script src="js/lib/lab-auth-ui.js?v=0db0bffb74"></script>
-  <script src="js/lib/lab-auth.js?v=0db0bffb74"></script>
-  <script src="js/lib/lab-memory-ui.js?v=0db0bffb74"></script>
-  <script src="js/lib/lab-memory.js?v=0db0bffb74"></script>
-  <script src="js/lib/labdata.js?v=0db0bffb74"></script>
-  <script src="js/lib/method-strip.js?v=0db0bffb74"></script>
-  <script src="js/lib/methods-cite.js?v=0db0bffb74"></script>
-  <script src="js/lib/nucleic.js?v=0db0bffb74"></script>
-  <script src="js/lib/onboarding.js?v=0db0bffb74"></script>
-  <script src="js/lib/pipe-payloads.js?v=0db0bffb74"></script>
-  <script src="js/lib/pipe-units.js?v=0db0bffb74"></script>
-  <script src="js/lib/pipe.js?v=0db0bffb74"></script>
-  <script src="js/lib/plate.js?v=0db0bffb74"></script>
-  <script src="js/lib/qr.js?v=0db0bffb74"></script>
-  <script src="js/lib/quick-guide.js?v=0db0bffb74"></script>
-  <script src="js/lib/samples.js?v=0db0bffb74"></script>
-  <script src="js/lib/seq.js?v=0db0bffb74"></script>
-  <script src="js/lib/session-draft.js?v=0db0bffb74"></script>
-  <script src="js/lib/share.js?v=0db0bffb74"></script>
-  <script src="js/lib/site-config.js?v=0db0bffb74"></script>
-  <script src="js/lib/solutions.js?v=0db0bffb74"></script>
-  <script src="js/lib/star-counts.js?v=0db0bffb74"></script>
-  <script src="js/lib/telemetry.js?v=0db0bffb74"></script>
-  <script src="js/lib/testimonials.js?v=0db0bffb74"></script>
-  <script src="js/lib/tour-content.js?v=0db0bffb74"></script>
-  <script src="js/lib/tube-ux.js?v=0db0bffb74"></script>
-  <script src="js/lib/tubes.js?v=0db0bffb74"></script>
-  <script src="js/lib/workbenches.js?v=0db0bffb74"></script>
-  <script src="js/lib/workflows.js?v=0db0bffb74"></script>
-  <script src="js/lib/xook-pipeline.js?v=0db0bffb74"></script>
-  <script src="js/ui.js?v=0db0bffb74"></script>
-  <script src="js/icons.js?v=0db0bffb74"></script>
-  <script src="js/ads.js?v=0db0bffb74"></script>
-  <script src="js/store.js?v=0db0bffb74"></script>
-  <script src="js/tools-manifest.js?v=0db0bffb74"></script>
+  <script src="js/version.js?v=bca0b67030"></script>
+  <script src="js/lib/units.js?v=bca0b67030"></script>
+  <script src="js/lib/legacy-keys.js?v=bca0b67030"></script>
+  <script src="js/lib/bench-bom.js?v=bca0b67030"></script>
+  <script src="js/lib/bench-cards.js?v=bca0b67030"></script>
+  <script src="js/lib/bench-log.js?v=bca0b67030"></script>
+  <script src="js/lib/bench-mode.js?v=bca0b67030"></script>
+  <script src="js/lib/bench-ux.js?v=bca0b67030"></script>
+  <script src="js/lib/bench.js?v=bca0b67030"></script>
+  <script src="js/lib/command-palette.js?v=bca0b67030"></script>
+  <script src="js/lib/continue-flow.js?v=bca0b67030"></script>
+  <script src="js/lib/demo-profile.js?v=bca0b67030"></script>
+  <script src="js/lib/embed.js?v=bca0b67030"></script>
+  <script src="js/lib/feedback.js?v=bca0b67030"></script>
+  <script src="js/lib/figure-standard.js?v=bca0b67030"></script>
+  <script src="js/lib/guardrail-ui.js?v=bca0b67030"></script>
+  <script src="js/lib/guardrails.js?v=bca0b67030"></script>
+  <script src="js/lib/guided-tour.js?v=bca0b67030"></script>
+  <script src="js/lib/lab-auth-ui.js?v=bca0b67030"></script>
+  <script src="js/lib/lab-auth.js?v=bca0b67030"></script>
+  <script src="js/lib/lab-memory-ui.js?v=bca0b67030"></script>
+  <script src="js/lib/lab-memory.js?v=bca0b67030"></script>
+  <script src="js/lib/labdata.js?v=bca0b67030"></script>
+  <script src="js/lib/method-strip.js?v=bca0b67030"></script>
+  <script src="js/lib/methods-cite.js?v=bca0b67030"></script>
+  <script src="js/lib/nucleic.js?v=bca0b67030"></script>
+  <script src="js/lib/onboarding.js?v=bca0b67030"></script>
+  <script src="js/lib/pipe-payloads.js?v=bca0b67030"></script>
+  <script src="js/lib/pipe-units.js?v=bca0b67030"></script>
+  <script src="js/lib/pipe.js?v=bca0b67030"></script>
+  <script src="js/lib/plate.js?v=bca0b67030"></script>
+  <script src="js/lib/qr.js?v=bca0b67030"></script>
+  <script src="js/lib/quick-guide.js?v=bca0b67030"></script>
+  <script src="js/lib/samples.js?v=bca0b67030"></script>
+  <script src="js/lib/seq.js?v=bca0b67030"></script>
+  <script src="js/lib/session-draft.js?v=bca0b67030"></script>
+  <script src="js/lib/share.js?v=bca0b67030"></script>
+  <script src="js/lib/site-config.js?v=bca0b67030"></script>
+  <script src="js/lib/solutions.js?v=bca0b67030"></script>
+  <script src="js/lib/star-counts.js?v=bca0b67030"></script>
+  <script src="js/lib/telemetry.js?v=bca0b67030"></script>
+  <script src="js/lib/testimonials.js?v=bca0b67030"></script>
+  <script src="js/lib/tour-content.js?v=bca0b67030"></script>
+  <script src="js/lib/tube-ux.js?v=bca0b67030"></script>
+  <script src="js/lib/tubes.js?v=bca0b67030"></script>
+  <script src="js/lib/workbenches.js?v=bca0b67030"></script>
+  <script src="js/lib/workflows.js?v=bca0b67030"></script>
+  <script src="js/lib/xook-pipeline.js?v=bca0b67030"></script>
+  <script src="js/ui.js?v=bca0b67030"></script>
+  <script src="js/icons.js?v=bca0b67030"></script>
+  <script src="js/ads.js?v=bca0b67030"></script>
+  <script src="js/store.js?v=bca0b67030"></script>
+  <script src="js/tools-manifest.js?v=bca0b67030"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/antibody.js?v=0db0bffb74"></script>
+  <script src="js/tools/antibody.js?v=bca0b67030"></script>
 
-  <script src="js/app.js?v=0db0bffb74"></script>
+  <script src="js/app.js?v=bca0b67030"></script>
 </body>
 </html>

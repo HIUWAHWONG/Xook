@@ -3578,3 +3578,7 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
   .tool-body .field { margin-bottom: 6pt; break-inside: avoid; }
 }
 .eln-row { margin-top: 8px; }
+/* Custom-volume scaler on the recipe pages (js/recipe-scale.js). */
+.recipe-scale { margin: 10px 0 0; font-size: 14px; }
+.recipe-scale input { width: 8em; margin-left: 6px; }
+.recipe-scale-out ul { margin: 8px 0 0; padding-left: 18px; }

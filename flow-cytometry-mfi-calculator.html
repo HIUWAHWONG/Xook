@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Staining Index, MFI Fold Change &amp; Bead Calculator | Xook</title>
-  <meta name="description" content="Staining index from MFI and the negative control's SD, fold change, and absolute cells/µL from counting beads. Runs entirely in your browser.">
+  <title>Flow Cytometry MFI Calculator &amp; Stain Index | Xook</title>
+  <meta name="description" content="Flow cytometry MFI calculator: FACS mean and median fluorescence intensity, how to calculate MFI fold change and stain index, and counting-bead absolute counts.">
   <link rel="canonical" href="https://xook.uk/flow-cytometry-mfi-calculator">
   
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Staining Index, MFI Fold Change &amp; Bead Calculator | Xook">
-  <meta property="og:description" content="Staining index from MFI and the negative control's SD, fold change, and absolute cells/µL from counting beads. Runs entirely in your browser.">
+  <meta property="og:title" content="Flow Cytometry MFI Calculator &amp; Stain Index | Xook">
+  <meta property="og:description" content="Flow cytometry MFI calculator: FACS mean and median fluorescence intensity, how to calculate MFI fold change and stain index, and counting-bead absolute counts.">
   <meta property="og:url" content="https://xook.uk/flow-cytometry-mfi-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Staining Index, MFI Fold Change &amp; Bead Calculator | Xook">
-  <meta name="twitter:description" content="Staining index from MFI and the negative control's SD, fold change, and absolute cells/µL from counting beads. Runs entirely in your browser.">
+  <meta name="twitter:title" content="Flow Cytometry MFI Calculator &amp; Stain Index | Xook">
+  <meta name="twitter:description" content="Flow cytometry MFI calculator: FACS mean and median fluorescence intensity, how to calculate MFI fold change and stain index, and counting-bead absolute counts.">
   <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
@@ -27,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=0db0bffb74">
+  <link rel="stylesheet" href="css/app.css?v=bca0b67030">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"MFI & Stain Index (Xook)","url":"https://xook.uk/flow-cytometry-mfi-calculator","inLanguage":"en","keywords":"flow cytometry mfi staining index stain index facs counting beads absolute count cells per microlitre fold change unstained fmo","description":"Staining index from MFI and the negative control's SD, fold change, and absolute cells/µL from counting beads. Runs entirely in your browser.","softwareVersion":"7.26.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Staining index, MFI fold change, and cells/µL from counting beads.","Flow & Single-Cell","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Flow & Single-Cell","item":"https://xook.uk/#cat-flow-single-cell"},{"@type":"ListItem","position":3,"name":"MFI & Stain Index","item":"https://xook.uk/flow-cytometry-mfi-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which MFI should I use, median or geometric mean?","acceptedAnswer":{"@type":"Answer","text":"Use the same statistic throughout. The median is robust to a tail; the geometric mean is common for log-scaled data. Do not mix them in one comparison."}},{"@type":"Question","name":"Does this compensate my data?","acceptedAnswer":{"@type":"Answer","text":"No. Compensate and gate in your flow software first, then enter the resulting MFI and SD."}},{"@type":"Question","name":"How do I plan a multi-colour panel?","acceptedAnswer":{"@type":"Answer","text":"See the \u003ca href=\"flow-panel-calculator\">flow panel spillover estimator\u003c/a>."}},{"@type":"Question","name":"Why is SD of the negative population used?","acceptedAnswer":{"@type":"Answer","text":"Because the spread of the negative population limits how well you can detect a dim positive population."}},{"@type":"Question","name":"What is a good staining index?","acceptedAnswer":{"@type":"Answer","text":"There is no universal threshold; use it to compare conditions in the same experiment and choose the highest."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"MFI & Stain Index (Xook)","url":"https://xook.uk/flow-cytometry-mfi-calculator","inLanguage":"en","keywords":"flow cytometry mfi staining index stain index facs counting beads absolute count cells per microlitre fold change unstained fmo","description":"Flow cytometry MFI calculator: FACS mean and median fluorescence intensity, how to calculate MFI fold change and stain index, and counting-bead absolute counts.","softwareVersion":"7.27.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Staining index, MFI fold change, and cells/µL from counting beads.","Flow & Single-Cell","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Flow & Single-Cell","item":"https://xook.uk/#cat-flow-single-cell"},{"@type":"ListItem","position":3,"name":"MFI & Stain Index","item":"https://xook.uk/flow-cytometry-mfi-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which MFI should I use, median or geometric mean?","acceptedAnswer":{"@type":"Answer","text":"Use the same statistic throughout. The median is robust to a tail; the geometric mean is common for log-scaled data. Do not mix them in one comparison."}},{"@type":"Question","name":"Does this compensate my data?","acceptedAnswer":{"@type":"Answer","text":"No. Compensate and gate in your flow software first, then enter the resulting MFI and SD."}},{"@type":"Question","name":"How do I plan a multi-colour panel?","acceptedAnswer":{"@type":"Answer","text":"See the \u003ca href=\"flow-panel-calculator\">flow panel spillover estimator\u003c/a>."}},{"@type":"Question","name":"Why is SD of the negative population used?","acceptedAnswer":{"@type":"Answer","text":"Because the spread of the negative population limits how well you can detect a dim positive population."}},{"@type":"Question","name":"What is a good staining index?","acceptedAnswer":{"@type":"Answer","text":"There is no universal threshold; use it to compare conditions in the same experiment and choose the highest."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/flow-cytometry-mfi");</script>
 </head>
@@ -39,7 +39,7 @@
   <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
 
   <article id="page-info" class="page-info" data-tool="flow-cytometry-mfi">
-    <h1 class="seo-h1">Flow Cytometry Staining Index &amp; Absolute Count Calculator</h1>
+    <h1 class="seo-h1">Flow Cytometry MFI Calculator (FACS Mean &amp; Median Fluorescence Intensity)</h1>
     <h2>About the MFI &amp; Stain Index tool</h2>
     <p>Staining index, MFI fold change, and cells/µL from counting beads.</p>
     <h3>How it's calculated</h3>
@@ -60,7 +60,28 @@
     <p>The staining index is useful for comparing antibodies, fluorochromes or titrations on the same instrument with the same settings; it is not comparable between instruments or between different voltages. A value below 1 means that the populations overlap and the marker cannot be resolved as set up. Absolute counting needs a bead concentration you can trust, accurate pipetting of the beads and a gate that excludes debris, and it assumes that beads and cells are acquired in the same proportion as they were mixed. The tool computes from numbers you enter and does not read FCS files.</p>
     <h2>A typical bench scenario</h2>
     <p>You stained a cell line for a surface marker with a matched negative control and exported the median fluorescence of both populations from your flow cytometry analysis software. Entering the two medians and the SD of the negative gives a staining index, which lets you compare the stain between experiments run on different days or with different antibody lots.</p>
-    <h2>Comparing stains across experiments</h2>
+    <h2>How to calculate MFI and stain index</h2>
+    <h3>How to calculate MFI and stain index</h3>
+    <p>Median fluorescence intensity (MFI) summarises a whole population as one number: the fluorescence in the middle of the stained cells, read from the gated population in your acquisition or analysis software. To compare two samples, report the fold change of MFI, which is MFI of the sample divided by MFI of the control (unstained, isotype or fluorescence-minus-one control). The stain index puts the separation in the context of the background spread:</p>
+    <p><b>Stain index = (MFI<sub>positive</sub> &minus; MFI<sub>negative</sub>) &divide; (2 &times; SD<sub>negative</sub>)</b></p>
+    <p>A higher stain index means the positive population is better separated from the negative one. It helps when you titrate antibodies or compare fluorochromes, since the best concentration is the one with the highest stain index, not necessarily the brightest signal. Enter the MFI of the positive and negative populations and the standard deviation of the negative, and the calculator does the rest.</p>
+    <h3>Median MFI or geometric mean MFI?</h3>
+    <ul>
+    <li><b>Median MFI</b> is the safe default. It is robust to outliers and to skewed distributions, it does not care about negative values (common after compensation), and it is what most journals and instrument software report.</li>
+    <li><b>Geometric mean MFI</b> is useful for roughly log-normal data on a log scale, where it is the mean of the log values. It breaks down when compensated data contain zero or negative events, so check that first.</li>
+    <li><b>The arithmetic mean</b> of a log-scaled population is dominated by a few bright events and is rarely the right choice.</li>
+    </ul>
+    <p>Whichever you use, say which one in your methods and use the same one for every sample in the comparison.</p>
+    <aside class="bench-notes" aria-label="Bench Notes &amp; Friendly Reminders">
+    <h3>Bench Notes &amp; Friendly Reminders</h3>
+    <ul>
+    <li>Report median MFI unless you have a reason to use the geometric mean, and say in your methods which one you used.</li>
+    <li>Always compare MFI between samples acquired with the same instrument settings, voltages and compensation, on the same day if possible.</li>
+    <li>Gate on live single cells before reading MFI, and keep an unstained and an FMO control from the same experiment for the negative reference.</li>
+    <li>MFI in arbitrary units is not comparable between instruments or between fluorochromes; for that, calibrate with beads.</li>
+    </ul>
+    </aside>
+    <p class="bench-closing">Double-check your pipette volume setting before dispensing. Wishing you clean results and a smooth day at the bench!</p>
     <h3>Why staining index and not fold change</h3>
     <p>A bare MFI ratio depends on the PMT voltage, the laser and the day. The staining index divides the separation by the
     negative population's own spread, <b>(MFI<sub>pos</sub> &minus; MFI<sub>neg</sub>) &divide; (2 &times;
@@ -111,63 +132,63 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=0db0bffb74"></script>
-  <script src="js/lib/units.js?v=0db0bffb74"></script>
-  <script src="js/lib/legacy-keys.js?v=0db0bffb74"></script>
-  <script src="js/lib/bench-bom.js?v=0db0bffb74"></script>
-  <script src="js/lib/bench-cards.js?v=0db0bffb74"></script>
-  <script src="js/lib/bench-log.js?v=0db0bffb74"></script>
-  <script src="js/lib/bench-mode.js?v=0db0bffb74"></script>
-  <script src="js/lib/bench-ux.js?v=0db0bffb74"></script>
-  <script src="js/lib/bench.js?v=0db0bffb74"></script>
-  <script src="js/lib/command-palette.js?v=0db0bffb74"></script>
-  <script src="js/lib/continue-flow.js?v=0db0bffb74"></script>
-  <script src="js/lib/demo-profile.js?v=0db0bffb74"></script>
-  <script src="js/lib/embed.js?v=0db0bffb74"></script>
-  <script src="js/lib/feedback.js?v=0db0bffb74"></script>
-  <script src="js/lib/figure-standard.js?v=0db0bffb74"></script>
-  <script src="js/lib/guardrail-ui.js?v=0db0bffb74"></script>
-  <script src="js/lib/guardrails.js?v=0db0bffb74"></script>
-  <script src="js/lib/guided-tour.js?v=0db0bffb74"></script>
-  <script src="js/lib/lab-auth-ui.js?v=0db0bffb74"></script>
-  <script src="js/lib/lab-auth.js?v=0db0bffb74"></script>
-  <script src="js/lib/lab-memory-ui.js?v=0db0bffb74"></script>
-  <script src="js/lib/lab-memory.js?v=0db0bffb74"></script>
-  <script src="js/lib/labdata.js?v=0db0bffb74"></script>
-  <script src="js/lib/method-strip.js?v=0db0bffb74"></script>
-  <script src="js/lib/methods-cite.js?v=0db0bffb74"></script>
-  <script src="js/lib/nucleic.js?v=0db0bffb74"></script>
-  <script src="js/lib/onboarding.js?v=0db0bffb74"></script>
-  <script src="js/lib/pipe-payloads.js?v=0db0bffb74"></script>
-  <script src="js/lib/pipe-units.js?v=0db0bffb74"></script>
-  <script src="js/lib/pipe.js?v=0db0bffb74"></script>
-  <script src="js/lib/plate.js?v=0db0bffb74"></script>
-  <script src="js/lib/qr.js?v=0db0bffb74"></script>
-  <script src="js/lib/quick-guide.js?v=0db0bffb74"></script>
-  <script src="js/lib/samples.js?v=0db0bffb74"></script>
-  <script src="js/lib/seq.js?v=0db0bffb74"></script>
-  <script src="js/lib/session-draft.js?v=0db0bffb74"></script>
-  <script src="js/lib/share.js?v=0db0bffb74"></script>
-  <script src="js/lib/site-config.js?v=0db0bffb74"></script>
-  <script src="js/lib/solutions.js?v=0db0bffb74"></script>
-  <script src="js/lib/star-counts.js?v=0db0bffb74"></script>
-  <script src="js/lib/telemetry.js?v=0db0bffb74"></script>
-  <script src="js/lib/testimonials.js?v=0db0bffb74"></script>
-  <script src="js/lib/tour-content.js?v=0db0bffb74"></script>
-  <script src="js/lib/tube-ux.js?v=0db0bffb74"></script>
-  <script src="js/lib/tubes.js?v=0db0bffb74"></script>
-  <script src="js/lib/workbenches.js?v=0db0bffb74"></script>
-  <script src="js/lib/workflows.js?v=0db0bffb74"></script>
-  <script src="js/lib/xook-pipeline.js?v=0db0bffb74"></script>
-  <script src="js/ui.js?v=0db0bffb74"></script>
-  <script src="js/icons.js?v=0db0bffb74"></script>
-  <script src="js/ads.js?v=0db0bffb74"></script>
-  <script src="js/store.js?v=0db0bffb74"></script>
-  <script src="js/tools-manifest.js?v=0db0bffb74"></script>
+  <script src="js/version.js?v=bca0b67030"></script>
+  <script src="js/lib/units.js?v=bca0b67030"></script>
+  <script src="js/lib/legacy-keys.js?v=bca0b67030"></script>
+  <script src="js/lib/bench-bom.js?v=bca0b67030"></script>
+  <script src="js/lib/bench-cards.js?v=bca0b67030"></script>
+  <script src="js/lib/bench-log.js?v=bca0b67030"></script>
+  <script src="js/lib/bench-mode.js?v=bca0b67030"></script>
+  <script src="js/lib/bench-ux.js?v=bca0b67030"></script>
+  <script src="js/lib/bench.js?v=bca0b67030"></script>
+  <script src="js/lib/command-palette.js?v=bca0b67030"></script>
+  <script src="js/lib/continue-flow.js?v=bca0b67030"></script>
+  <script src="js/lib/demo-profile.js?v=bca0b67030"></script>
+  <script src="js/lib/embed.js?v=bca0b67030"></script>
+  <script src="js/lib/feedback.js?v=bca0b67030"></script>
+  <script src="js/lib/figure-standard.js?v=bca0b67030"></script>
+  <script src="js/lib/guardrail-ui.js?v=bca0b67030"></script>
+  <script src="js/lib/guardrails.js?v=bca0b67030"></script>
+  <script src="js/lib/guided-tour.js?v=bca0b67030"></script>
+  <script src="js/lib/lab-auth-ui.js?v=bca0b67030"></script>
+  <script src="js/lib/lab-auth.js?v=bca0b67030"></script>
+  <script src="js/lib/lab-memory-ui.js?v=bca0b67030"></script>
+  <script src="js/lib/lab-memory.js?v=bca0b67030"></script>
+  <script src="js/lib/labdata.js?v=bca0b67030"></script>
+  <script src="js/lib/method-strip.js?v=bca0b67030"></script>
+  <script src="js/lib/methods-cite.js?v=bca0b67030"></script>
+  <script src="js/lib/nucleic.js?v=bca0b67030"></script>
+  <script src="js/lib/onboarding.js?v=bca0b67030"></script>
+  <script src="js/lib/pipe-payloads.js?v=bca0b67030"></script>
+  <script src="js/lib/pipe-units.js?v=bca0b67030"></script>
+  <script src="js/lib/pipe.js?v=bca0b67030"></script>
+  <script src="js/lib/plate.js?v=bca0b67030"></script>
+  <script src="js/lib/qr.js?v=bca0b67030"></script>
+  <script src="js/lib/quick-guide.js?v=bca0b67030"></script>
+  <script src="js/lib/samples.js?v=bca0b67030"></script>
+  <script src="js/lib/seq.js?v=bca0b67030"></script>
+  <script src="js/lib/session-draft.js?v=bca0b67030"></script>
+  <script src="js/lib/share.js?v=bca0b67030"></script>
+  <script src="js/lib/site-config.js?v=bca0b67030"></script>
+  <script src="js/lib/solutions.js?v=bca0b67030"></script>
+  <script src="js/lib/star-counts.js?v=bca0b67030"></script>
+  <script src="js/lib/telemetry.js?v=bca0b67030"></script>
+  <script src="js/lib/testimonials.js?v=bca0b67030"></script>
+  <script src="js/lib/tour-content.js?v=bca0b67030"></script>
+  <script src="js/lib/tube-ux.js?v=bca0b67030"></script>
+  <script src="js/lib/tubes.js?v=bca0b67030"></script>
+  <script src="js/lib/workbenches.js?v=bca0b67030"></script>
+  <script src="js/lib/workflows.js?v=bca0b67030"></script>
+  <script src="js/lib/xook-pipeline.js?v=bca0b67030"></script>
+  <script src="js/ui.js?v=bca0b67030"></script>
+  <script src="js/icons.js?v=bca0b67030"></script>
+  <script src="js/ads.js?v=bca0b67030"></script>
+  <script src="js/store.js?v=bca0b67030"></script>
+  <script src="js/tools-manifest.js?v=bca0b67030"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/flow-cytometry-mfi.js?v=0db0bffb74"></script>
+  <script src="js/tools/flow-cytometry-mfi.js?v=bca0b67030"></script>
 
-  <script src="js/app.js?v=0db0bffb74"></script>
+  <script src="js/app.js?v=bca0b67030"></script>
 </body>
 </html>

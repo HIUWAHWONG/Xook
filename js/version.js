@@ -3,14 +3,21 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.26.0";
+  root.XK.version = "7.27.0";
   root.XK.updates = [
     {
-      "version": "7.26.0",
+      "version": "7.27.0",
       "date": "2026-12-29",
       "title": "Bench-side shortcuts",
       "text": "add a Copy for Lab Notebook button to every result (plain text with exact amounts, notes and a source line), one-tap 10 mL to 1 L volume…",
       "href": "#/solution-dilution"
+    },
+    {
+      "version": "7.26.0",
+      "date": "2026-12-29",
+      "title": "Primer Resuspension Calculator",
+      "text": "turns the nmol on a tube into the TE or water volume for a 100 µM stock, with working dilutions and oligo concentration from A260; the A280…",
+      "href": "#/primer-resuspension"
     },
     {
       "version": "7.25.0",
@@ -53,14 +60,7 @@
       "title": "Load Sample and method strip",
       "text": "adds a visible Method line with a Formula & Citation drawer under the result of the core calculators, a Load Sample button for the…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.19.0",
-      "date": "2026-12-27",
-      "title": "Lab Pass and figure standard",
-      "text": "lets a PI sign a Member Pass offline (ECDSA P-256 with a passphrase-protected .xookkey file) and share it by link, e-mail or a printable QR…",
-      "href": "#/barplot"
     }
   ];
-  root.XK.recentTools = ["solution-dilution","complete-media","freezing-medium","ripa-lysis","pfa-fixative","facs-buffer","antibiotic-working","lb-agar-plates","detergent-stock"];
+  root.XK.recentTools = ["solution-dilution","primer-resuspension","protein-mw","cells"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

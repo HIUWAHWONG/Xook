@@ -41,9 +41,23 @@
       const workConc = numberField({ label: "Target working concentration", value: "0.5", units: MASS_CONC, unit: "µg/mL", onChange: upd });
       const finalVol = numberField({ label: "Total working volume needed", value: "5", units: U.VOLUME, unit: "mL", onChange: upd });
 
+      // Quick presets for the dilutions asked for most often; they set the mode, the ratio and the volume, all editable after.
+      const PRESETS = { "wb1000-5": [1000, 5], "wb1000-10": [1000, 10], "wb5000-5": [5000, 5], "wb5000-10": [5000, 10], "if200-1": [200, 1], "fc100-0.1": [100, 0.1] };
+      const preset = XK.ui.selectField({ label: "Quick preset", value: "custom", hint: "common starting dilutions; confirm against the datasheet",
+        options: [{ value: "custom", label: "Custom" }, { value: "wb1000-5", label: "Western blot 1:1000 into 5 mL" }, { value: "wb1000-10", label: "Western blot 1:1000 into 10 mL" },
+          { value: "wb5000-5", label: "Western blot 1:5000 into 5 mL" }, { value: "wb5000-10", label: "Western blot 1:5000 into 10 mL" },
+          { value: "if200-1", label: "Immunofluorescence 1:200 into 1 mL" }, { value: "fc100-0.1", label: "Flow cytometry 1:100 into 100 \u00b5L" }],
+        onChange: () => {
+          const p = PRESETS[preset.value()]; if (!p) return;
+          modeSel.value = "ratio"; toggle.select.value = "factor"; toggle.sync();
+          ratioInput.set(String(p[0]));
+          if (p[1] < 1) { finalVol.set(String(p[1] * 1000)); finalVol.select.value = "\u00b5L"; } else { finalVol.set(String(p[1])); finalVol.select.value = "mL"; }
+          toggleMode();
+        } });
       const result = layout(root, {
         inputs: [
           h("p", { class: "lead" }, "Prepare primary or secondary antibody working solutions for Western blot, IF, or flow cytometry."),
+          preset.el,
           modeField,
           toggle.el,
           ratioInput.el,
