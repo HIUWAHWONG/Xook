@@ -21,7 +21,7 @@ test("6.7.0: FCS left rail has the preview and quick-action cards above the supp
 test("6.7.0: one-click plot-style pills, Threshold Cutoff beside the axes, Flow Rate QC naming", () => {
   const src = read("js/tools/fcs-viewer.js"), css = read("css/app.css");
   assert.match(src, /\["pseudocolor", "Pseudocolor"\], \["contour", "Contour"\], \["zebra", "Zebra"\]/);
-  for (const re of [/"KDE"/, /"ECDF"/, /Histogram \(overlay\)/, /More \\u25be/]) assert.match(src, re, String(re));
+  for (const re of [/"KDE"/, /"ECDF"/, /Histogram \(overlay\)/, /"More", icon\("chevD", 12\)/]) assert.match(src, re, String(re));
   assert.match(src, /yAxisCtl, swapBtn, xAxisCtl, thrQuick/);
   assert.match(src, /Detect and gate out unstable flow rate \/ clogs over Time/);
   assert.doesNotMatch(src + read("js/lib/tour-content.js") + read("seo/guides/guide-flow-cytometry-gating-mfi.html"), /Flow Anomaly/);
