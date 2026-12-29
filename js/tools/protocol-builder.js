@@ -61,7 +61,9 @@
         const vol = h("input", { type: "text", inputmode: "decimal", value: s.volume_uL ? String(s.volume_uL) : "", placeholder: "\u00b5L", "aria-label": "Volume in microlitres", autocomplete: "off" });
         const liq = h("select", { "aria-label": "Liquid class" }, Object.keys(B.LIQUID).map((k) => h("option", { value: k, selected: k === s.liquid_class }, B.LIQUID[k].label.split(" (")[0])));
         const dur = h("input", { type: "text", inputmode: "decimal", value: s.duration_s ? String(Math.round(s.duration_s / 6) / 10) : "", placeholder: "min", "aria-label": "Duration in minutes", autocomplete: "off" });
-        const notes = h("input", { type: "text", value: s.notes, placeholder: "Notes", "aria-label": "Notes", autocomplete: "off" });
+        const notes = h("textarea", { rows: "1", class: "bs-notes-in", placeholder: "Notes", "aria-label": "Notes", autocomplete: "off" }, s.notes || "");
+        const fit = () => { notes.style.height = "auto"; notes.style.height = Math.min(notes.scrollHeight, 160) + "px"; };
+        notes.addEventListener("input", fit); setTimeout(fit, 0);
         const total = h("output", { class: "bs-total" });
         const tick = h("button", { type: "button", class: "bs-check", "aria-pressed": s.done ? "true" : "false", "aria-label": "Mark step " + (i + 1) + " done" }, s.done ? "\u2611" : "\u2610");
         const lab = (text, ctl) => h("label", { class: "bs-param" }, h("span", null, text), ctl);
@@ -109,6 +111,7 @@
         tbody.textContent = "";
         sheet.steps.forEach((s, i) => tbody.appendChild(row(s, i)));
         empty.hidden = sheet.steps.length > 0;
+        floatBar.hidden = !sheet.steps.length;
         refreshGuards();
       }
       function redrawTotals() { draw(); }
@@ -156,6 +159,7 @@
       // ---------- outputs ----------
       const need = () => { if (!sheet.steps.length) { XK.toast("Add some steps first."); return false; } return true; };
       const start = h("button", { type: "button", class: "btn btn-primary bs-start" }, "Start Bench Mode");
+      const floatBar = h("div", { class: "bs-float" }, start);
       start.addEventListener("click", () => {
         if (!need()) return;
         if (XK.benchMode && XK.benchMode.start) XK.benchMode.start(B.toBenchSteps(sheet), { title: sheet.title, sheet: true });
@@ -166,7 +170,7 @@
         const url = location.origin + location.pathname + "#/protocol-builder?sheet=" + B.encode(sheet);
         try { await navigator.clipboard.writeText(url); XK.toast("Handoff link copied."); } catch (e) { XK.toast("Could not copy the link."); }
       });
-      const robot = mk("btn", "Send to Robot Protocol Compiler", "Pass the structured steps to the compiler as a worklist", () => {
+      const robot = mk("btn bs-wide", "Send to Robot Protocol Compiler", "Pass the structured steps to the compiler as a worklist", () => {
         if (!need()) return;
         XK.sendTo("robot-protocol-compiler", B.toRobotPayload(sheet));
       });
@@ -191,9 +195,10 @@
           h("h2", { class: "card-title" }, "Steps"),
           countLine, guardHost,
           empty, h("div", { class: "bs-wrap" }, table),
-          h("div", { class: "result-actions bs-actions" }, addStep, start, print, share),
+          h("div", { class: "result-actions bs-actions" }, addStep, print, share),
           h("div", { class: "result-actions bs-actions" }, robot, copy, json, clear),
-          h("p", { class: "hint" }, "Bench Sheet plans and scales the run; Bench Log records what you did. Steps are saved in this browser as structured data (action, reagent, volume_uL, liquid_class, overage_pct, duration_s, notes).")),
+          floatBar,
+          h("p", { class: "hint" }, "Bench Sheet plans and scales the run; Bench Log records what you did. Steps are saved only in this browser, in a structured format that other tools can read.")),
         pocket));
     },
   });

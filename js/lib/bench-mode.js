@@ -182,9 +182,9 @@
     const dark = () => prefs().get("benchDark", false) === true;
 
     // ---- top HUD bar ----
-    const exitBtn = h("button", { type: "button", class: "bench-exit" }, "Exit Bench Mode");
-    const awake = h("span", { class: "bench-awake", hidden: true, title: "The screen will not dim while Bench Mode is open" }, h("i", { "aria-hidden": "true" }), "Screen Awake");
-    const calcBtn = h("button", { type: "button", class: "bench-icon bench-calcbtn", "aria-expanded": "false", "aria-label": "Quick Calc", title: "Quick Calc: C1V1, molarity, rpm and g" }, h("span", { html: ICON_BOLT }));
+    const exitBtn = h("button", { type: "button", class: "bench-exit", "aria-label": "Exit Bench Mode" }, "Exit", h("span", { class: "bench-exit-long" }, " Bench Mode"));
+    const awake = h("span", { class: "bench-awake", hidden: true, title: "The screen will not dim while Bench Mode is open" }, h("i", { "aria-hidden": "true" }), h("span", null, h("span", { class: "bench-awake-pre" }, "Screen "), "Awake"));
+    const calcBtn = h("button", { type: "button", class: "bench-icon bench-calcbtn", "aria-expanded": "false", "aria-label": "Quick Calc", title: "Quick Calc: C1V1, molarity, rpm and g" }, h("span", { html: ICON_BOLT }), h("small", null, "Calc"));
     const themeBtn = h("button", { type: "button", class: "bench-icon", "aria-label": "Anti-glare theme" });
     const muteBtn = h("button", { type: "button", class: "bench-icon", "aria-label": "Sound" });
     const timerBadge = h("button", { type: "button", class: "bench-timerbadge", hidden: true, "aria-label": "Open the bench timer" }, h("span", { html: ICON_CLOCK }), h("b", null, "0:00"));
@@ -206,7 +206,7 @@
       h("footer", { class: "bench-foot" }, h("span", { class: "bench-foot-tools" }, calcBtn, muteBtn), prevBtn, nextBtn), counter);
 
     const syncMute = () => {
-      muteBtn.innerHTML = muted() ? SPEAKER_OFF : SPEAKER_ON;
+      muteBtn.innerHTML = (muted() ? SPEAKER_OFF : SPEAKER_ON) + "<small>Sound</small>";
       muteBtn.setAttribute("aria-pressed", muted() ? "true" : "false");
       muteBtn.title = muted() ? "Sound off" : "Sound on";
     };
@@ -252,7 +252,9 @@
       } else if (step.volume > 0) {
         body = h("div", { class: "bench-strip" }, h("b", { class: "bench-vol" }, fmtUl(step.volume)), h("span", { class: "bench-name" }, step.reagent || step.text));
       } else {
-        body = h("div", { class: "bench-text" }, step.text);
+        // The timer button already shows the duration, so a trailing "(30 min)" is dropped from the visible text.
+        const shown = step.seconds ? step.text.replace(/\s*[\u2013\u2014-]?\s*\(\s*\d[^)]*\)\s*$/, "") || step.text : step.text;
+        body = h("div", { class: "bench-text" }, shown);
       }
       const tubeRow = step.tubes > 1 ? h("div", { class: "bench-tubes", role: "group", "aria-label": "Tubes" }, Array.from({ length: step.tubes }, (_, k) => {
         const tb = h("button", { type: "button", class: "bench-tubebtn", "aria-pressed": "false", "aria-label": "Tube " + (k + 1) }, String(k + 1));
@@ -405,10 +407,10 @@
       at = next === -1 ? items.length - 1 : next;
       render();
       const target = next === -1 ? summary : els[next];
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     function uncomplete(i) { marks[i].at = 0; at = i; render(); }
-    function go(i) { at = Math.max(0, Math.min(items.length - 1, i)); render(); els[at].scrollIntoView({ behavior: "smooth", block: "center" }); }
+    function go(i) { at = Math.max(0, Math.min(items.length - 1, i)); render(); els[at].scrollIntoView({ behavior: "smooth", block: "start" }); }
 
     prevBtn.addEventListener("click", () => go(at - 1));
     nextBtn.addEventListener("click", () => { if (!marks[at].at && nextTube()) return; if (!marks[at].at) complete(at); else go(at + 1); });
