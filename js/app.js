@@ -855,8 +855,14 @@
       if (pop.hidden) { buildPop(); pop.hidden = false; } else pop.hidden = true;
     }
     pop.addEventListener("click", (e) => { if (e.target.closest("a.news-item")) pop.hidden = true; });
-    document.addEventListener("click", (e) => { if (!pop.hidden && !wrap.contains(e.target)) pop.hidden = true; });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) pop.hidden = true; });
+    // Document listeners drop themselves once this capsule has left the page (each home render builds a new one).
+    const onDocClick = (e) => {
+      if (!wrap.isConnected) { document.removeEventListener("click", onDocClick); document.removeEventListener("keydown", onDocKey); return; }
+      if (!pop.hidden && !wrap.contains(e.target)) pop.hidden = true;
+    };
+    const onDocKey = (e) => { if (e.key === "Escape" && !pop.hidden) pop.hidden = true; };
+    document.addEventListener("click", onDocClick);
+    document.addEventListener("keydown", onDocKey);
     body.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); go(); });
     box.addEventListener("click", (e) => { if (!e.target.closest("button, a")) { e.stopPropagation(); go(); } });
     prev.addEventListener("click", () => { show(i - 1); restart(); });
