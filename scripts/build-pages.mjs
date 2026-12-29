@@ -995,7 +995,8 @@ out["sitemap.xml"] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
   (multilingual ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : "") + ">\n" +
   sitemapEntries.map((e) => `  <url><loc>${e.loc}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""}${alternates(e.page)}</url>`).join("\n") + "\n</urlset>\n";
 // Search and AdSense crawlers are named so that nobody has to guess whether the wildcard covers them.
-out["robots.txt"] = `User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Mediapartners-Google\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
+// Content-Signal (contentsignals.org): public calculators and recipes are open to search, AI answers and training.
+out["robots.txt"] = `User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Mediapartners-Google\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
 // llms.txt: a plain-text map of the site for AI search engines and crawlers - every tool, recipe and
 // reference table, one line each, in the llms.txt convention (H1, blockquote summary, H2 link lists).
 // llms-full.txt carries the same pages with their content (formula, questions, steps, tables), so a
