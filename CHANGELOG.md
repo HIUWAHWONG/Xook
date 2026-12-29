@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.36.0 (2026-12-29)
+
+- [DNA ligation](#/ligation) now draws the vector and insert to scale in bp with the assembled total; the same construct bar appears in Gibson primers and the in-silico cloning simulator.
+- [Solve-for lock](#/centrifuge) puts a small target icon beside each variable of the stock dilution, molarity and centrifuge cards, so the unknown is chosen in the same card.
+- [Thermal lab label](#/solution-dilution) prints the key numbers of a result on a compact black-and-white 2.25 &times; 1.25 in or 2.625 &times; 1 in label from the bench card row.
+
 ## 7.35.1 (2026-12-29)
 
 - [Compact Quick Tour button](#/solution-dilution) is now a small badge-sized pill labelled Quick Tour with a 11px play icon, matching the update capsule beside it.

@@ -4287,3 +4287,27 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .fcs-wrap .fig-side .btn-primary { width: 100%; justify-content: center; text-align: center; }
 .fcs-wrap .fig-main > .bench-cards { margin-top: 0; }
 .pipe-back { max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+
+/* ---------- Solve-for lock, construct bar and thermal label (js/components/) ---------- */
+.eq-label { display: flex; align-items: center; gap: 6px; }
+.eq-lock { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #94A3B8; cursor: pointer; flex-shrink: 0; }
+.eq-lock:hover { color: #1E293B; background: #F1F5F9; }
+.eq-lock.on { color: var(--accent); background: #F8FAFC; box-shadow: inset 0 0 0 1px #E2E8F0; }
+.field.is-solved input { background: #F8FAFC; color: #64748B; }
+.construct-bar { margin: 12px 0 0; padding: 10px 12px; background: #fff; border: 1px solid #E5E7EB; border-radius: 10px; min-width: 0; max-width: 100%; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+.construct-bar svg { display: block; max-width: 100%; height: auto; }
+.bb-label { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.bb-label-size { font: inherit; font-size: 12.5px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: #1E293B; min-width: 0; }
+.thermal-label { display: none; }
+@media print {
+  body.label-printing > *:not(.thermal-label) { display: none !important; }
+  body.label-printing .thermal-label { display: flex !important; flex-direction: column; justify-content: space-between; box-sizing: border-box; overflow: hidden; padding: .06in .08in; background: #fff; color: #000; font: 7pt/1.15 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+  .thermal-label .tl-head { display: flex; justify-content: space-between; gap: 6pt; border-bottom: .75pt solid #000; padding-bottom: 1pt; font-weight: 700; }
+  .thermal-label .tl-name { font-size: 8pt; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .thermal-label .tl-date { flex-shrink: 0; font-weight: 600; }
+  .thermal-label .tl-main { display: flex; align-items: baseline; justify-content: space-between; gap: 6pt; margin: 1pt 0; }
+  .thermal-label .tl-main-label { font-size: 6.5pt; text-transform: uppercase; letter-spacing: .03em; }
+  .thermal-label .tl-main-value { font-size: 12pt; line-height: 1.1; white-space: nowrap; }
+  .thermal-label .tl-line { display: flex; justify-content: space-between; gap: 6pt; white-space: nowrap; }
+  .thermal-label .tl-v { font-weight: 600; }
+}

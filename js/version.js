@@ -3,8 +3,29 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.35.1";
+  root.XK.version = "7.36.0";
   root.XK.updates = [
+    {
+      "version": "7.36.0",
+      "date": "2026-12-29",
+      "title": "DNA ligation",
+      "text": "now draws the vector and insert to scale in bp with the assembled total; the same construct bar appears in Gibson primers and the in-silico…",
+      "href": "#/ligation"
+    },
+    {
+      "version": "7.36.0",
+      "date": "2026-12-29",
+      "title": "Solve-for lock",
+      "text": "puts a small target icon beside each variable of the stock dilution, molarity and centrifuge cards, so the unknown is chosen in the same…",
+      "href": "#/centrifuge"
+    },
+    {
+      "version": "7.36.0",
+      "date": "2026-12-29",
+      "title": "Thermal lab label",
+      "text": "prints the key numbers of a result on a compact black-and-white 2.25 × 1.25 in or 2.625 × 1 in label from the bench card row.",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.35.1",
       "date": "2026-12-29",
@@ -39,28 +60,7 @@
       "title": "Desktop layout fixes",
       "text": "open the compensation controls checklist in a wide dialog, give the qPCR method and FAQ cards the full page width, lay the 96-well plate…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.34.1",
-      "date": "2026-12-29",
-      "title": "Phone home grid",
-      "text": "keeps Core Workbenches to one column on phones and two on tablets, so titles and summaries are no longer cut off.",
-      "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.34.0",
-      "date": "2026-12-29",
-      "title": "Hand-off banner with reset",
-      "text": ": a tool opened through Send to shows one compact banner at the top (where the data came from, with Restore example or Reset and Clear)…",
-      "href": "#/plasmid-editor"
-    },
-    {
-      "version": "7.33.1",
-      "date": "2026-12-29",
-      "title": "Phone button rows",
-      "text": "wrap instead of squeezing (Apply Panel & Matrix to FCS, Undo last apply and Back to Analyze FCS now stack), the detector mapping rows use…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["solution-dilution","fcs-viewer"];
+  root.XK.recentTools = ["ligation","centrifuge","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

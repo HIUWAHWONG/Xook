@@ -17,7 +17,7 @@
     title: "Gibson cloning primers",
     symbol: "Gb",
     category: "Cloning & Sequences",
-    needs: ["plasmidedit"],
+    needs: ["plasmidedit", "constructbar"],
     summary: "Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.",
     keywords: "gibson assembly in-fusion seamless cloning overlap primer design homology arm",
     render(root) {
@@ -57,6 +57,9 @@
           outBox.textContent = `Please provide at least ${ol} bp of upstream/downstream vector sequence and ${al} bp of insert sequence.`;
           return;
         }
+        const CB = XK.constructBar;
+        const barEl = CB.el({ totalLabel: "Total (sequences entered)", segments: [
+          { role: "vector", bp: up.length, label: "Upstream vector" }, { role: "blue", bp: ins.length, label: "Insert" }, { role: "vector", bp: dn.length, label: "Downstream vector" }] });
         const fwdArm = up.slice(-ol);
         const fwdBind = ins.slice(0, al);
         const fwdPrimer = fwdArm + fwdBind;
@@ -74,6 +77,7 @@
 
         // This tool writes its own markup rather than going through showResult, so the shared
         // components are appended here instead of being returned as part of a result.
+        outBox.insertBefore(barEl, outBox.firstChild);
         const fwdTm = simpleTm(fwdBind), revTm = simpleTm(revBind);
         const alerts = [
           ...XK.benchAlerts.tm([["Forward annealing region", fwdTm], ["Reverse annealing region", revTm]]),
