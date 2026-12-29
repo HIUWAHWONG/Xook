@@ -4288,6 +4288,57 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .fcs-wrap .fig-main > .bench-cards { margin-top: 0; }
 .pipe-back { max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
 
+/* ---- Plate heatmap and cell grid components (js/components/) ---- */
+.xk-ph { position: relative; min-width: 0; max-width: 100%; box-sizing: border-box; background: #fff; border: 1px solid var(--mx-line, #E2E8F0); border-radius: 10px; padding: 12px; font-variant-numeric: tabular-nums; color: #1E293B; }
+.xk-ph-grid { display: grid; grid-template-columns: auto repeat(var(--xk-ph-cols, 12), minmax(0, 1fr)); gap: 3px; align-items: center; background: #F8FAFC; border-radius: 6px; padding: 6px; }
+.xk-ph-384 { gap: 1px; padding: 4px; }
+.xk-ph-axis, .xk-ph-corner { font-size: 10px; line-height: 1; color: #64748B; text-align: center; min-width: 10px; }
+.xk-ph-384 .xk-ph-axis { font-size: 8px; min-width: 6px; }
+.xk-ph-well { appearance: none; aspect-ratio: 1; width: 100%; min-width: 0; padding: 0; margin: 0; border-radius: 999px; border: 1px solid #E2E8F0; background: #fff; color: #1E293B; font: 600 10px/1 inherit; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; }
+.xk-ph-384 .xk-ph-well { border-radius: 3px; font-size: 0; }
+.xk-ph-well.is-dark { color: #fff; }
+.xk-ph-well.is-empty { background: transparent; border-style: dashed; cursor: default; }
+.xk-ph-well:focus-visible { outline: 2px solid #0066FF; outline-offset: 1px; z-index: 1; }
+.xk-ph-S { box-shadow: 0 0 0 2px #0066FF; }
+.xk-ph-C { box-shadow: 0 0 0 2px #7C3AED; }
+.xk-ph-U { box-shadow: 0 0 0 2px #0F9D8A; }
+.xk-ph-384 .xk-ph-S { box-shadow: 0 0 0 1px #0066FF; } .xk-ph-384 .xk-ph-C { box-shadow: 0 0 0 1px #7C3AED; } .xk-ph-384 .xk-ph-U { box-shadow: 0 0 0 1px #0F9D8A; }
+.xk-ph-well.is-picked { outline: 2px solid #1E293B; outline-offset: 1px; }
+.xk-ph-well.is-excluded { background: #E2E8F0 linear-gradient(135deg, transparent 46%, #64748B 46%, #64748B 54%, transparent 54%); color: #94A3B8; border-color: #CBD5E1; opacity: .85; }
+.xk-ph-tip { position: absolute; z-index: 5; pointer-events: none; background: #1E293B; color: #fff; border-radius: 6px; padding: 6px 9px; font-size: 12px; line-height: 1.4; white-space: nowrap; max-width: 100%; }
+.xk-ph-tip-h { font-weight: 600; }
+.xk-ph-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 0; font-size: 11px; color: #64748B; min-width: 0; }
+.xk-ph-key { display: inline-flex; align-items: center; white-space: nowrap; padding: 1px 8px; border-radius: 999px; background: #fff; border: 2px solid #0066FF; }
+.xk-ph-key-c { border-color: #7C3AED; } .xk-ph-key-u { border-color: #0F9D8A; }
+.xk-ph-ramp { width: 64px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #EFF6FF, #1D4ED8); border: 1px solid #E2E8F0; flex-shrink: 0; }
+.xk-ph-note { flex: 1 1 200px; min-width: 0; }
+
+.xk-cg { min-width: 0; max-width: 100%; box-sizing: border-box; background: #fff; border: 1px solid var(--mx-line, #E2E8F0); border-radius: 10px; padding: 12px; font-variant-numeric: tabular-nums; color: #1E293B; }
+.xk-cg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.xk-cg-seg { display: inline-flex; border: 1px solid #E2E8F0; border-radius: 6px; overflow: hidden; }
+.xk-cg-segbtn { appearance: none; border: 0; background: #F8FAFC; color: #64748B; font: inherit; font-size: 12px; padding: 5px 12px; cursor: pointer; min-height: 30px; }
+.xk-cg-segbtn[aria-pressed="true"] { background: #EFF6FF; color: #0066FF; font-weight: 600; }
+.xk-cg-segbtn + .xk-cg-segbtn { border-left: 1px solid #E2E8F0; }
+.xk-cg-link { appearance: none; border: 0; background: none; color: #64748B; font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline dotted; padding: 4px; }
+.xk-cg-board { display: grid; gap: 4px; background: #CBD5E1; border: 1px solid #CBD5E1; border-radius: 6px; overflow: hidden; }
+.xk-cg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .xk-cg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.xk-cg-sq { position: relative; background: #F8FAFC; padding: 18px 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.xk-cg-tag { position: absolute; top: 4px; left: 6px; font-size: 10px; color: #94A3B8; }
+.xk-cg-in { width: 100%; max-width: 88px; box-sizing: border-box; text-align: center; font: 600 20px/1.2 inherit; padding: 4px; border: 1px solid #E2E8F0; border-radius: 6px; background: #fff; color: #1E293B; }
+.xk-cg-btns { display: flex; gap: 6px; }
+.xk-cg-step { appearance: none; width: 36px; height: 32px; border: 1px solid #E2E8F0; border-radius: 6px; background: #fff; color: #1E293B; font: 600 16px/1 inherit; cursor: pointer; }
+.xk-cg-plus { background: #EFF6FF; color: #0066FF; border-color: #BFDBFE; }
+.xk-cg-step:active { transform: scale(.96); }
+.xk-cg-out { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 10px; font-size: 13px; }
+.xk-cg-k { color: #64748B; } .xk-cg-v { text-align: right; font-weight: 600; }
+.xk-cg-warn { margin: 8px 0 0; padding: 6px 10px; font-size: 12px; color: #92400E; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; }
+.xk-pl-grid { display: grid; grid-template-columns: repeat(var(--xk-pl-cols, 6), minmax(0, 1fr)); gap: 4px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px; max-width: 520px; }
+.xk-pl-well { aspect-ratio: 1; min-width: 0; border-radius: 999px; border: 1px solid #CBD5E1; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #475569; overflow: hidden; }
+.xk-pl-well.is-on { background: #DBEAFE; border-color: #60A5FA; color: #1E3A8A; font-weight: 600; }
+.xk-pl-96 .xk-pl-well, .xk-pl-48 .xk-pl-well { font-size: 0; }
+.xk-pl-cap { margin: 8px 0 0; font-size: 12px; color: #64748B; }
+.xk-cg-plate { padding: 10px; }
+@media (max-width: 480px) { .xk-ph { padding: 8px; } .xk-ph-well { font-size: 8px; } .xk-cg-in { font-size: 18px; } }
 /* ---------- Solve-for lock, construct bar and thermal label (js/components/) ---------- */
 .eq-label { display: flex; align-items: center; gap: 6px; }
 .eq-lock { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #94A3B8; cursor: pointer; flex-shrink: 0; }

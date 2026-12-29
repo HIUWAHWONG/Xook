@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.38.0 (2026-12-29)
+
+- [Plate reader analyzer](#/plate-reader-analyzer) now shows a clickable plate heatmap (96 or 384 wells) with standard, control and unknown rings; click a well to exclude it and the curve, R&sup2; and sample concentrations recalculate while your pasted text stays as it is. [Cell count &amp; seeding](#/cells) gains a tap-count hemocytometer board with a CV warning and a plate layout preview.
+
 ## 7.37.0 (2026-12-29)
 
 - [DNA ligation](#/ligation) now draws the vector and insert to scale in bp with the assembled total; the same construct bar appears in Gibson primers and the in-silico cloning simulator.
