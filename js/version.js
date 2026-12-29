@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.33.0";
+  root.XK.version = "7.33.1";
   root.XK.updates = [
+    {
+      "version": "7.33.1",
+      "date": "2026-12-29",
+      "title": "Phone button rows",
+      "text": "wrap instead of squeezing (Apply Panel & Matrix to FCS, Undo last apply and Back to Analyze FCS now stack), the detector mapping rows use…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.33.0",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Bench Mode execution HUD",
       "text": "now runs a Bench Sheet as a full-screen checklist: the current step is spotlighted with large tabular volumes, each step records its…",
       "href": "#/protocol-builder"
-    },
-    {
-      "version": "7.29.0",
-      "date": "2026-12-29",
-      "title": "Bench Sheet protocol builder",
-      "text": "plans and scales a run: queue results with + Bench Sheet or load one of four starter templates, set the sample count and pipetting overage…",
-      "href": "#/protocol-builder"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer","solution-dilution"];
+  root.XK.recentTools = ["fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

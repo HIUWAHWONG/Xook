@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.33.1 (2026-12-29)
+
+- [Phone button rows](#/fcs-viewer) wrap instead of squeezing (Apply Panel &amp; Matrix to FCS, Undo last apply and Back to Analyze FCS now stack), the detector mapping rows use the full card width, and the floating Edit inputs pill no longer covers the last lines of a page.
+
 ## 7.33.0 (2026-12-29)
 
 * FCS flow cytometry analyzer: Overlay / Ridge and CDF modes show a tick on every sample chip to leave a sample out of the overlay; gate percentages, spillover read-outs and the statistics and fit tables use right-aligned tabular numbers; axis channel menus widen to show the full channel name.
