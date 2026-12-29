@@ -19,7 +19,7 @@
         const d = B.decode(shared);
         if (d) { sheet = B.write(d); XK.toast("Loaded the shared bench sheet."); }
       }
-      const save = () => { sheet = B.write(sheet); };
+      const save = () => { B.write(sheet); };
 
       // ---------- settings ----------
       const field = (label, input, hint) => h("div", { class: "field" }, h("label", null, label), input, hint ? h("div", { class: "hint" }, hint) : null);
@@ -65,19 +65,42 @@
         const total = h("output", { class: "bs-total" });
         const tick = h("button", { type: "button", class: "bs-check", "aria-pressed": s.done ? "true" : "false", "aria-label": "Mark step " + (i + 1) + " done" }, s.done ? "\u2611" : "\u2610");
         const lab = (text, ctl) => h("label", { class: "bs-param" }, h("span", null, text), ctl);
+        // A sample step takes its volume from a mass and a measured concentration; the tube picker fills the concentration.
+        const mass = h("input", { type: "text", inputmode: "decimal", value: s.mass_ng ? String(s.mass_ng) : "", placeholder: "ng", "aria-label": "Mass in nanograms", autocomplete: "off" });
+        const conc = h("input", { type: "text", inputmode: "decimal", value: s.conc ? String(s.conc) : "", placeholder: "ng/\u00b5L", "aria-label": "Concentration in ng per microlitre", autocomplete: "off" });
+        const fin = h("input", { type: "text", inputmode: "decimal", value: s.final_uL ? String(s.final_uL) : "", placeholder: "\u00b5L", "aria-label": "Final volume in microlitres", autocomplete: "off" });
+        const tubes = XK.tubes ? XK.tubes.all() : [];
+        const tubeSel = h("select", { "aria-label": "Active Tube" }, h("option", { value: "" }, "None"), tubes.map((t) => h("option", { value: t.name, selected: t.name === s.tube }, t.name + " (" + t.value + " " + t.unit + ")")));
+        const isSample = s.action === "sample";
+        const params = isSample
+          ? [lab("Mass (ng)", mass), lab("Concentration (ng/\u00b5L)", conc), lab("Final volume (\u00b5L)", fin), lab("Active Tube", tubeSel), lab("Sample per tube", total)]
+          : [lab("Volume (\u00b5L)", vol), lab("Liquid class", liq), lab("Duration (min)", dur), lab("Total to prepare", total)];
         const tr = h("div", { class: "protocol-step bs-step" + (s.done ? " is-done" : ""), role: "group", "aria-label": "Step " + (i + 1) },
           h("div", { class: "bs-top" }, tick, h("span", { class: "bs-num", "aria-hidden": "true" }, String(i + 1)), act, reag,
             h("span", { class: "bs-ops" }, mk("bs-op", "\u2191", "Move up", () => move(i, -1)), mk("bs-op", "\u2193", "Move down", () => move(i, 1)), mk("bs-op", "\u00d7", "Delete step", () => { sheet.steps.splice(i, 1); save(); draw(); }))),
-          h("div", { class: "bs-params" }, lab("Volume (\u00b5L)", vol), lab("Liquid class", liq), lab("Duration (min)", dur), lab("Total to prepare", total)),
+          h("div", { class: "bs-params" }, params),
           h("div", { class: "bs-notes" }, notes));
         tick.addEventListener("click", () => { s.done = !s.done; save(); tr.classList.toggle("is-done", s.done); tick.textContent = s.done ? "\u2611" : "\u2610"; tick.setAttribute("aria-pressed", String(s.done)); refreshGuards(); });
+        const numOf = (el) => Math.max(0, parseFloat(el.value.replace(",", ".")) || 0);
         const upd = () => {
+          const changed = act.value !== s.action;
           s.action = act.value; s.reagent = reag.value; s.liquid_class = liq.value; s.notes = notes.value;
-          s.volume_uL = Math.max(0, parseFloat(vol.value.replace(",", ".")) || 0);
-          s.duration_s = Math.max(0, Math.round((parseFloat(dur.value.replace(",", ".")) || 0) * 60));
-          save(); totalsFor(s, total); refreshGuards();
+          if (s.action === "sample") {
+            s.mass_ng = numOf(mass); s.conc = numOf(conc); s.final_uL = numOf(fin); s.tube = tubeSel.value;
+            s.volume_uL = s.mass_ng > 0 && s.conc > 0 ? Math.round((s.mass_ng / s.conc) * 1000) / 1000 : 0;
+          } else s.volume_uL = numOf(vol);
+          s.duration_s = Math.round(numOf(dur) * 60);
+          save();
+          if (changed) { draw(); return; }
+          totalsFor(s, total); refreshGuards();
         };
-        [act, reag, vol, liq, dur, notes].forEach((el) => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", upd));
+        tubeSel.addEventListener("change", () => {
+          const t = tubes.find((x) => x.name === tubeSel.value);
+          const c = t ? B.concToNgUl(t.value, t.unit) : null;
+          if (c) conc.value = String(c);
+          upd();
+        });
+        [act, reag, vol, liq, dur, notes, mass, conc, fin].forEach((el) => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", upd));
         totalsFor(s, total);
         return tr;
       }

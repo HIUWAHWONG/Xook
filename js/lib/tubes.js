@@ -145,6 +145,17 @@
     return { ok: true, tube: t };
   }
 
+  /** Replace the value of one tube (a fresh measurement). The unit and name stay as they were. */
+  function setValue(id, value) {
+    const list = readAll();
+    const t = list.find((x) => x.id === id);
+    if (!t) return false;
+    t.value = String(value == null ? "" : value);
+    t.updatedAt = Date.now();
+    writeAll(list);
+    return true;
+  }
+
   function rename(id, name) {
     const list = readAll();
     const t = list.find((x) => x.id === id);
@@ -218,7 +229,7 @@
     cueMemory[key] = true; return true;
   }
 
-  XK.tubes = { MAX, all, count, add, rename, remove, clear, onChange,
+  XK.tubes = { MAX, all, count, add, setValue, rename, remove, clear, onChange,
     normUnit, unitKind, parseValue, autoName, fillable, matches, KIND_NAME, saveButton,
     SAVE_TIP, LOG_TIP, cueText, firstCue };
 })(typeof globalThis !== "undefined" ? globalThis : this);

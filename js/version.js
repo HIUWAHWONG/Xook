@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.30.1";
+  root.XK.version = "7.31.0";
   root.XK.updates = [
+    {
+      "version": "7.31.0",
+      "date": "2026-12-29",
+      "title": "Bench Mode co-pilot",
+      "text": "lets a sample step in a Bench Sheet read its concentration from an Active Tube and recalculates the sample and diluent volumes as you…",
+      "href": "#/protocol-builder"
+    },
     {
       "version": "7.30.1",
       "date": "2026-12-29",
@@ -53,13 +60,6 @@
       "title": "Bench-side shortcuts",
       "text": "add a Copy for Lab Notebook button to every result (plain text with exact amounts, notes and a source line), one-tap 10 mL to 1 L volume…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.26.0",
-      "date": "2026-12-29",
-      "title": "Primer Resuspension Calculator",
-      "text": "turns the nmol on a tube into the TE or water volume for a 100 µM stock, with working dilutions and oligo concentration from A260; the A280…",
-      "href": "#/primer-resuspension"
     }
   ];
   root.XK.recentTools = ["protocol-builder"];

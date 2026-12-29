@@ -187,8 +187,6 @@
     const timeIn = h("input", { type: "text", class: "bt-time", placeholder: "mm:ss, 90s or 12m", "aria-label": "Custom time", inputmode: "text", autocomplete: "off" });
     const startB = h("button", { type: "button", class: "btn btn-primary bt-start" }, "Start");
     const closeB = h("button", { type: "button", class: "bt-close", "aria-label": "Close timer", title: "Close (timers keep running)" }, "\u00d7");
-    const minB = h("button", { type: "button", class: "bt-close bt-min", "aria-label": "Minimize timer to a corner pill", title: "Minimize to a corner pill" },
-      h("span", { "aria-hidden": "true", html: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 12h9"/></svg>' }));
     const miniTime = h("span", { class: "bt-mini-time" }, "0:00");
     const mini = h("button", { type: "button", class: "bt-mini", "aria-label": "Open the bench timer", title: "Open the bench timer", hidden: true },
       h("span", { class: "dock-ico", "aria-hidden": "true", html: SVG_CLOCK }), miniTime);
@@ -200,7 +198,7 @@
       return b;
     }));
     const panel = h("div", { class: "bt-panel", id: "bt-panel", role: "dialog", "aria-label": "Bench timer", hidden: true },
-      h("div", { class: "bt-head" }, h("b", null, "Bench Timer"), h("span", { class: "bt-head-acts" }, minB, closeB)),
+      h("div", { class: "bt-head" }, h("b", null, "Bench Timer"), closeB),
       presetRow,
       h("div", { class: "bt-custom" }, nameIn, timeIn, startB),
       hint, list);
@@ -259,6 +257,10 @@
       const nx = state.next(now);
       const doneN = state.channels.filter((c) => c.done).length;
       const active = state.running().length;
+      const running = active > 0;
+      closeB.textContent = running ? "\u2212" : "\u00d7";
+      closeB.title = running ? "Collapse to the running timer pill" : "Close the timer";
+      closeB.setAttribute("aria-label", running ? "Collapse the timer panel to a corner pill" : "Close the timer panel");
       const showMini = collapsed && !panel.hidden && state.channels.length > 0;
       mini.hidden = !showMini;
       miniTime.textContent = nx ? format(nx.left) : doneN ? "Done" : "0:00";
@@ -293,8 +295,8 @@
     function toggle() { panel.hidden || collapsed ? open() : close(); }
     btn.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
     mini.addEventListener("click", open);
-    minB.addEventListener("click", () => { minimize(); mini.focus(); });
-    closeB.addEventListener("click", () => { close(); btn.focus(); });
+    // One smart control: with a timer running it collapses to the corner pill so the countdown stays visible; otherwise it closes.
+    closeB.addEventListener("click", () => { if (state.running().length) { minimize(); mini.focus(); } else { close(); btn.focus(); } });
     root.document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden && panel.contains(root.document.activeElement)) { close(); btn.focus(); } });
     refresh(); schedule();
     return { open, close, minimize, toggle, state, panel, begin };
