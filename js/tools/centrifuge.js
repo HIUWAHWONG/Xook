@@ -7,7 +7,7 @@
   XK.registerTool({
     id: "centrifuge", title: "Centrifuge speed", symbol: "Rg", category: "Solutions & Cell Culture",
     summary: "Convert rpm to × g (RCF) and back for your rotor.",
-    needs: ["benchdiagrams"],
+    needs: ["benchdiagrams", "equationlock"],
     keywords: "rpm rcf g force xg spin rotor radius centrifugation",
     render(root) {
       let last = "rpm";
@@ -22,16 +22,17 @@
       radius.select.addEventListener("change", () => { if (rmin.select.value !== radius.select.value) { rmin.select.value = radius.select.value; run(); } });
       rmin.el.classList.add("wb-unit");
 
-      const MODES = [{ value: "rpm", label: "RPM \u2192 RCF (\u00d7 g)" }, { value: "rcf", label: "RCF (\u00d7 g) \u2192 RPM" }];
-      const modePills = pills("Conversion direction", MODES, (m) => setMode(m), "wb-mode");
       const presetPills = pills("Common spins", [
         { value: "300", label: "300 \u00d7 g", title: "Cell pellet" }, { value: "12000", label: "12,000 \u00d7 g", title: "Miniprep" },
         { value: "16000", label: "16,000 \u00d7 g", title: "Lysate clear" }], (g) => { rcf.set(g); setMode("rcf", true); }, "wb-presets");
       presetPills.btns.forEach((b) => { b.textContent = ""; });
       const PRESET_NOTES = { "300": "cell pellet", "12000": "miniprep", "16000": "lysate clear" };
       presetPills.btns.forEach((b) => { b.append(Number(b.dataset.v).toLocaleString("en-US") + " \u00d7 g ", h("span", { class: "wb-pill-sub" }, PRESET_NOTES[b.dataset.v])); });
-      const modeRow = h("div", { class: "wb-row" }, [h("span", { class: "wb-rowlabel" }, "Convert"), modePills.el]);
       const presetRow = h("div", { class: "wb-row" }, [h("span", { class: "wb-rowlabel" }, "Quick spins"), presetPills.el]);
+      // Solving for Force means the speed is typed, and the other way round.
+      const lock = XK.equationLock.attach({ solved: "rcf",
+        vars: [{ key: "rpm", field: rpm, name: "Speed" }, { key: "rcf", field: rcf, name: "Force" }],
+        onSolve: (k) => setMode(k === "rcf" ? "rpm" : "rcf") });
       let lastG = NaN, lastRpm = NaN;
       function setMode(m, quiet) {
         // Carry the number across, so switching direction restates the same spin instead of starting over.
@@ -40,12 +41,10 @@
         last = m; run();
       }
       const sync = () => {
-        modePills.set(last);
-        rpm.el.style.display = last === "rpm" ? "" : "none";
-        rcf.el.style.display = last === "rcf" ? "" : "none";
+        lock.set(last === "rpm" ? "rcf" : "rpm");
       };
       const wb = workbench(root, {
-        inputs: [modeRow, radius.el, rpm.el, rcf.el, rmin.el, presetRow],
+        inputs: [radius.el, rpm.el, rcf.el, rmin.el, presetRow],
         method: "<p><b>RCF (× g) = 1.118 &times; 10<sup>&minus;5</sup> &times; r (cm) &times; rpm<sup>2</sup></b>, and rpm = &radic;(RCF &divide; (1.118 &times; 10<sup>&minus;5</sup> &times; r)).</p>" +
           "<p>Protocols that give × g transfer between centrifuges; rpm only means the same thing on the same rotor.</p>" +
           "<p>r_max is the bottom of the tube, r_min the top of the liquid and r_av = (r_min + r_max) / 2. Without a quoted radius, a protocol&rsquo;s × g is normally taken at r_max.</p>" +

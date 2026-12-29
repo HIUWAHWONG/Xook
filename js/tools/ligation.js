@@ -9,7 +9,7 @@
     title: "DNA ligation",
     symbol: "Li",
     category: "Cloning & Sequences",
-    needs: ["benchdiagrams", "gel", "cloningdiagrams"],
+    needs: ["benchdiagrams", "gel", "cloningdiagrams", "constructbar"],
     summary: "Calculate insert DNA mass (ng) and volume (µL) required for vector-to-insert molar ratios.",
     keywords: "ligation nanodrop concentration cloning vector insert molar ratio bp ng t4 dna ligase gibson assembly",
     render(root) {
@@ -145,7 +145,13 @@
           };
         });
       }
-      function draw(o) { wb.diagram.innerHTML = o ? D().ligation(o) : XK.benchDiagrams.empty("Enter the vector, the insert and the ratio to draw the ligation."); }
+      // The to-scale construct bar sits under the schematic: vector and insert lengths in bp, and the assembled size.
+      const bar = XK.constructBar.el({ segments: [] });
+      function draw(o) {
+        wb.diagram.innerHTML = o ? D().ligation(o) : XK.benchDiagrams.empty("Enter the vector, the insert and the ratio to draw the ligation.");
+        bar.update({ segments: o ? XK.constructBar.fromVectorInserts({ bp: o.vecLen }, [{ bp: o.insLen }]) : [], totalLabel: "Total" });
+        wb.diagram.appendChild(bar);
+      }
 
       run();
     },
