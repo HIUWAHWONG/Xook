@@ -3571,7 +3571,7 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
   .print-head { display: block; margin: 0 0 10pt; padding-bottom: 6pt; border-bottom: 1pt solid #000; color: #000; }
   .print-head-title { font-size: 16pt; font-weight: 700; margin: 0 0 6pt; }
   .print-head-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6pt 18pt; font-size: 10pt; }
-  .preset-chips, .eln-row, .eln-btn, .related, .ad-slot, .site-footer, .support-pill, .star-btn, .bench-closing, .pipe-bar, .draft-bar, .next-chips, .tube-tip { display: none !important; }
+  .preset-chips, .eln-row, .eln-btn, .preset-ctl, .related, .ad-slot, .site-footer, .support-pill, .star-btn, .bench-closing, .pipe-bar, .draft-bar, .next-chips, .tube-tip { display: none !important; }
   /* Controls print as plain values, not boxes with arrows. */
   .tool-body input, .tool-body select { border: 0 !important; background: transparent !important; box-shadow: none !important; appearance: none; -webkit-appearance: none; padding: 0 4pt !important; color: #000 !important; }
   .tool-body .field { margin-bottom: 6pt; break-inside: avoid; }
@@ -3913,3 +3913,8 @@ body.bench-mode :focus-visible { outline: 3px solid #2563eb; outline-offset: 3px
 .bench-calc-acts { display: flex; flex-direction: column; gap: 10px; }
 .bench-calc-acts .bench-nav { min-height: 48px; font-size: 14px; }
 @media print { .bench-calc { display: none; } }
+
+/* Save Preset controls beside the notebook buttons. */
+.preset-ctl { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.preset-select { min-width: 0; max-width: 100%; height: 30px; border: 1px solid #E5E7EB; border-radius: 6px; background: #fff; font-size: 0.84rem; padding: 0 8px; }
+.preset-select[hidden], .preset-del[hidden] { display: none; }
