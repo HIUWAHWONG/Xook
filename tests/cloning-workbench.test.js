@@ -169,6 +169,7 @@ test("FCS sample strip: fixed-size micro-radius chips with role and remove on ev
   assert.doesNotMatch(css, /\.fcs-strip \{[^}]*overflow-x: auto/, "no horizontal clipping on the strip");
   assert.doesNotMatch(css, /fcs-tube-meta|fcs-strip-arrow/, "removed rules are gone");
   assert.doesNotMatch(src, /"\\u2190 Parent"|\\u25be/, "no text arrows in the plot bars");
+  assert.match(fn, /fcs-tube-ov/); assert.match(src, /if \(q\.ovOff && q !== t\) return;/);
 });
 
 test("changelog, version and Support button agree for 6.9.0", () => {

@@ -4178,3 +4178,18 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 @media (min-width: 640px) { .fcs-demos > .btn:nth-child(n+4), .fcs-demos > .btn:nth-child(n+4):last-child { grid-column: span 3; } }
 .fcs-tube-name { max-width: 104px; }
 .fcs-strip .fcs-tube .fcs-tube-role { width: 76px; max-width: 76px; }
+
+/* 7.34.1: overlay ticks, numeric alignment, wider axis menus */
+.fcs-tube-ov { display: none; flex: none; width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.fcs-strip.is-overlay .fcs-tube-ov { display: inline-block; }
+.fcs-below .fcs-table th, .fcs-below .fcs-table td { font-variant-numeric: tabular-nums; }
+.fcs-below .fcs-table th:not(:first-child), .fcs-below .fcs-table td:not(:first-child) { text-align: right; }
+.fcs-below .fcs-table th { white-space: nowrap; }
+.fcs-gates .fcs-gate-pct { min-width: 48px; text-align: right; padding: 1px 6px; font-variant-numeric: tabular-nums; }
+.fcs-mat-out { font-variant-numeric: tabular-nums; padding-left: 10px; display: inline-block; min-width: 4.5em; }
+.fcs-mat-lbl { padding-left: 2px; }
+.fcs-fit-res .result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line, #e5e7eb); }
+.fcs-fit-res .result-actions .btn { white-space: nowrap; }
+.fcs-fit-res > .fig-hint { overflow-wrap: anywhere; }
+.fcs-tbrow .fcs-axis select, .fcs-ws-gate .fcs-axis select { max-width: 220px; width: auto; field-sizing: content; text-overflow: ellipsis; }
+.fcs-tbrow .fcs-axis select:last-child { max-width: none; }
