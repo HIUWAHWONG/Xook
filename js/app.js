@@ -154,7 +154,7 @@
     if (label) label.textContent = on ? "Favorited" : "Favorite";
   }
   function favButton(id, withLabel) {
-    const b = h("button", { type: "button", class: "fav-btn" + (withLabel ? " action" : ""), "data-fav": id },
+    const b = h("button", { type: "button", class: "fav-btn" + (withLabel ? " action" : ""), "data-fav": id, "data-tour-target": "bookmark" },
       h("span", { class: "icon", "aria-hidden": "true", html: ICON.pin }), withLabel ? h("span", { class: "label" }) : null,
       h("span", { class: "star-count", hidden: true, "aria-label": "Total stars" }));
     b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); toggleFavorite(id); });
@@ -422,7 +422,7 @@
         brandMark(),
         h("span", null, h("span", { class: "brand-name" }, "Xook"),
           h("span", { class: "brand-sub" }, "\u201cshohk\u201d \u00b7 Calculate · Plot · Simulate")))),
-    h("div", { class: "search-box" }, search, clear, moreBtn),
+    h("div", { class: "search-box", "data-tour-target": "search-box" }, search, clear, moreBtn),
     installBtn,
     nav,
     XK.labMemoryUI ? XK.labMemoryUI.sidebarButtons() : null,
@@ -467,7 +467,7 @@
       nav.appendChild(h("div", { class: "nav-group" }, h("div", { class: "nav-title" }, "Favorites"), favs.map(navItem)));
     }
     const wbs = workbenchEntries(q);
-    if (wbs.length) { any = true; nav.appendChild(h("div", { class: "nav-group nav-workbenches" }, h("div", { class: "nav-title" }, "Workbenches"), wbs)); }
+    if (wbs.length) { any = true; nav.appendChild(h("div", { class: "nav-group nav-workbenches", "data-tour-target": "menu-list" }, h("div", { class: "nav-title" }, "Workbenches"), wbs)); }
     for (const c of categories()) {
       const items = tools.filter((t) => t.category === c && !isSuiteRoot(t.id) && matches(t, q));
       if (!items.length) continue;
@@ -552,61 +552,100 @@
     close.addEventListener("click", () => { WF.dismiss(sessionStorage); bar.remove(); });
     return bar;
   }
-  /** "Quick Tour": a 4-step spotlight tour. A dark backdrop cuts out the element each step is about. */
+  /** "Quick Tour": a 6-step spotlight tour. A dark backdrop cuts out the one element each step is about. */
   function quickTour() {
     const key = XK.onboarding ? XK.onboarding.shortcutLabel(navigator) : "Ctrl+K";
-    const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-    const pick = (sels) => { for (const s of sels) { const el = Array.from(document.querySelectorAll(s)).find(visible); if (el) return el; } return null; };
+    const mq = (q) => (window.matchMedia ? window.matchMedia(q).matches : false);
+    // Phone layout: narrow viewport. Touch-only devices get touch wording even on wider screens.
+    const narrow = () => mq("(max-width: 767px)");
+    const touch = () => narrow() || mq("(hover: none) and (pointer: coarse)");
+    // A target counts only if it is rendered, non-empty and at least partly inside the viewport (an off-canvas drawer is not).
+    const visible = (el) => {
+      if (!el || !el.getBoundingClientRect) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < window.innerWidth && r.top < window.innerHeight * 4;
+    };
+    // Targets are looked up only through data-tour-target, so desktop and phone DOMs never pick each other's elements.
+    const pick = (...names) => {
+      for (const n of names) {
+        const el = Array.from(document.querySelectorAll('[data-tour-target="' + n + '"]')).find(visible);
+        if (el) return el;
+      }
+      return null;
+    };
     const steps = [
-      { t: "Pick a workflow to start", x: "Click any card to jump straight into a tool, or filter all " + tools.length + " tools by category below.", target: () => pick([".home-quickstarts"]) },
-      { t: "Search reagents, not just tools", x: "Press " + key + " anywhere. Type a tool name or a direct query like \u20181x TBST\u2019 for instant recipes.", target: () => pick([".sidebar .search-box", "#palette-trigger", ".palette-trigger"]) },
-      { t: "Build your personal bench", x: "Click the bookmark icon on any tool to pin it under Favorites for one-click daily access.", target: () => pick([".home .tool-card"]), reveal: true, extra: () => Array.from(document.querySelectorAll(".home .chips .chip")).find((c) => /^Favorites/.test(c.textContent.trim())) || null },
-      { t: "Sync across lab PCs without login", x: "No accounts or cloud uploads. Copy your XOOK- transfer key anytime to move your favorites and logs to another PC.", target: () => pick([".lm-meta-btn", ".lm-meta"]) },
+      { t: "Your browser-local wet-lab bench", x: () => "Explore " + tools.length + "+ open-methodology calculators and visualizers, from qPCR and cloning to flow cytometry. Everything runs 100% locally in your browser with zero logins and complete data privacy.", target: () => pick("hero") },
+      { t: "Instant recipes & reagent lookup", x: () => (touch() ? "Tap the search icon" : "Press " + key + " or click the search box") + " to jump to any tool or pull up ready-to-mix lab recipes on the fly. Try typing \u20181x TBST\u2019, \u2018RIPA\u2019, \u2018PBS\u2019 or \u2018TE buffer\u2019 to get exact component weights and volumes immediately.", target: () => pick("search", "search-box"), top: true },
+      { t: "Connect workflows with Active Tubes", x: () => "Stop re-typing numbers between steps. Save DNA concentrations, molarities or buffer stocks into virtual Tubes from one calculator, then load them directly into downstream dilution, ligation or master-mix tools.", target: () => pick("tubes"), top: true },
+      { t: "Capture every calculation in Bench Log", x: () => (touch() ? "Tap" : "Click") + " \u2018+ Log\u2019 on any tool result to automatically record your inputs, formulas and outputs with a timestamp. Everything is organized locally by date so you can copy or export your entire day\u2019s bench work into your ELN.", target: () => pick("log"), top: true },
+      { t: "Pin your daily go-to tools", x: () => (touch() ? "Tap" : "Click") + " the bookmark icon on any card to pin your most-used calculators and recipes under Favorites, keeping them one " + (touch() ? "tap" : "click") + " away right at the top of your screen.", target: () => pick("bookmark"), reveal: true },
+      { t: "Built for real bench conditions", x: () => "Working with gloves at the bench? Open the menu for every tool, and use Bench Mode on a protocol result for large step cards, timers and high-contrast numbers. Calculations keep working offline whenever lab Wi-Fi drops.", target: () => pick("menu", "menu-list") },
     ];
-    let i = 0;
+    let i = 0, token = 0;
     const back = h("button", { type: "button", class: "btn qt-back" }, "Back");
     const nextB = h("button", { type: "button", class: "btn btn-primary qt-next" }, "Next");
     const close = h("button", { type: "button", class: "qt-close", "aria-label": "Close tour", title: "Close" }, "\u00d7");
     const title = h("h2", { class: "qt-title", id: "qt-title" }), text = h("p", { class: "qt-text" }), count = h("span", { class: "qt-count" });
     const dlg = h("div", { class: "qt-card", role: "dialog", "aria-modal": "true", "aria-labelledby": "qt-title" }, close, count, title, text, h("div", { class: "qt-actions" }, back, nextB));
     const spot = h("div", { class: "qt-spot", "aria-hidden": "true" });
-    const spot2 = h("div", { class: "qt-spot qt-spot-extra", "aria-hidden": "true" });
     const dim = h("div", { class: "qt-dim", "aria-hidden": "true" });
-    const scrim = h("div", { class: "qt-scrim" }, dim, spot, spot2, dlg);
-    let target = null, extra = null;
+    const scrim = h("div", { class: "qt-scrim" }, dim, spot, dlg);
+    let target = null;
+    // Read the live rect every call, so the cutout always follows the target through scrolling and layout changes.
     function place() {
       const pad = 6, vw = window.innerWidth, vh = window.innerHeight;
-      if (!target || !visible(target)) { spot.style.display = "none"; spot2.style.display = "none"; dim.style.clipPath = ""; dlg.style.cssText = ""; return; }
+      scrim.classList.toggle("qt-sheet", narrow());
+      if (!target || !visible(target)) { spot.style.display = "none"; dim.style.clipPath = ""; dlg.style.cssText = ""; return; }
       const r = target.getBoundingClientRect();
+      const x = Math.max(0, r.left - pad), y = Math.max(0, r.top - pad);
+      const w = Math.min(vw - x, r.width + pad * 2), hh = Math.min(vh - y, r.height + pad * 2);
       spot.style.display = "block";
-      spot.style.left = Math.max(0, r.left - pad) + "px"; spot.style.top = Math.max(0, r.top - pad) + "px";
-      spot.style.width = Math.min(vw, r.width + pad * 2) + "px"; spot.style.height = Math.min(vh, r.height + pad * 2) + "px";
-      if (extra && visible(extra)) {
-        const e = extra.getBoundingClientRect();
-        spot2.style.display = "block";
-        spot2.style.left = Math.max(0, e.left - pad) + "px"; spot2.style.top = Math.max(0, e.top - pad) + "px";
-        spot2.style.width = (e.width + pad * 2) + "px"; spot2.style.height = (e.height + pad * 2) + "px";
-      } else spot2.style.display = "none";
-      // The dim layer is the whole viewport minus one or two rectangles (even-odd cutout).
-      const hole = (el) => { const q = el.getBoundingClientRect(); const x = Math.max(0, q.left - pad), y = Math.max(0, q.top - pad); return "M" + x + " " + y + "h" + (q.width + pad * 2) + "v" + (q.height + pad * 2) + "h-" + (q.width + pad * 2) + "z"; };
-      dim.style.clipPath = 'path(evenodd, "M0 0H' + vw + "V" + vh + "H0z" + hole(target) + (extra && visible(extra) ? hole(extra) : "") + '")';
+      spot.style.left = x + "px"; spot.style.top = y + "px"; spot.style.width = w + "px"; spot.style.height = hh + "px";
+      // The dim layer is the whole viewport minus one rectangle (even-odd cutout).
+      dim.style.clipPath = 'path(evenodd, "M0 0H' + vw + "V" + vh + "H0z" + "M" + x + " " + y + "h" + w + "v" + hh + "h-" + w + 'z")';
+      if (narrow()) { dlg.style.cssText = ""; return; } // phone: the CSS pins the card to the bottom safe area
       const cw = Math.min(380, vw - 24), ch = dlg.offsetHeight || 190;
       const below = r.bottom + pad + 12 + ch <= vh, above = r.top - pad - 12 - ch >= 0;
-      let top = below ? r.bottom + pad + 12 : above ? r.top - pad - 12 - ch : Math.max(12, vh - ch - 12);
-      let left = Math.min(Math.max(12, r.left), vw - cw - 12);
+      const top = below ? r.bottom + pad + 12 : above ? r.top - pad - 12 - ch : Math.max(12, vh - ch - 12);
+      const left = Math.min(Math.max(12, r.left), vw - cw - 12);
       dlg.style.position = "fixed"; dlg.style.width = cw + "px"; dlg.style.left = left + "px"; dlg.style.top = top + "px";
     }
-    function fill() {
-      count.textContent = (i + 1) + " / " + steps.length;
-      title.textContent = steps[i].t; text.textContent = steps[i].x;
-      back.disabled = i === 0; nextB.textContent = i === steps.length - 1 ? "Done" : "Next";
-      target = steps[i].target(); extra = steps[i].extra ? steps[i].extra() : null;
-      document.body.classList.toggle("qt-reveal", !!steps[i].reveal);
-      if (target && target.scrollIntoView) target.scrollIntoView({ block: "center", inline: "nearest" });
-      place();
-      setTimeout(place, 60);
+    // Follow the page while a smooth scroll settles (scroll events alone can miss the final frames).
+    function follow(my) {
+      let still = 0, last = "";
+      const tick = () => {
+        if (my !== token || !scrim.isConnected) return;
+        place();
+        const sig = target && target.getBoundingClientRect ? Math.round(target.getBoundingClientRect().top) + ":" + Math.round(window.scrollY) : "";
+        still = sig === last ? still + 1 : 0; last = sig;
+        if (still < 8) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     }
-    const done = () => { document.body.classList.remove("qt-reveal"); scrim.remove(); document.removeEventListener("keydown", onKey, true); window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); };
+    function fill() {
+      const my = ++token, st = steps[i];
+      count.textContent = "Step " + (i + 1) + " / " + steps.length;
+      title.textContent = st.t; text.textContent = st.x();
+      back.disabled = i === 0; nextB.textContent = i === steps.length - 1 ? "Done" : "Next";
+      document.body.classList.toggle("qt-reveal", !!st.reveal);
+      target = st.target();
+      spot.style.display = "none";
+      if (target) {
+        if (target.closest(".topbar")) {
+          // The top bar is sticky: bring the page back to the top so the bar and the card never fight over the same pixels.
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (target.closest(".tubes-dock, .sidebar")) {
+          // Fixed chrome never scrolls with the page.
+        } else if (narrow()) {
+          // Centre the target in the free area above the bottom sheet.
+          const r = target.getBoundingClientRect(), free = window.innerHeight - (dlg.offsetHeight || 220) - 32;
+          window.scrollBy({ top: r.top + r.height / 2 - free / 2, behavior: "smooth" });
+        } else if (target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      }
+      place();
+      follow(my);
+    }
+    const done = () => { token++; document.body.classList.remove("qt-reveal"); scrim.remove(); document.removeEventListener("keydown", onKey, true); window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); };
     function onKey(e) { if (e.key === "Escape") { e.preventDefault(); done(); } }
     back.addEventListener("click", () => { if (i > 0) { i--; fill(); } });
     nextB.addEventListener("click", () => { if (i < steps.length - 1) { i++; fill(); } else done(); });
@@ -615,7 +654,7 @@
     window.addEventListener("resize", place); window.addEventListener("scroll", place, true);
     document.body.appendChild(scrim);
     fill();
-    nextB.focus();
+    nextB.focus({ preventScroll: true });
   }
 
   /**
@@ -878,7 +917,7 @@
     return h("div", { class: "page home" },
       h("header", { class: "hero" },
         h("div", { class: "hero-backdrop", "aria-hidden": "true", html: HERO_BACKDROP }),
-        h("div", { class: "hero-top" },
+        h("div", { class: "hero-top", "data-tour-target": "hero" },
           h("h1", null, "Read the number. ", h("span", { class: "hero-accent" }, "Get it right.")),
           (() => {
             // The divider separates two things, so it shows only when both are on screen: no badges
@@ -893,7 +932,7 @@
         // The count is the real length of the manifest, so it can never drift from the tool list.
         h("div", { class: "hero-line" },
           h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools built for daily wet-lab bench productivity."),
-          !q && filter === "all" ? (() => { const b = h("button", { type: "button", class: "hero-tour", title: "A 4-step tour of how to use Xook" }, "Quick Tour"); b.addEventListener("click", quickTour); return b; })() : null,
+          !q && filter === "all" ? (() => { const b = h("button", { type: "button", class: "hero-tour", title: "A 6-step tour of how to use Xook" }, "Quick Tour"); b.addEventListener("click", quickTour); return b; })() : null,
           // Only on an unfiltered, unsearched home page.
           !q && filter === "all" ? updateCapsule() : null),
         !q && filter === "all" && XK.labMemoryUI ? XK.labMemoryUI.metaBar() : null),
@@ -1288,7 +1327,7 @@
   const tubesLabel = h("span", { class: "tubes-count" }, "Tubes");
   const tubesBadge = h("span", { class: "dock-badge", "aria-hidden": "true", hidden: true });
   const tubesMark = h("span", { class: "tubes-mark", "aria-hidden": "true", html: ICON.tube });
-  const tubesBtn = h("button", { type: "button", class: "tubes-btn", "aria-label": "Tubes", "aria-expanded": "false", "aria-controls": "tubes-panel",
+  const tubesBtn = h("button", { type: "button", class: "tubes-btn", "data-tour-target": "tubes", "aria-label": "Tubes", "aria-expanded": "false", "aria-controls": "tubes-panel",
     title: "Values you saved from other tools" },
     tubesMark, tubesLabel, tubesBadge);
   const tubesList = h("div", { class: "tubes-list" });
@@ -1642,7 +1681,7 @@
   let logDate = BLOG.dateKey();
   const logLabel = h("span", { class: "log-count", "data-short": "Log" }, "Bench Log");
   const logBadge = h("span", { class: "dock-badge", "aria-hidden": "true", hidden: true });
-  const logBtn = h("button", { type: "button", class: "log-btn", "aria-expanded": "false", "aria-controls": "log-panel",
+  const logBtn = h("button", { type: "button", class: "log-btn", "data-tour-target": "log", "aria-expanded": "false", "aria-controls": "log-panel",
     title: "Open your 7-day Bench Log", "aria-label": "Open your 7-day Bench Log" },
     h("span", { class: "log-ico", "aria-hidden": "true", html: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M6 5.5h4M6 8h4M6 10.5h2"/></svg>' }), logLabel, logBadge);
   const logList = h("div", { class: "tubes-list log-list" });
@@ -2190,11 +2229,11 @@
     });
   }
 
-  const menuBtn = h("button", { type: "button", class: "menu-btn", "aria-label": "Show tools", "aria-controls": "sidebar" }, h("span"), h("span"), h("span"));
+  const menuBtn = h("button", { type: "button", class: "menu-btn", "data-tour-target": "menu", "aria-label": "Show tools", "aria-controls": "sidebar" }, h("span"), h("span"), h("span"));
   menuBtn.addEventListener("click", () => document.body.classList.toggle("nav-open"));
   const scrim = h("div", { class: "scrim", "aria-hidden": "true" });
   scrim.addEventListener("click", () => document.body.classList.remove("nav-open"));
-  const paletteBtn = h("button", { type: "button", class: "palette-trigger", id: "palette-trigger", "aria-label": "Search tools, recipes and references", title: "Jump to\u2026 (Ctrl+K)" }, h("span", { class: "palette-icon", "aria-hidden": "true", html: '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.8" cy="6.8" r="4.6"/><path d="M10.3 10.3L14 14"/></svg>' }), h("span", { class: "palette-label" }, "Search"), shortcutBadge());
+  const paletteBtn = h("button", { type: "button", class: "palette-trigger", id: "palette-trigger", "data-tour-target": "search", "aria-label": "Search tools, recipes and references", title: "Jump to\u2026 (Ctrl+K)" }, h("span", { class: "palette-icon", "aria-hidden": "true", html: '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.8" cy="6.8" r="4.6"/><path d="M10.3 10.3L14 14"/></svg>' }), h("span", { class: "palette-label" }, "Search"), shortcutBadge());
   // Using any of the features the result tip names retires the tip for good.
   document.addEventListener("click", (e) => {
     if (XK.onboarding && XK.onboarding.isFeatureControl(e.target)) XK.onboarding.dismissHint(localStorage);

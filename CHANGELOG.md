@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.24.1 (2026-12-29)
+
+- [Quick Tour](#/solution-dilution) grows to six steps (workspace, recipe search, Active Tubes, Bench Log, Favorites, bench conditions), highlights each target exactly through dedicated tour hooks, and shows its card as a bottom sheet on phones so it never covers the highlighted icon.
+
 ## 7.24.0 (2026-12-28)
 
 - [Spotlight Quick Tour](#/solution-dilution) is now a four-step walkthrough that dims the page and highlights the workflow cards, search, Favorites bookmark and Transfer Key, and the four home cards are clickable launchers with non-overlapping copy.
