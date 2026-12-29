@@ -3791,3 +3791,61 @@ body.bench-mode .topbar :is(.menu-btn, .palette-trigger, .dock-pill, .tubes-btn,
   .pocket-sheet .ps-box { font-size: 13pt; line-height: 1; }
   .pocket-sheet .ps-line { grid-column: 2; font-size: 8pt; color: #444; }
 }
+
+/* ---------- 7.30.0: Bench Mode execution HUD ---------- */
+.bench-hud { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.bench-exit { flex: none; font: inherit; font-size: 14px; font-weight: 600; min-height: 48px; padding: 0 16px; border: 1px solid var(--field-line); border-radius: 10px; background: var(--panel); color: var(--text); cursor: pointer; white-space: nowrap; }
+.bench-sheet-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; }
+.bench-head-acts { align-items: center; gap: 8px; flex-wrap: nowrap; }
+.bench-awake { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; padding: 0 10px; min-height: 32px; border-radius: 999px; background: var(--hover); }
+.bench-awake[hidden], .bench-guard[hidden], .bench-summary[hidden], .bench-stamp[hidden], .bench-timerbadge[hidden] { display: none; }
+.bench-awake i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
+.bench-timerbadge { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); background: var(--panel); cursor: pointer; white-space: nowrap; }
+.bench-timerbadge span { display: inline-flex; line-height: 0; }
+.bench-timerbadge svg { width: 16px; height: 16px; }
+.bench-guard { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; padding: 10px 14px; border: 1px solid #f0d9a8; border-radius: 10px; background: #fff6e5; color: #7a4b00; font-size: 14px; }
+.bench-guard-acts { display: inline-flex; gap: 12px; }
+.bench-card.is-upcoming { opacity: .55; }
+.bench-card.is-done { padding-top: 12px; padding-bottom: 12px; }
+.bench-card.is-done .bench-strip, .bench-card.is-done .bench-tags, .bench-card.is-done .bench-timer { display: none; }
+.bench-strip { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 6px; min-height: 54px; }
+.bench-vol { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.bench-card.is-current .bench-vol { font-size: 36px; }
+.bench-name { font-size: 20px; font-weight: 550; }
+.bench-card.is-done .bench-name, .bench-card.is-done .bench-vol { text-decoration: line-through; font-size: 18px; font-weight: 500; }
+.bench-stamp { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--ok); font-variant-numeric: tabular-nums; }
+.bench-notes-list { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
+.bench-tags { display: none; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.bench-card.is-current .bench-tags { display: flex; }
+.bench-tag { font: inherit; font-size: 14px; min-height: 48px; padding: 0 16px; border: 1px solid var(--field-line); border-radius: 999px; background: var(--panel); color: var(--text); cursor: pointer; }
+.bench-tag[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.bench-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.6fr); gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.bench-nav { font: inherit; font-size: 16px; font-weight: 600; min-height: 56px; padding: 0 18px; border: 1px solid var(--field-line); border-radius: 12px; background: var(--panel); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+.bench-nav[disabled] { opacity: .4; cursor: not-allowed; }
+.bench-nav[hidden] { display: none; }
+.bench-nav.bench-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.bench-nav.is-live { border-color: #dc2626; color: #dc2626; }
+.bench-nav span svg { display: block; }
+.bench-summary { padding: 18px; border: 2px solid var(--ok); border-radius: 18px; }
+.bench-summary h2 { margin: 0 0 8px; font-size: 22px; }
+.bench-summary-text { margin: 0 0 14px; white-space: pre-wrap; font: inherit; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.bench-summary-acts { display: flex; flex-wrap: wrap; gap: 12px; }
+body.bench-open .bt-panel, body.bench-open .bt-mini { z-index: 95; }
+/* Anti-glare theme: dark slate surface with white and amber figures for a biosafety cabinet. */
+.bench-overlay.is-dark { --panel: #0f172a; --text: #f8fafc; --muted: #94a3b8; --line: #1e293b; --field-line: #334155; --hover: #1e293b; --bg: #0b1220; --accent: #fbbf24; --accent-soft: #3a2f0b; --ok: #4ade80; background: #0f172a; color: #f8fafc; }
+.bench-overlay.is-dark .bench-nav.bench-primary, .bench-overlay.is-dark .bench-tag[aria-pressed="true"], .bench-overlay.is-dark .bench-timer.is-running { color: #0f172a; }
+.bench-overlay.is-dark .bench-vol, .bench-overlay.is-dark .bench-clock { color: #fbbf24; }
+.bench-overlay.is-dark .bench-guard { background: #3a2f0b; border-color: #92400e; color: #fde68a; }
+/* Eye-tracking dwell control and keyboard use: one unmistakable focus ring on every bench control. */
+body.bench-mode :focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.bench-overlay.is-dark :focus-visible { outline-color: #93c5fd; }
+.bench-overlay button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  .bench-foot { grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1.5fr); }
+  .bench-nav { padding: 0 10px; font-size: 15px; }
+  .bench-mic span:last-child { display: none; }
+  .bench-hud .bench-count { display: none; }
+  .bench-awake { font-size: 0; padding: 0; width: 32px; justify-content: center; }
+  .bench-exit { padding: 0 12px; }
+}
+@media print { .bench-overlay { display: none !important; } }

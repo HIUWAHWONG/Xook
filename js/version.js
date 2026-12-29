@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.29.0";
+  root.XK.version = "7.30.0";
   root.XK.updates = [
+    {
+      "version": "7.30.0",
+      "date": "2026-12-29",
+      "title": "Bench Mode execution HUD",
+      "text": "now runs a Bench Sheet as a full-screen checklist: the current step is spotlighted with large tabular volumes, each step records its…",
+      "href": "#/protocol-builder"
+    },
     {
       "version": "7.29.0",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Eight working-solution calculators",
       "text": "cover complete cell culture medium (with the volume to remove from the bottle first), freezing medium, RIPA lysis buffer, 4% PFA fixative…",
       "href": "#/complete-media"
-    },
-    {
-      "version": "7.24.1",
-      "date": "2026-12-29",
-      "title": "Quick Tour",
-      "text": "grows to six steps (workspace, recipe search, Active Tubes, Bench Log, Favorites, bench conditions), highlights each target exactly through…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["protocol-builder","solution-dilution"];
+  root.XK.recentTools = ["protocol-builder"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1379,6 +1379,7 @@
     title: "Floating bench timer: 1, 5, 15 or 30 min or a custom time" }, h("span", { class: "dock-ico", "aria-hidden": "true", html: XK.benchTimer.ICON }), timerLabel, timerBadge);
   const tubesDock = h("div", { class: "tubes-dock" }, sheetPill, timerPill, tubesBtn, tubesPanel);
   const benchTimerUi = XK.benchTimer.mount(timerPill, tubesDock, { toast });
+  XK.benchTimerUi = benchTimerUi;
 
   /** Every unit the tool on screen offers, read off its own fields - no per-tool list to maintain. */
   function unitsOffered() {

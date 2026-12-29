@@ -708,7 +708,7 @@ check("bench", "and moves on", await p.locator(".bench-count").textContent(), ne
 const width = await p.locator(".bench-bar-fill").evaluate((e) => e.style.width);
 if (width === "0%" || !width) { console.log("  !! bench / the progress bar did not move"); bad++; }
 else console.log(`  ok bench / the progress bar reads ${width}`);
-await p.locator(".bench-undo").click();
+await p.locator(".bench-card").first().click(); // tapping a finished step undoes it
 await p.waitForTimeout(300);
 check("bench", "undo puts the step back", String(await p.locator(".bench-card").first().getAttribute("class")), /is-current/);
 check("bench", "and the counter with it", await p.locator(".bench-count").textContent(), new RegExp("^Step 1 / " + nCards + "$"));
@@ -732,10 +732,12 @@ await p.waitForTimeout(1400);
 check("bench", "a started timer counts down", await p.locator(".bench-timer").first().textContent(), /^4:5[0-9]$/);
 const owner = p.locator(".bench-card").filter({ has: p.locator(".bench-timer") }).first();
 check("bench", "and does not tick the card off", String(await owner.getAttribute("class")), /^(?!.*is-done).*bench-card/);
-await p.locator(".bench-icon").first().click();
+await p.locator('.bench-icon[aria-label="Sound"]').click();
 await p.waitForTimeout(200);
-check("bench", "sound can be silenced", String(await p.locator(".bench-icon").first().getAttribute("aria-pressed")), /true/);
-await p.locator(".bench-icon").nth(1).click();
+check("bench", "sound can be silenced", String(await p.locator('.bench-icon[aria-label="Sound"]').getAttribute("aria-pressed")), /true/);
+await p.locator(".bench-exit").click();
+// A countdown is running, so leaving asks first.
+await p.locator(".bench-leave").click();
 await p.waitForTimeout(300);
 if (await p.locator(".bench-overlay").count()) { console.log("  !! bench / the close button did not work"); bad++; }
 else console.log("  ok bench / the close button leaves Bench Mode");
