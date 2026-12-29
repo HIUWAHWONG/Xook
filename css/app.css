@@ -3591,3 +3591,35 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
   .tool-head-text { flex: 1 1 calc(100% - 80px); min-width: 240px; }
   .tool-head .tool-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; flex: 1 1 100%; }
 }
+
+/* ---------- responsive audit: tablet portrait, split-screen and iPad landscape ---------- */
+/* Sidebar becomes the drawer below 1024px (the 900px block above covers phones; this fills 901-1023px). */
+@media (min-width: 901px) and (max-width: 1023px) {
+  #app { grid-template-columns: 1fr; }
+  .topbar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 20; height: 52px; padding: 0 14px;
+    background: var(--side); border-bottom: 1px solid var(--line); }
+  .menu-btn { width: 36px; height: 36px; border: 0; background: transparent; display: grid; align-content: center; gap: 4px; padding: 8px; cursor: pointer; }
+  .menu-btn span { display: block; height: 2px; background: var(--text); border-radius: 2px; }
+  .sidebar { position: fixed; z-index: 30; top: 52px; left: 0; height: calc(100vh - 52px); width: 300px; transform: translateX(-100%);
+    transition: transform .18s ease; box-shadow: var(--shadow); }
+  body.nav-open .sidebar { transform: none; }
+  body.nav-open .scrim { display: block; position: fixed; inset: 52px 0 0 0; z-index: 25; background: rgba(0, 0, 0, .25); }
+  .main { padding: 22px 16px 48px; }
+}
+/* Inputs and results stack in one column below 1100px (specificity matches the split-pane rule). */
+@media (max-width: 1099px) {
+  .tool-grid, .tool-grid:has(> .inputs:first-child + .result-card) { grid-template-columns: minmax(0, 1fr); }
+  .result-card { position: static; }
+}
+/* Wizard and tab bars scroll sideways instead of clipping their labels. */
+.fcs-wsbar, .box-tabs, [role="tablist"], .wizard-steps, .suite-steps, .step-tabs, .mode-tabs { max-width: 100%; overflow-x: auto; }
+/* Tables and grids never push the page sideways. */
+.tool-body table:not(.sheet) { max-width: 100%; }
+.tool-body .table-wrap, .tool-body .table-scroll, .tool-body .plate-grid-wrap { max-width: 100%; overflow-x: auto; }
+/* iOS Safari zooms into any field under 16px, so fields stay at 16px up to tablet width. */
+@media (max-width: 1180px) {
+  input, select, textarea,
+  .tool-body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),
+  .tool-body select, .tool-body textarea, .sheet td, .sheet-h { font-size: 16px; }
+}
+.site-footer nav { flex-wrap: wrap; row-gap: 6px; min-width: 0; }
