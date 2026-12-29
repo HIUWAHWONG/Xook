@@ -3562,3 +3562,12 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
 .recipe-scale { margin: 10px 0 0; font-size: 14px; }
 .recipe-scale input { width: 8em; margin-left: 6px; }
 .recipe-scale-out ul { margin: 8px 0 0; padding-left: 18px; }
+
+/* Tablet header: title block keeps a readable width, actions wrap below it */
+.tool-head-text { flex: 1 1 320px; min-width: 240px; }
+.tool-actions { flex-wrap: wrap; }
+@media (max-width: 1200px) {
+  .tool-head { flex-wrap: wrap; align-items: flex-start; }
+  .tool-head-text { flex: 1 1 calc(100% - 80px); min-width: 240px; }
+  .tool-head .tool-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; flex: 1 1 100%; }
+}
