@@ -7,6 +7,10 @@
 * Exports: the composed FCS figure (SVG and PNG) and canvas PNG downloads default to an opaque white background; low-contrast series-coloured annotation text (Number at risk, ROC cutoff, power curve) is darkened until it reads on white.
 * Typography: typed arrow characters on buttons, links and navigation (bench mode, home cards, nudge buttons, static page back links, the Plasmid Editor and Sequence Converter) are replaced by the line-icon arrow; Henderson&ndash;Hasselbalch exponents in the buffer pH method are real superscripts.
 
+## 7.33.2 (2026-12-29)
+
+* Methodology guides: every guide now carries tool action cards, a strip of up to three calculators a third of the way down and the full set at the end, generated from the tool list in seo/guides.json so a new guide gets them without hand edits. The old plain link line is replaced.
+
 ## 7.33.1 (2026-12-29)
 
 * New methodology guide PCR Cloning &amp; Genotyping Bench Workflow (guide-pcr-cloning-genotyping-workflow): genotyping vs cloning PCR settings, primer resuspension, master mix with 10% overage, agarose percentage and 1:3 / 1:5 ligation ratios, with linked tool cards.

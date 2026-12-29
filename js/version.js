@@ -62,5 +62,5 @@
       "href": "#/protocol-builder"
     }
   ];
-  root.XK.recentTools = ["plasmid-editor","fcs-viewer"];
+  root.XK.recentTools = ["plasmid-editor"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

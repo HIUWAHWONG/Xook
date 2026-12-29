@@ -817,6 +817,15 @@ button, a, .chip, .tool-card, summary, label { touch-action: manipulation; }
 .tool-index p { line-height: 1.8; margin: 0 0 14px; }
 .tool-index a { color: var(--muted); text-decoration: none; }
 .tool-index a:hover { color: var(--text); text-decoration: underline; }
+/* Tool action cards in the long guides: hairline white card, 14px line arrow, no text arrows. */
+.tool-action-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 14px 0 22px; }
+.static-body a.tool-action-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); text-decoration: none; transition: border-color .15s; }
+.tool-action-card:hover { border-color: var(--accent); }
+.tool-action-body { display: block; min-width: 0; }
+.tool-action-body b { display: block; font-size: 14px; font-weight: 600; }
+.tool-action-body span { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.tool-action-arrow { flex: 0 0 14px; color: var(--muted); transition: transform .15s, color .15s; }
+.tool-action-card:hover .tool-action-arrow { color: var(--accent); transform: translateX(2px); }
 
 /* One keycap, for the one shortcut worth advertising. */
 .search-kbd { font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1; color: var(--muted);
