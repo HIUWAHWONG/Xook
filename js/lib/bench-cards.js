@@ -285,6 +285,7 @@
 
   // ---------- DOM ----------
   const h = (...a) => XK.ui.h(...a);
+  const OWN_METHOD = new Set(["fcs-viewer"]);
   /** The two accordions for a tool, collapsed; null for a tool without a card. */
   function render(id) {
     if (!has(id)) return null;
@@ -300,7 +301,8 @@
         h("p", { class: "bcard-verify" }, verifyLine(d))));
     const faq = h("section", { class: "card bcard bcard-faq", "aria-label": "Bench FAQ" }, h("h2", { class: "bcard-title" }, "Bench FAQ"),
       d.faq.map(([q, a]) => h("details", { class: "bcard-q" }, h("summary", { html: q }), h("div", { class: "bcard-a", html: a }))));
-    return h("div", { class: "bench-cards" }, method, faq);
+    // A tool that draws its own methodology and reference cards keeps only the FAQ here, so the page shows one set.
+    return h("div", { class: "bench-cards" }, OWN_METHOD.has(id) ? null : method, faq);
   }
 
   XK.benchCards = { DATA, IDS, has, plain, faqFor, staticHtml, render, refHtml, VERIFIED, UNBENCHED };

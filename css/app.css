@@ -684,11 +684,12 @@ body.static { background: var(--bg); }
 .sheet th { position: relative; }
 .sheet th:hover .sheet-x, .sheet-x:focus-visible { opacity: 1; }
 .sheet-x:hover { background: var(--err); color: #fff; }
-/* Column headers: the delete icon sits in the reserved right padding of the cell, vertically centred, muted at rest and only tinted red on hover. */
-.sheet th.col .sheet-x { top: 50%; right: 4px; transform: translateY(-50%); width: 20px; height: 20px; padding: 0; display: inline-flex; align-items: center; justify-content: center; opacity: .5; }
-.sheet th.col:hover .sheet-x, .sheet th.col:focus-within .sheet-x { opacity: 1; }
+/* Column headers: the delete icon sits in the reserved right strip of the cell (the name field keeps 26px of padding), vertically centred. It is hidden at rest so a click at the end of the name never deletes the column; it shows on cell hover or keyboard focus, and on touch screens while the header is focused. */
+.sheet th.col .sheet-x { top: 50%; right: 4px; transform: translateY(-50%); width: 20px; height: 20px; padding: 0; display: inline-flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+.sheet th.col:hover .sheet-x, .sheet th.col .sheet-x:focus-visible { opacity: 1; pointer-events: auto; }
+.sheet th.col .sheet-x:hover { background: rgba(239, 68, 68, .12); color: #EF4444; }
+@media (hover: none) { .sheet th.col:focus-within .sheet-x { opacity: 1; pointer-events: auto; } }
 .tool-body .sheet thead th.col input.sheet-h { padding-right: 26px; }
-.sheet th.col .sheet-x:hover { background: rgba(220, 38, 38, .1); color: var(--err); }
 .sheet-note { font-size: 12.5px; color: var(--muted); margin: 0; padding: 7px 10px; border-top: 1px solid var(--line);
   background: var(--hover); }
 .sheet-note[hidden] { display: none; }
@@ -1297,12 +1298,13 @@ body.bench-open { overflow: hidden; }
   .sheet thead th { position: sticky; top: 0; }
   .sheet td, .sheet th.rownum, .sheet-h { min-height: 40px; height: 40px; }
   .sheet th.rownum { min-width: 56px; padding-right: 30px; }
-  .sheet-x, .sheet-dup { opacity: 1; min-width: 28px; min-height: 28px; font-size: 14px; }
+  .sheet-x, .sheet-dup { min-width: 28px; min-height: 28px; font-size: 14px; }
+  .sheet th:not(.col) .sheet-x, .sheet-dup { opacity: 1; }
   .sheet th:not(.col) .sheet-x { top: 0; right: 0; }
   .sheet-dup { bottom: 0; right: 0; }
   .dt-actions .btn { min-height: 40px; }
 }
-@media (hover: none) { .sheet-x, .sheet-dup { opacity: 1; } }
+@media (hover: none) { .sheet th:not(.col) .sheet-x, .sheet-dup { opacity: 1; } }
 
 /* ---------- sequence status line and outbound result links ---------- */
 .seq-status { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -4087,7 +4089,8 @@ details > summary { white-space: normal; overflow: visible; text-overflow: clip;
   .tool-grid:has(> .inputs:first-child + .result-card) > .inputs { grid-column: 1; grid-row: 1 / span 4; margin-bottom: 16px; }
   .tool-grid:has(> .inputs:first-child + .result-card) > .result-card { grid-column: 2; grid-row: 1; margin-bottom: 16px; }
   .tool-grid:has(> .inputs:first-child + .result-card) > details.method,
-  .tool-grid:has(> .inputs:first-child + .result-card) > .bench-notes { grid-column: 2; grid-row: auto; margin: 0 0 16px; }
+  .tool-grid:has(> .inputs:first-child + .result-card) > .bench-notes,
+  .tool-grid:has(> .inputs:first-child + .result-card) > .bench-cards { grid-column: 2; grid-row: auto; margin: 0 0 16px; }
 }
 /* Figure workbenches: the method card joins the right column under the result instead of spanning below both columns. */
 @media (min-width: 900px) {
@@ -4100,6 +4103,7 @@ details > summary { white-space: normal; overflow: visible; text-overflow: clip;
   .tool-body:has(> .fig-wrap:not(.fcs-wrap):not(.pm-fig) + details.method) > details.method,
   .tool-body:has(> .fig-wrap:not(.fcs-wrap):not(.pm-fig) + details.method) > .bench-notes { grid-column: 2; grid-row: auto; margin: 16px 0 0; }
   .tool-body:has(> .fig-wrap:not(.fcs-wrap):not(.pm-fig) + details.method) > details.method { grid-row: 11; }
+  .tool-body:has(> .fig-wrap:not(.fcs-wrap):not(.pm-fig) + details.method) > .bench-cards { grid-column: 2; grid-row: 12; margin: 12px 0 0; }
 }
 .fig-opts:not(.list-actions), .tk-r, .qpcr-fields { align-items: end; }
 .fig-opts:not(.list-actions) > .field, .tk-r > .field { display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 0; min-width: 0; }
@@ -4205,7 +4209,8 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .fcs-models .fcs-modelpills { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .fcs-modelpills .fcs-pill { width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 6px; min-height: 34px; padding: 0 10px; text-align: left; }
 .fcs-modelpills .fcs-pill > svg { flex: none; color: var(--muted); }
-.fcs-modelpills.fcs-qcviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.fcs-modelpills.fcs-qcviews { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; -webkit-overflow-scrolling: touch; }
+.fcs-modelpills.fcs-qcviews .fcs-pill { width: auto; flex: 0 0 auto; white-space: nowrap; }
 
 /* 7.34.0: empty-state demo grid never clips or overlaps; the card grows to hold it */
 .fcs-demos-wrap { height: auto; padding-bottom: 20px; }
@@ -4269,3 +4274,9 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .fig-main > .fig-bar, .fig-stage-col > .fig-bar { margin-top: 4px; }
 .fig-wrap.pm-fig .fig-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .fig-wrap.pm-fig .fig-actions > .btn, .fig-wrap.pm-fig .fig-actions > button { width: 100%; min-width: 0; justify-content: center; }
+
+/* FCS left panel: long button labels wrap inside the column instead of running under the workspace. */
+.fcs-wrap > .fig-side { min-width: 0; overflow-x: clip; }
+.fcs-wrap .fig-side .btn, .fcs-wrap .fig-side button.btn { max-width: 100%; box-sizing: border-box; white-space: normal; line-height: 1.3; padding: 8px 12px; }
+.fcs-wrap .fig-side .btn-primary { width: 100%; justify-content: center; text-align: center; }
+.fcs-wrap .fig-main > .bench-cards { margin-top: 0; }

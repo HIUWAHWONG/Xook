@@ -516,7 +516,7 @@
       }
       function renderComp() {
         compCard.textContent = "";
-        if (state.compView === "ssm") { compCard.append(h("h3", null, "Compensation"), compViewBar()); ssmPanel().forEach((o) => compCard.appendChild(o)); return; }
+        if (state.qcView === "ssm") { compCard.append(h("h3", null, "Compensation"), compViewBar()); ssmPanel().forEach((o) => compCard.appendChild(o)); return; }
         const singles = state.tubes.filter((t) => t.role === "single");
         const unst = state.tubes.find((t) => t.role === "unstained");
         const out = [h("h3", null, "Compensation"), compViewBar(), spillBadge(), compBox, F.field("Matrix source", compSrc)];
@@ -3006,8 +3006,14 @@
         out.push(h("p", { class: "fig-hint" }, "Scope: needs a bright, well-separated positive in each control, the same detector settings as the sample, and compensation applied; spreads from small controls are noisy."));
         return out;
       }
+      /** Matrix / SSM switch of the Compensation panel. It reads and writes state.qcView, the same value the QC sub-tab bar uses, so the two never disagree. */
       function compViewBar() {
-        const mk = (k, label) => { const b = h("button", { type: "button", class: "btn" + ((state.compView || "matrix") === k ? " btn-primary" : ""), "aria-pressed": (state.compView || "matrix") === k ? "true" : "false" }, label); b.addEventListener("click", () => { state.compView = k; renderComp(); }); return b; };
+        const mk = (k, label) => {
+          const on = k === "ssm" ? state.qcView === "ssm" : state.qcView !== "ssm";
+          const b = h("button", { type: "button", class: "btn" + (on ? " btn-primary" : ""), "aria-pressed": on ? "true" : "false" }, label);
+          b.addEventListener("click", () => { state.qcView = k; renderComp(); renderQC(); });
+          return b;
+        };
         return h("p", { class: "tally-actions fcs-compview" }, mk("matrix", "Matrix"), mk("ssm", "Spillover Spreading (SSM)"));
       }
 
@@ -3856,7 +3862,7 @@
         const viewBar = h("div", { class: "fcs-modelpills fcs-qcviews", role: "group", "aria-label": "QC view" });
         [["matrix", "Compensation Matrix"], ["ssm", "SSM Heatmap"], ["si", "Stain Index (SI) Table"], ["pair", "N\u00d7N Pairwise Matrix"], ["rate", "Event Rate Time QC"], ["align", "Batch Alignment"]].forEach(([k, label]) => {
           const b = h("button", { type: "button", class: "fcs-pill" + (k === view ? " is-on" : ""), "aria-pressed": k === view ? "true" : "false" }, label);
-          b.addEventListener("click", () => { state.qcView = k; renderQC(); });
+          b.addEventListener("click", () => { state.qcView = k; renderQC(); renderComp(); });
           viewBar.appendChild(b);
         });
         qcHost.appendChild(viewBar);
@@ -4931,8 +4937,9 @@
       analyzeBox.appendChild(tabBar);
       const wrap = F.frame(analyzeBox, {
         controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, previewCard, panes.models, panes.fit, panes.cluster, panes.studio, quickActions, supportStrip(true))],
-        stage: [integrityEl, stripWrap, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, refsBox, helpBox],
-        below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, supportStrip(false), fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
+        // The batch tables, exports and the methodology accordions sit in the right column under the plot, so a tall left panel never leaves a gap beside them.
+        stage: [integrityEl, stripWrap, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox,
+          h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, supportStrip(false), fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how, refsBox)],
       });
       wrap.classList.add("fcs-wrap");
       root.appendChild(suiteBox);
