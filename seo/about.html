@@ -14,16 +14,17 @@
 <p>These tools are for everyday reference. Standard, peer-reviewed formulas are used throughout and the sources are named on each tool's page, but <strong>always check values that matter for an experiment</strong>: a formula weight against the bottle, a Tm against your polymerase's buffer, a dose against your protocol. The DE analysis tool in particular is for a quick look at a matrix — use DESeq2 or edgeR for anything you publish.</p>
 <p>If a tool gives a result you believe is wrong, please say so: that is the most useful thing you can send.</p>
 
-<h2>Our mission</h2>
-<p>Xook exists to make everyday bench arithmetic fast, transparent and private. Working scientists lose time, and sometimes experiments, to small calculation errors: a dilution made from the wrong stock concentration, a Ct ratio calculated with the wrong efficiency, a ligation set up by mass instead of by moles. The aim is a free set of tools that show their working, so that you can see not just the answer but how it was reached, and a set of written guides that explain when the method is appropriate and when it is not.</p>
+<h2 id="mission">Built for the Pace, Precision, and Future of Bench Science</h2>
+<p>High-throughput wet-lab research leaves zero margin for mental fatigue or avoidable error. When researchers are racing against biological timepoints, managing back-to-back assays, and coordinating team prep, routine arithmetic and manual transcription shouldn&rsquo;t add cognitive load. Every calculator, protocol builder, and hands-free bench mode in Xook is engineered with open, peer-reviewed methodology&mdash;and structured around standardized liquid-handling semantics, volume guardrails, and error-controlled I/O that bridge manual benchwork directly to open laboratory automation.</p>
+<p>In practice that means tools that show their working, so you can see how an answer was reached and not only the answer, together with written guides that say when a method is appropriate and when it is not.</p>
 
-<h2>Privacy by architecture</h2>
-<p>Xook has no accounts and no database. Every calculation runs in your browser, in JavaScript that you can read, and the sequences, concentrations, Ct values and expression matrices you enter are not transmitted anywhere. The site is a set of static files served by a content network. The few things that do leave your browser &mdash; an advertising request to Google, an optional feedback or contact message that you choose to send, and a single anonymous visit counter &mdash; are described in the <a href="privacy.html">Privacy Policy</a>.</p>
+<h2 id="zero-pii">Zero-PII architecture: 100% client-side</h2>
+<p>Xook has no accounts and no database, and nothing you calculate is uploaded to a server. Every calculation runs in your browser, in JavaScript that you can read, and the sequences, concentrations, Ct values and expression matrices you enter are not transmitted anywhere. The site is a set of static files served by a content network. The few things that do leave your browser &mdash; an advertising request to Google, an optional feedback or contact message that you choose to send, and a single anonymous visit counter &mdash; are described in the <a href="privacy.html">Privacy Policy</a>.</p>
 
-<h2>How formulas are verified</h2>
+<h2 id="verification">Methodological verification</h2>
 <p>Each calculation lives in a plain JavaScript module that is separate from the user interface, so it can be tested on its own. Verification works in four ways:</p>
 <ul>
-  <li><strong>Published equations.</strong> Methods follow standard literature and name it: for example SantaLucia (1998, <em>Proceedings of the National Academy of Sciences</em> 95:1460&ndash;1465) nearest-neighbour thermodynamics for primer Tm, Livak and Schmittgen (2001) and Pfaffl (2001) for relative qPCR quantification, and the Henderson&ndash;Hasselbalch equation for buffers.</li>
+  <li><strong>Published equations.</strong> Methods follow standard literature and name it: for example SantaLucia (1998, <em>Proceedings of the National Academy of Sciences</em> 95:1460&ndash;1465) nearest-neighbour thermodynamics for primer Tm, Livak and Schmittgen (2001) and Pfaffl (2001) for relative qPCR quantification, MIQE reporting guidance (Bustin et al. 2009, <em>Clinical Chemistry</em> 55:611&ndash;622) for qPCR design and reporting, and the Henderson&ndash;Hasselbalch equation for buffers.</li>
   <li><strong>Worked examples.</strong> Tests compare module output with values calculated by hand or taken from published examples.</li>
   <li><strong>Cross-checks against independent software.</strong> Primer Tm is compared with Biopython&rsquo;s <code>Tm_NN</code>, and scripts exported for liquid handlers are run in the vendors&rsquo; own simulators.</li>
   <li><strong>Automated tests on every change.</strong> The suite runs before each release, and the repository history is public.</li>
@@ -46,9 +47,32 @@
 <h2>Use it offline, or run your own copy</h2>
 <p>Chrome and Edge offer an <strong>Install</strong> button in the sidebar; on iPhone and iPad use <strong>Share &rarr; Add to Home Screen</strong>. Installed, Xook opens in its own window and works without a connection. You can also download the repository and open <code>index.html</code> directly — no server needed.</p>
 
-<h2>Licence and citation</h2>
-<p>Xook is released under the MIT licence, so you are free to use, change and redistribute it, including inside your institution.</p>
-<p>If it helps your work, it can be cited: the source is archived on Zenodo under <a href="https://doi.org/10.5281/zenodo.25019876" target="_blank" rel="noopener">doi:10.5281/zenodo.25019876</a>, which points at a fixed version rather than at a repository that keeps changing. A <a href="https://github.com/HIUWAHWONG/Xook/blob/main/CITATION.cff" target="_blank" rel="noopener">citation file</a> in the repository carries the same details, and GitHub’s <em>Cite this repository</em> button turns it into APA or BibTeX.</p>
+<h2 id="open-source">Open source and sustainability</h2>
+<p>Xook is released under the <a href="https://github.com/HIUWAHWONG/Xook/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a>: free to use, change and redistribute, including inside your institution, with no paywalls and no accounts. Running costs are covered by non-intrusive advertising, which sits below the content and never inside a tool, and by voluntary researcher tips on <a href="https://ko-fi.com/xook" target="_blank" rel="noopener">Ko-fi</a>. Tips are optional and unlock nothing. To report an error or ask for a new tool, <a href="https://github.com/HIUWAHWONG/Xook/issues" target="_blank" rel="noopener">open an issue on GitHub</a> or use the <a href="contact.html">contact page</a>.</p>
+
+<h2 id="cite">How to cite Xook</h2>
+<p>If Xook helped your work, please cite it:</p>
+<p class="cite-block" id="xk-cite-text">Xook Lab (2026). Xook: Open-methodology browser-local calculators and protocol tools for molecular and cell biology. https://xook.uk</p>
+<p><button type="button" class="btn" id="xk-cite-copy">Copy Citation</button> <span id="xk-cite-status" role="status" aria-live="polite"></span></p>
+<script>
+(function () {
+  var btn = document.getElementById("xk-cite-copy"), src = document.getElementById("xk-cite-text"), out = document.getElementById("xk-cite-status");
+  if (!btn || !src) return;
+  btn.addEventListener("click", function () {
+    var text = src.textContent.trim();
+    function done(ok) { out.textContent = ok ? "Copied" : "Press Ctrl+C to copy the selected text"; }
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(src);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) { /* no clipboard */ }
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    else fallback();
+  });
+})();
+</script>
+<p>For a fixed, archived version of the source code, cite the Zenodo release (<a href="https://doi.org/10.5281/zenodo.25019876" target="_blank" rel="noopener">doi:10.5281/zenodo.25019876</a>). A <a href="https://github.com/HIUWAHWONG/Xook/blob/main/CITATION.cff" target="_blank" rel="noopener">citation file</a> in the repository carries the same details, and GitHub&rsquo;s <em>Cite this repository</em> button turns it into APA or BibTeX.</p>
 <p class="cite-block">Huang, X. (2026). <em>Xook: free, open-source calculators for the lab bench</em> (version 1.0.1) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.25019876" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.25019876</a></p>
 
 <h2>Where the name comes from</h2>
