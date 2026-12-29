@@ -1,8 +1,12 @@
 # Changelog
 
-## 7.38.0 (2026-12-30)
+## 7.39.0 (2026-12-30)
 
 - [Primer &amp; oligo](#/oligo) and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5&#39;/3&#39; anchors, GC/AT colouring, Raw/3-mer/10-mer grouping, drag-to-annotate labels with length and Tm, and optional auto-tags for primer, digest, CRISPR and coding sequences.
+
+## 7.38.0 (2026-12-29)
+
+- [Plate reader analyzer](#/plate-reader-analyzer) now shows a clickable plate heatmap (96 or 384 wells) with standard, control and unknown rings; click a well to exclude it and the curve, R&sup2; and sample concentrations recalculate while your pasted text stays as it is. [Cell count &amp; seeding](#/cells) gains a tap-count hemocytometer board with a CV warning and a plate layout preview.
 
 ## 7.37.0 (2026-12-29)
 

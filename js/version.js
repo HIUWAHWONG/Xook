@@ -3,14 +3,21 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.38.0";
+  root.XK.version = "7.39.0";
   root.XK.updates = [
     {
-      "version": "7.38.0",
+      "version": "7.39.0",
       "date": "2026-12-30",
       "title": "Primer & oligo",
       "text": "and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5'/3' anchors, GC/AT colouring…",
       "href": "#/oligo"
+    },
+    {
+      "version": "7.38.0",
+      "date": "2026-12-29",
+      "title": "Plate reader analyzer",
+      "text": "now shows a clickable plate heatmap (96 or 384 wells) with standard, control and unknown rings; click a well to exclude it and the curve…",
+      "href": "#/plate-reader-analyzer"
     },
     {
       "version": "7.37.0",
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "now has a one-tap &ldquo;Back to&rdquo; button after any Send to hand-over (for example to Bar Plot); going back restores the open samples…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.34.4",
-      "date": "2026-12-29",
-      "title": "Quick Tour button",
-      "text": "is now a primary blue action labelled Quick Tour (30s) with a play icon, and pulses three times for first-time visitors only.",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["oligo","ligation","centrifuge","solution-dilution"];
+  root.XK.recentTools = ["oligo","plate-reader-analyzer","cells"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
