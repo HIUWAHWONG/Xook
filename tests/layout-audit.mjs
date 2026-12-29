@@ -37,6 +37,9 @@ export const CATEGORIES = {
   void: "Stretched empty column void",
   cell: "Short table cell wraps to several lines",
   hscroll: "Page scrolls horizontally",
+  narrowfield: "Phone: a text or number field squeezed below a usable width",
+  pastcard: "Phone: a control runs past the edge of its card",
+  tabclip: "Phone: a tab strip cuts off its labels instead of wrapping",
 };
 
 /** Runs inside the page. Returns [{cat, detail}]. */
@@ -188,6 +191,32 @@ function inPage(opts) {
     }
     if (wrapped) add("cell", `"${txt}" wraps onto ${wrapped} lines in ${desc(c.closest("table"))}`);
   }
+
+  // 7. phone-only: fields and controls that no longer fit their card, and tab strips that cut their labels
+  if (W < 480) {
+    const skip = ".sheet, table, .dt-wrap, .scroll-x, .table-scroll, [data-scroll], .fcs-table, pre";
+    const FIELDS = "input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]), select, textarea";
+    for (const el of root.querySelectorAll(FIELDS)) {
+      if (!vis(el) || el.closest(skip)) continue;
+      // Usable text width: the box minus its horizontal padding. Under 36px a three-character value no longer fits.
+      const cs = getComputedStyle(el), w = el.getBoundingClientRect().width;
+      const inner = w - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      if (inner < (el.tagName === "SELECT" ? 40 : 36)) add("narrowfield", `${desc(el)} is ${Math.round(w)}px wide (${Math.round(inner)}px of text room)`);
+    }
+    const scrolls = (el, stop) => { for (let p = el.parentElement; p && p !== stop; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === "auto" || o === "scroll") return true; } return false; };
+    for (const el of root.querySelectorAll(FIELDS + ", button, .btn, .input-group, .segmented, .field, img, canvas")) {
+      if (!vis(el) || el.closest(skip)) continue;
+      const card = el.parentElement && el.parentElement.closest(".card, .inputs, .result-card, .fig-side, .fig-main, .ws-panel, .tool-grid");
+      if (!card || scrolls(el, card)) continue;
+      const cr = card.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (r.right > cr.right + 1 || r.left < cr.left - 1) add("pastcard", `${desc(el)} spans ${Math.round(r.left)}-${Math.round(r.right)}px, its card ${Math.round(cr.left)}-${Math.round(cr.right)}px`);
+    }
+    for (const st of root.querySelectorAll("[role=tablist]:not(.pe-tabs), .sd-tabs, .ws-steps, .fcs-modebar, .fcs-wsbar")) {
+      if (!vis(st)) continue;
+      const o = getComputedStyle(st).overflowX;
+      if ((o === "auto" || o === "scroll") && st.scrollWidth > st.clientWidth + 2) add("tabclip", `${desc(st)} scrolls sideways (${st.scrollWidth} > ${st.clientWidth})`);
+    }
+  }
   return out;
 }
 
@@ -197,7 +226,12 @@ export const VIEWPORTS = [
   { name: "ipad-landscape", width: 1024, height: 768 },
   { name: "ipad-portrait", width: 768, height: 1024 },
   { name: "mobile", width: 375, height: 812 },
+  { name: "phone-390", width: 390, height: 844 },
+  { name: "phone-430", width: 430, height: 932 },
 ];
+const PHONE_CATS = ["overlap", "hscroll", "cell", "narrowfield", "pastcard", "tabclip"];
+/** Tab-like controls that swap the visible panel; each one is opened in turn on phones so the states behind tabs are audited too. */
+const TAB_SELECTOR = ".tool-body [role=tab], .sd-tab, .ws-step, .fcs-mode, .fcs-tab";
 
 export async function runAudit({ chromium, executablePath, pages, only, log = () => {} }) {
   const server = createServer(async (req, res) => {
@@ -227,9 +261,21 @@ export async function runAudit({ chromium, executablePath, pages, only, log = ()
           await p.goto(`${base}/${id}-calculator.html`, { waitUntil: "load", timeout: 20000 });
           await p.waitForTimeout(450);
           const found = await p.evaluate(inPage, {});
-          for (const f of found) {
-            if (vp.width < 1440 && !["overlap", "hscroll", "cell"].includes(f.cat)) continue;
-            results.push({ id, vp: vp.name, ...f });
+          const keep = (f) => (vp.width < 480 ? PHONE_CATS.includes(f.cat) : vp.width >= 1440 || ["overlap", "hscroll", "cell"].includes(f.cat));
+          for (const f of found) if (keep(f)) results.push({ id, vp: vp.name, ...f });
+          if (vp.width < 480) {
+            const labels = await p.evaluate((sel) => [...document.querySelectorAll(sel)].filter((b) => b.offsetParent && b.getAttribute("aria-selected") !== "true" && !/(^|\s)(is-active|is-on)(\s|$)/.test(b.className)).map((b) => (b.textContent || "").trim()).filter(Boolean).slice(0, 8), TAB_SELECTOR);
+            const seenTab = new Set(found.map((f) => f.cat + f.detail));
+            for (const label of labels) {
+              try {
+                await p.locator(TAB_SELECTOR).filter({ hasText: label }).first().click({ timeout: 2000 });
+                await p.waitForTimeout(350);
+                for (const f of await p.evaluate(inPage, {})) {
+                  const key = f.cat + f.detail;
+                  if (keep(f) && !seenTab.has(key)) { seenTab.add(key); results.push({ id, vp: vp.name, cat: f.cat, detail: `[tab "${label.slice(0, 24)}"] ${f.detail}` }); }
+                }
+              } catch (e) { /* the tab is not clickable here; the initial state was audited */ }
+            }
           }
         } catch (e) { results.push({ id, vp: vp.name, cat: "hscroll", detail: "did not load: " + String(e).split("\n")[0] }); }
       }

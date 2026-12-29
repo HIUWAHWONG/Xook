@@ -88,7 +88,7 @@
           placeholder: "Paste genes for List " + "ABC"[i] + ", one per line or comma separated" });
         ta.value = st.lists[i];
         const badge = h("span", { class: "upset-pill" });
-        const box = h("div", { class: "tk-box" }, h("div", { style: "display:flex;gap:.5rem;align-items:center;margin-bottom:.4rem" }, name, badge), ta);
+        const box = h("div", { class: "tk-box" }, h("div", { class: "venn-head" }, name, badge), ta);
         name.addEventListener("input", () => { st.names[i] = name.value; save(); });
         ta.addEventListener("input", () => { st.lists[i] = ta.value; save(); });
         return { box, name, ta, badge };

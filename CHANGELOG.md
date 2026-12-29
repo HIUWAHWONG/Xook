@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.35.2 (2026-12-29)
+
+- [Phone fit pass](#/solution-dilution) stops unit selects from swallowing the number field on phones, wraps tab strips instead of cutting labels, shortens the FCS spillover button, keeps Bench Sheet buttons on one line, hides the stray vertical scrollbar on tab bars, and adds phone checks to the layout audit (narrow fields, controls past their card, clipped tab strips at 375, 390 and 430 px).
+
 ## 7.35.1 (2026-12-29)
 
 - [Compact Quick Tour button](#/solution-dilution) is now a small badge-sized pill labelled Quick Tour with a 11px play icon, matching the update capsule beside it.
