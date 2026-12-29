@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FACS Staining Buffer Calculator: PBS, BSA, EDTA | Xook</title>
+  <meta name="description" content="Flow cytometry FACS buffer calculator: grams of BSA or mL of FBS, EDTA and optional sodium azide to make a batch of staining buffer in PBS.">
+  <link rel="canonical" href="https://xook.uk/facs-buffer-calculator">
+  
+  <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
+  <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xook">
+  <meta property="og:title" content="FACS Staining Buffer Calculator: PBS, BSA, EDTA | Xook">
+  <meta property="og:description" content="Flow cytometry FACS buffer calculator: grams of BSA or mL of FBS, EDTA and optional sodium azide to make a batch of staining buffer in PBS.">
+  <meta property="og:url" content="https://xook.uk/facs-buffer-calculator">
+  <meta property="og:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FACS Staining Buffer Calculator: PBS, BSA, EDTA | Xook">
+  <meta name="twitter:description" content="Flow cytometry FACS buffer calculator: grams of BSA or mL of FBS, EDTA and optional sodium azide to make a batch of staining buffer in PBS.">
+  <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xook">
+  <link rel="stylesheet" href="css/app.css?v=bde419fa3a">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"FACS staining buffer calculator (Xook)","url":"https://xook.uk/facs-buffer-calculator","inLanguage":"en","keywords":"facs buffer flow cytometry staining buffer pbs bsa fbs edta sodium azide batch recipe 2% fbs 2 mm edta cell sorting wash","description":"Flow cytometry FACS buffer calculator: grams of BSA or mL of FBS, EDTA and optional sodium azide to make a batch of staining buffer in PBS.","softwareVersion":"7.25.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Masses and volumes for PBS with BSA or FBS, EDTA and optional sodium azide, for a batch of flow cytometry buffer.","Solutions & Cell Culture","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Solutions & Cell Culture","item":"https://xook.uk/#cat-solutions-cell-culture"},{"@type":"ListItem","position":3,"name":"FACS staining buffer calculator","item":"https://xook.uk/facs-buffer-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is in a standard FACS staining buffer?","acceptedAnswer":{"@type":"Answer","text":"PBS without calcium and magnesium, a protein carrier (0.5&ndash;2% BSA or 2% FBS) to block non-specific binding, and 1&ndash;5&nbsp;mM EDTA to reduce clumping. Some recipes add 0.05&ndash;0.1% sodium azide to prevent growth and receptor internalisation during staining."}},{"@type":"Question","name":"Can I use sodium azide when sorting live cells?","acceptedAnswer":{"@type":"Answer","text":"No. Azide is toxic to cells and inhibits their metabolism, so it is for staining and analysis of cells that will not be cultured afterwards. Leave it out of buffers used for sorting."}},{"@type":"Question","name":"BSA or FBS?","acceptedAnswer":{"@type":"Answer","text":"Both work. FBS carries Fc-binding proteins that block some background and is convenient if you already have it; BSA is cheaper, more defined, and avoids bovine IgG that can interfere with some anti-bovine or anti-species secondary antibodies."}},{"@type":"Question","name":"Why filter the buffer?","acceptedAnswer":{"@type":"Answer","text":"Aggregates and particles in the buffer can show up as events and can clog the nozzle of a sorter. A 0.22&nbsp;&micro;m filter removes them and also helps keep the buffer sterile."}}]}]</script>
+  <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
+  <script>if(!location.hash)history.replaceState(null,"","#/facs-buffer");</script>
+</head>
+<body>
+  <!-- GENERATED by scripts/build-pages.mjs from scripts/page-template.html. Edit the template, not this file. -->
+  <div id="app"></div>
+  <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
+
+  <article id="page-info" class="page-info" data-tool="facs-buffer">
+    <h1 class="seo-h1">Flow Cytometry (FACS) Staining Buffer Calculator</h1>
+    <h2>About the FACS staining buffer calculator tool</h2>
+    <p>Masses and volumes for PBS with BSA or FBS, EDTA and optional sodium azide, for a batch of flow cytometry buffer.</p>
+    <h3>Masses and volumes for a batch of staining buffer</h3>
+    <p>Every liquid is its percentage of the batch volume: 2% FBS in 500&nbsp;mL is 10&nbsp;mL. BSA is weighed, and percent w/v means grams per 100&nbsp;mL, so 0.5% BSA in 500&nbsp;mL is 2.5&nbsp;g. A 0.5&nbsp;M EDTA stock at a final c&nbsp;mM goes in at c &divide; 500 of the volume (2&nbsp;mM in 500&nbsp;mL is 2&nbsp;mL), and a 10% sodium azide stock at p% final goes in at p &divide; 10 of the volume. PBS without calcium and magnesium makes up the balance.</p><p>Common recipes are PBS + 2% FBS + 2&nbsp;mM EDTA, or PBS + 0.5% BSA + 2&nbsp;mM EDTA. Sodium azide is optional, and should be left out for live-cell work.</p>
+    <h3>What is in a standard FACS staining buffer?</h3>
+    <p>PBS without calcium and magnesium, a protein carrier (0.5&ndash;2% BSA or 2% FBS) to block non-specific binding, and 1&ndash;5&nbsp;mM EDTA to reduce clumping. Some recipes add 0.05&ndash;0.1% sodium azide to prevent growth and receptor internalisation during staining.</p>
+    <h3>Can I use sodium azide when sorting live cells?</h3>
+    <p>No. Azide is toxic to cells and inhibits their metabolism, so it is for staining and analysis of cells that will not be cultured afterwards. Leave it out of buffers used for sorting.</p>
+    <h3>BSA or FBS?</h3>
+    <p>Both work. FBS carries Fc-binding proteins that block some background and is convenient if you already have it; BSA is cheaper, more defined, and avoids bovine IgG that can interfere with some anti-bovine or anti-species secondary antibodies.</p>
+    <h3>Why filter the buffer?</h3>
+    <p>Aggregates and particles in the buffer can show up as events and can clog the nozzle of a sorter. A 0.22&nbsp;&micro;m filter removes them and also helps keep the buffer sterile.</p>
+    <h2>Making a clean FACS staining buffer</h2>
+    <h3>What each component does</h3>
+    <p>Staining buffer carries cells through washes and antibody incubations. PBS provides isotonic salts and a stable pH. The protein, usually BSA or FBS, coats sticky surfaces and occupies non-specific binding sites, which lowers background. EDTA chelates calcium and magnesium that cells use to adhere to each other and to plastic, which reduces clumps that would block the flow cell. Azide, when used, stops metabolism and so keeps receptors from internalising while you stain; it is never used for cells that must stay alive.</p>
+    <p>The calculator takes the batch size and your chosen recipe and returns grams of BSA or millilitres of FBS, EDTA and azide stock, and the volume of PBS to make up the balance. The default is the common 2% FBS + 2&nbsp;mM EDTA in 500&nbsp;mL.</p>
+    <h3>Preparation</h3>
+    <ol>
+    <li>Pour about 80% of the PBS into a clean bottle. If using BSA, sprinkle the powder onto the surface and let it dissolve without stirring hard, to avoid foam.</li>
+    <li>Add EDTA stock, FBS if used, and azide stock if required (with gloves, and with care for disposal).</li>
+    <li>Bring to the final volume with PBS, mix by inversion, and check the pH is near 7.2&ndash;7.4.</li>
+    <li>Filter through a 0.22&nbsp;&micro;m membrane, label with the recipe and date, and store at 4&nbsp;&deg;C.</li>
+    </ol>
+    <h3>Use at the bench</h3>
+    <p>Keep cells and buffer cold unless the antibody requires otherwise, and wash after each incubation by adding 2&ndash;3 volumes of buffer and spinning at about 300&times;&nbsp;g for 5 minutes. When you analyse the data, compensation controls and fluorescence-minus-one controls matter more than buffer details, so prepare them from the same batch of buffer.</p>
+    <h3>Troubleshooting</h3>
+    <ul>
+    <li><b>Cells clump:</b> raise EDTA to as much as about 5&nbsp;mM, add a little DNase if dead cells release DNA, and filter through a cell strainer before acquisition.</li>
+    <li><b>High background:</b> raise the protein percentage or block Fc receptors before staining.</li>
+    <li><b>Cloudy buffer:</b> microbial growth or protein aggregates; discard and make fresh, especially if azide was left out.</li>
+    <li><b>Sort viability is poor:</b> check that no azide was used and that the buffer is cold and sterile.</li>
+    </ul>
+    <p>These are common formulations, not a validated assay protocol; follow your antibody supplier's instructions where they differ.</p>
+    <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
+    <h2>More solutions &amp; cell culture tools</h2>
+    <p><a href="pfa-fixative-calculator">4% PFA fixative calculator</a> · <a href="acid-base-molarity-calculator">Acid &amp; base molarity</a> · <a href="antibiotics-calculator">Antibiotic stocks</a> · <a href="antibiotic-working-calculator">Antibiotic working dilution</a> · <a href="antibody-calculator">Antibody dilution</a> · <a href="timers-calculator">Bench timers</a> · <a href="buffer-ph-calculator">Buffer pH &amp; recipe</a> · <a href="buffers-calculator">Buffer recipes</a> · <a href="cells-calculator">Cell count &amp; seeding</a> · <a href="centrifuge-calculator">Centrifuge speed</a> · <a href="cfu-calculator">CFU/mL</a> · <a href="complete-media-calculator">Complete media calculator</a> · <a href="detergent-stock-calculator">Detergent stock calculator</a> · <a href="doubling-calculator">Doubling time &amp; passage</a> · <a href="maintenance-calculator">Equipment schedule</a> · <a href="boxes-calculator">Freezer box map</a> · <a href="freezing-medium-calculator">Freezing medium calculator</a> · <a href="lb-agar-plates-calculator">LB agar plates calculator</a> · <a href="molecular-weight-calculator">Molecular weight</a> · <a href="percent-molarity-calculator">Percent ↔ molarity</a> · <a href="plate-calculator">Plate layout</a> · <a href="inventory-calculator">Reagent inventory</a> · <a href="ripa-lysis-calculator">RIPA lysis buffer calculator</a> · <a href="rotor-k-calculator">Rotor k-factor &amp; spin time</a> · <a href="solution-dilution-calculator">Solution &amp; Dilution Suite</a> · <a href="tally-counter-calculator">Tally counter</a> · <a href="transfection-mix-calculator">Transfection mix</a> · <a href="labels-calculator">Tube labels &amp; QR</a></p>
+    <h2>Often used with</h2>
+    <p><a href="fcs-viewer-calculator">FCS flow cytometry analyzer</a> · <a href="flow-panel-calculator">Panel &amp; Spillover</a> · <a href="pfa-fixative-calculator">4% PFA fixative calculator</a> · <a href="solution-dilution-calculator">Solution &amp; Dilution Suite</a></p>
+  </article>
+
+  <!-- The page source's own footer, for crawlers that run no script. The app removes it and draws its own. -->
+  <footer id="static-footer" class="site-footer">
+    <span>Xook &middot; free and open source (MIT) &middot; &copy; 2026 Xook Lab</span>
+    <nav aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+      <a class="support-link" href="https://ko-fi.com/xook" target="_blank" rel="noopener noreferrer" title="Support Xook Development">Support Xook on Ko-fi</a>
+      <a href="https://github.com/HIUWAHWONG/Xook" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div class="site-compliance">
+      <span class="zero-pii-note">Zero-PII Policy: Your inputs, sequences, and files never leave your browser. We count only anonymous aggregate button clicks (e.g., recipe exports) with no cookies or IP tracking to guide tool improvements.</span>
+      <span>Research Use Only (RUO) &middot; Not for clinical diagnostic procedures.</span>
+      <nav aria-label="Compliance">
+        <a href="privacy.html">Privacy (100% Browser-Local)</a>
+        <a href="about.html#editorial-policy">Methodology &amp; Benchmarks</a>
+        <a href="mailto:contact@xook.uk?subject=Lab%20%2F%20Enterprise%20inquiry">Lab / Enterprise Inquiries</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
+  <script src="js/version.js?v=bde419fa3a"></script>
+  <script src="js/lib/units.js?v=bde419fa3a"></script>
+  <script src="js/lib/legacy-keys.js?v=bde419fa3a"></script>
+  <script src="js/lib/bench-bom.js?v=bde419fa3a"></script>
+  <script src="js/lib/bench-cards.js?v=bde419fa3a"></script>
+  <script src="js/lib/bench-log.js?v=bde419fa3a"></script>
+  <script src="js/lib/bench-mode.js?v=bde419fa3a"></script>
+  <script src="js/lib/bench.js?v=bde419fa3a"></script>
+  <script src="js/lib/command-palette.js?v=bde419fa3a"></script>
+  <script src="js/lib/continue-flow.js?v=bde419fa3a"></script>
+  <script src="js/lib/demo-profile.js?v=bde419fa3a"></script>
+  <script src="js/lib/embed.js?v=bde419fa3a"></script>
+  <script src="js/lib/feedback.js?v=bde419fa3a"></script>
+  <script src="js/lib/figure-standard.js?v=bde419fa3a"></script>
+  <script src="js/lib/guardrail-ui.js?v=bde419fa3a"></script>
+  <script src="js/lib/guardrails.js?v=bde419fa3a"></script>
+  <script src="js/lib/guided-tour.js?v=bde419fa3a"></script>
+  <script src="js/lib/lab-auth-ui.js?v=bde419fa3a"></script>
+  <script src="js/lib/lab-auth.js?v=bde419fa3a"></script>
+  <script src="js/lib/lab-memory-ui.js?v=bde419fa3a"></script>
+  <script src="js/lib/lab-memory.js?v=bde419fa3a"></script>
+  <script src="js/lib/labdata.js?v=bde419fa3a"></script>
+  <script src="js/lib/method-strip.js?v=bde419fa3a"></script>
+  <script src="js/lib/methods-cite.js?v=bde419fa3a"></script>
+  <script src="js/lib/nucleic.js?v=bde419fa3a"></script>
+  <script src="js/lib/onboarding.js?v=bde419fa3a"></script>
+  <script src="js/lib/pipe-payloads.js?v=bde419fa3a"></script>
+  <script src="js/lib/pipe-units.js?v=bde419fa3a"></script>
+  <script src="js/lib/pipe.js?v=bde419fa3a"></script>
+  <script src="js/lib/plate.js?v=bde419fa3a"></script>
+  <script src="js/lib/qr.js?v=bde419fa3a"></script>
+  <script src="js/lib/quick-guide.js?v=bde419fa3a"></script>
+  <script src="js/lib/samples.js?v=bde419fa3a"></script>
+  <script src="js/lib/seq.js?v=bde419fa3a"></script>
+  <script src="js/lib/session-draft.js?v=bde419fa3a"></script>
+  <script src="js/lib/share.js?v=bde419fa3a"></script>
+  <script src="js/lib/site-config.js?v=bde419fa3a"></script>
+  <script src="js/lib/solutions.js?v=bde419fa3a"></script>
+  <script src="js/lib/star-counts.js?v=bde419fa3a"></script>
+  <script src="js/lib/telemetry.js?v=bde419fa3a"></script>
+  <script src="js/lib/testimonials.js?v=bde419fa3a"></script>
+  <script src="js/lib/tour-content.js?v=bde419fa3a"></script>
+  <script src="js/lib/tube-ux.js?v=bde419fa3a"></script>
+  <script src="js/lib/tubes.js?v=bde419fa3a"></script>
+  <script src="js/lib/workbenches.js?v=bde419fa3a"></script>
+  <script src="js/lib/workflows.js?v=bde419fa3a"></script>
+  <script src="js/lib/xook-pipeline.js?v=bde419fa3a"></script>
+  <script src="js/ui.js?v=bde419fa3a"></script>
+  <script src="js/icons.js?v=bde419fa3a"></script>
+  <script src="js/ads.js?v=bde419fa3a"></script>
+  <script src="js/store.js?v=bde419fa3a"></script>
+  <script src="js/tools-manifest.js?v=bde419fa3a"></script>
+
+  <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
+  <script src="js/lib/solution-calc.js?v=bde419fa3a"></script>
+  <script src="js/tools/facs-buffer.js?v=bde419fa3a"></script>
+
+  <script src="js/app.js?v=bde419fa3a"></script>
+</body>
+</html>
