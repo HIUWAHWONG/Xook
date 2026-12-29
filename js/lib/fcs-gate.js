@@ -20,14 +20,71 @@
   // near-zero compensated values stay visible, and logarithmic for x much larger than c. The cofactor c
   // sets where the change happens (150 is a common starting point for fluorescence). Display only: MFI and
   // gate membership statistics use the transformed value only when the gate was drawn on that axis.
-  const KINDS = ["linear", "log10", "asinh"];
+  const KINDS = ["linear", "log10", "asinh", "biex"];
+
+  // ---- biexponential display scale (Parks et al. 2006; Moore & Parks 2012) ----
+  // S(x) = a e^{b x} - c e^{-d x} + f on x in [0, 1]: S(1) = T (top of scale), S(x1) = 0, linear through zero
+  // and logarithmic above it. M = displayed decades, W = decades given to the negative range (Neg-Width),
+  // A = 0 extra negative decades. The parameter d solves 2 (ln d - ln b) + w (b + d) = 0 (bisection). The
+  // inverse is read from a fine table, so a transformed value costs one binary search and no iteration.
+  // Display only: statistics are always computed on the linear values.
+  const BIEX_T = 262144, BIEX_M = 4.5;
+  const biexCache = new Map();
+  function biexModel(W) {
+    const wDec = Math.min(2, Math.max(0.05, W > 0 ? W : 0.5)), key = wDec.toFixed(4);
+    let m = biexCache.get(key);
+    if (m) return m;
+    const w = wDec / BIEX_M, b = BIEX_M * Math.LN10, x1 = w, x0 = 2 * w;
+    let lo = 0, hi = b;
+    for (let i = 0; i < 80; i++) { const d = (lo + hi) / 2; if (2 * (Math.log(d) - Math.log(b)) + w * (b + d) < 0) lo = d; else hi = d; }
+    const d = (lo + hi) / 2, ca = Math.exp(x0 * (b + d)), mfa = Math.exp(b * x1) - ca / Math.exp(d * x1);
+    const a = BIEX_T / ((Math.exp(b) - mfa) - ca / Math.exp(d)), c = ca * a, f = -mfa * a;
+    const S = (x) => a * Math.exp(b * x) - c * Math.exp(-d * x) + f;
+    const N = 8192, xMin = -1.2, xMax = 1.15, xs = new Float64Array(N + 1), vs = new Float64Array(N + 1);
+    for (let i = 0; i <= N; i++) { xs[i] = xMin + (xMax - xMin) * i / N; vs[i] = S(xs[i]); }
+    m = { W: wDec, w, x1, S, xs, vs, N };
+    if (biexCache.size > 64) biexCache.clear();
+    biexCache.set(key, m);
+    return m;
+  }
+  /** Position on the display axis (zero maps to 0, the top of scale to M - W) for a linear value. */
+  function biexForward(W) {
+    const m = biexModel(W), { xs, vs, N } = m, k = BIEX_M;
+    return (v) => {
+      if (!(v === v)) return NaN;
+      if (v <= vs[0]) return (xs[0] - m.x1) * k;
+      if (v >= vs[N]) return (xs[N] - m.x1) * k;
+      let lo = 0, hi = N;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (vs[mid] <= v) lo = mid; else hi = mid; }
+      const t = (v - vs[lo]) / (vs[hi] - vs[lo]);
+      return (xs[lo] + t * (xs[hi] - xs[lo]) - m.x1) * k;
+    };
+  }
+  function biexInverse(W) { const m = biexModel(W); return (p) => m.S(p / BIEX_M + m.x1); }
+  /**
+   * Data-driven negative width: W = (M - log10(T / |r|)) / 2, with r the 5th percentile of the negative values
+   * (Parks et al. 2006). Fewer than 10 negatives, or r so small that W would be below zero, give the defaults
+   * documented in the interface (0.5 with no negatives, otherwise the bound 0.05); the result is limited to [0.05, 2].
+   */
+  function estimateNegWidth(col, mask) {
+    const neg = [];
+    for (let i = 0; i < col.length; i++) if ((!mask || mask[i]) && col[i] < 0) neg.push(col[i]);
+    if (neg.length < 10) return { W: 0.5, r: NaN, n: neg.length, auto: false };
+    neg.sort((x, y) => x - y);
+    const r = neg[Math.min(neg.length - 1, Math.floor(0.05 * (neg.length - 1)))];
+    const W = (BIEX_M - Math.log10(BIEX_T / Math.abs(r))) / 2;
+    return { W: Math.min(2, Math.max(0.05, +W.toFixed(3))), r, n: neg.length, auto: true };
+  }
+  const sigKind = (k) => k === "asinh" || k === "biex";
   function transformFn(kind, cofactor) {
+    if (kind === "biex") return biexForward(cofactor);
     const cof = cofactor > 0 ? cofactor : DEFAULT_COFACTOR;
     if (kind === "log10") return (x) => (x > 1 ? Math.log10(x) : 0);
     if (kind === "asinh") return (x) => Math.asinh(x / cof);
     return (x) => x;
   }
   function inverseFn(kind, cofactor) {
+    if (kind === "biex") return biexInverse(cofactor);
     const cof = cofactor > 0 ? cofactor : DEFAULT_COFACTOR;
     if (kind === "log10") return (v) => Math.pow(10, v);
     if (kind === "asinh") return (v) => cof * Math.sinh(v);
@@ -47,18 +104,18 @@
       }
       return out;
     }
-    if (kind === "asinh" && lo < 0) {
+    if (sigKind(kind) && lo < 0) {
       for (let k = 5; k >= 2; k--) { const raw = -Math.pow(10, k), pos = f(raw); if (pos >= lo && pos <= hi) out.push({ raw, pos, major: true, sign: -1, exp: k }); }
     }
-    if (kind === "asinh" && lo <= 0 && hi >= 0) out.push({ raw: 0, pos: 0, major: true, zero: true, text: "0" });
-    const first = kind === "asinh" ? 2 : 0;
+    if (sigKind(kind) && lo <= 0 && hi >= 0) out.push({ raw: 0, pos: 0, major: true, zero: true, text: "0" });
+    const first = sigKind(kind) ? 2 : 0;
     for (let k = first; k <= 7; k++) {
       const raw = Math.pow(10, k), pos = f(raw);
       if (pos >= lo - 1e-9 && pos <= hi + 1e-9) out.push({ raw, pos, major: true, sign: 1, exp: k });
     }
     // Minor ticks: 2..9 x each decade, kept off the labelled ones.
     const minors = [];
-    for (let k = (kind === "asinh" ? 2 : 0); k <= 7; k++) for (let m = 2; m <= 9; m++) {
+    for (let k = (sigKind(kind) ? 2 : 0); k <= 7; k++) for (let m = 2; m <= 9; m++) {
       const raw = m * Math.pow(10, k), pos = f(raw);
       if (pos > lo && pos < hi) minors.push({ raw, pos, major: false });
     }
@@ -125,9 +182,9 @@
     }
     const hiRaw = Math.max(rangeHint > 0 ? Math.min(rangeHint, top * 4) : 0, top * 1.1, 10);
     const hi = f(hiRaw);
-    let lo = kind === "asinh" ? Math.min(f(bottom), 0) : 0;
-    if (kind === "asinh") lo = Math.max(lo, f(-1e4));
-    if (kind === "asinh" && lo > -0.35) lo = -0.35;
+    let lo = sigKind(kind) ? Math.min(f(bottom), 0) : 0;
+    if (sigKind(kind)) lo = Math.max(lo, f(-1e4));
+    if (sigKind(kind) && lo > -0.35) lo = -0.35;
     return [lo, hi];
   }
 
@@ -328,6 +385,62 @@
     return (a.median - b.median) / (2 * b.rsd);
   }
 
+  // % Parent divides by the gate's parent, % Root by every acquired event of the sample (the root of the tree), so the
+  // two answer different questions (Maecker and Trotter 2006). A count n carries a Poisson CV of 100 / sqrt(n) %, and a
+  // parent population under LOW_EVENTS events gives a % Parent too uncertain to interpret closely.
+  const LOW_EVENTS = 100;
+  const poissonCV = (n) => (n > 0 ? 100 / Math.sqrt(n) : NaN);
+  /** "CD4+ / Live / Singlets": the gate first, then its ancestors up to the first gate drawn on all events. */
+  function gatePath(gates, id) {
+    const byId = new Map(gates.map((g) => [g.id, g]));
+    const names = [];
+    for (let g = byId.get(id), d = 0; g && d < 64; g = byId.get(g.parent), d++) names.push(g.name);
+    return names.join(" / ");
+  }
+  /**
+   * Pivot batch rows into a grouped table: one row per gate and metric, one column per FCS sample, samples side by side
+   * under their condition (group). `rows` are tubeRows output of every sample (the "All events" rows are skipped),
+   * `groupOf(sampleName)` gives the condition, `order` the sample order. Stain Index exists for 1D interval gates only,
+   * so other cells stay empty. Returns {groups, samples, metrics, table} with table = [[label, v1, v2, ...], ...].
+   */
+  const GROUPED_METRICS = [["% Parent", "pctParent"], ["% Root", "pctRoot"], ["Count", "events"], ["gMFI", "gmean"], ["Stain Index", "si"]];
+  function groupedWide(rows, groupOf, order) {
+    const samples = (order && order.length ? order : [...new Set(rows.map((r) => r.sample))]).filter((n) => rows.some((r) => r.sample === n));
+    const gOf = (n) => (groupOf ? groupOf(n) : n);
+    const groups = [];
+    samples.forEach((n) => { const g = gOf(n); if (groups.indexOf(g) < 0) groups.push(g); });
+    // Samples are ordered by condition so that replicates of one condition sit next to each other.
+    const sorted = [];
+    groups.forEach((g) => samples.forEach((n) => { if (gOf(n) === g) sorted.push(n); }));
+    const gateKeys = [];
+    rows.forEach((r) => { if (r.gate !== "All events" && gateKeys.indexOf(r.path || r.gate) < 0) gateKeys.push(r.path || r.gate); });
+    const table = [];
+    for (const gk of gateKeys) {
+      for (const [label, key] of GROUPED_METRICS) {
+        const line = [gk, label];
+        let any = false;
+        for (const n of sorted) {
+          const r = rows.find((q) => q.sample === n && (q.path || q.gate) === gk && q.ok !== false);
+          const v = r ? r[key] : NaN;
+          if (isFinite(v)) any = true;
+          line.push(isFinite(v) ? +(+v).toFixed(key === "events" ? 0 : 4) : "");
+        }
+        if (any) table.push(line);
+      }
+    }
+    return { groups, samples: sorted, groupOfSample: sorted.map(gOf), metrics: GROUPED_METRICS.map((m) => m[0]), table };
+  }
+  /** The grouped pivot as CSV: a metadata block of key,value lines, a blank line, a condition row, a sample row, then the data. */
+  function groupedWideCSV(wide, meta) {
+    const lines = [];
+    (meta || []).forEach((m) => lines.push([m[0], m[1]].map(csvCell).join(",")));
+    if (lines.length) lines.push("");
+    lines.push(["Gate path", "Metric"].concat(wide.groupOfSample).map(csvCell).join(","));
+    lines.push(["", "Sample"].concat(wide.samples).map(csvCell).join(","));
+    wide.table.forEach((r) => lines.push(r.map(csvCell).join(",")));
+    return lines.join("\n") + "\n";
+  }
+
   /**
    * Batch rows for one tube: one per gate, plus the "All events" root. mfiChannel: dataset channel index
    * (or -1). Returns [{gate, events, pctParent, pctTotal, mean, median, cv, gmean, rcv, si}]. `si` is set only
@@ -335,11 +448,12 @@
    */
   function tubeRows(tubeName, gates, columns, channels, count, mfiChannel) {
     const masks = gateMasks(gates, columns, channels, count);
+    const pathOf = (id) => gatePath(gates, id);
     const col = mfiChannel >= 0 ? columns[mfiChannel] : null;
     const rows = [];
     const stat = (mask) => (col ? channelStats(col, mask) : { mean: NaN, median: NaN, cv: NaN, gmean: NaN, rcv: NaN, rsd: NaN });
     const allStat = stat(null);
-    rows.push({ sample: tubeName, gate: "All events", events: count, pctParent: 100, pctTotal: 100, mean: allStat.mean, median: allStat.median, cv: allStat.cv, gmean: allStat.gmean, rcv: allStat.rcv, rsd: allStat.rsd, si: NaN });
+    rows.push({ sample: tubeName, gate: "All events", path: "All events", parentCount: count, pctRoot: 100, poissonCV: poissonCV(count), lowEvents: count < LOW_EVENTS, events: count, pctParent: 100, pctTotal: 100, mean: allStat.mean, median: allStat.median, cv: allStat.cv, gmean: allStat.gmean, rcv: allStat.rcv, rsd: allStat.rsd, si: NaN });
     for (const g of gates) {
       const m = masks.get(g.id), s = stat(m.mask);
       let si = NaN;
@@ -348,7 +462,8 @@
         const pm = g.parent && masks.get(g.parent) ? masks.get(g.parent).mask : null;
         if (xi >= 0) si = stainIndex(columns[xi], m.mask, pm);
       }
-      rows.push({ sample: tubeName, gate: g.name, id: g.id, events: m.count,
+      rows.push({ sample: tubeName, gate: g.name, id: g.id, path: pathOf(g.id), events: m.count,
+        parentCount: m.parentCount, pctRoot: count ? (m.count / count) * 100 : NaN, poissonCV: poissonCV(m.count), lowEvents: m.parentCount < LOW_EVENTS,
         pctParent: m.parentCount ? (m.count / m.parentCount) * 100 : NaN,
         pctTotal: count ? (m.count / count) * 100 : NaN, mean: s.mean, median: s.median, cv: s.cv, gmean: s.gmean, rcv: s.rcv, rsd: s.rsd, si, ok: m.ok });
     }
@@ -780,9 +895,9 @@
   // ---- batch statistics as CSV ----
   const csvCell = (v) => { const s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   function batchCSV(rows, channelLabel) {
-    const head = ["Sample", "Gate", "Events", "% Parent", "% Total", "Mean MFI", "Median MFI", "Geometric mean MFI", "CV%", "Robust CV%", "rSD", "Stain Index"];
+    const head = ["Sample", "Gate", "Gate path", "Events", "Parent events", "% Parent", "% Root", "Poisson CV% of count", "Mean MFI", "Median MFI", "Geometric mean MFI", "CV%", "Robust CV%", "rSD", "Stain Index"];
     const f = (v, d) => (isFinite(v) ? String(+v.toFixed(d)) : "");
-    const lines = [head.join(",")].concat(rows.map((r) => [r.sample, r.gate, r.events, f(r.pctParent, 3), f(r.pctTotal, 3), f(r.mean, 2), f(r.median, 2), f(r.gmean, 2), f(r.cv, 2), f(r.rcv, 2), f(r.rsd, 2), f(r.si, 3)].map(csvCell).join(",")));
+    const lines = [head.join(",")].concat(rows.map((r) => [r.sample, r.gate, r.path || r.gate, r.events, r.parentCount, f(r.pctParent, 3), f(r.pctRoot != null ? r.pctRoot : r.pctTotal, 3), f(r.poissonCV, 2), f(r.mean, 2), f(r.median, 2), f(r.gmean, 2), f(r.cv, 2), f(r.rcv, 2), f(r.rsd, 2), f(r.si, 3)].map(csvCell).join(",")));
     if (channelLabel) lines.push("", csvCell("MFI channel: " + channelLabel));
     return lines.join("\n") + "\n";
   }
@@ -1651,7 +1766,7 @@
     return out.join("\n") + "\n";
   }
 
-  XK.fcsGate = { groupSummary, groupSummaryCSV, medianOf, DEFAULT_COFACTOR, SUBSAMPLE_ABOVE, KINDS, transformFn, inverseFn, axisTicks, axisView, fmtLinear, quantile, sortedValues,
+  XK.fcsGate = { groupSummary, groupSummaryCSV, medianOf, DEFAULT_COFACTOR, SUBSAMPLE_ABOVE, KINDS, LOW_EVENTS, poissonCV, gatePath, groupedWide, groupedWideCSV, GROUPED_METRICS, transformFn, inverseFn, estimateNegWidth, BIEX_T, BIEX_M, axisTicks, axisView, fmtLinear, quantile, sortedValues,
     subsampleIndices, pointInPolygon, applyGate, gateMasks, booleanOp, boolLabel, BOOL_OPS, NOT_OP, channelStats, robustScale, stainIndex, tubeRows, breadcrumb, starterGates, suggestTimeGate, densityGrid, kdeGrid, contourRings, CONTOUR_LEVELS, ridgeOffsets,
     contourSegments, histogram, autoThreshold, spilloverFromSingleStains, spilloverSpreadingMatrix, ssmCSV, mapTemplate, compToJSON, compFromJSON, templateToJSON, templateFromJSON, templateParse,
     batchCSV, simulateTube, demoDatasets, TEMPLATE_SCHEMA, COMP_SCHEMA,

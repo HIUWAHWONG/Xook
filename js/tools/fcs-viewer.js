@@ -52,7 +52,7 @@
         tab: "plot", selGate: null, ptSize: 2, showLabels: true,
         fit: { mode: "off", chan: "", g1: "", gens: 8, p0Tube: "auto", p0: "", af: "" },
         align: { enabled: false, method: "linear", nq: 101, model: null, key: 0, note: "" },
-        overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: true, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "leiden", resolution: 0.5, traj: { root: 0, off: {}, marks: null } },
+        negW: {}, overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: true, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "leiden", resolution: 0.5, traj: { root: 0, off: {}, marks: null } },
       };
       let svgEl = null, lastRows = [], statsStamp = 0;
       const cache = new Map();   // tube id -> {key, columns}
@@ -68,7 +68,24 @@
       const defaultKind = (c) => (c.isScatter || c.isTime || c.synthetic ? "linear" : "asinh");
       const kindOf = (c) => state.kind[c.name] || defaultKind(c);
       const cofOf = (c) => state.cof[c.name] > 0 ? state.cof[c.name] : state.globalCof;
-      const spec = (c) => ({ kind: kindOf(c), cof: cofOf(c) });
+      // Biexponential axes: Neg-Width W (decades) is estimated per channel from the 5th percentile of its negative values
+      // (Parks et al. 2006) until the user moves the slider. Display only; every statistic uses the linear values.
+      const negAuto = new Map();
+      const negAutoOf = (c) => {
+        const t = activeTube() || state.tubes[0];
+        if (!t || !c) return { W: 0.5, auto: false, n: 0, r: NaN };
+        const key = t.id + "|" + c.name + "|" + (state.comp ? 1 : 0);
+        let e = negAuto.get(key);
+        if (!e) {
+          const i = chanIndex(t.ds, c.name);
+          e = i >= 0 ? G.estimateNegWidth(columnsOf(t).columns[i], null) : { W: 0.5, auto: false, n: 0, r: NaN };
+          if (negAuto.size > 400) negAuto.clear();
+          negAuto.set(key, e);
+        }
+        return e;
+      };
+      const negWOf = (c) => state.negW[c.name] > 0 ? state.negW[c.name] : negAutoOf(c).W;
+      const spec = (c) => { const k = kindOf(c); return { kind: k, cof: k === "biex" ? negWOf(c) : cofOf(c) }; };
 
       // ---------- columns (raw or compensated) per tube ----------
       function compMatrix(t) {
@@ -275,6 +292,7 @@
       const ySel = sel("", [], () => { state.yName = ySel.value; syncKinds(); redraw(); });
       const modeSel = sel("pseudocolor", [{ value: "pseudocolor", label: "Pseudocolor" }, { value: "contour", label: "Contour + outliers" }, { value: "filled", label: "Filled density" }, { value: "zebra", label: "Zebra" }, { value: "kde", label: "KDE" }, { value: "hist", label: "Overlaid histogram (all FCS samples)" }, { value: "cdf", label: "Cumulative distribution (CDF)" }, { value: "kinetics", label: "Time kinetics (median vs time)" }], () => { state.mode = modeSel.value; redraw(); });
       const layoutSel = sel("overlap", [{ value: "overlap", label: "Overlapped" }, { value: "stagger", label: "Staggered offset" }], () => { state.layout = layoutSel.value; redraw(); });
+      const stagSlider = F.slider("Staggered offset", { min: 0.2, max: 1.2, step: 0.05, value: 0.62, format: (v) => Math.round(v * 100) + "% of peak", onChange: (v) => { state.stagStep = v; draw(); } });
       const layoutField = F.field("Histogram layout", layoutSel);
       // ---------- plot-type pills with mini icons ----------
       const ICON = {
@@ -350,7 +368,7 @@
       });
       quickSeg.appendChild(styleMore);
       const bgQuick = F.checkbox("Backgate Overlay (all gates)", false, (e) => { state.gates.forEach((q) => { if (q.type !== "bool") q.backgate = e.target.checked; }); renderGateList(); redraw(); });
-      const KIND_OPTS = [{ value: "linear", label: "Lin" }, { value: "log10", label: "Log" }, { value: "asinh", label: "asinh" }];
+      const KIND_OPTS = [{ value: "linear", label: "Lin" }, { value: "log10", label: "Log" }, { value: "asinh", label: "asinh" }, { value: "biex", label: "Biexp" }];
       const xKind = sel("asinh", KIND_OPTS, () => { const c = chanOf(state.xName); if (c) state.kind[c.name] = xKind.value; redraw(); });
       const yKind = sel("asinh", KIND_OPTS, () => { const c = chanOf(state.yName); if (c) state.kind[c.name] = yKind.value; redraw(); });
       const numIn = (value, ph, fn) => { const i = F.textInput(value, ph, fn); i.inputMode = "decimal"; return i; };
@@ -681,8 +699,8 @@
         if (g.type === "bool") { state.selGate = id; state.tab = "gates"; applyTab(); renderGateList(); updateDeleteBtn(); return; }
         state.activeGate = g.parent || null;
         const cx = chanOf(g.x), cy = g.y ? chanOf(g.y) : null;
-        if (cx) { state.xName = cx.name; if (g.tx) { state.kind[cx.name] = g.tx.kind; if (g.tx.kind === "asinh" && g.tx.cof > 0) state.cof[cx.name] = g.tx.cof; } }
-        if (cy) { state.yName = cy.name; if (g.ty) { state.kind[cy.name] = g.ty.kind; if (g.ty.kind === "asinh" && g.ty.cof > 0) state.cof[cy.name] = g.ty.cof; } }
+        if (cx) { state.xName = cx.name; if (g.tx) { state.kind[cx.name] = g.tx.kind; if (g.tx.kind === "asinh" && g.tx.cof > 0) state.cof[cx.name] = g.tx.cof; if (g.tx.kind === "biex" && g.tx.cof > 0) state.negW[cx.name] = g.tx.cof; } }
+        if (cy) { state.yName = cy.name; if (g.ty) { state.kind[cy.name] = g.ty.kind; if (g.ty.kind === "asinh" && g.ty.cof > 0) state.cof[cy.name] = g.ty.cof; if (g.ty.kind === "biex" && g.ty.cof > 0) state.negW[cy.name] = g.ty.cof; } }
         const oneD = g.type === "interval" || g.type === "time";
         if (oneD && !is1D(state.mode)) { state.mode = "hist"; modeSel.value = "hist"; }
         if (!oneD && is1D(state.mode)) { state.mode = "pseudocolor"; modeSel.value = "pseudocolor"; }
@@ -1019,8 +1037,21 @@
         invalidate();
         draw(); renderCrumbs(); renderStats(); renderSteps(); updateGatePcts(); histCommit();
       }
+      // ---------- FCS Integrity Guard: a warning badge whenever the reader had to repair a file ----------
+      const integrityEl = h("div", { class: "fcs-loaded-only", "aria-live": "polite" });
+      function renderIntegrity() {
+        integrityEl.textContent = "";
+        const items = [];
+        state.tubes.forEach((t) => (t.ds.repairs || []).forEach((m) => items.push(t.name + ": " + m)));
+        if (!items.length) { integrityEl.hidden = true; return; }
+        integrityEl.hidden = false;
+        integrityEl.appendChild(h("div", { class: "fcs-integrity", role: "status" },
+          XK.ui.glyph("info", 14), h("b", null, "FCS Integrity Guard: " + items.length + " auto-repair" + (items.length === 1 ? "" : "s")),
+          h("span", null, "The file was read after fixing the items below. Verify the compensation matrix and channel names before you rely on the numbers."),
+          h("ul", null, items.slice(0, 12).map((m) => h("li", null, m)), items.length > 12 ? h("li", null, "and " + (items.length - 12) + " more") : null)));
+      }
       function refreshAll() {
-        renderStrip(); renderTubeCard(); renderComp(); renderGateList(); renderCrumbs(); draw(); renderStats();
+        renderIntegrity(); renderStrip(); renderTubeCard(); renderComp(); renderGateList(); renderCrumbs(); draw(); renderStats();
         renderSteps(); updateBadge(); updateDeleteBtn(); updateAnomaly(); renderThrBar(); syncCompBar(); updateNav(); histCommit();
       }
 
@@ -1042,7 +1073,7 @@
         if (state.tab === "cluster") { drawCluster(); return; }
         if (state.fit.mode !== "off") { drawFit(t); return; }
         const cols = columnsOf(t).columns;
-        layoutField.hidden = true;
+        layoutField.hidden = true; stagSlider.el.hidden = true;
         syncPills();
         cmpField.hidden = is1D(state.mode) || state.mode === "kinetics";
         if (state.mode === "kinetics" && !t.ds.channels.some((c) => c.isTime)) {
@@ -1078,8 +1109,9 @@
             hs.push({ q, i, hist });
           });
           const stag = !cdf && state.layout === "stagger" && hs.length > 1;
+          stagSlider.el.hidden = !stag;
           const top = Math.max.apply(null, hs.map((o) => Math.max.apply(null, Array.from(o.hist)))) || 1;
-          const step = top * 0.62, offs = hs.map((o, k) => (stag ? k * step : 0));
+          const step = top * (state.stagStep > 0 ? state.stagStep : 0.62), offs = hs.map((o, k) => (stag ? k * step : 0));
           view.ay = { lo: 0, hi: stag ? top * 1.08 + step * (hs.length - 1) : top * 1.08 };
           view.Y = (v) => M.t + PH - (v / view.ay.hi) * PH;
           const order = stag ? hs.map((o, k) => k).reverse() : hs.map((o, k) => k);
@@ -1295,7 +1327,7 @@
 
       /** True when gate q is a child of the shown population and lives on the axes (and scales) now plotted. */
       function gateShown(q, cx, cy) {
-        const same = (a, b) => a && b && a.kind === b.kind && (a.kind !== "asinh" || Math.abs(a.cof - b.cof) < 1e-9);
+        const same = (a, b) => a && b && a.kind === b.kind && (a.kind !== "asinh" && a.kind !== "biex" || Math.abs(a.cof - b.cof) < 1e-9);
         if ((q.parent || null) !== (state.activeGate || null)) return false;
         if (q.x !== cx.name || view.kinetics) return false;
         if (view.hist) { if (q.type !== "interval" && q.type !== "time") return false; }
@@ -2427,20 +2459,20 @@
         const rows = lastRows;
         statsHost.appendChild(h("div", { class: "fcs-stats-head" }, h("h3", null, "Batch statistics ", tipOf("MFI channel: " + (mfiC ? mfiC.label : "none") + (state.comp ? " (compensated where a matrix applies)" : " (uncompensated)") + ". Every event is counted; the plot subsample is not used here.")),
           h("label", { class: "fcs-stats-mfi" }, h("span", null, "MFI channel"), mfiSel)));
-        const head = ["Sample", "Gate", "Events", "% Parent", "% Total", "Mean MFI", "Median MFI", "gMFI", "CV%", "rCV%", "rSD", "Stain Index"];
+        const head = ["Sample", "Gate", "Events", "% Parent", "% Root", "Mean MFI", "Median MFI", "gMFI", "CV%", "rCV%", "rSD", "Stain Index"];
         const gateType = (r) => { const g = state.gates.find((q) => q.id === r.id); return g ? g.type : ""; };
         statsHost.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-table" },
           h("thead", null, h("tr", null, head.map((c) => h("th", null, c)))),
           h("tbody", null, rows.map((r) => h("tr", { class: r.ok === false ? "is-missing" : null },
-            h("td", null, r.sample), h("td", null, r.gate + (r.ok === false ? " (channel not in FCS sample)" : "")),
+            h("td", null, r.sample), h("td", { title: r.path || r.gate, style: "white-space:nowrap" }, r.gate + (r.ok === false ? " (channel not in FCS sample)" : ""), r.path && r.path !== r.gate ? h("div", { class: "fcs-gpath" }, r.path) : null),
             h("td", { style: "font-variant-numeric:tabular-nums" }, r.events.toLocaleString("en-US")),
-            h("td", { style: "font-variant-numeric:tabular-nums" }, f1(r.pctParent, 2)), h("td", { style: "font-variant-numeric:tabular-nums" }, f1(r.pctTotal, 2)),
+            h("td", { style: "font-variant-numeric:tabular-nums;white-space:nowrap" }, f1(r.pctParent, 2), r.lowEvents && r.gate !== "All events" ? h("span", { class: "fcs-lowev", title: "Only " + (r.parentCount || 0).toLocaleString("en-US") + " parent events: a count of n has a Poisson CV of about 100 / \u221an %, so this percentage is imprecise (this gate: " + (isFinite(r.poissonCV) ? "\u00b1" + r.poissonCV.toFixed(0) + "% on its count" : "n/a") + "). Treat it as indicative only." }, " low n") : null), h("td", { style: "font-variant-numeric:tabular-nums" }, f1(r.pctRoot, 2)),
             h("td", { style: "font-variant-numeric:tabular-nums" }, f1(r.mean, 1)), h("td", { style: "font-variant-numeric:tabular-nums" }, f1(r.median, 1)),
             h("td", { style: "font-variant-numeric:tabular-nums" }, na(r.gmean, 1)),
             h("td", { style: "font-variant-numeric:tabular-nums" }, f1(r.cv, 1)), h("td", { style: "font-variant-numeric:tabular-nums" }, na(r.rcv, 1)), h("td", { style: "font-variant-numeric:tabular-nums" }, na(r.rsd, 1)),
             h("td", { style: "font-variant-numeric:tabular-nums" }, gateType(r) === "interval" ? na(r.si, 2) : "\u2013")))))));
-        statsHost.appendChild(h("p", { class: "fig-hint" }, "gMFI: geometric mean of the events above zero (N/A when there are none). rCV% = 1.4826 \u00d7 MAD / median \u00d7 100. Stain Index = (median in \u2212 median out) / (2 \u00d7 rSD out), rSD = 1.4826 \u00d7 MAD, for 1D interval gates only, in the interval\u2019s channel against the rest of its parent."));
-        const metric = F.select(state.metric, [{ value: "pctParent", label: "% of parent" }, { value: "pctTotal", label: "% of total events" }], () => { state.metric = metric.value; });
+        statsHost.appendChild(h("p", { class: "fig-hint" }, "% Parent = events in the gate / events in its parent gate; % Root = events in the gate / all acquired events of the sample (the root of the tree), so the two use different denominators (Maecker and Trotter 2006). The path under a gate name runs from the gate up to the population drawn on all events. A parent with fewer than 100 events is flagged \u201clow n\u201d: a count n has a Poisson CV of about 100 / \u221an %. gMFI: geometric mean of the events above zero (N/A when there are none). rCV% = 1.4826 \u00d7 MAD / median \u00d7 100. Stain Index = (median in \u2212 median out) / (2 \u00d7 rSD out), rSD = 1.4826 \u00d7 MAD, for 1D interval gates only, in the interval\u2019s channel against the rest of its parent."));
+        const metric = F.select(state.metric, [{ value: "pctParent", label: "% of parent" }, { value: "pctTotal", label: "% of root (all events)" }], () => { state.metric = metric.value; });
         const sendBtn = btn("Send Gate Stats to Barplot", () => {
           const samples = new Set(state.tubes.filter((q) => q.role === "sample").map((q) => q.name));
           const payload = XK.pipeData.fromGateStats(lastRows.filter((r) => samples.has(r.sample)), state.metric);
@@ -2472,6 +2504,7 @@
         }, "btn-arrow", "Open the ROC analyzer with the events of the MFI channel, one column per FCS sample; choose which FCS sample is the control and which the case group there");
         statsHost.appendChild(h("div", { class: "result-actions" },
           btn("Batch Stats (.csv)", () => XK.data.download("fcs-batch-stats.csv", G.batchCSV(lastRows, mfiC && mfiC.label), "text/csv;charset=utf-8")),
+          btn("Grouped export (.csv)", exportGrouped, "", "Pivot % Parent, % Root, Count, gMFI and Stain Index into side-by-side condition columns with a metadata header, ready to paste into a statistics or graphing program"),
           F.field("Barplot value", metric), sendBtn, testBtn, rocBtn));
         statsHost.appendChild(groupPanel(mfiC));
         // Default log target: the selected gate, else the deepest (most recently drawn) child gate; a dropdown in the bar overrides it.
@@ -2530,7 +2563,7 @@
         return XK.methodsCite.build(() => [
           "Flow cytometry list-mode files (" + (t ? t.ds.version : "FCS") + ", " + ts.length + " FCS sample" + (ts.length === 1 ? "" : "s") + ") were read and analysed in the browser with Xook. "
           + (state.comp ? "Compensation was applied as E_comp = E_raw \u00d7 S\u207b\u00b9 using " + (state.compSource === "custom" ? (state.customNote.indexOf("imported") === 0 ? "an imported matrix" : state.customNote.indexOf("panel matrix") === 0 ? "a spillover matrix assembled in the Panel & Spillover view (" + state.customNote.replace(/^panel matrix \d+: /, "") + "; cells typed or imported from a file are not model estimates, any other cell is)" : "a spillover matrix estimated from single-stain controls (median of positive minus negative events)") : "the $SPILLOVER matrix stored in each file") + ". " : "No compensation was applied. ")
-          + "Axes were displayed as " + [...new Set(Object.values(state.kind).concat(["asinh"]))].join("/") + " (asinh cofactor " + state.globalCof + " unless set per channel); the transforms change the display and gate geometry only, and MFI is reported on linear values.",
+          + "Axes were displayed as " + [...new Set(Object.values(state.kind).concat(["asinh"]))].join("/") + " (asinh cofactor " + state.globalCof + " unless set per channel" + (Object.values(state.kind).indexOf("biex") >= 0 ? "; biexponential axes used a Neg-Width W estimated per channel from the 5th percentile of the negative events, W = (M \u2212 log10(T / |r|)) / 2 with M = 4.5 and T = 262,144, after Parks et al. 2006 and Moore and Parks 2012" : "") + "); the transforms change the display and gate geometry only, and MFI is reported on linear values.",
           "Gates (" + (state.gates.map((g) => g.name + " [" + (g.type === "bool" ? G.boolLabel(g, state.gates) : g.type) + "]").join(", ") || "none") + ") were drawn on a reference FCS sample and applied unchanged to every FCS sample. Counts, % parent, % total, mean, median and geometric mean MFI (events above zero), CV (SD / mean) and robust CV (1.4826 \u00d7 MAD / median) were calculated from all events, and the Stain Index [(median in \u2212 median out) / (2 \u00d7 robust SD out)] for 1D interval gates; at most 25,000 events per plot were drawn, chosen by a fixed stratified subsample; contour and filled-density plots use a Gaussian-smoothed 80 \u00d7 80 density grid computed from every event of the parent population, with contours at 5, 10, 20, 40, 60 and 80% of the peak density. [Name the cytometer, fluorochromes and acquisition settings.]",
         ].concat(smartMethods(), fitMethods(), clusterMethods()));
       }
@@ -2904,9 +2937,9 @@
             const nt = addTube(ds, "Concat (" + items.length + " samples)", "sample");
             state.pick = {}; state.active = state.tubes.indexOf(nt);
             invalidate(); afterTubes(false);
-            statusEl.textContent = "Concatenated " + ds.count.toLocaleString("en-US") + " events from " + items.length + " FCS samples. Sample_Index (1\u2013" + items.length + ") follows the order in the sample strip.";
+            statusEl.textContent = "Concatenated " + ds.count.toLocaleString("en-US") + " events from " + items.length + " FCS samples. Sample_ID (1\u2013" + items.length + ") follows the order in the sample strip.";
           } catch (e) { errorEl.textContent = e.message; }
-        }, "btn-primary", "Merge the events of the ticked FCS samples into one virtual FCS sample with a Sample_Index channel");
+        }, "btn-primary", "Merge the events of the ticked FCS samples into one virtual FCS sample with a Sample_ID channel");
         const upd = () => { go.disabled = picked().length < 2; };
         const list = h("div", { class: "fcs-concat-list" }, state.tubes.map((q) => {
           const cb = h("input", { type: "checkbox" });
@@ -2915,7 +2948,7 @@
           cb.addEventListener("change", () => { state.pick[q.id] = cb.checked; upd(); });
           return h("label", { class: "fcs-concat-item" }, cb, h("span", null, q.name + " (" + q.ds.count.toLocaleString("en-US") + " ev.)"));
         }));
-        concatHost.append(h("h4", { class: "fcs-pop-h" }, "Concatenate selected samples"), h("p", { class: "fig-hint" }, "Tick two or more FCS samples to merge their events into one virtual sample for group plots or pooled clustering. Only channels present in every sample are kept, and a synthetic Sample_Index channel records where each event came from."), list, h("p", { class: "tally-actions" }, go));
+        concatHost.append(h("h4", { class: "fcs-pop-h" }, "Concatenate selected samples"), h("p", { class: "fig-hint" }, "Tick two or more FCS samples to merge their events into one virtual sample for group plots or pooled clustering. Only channels present in every sample are kept, and a synthetic Sample_ID channel records where each event came from. Concatenate only samples acquired with the same detector gains (voltages) and analysed with identical transformation parameters (the same asinh cofactors or biexponential Neg-Width), or the pooled axes will not mean the same thing for every event."), list, h("p", { class: "tally-actions" }, go));
         upd();
       }
 
@@ -4025,7 +4058,7 @@
         const chanSet = [], tfSet = [], gateInfo = [], seenG = new Set();
         panels.forEach((p) => {
           [p.x, p.y].forEach((n) => { if (!n) return; const c = p.t.ds.channels.find((q) => q.name === n); if (c) { const lb = S.marker ? FIG.axisLabel(c) : c.name; if (!chanSet.includes(lb)) chanSet.push(lb); } });
-          [[p.x, p.tx], [p.y, p.ty]].forEach(([n, sp]) => { if (!n) return; const c = p.t.ds.channels.find((q) => q.name === n); const s2 = sp || (c ? spec(c) : null); if (!c || !s2) return; const txt = c.name + " " + (s2.kind === "asinh" ? "asinh(x / " + s2.cof + ")" : s2.kind === "log10" ? "log10" : "linear"); if (!tfSet.includes(txt)) tfSet.push(txt); });
+          [[p.x, p.tx], [p.y, p.ty]].forEach(([n, sp]) => { if (!n) return; const c = p.t.ds.channels.find((q) => q.name === n); const s2 = sp || (c ? spec(c) : null); if (!c || !s2) return; const txt = c.name + " " + (s2.kind === "asinh" ? "asinh(x / " + s2.cof + ")" : s2.kind === "biex" ? "biexponential (Neg-Width W = " + (+s2.cof).toFixed(2) + ")" : s2.kind === "log10" ? "log10" : "linear"); if (!tfSet.includes(txt)) tfSet.push(txt); });
           const mk = masksFor(p.t);
           p.gates.forEach((q) => { if (seenG.has(q.id)) return; seenG.add(q.id); const m = mk.get(q.id); const par = q.parent ? (state.gates.find((x) => x.id === q.parent) || {}).name : "all events"; gateInfo.push({ name: q.name, parent: par, pctParent: m && m.parentCount ? (m.count / m.parentCount) * 100 : NaN, events: m ? m.count : 0 }); });
         });
@@ -4239,6 +4272,22 @@
         const ok = state.tubes.length - bad.length;
         statusEl.textContent = "Gate template applied to " + ok + " of " + state.tubes.length + " FCS sample" + (state.tubes.length === 1 ? "" : "s") + (had ? "; " + had + " sample-specific boundar" + (had === 1 ? "y was" : "ies were") + " reset to the shared gates (Undo restores them)" : "") + ".";
         if (bad.length) errorEl.textContent = "Warning: some channels could not be mapped. " + bad.map((r) => r.q.name + " lacks " + r.m.missing.join(", ")).join("; ") + ". Gates on those channels are not evaluated in those samples.";
+      }
+      /** Grouped wide export: conditions come from sample names (a trailing number is the replicate) or the group label of the sample. */
+      function exportGrouped() {
+        errorEl.textContent = "";
+        if (!state.tubes.length || !state.gates.length) { errorEl.textContent = "Draw at least one gate on an FCS sample first."; return; }
+        if (!lastRows.length) lastRows = computeRows();
+        const mfiC = chanOf(state.mfi), PD = XK.pipeData, samples = state.tubes.filter((q) => q.role === "sample");
+        const gmap = new Map(samples.map((q) => [q.name, q.group || PD.groupNameOf(q.name)]));
+        const wide = G.groupedWide(lastRows.filter((r) => gmap.has(r.sample)), (n) => gmap.get(n), samples.map((q) => q.name));
+        if (!wide.table.length) { errorEl.textContent = "Tag at least one FCS sample as Sample and draw a gate to export."; return; }
+        const meta = [["Export", "Xook grouped export (xook.uk)"], ["Tool", "FCS flow cytometry analyzer"], ["Date", new Date().toISOString().slice(0, 10)],
+          ["MFI channel", mfiC ? mfiC.label : "none"], ["Compensation", state.comp ? "applied (" + state.compSource + ")" : "none"],
+          ["Statistics", "% Parent = gate / parent events; % Root = gate / all acquired events; Count = events; gMFI = geometric mean of events above zero on linear values; Stain Index on 1D interval gates only"],
+          ["Conditions", wide.groups.join("; ")], ["Samples", String(wide.samples.length)], ["Use", "Research Use Only"]];
+        XK.data.download("fcs-grouped-export.csv", G.groupedWideCSV(wide, meta), "text/csv;charset=utf-8");
+        statusEl.textContent = "Saved fcs-grouped-export.csv (" + wide.table.length + " rows, " + wide.samples.length + " samples in " + wide.groups.length + " condition" + (wide.groups.length === 1 ? "" : "s") + ").";
       }
       function exportGateStats() {
         errorEl.textContent = "";
@@ -4459,7 +4508,7 @@
       sparkHost.addEventListener("toggle", () => { sparkBox.querySelectorAll("input").forEach((i) => { i.checked = sparkHost.open; }); });
       const axesMenu = popover("Axes & Display", "fcs-axesmenu",
         h("div", { class: "fcs-opts2" }, F.field("X cofactor", xCof), F.field("Y cofactor", yCof)),
-        h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), layoutField, cmpField, ptSlider.el, labelsBox, marginBox, bgQuick, sparkBox));
+        h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), layoutField, stagSlider.el, cmpField, ptSlider.el, labelsBox, marginBox, bgQuick, sparkBox));
 
       // ---------- workspace session (.xook.json) ----------
       /** Everything needed to resume an analysis except the events: roles, gates, axes, matrices, unmixing, formulas, Figure Studio. */
@@ -4680,14 +4729,42 @@
         return { row, range, out, chan, apply };
       }
       const cofX = cofRow("X", "x"), cofY = cofRow("Y", "y");
-      const cofBar = h("div", { class: "fcs-cofbar fcs-loaded-only" }, cofY.row, cofX.row);
+      // Neg-Width slider for biexponential axes: W in decades, 0.05 to 2 (shown x100 on the slider).
+      function negRow(tag, axis) {
+        const range = h("input", { type: "range", min: "5", max: "200", step: "1", class: "fcs-cof-range", "aria-label": tag + " Neg-Width" });
+        range.setAttribute("data-no-remember", "1");
+        const out = h("output", { class: "fcs-cof-val" }, "0.50");
+        const autoBtn = h("button", { type: "button", class: "btn fcs-negauto", title: "Re-estimate W from the 5th percentile of this channel\u2019s negative events" }, "Auto");
+        const row = h("label", { class: "fcs-cof-row fcs-neg-row", title: "Neg-Width W (decades given to the negative range). Auto estimates W = (M \u2212 log10(T / |r|)) / 2 from r, the 5th percentile of the negative events (Parks et al. 2006). Too small crushes the negative population against zero; too large splits it into a false second peak. Display only." }, h("span", { class: "fcs-cof-tag" }, tag + " Neg-Width"), range, out, autoBtn);
+        const chan = () => chanOf(axis === "x" ? state.xName : state.yName);
+        let frame = 0;
+        const apply = (v) => {
+          const c = chan(); if (!c) return;
+          v = Math.max(0.05, Math.min(2, v)); state.negW[c.name] = v; range.value = String(Math.round(v * 100)); out.textContent = v.toFixed(2); syncKinds();
+          if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); });
+        };
+        range.addEventListener("input", () => apply(Number(range.value) / 100));
+        range.addEventListener("change", () => redraw(true));
+        autoBtn.addEventListener("click", () => { const c = chan(); if (!c) return; delete state.negW[c.name]; negAuto.clear(); syncCofBar(); redraw(true); });
+        return { row, range, out, chan };
+      }
+      const negX = negRow("X", "x"), negY = negRow("Y", "y");
+      const biexNote = h("p", { class: "fig-hint fcs-biexnote" }, "Biexponential scaling changes how the axis is drawn, nothing else. gMFI, median, CV and Stain Index are always computed on the underlying linear compensated (or unmixed) intensities, and gates are tested on those values too.");
+      const cofBar = h("div", { class: "fcs-cofbar fcs-loaded-only" }, cofY.row, cofX.row, negY.row, negX.row, biexNote);
       function syncCofBar() {
         [[cofX, true], [cofY, !(is1D(state.mode) || state.mode === "kinetics")]].forEach(([r, wanted]) => {
           const c = r.chan(), on = !!c && wanted && !c.isTime && kindOf(c) === "asinh";
           r.row.hidden = !on;
           if (on) { const v = cofOf(c); if (document.activeElement !== r.range) r.range.value = String(cofToPos(v)); r.out.textContent = String(v); }
         });
-        cofBar.hidden = cofX.row.hidden && cofY.row.hidden;
+        let anyBiex = false;
+        [[negX, true], [negY, !(is1D(state.mode) || state.mode === "kinetics")]].forEach(([r, wanted]) => {
+          const c = r.chan(), on = !!c && wanted && !c.isTime && kindOf(c) === "biex";
+          r.row.hidden = !on;
+          if (on) { anyBiex = true; const v = negWOf(c); if (document.activeElement !== r.range) r.range.value = String(Math.round(v * 100)); r.out.textContent = v.toFixed(2) + (state.negW[c.name] > 0 ? "" : " auto"); }
+        });
+        biexNote.hidden = !anyBiex;
+        cofBar.hidden = cofX.row.hidden && cofY.row.hidden && !anyBiex;
       }
       // Wheel over the left margin (Y) or the bottom margin (X) of the plot changes that axis's cofactor too.
       stage.addEventListener("wheel", (e) => {
@@ -4726,6 +4803,25 @@
       // Add / Clear / Templates & Merge stay pinned at the end of the wrapping chip row.
       stripActs = h("span", { class: "fcs-strip-acts" }, compBar, addBtn, addIn, clearBtn, mergeMenu);
       const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, stripTitle, strip);
+      // ---------- Methodology, Caveats & References (also printed on the standalone page) ----------
+      const REFERENCES = [
+        ["Spidlen, J. et al. (2021). Data File Standard for Flow Cytometry, Version FCS 3.2. ", "Cytometry Part A", ", 99(1), 100\u2013102. ", "10.1002/cyto.a.24225"],
+        ["Parks, D. R., Roederer, M., & Moore, W. A. (2006). A new \"Logicle\" display method avoids deceptive effects of logarithmic scaling for low signals and compensated data. ", "Cytometry Part A", ", 69A(6), 541\u2013551. ", "10.1002/cyto.a.20258"],
+        ["Moore, W. A., & Parks, D. R. (2012). Update for the logicle data scale including operational code implementations. ", "Cytometry Part A", ", 81A(4), 273\u2013277. ", "10.1002/cyto.a.22030"],
+        ["Nguyen, R. et al. (2013). Quantifying spillover spreading for comparing instrument performance and aiding in multicolor panel design. ", "Cytometry Part A", ", 83(3), 306\u2013315. ", "10.1002/cyto.a.22251"],
+        ["Maecker, H. T., & Trotter, J. (2006). Flow cytometry controls, instrument setup, and the determination of positivity. ", "Cytometry Part A", ", 69A(9), 1037\u20131042. ", "10.1002/cyto.a.20333"],
+      ];
+      const refsBox = h("details", { class: "card fcs-refs" }, h("summary", null, h("b", null, "Methodology, Caveats & References"), " \u00b7 ", h("span", { class: "fcs-ruo" }, "For Research Use Only (RUO)")),
+        h("p", { class: "fcs-ruo" }, "For Research Use Only (RUO). Not for use in diagnostic procedures."),
+        h("ul", { class: "fig-hint" },
+          h("li", null, "File reading: FCS 2.0, 3.0, 3.1 and 3.2 are read, including per-channel $PnDATATYPE (integer, float and double channels in one file). Anything the reader had to repair is listed in the Integrity Guard badge; check the compensation matrix whenever it appears."),
+          h("li", null, "Display scaling: the biexponential axis estimates its Neg-Width W from the 5th percentile of the negative events of each channel, W = (M \u2212 log10(T / |r|)) / 2 with M = 4.5 decades and T = 262,144, and the slider overrides it. The scale changes how events are drawn only; gMFI, median, CV and Stain Index are computed on the linear compensated or unmixed intensities. It is a display convention, not a correction of the data."),
+          h("li", null, "Percentages: % Parent divides by the parent gate, % Root by all acquired events of the sample, and the gating path names every ancestor so the denominator is never ambiguous. A parent with fewer than 100 events gives a % Parent with a large Poisson error (CV of about 100 / \u221an %)."),
+          h("li", null, "Compensation and spreading: compensation removes the average spillover but not its spreading error, which widens negative populations in the detectors that receive the signal; the Spillover Spreading Matrix shows where that limits a panel (Nguyen et al. 2013). Compensate with single-stain controls acquired at the same settings as the sample."),
+          h("li", null, "Concatenation and Boolean gates: pool only samples with the same detector gains and identical transformation parameters; a Boolean gate combines two gates event by event and its % Parent is of all events."),
+          h("li", null, "Scope: Xook is a lightweight browser workbench, not a validated or clinical analysis system. Its estimates (gate suggestions, Neg-Width, spillover from single stains) are starting points to review by eye.")),
+        h("h4", { class: "fcs-pop-h" }, "References"),
+        h("ol", null, REFERENCES.map((r) => h("li", null, r[0], h("i", null, r[1]), r[2], h("a", { href: "https://doi.org/" + r[3], target: "_blank", rel: "noopener noreferrer" }, "https://doi.org/" + r[3])))));
       function syncCompBar() { compInput.checked = !!state.comp; compInput.disabled = !state.tubes.length; }
       function syncAxisCtl() { yAxisCtl.classList.toggle("is-off", is1D(state.mode) || state.mode === "kinetics"); syncCofBar(); }
       stepsEl.classList.add("fcs-loaded-only");
@@ -4796,7 +4892,7 @@
       analyzeBox.appendChild(tabBar);
       const wrap = F.frame(analyzeBox, {
         controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, previewCard, panes.models, panes.fit, panes.cluster, panes.studio, quickActions, supportStrip(true))],
-        stage: [stripWrap, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox],
+        stage: [integrityEl, stripWrap, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, refsBox, helpBox],
         below: h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, supportStrip(false), fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how),
       });
       wrap.classList.add("fcs-wrap");
@@ -4822,7 +4918,7 @@
       function sourceData() {
         if (state.fit.mode !== "off") return fitSource();
         const f = (v) => (isFinite(v) ? +v.toFixed(4) : "");
-        return { columns: ["Sample", "Gate", "Events", "% Parent", "% Total", "Mean MFI", "Median MFI", "Geometric mean MFI", "CV%", "Robust CV%", "rSD", "Stain Index"],
+        return { columns: ["Sample", "Gate", "Events", "% Parent", "% Root", "Mean MFI", "Median MFI", "Geometric mean MFI", "CV%", "Robust CV%", "rSD", "Stain Index"],
           rows: lastRows.map((r) => [r.sample, r.gate, r.events, f(r.pctParent), f(r.pctTotal), f(r.mean), f(r.median), f(r.gmean), f(r.cv), f(r.rcv), f(r.rsd), f(r.si)]),
           comments: ["MFI channel: " + state.mfi, "Compensation: " + (state.comp ? state.compSource : "none"), "Statistics use all events", "gMFI: geometric mean of events above zero", "Robust CV% = 1.4826 x MAD / median x 100", "Stain Index = (median in - median out) / (2 x 1.4826 x MAD out), 1D interval gates only"] };
       }
