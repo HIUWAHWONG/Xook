@@ -3,14 +3,21 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.30.0";
+  root.XK.version = "7.31.0";
   root.XK.updates = [
     {
-      "version": "7.30.0",
+      "version": "7.31.0",
       "date": "2026-12-29",
       "title": "FCS flow cytometry analyzer",
       "text": "now reads FCS 3.2 files (mixed integer, float and double channels), shows an Integrity Guard badge whenever it had to repair a file, adds…",
       "href": "#/fcs-viewer"
+    },
+    {
+      "version": "7.30.0",
+      "date": "2026-12-29",
+      "title": "Bench Mode execution HUD",
+      "text": "now runs a Bench Sheet as a full-screen checklist: the current step is spotlighted with large tabular volumes, each step records its…",
+      "href": "#/protocol-builder"
     },
     {
       "version": "7.29.0",
@@ -53,13 +60,6 @@
       "title": "Primer Resuspension Calculator",
       "text": "turns the nmol on a tube into the TE or water volume for a 100 µM stock, with working dilutions and oligo concentration from A260; the A280…",
       "href": "#/primer-resuspension"
-    },
-    {
-      "version": "7.25.0",
-      "date": "2026-12-29",
-      "title": "Eight working-solution calculators",
-      "text": "cover complete cell culture medium (with the volume to remove from the bottle first), freezing medium, RIPA lysis buffer, 4% PFA fixative…",
-      "href": "#/complete-media"
     }
   ];
   root.XK.recentTools = ["fcs-viewer","protocol-builder"];
