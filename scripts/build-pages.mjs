@@ -773,6 +773,25 @@ const slugify = (x) => x.replace(/<[^>]+>/g, "").replace(/&[#\w]+;/g, " ").toLow
 const toolLink = (id) => { const t = tools.find((x) => x.id === id); return t ? `<a href="${id}-calculator">${esc(toolText(EN, t).title)}</a>` : null; };
 for (const g of guideSlugs) for (const id of GUIDES[g].tools) if (!tools.some((t) => t.id === id)) throw new Error(`${g} names a tool that does not exist: ${id}`);
 
+// Tool action cards: a thin-bordered white card per calculator, a 14px line arrow, no text arrows.
+const CARD_ARROW = `<svg class="tool-action-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>`;
+const firstSentence = (txt) => { const m = String(txt).match(/^.*?[.!?](?=\s|$)/); const s = (m ? m[0] : String(txt)).trim(); return s.length > 110 ? s.slice(0, 107).replace(/\s+\S*$/, "") + "..." : s; };
+function toolActionCards(ids, label) {
+  const cards = ids.map((id) => {
+    const t = tools.find((x) => x.id === id); if (!t) return "";
+    const tt = toolText(EN, t);
+    return `<a class="tool-action-card" href="${id}-calculator"><span class="tool-action-body"><b>${esc(tt.title)}</b><span>${esc(firstSentence(tt.summary))}</span></span>${CARD_ARROW}</a>`;
+  }).filter(Boolean).join("\n");
+  return `<div class="tool-action-cards" role="group" aria-label="${esc(label)}">\n${cards}\n</div>`;
+}
+// One compact strip of up to three cards in the middle of the article (before an <h2>, a third of the way down).
+function withToolStrip(body, ids) {
+  const heads = [...body.matchAll(/<h2[ >]/g)].map((m) => m.index);
+  if (heads.length < 3) return body;
+  const at = heads[Math.max(1, Math.floor(heads.length / 3))];
+  return body.slice(0, at) + toolActionCards(ids.slice(0, 3), "Run this step in Xook") + "\n" + body.slice(at);
+}
+
 function guideParts(slug) {
   let body = read(`seo/guides/${slug}.html`).trim();
   const toc = [];
@@ -793,7 +812,7 @@ function guideBody(slug) {
   const g = GUIDES[slug];
   const parts = guideParts(slug);
   const { toc, words } = parts;
-  const body = g.cluster === "flow" ? withMidSupport(parts.body) : parts.body;
+  const body = withToolStrip(g.cluster === "flow" ? withMidSupport(parts.body) : parts.body, g.tools);
   guideWords[slug] = words;
   const mins = Math.max(1, Math.round(words / READ_WPM));
   const others = guideSlugs.filter((x) => x !== slug);
@@ -807,7 +826,7 @@ function guideBody(slug) {
     body,
     ...(g.cluster === "flow" ? [guideSupport("Found this methodology useful? Xook is free, runs in your browser and never uploads your data.")] : []),
     "<h2 id=\"calculators-for-this-guide\">Calculators for this guide</h2>",
-    `<div class="tool-index"><p>${g.tools.map(toolLink).filter(Boolean).join(" &middot; ")}</p></div>`,
+    toolActionCards(g.tools, "Calculators for this guide"),
     ...(g.cluster ? [
       "<h2 id=\"related-methodology-guides\">Related Methodology Guides</h2>",
       `<div class="recipe-grid">` + guideSlugs.filter((x) => x !== slug && GUIDES[x].cluster === g.cluster)
