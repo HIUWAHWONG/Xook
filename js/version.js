@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.37.0";
+  root.XK.version = "7.38.0";
   root.XK.updates = [
+    {
+      "version": "7.38.0",
+      "date": "2026-12-29",
+      "title": "Plate reader analyzer",
+      "text": "now shows a clickable plate heatmap (96 or 384 wells) with standard, control and unknown rings; click a well to exclude it and the curve…",
+      "href": "#/plate-reader-analyzer"
+    },
     {
       "version": "7.37.0",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Quick Tour button",
       "text": "is now a primary blue action labelled Quick Tour (30s) with a play icon, and pulses three times for first-time visitors only.",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.34.3",
-      "date": "2026-12-29",
-      "title": "FCS QC & Compensation layout",
-      "text": "keeps long sidebar buttons inside the panel, shows the QC views on one scrolling row that follows the Matrix / SSM switch, moves the batch…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["ligation","centrifuge","solution-dilution","pcr-mix"];
+  root.XK.recentTools = ["plate-reader-analyzer","cells","ligation","centrifuge","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
