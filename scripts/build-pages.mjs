@@ -530,10 +530,12 @@ function recipeBody(slug) {
     r.noteCols ? `<p class="hint">${r.noteCols}</p>` : "",
     primary ? `<p class="recipe-cta"><a class="btn btn-primary" href="${primary}-calculator">Work out another volume in the `
       + `${esc(toolText(EN, tools.find((t) => t.id === primary)).title)} calculator</a></p>` : "",
+    n.mass ? "<h2>Mass for other volumes</h2>\n" + n.mass : "",
     "<h2>How to make it</h2>",
     "<ol>\n" + r.steps.map((x) => `  <li>${x}</li>`).join("\n") + "\n</ol>",
     "<h2>What goes wrong</h2>",
     "<ul>\n" + r.pitfalls.map((x) => `  <li>${x}</li>`).join("\n") + "\n</ul>",
+    n.bench ? '<div class="bench-notes"><h3>Bench Note</h3>\n' + n.bench + "</div>" : "",
     n.why ? "<h2>What each component does</h2>\n" + n.why : "",
     n.example ? "<h2>Worked example</h2>\n" + n.example : "",
     n.use ? "<h2>Using it at the bench</h2>\n" + n.use : "",

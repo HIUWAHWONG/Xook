@@ -36,12 +36,12 @@
   "date": "2026-12-27"
  },
  "50mg-ml-kanamycin-recipe.html": {
-  "hash": "d48155307396e0cc",
-  "date": "2026-12-27"
+  "hash": "64978c34311a3644",
+  "date": "2026-12-29"
  },
  "100mg-ml-ampicillin-recipe.html": {
-  "hash": "d733bd0d55f51455",
-  "date": "2026-12-27"
+  "hash": "d864823fede82db9",
+  "date": "2026-12-29"
  },
  "1m-mgcl2-recipe.html": {
   "hash": "3c1cdd5fc36f6787",
@@ -128,12 +128,12 @@
   "date": "2026-12-27"
  },
  "10mg-ml-rnase-a-recipe.html": {
-  "hash": "bc2c0cd5cfd947e6",
-  "date": "2026-12-27"
+  "hash": "03ad75b5e5eb36a8",
+  "date": "2026-12-29"
  },
  "20mg-ml-proteinase-k-recipe.html": {
-  "hash": "b2d51a92019746a6",
-  "date": "2026-12-27"
+  "hash": "f77edbc6dc29b0e3",
+  "date": "2026-12-29"
  },
  "soc-medium-recipe.html": {
   "hash": "0f7dfc066ea6423c",
@@ -148,19 +148,19 @@
   "date": "2026-12-27"
  },
  "34mg-ml-chloramphenicol-recipe.html": {
-  "hash": "82fde0a75d952500",
-  "date": "2026-12-27"
+  "hash": "5842e334cbea6946",
+  "date": "2026-12-29"
  },
  "10mg-ml-tetracycline-recipe.html": {
-  "hash": "4b3ead9480ce35d0",
-  "date": "2026-12-27"
+  "hash": "9fce29d04d004bb8",
+  "date": "2026-12-29"
  },
- "iptg-1m-stock-recipe.html": {
-  "hash": "2c223d437dc54d5a",
-  "date": "2026-12-27"
+ "1m-iptg-stock-recipe.html": {
+  "hash": "2449447941fdc0d4",
+  "date": "2026-12-29"
  },
  "recipes.html": {
-  "hash": "b6d0d4373b59e63a",
+  "hash": "e4aa71bb9e42294a",
   "date": "2026-12-29"
  },
  "1-kb-plus-dna-ladder-reference.html": {
@@ -372,7 +372,7 @@
   "date": "2026-12-29"
  },
  "buffers-calculator.html": {
-  "hash": "ea6ff993103df27d",
+  "hash": "24daccdca7d9dcaf",
   "date": "2026-12-29"
  },
  "cells-calculator.html": {
@@ -384,7 +384,7 @@
   "date": "2026-12-29"
  },
  "cfu-calculator.html": {
-  "hash": "bd391daeec6f54cc",
+  "hash": "a38d90c877470e70",
   "date": "2026-12-29"
  },
  "ab1-viewer-calculator.html": {
@@ -616,7 +616,7 @@
   "date": "2026-12-29"
  },
  "solution-dilution-calculator.html": {
-  "hash": "19635e44d9f90462",
+  "hash": "9fdcaa75387ae48e",
   "date": "2026-12-29"
  },
  "stdcurve-calculator.html": {

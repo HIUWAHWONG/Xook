@@ -167,7 +167,7 @@
    ]
   ]
  },
- "iptg-1m-stock": {
+ "1m-iptg-stock": {
   "why": "<p>Isopropyl &beta;-D-1-thiogalactopyranoside (IPTG) is a molecular mimic of allolactose, the natural inducer of the <em>lac</em> operon. It binds the LacI repressor and releases it from the operator, so that transcription from <em>lac</em>, <em>tac</em>, <em>trc</em> and T7<em>lac</em> promoters starts. Unlike lactose, IPTG is not metabolised by &beta;-galactosidase, so its concentration stays constant during the culture. A 1 M stock is a 1000&times; concentrate for a final 1 mM and is easily diluted to lower concentrations, including 0.1 mM for gentle induction.</p>",
   "example": "<p>For 1 L of culture induced at 0.5 mM add 500 &micro;L of the 1 M stock; for 0.1 mM, 100 &micro;L. To make 10 mL, dissolve 2.383 g of IPTG in 8 mL of water, make up to 10 mL and filter through 0.22 &micro;m. For blue&ndash;white screening spread 100 &micro;L of 100 mM IPTG (a 1:10 dilution of the stock) and 20 &micro;L of 50 mg/mL X-gal on a 90 mm plate and let it absorb before plating cells. A typical expression experiment: grow at 37&nbsp;&deg;C to OD<sub>600</sub> 0.5&ndash;0.8, cool to 18&ndash;25&nbsp;&deg;C, add 0.1&ndash;0.5 mM IPTG and shake overnight.</p>",
   "storage": "<p>Filter-sterilise (do not autoclave) and store in 1 mL aliquots at &minus;20&nbsp;&deg;C, where it keeps for a year or more. At 4&nbsp;&deg;C a solution is stable for a month or two, if sterile. The powder is hygroscopic; keep it tightly closed. IPTG is of low toxicity, but avoid inhaling the powder, and dispose of used cultures and plates with biological waste.</p>",
@@ -180,7 +180,21 @@
    [
     "Why do I need IPTG for blue&ndash;white screening?",
     "It induces expression of the <em>lacZ</em> alpha fragment from the vector, so that colonies without an insert make functional &beta;-galactosidase and turn blue on X-gal, while those with an insert, which disrupts the gene, stay white."
+   ],
+   [
+    "How do I make a 100 mM IPTG stock?",
+    "Dissolve 238.3 mg IPTG per 10 mL of water (2.383 g per 100 mL), then filter through 0.22 &micro;m and store aliquots at &minus;20&nbsp;&deg;C."
+   ],
+   [
+    "Can I autoclave IPTG?",
+    "No. Sterilise it by filtration through a 0.22 &micro;m membrane; heat can degrade it."
+   ],
+   [
+    "When do I add IPTG to LB agar?",
+    "After the autoclaved agar has cooled below 55&nbsp;&deg;C, together with the antibiotic."
    ]
-  ]
+  ],
+  "mass": "<p>Mass = concentration &times; volume &times; 238.30 g/mol. Use this table for any bench-scale stock.</p>\n<div class=\"table-wrap\"><table class=\"tk-table recipe-table\">\n<thead><tr><th>Stock</th><th>1 mL</th><th>5 mL</th><th>10 mL</th><th>50 mL</th><th>100 mL</th></tr></thead>\n<tbody>\n<tr><th scope=\"row\">1 M</th><td>238.3 mg</td><td>1.192 g</td><td>2.383 g</td><td>11.92 g</td><td>23.83 g</td></tr>\n<tr><th scope=\"row\">100 mM</th><td>23.83 mg</td><td>119.2 mg</td><td>238.3 mg</td><td>1.192 g</td><td>2.383 g</td></tr>\n</tbody></table></div>\n<p>Weigh at the scale's resolution: for a 1 mL stock the mass is under 25 mg at 100 mM, so make 10 mL or more and aliquot.</p>",
+  "bench": "<p>Store the aliquots at &minus;20&nbsp;&deg;C and keep them out of light. When you pour LB agar plates, add IPTG only after the autoclaved agar has cooled below 55&nbsp;&deg;C, the same moment as the antibiotic; hot agar degrades it and the plates then under-induce. Mix gently to avoid bubbles, pour, and keep the plates for a few weeks at 4&nbsp;&deg;C in the dark.</p>"
  }
 }
