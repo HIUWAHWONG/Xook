@@ -579,7 +579,7 @@
       { t: "Connect workflows with Active Tubes", x: () => "Stop re-typing numbers between steps. Save DNA concentrations, molarities or buffer stocks into virtual Tubes from one calculator, then load them directly into downstream dilution, ligation or master-mix tools.", target: () => pick("tubes"), top: true },
       { t: "Capture every calculation in Bench Log", x: () => (touch() ? "Tap" : "Click") + " \u2018+ Log\u2019 on any tool result to automatically record your inputs, formulas and outputs with a timestamp. Everything is organized locally by date so you can copy or export your entire day\u2019s bench work into your ELN.", target: () => pick("log"), top: true },
       { t: "Pin your daily go-to tools", x: () => (touch() ? "Tap" : "Click") + " the bookmark icon on any card to pin your most-used calculators and recipes under Favorites, keeping them one " + (touch() ? "tap" : "click") + " away right at the top of your screen.", target: () => pick("bookmark"), reveal: true },
-      { t: "Built for real bench conditions", x: () => "Working with gloves at the bench? Open the menu for every tool, and use Bench Mode on a protocol result for large step cards, timers and high-contrast numbers. Calculations keep working offline whenever lab Wi-Fi drops.", target: () => pick("menu", "menu-list") },
+      { t: "Built for real bench conditions", x: () => "Working with gloves at the bench? Tap Bench Mode in the top bar for one-tap larger buttons and numbers, and open the floating Timer for 1, 5, 15 or 30 minute presets that run right on top of your calculator. Protocol results also offer a full-screen step view, and calculations keep working offline whenever lab Wi-Fi drops.", target: () => pick("bench-mode", "timer", "menu") },
       { t: "Warm bench reminders & +10% overage", x: () => "Every recipe and calculator includes practical bench reminders from veteran scientists\u2014like cooling agar before adding antibiotics, light-protection alerts, unit guardrails, and a +10% pipetting overage toggle so you never run short on the last tube.", target: () => pick("hero") },
       { t: "Parse raw instrument files in-browser", x: () => "No expensive desktop software needed\u2014drop in raw .fcs flow cytometry files, .ab1 Sanger traces, gel images, or 96-well plate reader matrices to gate, fit 4PL curves, and analyze data locally.", target: () => pick("menu", "menu-list") },
       { t: "Publication-ready plots & bench guides", x: () => "Generate color-blind-safe figures (volcano, Kaplan-Meier, ROC, heatmaps) formatted for Nature, Cell, and Science, or explore 15 in-depth methodology guides linked directly to their calculators.", target: () => pick("menu", "menu-list") },
@@ -1361,7 +1361,28 @@
     tubesMark, tubesLabel, tubesBadge);
   const tubesList = h("div", { class: "tubes-list" });
   const tubesPanel = h("div", { class: "tubes-panel", id: "tubes-panel", hidden: true });
-  const tubesDock = h("div", { class: "tubes-dock" }, tubesBtn, tubesPanel);
+
+  // "Wet-Lab Quartet": Bench Mode, Timer, Tubes and Bench Log sit together in the top bar, followed by the Support heart.
+  const benchIcon = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5.2 8.2l1.9 1.9 3.7-3.9"/></svg>';
+  const benchLabel = h("span", { class: "dock-label" }, "Bench Mode");
+  const benchPill = h("button", { type: "button", class: "dock-pill bench-pill", "data-tour-target": "bench-mode", "aria-pressed": "false", "aria-label": "Bench Mode: off",
+    title: "Glove-friendly layout: larger tap targets and numbers" }, h("span", { class: "dock-ico", "aria-hidden": "true", html: benchIcon }), benchLabel);
+  function setBenchMode(on, quiet) {
+    document.body.classList.toggle("bench-mode", on);
+    benchPill.setAttribute("aria-pressed", on ? "true" : "false");
+    benchPill.setAttribute("aria-label", on ? "Bench Mode: on" : "Bench Mode: off");
+    benchLabel.textContent = on ? "Bench Mode: ON" : "Bench Mode";
+    prefs.set("benchGlobal", on);
+    if (!quiet) toast(on ? "Bench Mode on: larger tap targets and numbers" : "Bench Mode off");
+  }
+  benchPill.addEventListener("click", () => setBenchMode(!document.body.classList.contains("bench-mode")));
+  setBenchMode(prefs.get("benchGlobal", false) === true, true);
+  const timerLabel = h("span", { class: "dock-label" }, "Timer");
+  const timerBadge = h("span", { class: "dock-badge", "aria-hidden": "true", hidden: true });
+  const timerPill = h("button", { type: "button", class: "dock-pill timer-pill", "data-tour-target": "timer", "aria-expanded": "false", "aria-controls": "bt-panel", "aria-label": "Open the bench timer",
+    title: "Floating bench timer: 1, 5, 15 or 30 min or a custom time" }, h("span", { class: "dock-ico", "aria-hidden": "true", html: XK.benchTimer.ICON }), timerLabel, timerBadge);
+  const tubesDock = h("div", { class: "tubes-dock" }, benchPill, timerPill, tubesBtn, tubesPanel);
+  const benchTimerUi = XK.benchTimer.mount(timerPill, tubesDock, { toast });
 
   /** Every unit the tool on screen offers, read off its own fields - no per-tool list to maintain. */
   function unitsOffered() {
@@ -1570,6 +1591,28 @@
     sel.addEventListener("change", () => prefs.set(key, sel.value));
     return sel;
   }
+  /** "Print Label": a one-label vector PDF of the headline result, sized with the same label settings as the Tubes sheet. */
+  function printLabelButton(r, t) {
+    const head = r.primary || (r.rows && r.rows[0] && { label: r.rows[0][0], value: r.rows[0][1] });
+    if (!head || head.value == null || head.value === "") return null;
+    const b = h("button", { type: "button", class: "pill-btn print-label-btn", title: "Download a vector PDF label for this result" }, "Print Label");
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      try {
+        await loadScript(LIBS.pdfsvg); await loadScript(LIBS.labelpdf);
+        const tube = { id: "label", name: String(head.label || t.title), value: String(head.value), unit: "", toolId: t.id, updatedAt: Date.now() };
+        const bytes = XK.labelPdf.build([tube], { page: prefs.get("labelPage", "letter"), size: prefs.get("labelSize", "micro"), toolTitle: () => t.title });
+        const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+        const a = h("a", { href: url, download: "xook-label.pdf" });
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        toast("Label saved");
+      } catch (e) { toast("Could not build the label"); }
+      b.disabled = false;
+    });
+    return b;
+  }
+
   async function printLabels(btn) {
     const all = TUBES.all();
     const picked = all.filter((t) => tubeSel.has(t.id));
@@ -1930,7 +1973,7 @@
       const v = inp.tagName === "SELECT" ? (inp.selectedOptions[0] ? inp.selectedOptions[0].textContent : "") : inp.value;
       return [lab.textContent.trim(), String(v).trim() + (unit && inp !== unit && String(v).trim() ? " " + (unit.tagName === "SELECT" ? unit.value : unit.textContent.trim()) : "")];
     }).filter(Boolean);
-    return XK.ui.h("div", { class: "eln-row no-print" }, XK.benchUx.elnButton(r, { title: t.title, toolId: t.id, getInputs }));
+    return XK.ui.h("div", { class: "eln-row no-print" }, XK.benchUx.elnButton(r, { title: t.title, toolId: t.id, getInputs }), printLabelButton(r, t));
   });
   // The method attribution strip under a result (js/lib/method-strip.js decides which tools have one).
   XK.resultStrips.push((r) => (activeTool && XK.methodStrip ? XK.methodStrip.row(activeTool.id, r) : null));
@@ -2327,9 +2370,10 @@
   // (a fixed dock anchors to the layout viewport, which iOS Safari may widen). On wider screens it stays the floating dock.
   const phoneBar = window.matchMedia ? window.matchMedia("(max-width: 900px)") : null;
   function placeDock() {
-    // The Support Xook pill rides with the dock: inside the top bar (before search) on phones, first in the floating dock on desktop.
-    if (phoneBar && phoneBar.matches) { topbar.appendChild(tubesDock); topbar.insertBefore(supportPill, paletteBtn); }
-    else { document.getElementById("app").insertBefore(tubesDock, toastEl); tubesDock.insertBefore(supportPill, tubesDock.firstChild); }
+    // The Support heart is the last pill of the dock, in the top bar on phones and in the floating dock on desktop.
+    if (phoneBar && phoneBar.matches) topbar.appendChild(tubesDock);
+    else document.getElementById("app").insertBefore(tubesDock, toastEl);
+    tubesDock.appendChild(supportPill);
   }
   placeDock();
   if (phoneBar && phoneBar.addEventListener) phoneBar.addEventListener("change", placeDock);

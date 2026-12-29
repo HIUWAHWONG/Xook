@@ -3638,3 +3638,92 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
 @media (max-width: 1180px) {
   .result-card svg:not(.icon):not([class*="ico"]) { max-height: 180px; width: auto; max-width: 100%; }
 }
+
+/* ---------- 7.28.0: Wet-Lab Quartet (Bench Mode, Timer, Tubes, Bench Log), compact help icon, glove-friendly Bench Mode ---------- */
+.tubes-dock .tubes-btn, .tubes-dock .log-btn, .dock-pill { white-space: nowrap; flex: none; }
+.dock-pill { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; font-weight: 550; padding: 0 12px; min-height: 32px;
+  border-radius: 999px; cursor: pointer; color: var(--muted); border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 82%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px); box-shadow: var(--shadow); position: relative; transition: color .15s, border-color .15s, background .15s; }
+.dock-pill:hover, .dock-pill[aria-expanded="true"] { color: var(--text); border-color: var(--field-line); }
+.dock-pill .dock-ico { display: inline-flex; line-height: 0; }
+.bench-pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.timer-pill.is-running { color: var(--accent); font-variant-numeric: tabular-nums; }
+.timer-pill.is-alarm { color: #fff; background: var(--accent); border-color: var(--accent); animation: tube-pulse .9s ease-out 3; }
+.tubes-dock .support-pill { margin-left: 0; height: 32px; padding: 0 12px; font-size: 12.5px; box-shadow: none; }
+.tubes-dock .support-pill .sp-long { display: none; }
+.tubes-dock .dock-pill .dock-badge { position: absolute; top: -5px; right: -4px; }
+@media (max-width: 900px) {
+  .topbar .tubes-dock { gap: 6px; flex-wrap: nowrap; min-width: 0; }
+  .topbar .dock-pill, .topbar .tubes-btn, .topbar .log-btn { height: 36px; min-height: 36px; padding: 0 10px; box-sizing: border-box; box-shadow: none; }
+  .topbar .tubes-dock .support-pill { height: 36px; padding: 0 10px; }
+}
+/* Icon-only quartet on phones and narrow tablets; the full names stay in aria-labels and tooltips. */
+@media (max-width: 700px) {
+  .topbar .dock-pill, .topbar .tubes-btn, .topbar .log-btn, .topbar .tubes-dock .support-pill { width: 36px; min-width: 36px; padding: 0; justify-content: center; }
+  .topbar .dock-pill .dock-label, .topbar .tubes-btn .tubes-count, .topbar .log-btn .log-count, .topbar .tubes-dock .support-pill span:not(.sp-icon) { display: none; }
+  .topbar .log-btn .log-ico { display: inline-flex; }
+  .topbar .tubes-dock .dock-badge { top: -4px; right: -4px; }
+}
+@media (max-width: 480px) {
+  .topbar { gap: 6px; }
+  .topbar .tubes-dock { gap: 4px; }
+  .topbar .dock-pill, .topbar .tubes-btn, .topbar .log-btn, .topbar .tubes-dock .support-pill { width: 34px; min-width: 34px; }
+  .topbar .palette-trigger { width: 34px; min-width: 34px; }
+}
+/* Floating bench timer panel: sits over the page and never closes on an outside click, so typed numbers are not lost. */
+.bt-panel { position: fixed; top: 52px; right: 16px; z-index: 40; width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 72px); overflow-y: auto; box-sizing: border-box;
+  padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lift); }
+.bt-panel[hidden] { display: none; }
+.bt-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.bt-close { font: inherit; font-size: 20px; line-height: 1; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.bt-close:hover { background: var(--hover); color: var(--text); }
+.bt-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.bt-preset, .bt-act { font: inherit; font-size: 13px; font-weight: 600; min-height: 38px; border: 1px solid var(--field-line); border-radius: 10px; background: var(--panel); color: var(--text); cursor: pointer; white-space: nowrap; }
+.bt-preset:hover, .bt-act:hover { border-color: var(--accent); color: var(--accent); }
+.bt-custom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; margin-top: 8px; }
+.bt-custom input { min-width: 0; min-height: 38px; box-sizing: border-box; }
+.bt-start { min-height: 38px; white-space: nowrap; }
+.bt-hint { margin: 6px 0 0; min-height: 0; font-size: 12px; color: var(--muted); }
+.bt-hint:empty { display: none; }
+.bt-empty { margin: 10px 0 2px; font-size: 12.5px; color: var(--muted); }
+.bt-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.bt-row { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.bt-row.is-done { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--panel)); }
+.bt-row.is-paused { opacity: .75; }
+.bt-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.bt-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--muted); }
+.bt-clock { flex: none; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.bt-bar { height: 4px; margin: 6px 0; border-radius: 2px; background: var(--hover); overflow: hidden; }
+.bt-bar span { display: block; height: 100%; background: var(--accent); }
+.bt-row.is-done .bt-bar span { background: var(--ok); }
+.bt-acts { display: flex; gap: 6px; }
+.bt-act { flex: 1; min-height: 32px; font-size: 12px; font-weight: 500; }
+@media (max-width: 900px) { .bt-panel { top: 56px; left: 8px; right: 8px; width: auto; max-width: 420px; margin-left: auto; } }
+@media print { .bt-panel, .dock-pill { display: none !important; } }
+.xk-embed .bt-panel { display: none; }
+/* Tool page header: a single compact "?" opens the Guided Tour / Quick Manual. */
+.gt-help-wrap { position: relative; display: inline-flex; flex: none; }
+.gt-btn.gt-help { width: 34px; min-width: 34px; height: 34px; padding: 0; justify-content: center; }
+.gt-btn.gt-help .gt-q { font-size: 15px; font-weight: 700; line-height: 1; }
+.gt-help-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 35; min-width: 168px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-lift); }
+.gt-help-menu[hidden] { display: none; }
+.gt-help-item { display: block; width: 100%; text-align: left; font: inherit; font-size: 13px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--text); cursor: pointer; white-space: nowrap; }
+.gt-help-item:hover, .gt-help-item[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 720px) { .gt-btn.gt-help { width: 34px; } }
+/* Result actions: Notebook copy and Print Label sit together under the result. */
+.eln-row { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Glove-friendly Bench Mode: bigger targets and numbers, wider gaps between volume chips. */
+body.bench-mode :is(.btn, .pill-btn, .action, .preset-chip, .bt-preset, .bt-act, .bt-start, .gt-help-item, .fav-btn, .unit-btn, .tubes-btn, .log-btn, .dock-pill) { min-height: 48px; }
+body.bench-mode .tool-body :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea) { min-height: 48px; font-size: 20px; }
+body.bench-mode .primary-value { font-size: 36px; }
+body.bench-mode .rows dd, body.bench-mode .rows dt, body.bench-mode td, body.bench-mode output { font-size: 1.05rem; }
+body.bench-mode .preset-chips { gap: 12px; }
+body.bench-mode .preset-chip { padding: 0 18px; font-size: 16px; }
+body.bench-mode .tool-actions, body.bench-mode .result-actions, body.bench-mode .eln-row { gap: 12px; }
+body.bench-mode .bt-clock { font-size: 32px; }
+body.bench-mode .topbar { height: auto; min-height: 56px; }
+body.bench-mode .topbar :is(.menu-btn, .palette-trigger, .dock-pill, .tubes-btn, .log-btn, .support-pill) { height: 48px; min-height: 48px; }
+@media (max-width: 700px) {
+  body.bench-mode .topbar :is(.dock-pill, .tubes-btn, .log-btn, .support-pill, .palette-trigger) { width: 44px; min-width: 44px; }
+  body.bench-mode .topbar .tubes-dock { gap: 4px; }
+}
