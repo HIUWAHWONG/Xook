@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.34.5 (2026-12-29)
+
+- [Compact Quick Tour button](#/solution-dilution) is now a small badge-sized pill labelled Quick Tour with a 11px play icon, matching the update capsule beside it.
+
 ## 7.34.4 (2026-12-29)
 
 - [Quick Tour button](#/solution-dilution) is now a primary blue action labelled Quick Tour (30s) with a play icon, and pulses three times for first-time visitors only.

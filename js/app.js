@@ -969,7 +969,7 @@
         // The count is the real length of the manifest, so it can never drift from the tool list.
         h("div", { class: "hero-line" },
           h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools built for daily wet-lab bench productivity."),
-          !q && filter === "all" ? (() => { const seen = tourSeen(); const b = h("button", { type: "button", class: "hero-tour" + (seen ? "" : " is-new"), title: "A 10-step tour of how to use Xook" }, [XK.ui.glyph("play", 14), h("span", null, "Quick Tour (30s)")]); b.addEventListener("click", () => { tourSeen(true); b.classList.remove("is-new"); quickTour(); }); return b; })() : null,
+          !q && filter === "all" ? (() => { const seen = tourSeen(); const b = h("button", { type: "button", class: "hero-tour" + (seen ? "" : " is-new"), title: "A 10-step tour of how to use Xook" }, [XK.ui.glyph("play", 11), h("span", null, "Quick Tour")]); b.addEventListener("click", () => { tourSeen(true); b.classList.remove("is-new"); quickTour(); }); return b; })() : null,
           // Only on an unfiltered, unsearched home page.
           !q && filter === "all" ? updateCapsule() : null),
         !q && filter === "all" && XK.labMemoryUI ? XK.labMemoryUI.metaBar() : null),
