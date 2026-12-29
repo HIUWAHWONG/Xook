@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.36.0 (2026-12-30)
+
+- [Primer &amp; oligo](#/oligo) and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5&#39;/3&#39; anchors, GC/AT colouring, Raw/3-mer/10-mer grouping, drag-to-annotate labels with length and Tm, and optional auto-tags for primer, digest, CRISPR and coding sequences.
+
 ## 7.35.0 (2026-12-29)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) now has a one-tap &ldquo;Back to&rdquo; button after any Send to hand-over (for example to Bar Plot); going back restores the open samples, gates and settings as you left them.

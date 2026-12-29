@@ -34,6 +34,7 @@
       const frag = [1, 2, 3].map((i) => ta("", i === 1 ? "Fragment with 12–40 bp homology arms" : "Optional fragment " + i, 3));
       const vecCirc = ta("", "Circular plasmid sequence, 5'→3'", 4);
       const insRes = ta("", "Insert with the enzyme sites at its ends", 3);
+      [vecLin, ...frag, vecCirc, insRes].forEach((t) => XK.seqTrack.mountWhenReady(t, {}));
       const enzOpts = names.map((n) => ({ value: n, label: n }));
       const enz1 = F.select("EcoRI", enzOpts, () => run());
       const enz2 = F.select("BamHI", enzOpts, () => run());

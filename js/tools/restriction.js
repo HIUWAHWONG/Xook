@@ -28,7 +28,7 @@
         placeholder: "Paste plasmid or insert DNA sequence (FASTA supported)..." });
       seqBox.value = DEMO;
       seqBox.addEventListener("input", upd);
-      const seqStatus = XK.seq.statusEl();
+      const seqStatus = XK.seq.statusEl({ preset: "digest" });
       const seqLen = h("span", { class: "wb-badge", "aria-live": "polite" });
       const quick = (t, fn, title) => h("button", { type: "button", class: "wb-pill", title, onclick: fn }, t);
       const seqBar = h("div", { class: "wb-labelbar" }, [h("label", { for: "rd-seq" }, "DNA sequence"), seqLen,

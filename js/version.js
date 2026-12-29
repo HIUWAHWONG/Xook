@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.35.0";
+  root.XK.version = "7.36.0";
   root.XK.updates = [
+    {
+      "version": "7.36.0",
+      "date": "2026-12-30",
+      "title": "Primer & oligo",
+      "text": "and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5'/3' anchors, GC/AT colouring…",
+      "href": "#/oligo"
+    },
     {
       "version": "7.35.0",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Phone button rows",
       "text": "wrap instead of squeezing (Apply Panel & Matrix to FCS, Undo last apply and Back to Analyze FCS now stack), the detector mapping rows use…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.33.0",
-      "date": "2026-12-29",
-      "title": "Layout and typesetting polish",
-      "text": ": Panel & Spillover uses three columns on wide screens and two on tablets with no nested scrolling, the freezer box plate takes the main…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer","solution-dilution"];
+  root.XK.recentTools = ["oligo","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

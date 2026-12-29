@@ -4,7 +4,7 @@
  * XK.seq.describe(raw, opts) reads a pasted sequence the way XK.seqClean does and also says what had
  * to be stripped (FASTA header, numbering, whitespace), so a tool can show one compact status line
  * under its input. XK.seq.blastUrl builds the NCBI BLAST query link; XK.seq.gprofilerUrl is the g:GOSt
- * page. Nothing here is loaded before ui.js has run: XK.seqClean and XK.ui are reached at call time only.
+ * page. statusEl(opts) also mounts the annotated Sequence Track (js/lib/sequence-track.js) under the box. Nothing here is loaded before ui.js has run: XK.seqClean and XK.ui are reached at call time only.
  */
 (function (root) {
   "use strict";
@@ -62,8 +62,9 @@
   }
 
   /** The one-line grey status element a tool places under its sequence input. */
-  function statusEl() {
+  function statusEl(opts) {
     const el = XK.ui.h("div", { class: "seq-status", role: "status", "aria-live": "polite" });
+    el._trackOpts = opts || {};
     el.hidden = true;
     // The file button needs the status line to be in the page first.
     let tries = 0;
@@ -102,6 +103,9 @@
     ta.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) { e.preventDefault(); read(f); } });
     const bar = h("div", { class: "seq-tools no-print" }, btn, file);
     el.parentNode.insertBefore(bar, el);
+    // The annotated track sits under the status line unless the tool opted out with {track: false}.
+    const t = el._trackOpts;
+    if (t.track !== false && XK.seqTrack) XK.seqTrack.mount(ta, Object.assign({ after: el, protein: !!t.protein }, t));
   }
   /** Fill a statusEl() from the raw input text. */
   function update(el, raw, opts) {
@@ -110,6 +114,7 @@
     el.textContent = d.notice || d.line;
     el.classList.toggle("is-warn", !!d.notice);
     const ta = el._seqInput;
+    if (ta && ta._sqTrack) ta._sqTrack.refresh();
     if (ta && d.stripped.length && d.seq) {
       const clean = XK.ui.h("button", { type: "button", class: "seq-clean", title: "Replace the text with the cleaned sequence" }, "Clean text");
       clean.addEventListener("click", () => setText(ta, d.seq));
