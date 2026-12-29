@@ -452,6 +452,9 @@
           h("div", { class: "result-actions" }, csvBtn, jsonBtn, copyBtn, printBtn), exportNote, sendHost, formulaHost, summaryHost],
       });
 
+      // Marks the workbench so the desktop CSS can lay the four control cards out beside and below the plate.
+      const figWrap = root.querySelector(".fig-wrap");
+      if (figWrap) figWrap.classList.add("pm-fig");
       root.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"),
         h("div", { class: "method-body", html:
           "<p>Each filled well has a label, a type, a concentration and a volume. A <b>solution</b> is one label at one concentration; every solution gets one tube position in a 24-position rack (A1, B1, C1, D1, A2, &hellip;). "

@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.34.2 (2026-12-29)
+
+- [Desktop layout fixes](#/fcs-viewer) open the compensation controls checklist in a wide dialog, give the qPCR method and FAQ cards the full page width, lay the 96-well plate cards out in a grid, keep column delete buttons off header text, and add a 14px gap above chart export bars.
+
 ## 7.34.1 (2026-12-29)
 
 - [Phone home grid](#/fcs-viewer) keeps Core Workbenches to one column on phones and two on tablets, so titles and summaries are no longer cut off.

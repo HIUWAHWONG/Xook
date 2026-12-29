@@ -266,14 +266,6 @@
         panelHost.textContent = ""; def.render(panelHost);
         const stage = panelHost.querySelector(".fig-main > .fig-stage");
         if (stage) stage.after(ssmCard); else panelHost.appendChild(ssmCard);
-        // Split the result area into a main column (heat map, alerts) and a checklist column; CSS decides
-        // whether they sit side by side (wide desktop) or stack (tablet, phone).
-        const main = panelHost.querySelector(".fig-main");
-        if (main && !main.querySelector(":scope > .fp-colm")) {
-          const colM = h("div", { class: "fp-colm" }), colR = h("div", { class: "fp-colr" });
-          Array.from(main.children).forEach((c) => (c.classList.contains("fp-check") ? colR : colM).appendChild(c));
-          main.append(colM, colR);
-        }
         buildApply(); buildSsm();
       })
         .catch((e) => { panelHost.textContent = ""; panelHost.appendChild(h("p", { class: "fig-error" }, e.message)); });
