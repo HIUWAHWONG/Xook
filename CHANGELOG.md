@@ -1,8 +1,18 @@
 # Changelog
 
-## 7.36.0 (2026-12-29)
+## 7.38.0 (2026-12-29)
 
 - [Plate reader analyzer](#/plate-reader-analyzer) now shows a clickable plate heatmap (96 or 384 wells) with standard, control and unknown rings; click a well to exclude it and the curve, R&sup2; and sample concentrations recalculate while your pasted text stays as it is. [Cell count &amp; seeding](#/cells) gains a tap-count hemocytometer board with a CV warning and a plate layout preview.
+
+## 7.37.0 (2026-12-29)
+
+- [DNA ligation](#/ligation) now draws the vector and insert to scale in bp with the assembled total; the same construct bar appears in Gibson primers and the in-silico cloning simulator.
+- [Solve-for lock](#/centrifuge) puts a small target icon beside each variable of the stock dilution, molarity and centrifuge cards, so the unknown is chosen in the same card.
+- [Thermal lab label](#/solution-dilution) prints the key numbers of a result on a compact black-and-white 2.25 &times; 1.25 in or 2.625 &times; 1 in label from the bench card row.
+
+## 7.36.0 (2026-12-29)
+
+- [Bench pipetting checklist &amp; tube view](#/pcr-mix) turns the recipe tools (PCR master mix, buffer recipes, solution &amp; dilution suite, transfection mix, antibiotic stock) into a tap-to-check list with a Reset button, flags any single volume under 1 &micro;L with a 1:10 pre-dilution toggle, warns when a total will not fit its tube, and draws a schematic tube whose layers follow each volume.
 
 ## 7.35.1 (2026-12-29)
 

@@ -1,11 +1,12 @@
 /* Molarity calculator: mass = concentration × volume × molecular weight. */
 (function (XK) {
   "use strict";
-  const { h, numberField, segmented, layout, compute } = XK.ui;
+  const { h, numberField, layout, compute } = XK.ui;
   const U = XK.units, S = XK.solutions;
 
   XK.registerPanel({
     id: "molarity", title: "Molarity", symbol: "Mo", category: "Solutions & Cell Culture",
+    needs: ["equationlock"],
     summary: "Mass needed for a solution, or its volume or concentration.",
     keywords: "molar mass weigh grams solution make stock mw formula weight",
     render(root) {
@@ -15,16 +16,12 @@
       const conc = numberField({ label: "Concentration", value: "1", units: U.MOLAR, unit: "M", onChange: upd });
       const vol = numberField({ label: "Volume", value: "500", units: U.VOLUME, unit: "mL", onChange: upd });
       const mass = numberField({ label: "Mass", value: "", units: U.MASS, unit: "g", onChange: upd });
-      const fields = { mass, conc, vol };
-      const mode = segmented({ label: "Calculate", value: solveFor, options: [
-        { value: "mass", label: "Mass" }, { value: "vol", label: "Volume" }, { value: "conc", label: "Concentration" }],
-        onChange: (v) => { solveFor = v; refresh(); } });
-      const refresh = () => {
-        for (const [k, f] of Object.entries(fields)) f.el.classList.toggle("is-hidden", k === solveFor);
-        run();
-      };
+      const lock = XK.equationLock.attach({ solved: solveFor,
+        vars: [{ key: "conc", field: conc, name: "Concentration" }, { key: "vol", field: vol, name: "Volume" }, { key: "mass", field: mass, name: "Mass" }],
+        onSolve: (k) => { solveFor = k; run(); } });
+      const refresh = () => run();
       const result = layout(root, {
-        inputs: [mode.el, mw.el, conc.el, vol.el, mass.el],
+        inputs: [mw.el, conc.el, vol.el, mass.el],
         method: "<p><b>mass (g) = concentration (mol/L) × volume (L) × molecular weight (g/mol)</b></p>" +
           "<p>Use the formula weight on the label, including any water of hydration (e.g. CaCl<sub>2</sub>&middot;2H<sub>2</sub>O = 147.01 g/mol, not 110.98).</p>",
       });
@@ -59,7 +56,9 @@
           const formula = solveFor === "mass" ? `${U.fmt(r.conc)} M × ${U.fmt(r.volume)} L × ${U.fmt(v.mw)} g/mol = ${massText}`
             : solveFor === "vol" ? `${U.fmt(r.mass)} g / (${U.fmt(r.conc)} M × ${U.fmt(v.mw)} g/mol) = ${volText}`
             : `${U.fmt(r.mass)} g / (${U.fmt(r.volume)} L × ${U.fmt(v.mw)} g/mol) = ${concText}`;
-          return { primary, alerts, formula,
+          // Checklist: weigh the solute, then bring it to volume (shown when both amounts are known).
+          const recipe = r.mass > 0 && r.volume > 0 ? { components: [{ name: "Solute (weigh)", text: massText }, { name: "Solvent, to final volume", text: volText }] } : null;
+          return { primary, alerts, formula, recipe,
             rows: [["Amount of substance", U.best(r.moles, U.AMOUNT).text],
               ["Mass", massText], ["Volume", volText], ["Concentration", concText]],
             note: chainNote(r.conc, conc.unit(), solveFor === "mass"

@@ -404,6 +404,10 @@
       if (row) el.appendChild(row);
     }
     if (blocked) XK.guardrailUI.lock(el, true);
+    // Decorators work on the finished card (the bench checklist and tube view of the recipe tools).
+    for (const dec of XK.resultDecorators) {
+      try { dec(r, el); } catch (e) { /* a decorator never takes the result down with it */ }
+    }
     // One quiet line, shown until it is closed or one of the features it names has been used.
     const O = XK.onboarding;
     if (O && typeof localStorage !== "undefined" && O.hintVisible(localStorage)) {
@@ -629,6 +633,7 @@
   // Builders for the buttons under a result; the shell fills this in (see showResult).
   XK.resultHooks = XK.resultHooks || [];
   XK.resultExtras = XK.resultExtras || [];
+  XK.resultDecorators = XK.resultDecorators || [];
   XK.resultStrips = XK.resultStrips || [];
   XK.tools = XK.tools || [];
   // app.js replaces this once the shell is running (it also resolves anything waiting on the file).

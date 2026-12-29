@@ -111,6 +111,7 @@
           const order = ordered.filter((x) => x.perRxn > 0).map((x) => x.name.replace(/\s*\(.*$/, ""));
           return {
             rows: extras,
+            recipe: { reactionUl: rxn.value() },
             primary: { label: "Mix per tube", value: U.fmt(r.mixPerRxn) + " µL" + (r.templateVolume ? " + " + U.fmt(r.templateVolume) + " µL template" : "") },
             table: { head: ["Component", "Per reaction", "Master mix"],
               rows: ordered.map((x) => [x.name, U.fmt(x.perRxn) + " µL", U.fmt(x.total) + " µL"])
