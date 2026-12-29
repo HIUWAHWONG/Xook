@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.39.1 (2026-12-30)
+
+- [Phone fit pass](#/solution-dilution) stops unit selects from swallowing the number field on phones, wraps tab strips instead of cutting labels, shortens the FCS spillover button, keeps Bench Sheet buttons on one line, hides the stray vertical scrollbar on tab bars, and adds phone checks to the layout audit (narrow fields, controls past their card, clipped tab strips at 375, 390 and 430 px).
+
 ## 7.39.0 (2026-12-30)
 
 - [Primer &amp; oligo](#/oligo) and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5&#39;/3&#39; anchors, GC/AT colouring, Raw/3-mer/10-mer grouping, drag-to-annotate labels with length and Tm, and optional auto-tags for primer, digest, CRISPR and coding sequences.
