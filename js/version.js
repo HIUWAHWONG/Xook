@@ -13,6 +13,13 @@
       "href": "#/protocol-builder"
     },
     {
+      "version": "7.31.0",
+      "date": "2026-12-29",
+      "title": "FCS flow cytometry analyzer",
+      "text": "now reads FCS 3.2 files (mixed integer, float and double channels), shows an Integrity Guard badge whenever it had to repair a file, adds…",
+      "href": "#/fcs-viewer"
+    },
+    {
       "version": "7.30.1",
       "date": "2026-12-29",
       "title": "Bench Sheet steps",
@@ -53,14 +60,7 @@
       "title": "Quick Tour",
       "text": "now has ten steps: it adds bench reminders and the +10% overage toggle, raw instrument file parsing, publication-ready figures with the…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.27.0",
-      "date": "2026-12-29",
-      "title": "Bench-side shortcuts",
-      "text": "add a Copy for Lab Notebook button to every result (plain text with exact amounts, notes and a source line), one-tap 10 mL to 1 L volume…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["protocol-builder"];
+  root.XK.recentTools = ["protocol-builder","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

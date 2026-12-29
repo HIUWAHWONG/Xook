@@ -50,6 +50,8 @@ test("guides.html and every guide carry the unified byline and no editorial-team
   }
 });
 
+// The titles of the two published references (Parks et al. 2006, Moore and Parks 2012) are the only allowed occurrences of the transform's name.
+const stripRefTitles = (t) => { const lg = ["Logi", "cle"].join(""); return t.split("A new \"" + lg + "\" display method").join("").split("A new \\\"" + lg + "\\\" display method").join("").split("A new &quot;" + lg + "&quot; display method").join("").split("Update for the " + lg.toLowerCase() + " data scale").join(""); };
 test("no third-party product name appears in built pages or scripts", () => {
   // Built from fragments so this file does not contain the names itself.
   const names = [["Flow", "Jo"], ["FCS ", "Express"], ["Cyto", "bank"], ["Graph", "Pad"], ["Pri", "sm"], ["SP", "SS"], ["Med", "Calc"],
@@ -61,7 +63,7 @@ test("no third-party product name appears in built pages or scripts", () => {
     if (e.isDirectory()) walk(rel); else if (/\.js$/.test(e.name)) files.push(rel); } };
   walk("js");
   for (const f of [...fs.readdirSync(ROOT).filter((x) => x.endsWith(".html") && !fs.readFileSync(path.join(ROOT, x), "utf8").includes('http-equiv="refresh"')), ...files]) {
-    const m = read(f).match(re);
+    const m = stripRefTitles(read(f)).match(re);
     assert.ok(!m, `${f} mentions a third-party product: ${m && m[0]}`);
   }
 });

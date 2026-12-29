@@ -71,9 +71,9 @@ test("app.js mounts the tour and the viewer registers it", () => {
   assert.match(read("js/tools/fcs-viewer.js"), /guidedTour\.register\("fcs-viewer"/);
 });
 
-test("no third-party commercial software names or protected transform names in the new files", () => {
+test("no third-party commercial software names or protected transform names in the new files (biexponential is the neutral term and is allowed)", () => {
   const j = (...p) => p.join("");
-  const bad = [j("flow", "jo"), j("fcs ", "express"), j("cyto", "bank"), j("graph", "pad"), j("pri", "sm"), j("sp", "ss"), j("logi", "cle"), j("bi", "exponential")];
+  const bad = [j("flow", "jo"), j("fcs ", "express"), j("cyto", "bank"), j("graph", "pad"), j("pri", "sm"), j("sp", "ss"), j("logi", "cle")];
   const re = new RegExp(bad.join("|"), "i");
   ["js/lib/guided-tour.js", "js/lib/tour-content.js", "tests/guided-tour.test.js", "CHANGELOG.md"].forEach((f) => {
     const hit = read(f).match(re);
