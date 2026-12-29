@@ -86,7 +86,7 @@ await page.goto(`${base}/index.html`, { waitUntil: "networkidle" });
 const ids = await page.evaluate(() => (globalThis.XK.toolManifest || []).map((t) => t.id));
 const cards = await page.locator(".tool-card").count();
 if (ids.length < 20) note("index.html", `the manifest holds only ${ids.length} tools`);
-// The quick-access grid repeats nine tools that also appear under their categories, so the page
+// The Core Workbenches grid repeats six tools that also appear under their categories, so the page
 // carries more cards than there are tools. What matters is that every tool is reachable: count the
 // distinct links instead of the cards.
 const linked = new Set(await page.locator('.tool-card').evaluateAll(
@@ -113,7 +113,7 @@ if (stray.length) note("index.html", `a status-pill child is positioned, so it c
 // The Workflow chains row reuses the quick-grid classes, so leave its cards out of both counts.
 const chains = await page.locator(".chain-card").count();
 const quick = await page.locator(".cards-quick .tool-card:not(.chain-card)").count();
-if (quick !== 9) note("index.html", `the quick-access grid holds ${quick} cards, expected 9`);
+if (quick !== 6) note("index.html", `the Core Workbenches grid holds ${quick} cards, expected 6`);
 // The Workbenches row lists the four suites above the discipline groups; a suite that is not built yet is a "Coming soon" card, not a link.
 const wbCards = await page.locator(".home-workbenches .tool-card").count();
 if (wbCards !== 4) note("index.html", `the Workbenches row holds ${wbCards} cards, expected 4`);

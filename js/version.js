@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.31.2";
+  root.XK.version = "7.32.0";
   root.XK.updates = [
+    {
+      "version": "7.32.0",
+      "date": "2026-12-29",
+      "title": "Core Workbenches",
+      "text": "are now pinned at the top of the sidebar and shown as a six-card home grid (FCS flow cytometry analyzer, Solution & Dilution Suite, Bench…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.31.2",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Bench Timer corner pill",
       "text": "keeps a running timer visible as a small clock pill when you minimize it or open Bench Log or Tubes, asks once for browser notification…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.28.0",
-      "date": "2026-12-29",
-      "title": "Wet-Lab Quartet in the top bar",
-      "text": "puts Bench Mode, a floating multi-channel Timer (1, 5, 15 and 30 min presets or a custom time), Tubes and Bench Log side by side with a…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["solution-dilution"];
+  root.XK.recentTools = ["solution-dilution","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
