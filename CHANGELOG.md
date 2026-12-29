@@ -2,6 +2,7 @@
 
 ## 7.33.0 (2026-12-29)
 
+* FCS flow cytometry analyzer: fixed-size square-cornered sample chips with the role selector and remove button on every chip, an action bar (Apply Compensation, Add, Clear, Templates &amp; Merge) under a hairline, a Parent / sample breadcrumb with a population selector, a three-group view toolbar with line icons instead of text arrows, and full-width mode buttons in the side panel.
 - [Layout and typesetting polish](#/fcs-viewer): Panel &amp; Spillover uses three columns on wide screens and two on tablets with no nested scrolling, the freezer box plate takes the main column with an always-visible position editor, formula rows sit in their own block above one button group, exponents render as real superscripts, the Formula &amp; Citation drawer shows display equations with fractions, units live in one select, and sequence boxes accept files and report ignored characters.
 * Sidebar footer tidied: Lab Key and History sit in two equal columns, Guides, GitHub and Suggest a tool spread evenly on one line, Feedback and the version share one aligned row, and the sidebar no longer shows a horizontal scrollbar.
 

@@ -152,21 +152,23 @@ test("two-column desktop layout (42/58) stacks on small screens", () => {
   for (const re of [/\.wb-custom:not\(\.wb-custom-open\)/, /\.wbd-ring/, /\.wbd-gel/, /\.wbd-profile/, /\.wbd-l0/]) assert.match(css, re, String(re));
 });
 
-test("FCS sample strip: compact wrapping chips, controls only on the active chip, Show all above 8", () => {
+test("FCS sample strip: fixed-size micro-radius chips with role and remove on every chip, tool bar below a hairline", () => {
   const src = read("js/tools/fcs-viewer.js"), css = read("css/app.css");
   const fn = src.slice(src.indexOf("function renderStrip()"), src.indexOf("function renderTubeCard()"));
   assert.doesNotMatch(fn, /" ev\."/, "no event-count badge in the chip");
   assert.doesNotMatch(fn, /fcs-tube-meta/);
-  assert.match(fn, /if \(active\) \{[\s\S]*?role = sel\([\s\S]*?del = h\(/);
+  assert.match(fn, /role = sel\([\s\S]*?del = h\(/);
+  assert.doesNotMatch(fn, /if \(active\) \{\s*role = sel/, "role and remove are not active-only");
   assert.match(fn, /const LIMIT = 8/); assert.match(fn, /"Show all \(" \+ state\.tubes\.length \+ "\)"/); assert.match(fn, /"Collapse"/);
   assert.match(fn, /title: t\.name \+ " \(" \+ t\.ds\.count/);
-  assert.match(fn, /strip\.appendChild\(stripActs\)/);
-  assert.match(src, /stripActs = h\("span", \{ class: "fcs-strip-acts" \}, compBar, addBtn, addIn, clearBtn, mergeMenu\)/);
+  assert.doesNotMatch(fn, /stripActs/, "actions live in the bar under the chips, not in the chip row");
+  assert.match(src, /class: "fcs-stripbar" \}, compBar, h\("span", \{ class: "fcs-strip-acts"/);
   assert.match(src, /"FCS Samples \(" \+ state\.tubes\.length/);
   assert.match(css, /\.fcs-strip \{ flex: 1 1 260px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px/);
-  assert.match(css, /height: 28px; min-width: 0; max-width: 190px/); assert.match(css, /border-radius: 14px/);
+  assert.match(css, /\.fcs-tube \{[^}]*height: 30px[^}]*border-radius: 6px/);
   assert.doesNotMatch(css, /\.fcs-strip \{[^}]*overflow-x: auto/, "no horizontal clipping on the strip");
   assert.doesNotMatch(css, /fcs-tube-meta|fcs-strip-arrow/, "removed rules are gone");
+  assert.doesNotMatch(src, /"\\u2190 Parent"|\\u25be/, "no text arrows in the plot bars");
 });
 
 test("changelog, version and Support button agree for 6.9.0", () => {

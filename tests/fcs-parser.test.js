@@ -1392,7 +1392,7 @@ test("FCS polish: grouped toolbar, sample count badge, header above the plot and
 
 test("the viewer is a compact workstation with marginals, live cutoff readout, undo and on-axis controls", () => {
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
-  for (const re of [/FCS Samples \(/, /btn\("Clear", /, /Apply Compensation/, /role: "switch"/, /Auto Gates/, /Threshold Cutoff/, /\\u21a9 Undo/, /\\u21aa Redo/, /Reset View & Axes/, /Reset All Gates/, /\\u2190 Parent/, /function marginalBand/, /function drawLive/, /fcs-livepill-box/, /Above /, /fcs-dim/, /Boolean \/ Templates/, /fcs-plotbox/, /state\.marginals = !!on/]) assert.match(src, re, String(re));
+  for (const re of [/FCS Samples \(/, /btn\("Clear", /, /Apply Compensation/, /role: "switch"/, /Auto Gates/, /Threshold Cutoff/, /"Undo"/, /"Redo"/, /Reset View & Axes/, /Reset All Gates/, /"Parent"/, /function marginalBand/, /function drawLive/, /fcs-livepill-box/, /Above /, /fcs-dim/, /Boolean \/ Templates/, /fcs-plotbox/, /state\.marginals = !!on/]) assert.match(src, re, String(re));
   assert.match(src, /marginals: true/);
   for (const re of [/\.fcs-plotbox/, /\.fcs-compbar/, /\.fcs-switch-track/, /\.fcs-seg-btn/, /\.fcs-gate-pct/, /minmax\(0, 270px\)/]) assert.match(css, re, String(re));
   // The step banner and the gate-list paragraph no longer sit on the page.
@@ -1404,7 +1404,8 @@ test("the viewer is a compact workstation with marginals, live cutoff readout, u
 
 test("FCS header is two flush toolbar rows: breadcrumb + history, then gating tools + view + X/Y axis pills", () => {
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
-  assert.match(src, /plotHead = h\("div", \{ class: "fcs-plothead fcs-tbrow[^]*undoBtn, redoBtn, resetMenu, axesMenu/);
+  assert.match(src, /plotHead = h\("div", \{ class: "fcs-plotbar[^]*gateBar, viewBar/);
+  assert.match(src, /viewBar = h\("div"[^]*undoBtn, redoBtn, resetMenu, axesMenu/);
   assert.match(src, /yAxisCtl, swapBtn, xAxisCtl/);
   assert.match(src, /plot: h\("section", \{ class: "fcs-pane-plot"/);
   assert.match(css, /\.fcs-page \.hero-art/);

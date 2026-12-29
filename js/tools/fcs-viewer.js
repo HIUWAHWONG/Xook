@@ -59,6 +59,9 @@
       const maskCache = new Map();
 
       // ---------- small helpers ----------
+      // 14px stroked line icons (currentColor) shared by the sample strip and the plot bars.
+      const ICON_PATH = { back: "M13 8H3M7 4 3 8l4 4", chevron: "M6 3.5 10.5 8 6 12.5", chevD: "M4 6.2 8 10l4-3.8", layers: "M8 2 2 5l6 3 6-3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3", undo: "M5.5 3.5 3 6l2.5 2.5M3 6h6.5a3.5 3.5 0 0 1 0 7H6", redo: "M10.5 3.5 13 6l-2.5 2.5M13 6H6.5a3.5 3.5 0 0 0 0 7H10", help: "M8 14.2A6.2 6.2 0 1 0 8 1.8a6.2 6.2 0 0 0 0 12.4zM6.1 6.2a1.9 1.9 0 1 1 2.8 1.7c-.6.3-.9.8-.9 1.4M8 11.6v.02", slash: "M6 13 10 3" };
+      const icon = (name, size) => { const ic = sv("svg", { viewBox: "0 0 16 16", width: size || 14, height: size || 14, class: "fcs-ico", fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" }); ic.appendChild(sv("path", { d: ICON_PATH[name] })); return ic; };
       const btn = (label, fn, cls, title) => { const b = h("button", { type: "button", class: "btn" + (cls ? " " + cls : ""), title: title || null }, label); b.addEventListener("click", fn); return b; };
       const toast = (m) => { if (XK.toast) XK.toast(m); };
       const errorEl = h("p", { class: "fig-error", role: "alert" });
@@ -335,7 +338,7 @@
         moreSum.classList.toggle("is-on", moreOn);
       }
       // Compact Plot style: four 2D styles in one segmented row, the 1D and time styles in a "More" dropdown.
-      const pillMore = h("details", { class: "fcs-pillmore" }, h("summary", { class: "fcs-pillmore-sum" }, "More 1D/Time \u25be"));
+      const pillMore = h("details", { class: "fcs-pillmore" }, h("summary", { class: "fcs-pillmore-sum" }, "More 1D/Time"));
       const moreRow = pillGroup("More plot styles", PILLS_1D);
       moreRow.firstChild.hidden = true;
       pillMore.appendChild(moreRow.lastChild);
@@ -353,7 +356,7 @@
       });
       // "More" menu of the segmented plot-style pills: KDE, Histogram, ECDF first, then the remaining 1D and time styles.
       const MORE_STYLES = [["kde", "KDE", null], ["hist", "Histogram (overlay)", "overlap"], ["hist", "Ridgeline histogram", "stagger"], ["cdf", "ECDF", null], ["kinetics", "Time kinetics", null], ["filled", "Filled density", null]];
-      const moreSum = h("summary", { class: "fcs-seg-btn fcs-seg-more", title: "More plot styles: KDE, Histogram, ECDF, Time kinetics" }, "More \u25be");
+      const moreSum = h("summary", { class: "fcs-seg-btn fcs-seg-more", title: "More plot styles: KDE, Histogram, ECDF, Time kinetics" }, "More", icon("chevD", 12));
       const morePanel = h("div", { class: "fcs-gatemenu-panel fcs-stylemore-panel" });
       const styleMore = h("details", { class: "fcs-gatemenu fcs-stylemore" }, moreSum, morePanel);
       const moreBtns = MORE_STYLES.map(([mode, label, layout]) => {
@@ -401,7 +404,6 @@
       }
 
       // ---------- tube strip ----------
-      let stripActs = null;
       const strip = h("div", { class: "fcs-strip", role: "tablist", "aria-label": "FCS samples" });
       const tubeCard = h("div", { class: "fcs-tubecard" });
       function removeTube(i) {
@@ -440,9 +442,9 @@
             nameEl = h("button", { type: "button", class: "fcs-tube-name", title: active ? "Click to rename this FCS sample" : "Open this FCS sample" }, t.name);
             nameEl.addEventListener("click", (e) => { e.stopPropagation(); if (active) { t.renaming = true; renderStrip(); } else { state.active = i; afterTubes(false); } });
           }
-          // Progressive disclosure: only the active chip carries the role selector and the remove button.
+          // Every chip carries its role selector and remove button, so roles can be audited at a glance and the chip never changes size.
           let role = null, del = null;
-          if (active) {
+          {
             role = sel(t.role, ROLES.map((r) => ({ value: r[0], label: r[1] })), () => setRole(t, role.value));
             role.className = "fcs-tube-role";
             role.setAttribute("aria-label", "Role of FCS sample " + t.name);
@@ -450,7 +452,7 @@
             del = h("button", { type: "button", class: "fcs-tube-del", title: "Remove FCS sample " + t.name, "aria-label": "Remove FCS sample " + t.name }, XK.ui.glyph("close", 12));
             del.addEventListener("click", (e) => { e.stopPropagation(); removeTube(i); });
           }
-          const pill = h("div", { class: "fcs-tube" + (active ? " is-active" : ""), role: "tab", tabindex: "0", "aria-selected": active ? "true" : "false", title: t.name + " (" + t.ds.count.toLocaleString("en-US") + " events)" },
+          const pill = h("div", { class: "fcs-tube" + (active ? " is-active" : "") + " role-" + t.role, role: "tab", tabindex: "0", "aria-selected": active ? "true" : "false", title: t.name + " (" + t.ds.count.toLocaleString("en-US") + " events)" },
             dot, nameEl, role, del);
           pill.addEventListener("click", () => { if (!active) { state.active = i; afterTubes(false); } });
           pill.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === pill && !active) { e.preventDefault(); state.active = i; afterTubes(false); } });
@@ -460,7 +462,6 @@
           const tg = btn(state.stripAll ? "Collapse" : "Show all (" + state.tubes.length + ")", () => { state.stripAll = !state.stripAll; renderStrip(); }, "fcs-strip-toggle", state.stripAll ? "Show only the first 8 FCS samples" : "Show all " + state.tubes.length + " FCS samples");
           strip.appendChild(tg);
         }
-        if (stripActs) strip.appendChild(stripActs);
         fillCmp(); renderConcat();
       }
       function renderTubeCard() {
@@ -580,7 +581,7 @@
       const tipOf = (text) => { const e = h("span", { class: "fcs-tip", tabindex: "0", role: "img", title: text, "aria-label": text }, "?"); return e; };
       const EDIT_HINT = "Drag a handle to reshape the selected gate, drag inside it to move it, press Delete to remove it, double-click its label to rename.";
       // The drawing tools sit behind one compact menu so the toolbar stays short.
-      const toolSummary = h("summary", { class: "btn fcs-gatemenu-sum", title: "More gate drawing tools: lasso, magnetic density, ellipse, flexible quadrant, interval", "aria-label": "More gate tools" }, h("span", { class: "fcs-gatemenu-label" }, "More"), XK.ui.glyph("chevron", 12));
+      const toolSummary = h("summary", { class: "btn fcs-gatemenu-sum", title: "More gate drawing tools: lasso, magnetic density, ellipse, flexible quadrant, interval", "aria-label": "More gate tools" }, h("span", { class: "fcs-gatemenu-label" }, "More"), icon("chevD", 12));
       const toolPanel = h("div", { class: "fcs-gatemenu-panel", role: "menu" });
       const toolRow = h("details", { class: "fcs-tools fcs-gatemenu" }, toolSummary, toolPanel);
       TOOLS.forEach(([id, label, key]) => {
@@ -669,10 +670,9 @@
       }
       function undo() { if (!hist.past.length) return; hist.future.push(hist.cur); histRestore(hist.past.pop()); statusEl.textContent = "Undone."; }
       function redo() { if (!hist.future.length) return; hist.past.push(hist.cur); histRestore(hist.future.pop()); statusEl.textContent = "Redone."; }
-      const undoBtn = btn("\u21a9 Undo", undo, "fcs-undo", "Undo the last gate edit (Ctrl+Z)");
-      const redoBtn = btn("\u21aa Redo", redo, "fcs-redo", "Redo (Ctrl+Y)");
-      // Undo / Redo show glyph + word on wide rows and the glyph alone when space is tight (the word is hidden by CSS, the title and aria-label stay).
-      [[undoBtn, "\u21a9", "Undo"], [redoBtn, "\u21aa", "Redo"]].forEach(([b, g, w]) => { b.textContent = ""; b.setAttribute("aria-label", w); b.append(h("span", { "aria-hidden": "true" }, g), h("span", { class: "fcs-lbl" }, w)); });
+      const undoBtn = btn("", undo, "fcs-undo fcs-iconbtn", "Undo the last gate edit (Ctrl+Z)");
+      const redoBtn = btn("", redo, "fcs-redo fcs-iconbtn", "Redo (Ctrl+Y)");
+      [[undoBtn, "undo", "Undo"], [redoBtn, "redo", "Redo"]].forEach(([b, g, w]) => { b.setAttribute("aria-label", w); b.appendChild(icon(g)); });
       function updateHistBtns() { undoBtn.disabled = !hist.past.length; redoBtn.disabled = !hist.future.length; }
       updateHistBtns();
       document.addEventListener("keydown", function histKeys(e) {
@@ -777,21 +777,36 @@
         });
       }
       const sampleTitle = h("span", { class: "fcs-sampletitle" });
+      // Population selector: the current population (with its share of all events) opens a menu of every gate.
+      const gatePopSelLabel = h("span", { class: "fcs-popsel-l" });
+      const gatePopSelPanel = h("div", { class: "fcs-pop-panel fcs-popsel-panel", role: "listbox", "aria-label": "Population" });
+      const gatePopSel = h("details", { class: "fcs-pop fcs-popsel" }, h("summary", { class: "fcs-crumb is-current fcs-pop-sum", title: "Choose the population shown in the plot" }, gatePopSelLabel, icon("chevD", 12)), gatePopSelPanel);
+      gatePopSel.addEventListener("toggle", () => { if (gatePopSel.open) document.querySelectorAll("details.fcs-pop[open]").forEach((o) => { if (o !== gatePopSel) o.open = false; }); });
       function renderCrumbs() {
         crumbs.textContent = "";
         const t = activeTube();
         sampleTitle.textContent = t ? t.name : "";
         sampleTitle.title = t ? "Sample shown in the plot below" + (state.comp && columnsOf(t).applied ? " (compensated)" : "") : "";
-        if (!t) return;
+        if (!t) { gatePopSelLabel.textContent = ""; gatePopSelPanel.textContent = ""; return; }
         const items = G.breadcrumb(state.gates, state.activeGate, masksFor(t), t.ds.count);
         items.forEach((it, i) => {
-          if (i) crumbs.appendChild(h("span", { class: "fcs-crumb-sep", "aria-hidden": "true" }, "\u2192"));
           const label = it.name + " (" + (isFinite(it.pct) ? (it.pct >= 99.995 ? "100" : it.pct.toFixed(1)) : "n/a") + "%)";
-          const b = h("button", { type: "button", class: "fcs-crumb" + (it.id === state.activeGate ? " is-current" : ""), "aria-current": it.id === state.activeGate ? "step" : null }, label);
-          b.title = it.id && it.id === state.activeGate ? "Click again to edit this gate on its parent plot" : "Show this population";
-          b.addEventListener("click", () => { if (it.id && it.id === state.activeGate) { revealGate(it.id); return; } state.activeGate = it.id; state.selGate = null; refreshAll(); });
-          crumbs.appendChild(b);
+          if (i < items.length - 1) {
+            const b = h("button", { type: "button", class: "fcs-crumb" }, label);
+            b.title = "Show this population";
+            b.addEventListener("click", () => { state.activeGate = it.id; state.selGate = null; refreshAll(); });
+            crumbs.appendChild(b);
+            crumbs.appendChild(h("span", { class: "fcs-crumb-sep", "aria-hidden": "true" }, "/"));
+          } else { gatePopSelLabel.textContent = label; gatePopSelLabel.title = label; }
         });
+        crumbs.appendChild(gatePopSel);
+        gatePopSelPanel.textContent = "";
+        const pick = (id) => { gatePopSel.open = false; state.activeGate = id; state.selGate = null; refreshAll(); };
+        const depth = (g) => { let d = 0, q = g; while (q && q.parent && d < 12) { q = state.gates.find((x) => x.id === q.parent); d++; } return d; };
+        const opt = (id, name, d) => { const b = h("button", { type: "button", class: "fcs-menuitem btn" + (id === state.activeGate ? " is-on" : ""), role: "option", "aria-selected": id === state.activeGate ? "true" : "false", style: d ? "padding-left:" + (10 + d * 12) + "px" : null }, name); b.addEventListener("click", () => pick(id)); gatePopSelPanel.appendChild(b); };
+        opt(null, "All events", 0);
+        state.gates.forEach((g) => opt(g.id, g.name, depth(g) + 1));
+        if (state.activeGate) { const e = h("button", { type: "button", class: "fcs-menuitem btn fcs-popsel-edit", title: "Edit this gate on its parent plot" }, "Edit this gate"); e.addEventListener("click", () => { gatePopSel.open = false; revealGate(state.activeGate); }); gatePopSelPanel.appendChild(e); }
       }
       const starterBtn = btn("Auto Gates", () => {
         errorEl.textContent = "";
@@ -4166,7 +4181,7 @@
       const tabBtns = {};
       // Three models behind one switcher: the two fits drive state.fit.mode, High-Dim is the SOM + UMAP view.
       const modelPills = [["cycle", "Cell Cycle (DNA)"], ["prolif", "Proliferation (CFSE)"], ["highdim", "High-Dim (UMAP + SOM)"]].map(([k, label]) => {
-        const b = h("button", { type: "button", class: "fcs-pill", "aria-pressed": "false" }, label);
+        const b = h("button", { type: "button", class: "fcs-pill", "aria-pressed": "false" }, h("span", null, label), icon("chevron", 14));
         b.addEventListener("click", () => { if (k === "highdim") { setFitMode("off"); state.tab = "cluster"; state.lastModel = "highdim"; applyTab(); draw(); } else { state.tab = "fit"; setFitMode(k); } });
         return [k, b];
       });
@@ -4500,7 +4515,7 @@
       statusEl.classList.add("fcs-status");
       // Secondary controls live in two compact popovers: Axes & Display (next to the plot toolbar) and Templates & Merge (sample strip).
       const popover = (label, cls, ...body) => {
-        const d = h("details", { class: "fcs-pop " + cls }, h("summary", { class: "btn fcs-pop-sum" }, h("span", null, label), XK.ui.glyph("chevron", 12)), h("div", { class: "fcs-pop-panel" }, ...body));
+        const d = h("details", { class: "fcs-pop " + cls }, h("summary", { class: "btn fcs-pop-sum" }, h("span", null, label), icon("chevD", 12)), h("div", { class: "fcs-pop-panel" }, ...body));
         d.addEventListener("toggle", () => { if (d.open) document.querySelectorAll("details.fcs-pop[open]").forEach((o) => { if (o !== d) o.open = false; }); });
         return d;
       };
@@ -4662,7 +4677,8 @@
         h("h4", { class: "fcs-pop-h" }, "Workspace archive"), h("p", { class: "tally-actions" }, flowExport, flowImport, flowFile), evBox,
         h("h4", { class: "fcs-pop-h" }, "Settings only"), h("p", { class: "tally-actions" }, sesExport, sesImport, sesFile), concatHost);
       // Plot header: back-to-parent button, population breadcrumb, then the quick plot-style switch and the Marginals toggle.
-      const parentBtn = btn("\u2190 Parent", () => stepGate(-1), "fcs-parentbtn", "Back to the parent population (Up arrow)");
+      const parentBtn = btn("", () => stepGate(-1), "fcs-parentbtn", "Back to the parent population (Up arrow)");
+      parentBtn.append(icon("back"), h("span", null, "Parent")); parentBtn.setAttribute("aria-label", "Back to the parent population");
       /** Parent button state; also keeps the Marginals toggle in step with state. */
       function updateNav() { parentBtn.disabled = !state.activeGate; }
       const resetMenu = popover("Reset", "fcs-resetmenu",
@@ -4703,7 +4719,15 @@
       thrQuick.classList.add("fcs-quick-accent");
       quickSeg.classList.add("fcs-seg-style");
       const styleGrp = h("div", { class: "fcs-tbgroup fcs-tbg-style", role: "group", "aria-label": "Plot style" }, quickSeg);
-      const plotHead = h("div", { class: "fcs-plothead fcs-tbrow fcs-loaded-only" }, parentBtn, sampleTitle, crumbs, h("span", { class: "fcs-plothead-r" }, styleGrp, marginBtn, undoBtn, redoBtn, resetMenu, axesMenu, hintTip));
+      hintTip.textContent = ""; hintTip.appendChild(icon("help", 14)); hintTip.classList.add("fcs-helpbtn");
+      const vsep = () => h("span", { class: "fcs-vsep", "aria-hidden": "true" });
+      // Row 1: gating breadcrumb (Parent / sample, then the population selector). Row 2: three tool groups divided by hairlines.
+      const gateBar = h("div", { class: "fcs-gatebar" }, parentBtn, h("span", { class: "fcs-crumb-sep", "aria-hidden": "true" }, "/"), sampleTitle, vsep(), crumbs);
+      const viewBar = h("div", { class: "fcs-viewbar", role: "toolbar", "aria-label": "Plot view tools" },
+        h("div", { class: "fcs-vgroup", role: "group", "aria-label": "View type" }, styleGrp), vsep(),
+        h("div", { class: "fcs-vgroup", role: "group", "aria-label": "View enhancements" }, marginBtn), vsep(),
+        h("div", { class: "fcs-vgroup fcs-vgroup-r", role: "group", "aria-label": "History and view" }, undoBtn, redoBtn, resetMenu, axesMenu, hintTip));
+      const plotHead = h("div", { class: "fcs-plotbar fcs-loaded-only" }, gateBar, viewBar);
       // ---------- unified axis pills: [ Y | channel | scale ] swap [ X | channel | scale ] ----------
       const axisField = (tag, chan, kind) => h("div", { class: "fcs-axis fcs-axis-" + tag.toLowerCase() }, h("span", { class: "fcs-axis-tag" }, tag), chan, kind);
       xSel.setAttribute("aria-label", "X channel"); ySel.setAttribute("aria-label", "Y channel"); xKind.setAttribute("aria-label", "X scale"); yKind.setAttribute("aria-label", "Y scale");
@@ -4804,8 +4828,11 @@
       const compBar = h("div", { class: "fcs-compbar" }, badgeEl, h("label", { class: "fcs-switch", title: "Apply the compensation matrix to every plot, gate and statistic" }, compInput, h("span", { class: "fcs-switch-track", "aria-hidden": "true" }), h("span", null, "Apply Compensation")));
       const stripTitle = h("span", { class: "fcs-strip-title" }, "FCS Samples (0)");
       // Add / Clear / Templates & Merge stay pinned at the end of the wrapping chip row.
-      stripActs = h("span", { class: "fcs-strip-acts" }, compBar, addBtn, addIn, clearBtn, mergeMenu);
-      const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, stripTitle, strip);
+      mergeMenu.querySelector("summary").prepend(icon("layers"));
+      clearBtn.classList.add("fcs-danger");
+      // Two layers: the sample row (title + chips) and, under a hairline, the tool bar (compensation left, actions right).
+      const stripBar = h("div", { class: "fcs-stripbar" }, compBar, h("span", { class: "fcs-strip-acts", role: "group", "aria-label": "Sample actions" }, addBtn, addIn, clearBtn, mergeMenu));
+      const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, h("div", { class: "fcs-striprow" }, stripTitle, strip), stripBar);
       // ---------- Methodology, Caveats & References (also printed on the standalone page) ----------
       const REFERENCES = [
         ["Spidlen, J. et al. (2021). Data File Standard for Flow Cytometry, Version FCS 3.2. ", "Cytometry Part A", ", 99(1), 100\u2013102. ", "10.1002/cyto.a.24225"],
