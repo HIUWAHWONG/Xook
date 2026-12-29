@@ -3471,6 +3471,17 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
 .qt-text { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--text); }
 .qt-actions { display: flex; justify-content: flex-end; gap: 8px; }
 @media print { .wf-bar, .qt-scrim { display: none !important; } }
+/* Quick Tour on phones: the card is a bottom sheet in the safe area so it never covers the highlighted top-bar icon. */
+.qt-spot { transition: none; }
+.qt-text { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .qt-scrim { padding: 0; align-items: flex-end; }
+  .qt-scrim .qt-card { position: fixed !important; left: 12px !important; right: 12px !important; top: auto !important; width: auto !important;
+    bottom: calc(16px + env(safe-area-inset-bottom)) !important; max-height: 58vh; display: flex; flex-direction: column; padding: 16px 16px 12px; }
+  .qt-scrim .qt-text { overflow-y: auto; min-height: 0; margin-bottom: 12px; font-size: 13px; }
+  .qt-scrim .qt-actions { flex: none; justify-content: space-between; }
+  .qt-scrim .qt-actions .btn { min-height: 40px; }
+}
 
 /* Capability micro-badges on home cards (js/app.js capsOf) */
 .cap-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; min-width: 0; }

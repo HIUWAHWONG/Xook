@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.24.0";
+  root.XK.version = "7.24.1";
   root.XK.updates = [
+    {
+      "version": "7.24.1",
+      "date": "2026-12-29",
+      "title": "Quick Tour",
+      "text": "grows to six steps (workspace, recipe search, Active Tubes, Bench Log, Favorites, bench conditions), highlights each target exactly through…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.24.0",
       "date": "2026-12-28",
@@ -53,14 +60,7 @@
       "title": "Bench Card & Consumables List",
       "text": "puts a Print Bench Card button (one sheet with check boxes, Date and Operator lines and guardrail notes) and a Consumables List button…",
       "href": "#/pcr-mix"
-    },
-    {
-      "version": "7.16.0",
-      "date": "2026-12-27",
-      "title": "Embed mode and team presets",
-      "text": "let a lab put any calculator in a notebook page or wiki with the new Embed button (add ?embed=1 for a chrome-free card that posts each…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["solution-dilution","fcs-viewer"];
+  root.XK.recentTools = ["solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
