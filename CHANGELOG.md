@@ -2,6 +2,7 @@
 
 ## 7.33.1 (2026-12-29)
 
+* New methodology guide PCR Cloning &amp; Genotyping Bench Workflow (guide-pcr-cloning-genotyping-workflow): genotyping vs cloning PCR settings, primer resuspension, master mix with 10% overage, agarose percentage and 1:3 / 1:5 ligation ratios, with linked tool cards.
 - [Phone button rows](#/fcs-viewer) wrap instead of squeezing (Apply Panel &amp; Matrix to FCS, Undo last apply and Back to Analyze FCS now stack), the detector mapping rows use the full card width, and the floating Edit inputs pill no longer covers the last lines of a page.
 
 ## 7.33.0 (2026-12-29)
