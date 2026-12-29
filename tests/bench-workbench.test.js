@@ -57,7 +57,7 @@ test("CSV quotes commas and quotes", () => {
 test("tools are wired to the workbench, the lazy lib and the unit pills", () => {
   for (const f of ["js/lib/panel-dilution.js", "js/lib/panel-serial-dilution.js", "js/tools/centrifuge.js"]) {
     const src = read(f);
-    assert.match(src, /workbench\(/); assert.match(src, /needs: \["benchdiagrams"\]/);
+    assert.match(src, /workbench\(/); assert.match(src, /needs: \["benchdiagrams"/);
   }
   assert.match(read("js/lib/panel-dilution.js"), /\["M", "mM", "µM", "nM", "mg\/mL", "µg\/mL", "X", "% \(w\/v\)"\]/);
   assert.match(read("js/lib/panel-serial-dilution.js"), /label: "1:2"[\s\S]*label: "1:5"[\s\S]*label: "1:10"[\s\S]*label: "Custom"/);

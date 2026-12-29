@@ -1,8 +1,22 @@
 # Changelog
 
-## 7.36.0 (2026-12-30)
+## 7.38.0 (2026-12-30)
 
 - [Primer &amp; oligo](#/oligo) and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5&#39;/3&#39; anchors, GC/AT colouring, Raw/3-mer/10-mer grouping, drag-to-annotate labels with length and Tm, and optional auto-tags for primer, digest, CRISPR and coding sequences.
+
+## 7.37.0 (2026-12-29)
+
+- [DNA ligation](#/ligation) now draws the vector and insert to scale in bp with the assembled total; the same construct bar appears in Gibson primers and the in-silico cloning simulator.
+- [Solve-for lock](#/centrifuge) puts a small target icon beside each variable of the stock dilution, molarity and centrifuge cards, so the unknown is chosen in the same card.
+- [Thermal lab label](#/solution-dilution) prints the key numbers of a result on a compact black-and-white 2.25 &times; 1.25 in or 2.625 &times; 1 in label from the bench card row.
+
+## 7.36.0 (2026-12-29)
+
+- [Bench pipetting checklist &amp; tube view](#/pcr-mix) turns the recipe tools (PCR master mix, buffer recipes, solution &amp; dilution suite, transfection mix, antibiotic stock) into a tap-to-check list with a Reset button, flags any single volume under 1 &micro;L with a 1:10 pre-dilution toggle, warns when a total will not fit its tube, and draws a schematic tube whose layers follow each volume.
+
+## 7.35.1 (2026-12-29)
+
+- [Compact Quick Tour button](#/solution-dilution) is now a small badge-sized pill labelled Quick Tour with a 11px play icon, matching the update capsule beside it.
 
 ## 7.35.0 (2026-12-29)
 

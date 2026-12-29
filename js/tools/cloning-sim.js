@@ -16,7 +16,7 @@
     title: "In-silico cloning simulator",
     symbol: "Cl",
     category: "Cloning & Sequences",
-    needs: ["plot", "figui", "gel", "cloning", "plasmidedit"],
+    needs: ["plot", "figui", "gel", "cloning", "plasmidedit", "constructbar"],
     summary: "Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything.",
     keywords: "gibson assembly simulator in-silico cloning restriction ligation simulator colony pcr gel "
       + "hifi in-fusion seamless cloning virtual cloning plasmid map reading frame frameshift junction overlap",
@@ -364,6 +364,11 @@
         const o = chk.orf;
         rows.push(["Reading frame", !o ? "n/a" : !o.found ? "no ATG found" : (o.inFrame ? "in frame" : "out of frame") + " from position " + (o.start + 1)
           + (o.found ? ", " + o.aaLength + " aa" + (o.stopAt >= 0 ? " to a stop codon" : "") : "")]);
+        // To-scale bar: backbone plus each inserted fragment, with the assembled total.
+        const inserts = res.mode === "seamless" ? (res.features || []).slice(1).map((f, i) => ({ bp: f.end - f.start, label: f.name || "Fragment " + (i + 1) }))
+          : [{ bp: res.insertPiece, label: "Insert piece" }];
+        const backboneBp = res.mode === "seamless" ? (res.backbone && res.backbone.length) : res.length - res.insertPiece;
+        info.appendChild(XK.constructBar.el({ segments: XK.constructBar.fromVectorInserts({ bp: backboneBp, label: "Vector backbone" }, inserts), totalLabel: "Total" }));
         info.appendChild(h("dl", { class: "rows" }, rows.map(([k, v]) => [h("dt", null, k), h("dd", null, v)])));
         info.appendChild(h("p", { class: "hint" }, "Scope: an idealised rehearsal on exact sequence matches and theoretical cut sites. Real assembly efficiency depends on fragment secondary structure, "
           + "end quality and competent-cell efficiency; confirm every construct by junction sequencing."));

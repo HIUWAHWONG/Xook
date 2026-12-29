@@ -3,14 +3,49 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.36.0";
+  root.XK.version = "7.38.0";
   root.XK.updates = [
     {
-      "version": "7.36.0",
+      "version": "7.38.0",
       "date": "2026-12-30",
       "title": "Primer & oligo",
       "text": "and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5'/3' anchors, GC/AT colouring…",
       "href": "#/oligo"
+    },
+    {
+      "version": "7.37.0",
+      "date": "2026-12-29",
+      "title": "DNA ligation",
+      "text": "now draws the vector and insert to scale in bp with the assembled total; the same construct bar appears in Gibson primers and the in-silico…",
+      "href": "#/ligation"
+    },
+    {
+      "version": "7.37.0",
+      "date": "2026-12-29",
+      "title": "Solve-for lock",
+      "text": "puts a small target icon beside each variable of the stock dilution, molarity and centrifuge cards, so the unknown is chosen in the same…",
+      "href": "#/centrifuge"
+    },
+    {
+      "version": "7.37.0",
+      "date": "2026-12-29",
+      "title": "Thermal lab label",
+      "text": "prints the key numbers of a result on a compact black-and-white 2.25 × 1.25 in or 2.625 × 1 in label from the bench card row.",
+      "href": "#/solution-dilution"
+    },
+    {
+      "version": "7.36.0",
+      "date": "2026-12-29",
+      "title": "Bench pipetting checklist & tube view",
+      "text": "turns the recipe tools (PCR master mix, buffer recipes, solution & dilution suite, transfection mix, antibiotic stock) into a tap-to-check…",
+      "href": "#/pcr-mix"
+    },
+    {
+      "version": "7.35.1",
+      "date": "2026-12-29",
+      "title": "Compact Quick Tour button",
+      "text": "is now a small badge-sized pill labelled Quick Tour with a 11px play icon, matching the update capsule beside it.",
+      "href": "#/solution-dilution"
     },
     {
       "version": "7.35.0",
@@ -25,42 +60,7 @@
       "title": "Quick Tour button",
       "text": "is now a primary blue action labelled Quick Tour (30s) with a play icon, and pulses three times for first-time visitors only.",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.34.3",
-      "date": "2026-12-29",
-      "title": "FCS QC & Compensation layout",
-      "text": "keeps long sidebar buttons inside the panel, shows the QC views on one scrolling row that follows the Matrix / SSM switch, moves the batch…",
-      "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.34.2",
-      "date": "2026-12-29",
-      "title": "Desktop layout fixes",
-      "text": "open the compensation controls checklist in a wide dialog, give the qPCR method and FAQ cards the full page width, lay the 96-well plate…",
-      "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.34.1",
-      "date": "2026-12-29",
-      "title": "Phone home grid",
-      "text": "keeps Core Workbenches to one column on phones and two on tablets, so titles and summaries are no longer cut off.",
-      "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.34.0",
-      "date": "2026-12-29",
-      "title": "Hand-off banner with reset",
-      "text": ": a tool opened through Send to shows one compact banner at the top (where the data came from, with Restore example or Reset and Clear)…",
-      "href": "#/plasmid-editor"
-    },
-    {
-      "version": "7.33.1",
-      "date": "2026-12-29",
-      "title": "Phone button rows",
-      "text": "wrap instead of squeezing (Apply Panel & Matrix to FCS, Undo last apply and Back to Analyze FCS now stack), the detector mapping rows use…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["oligo","fcs-viewer"];
+  root.XK.recentTools = ["oligo","ligation","centrifuge","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
