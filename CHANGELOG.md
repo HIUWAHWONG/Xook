@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.35.1 (2026-12-29)
+
+- [Compact Quick Tour button](#/solution-dilution) is now a small badge-sized pill labelled Quick Tour with a 11px play icon, matching the update capsule beside it.
+
 ## 7.35.0 (2026-12-29)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) now has a one-tap &ldquo;Back to&rdquo; button after any Send to hand-over (for example to Bar Plot); going back restores the open samples, gates and settings as you left them.

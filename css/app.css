@@ -3499,13 +3499,13 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
 .wf-done { flex-shrink: 0; color: var(--muted); white-space: nowrap; }
 .wf-close, .qt-close { flex-shrink: 0; border: 0; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
 .hero-line { column-gap: 20px; }
-.hero-tour { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--mx-blue); border-radius: var(--r-pill); background: var(--mx-blue); color: #fff; font: inherit; font-size: 13px; font-weight: 500; padding: 6px 14px; cursor: pointer; white-space: nowrap; max-width: 100%; transition: filter .15s ease, transform .15s ease; }
-.hero-tour:hover { filter: brightness(1.1); transform: translateY(-1px); }
-.hero-tour:active { transform: none; }
+.hero-tour { flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--mx-blue); border-radius: var(--r-pill); background: var(--mx-blue); color: #fff; font: inherit; font-size: 12px; font-weight: 500; line-height: 1.4; padding: 3px 10px; cursor: pointer; white-space: nowrap; max-width: 100%; transition: filter .15s ease, transform .15s ease; }
+.hero-tour:hover { filter: brightness(1.1); }
+.hero-tour:active { filter: brightness(.95); }
 .hero-tour .glyph { fill: currentColor; }
 .hero-tour.is-new { animation: tourPulse 1.5s ease-out 3; }
-@keyframes tourPulse { 0% { box-shadow: 0 0 0 0 rgba(0, 102, 255, .45); } 100% { box-shadow: 0 0 0 10px rgba(0, 102, 255, 0); } }
-@media (prefers-reduced-motion: reduce) { .hero-tour.is-new { animation: none; } .hero-tour:hover { transform: none; } }
+@keyframes tourPulse { 0% { box-shadow: 0 0 0 0 rgba(0, 102, 255, .45); } 100% { box-shadow: 0 0 0 8px rgba(0, 102, 255, 0); } }
+@media (prefers-reduced-motion: reduce) { .hero-tour.is-new { animation: none; } }
 .qt-scrim { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .qt-spot { position: fixed; z-index: 1; border-radius: 12px; box-shadow: 0 0 0 2px var(--accent, #2563eb); pointer-events: none; transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease; }
 .qt-dim { position: fixed; inset: 0; z-index: 0; background: rgba(15, 23, 42, .6); }
