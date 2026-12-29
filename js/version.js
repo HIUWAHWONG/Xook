@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.34.0";
+  root.XK.version = "7.34.1";
   root.XK.updates = [
+    {
+      "version": "7.34.1",
+      "date": "2026-12-29",
+      "title": "Phone home grid",
+      "text": "keeps Core Workbenches to one column on phones and two on tablets, so titles and summaries are no longer cut off.",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.34.0",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "now reads FCS 3.2 files (mixed integer, float and double channels), shows an Integrity Guard badge whenever it had to repair a file, adds…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.30.1",
-      "date": "2026-12-29",
-      "title": "Bench Sheet steps",
-      "text": "now sit in two-tier cards that never overflow on iPad, an empty sheet offers the four starter templates with a one-tap load and start, and…",
-      "href": "#/protocol-builder"
     }
   ];
-  root.XK.recentTools = ["plasmid-editor"];
+  root.XK.recentTools = ["fcs-viewer","plasmid-editor"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

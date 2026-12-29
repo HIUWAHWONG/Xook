@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.34.1 (2026-12-29)
+
+- [Phone home grid](#/fcs-viewer) keeps Core Workbenches to one column on phones and two on tablets, so titles and summaries are no longer cut off.
+
 ## 7.34.0 (2026-12-29)
 
 - [Hand-off banner with reset](#/plasmid-editor): a tool opened through Send to shows one compact banner at the top (where the data came from, with Restore example or Reset and Clear), now also on grid-layout tools where it used to land at the bottom of the page.
