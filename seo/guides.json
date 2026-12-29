@@ -200,5 +200,21 @@
    "fcs-viewer",
    "plate-reader-analyzer"
   ]
+ },
+ "guide-pcr-cloning-genotyping-workflow": {
+  "h1": "PCR Cloning & Genotyping Bench Workflow: From Primer Resuspension to Gel & Ligation",
+  "title": "PCR Cloning & Genotyping Bench Workflow: From Primer Resuspension to Gel & Ligation | Xook",
+  "description": "Step-by-step bench workflow for routine PCR cloning and mouse/cell genotyping. Calculate primer resuspension, PCR master mix with 10% pipetting overage, agarose gel percentage, and 1:3 vector-to-insert ligation ratios locally in your browser.",
+  "topic": "Cloning",
+  "updated": "2026-12-29",
+  "tools": [
+   "primer-resuspension",
+   "oligo",
+   "solution-dilution",
+   "pcr-mix",
+   "gel-sim",
+   "bead-cleanup-simulator",
+   "ligation"
+  ]
  }
 }

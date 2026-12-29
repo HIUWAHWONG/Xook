@@ -1,0 +1,63 @@
+<p class="lead">For Research Use Only (RUO). Estimated reading time 5 minutes; bench time about 3 hours from resuspended primers to a read gel, plus ligation and transformation for cloning. Routine genotyping and cloning share the same four physical steps (resuspend, mix, run, check), but the settings differ. This guide lists those settings side by side, then walks through each step with the arithmetic written out.</p>
+
+<h2>Overview: Two Workflows, One Bench Checklist</h2>
+<div class="table-wrap"><table class="tk-table">
+<thead><tr><th></th><th>Routine genotyping PCR</th><th>High-fidelity cloning PCR</th></tr></thead>
+<tbody>
+<tr><th scope="row">Template</th><td>1&ndash;2&nbsp;&micro;L crude lysate</td><td>1&ndash;10&nbsp;ng plasmid or 50&ndash;100&nbsp;ng genomic DNA</td></tr>
+<tr><th scope="row">Single-tube volume</th><td>10&ndash;12.5&nbsp;&micro;L</td><td>25&ndash;50&nbsp;&micro;L</td></tr>
+<tr><th scope="row">Annealing temperature</th><td>2&ndash;3&nbsp;&deg;C below the calculated T<sub>m</sub>, to tolerate crude template</td><td>Matched to the T<sub>m</sub> rule of the polymerase, as stated by its manual</td></tr>
+<tr><th scope="row">Typical amplicon</th><td>100&ndash;500&nbsp;bp</td><td>0.8&ndash;5&nbsp;kb</td></tr>
+<tr><th scope="row">Gel</th><td>2.0% agarose</td><td>1.0% agarose</td></tr>
+</tbody></table></div>
+<p>Genotyping asks &ldquo;which alleles are present?&rdquo; and tolerates dirty template and a standard thermostable polymerase. Cloning asks &ldquo;is every base correct?&rdquo; and needs a proofreading polymerase and clean template.</p>
+
+<h2>Step 1: Resuspend Lyophilized Primers &amp; Prepare 10 &micro;M Working Stocks</h2>
+<p>Spin the tube briefly, then add TE buffer (10&nbsp;mM Tris, 0.1&nbsp;mM EDTA, pH 8.0) to make a <strong>100&nbsp;&micro;M stock</strong>. The EDTA slows nuclease damage and the buffering keeps the pH from drifting, which water does not. The rule is simple: &micro;L of buffer = nmol supplied &times; 10. A tube holding 32.4&nbsp;nmol needs 324&nbsp;&micro;L. Vortex, wait 10 minutes, vortex again, and store at &minus;20&nbsp;&deg;C.</p>
+<p>Make a <strong>10&nbsp;&micro;M working stock</strong> from it (1 part stock plus 9 parts buffer) and keep the 100&nbsp;&micro;M stock frozen. Repeated freeze&ndash;thaw of one tube is a common cause of slowly weakening reactions. For a three-primer genotyping assay, label tubes by locus and role (for example <em>Gene-WT-F</em>, <em>Gene-Mut-F</em>, <em>Gene-Common-R</em>), write the expected band sizes on the lid box, and never relabel a tube.</p>
+<a class="step-tool" href="oligo-calculator"><span><b>Primer &amp; oligo</b><em>Resuspension volumes, T<sub>m</sub> and annealing temperature</em></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+<a class="step-tool" href="solution-dilution-calculator"><span><b>Solution &amp; Dilution Suite</b><em>C<sub>1</sub>V<sub>1</sub> dilution of 100&nbsp;&micro;M to 10&nbsp;&micro;M</em></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+
+<h2>Step 2: Assemble PCR Master Mix with Pipetting Overage</h2>
+<p>Never pipette each tube separately. Prepare one master mix with every shared component, then dispense it. Liquid stays in tips and on tube walls, so the last tube comes up short unless you add a <strong>10% overage</strong> (or one to two extra reactions). Example: 8 samples plus a no-template control and two genotype controls is 11 reactions; 11 &times; 1.1 = 12.1, so mix 12.1 reactions of each component. At 12.5&nbsp;&micro;L per reaction that is 151&nbsp;&micro;L total; subtract each reagent volume and make up the rest with water.</p>
+<p>Work on ice and add the polymerase <strong>last</strong>, then mix by gentle pipetting. Include three controls every time: a no-template control (NTC) that shows contamination, a known wild-type sample, and a known mutant or heterozygous sample. Without the controls a missing band is uninterpretable.</p>
+<a class="step-tool" href="pcr-mix-calculator"><span><b>PCR master mix</b><em>Water top-up, 10% overage and cycling program preview</em></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+
+<h2>Step 3: Select Agarose Gel Percentage &amp; Verify Amplicon Size</h2>
+<div class="table-wrap"><table class="tk-table">
+<thead><tr><th>Amplicon size</th><th>Agarose</th><th>Note</th></tr></thead>
+<tbody>
+<tr><th scope="row">&lt;&nbsp;300&nbsp;bp</th><td>2.0&ndash;3.0%</td><td>Run shorter; primer dimers sit near the front</td></tr>
+<tr><th scope="row">300&ndash;1,000&nbsp;bp</th><td>1.5&ndash;2.0%</td><td>Good default for genotyping bands</td></tr>
+<tr><th scope="row">1&ndash;5&nbsp;kb</th><td>0.8&ndash;1.0%</td><td>Use low voltage for sharp bands</td></tr>
+<tr><th scope="row">&gt;&nbsp;5&nbsp;kb</th><td>0.6&ndash;0.8%</td><td>Fragile gel; handle gently</td></tr>
+</tbody></table></div>
+<p>Load a ladder with bands that bracket your expected sizes, keep loading volume below the well capacity, and run at no more than about 5&ndash;8&nbsp;V per cm of gel length. Distinguish alleles that differ by only 10&ndash;20&nbsp;bp on a 2.5&ndash;3% gel. Purify cloning products before ligation, either from the gel or with a magnetic bead cleanup.</p>
+<a class="step-tool" href="gel-sim-calculator"><span><b>Agarose &amp; SDS-PAGE gel simulator</b><em>Predicted band migration against a ladder</em></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+<a class="step-tool" href="bead-cleanup-simulator-calculator"><span><b>Bead cleanup simulator</b><em>Bead ratio for purifying PCR products</em></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+
+<h2>Step 4 (Cloning Only): Calculate Vector-to-Insert Molar Ligation Ratio</h2>
+<p>Ligase joins ends, so mix by moles, not mass. For a 1:3 vector-to-insert ratio:</p>
+<p><strong>ng insert = 3 &times; ng vector &times; (insert length in bp &divide; vector length in bp)</strong></p>
+<p>Use 5 in place of 3 for long inserts that ligate poorly. Example: 50&nbsp;ng of a 3,000&nbsp;bp vector with a 1,000&nbsp;bp insert needs 3 &times; 50 &times; (1,000/3,000) = 50&nbsp;ng of insert. As a unit check, 1&nbsp;pmol of a 1,000&nbsp;bp fragment weighs about 660&nbsp;ng, and 1&nbsp;pmol = 10<sup>&minus;12</sup>&nbsp;mol. Incubate as the ligase manual states, add a vector-only control, heat-inactivate if the buffer allows it, and use no more than 1&ndash;5&nbsp;&micro;L of the reaction per transformation, because salt carried over from the buffer lowers efficiency.</p>
+<a class="step-tool" href="ligation-calculator"><span><b>DNA ligation</b><em>Insert mass and volumes for 1:3 or 1:5 ratios</em></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+
+<h2>End-to-End Bench Sheet Integration &amp; FAQ</h2>
+<p>Each calculator above has a <strong>+ Log</strong> button. The global <strong>Bench Sheet</strong> at the top right collects the logged results of steps 1 to 4 into one printable checklist you can tick off at the bench. Everything stays in your browser.</p>
+<h3>Why is my crude mouse-tail PCR failing?</h3>
+<p>Crude lysates carry inhibitors. Dilute the lysate 1:5 to 1:10 in water and use 1&nbsp;&micro;L; too much lysate is a more common cause of no band than too little.</p>
+<h3>Why do I see two bands, or extra bands?</h3>
+<p>Raise the annealing temperature by 2&nbsp;&deg;C, cut the primer concentration, reduce cycles to 30&ndash;35, and check that the primers do not pair with each other. Compare against the controls before trusting any band.</p>
+<h3>Why does my NTC show a band?</h3>
+<p>The reagents are contaminated with product or template. Make fresh aliquots of water and primers, and separate pre-PCR and post-PCR work areas.</p>
+<h3>Why does the ligation give colonies but no insert?</h3>
+<p>Compare with the vector-only plate. Similar counts mean uncut or self-ligated vector: re-purify the vector, dephosphorylate single-cut vectors, and confirm by colony PCR.</p>
+
+<h2>Limits</h2>
+<p>Volumes and ratios here are starting points; the manual of your polymerase and ligase takes precedence. Calculated melting temperatures are estimates and need empirical optimisation.</p>
+
+<h2>References</h2>
+<ol>
+  <li>Green MR, Sambrook J. <em>Molecular Cloning: A Laboratory Manual</em>, 4th edition. Cold Spring Harbor Laboratory Press (2012).</li>
+  <li>SantaLucia J Jr. A unified view of polymer, dumbbell, and oligonucleotide DNA nearest-neighbor thermodynamics. <em>Proc Natl Acad Sci USA</em> 95(4):1460&ndash;1465 (1998).</li>
+</ol>

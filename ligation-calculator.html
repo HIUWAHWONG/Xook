@@ -27,7 +27,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=c330c49d60">
+  <link rel="stylesheet" href="css/app.css?v=c5f66cb004">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"DNA ligation (Xook)","url":"https://xook.uk/ligation-calculator","inLanguage":"en","keywords":"ligation nanodrop concentration cloning vector insert molar ratio bp ng t4 dna ligase gibson assembly","description":"Calculate the insert DNA mass (ng) for 1:1, 3:1 or 5:1 insert-to-vector molar ratios in sticky-end and blunt-end ligations. Runs in your browser.","softwareVersion":"7.34.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Calculate insert DNA mass (ng) and volume (µL) required for vector-to-insert molar ratios.","Cloning & Sequences","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Cloning & Sequences","item":"https://xook.uk/#cat-cloning-sequences"},{"@type":"ListItem","position":3,"name":"DNA ligation","item":"https://xook.uk/ligation-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What vector-to-insert ratio should I use?","acceptedAnswer":{"@type":"Answer","text":"1:3 molar (vector:insert) suits most sticky-end ligations; try 1:5 or 1:7 for small inserts and 1:1 for blunt ends."}},{"@type":"Question","name":"Which ratio should I use?","acceptedAnswer":{"@type":"Answer","text":"Start with 3:1 for sticky ends, and try 1:1 or 5:1 if you have few colonies or many background colonies."}},{"@type":"Question","name":"Does the calculator account for dephosphorylation?","acceptedAnswer":{"@type":"Answer","text":"No. It only computes the amount of DNA; dephosphorylating the vector is a separate step to reduce self-ligation."}},{"@type":"Question","name":"Should I think in ng or in fmol?","acceptedAnswer":{"@type":"Answer","text":"They are the same quantity in two units. 50 ng of a 5,400 bp vector is 14.0 fmol, and a 3:1 insert ratio is 42.1 fmol of a 1,200 bp insert (33.3 ng). Xook shows both so you can match a protocol written in either."}},{"@type":"Question","name":"What if the insert is longer than the vector?","acceptedAnswer":{"@type":"Answer","text":"The arithmetic still holds, but the insert mass can become large. If the volume no longer fits the reaction, lower the vector mass or use a more concentrated insert preparation."}},{"@type":"Question","name":"Why does the volume depend on my concentration reading?","acceptedAnswer":{"@type":"Answer","text":"Xook only converts mass to volume (ng divided by ng/µL), so an error in the concentration moves the ratio by the same factor. A fluorometric double-strand quantification is the safer input than a single absorbance reading."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
@@ -81,7 +81,7 @@
     <p><a href="reference"><b>All 20 reference tables <span class="arr" aria-hidden="true"></span></b></a></p>
     </div>
     <h2>Guides that use this tool</h2>
-    <p><a href="guide-molecular-cloning-gibson-vs-ligation.html">Modern Molecular Cloning: Gibson Assembly, Golden Gate &amp; T4 Ligation Ratios</a></p>
+    <p><a href="guide-molecular-cloning-gibson-vs-ligation.html">Modern Molecular Cloning: Gibson Assembly, Golden Gate &amp; T4 Ligation Ratios</a><br><a href="guide-pcr-cloning-genotyping-workflow.html">PCR Cloning &amp; Genotyping Bench Workflow: From Primer Resuspension to Gel &amp; Ligation</a></p>
     <p>Runs entirely in your browser: nothing you enter is uploaded. Always double-check values that matter for an experiment.</p>
     <h2>More cloning &amp; sequences tools</h2>
     <p><a href="gel-sim-calculator">Agarose &amp; SDS-PAGE gel simulator</a> · <a href="batch-nucleic-acid-qc-calculator">Batch DNA/RNA QC</a> · <a href="bead-cleanup-simulator-calculator">Bead cleanup simulator</a> · <a href="ab1-viewer-calculator">Chromatogram viewer</a> · <a href="codon-opt-calculator">Codon optimizer</a> · <a href="crispr-calculator">CRISPR sgRNA finder</a> · <a href="sequence-converter-calculator">DNA / RNA Converter</a> · <a href="nucleic-acid-calculator">DNA &amp; RNA quantity</a> · <a href="copy-number-calculator">DNA copy number</a> · <a href="gibson-calculator">Gibson cloning primers</a> · <a href="cloning-sim-calculator">In-silico cloning simulator</a> · <a href="primer-designer-calculator">PCR &amp; qPCR primer designer</a> · <a href="pcr-mix-calculator">PCR master mix</a> · <a href="plasmid-editor-calculator">Plasmid editor workbench</a> · <a href="plasmid-map-calculator">Plasmid map maker</a> · <a href="oligo-calculator">Primer &amp; oligo</a> · <a href="dimer-calculator">Primer dimer &amp; hairpin</a> · <a href="primer-resuspension-calculator">Primer resuspension calculator</a> · <a href="restriction-calculator">Restriction digest</a> · <a href="crispr-edit-calculator">Sanger CRISPR editing analyzer</a> · <a href="msa-viewer-calculator">Sequence alignment plot</a> · <a href="thermocycler-builder-calculator">Thermocycler profile builder</a> · <a href="transformation-efficiency-calculator">Transformation efficiency</a></p>
@@ -113,70 +113,70 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=c330c49d60"></script>
-  <script src="js/lib/units.js?v=c330c49d60"></script>
-  <script src="js/lib/legacy-keys.js?v=c330c49d60"></script>
-  <script src="js/lib/bench-bom.js?v=c330c49d60"></script>
-  <script src="js/lib/bench-cards.js?v=c330c49d60"></script>
-  <script src="js/lib/bench-log.js?v=c330c49d60"></script>
-  <script src="js/lib/bench-mode.js?v=c330c49d60"></script>
-  <script src="js/lib/bench-sheet.js?v=c330c49d60"></script>
-  <script src="js/lib/bench-timer.js?v=c330c49d60"></script>
-  <script src="js/lib/bench-ux.js?v=c330c49d60"></script>
-  <script src="js/lib/bench.js?v=c330c49d60"></script>
-  <script src="js/lib/command-palette.js?v=c330c49d60"></script>
-  <script src="js/lib/continue-flow.js?v=c330c49d60"></script>
-  <script src="js/lib/demo-profile.js?v=c330c49d60"></script>
-  <script src="js/lib/embed.js?v=c330c49d60"></script>
-  <script src="js/lib/feedback.js?v=c330c49d60"></script>
-  <script src="js/lib/figure-standard.js?v=c330c49d60"></script>
-  <script src="js/lib/guardrail-ui.js?v=c330c49d60"></script>
-  <script src="js/lib/guardrails.js?v=c330c49d60"></script>
-  <script src="js/lib/guided-tour.js?v=c330c49d60"></script>
-  <script src="js/lib/lab-auth-ui.js?v=c330c49d60"></script>
-  <script src="js/lib/lab-auth.js?v=c330c49d60"></script>
-  <script src="js/lib/lab-memory-ui.js?v=c330c49d60"></script>
-  <script src="js/lib/lab-memory.js?v=c330c49d60"></script>
-  <script src="js/lib/labdata.js?v=c330c49d60"></script>
-  <script src="js/lib/method-strip.js?v=c330c49d60"></script>
-  <script src="js/lib/methods-cite.js?v=c330c49d60"></script>
-  <script src="js/lib/nucleic.js?v=c330c49d60"></script>
-  <script src="js/lib/onboarding.js?v=c330c49d60"></script>
-  <script src="js/lib/pipe-payloads.js?v=c330c49d60"></script>
-  <script src="js/lib/pipe-units.js?v=c330c49d60"></script>
-  <script src="js/lib/pipe.js?v=c330c49d60"></script>
-  <script src="js/lib/plate.js?v=c330c49d60"></script>
-  <script src="js/lib/qr.js?v=c330c49d60"></script>
-  <script src="js/lib/quick-calc.js?v=c330c49d60"></script>
-  <script src="js/lib/quick-guide.js?v=c330c49d60"></script>
-  <script src="js/lib/samples.js?v=c330c49d60"></script>
-  <script src="js/lib/seq.js?v=c330c49d60"></script>
-  <script src="js/lib/session-draft.js?v=c330c49d60"></script>
-  <script src="js/lib/share.js?v=c330c49d60"></script>
-  <script src="js/lib/site-config.js?v=c330c49d60"></script>
-  <script src="js/lib/solutions.js?v=c330c49d60"></script>
-  <script src="js/lib/star-counts.js?v=c330c49d60"></script>
-  <script src="js/lib/telemetry.js?v=c330c49d60"></script>
-  <script src="js/lib/testimonials.js?v=c330c49d60"></script>
-  <script src="js/lib/tour-content.js?v=c330c49d60"></script>
-  <script src="js/lib/tube-ux.js?v=c330c49d60"></script>
-  <script src="js/lib/tubes.js?v=c330c49d60"></script>
-  <script src="js/lib/typeset.js?v=c330c49d60"></script>
-  <script src="js/lib/workbenches.js?v=c330c49d60"></script>
-  <script src="js/lib/workflows.js?v=c330c49d60"></script>
-  <script src="js/lib/xook-pipeline.js?v=c330c49d60"></script>
-  <script src="js/ui.js?v=c330c49d60"></script>
-  <script src="js/icons.js?v=c330c49d60"></script>
-  <script src="js/ads.js?v=c330c49d60"></script>
-  <script src="js/store.js?v=c330c49d60"></script>
-  <script src="js/tools-manifest.js?v=c330c49d60"></script>
+  <script src="js/version.js?v=c5f66cb004"></script>
+  <script src="js/lib/units.js?v=c5f66cb004"></script>
+  <script src="js/lib/legacy-keys.js?v=c5f66cb004"></script>
+  <script src="js/lib/bench-bom.js?v=c5f66cb004"></script>
+  <script src="js/lib/bench-cards.js?v=c5f66cb004"></script>
+  <script src="js/lib/bench-log.js?v=c5f66cb004"></script>
+  <script src="js/lib/bench-mode.js?v=c5f66cb004"></script>
+  <script src="js/lib/bench-sheet.js?v=c5f66cb004"></script>
+  <script src="js/lib/bench-timer.js?v=c5f66cb004"></script>
+  <script src="js/lib/bench-ux.js?v=c5f66cb004"></script>
+  <script src="js/lib/bench.js?v=c5f66cb004"></script>
+  <script src="js/lib/command-palette.js?v=c5f66cb004"></script>
+  <script src="js/lib/continue-flow.js?v=c5f66cb004"></script>
+  <script src="js/lib/demo-profile.js?v=c5f66cb004"></script>
+  <script src="js/lib/embed.js?v=c5f66cb004"></script>
+  <script src="js/lib/feedback.js?v=c5f66cb004"></script>
+  <script src="js/lib/figure-standard.js?v=c5f66cb004"></script>
+  <script src="js/lib/guardrail-ui.js?v=c5f66cb004"></script>
+  <script src="js/lib/guardrails.js?v=c5f66cb004"></script>
+  <script src="js/lib/guided-tour.js?v=c5f66cb004"></script>
+  <script src="js/lib/lab-auth-ui.js?v=c5f66cb004"></script>
+  <script src="js/lib/lab-auth.js?v=c5f66cb004"></script>
+  <script src="js/lib/lab-memory-ui.js?v=c5f66cb004"></script>
+  <script src="js/lib/lab-memory.js?v=c5f66cb004"></script>
+  <script src="js/lib/labdata.js?v=c5f66cb004"></script>
+  <script src="js/lib/method-strip.js?v=c5f66cb004"></script>
+  <script src="js/lib/methods-cite.js?v=c5f66cb004"></script>
+  <script src="js/lib/nucleic.js?v=c5f66cb004"></script>
+  <script src="js/lib/onboarding.js?v=c5f66cb004"></script>
+  <script src="js/lib/pipe-payloads.js?v=c5f66cb004"></script>
+  <script src="js/lib/pipe-units.js?v=c5f66cb004"></script>
+  <script src="js/lib/pipe.js?v=c5f66cb004"></script>
+  <script src="js/lib/plate.js?v=c5f66cb004"></script>
+  <script src="js/lib/qr.js?v=c5f66cb004"></script>
+  <script src="js/lib/quick-calc.js?v=c5f66cb004"></script>
+  <script src="js/lib/quick-guide.js?v=c5f66cb004"></script>
+  <script src="js/lib/samples.js?v=c5f66cb004"></script>
+  <script src="js/lib/seq.js?v=c5f66cb004"></script>
+  <script src="js/lib/session-draft.js?v=c5f66cb004"></script>
+  <script src="js/lib/share.js?v=c5f66cb004"></script>
+  <script src="js/lib/site-config.js?v=c5f66cb004"></script>
+  <script src="js/lib/solutions.js?v=c5f66cb004"></script>
+  <script src="js/lib/star-counts.js?v=c5f66cb004"></script>
+  <script src="js/lib/telemetry.js?v=c5f66cb004"></script>
+  <script src="js/lib/testimonials.js?v=c5f66cb004"></script>
+  <script src="js/lib/tour-content.js?v=c5f66cb004"></script>
+  <script src="js/lib/tube-ux.js?v=c5f66cb004"></script>
+  <script src="js/lib/tubes.js?v=c5f66cb004"></script>
+  <script src="js/lib/typeset.js?v=c5f66cb004"></script>
+  <script src="js/lib/workbenches.js?v=c5f66cb004"></script>
+  <script src="js/lib/workflows.js?v=c5f66cb004"></script>
+  <script src="js/lib/xook-pipeline.js?v=c5f66cb004"></script>
+  <script src="js/ui.js?v=c5f66cb004"></script>
+  <script src="js/icons.js?v=c5f66cb004"></script>
+  <script src="js/ads.js?v=c5f66cb004"></script>
+  <script src="js/store.js?v=c5f66cb004"></script>
+  <script src="js/tools-manifest.js?v=c5f66cb004"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/bench-diagrams.js?v=c330c49d60"></script>
-  <script src="js/lib/gel-physics.js?v=c330c49d60"></script>
-  <script src="js/lib/cloning-diagrams.js?v=c330c49d60"></script>
-  <script src="js/tools/ligation.js?v=c330c49d60"></script>
+  <script src="js/lib/bench-diagrams.js?v=c5f66cb004"></script>
+  <script src="js/lib/gel-physics.js?v=c5f66cb004"></script>
+  <script src="js/lib/cloning-diagrams.js?v=c5f66cb004"></script>
+  <script src="js/tools/ligation.js?v=c5f66cb004"></script>
 
-  <script src="js/app.js?v=c330c49d60"></script>
+  <script src="js/app.js?v=c5f66cb004"></script>
 </body>
 </html>

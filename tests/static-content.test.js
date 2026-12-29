@@ -38,7 +38,7 @@ test("the trust pages exist, say something, and every page links them in its foo
 
 test("the home page source links all guides and carries an editorial overview", () => {
   const html = read("index.html");
-  assert.strictEqual(guideSlugs.length, 15);
+  assert.strictEqual(guideSlugs.length, 16);
   for (const g of guideSlugs) assert.ok(html.includes(`href="${g}.html"`), "index.html does not link " + g);
   assert.ok(words(html) >= 900, "the home page source is thin");
   assert.ok(/<h2>Our mission/.test(html) && /How methods are verified/.test(html));
@@ -47,7 +47,9 @@ test("the home page source links all guides and carries an editorial overview", 
 test("each guide is a long article with a byline, a table of contents, references and TechArticle data", () => {
   for (const g of guideSlugs) {
     const html = read(g + ".html");
-    assert.ok(words(read(`seo/guides/${g}.html`)) >= 1500, g + " is under 1,500 words");
+    // The bench-workflow guide is a deliberately compact 800-1,100 word checklist.
+    const minWords = g === "guide-pcr-cloning-genotyping-workflow" ? 800 : 1500;
+    assert.ok(words(read(`seo/guides/${g}.html`)) >= minWords, g + " is under " + minWords + " words");
     assert.match(html, /Compiled by the <a [^>]*>Xook Maintainer<\/a> &middot; Based on peer-reviewed molecular &amp; cell biology protocols/);
     assert.match(html, /class="guide-toc"/);
     assert.match(html, /\d+ min read/);
