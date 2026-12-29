@@ -96,11 +96,25 @@
     const named = nodes.map((n) => n.title + (n.summary ? " (" + n.summary + ")" : ""));
     return "Upstream: " + named.join(" > ") + " > Current: " + currentTitle;
   }
+  // ---- tab-memory hold: a tool whose inputs cannot travel in a Share link (loaded files) registers a keeper ----
+  // The keeper is called when the tool sends something on; what it returns lives only in this page's memory and is
+  // handed back once, when the person steps back to that tool through the breadcrumb or the Back button.
+  const keepers = {}, held = {};
+  let returning = "";
+  function keep(toolId, fn) { if (typeof fn === "function") keepers[toolId] = fn; else delete keepers[toolId]; }
+  function takeHeld(toolId) {
+    if (returning !== toolId) return null;
+    returning = "";
+    const v = held[toolId] || null;
+    delete held[toolId];
+    return v;
+  }
   /** Step back to an upstream node: the chain is cut before it. Returns the hash that reopens it with its inputs. */
   function rewind(index) {
     const c = readChain();
     const node = c.nodes[index];
     if (!node) return null;
+    returning = held[node.id] ? node.id : "";
     c.nodes = c.nodes.slice(0, index);
     c.target = node.id;
     writeChain(c);
@@ -148,6 +162,7 @@
     try { write(packet); } catch (e) { return null; }   // a payload that cannot be serialised
     // A suite page (js/lib/workflow-suite.js) can take the packet to one of its own steps without leaving the page.
     if (typeof XK.pipe.intercept === "function") { try { if (XK.pipe.intercept(target, packet)) return packet; } catch (e) { /* fall through to the route */ } }
+    if (src.id && keepers[src.id]) { try { held[src.id] = keepers[src.id](); } catch (e) { delete held[src.id]; } }
     if (src.id) pushChain(src, target);
     if (root.location) root.location.hash = "#/" + target;
     return packet;
@@ -183,6 +198,14 @@
     const h = XK.ui.h;
     const bar = h("div", { class: "pipe-bar", role: "status" },
       h("span", { class: "pipe-text" }, "Loaded from " + sourceTitle + (summary ? " \u00b7 " + summary : "")));
+    // One tap back to the tool the data came from (its inputs, and any files it holds, are put back).
+    const nodes = chainFor(targetToolId);
+    if (nodes.length) {
+      const last = nodes.length - 1;
+      const back = h("button", { type: "button", class: "pipe-x pipe-back", title: "Return to " + nodes[last].title + " exactly as you left it" }, "Back to " + nodes[last].title);
+      back.addEventListener("click", () => { const hash = rewind(last); if (hash && root.location) root.location.hash = hash; });
+      bar.appendChild(back);
+    }
     if (typeof XK.restoreDefault === "function") {
       const hasExample = !!(XK.samples && XK.samples.has && XK.samples.has(targetToolId));
       const label = hasExample ? "Restore example" : "Reset";
@@ -196,7 +219,7 @@
     return bar;
   }
 
-  XK.pipe = { KEY, TTL_MS, sendTo, consumePipe, hasPipe, clear, chainFor, chainText, settleChain, rewind, breadcrumb, clearChain };
+  XK.pipe = { KEY, TTL_MS, sendTo, consumePipe, hasPipe, clear, chainFor, chainText, settleChain, rewind, breadcrumb, clearChain, keep, takeHeld };
   XK.sendTo = sendTo;
   XK.consumePipe = consumePipe;
   if (typeof module !== "undefined" && module.exports) module.exports = XK.pipe;
