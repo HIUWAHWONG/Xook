@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.34.3 (2026-12-29)
+
+- [FCS QC &amp; Compensation layout](#/fcs-viewer) keeps long sidebar buttons inside the panel, shows the QC views on one scrolling row that follows the Matrix / SSM switch, moves the batch tables and methodology cards into the right-hand column, and hides the column delete icon in data grids until the header is hovered or focused.
+
 ## 7.34.2 (2026-12-29)
 
 - [Desktop layout fixes](#/fcs-viewer) open the compensation controls checklist in a wide dialog, give the qPCR method and FAQ cards the full page width, lay the 96-well plate cards out in a grid, keep column delete buttons off header text, and add a 14px gap above chart export bars.

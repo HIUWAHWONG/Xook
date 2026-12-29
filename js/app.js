@@ -1076,6 +1076,17 @@
     if (!t) return Promise.reject(new Error("unknown tool " + id));
     return loadTool(t).then((real) => { real.parent = parent; renderTool(real, host, link || null); });
   };
+  /** On two-column workbenches the methodology and FAQ cards join the right-hand column instead of waiting below the (often taller) left column. Other pages keep them under the tool. */
+  function dockExplainers(body) {
+    const page = body.closest && body.closest(".page");
+    const cards = page && page.querySelector(":scope > .bench-cards");
+    if (!cards) return;
+    const grid = Array.from(body.querySelectorAll(".tool-grid")).find((g) => g.querySelector(":scope > .inputs:first-child + .result-card"));
+    const figures = body.querySelector(":scope > .fig-wrap:not(.fcs-wrap):not(.pm-fig) + details.method");
+    const host = body.querySelector(".fcs-wrap > .fig-main") || grid || (figures ? body : null);
+    if (host) host.appendChild(cards);
+  }
+
   /** Desktop only: put the caret in the first empty numeric input so typing can start without the mouse. */
   function focusPrimaryInput(body) {
     if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)").matches) return;
@@ -1131,6 +1142,7 @@
     if (XK.guidedTour) { XK.guidedTour.closeAll(); XK.guidedTour.mount(t.id, body); }
     // A tool that draws its own page can still state its formula and scope: t.method is trusted static HTML.
     if (t.method) body.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"), h("div", { class: "method-body", html: t.method })));
+    if (!t.parent) dockExplainers(body);
     renderTubes();
     // The workflow breadcrumb: only when this tool was reached through Send to, and it survives a refresh.
     const crumb = XK.pipe && XK.pipe.breadcrumb(t.id, t.title);

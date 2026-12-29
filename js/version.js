@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.34.2";
+  root.XK.version = "7.34.3";
   root.XK.updates = [
+    {
+      "version": "7.34.3",
+      "date": "2026-12-29",
+      "title": "FCS QC & Compensation layout",
+      "text": "keeps long sidebar buttons inside the panel, shows the QC views on one scrolling row that follows the Matrix / SSM switch, moves the batch…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.34.2",
       "date": "2026-12-29",
@@ -53,13 +60,6 @@
       "title": "Save Preset",
       "text": "keeps the inputs of a recurring calculator on this device and reloads or deletes them from a small menu beside Copy for Lab Notebook.",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.31.0",
-      "date": "2026-12-29",
-      "title": "Bench Mode co-pilot",
-      "text": "lets a sample step in a Bench Sheet read its concentration from an Active Tube and recalculates the sample and diluent volumes as you…",
-      "href": "#/protocol-builder"
     }
   ];
   root.XK.recentTools = ["fcs-viewer"];
