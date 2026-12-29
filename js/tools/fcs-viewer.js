@@ -4104,20 +4104,24 @@
         if (!inner) return;
         const W0 = FIG.widthPx(S.mm);
         inner.style.width = S.zoom === "fit" ? "100%" : Math.round(W0 * S.zoom) + "px";
-        studioZoomLbl.textContent = S.zoom === "fit" ? "Fit" : Math.round(S.zoom * 100) + "%";
+        // The label always shows the effective scale; "Fit" is a button, not a second readout.
+        const eff = S.zoom === "fit" ? (inner.getBoundingClientRect().width || W0) / W0 : S.zoom;
+        studioZoomLbl.textContent = Math.round(eff * 100) + "%";
         studioHost.classList.toggle("is-full", S.full);
       }
-      const zbtn = (label, fn, title) => { const b = h("button", { type: "button", class: "btn", title: title || null, "aria-label": title || label }, label); b.addEventListener("click", fn); return b; };
-      const studioBar = F.exportBar(() => studioSvg, "fcs-figure", [], {});
+      const gl = (n) => XK.ui.glyph(n, 14);
+      const zbtn = (label, fn, title, icon) => { const b = h("button", { type: "button", class: "btn", title: title || null, "aria-label": title || label }, icon ? gl(icon) : null, label ? (icon ? h("span", { class: "fig-lbl" }, label) : label) : null); b.addEventListener("click", fn); return b; };
+      const zoomBy = (k, lo, hi) => { const z = state.studio.zoom === "fit" ? 1 : state.studio.zoom; state.studio.zoom = Math.min(hi, Math.max(lo, +(z * k).toFixed(3))); applyZoom(); };
+      const zoomStrip = h("div", { class: "fcs-zoom", role: "group", "aria-label": "Zoom" },
+        h("div", { class: "fcs-zoom-strip" },
+          zbtn("Fit", () => { state.studio.zoom = "fit"; applyZoom(); }, "Fit to width"),
+          zbtn("", () => zoomBy(1 / 1.25, 0.25, 4), "Zoom out", "minus"), studioZoomLbl,
+          zbtn("", () => zoomBy(1.25, 0.25, 4), "Zoom in", "plus")),
+        zbtn("Fullscreen", () => { state.studio.full = !state.studio.full; applyZoom(); }, "Full-screen preview (Esc to leave)", "expand"));
+      const studioBar = F.exportBar(() => studioSvg, "fcs-figure", [], { toolbar: { center: zoomStrip }, pinLabel: "+ Pin to Tray" });
       const legendBody = h("div", { class: "fcs-legend-text" });
       let legendPlain = "";
-      const studioHead = h("div", { class: "fcs-studio-head" },
-        h("div", { class: "fcs-zoom", role: "group", "aria-label": "Zoom" },
-          zbtn("Fit", () => { state.studio.zoom = "fit"; applyZoom(); }, "Fit to width"), zbtn("100%", () => { state.studio.zoom = 1; applyZoom(); }, "True size"),
-          zbtn("+", () => { const z = state.studio.zoom === "fit" ? 1 : state.studio.zoom; state.studio.zoom = Math.min(4, +(z * 1.25).toFixed(3)); applyZoom(); }, "Zoom in"),
-          zbtn("\u2212", () => { const z = state.studio.zoom === "fit" ? 1 : state.studio.zoom; state.studio.zoom = Math.max(0.25, +(z / 1.25).toFixed(3)); applyZoom(); }, "Zoom out"), studioZoomLbl,
-          zbtn("Fullscreen", () => { state.studio.full = !state.studio.full; applyZoom(); }, "Full-screen preview (Esc to leave)")),
-        studioBar);
+      const studioHead = h("div", { class: "fcs-studio-head" }, studioBar);
       const copyLegend = btn("Copy Legend", async () => {
         try { await navigator.clipboard.writeText(legendPlain); toast("Legend copied"); } catch (e) { toast("Could not copy: select the legend text instead"); }
       }, "btn-primary");

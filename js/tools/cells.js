@@ -8,8 +8,9 @@
     id: "cells", title: "Cell count & seeding", symbol: "Ce", category: "Solutions & Cell Culture",
     summary: "Cells per mL and viability from a hemocytometer, and how much to seed.",
     keywords: "hemocytometer haemocytometer trypan blue viability cell density seeding plate wells passage split",
+    needs: ["cellgrid"],
     render(root) {
-      const upd = () => { runCount(); runSeed(); };
+      const upd = () => { runCount(); runSeed(); if (typeof board !== "undefined" && !isNaN(dil.value())) board.setDilution(dil.value()); };
       const live = numberField({ label: "Live cells counted", value: "200", onChange: upd });
       const dead = numberField({ label: "Dead cells counted (optional)", value: "20", hint: "Blue cells with trypan blue", onChange: upd });
       const squares = numberField({ label: "Large squares counted", value: "4", hint: "Corner squares of 1 mm × 1 mm", onChange: upd });
@@ -19,7 +20,16 @@
       const given = XK.handoff.take("cells");
       if (given) { XK.handoff.apply(live, given.live); XK.handoff.apply(dead, given.dead); }
 
-      const resC = layout(root, { inputs: [h("div", { class: "row-2" }, live.el, dead.el), h("div", { class: "row-2" }, squares.el, dil.el)] });
+      // Tap-count board: per-square counts, mean, cells/mL and square-to-square CV; "Use these counts" fills the fields above.
+      const board = XK.cellGrid.hemocytometer({ size: 4 });
+      const useBtn = h("button", { type: "button", class: "btn", title: "Fill Live cells counted and Large squares counted from the squares you counted" }, "Use these counts");
+      useBtn.addEventListener("click", () => {
+        const s = board.summary;
+        if (!s.n) return;
+        live.set(String(s.sum)); squares.set(String(s.n)); upd();
+      });
+      const resC = layout(root, { inputs: [h("div", { class: "row-2" }, live.el, dead.el), h("div", { class: "row-2" }, squares.el, dil.el),
+        h("div", { class: "field" }, h("label", { class: "field-label" }, "Tap-count the squares (live cells)"), board.el, h("div", { class: "result-actions" }, useBtn))] });
       let counted = NaN;
       function runCount() {
         compute(resC, () => {
@@ -56,14 +66,15 @@
       const vol = numberField({ label: "Volume per well", value: "0.5", units: { mL: 1, "µL": 1e-3 }, unit: "mL", onChange: upd });
       const extra = numberField({ label: "Extra", value: "10", units: { "%": 1 }, onChange: upd });
       // Plate format presets: typical adherent seeding densities and working volumes; edit any number after choosing.
-      const PLATES = { "6": { cells: 250000, ml: 2 }, "12": { cells: 120000, ml: 1 }, "24": { cells: 50000, ml: 0.5 }, "96": { cells: 10000, ml: 0.1 } };
+      const PLATES = { "6": { cells: 250000, ml: 2 }, "12": { cells: 120000, ml: 1 }, "24": { cells: 50000, ml: 0.5 }, "48": { cells: 80000, ml: 0.3 }, "96": { cells: 10000, ml: 0.1 } };
       const fmtSel = XK.ui.selectField({ label: "Plate format preset", value: "24",
-        options: [{ value: "6", label: "6-well plate" }, { value: "12", label: "12-well plate" }, { value: "24", label: "24-well plate" }, { value: "96", label: "96-well plate" }, { value: "custom", label: "Custom" }],
+        options: [{ value: "6", label: "6-well plate" }, { value: "12", label: "12-well plate" }, { value: "24", label: "24-well plate" }, { value: "48", label: "48-well plate" }, { value: "96", label: "96-well plate" }, { value: "custom", label: "Custom" }],
         hint: "typical adherent density; edit the numbers freely",
         onChange: () => { const p = PLATES[fmtSel.value()]; if (!p) return; perWell.set(String(p.cells)); vol.set(String(p.ml)); vol.select.value = "mL"; upd(); } });
+      const layoutPreview = XK.cellGrid.plateLayout();
       root.appendChild(h("h3", { class: "section-title" }, "Cell Seeding Calculator (6-, 12-, 24- and 96-well plating density)"));
       const resS = layout(root, {
-        inputs: [fmtSel.el, conc.el, h("div", { class: "row-2" }, perWell.el, wells.el), h("div", { class: "row-2" }, vol.el, extra.el)],
+        inputs: [fmtSel.el, conc.el, h("div", { class: "row-2" }, perWell.el, wells.el), h("div", { class: "row-2" }, vol.el, extra.el), layoutPreview.el],
         method: "<p><b>Hemocytometer</b>: cells/mL = (cells counted ÷ large squares) × dilution factor &times; 10<sup>4</sup> " +
           "(one large square holds 0.1 µL). Viability = live ÷ (live + dead).</p>" +
           "<p><b>Seeding</b>: total cells = cells per well × wells × (1 + extra %); suspension = total cells ÷ cells per mL; " +
@@ -99,6 +110,10 @@
       }
       runSplit();
       function runSeed() {
+        // Preview: the chosen plate format, or for a custom plan the smallest format that holds the wells.
+        const nW = wells.value();
+        const fmtKey = XK.cellGrid.plateGeometry(+fmtSel.value()) ? +fmtSel.value() : [6, 12, 24, 48, 96].find((k) => k >= nW);
+        layoutPreview.set(isNaN(nW) || !fmtKey ? { format: 0 } : { format: fmtKey, wells: nW, cellsPerWell: perWell.value(), volumeUl: vol.base() });
         compute(resS, () => {
           const c = isNaN(conc.value()) ? counted : conc.value();
           if (isNaN(c)) return { empty: "Count your cells above, or enter the concentration." };

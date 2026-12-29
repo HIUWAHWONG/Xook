@@ -553,10 +553,37 @@
     return bo;
   }
 
+  /** Loads the thermal label component on first use (it is a lazy lib), then runs cb. */
+  function withLabelLib(cb) {
+    if (XK.labelPrint) return cb();
+    const src = XK.libs && XK.libs.labelprint;
+    if (!src) return;
+    const el = root.document.createElement("script");
+    el.src = src + (XK.buildId ? "?v=" + XK.buildId : "");
+    el.onload = cb;
+    root.document.head.appendChild(el);
+  }
+  /** "Print Thermal Label" with a size picker: key numbers of the result on a compact black-and-white label. */
+  function labelControl(toolId, title) {
+    const sel = h("select", { class: "bb-label-size", "aria-label": "Label size" },
+      [["2.25x1.25", "2.25 \u00d7 1.25 in"], ["2.625x1", "2.625 \u00d7 1 in"]].map(([v, t]) => h("option", { value: v }, t)));
+    const saved = (() => { try { return root.localStorage.getItem("xk.thermalLabelSize"); } catch (e) { return null; } })();
+    if (saved === "2.25x1.25" || saved === "2.625x1") sel.value = saved;
+    const pr = h("button", { type: "button", class: "btn-copy bb-ghost", title: "Print the key numbers on a compact black-and-white label for a thermal lab label printer" }, ico("printer"), "Print Thermal Label");
+    sel.addEventListener("change", () => withLabelLib(() => XK.labelPrint.setSizeKey(sel.value)));
+    pr.addEventListener("click", () => {
+      const body = activeBody(); const parts = body ? collect(body) : [];
+      if (!parts.length) { if (XK.toast) XK.toast("Nothing to print yet"); return; }
+      if (XK.trackMetric) XK.trackMetric("thermal_label_printed", toolId);
+      withLabelLib(() => XK.labelPrint.print(title, parts, sel.value));
+    });
+    return h("span", { class: "bb-label" }, pr, sel);
+  }
+
   /** Both buttons in one quiet row under the result's own actions; null for a tool with no recipe to print. */
   function row(toolId, title, r) {
     const a = button("print", toolId, title, r), b = button("bom", toolId, title, r);
-    return a && b ? h("div", { class: "bb-actions" }, a, b) : null;
+    return a && b ? h("div", { class: "bb-actions" }, a, labelControl(toolId, title), b) : null;
   }
 
   XK.benchBom = { setCard, supports, PRINTABLE, KINDS, parseQty, suggestAliquot, tipItems, tubeFor, plateFor, pipetteFor, reagentsFromTable, normalise, collect, buildBom, toCsv, toMarkdown, benchCardNode, printCard, openBom, button, row, closeModal };

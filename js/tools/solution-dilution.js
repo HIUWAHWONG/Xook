@@ -15,7 +15,7 @@
   XK.registerTool({
     id: "solution-dilution", title: "Solution & Dilution Suite", symbol: "Sd", category: "Solutions & Cell Culture",
     summary: "Molarity and mass, C1V1 stock dilution and serial dilution series in one three-tab workbench.",
-    needs: ["benchdiagrams", "panelmolarity", "paneldilution", "panelserial"],
+    needs: ["benchdiagrams", "equationlock", "panelmolarity", "paneldilution", "panelserial"],
     keywords: "molarity calculator mass volume concentration molecular weight c1v1 dilution calculator stock dilute serial dilution series standard curve fold titration solution preparation",
     remember: false,
     render(root, link) {

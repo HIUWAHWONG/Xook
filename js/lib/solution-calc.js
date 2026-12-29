@@ -286,6 +286,8 @@
       rows: [["Powder to weigh", fmtMass(massMg / 1000) + " in " + fmtVol(stockVol) + " of " + A.solvent],
         ["Stock to add", fmtVol(ul / 1000) + " per " + trim(v.mediumVol, 0) + " mL medium"], ["Dilution", "1:" + trim(fold, 0) + (Math.abs(fold - 1000) < 1 ? " (the usual 1000X)" : "")]],
       formula: "Powder = " + v.stock + " mg/mL x " + trim(stockVol, 2) + " mL / " + trim(potency / 100, 2) + " = " + trim(massMg, 1) + " mg; add " + trim(ul, 2) + " uL per " + trim(v.mediumVol, 0) + " mL = working x V / stock",
+      recipe: { components: [{ name: "Antibiotic powder (weigh)", text: fmtMass(massMg / 1000) }, { name: "Solvent (" + A.solvent + "), to " + fmtVol(stockVol), text: fmtVol(stockVol) },
+        { name: "Stock added to " + trim(v.mediumVol, 0) + " mL medium", text: fmtVol(ul / 1000), noTube: true }] },
       alerts, benchNotes: notes.filter(Boolean),
     });
   }

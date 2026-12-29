@@ -7,7 +7,7 @@
   XK.registerPanel({
     id: "dilution", title: "Stock dilution (C1V1)", symbol: "Di", category: "Solutions & Cell Culture",
     summary: "C1·V1 = C2·V2: how much stock to add, and how much diluent.",
-    needs: ["benchdiagrams"],
+    needs: ["benchdiagrams", "equationlock"],
     keywords: "dilution c1v1 c2v2 c1 v1 c2 v2 dilute stock working solution x primer buffer",
     render(root) {
       const upd = () => run();
@@ -22,23 +22,23 @@
 
       unitPills(c1, CONC_PILLS); unitPills(c2, CONC_PILLS); unitPills(v1, VOL_PILLS); unitPills(v2, VOL_PILLS);
 
-      // Solve-for pills: the empty box is the one being calculated, so a pill clears its box and refills the one it replaces.
+      // Solve-for lock: the empty box is the one being calculated, so choosing a variable clears its box and refills the one it replaces.
       const boxes = { v1, c1, c2, v2 };
       const memo = { v1: "10", c1: "100", c2: "10", v2: "100" };
       const emptyKey = () => { const e = Object.keys(boxes).filter((k) => isNaN(boxes[k].value())); return e.length === 1 ? e[0] : null; };
-      const solve = pills("Solve for", [{ value: "v1", label: "V1" }, { value: "c1", label: "C1" }, { value: "c2", label: "C2" }, { value: "v2", label: "V2" }],
-        (k) => {
+      const lock = XK.equationLock.attach({ lockInput: false, solved: emptyKey(),
+        vars: [{ key: "c1", field: c1, name: "C1" }, { key: "v1", field: v1, name: "V1" }, { key: "c2", field: c2, name: "C2" }, { key: "v2", field: v2, name: "V2" }],
+        onSolve: (k) => {
           const cur = emptyKey();
           if (cur === k) return;
           for (const key of Object.keys(boxes)) if (key !== k && !isNaN(boxes[key].value())) memo[key] = boxes[key].raw();
           if (cur) boxes[cur].set(memo[cur]);
           boxes[k].set("");
           run();
-        }, "wb-solve");
-      const solveRow = h("div", { class: "wb-row" }, [h("span", { class: "wb-rowlabel" }, "Solve for"), solve.el]);
+        } });
 
       const wb = workbench(root, {
-        inputs: [solveRow, c1.el, v1.el, c2.el, v2.el],
+        inputs: [c1.el, v1.el, c2.el, v2.el],
         method: "<p><b>C1 × V1 = C2 × V2</b></p><p>Concentration units are converted for you within the same kind " +
           "(molar, mass per volume, X, %, U per volume). The diluent volume is V2 − V1.</p>" +
           "<p class=\"hint\">Scope: ideal mixing, so volumes are taken to add up. Strong acids, concentrated salts, glycerol or organic solvents contract or " +
@@ -48,7 +48,7 @@
       const D = () => XK.benchDiagrams;
       let planOpen = false;   // the 2-step plan stays open while the inputs change
       function run() {
-        solve.set(emptyKey() || "");
+        lock.set(emptyKey());
         compute(result, () => {
           const vals = [c1, v1, c2, v2].map((f) => f.value());
           if (vals.filter((x) => isNaN(x)).length !== 1) { drawing(null); return { empty: "Fill in three values and leave one empty." }; }
