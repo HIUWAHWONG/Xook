@@ -100,6 +100,10 @@
               ["Total plasmid needed", m.tubeA.dnaUg.toFixed(2) + " µg"],
               ["Total reagent needed", uL(m.tubeB.reagentUL)],
             ],
+            // Checklist and tube view: tube A and tube B are the two things pipetted, in the order of the worksheet.
+            recipe: { components: [
+              { name: "Tube A: serum-free medium", ul: m.tubeA.diluentUL }, { name: "Tube A: plasmid DNA", text: m.tubeA.dnaUg.toFixed(2) + " \u00b5g" },
+              { name: "Tube B: serum-free medium", ul: m.tubeB.diluentUL }, { name: "Tube B: transfection reagent", ul: m.tubeB.reagentUL } ], totalUl: m.combinedUL },
             table,
             // The worksheet, as separate actions: the two stands are waits, so each gets a timer.
             bench: [

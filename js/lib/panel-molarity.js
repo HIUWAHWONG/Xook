@@ -59,7 +59,9 @@
           const formula = solveFor === "mass" ? `${U.fmt(r.conc)} M × ${U.fmt(r.volume)} L × ${U.fmt(v.mw)} g/mol = ${massText}`
             : solveFor === "vol" ? `${U.fmt(r.mass)} g / (${U.fmt(r.conc)} M × ${U.fmt(v.mw)} g/mol) = ${volText}`
             : `${U.fmt(r.mass)} g / (${U.fmt(r.volume)} L × ${U.fmt(v.mw)} g/mol) = ${concText}`;
-          return { primary, alerts, formula,
+          // Checklist: weigh the solute, then bring it to volume (shown when both amounts are known).
+          const recipe = r.mass > 0 && r.volume > 0 ? { components: [{ name: "Solute (weigh)", text: massText }, { name: "Solvent, to final volume", text: volText }] } : null;
+          return { primary, alerts, formula, recipe,
             rows: [["Amount of substance", U.best(r.moles, U.AMOUNT).text],
               ["Mass", massText], ["Volume", volText], ["Concentration", concText]],
             note: chainNote(r.conc, conc.unit(), solveFor === "mass"
