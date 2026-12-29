@@ -2,10 +2,15 @@
 
 ## 7.32.0 (2026-12-29)
 
-- [Core Workbenches](#/solution-dilution) are now pinned at the top of the sidebar and shown as a six-card home grid (FCS analyzer, Solution &amp; Dilution Suite, Bench Sheet, Primer &amp; oligo, qPCR fold change, Western Blot &amp; Gel Suite), and entry calculators such as DNA &amp; RNA quantity, Primer resuspension and Buffer recipes offer a quiet Next step link into the deeper workflow.
+- [Core Workbenches](#/solution-dilution) are now pinned at the top of the sidebar and shown as a six-card home grid ([FCS flow cytometry analyzer](#/fcs-viewer), Solution &amp; Dilution Suite, Bench Sheet, Primer &amp; oligo, qPCR fold change, Western Blot &amp; Gel Suite), and entry calculators such as DNA &amp; RNA quantity, Primer resuspension and Buffer recipes offer a quiet Next step link into the deeper workflow.
+
+## 7.31.1 (2026-12-29)
+
+* Quick Tour: the bench step now describes the Bench Sheet, Bench Mode and Timer without voice claims, mentions Bench Sheet scaling and the compiler hand-off, and the reminders step says many recipes and calculators.
 
 ## 7.31.0 (2026-12-29)
 
+- [Bench Mode co-pilot](#/protocol-builder) lets a sample step in a Bench Sheet read its concentration from an Active Tube and recalculates the sample and diluent volumes as you correct the measured value, tracks each tube with a tap array and a Next Tube button, turns a finished countdown into an overtime count-up that is logged, and adds a Quick Calc drawer (C1V1, molarity, rpm and g) that can push results to a tube or the current step. The HUD bar is now minimal, voice input is removed, and the floating Timer has one smart close control.
 - [FCS flow cytometry analyzer](#/fcs-viewer) now reads FCS 3.2 files (mixed integer, float and double channels), shows an Integrity Guard badge whenever it had to repair a file, adds an Auto-biexponential axis with a Neg-Width slider (display only; all statistics stay on linear values), % Root next to % Parent with full gate paths and a low-event warning, a Grouped export that pivots samples into condition columns, a Staggered offset slider, and a Methodology, Caveats &amp; References section.
 
 ## 7.30.1 (2026-12-29)

@@ -100,19 +100,6 @@ test("the button appears only for the tools whose answer is a protocol, and only
   assert.strictEqual(B.button({}, { toolId: "buffers" }), null, "nothing to walk through");
 });
 
-test("parseCommand maps spoken phrases to timers, navigation, checks and notes", () => {
-  const M = require("../js/lib/bench-mode.js");
-  assert.deepEqual(M.parseCommand("timer 5 minutes"), { type: "timer", seconds: 300 });
-  assert.deepEqual(M.parseCommand("Set 30 min timer."), { type: "timer", seconds: 1800 });
-  assert.deepEqual(M.parseCommand("start a ten second timer"), { type: "timer", seconds: 10 });
-  assert.deepEqual(M.parseCommand("two hour timer"), { type: "timer", seconds: 7200 });
-  assert.deepEqual(M.parseCommand("next step"), { type: "next" });
-  assert.deepEqual(M.parseCommand("Previous step"), { type: "prev" });
-  assert.deepEqual(M.parseCommand("check"), { type: "check" });
-  assert.deepEqual(M.parseCommand("Tube 2 had slight bubbles, spun down"), { type: "note", text: "Tube 2 had slight bubbles, spun down" });
-  assert.equal(M.parseCommand("  "), null);
-});
-
 test("elapsed-time text and the run summary", () => {
   const M = require("../js/lib/bench-mode.js");
   assert.equal(M.ago(20000), "just now");

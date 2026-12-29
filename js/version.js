@@ -9,8 +9,15 @@
       "version": "7.32.0",
       "date": "2026-12-29",
       "title": "Core Workbenches",
-      "text": "are now pinned at the top of the sidebar and shown as a six-card home grid (FCS analyzer, Solution & Dilution Suite, Bench Sheet, Primer &…",
+      "text": "are now pinned at the top of the sidebar and shown as a six-card home grid (FCS flow cytometry analyzer, Solution & Dilution Suite, Bench…",
       "href": "#/solution-dilution"
+    },
+    {
+      "version": "7.31.0",
+      "date": "2026-12-29",
+      "title": "Bench Mode co-pilot",
+      "text": "lets a sample step in a Bench Sheet read its concentration from an Active Tube and recalculates the sample and diluent volumes as you…",
+      "href": "#/protocol-builder"
     },
     {
       "version": "7.31.0",
@@ -52,13 +59,6 @@
       "date": "2026-12-29",
       "title": "Wet-Lab Quartet in the top bar",
       "text": "puts Bench Mode, a floating multi-channel Timer (1, 5, 15 and 30 min presets or a custom time), Tubes and Bench Log side by side with a…",
-      "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.27.1",
-      "date": "2026-12-29",
-      "title": "Quick Tour",
-      "text": "now has ten steps: it adds bench reminders and the +10% overage toggle, raw instrument file parsing, publication-ready figures with the…",
       "href": "#/solution-dilution"
     }
   ];

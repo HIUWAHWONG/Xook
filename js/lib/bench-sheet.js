@@ -23,7 +23,7 @@
     viscous: { label: "Viscous (glycerol, enzyme stock)", dead_uL: 3 },
     volatile: { label: "Volatile (ethanol, organic)", dead_uL: 2 },
   };
-  const ACTIONS = ["add", "mix", "incubate", "spin", "weigh", "transfer", "note"];
+  const ACTIONS = ["add", "sample", "mix", "incubate", "spin", "weigh", "transfer", "note"];
 
   let uid = 0;
   const newId = () => "s" + Date.now().toString(36) + (uid++).toString(36);
@@ -33,11 +33,18 @@
   function makeStep(p) {
     p = p || {};
     const action = ACTIONS.includes(p.action) ? p.action : (num(p.volume_uL) > 0 ? "add" : "note");
+    // A sample step takes its volume from a mass and a measured concentration (ng/uL), so a new reading changes the volume.
+    const mass = num(p.mass_ng) > 0 ? num(p.mass_ng) : 0, conc = num(p.conc) > 0 ? num(p.conc) : 0;
+    const derived = action === "sample" && mass > 0 && conc > 0 ? round(mass / conc, 3) : 0;
     return {
       id: p.id || newId(),
       action,
+      mass_ng: action === "sample" ? mass : 0,
+      conc: action === "sample" ? conc : 0,
+      final_uL: action === "sample" && num(p.final_uL) > 0 ? num(p.final_uL) : 0,
+      tube: action === "sample" ? String(p.tube || "").slice(0, 60) : "",
       reagent: String(p.reagent || "").slice(0, 80),
-      volume_uL: num(p.volume_uL) > 0 ? round(num(p.volume_uL), 3) : 0,
+      volume_uL: derived || (num(p.volume_uL) > 0 ? round(num(p.volume_uL), 3) : 0),
       liquid_class: LIQUID[p.liquid_class] ? p.liquid_class : "aqueous",
       overage_pct: p.overage_pct == null || p.overage_pct === "" ? null : Math.max(0, num(p.overage_pct)),
       duration_s: num(p.duration_s) > 0 ? Math.round(num(p.duration_s)) : 0,
@@ -62,7 +69,7 @@
   function scaled(step, sheet) {
     const v = step.volume_uL;
     if (!(v > 0)) return { per: 0, total: 0, dead: 0 };
-    if (step.scale === false) return { per: v, total: v, dead: 0 };
+    if (step.scale === false || step.action === "sample") return { per: v, total: v, dead: 0 };
     const ov = step.overage_pct == null ? sheet.overage_pct : step.overage_pct;
     const dead = (LIQUID[step.liquid_class] || LIQUID.aqueous).dead_uL;
     return { per: v, total: round(v * sheet.n * (1 + ov / 100) + dead, 3), dead };
@@ -77,6 +84,14 @@
       text: "Dispensing " + round(v, 3) + " \u00b5L is below the range where air-displacement pipettes stay accurate (CV rises steeply under about 1 \u00b5L). Make a 1:" + factor + " working stock (" + take + " \u00b5L stock + " + take * (factor - 1) + " \u00b5L diluent) and add " + round(v * factor, 2) + " \u00b5L instead." };
   }
   const guards = (sheet) => sheet.steps.map((s) => ({ id: s.id, step: s, g: guard(s) })).filter((x) => x.g);
+
+  /** A tube value with its unit as ng per uL, or null when the unit is not a mass concentration. */
+  function concToNgUl(value, unit) {
+    const v = num(value);
+    const u = String(unit || "").toLowerCase().replace(/\u03bc/g, "\u00b5").replace(/\s+/g, "");
+    const F = { "ng/\u00b5l": 1, "ng/ul": 1, "\u00b5g/\u00b5l": 1000, "ug/ul": 1000, "mg/ml": 1000, "ng/ml": 0.001, "\u00b5g/ml": 1, "ug/ml": 1 };
+    return v > 0 && F[u] ? v * F[u] : null;
+  }
 
   // ---------- parsing a calculator result ----------
   const VOL_UNITS = { nl: 0.001, "\u00b5l": 1, ul: 1, "\u03bcl": 1, ml: 1000, l: 1e6 };
@@ -185,6 +200,16 @@
   }
   const count = () => read().steps.length;
 
+  /** A concentration measured at the bench goes back onto the Active Tube it came from, when that tube holds a mass concentration. */
+  function writeBack(tubeName, conc) {
+    const T = XK.tubes;
+    if (!T || !T.setValue || !tubeName) return false;
+    const t = T.all().find((x) => x.name === tubeName);
+    if (!t) return false;
+    const f = concToNgUl(1, t.unit);
+    return f ? T.setValue(t.id, Math.round((conc / f) * 1000) / 1000) : false;
+  }
+
   // ---------- outputs ----------
   const fmt = (x) => (Math.abs(x - Math.round(x)) < 1e-9 ? String(Math.round(x)) : String(round(x, 2)));
   const clock = (sec) => { const m = Math.round(sec / 60); return m >= 1 ? m + " min" : sec + " s"; };
@@ -200,11 +225,16 @@
   }
   /** Steps shaped for the Bench Mode overlay: {text, seconds, volume}. */
   function toBenchSteps(sheet) {
-    return sheet.steps.map((s) => ({ text: stepText(s, sheet), seconds: s.duration_s || null, id: s.id, reagent: s.reagent, volume: scaled(s, sheet).total || 0 }));
+    return sheet.steps.map((s) => {
+      const out = { text: stepText(s, sheet), seconds: s.duration_s || null, id: s.id, reagent: s.reagent, volume: scaled(s, sheet).total || 0 };
+      if (s.action === "sample") { out.bind = { tube: s.tube, mass_ng: s.mass_ng, conc: s.conc, final_uL: s.final_uL, onConc: (c) => writeBack(s.tube, c) }; out.tubes = sheet.n; }
+      else if (s.action === "transfer" && sheet.n > 1) out.tubes = sheet.n;
+      return out;
+    });
   }
   function toRunJson(sheet) {
     return { schema: "xook.bench-sheet/1", title: sheet.title, n: sheet.n, overage_pct: sheet.overage_pct,
-      steps: sheet.steps.map((s) => ({ action: s.action, reagent: s.reagent, volume_uL: s.volume_uL, liquid_class: s.liquid_class, overage_pct: s.overage_pct == null ? sheet.overage_pct : s.overage_pct, duration_s: s.duration_s, notes: s.notes })) };
+      steps: sheet.steps.map((s) => Object.assign({ action: s.action, reagent: s.reagent, volume_uL: s.volume_uL, liquid_class: s.liquid_class, overage_pct: s.overage_pct == null ? sheet.overage_pct : s.overage_pct, duration_s: s.duration_s, notes: s.notes }, s.action === "sample" ? { tube: s.tube, mass_ng: s.mass_ng, conc_ng_per_uL: s.conc, final_uL: s.final_uL } : {})) };
   }
   const tsv = (v) => String(v == null ? "" : v).replace(/[\t\r\n]+/g, " ");
   /** A worklist the Robot Protocol Compiler reads. Source and destination wells are left for the compiler's deck. */
@@ -245,7 +275,7 @@
     return lines.join("\n");
   }
 
-  XK.benchSheet = { KEY, MAX_STEPS, SUB_UL, LIQUID, ACTIONS, TEMPLATES, makeStep, emptySheet, normalise, scaled, guard, guards, parseVolume, fromResult,
+  XK.benchSheet = { KEY, MAX_STEPS, SUB_UL, LIQUID, ACTIONS, TEMPLATES, makeStep, emptySheet, normalise, scaled, guard, guards, parseVolume, concToNgUl, fromResult,
     templateById, fromTemplate, read, write, onChange, append, count, stepText, toBenchSteps, toRunJson, toWorklist, toRobotPayload, encode, decode, toText, fmt };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.benchSheet;
 })(typeof globalThis !== "undefined" ? globalThis : this);
