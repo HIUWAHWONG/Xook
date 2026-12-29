@@ -405,7 +405,18 @@
     function text(parent, str, attrs) {
       const t = node("text", Object.assign({ fill: o.axisColor, "font-size": attrs && attrs["font-size"] || fs,
         style: "font-family:" + fontFamily }, attrs));
-      t.textContent = str;
+      // Exponents written with a caret (10^-5) are drawn as superscript spans.
+      const parts = String(str).split(/([0-9A-Za-z\u0394]+)\^([\-\u2212]?(?:\d+(?:\.\d+)?|\u0394\u0394Ct|ddCt))(?![A-Za-z0-9])/);
+      if (parts.length === 1) t.textContent = str;
+      else for (let i = 0; i < parts.length; i += 3) {
+        const hasExp = i + 2 < parts.length;
+        t.appendChild(document.createTextNode(parts[i] + (hasExp ? parts[i + 1] : "")));
+        if (hasExp) {
+          const sup = node("tspan", { "baseline-shift": "super", "font-size": "75%" });
+          sup.textContent = parts[i + 2].replace(/^-/, "\u2212");
+          t.appendChild(sup);
+        }
+      }
       parent.appendChild(t);
       return t;
     }
@@ -660,8 +671,10 @@
       const col = s.color || o.axisColor;
       layers.data.appendChild(node("path", { d: `M${x1},${yy + drop}V${yy}H${x2}V${yy + drop}`,
         fill: "none", stroke: col, "stroke-width": s.width ? sw(s.width) : sw(1) }));
-      text(layers.labels, label, { x: (x1 + x2) / 2, y: yy - fs * 0.3, "text-anchor": "middle",
-        "font-size": fs * (label === "ns" ? 0.85 : 1.05), "font-weight": label === "ns" ? 400 : 700, fill: col, style: "font-family:" + fontFamily + ";" + tabular });
+      // Significance stars are drawn large and bold (the asterisk glyph sits high in its box, so the baseline is lowered).
+      const star = /^\*+$/.test(label);
+      text(layers.labels, label, { x: (x1 + x2) / 2, y: star ? yy + fs * 0.45 : yy - fs * 0.3, "text-anchor": "middle",
+        "font-size": star ? Math.max(fs * 1.6, 14) : fs * (label === "ns" ? 0.85 : 1.05), "font-weight": label === "ns" ? 400 : 700, fill: col, style: "font-family:" + fontFamily + ";" + tabular });
       return fig;
     };
 

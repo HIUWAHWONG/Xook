@@ -221,7 +221,7 @@
           F.field("Percentage", percentSel),
           F.field("Lane 1 ladder", ladderSel),
           h("div", { class: "fig-field" }, h("span", { class: "fig-label" }, "Samples"), laneBox,
-            h("p", { class: "tally-actions" }, addBtn)),
+            h("p", { class: "list-actions list-actions-single" }, addBtn)),
           voltsSlider.el,
           timeSlider.el,
           h("p", { class: "hint" }, "Sizes are separated by commas. The load is for the whole lane and is "

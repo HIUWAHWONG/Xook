@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.33.0 (2026-12-29)
+
+- [Layout and typesetting polish](#/fcs-viewer): Panel &amp; Spillover uses three columns on wide screens and two on tablets with no nested scrolling, the freezer box plate takes the main column with an always-visible position editor, formula rows sit in their own block above one button group, exponents render as real superscripts, the Formula &amp; Citation drawer shows display equations with fractions, units live in one select, and sequence boxes accept files and report ignored characters.
+
 ## 7.32.0 (2026-12-29)
 
 - [Core Workbenches](#/solution-dilution) are now pinned at the top of the sidebar and shown as a six-card home grid ([FCS flow cytometry analyzer](#/fcs-viewer), Solution &amp; Dilution Suite, Bench Sheet, Primer &amp; oligo, qPCR fold change, Western Blot &amp; Gel Suite), and entry calculators such as DNA &amp; RNA quantity, Primer resuspension and Buffer recipes offer a quiet Next step link into the deeper workflow.

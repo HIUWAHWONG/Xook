@@ -171,7 +171,7 @@
       function draw() {
         const t = T(), f = P.FORMATS[plate.format], big = plate.format === 384;
         const CELL = big ? 25 : 42, R = big ? 9.4 : 17;
-        const left = 30, top = 30, gridW = f.cols * CELL, gridH = f.rows * CELL;
+        const left = 30, top = 42, gridW = f.cols * CELL, gridH = f.rows * CELL;
         const W = left + gridW + 16;
         const legend = P.legend(plate), col = colours(legend);
         const legCols = big || legend.length > 8 ? 2 : 1, legRow = 17, legPer = Math.ceil(legend.length / legCols);

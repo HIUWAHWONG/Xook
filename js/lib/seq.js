@@ -51,20 +51,72 @@
       line = "Clean " + kind + ": " + seq.length + (kind === "RNA" ? " nt" : " bp") + " · GC " + gc.toFixed(1) + "%";
     }
     if (stripped.length) line += " (" + joinList(stripped) + " stripped)";
-    return { seq, length: seq.length, gc, stripped, kind, line };
+    // Characters that are neither bases nor routine clutter: reported by example so a typo is easy to find.
+    let notice = "";
+    if (dropped && seq.length) {
+      const eg = clean.invalid.slice(0, 3).join(", ");
+      notice = "Ignored " + dropped + " invalid character" + (dropped === 1 ? "" : "s") + " (e.g., " + eg + ") \u00b7 "
+        + (protein ? "Clean protein: " + seq.length + " aa" : "Clean " + kind + ": " + seq.length + (kind === "RNA" ? " nt" : " bp"));
+    }
+    return { seq, length: seq.length, gc, stripped, kind, line, notice, invalid: clean.invalid };
   }
 
   /** The one-line grey status element a tool places under its sequence input. */
   function statusEl() {
     const el = XK.ui.h("div", { class: "seq-status", role: "status", "aria-live": "polite" });
     el.hidden = true;
+    // The file button needs the status line to be in the page first.
+    let tries = 0;
+    const later = () => { attach(el); if (!el._seqTools && ++tries < 10) setTimeout(later, 150); };
+    setTimeout(later, 0);
     return el;
+  }
+  // The textarea a status line belongs to: the nearest one before it among its siblings.
+  function inputOf(el) {
+    for (let p = el.previousElementSibling; p; p = p.previousElementSibling) {
+      const ta = p.matches("textarea") ? p : p.querySelector("textarea");
+      if (ta) return ta;
+    }
+    return el.parentNode && el.parentNode.querySelector ? el.parentNode.querySelector("textarea") : null;
+  }
+  const IMPORT_ACCEPT = ".fasta,.fa,.fna,.txt,.seq,.gb,text/plain";
+  function setText(ta, text) {
+    ta.value = text;
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+    ta.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  /** Add the file button and drag-and-drop to the textarea behind a status line, once. */
+  function attach(el) {
+    if (el._seqTools || !el.isConnected) return;
+    const ta = inputOf(el);
+    if (!ta || ta.dataset.seqTools) return;
+    ta.dataset.seqTools = "1"; el._seqTools = true; el._seqInput = ta;
+    const h = XK.ui.h;
+    const file = h("input", { type: "file", accept: IMPORT_ACCEPT, hidden: "", "data-no-remember": "", "aria-label": "Import sequence file" });
+    const btn = h("button", { type: "button", class: "btn seq-import", title: "Read a sequence from a file; FASTA header lines are dropped" }, "Import file (.fasta, .fa, .txt, .seq)");
+    const read = (f) => { if (f) f.text().then((t) => setText(ta, t)); };
+    btn.addEventListener("click", () => file.click());
+    file.addEventListener("change", () => { read(file.files[0]); file.value = ""; });
+    ["dragenter", "dragover"].forEach((ev) => ta.addEventListener(ev, (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) { e.preventDefault(); ta.classList.add("is-drop"); } }));
+    ["dragleave", "drop"].forEach((ev) => ta.addEventListener(ev, () => ta.classList.remove("is-drop")));
+    ta.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) { e.preventDefault(); read(f); } });
+    const bar = h("div", { class: "seq-tools no-print" }, btn, file);
+    el.parentNode.insertBefore(bar, el);
   }
   /** Fill a statusEl() from the raw input text. */
   function update(el, raw, opts) {
     const d = describe(raw, opts);
-    el.textContent = d.line;
-    el.hidden = !d.line;
+    attach(el);
+    el.textContent = d.notice || d.line;
+    el.classList.toggle("is-warn", !!d.notice);
+    const ta = el._seqInput;
+    if (ta && d.stripped.length && d.seq) {
+      const clean = XK.ui.h("button", { type: "button", class: "seq-clean", title: "Replace the text with the cleaned sequence" }, "Clean text");
+      clean.addEventListener("click", () => setText(ta, d.seq));
+      el.appendChild(document.createTextNode(" "));
+      el.appendChild(clean);
+    }
+    el.hidden = !(d.notice || d.line);
     return d;
   }
 

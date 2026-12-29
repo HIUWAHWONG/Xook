@@ -170,7 +170,7 @@
         const url = location.origin + location.pathname + "#/protocol-builder?sheet=" + B.encode(sheet);
         try { await navigator.clipboard.writeText(url); XK.toast("Handoff link copied."); } catch (e) { XK.toast("Could not copy the link."); }
       });
-      const robot = mk("btn bs-wide", "Send to Robot Protocol Compiler", "Pass the structured steps to the compiler as a worklist", () => {
+      const robot = mk("btn btn-secondary bs-wide", "Send to Robot Protocol Compiler", "Pass the structured steps to the compiler as a worklist", () => {
         if (!need()) return;
         XK.sendTo("robot-protocol-compiler", B.toRobotPayload(sheet));
       });
@@ -179,7 +179,7 @@
         try { await navigator.clipboard.writeText(B.toText(sheet)); XK.toast("Copied."); } catch (e) { XK.toast("Could not copy."); }
       });
       const json = mk("btn", "JSON", "Structured steps for other software", () => { if (need()) XK.data.download("xook-bench-sheet.json", JSON.stringify(B.toRunJson(sheet), null, 2), "application/json"); });
-      const clear = mk("btn", "Clear sheet", "Remove every step", () => { sheet = B.write(B.emptySheet()); titleIn.value = sheet.title; nIn.value = "1"; ovIn.value = "10"; draw(); });
+      const clear = mk("btn btn-danger", "Clear sheet", "Remove every step", () => { sheet = B.write(B.emptySheet()); titleIn.value = sheet.title; nIn.value = "1"; ovIn.value = "10"; draw(); });
 
       const table = h("div", { class: "bs-list" }, tbody);
       draw();

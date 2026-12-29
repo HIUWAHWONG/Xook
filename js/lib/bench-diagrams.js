@@ -12,7 +12,14 @@
 
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const n1 = (x) => (Math.round(x * 10) / 10).toString();
-  const text = (x, y, s, cls, anchor) => '<text x="' + n1(x) + '" y="' + n1(y) + '" class="' + (cls || "") + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + ">" + esc(s) + "</text>";
+  // Caret exponents (10^-5) become superscript spans so the figure never shows code-style carets.
+  const sup = (s) => esc(s).replace(/([0-9A-Za-z]+)\^([\-\u2212]?\d+(?:\.\d+)?)(?![A-Za-z0-9])/g, (m, b, e) => b + '<tspan baseline-shift="super" font-size="75%">' + e.replace(/^-/, "\u2212") + "</tspan>");
+  const text = (x, y, s, cls, anchor) => '<text x="' + n1(x) + '" y="' + n1(y) + '" class="' + (cls || "") + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + ">" + sup(s) + "</text>";
+  // A concentration label on two lines: the number first, the unit below, so neighbouring tubes never collide.
+  const concText = (x, y, conc, cls) => {
+    const m = String(conc).match(/^(.*\S)\s+(\S+)$/);
+    return m ? text(x, y, m[1], cls, "middle") + text(x, y + 13, m[2], cls + " wbd-unit", "middle") : text(x, y, conc, cls, "middle");
+  };
 
   // A tube outline (flat top, round bottom) centred on cx, whose inner height is h and width w.
   function tubePath(cx, top, w, h) {
@@ -81,7 +88,7 @@
     }
     const nodes = [{ stock: true }].concat(shown);
     const pitch = 94, tw = 38, top = 52, H = 84, W = Math.max(400, 24 + nodes.length * pitch);
-    let s = '<svg viewBox="0 0 ' + W + ' 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic of a serial dilution: stock followed by ' + tubes.length + ' tubes">' + arrowDefs;
+    let s = '<svg viewBox="0 0 ' + W + ' 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic of a serial dilution: stock followed by ' + tubes.length + ' tubes">' + arrowDefs;
     const cxOf = (i) => 12 + pitch / 2 + i * pitch;
     nodes.forEach((nd, i) => {
       const cx = cxOf(i);
@@ -90,13 +97,13 @@
       if (nd.stock) {
         s += fill("wbd-s-st", cx, top, tw, H, [{ h: bandFull, cls: "wbd-stock" }]);
         s += '<path d="' + tubePath(cx, top, tw, H) + '" class="wbd-tube"/>';
-        s += text(cx, top + H + 20, "Stock", "wbd-t", "middle") + text(cx, top + H + 35, o.stock.conc, "wbd-t wbd-b", "middle");
+        s += text(cx, top + H + 20, "Stock", "wbd-t", "middle") + concText(cx, top + H + 35, o.stock.conc, "wbd-t wbd-b");
         return;
       }
       const t = nd.t, tf = Math.max(2, Math.min(bandFull, bandFull * (t.frac || 0))), df = Math.max(0, bandFull - tf);
       s += fill("wbd-s-" + t.n, cx, top, tw, H, [{ h: df, cls: "wbd-dil" }, { h: tf, cls: "wbd-stock", op: 1 }]);
       s += '<path d="' + tubePath(cx, top, tw, H) + '" class="wbd-tube"/>';
-      s += text(cx, top + H + 20, "Tube " + t.n, "wbd-t", "middle") + text(cx, top + H + 35, t.conc, "wbd-t wbd-b", "middle");
+      s += text(cx, top + H + 20, "Tube " + t.n, "wbd-t", "middle") + concText(cx, top + H + 35, t.conc, "wbd-t wbd-b");
     });
     // Transfer arrows between neighbours (skipped across the gap, where the tubes are not drawn).
     for (let i = 0; i < nodes.length - 1; i++) {
@@ -106,7 +113,7 @@
       s += text((x0 + x1) / 2, y - 22, o.arrow || "", "wbd-s", "middle");
     }
     s += text(6, 14, o.header || "", "wbd-note");
-    s += text(6, 208, "Schematic: dark shading is the share carried over from the previous tube; tube shapes are not to scale.", "wbd-note");
+    s += text(6, 226, "Schematic: dark shading is the share carried over from the previous tube; tube shapes are not to scale.", "wbd-note");
     return s + "</svg>";
   }
 

@@ -255,7 +255,7 @@
   function pcrFigure(o) {
     const rxn = o.rxn;
     if (!(rxn > 0) || !o.rows || !o.rows.length) return BD().empty("Enter the reaction volume to draw the tube.");
-    const W = 600, H = 230, top = 28, hh = 150, tw = 62, cx = 62, full = hh - 14;
+    const W = 640, H = 230, top = 28, hh = 150, tw = 62, cx = 62, full = hh - 14;
     // Layers from the bottom: water first, so the top of the stack is the last thing added; the template goes on top.
     const layers = o.rows.map((r) => ({ name: r.name, v: r.perRxn })).concat(o.template > 0 ? [{ name: "Template", v: o.template }] : []).filter((l) => l.v > 0);
     const shades = ["wbd-l0", "wbd-l1", "wbd-l2", "wbd-l3", "wbd-l4", "wbd-l5"];
@@ -275,16 +275,17 @@
     });
     s += text(cx, top + hh + 22, "per reaction: " + fmt(rxn) + " \u00b5L", "wbd-t wbd-b", "middle");
     // Thermal profile: three steps of the cycle, drawn as a step line.
-    const x0 = 320, ta = o.ta > 0 ? o.ta : null;
+    const x0 = 300, ta = o.ta > 0 ? o.ta : null;
     const yAt = (t) => 182 - (t - 40) * (182 - 40) / (98 - 40);
     const pts = [[x0, yAt(95)], [x0 + 70, yAt(95)], [x0 + 80, yAt(ta || 58)], [x0 + 150, yAt(ta || 58)], [x0 + 160, yAt(72)], [x0 + 230, yAt(72)]];
     s += '<path d="M' + pts.map((p) => n1(p[0]) + " " + n1(p[1])).join("L") + '" class="wbd-profile"/>';
-    s += text(x0 + 35, yAt(95) - 8, "Denature 95 \u00b0C", "wbd-t", "middle");
+    s += text(x0 + 35, yAt(95) - 12, "Denature 95 \u00b0C", "wbd-t", "middle");
     s += text(x0 + 115, yAt(ta || 58) + 16, "Anneal " + (ta ? fmt(ta) : "~55\u201365") + " \u00b0C", "wbd-t", "middle");
-    s += text(x0 + 195, yAt(72) - 8, "Extend 72 \u00b0C", "wbd-t", "middle");
+    s += text(x0 + 195, yAt(72) - 12, "Extend 72 \u00b0C", "wbd-t", "middle");
     if (o.bp > 0) s += text(x0 + 195, yAt(72) + 13, "1 min per kb with Taq: ~" + Math.max(15, Math.round(60 * o.bp / 1000)) + " s", "wbd-note", "middle");
     s += '<path d="M' + (x0 + 236) + " " + n1(yAt(72)) + "C" + (x0 + 270) + " " + n1(yAt(72)) + " " + (x0 + 270) + " " + n1(yAt(95)) + " " + (x0 + 236) + " " + n1(yAt(95)) + '" class="wbd-arrow" marker-end="url(#wbd-ah)"/>';
-    s += text(x0 + 268, (yAt(72) + yAt(95)) / 2 + 3, "25\u201335\u00d7", "wbd-note", "middle");
+    // The repeat count sits to the right of the loop arrow, clear of the arc.
+    s += text(x0 + 272, (yAt(72) + yAt(95)) / 2 + 3, "25\u201335\u00d7", "wbd-note");
     s += text(x0, 22, "Three-step cycle", "wbd-t wbd-b");
     s += text(W - 6, H - 4, "Schematic, not to scale: layers follow the volumes; cycle values are typical.", "wbd-note", "end");
     return s + "</svg>";

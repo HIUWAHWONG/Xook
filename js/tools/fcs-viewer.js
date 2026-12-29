@@ -4153,8 +4153,11 @@
       }
 
       // ---------- frame ----------
-      const demoRow = h("p", { class: "tally-actions fcs-demos" }, btn("Load Demo .FCS", () => loadDemo("quick"), "btn-primary"), btn("Demo: PBMC + FMO (simulated)", () => loadDemo("pbmc")), btn("Demo: Annexin V / PI (simulated)", () => loadDemo("apoptosis")),
-        btn("Demo: Cell cycle (simulated)", () => loadDemo("cycle")), btn("Demo: CFSE dilution (simulated)", () => loadDemo("dye")));
+      // The five demos are equal secondary buttons in a regular grid; the only primary button is the real upload.
+      const demoRow = h("div", { class: "fcs-demos-wrap" }, h("p", { class: "fcs-demos-lead" }, "Try a sample dataset:"),
+        h("div", { class: "fcs-demos" }, btn("Demo: Basic Multicolor Panel", () => loadDemo("quick"), "btn-secondary"), btn("Demo: PBMC + FMO", () => loadDemo("pbmc"), "btn-secondary"),
+          btn("Demo: Annexin V / PI", () => loadDemo("apoptosis"), "btn-secondary"), btn("Demo: Cell Cycle", () => loadDemo("cycle"), "btn-secondary"),
+          btn("Demo: CFSE Dilution", () => loadDemo("dye"), "btn-secondary")));
       // Five task-oriented workspaces. state.tab keeps the finer-grained id the rest of the tool uses
       // (plot and gates share the Gate & Plot workspace).
       const WS = [["gate", "Analyze & Gate", "plot"], ["qc", "QC & Compensation", "comp"], ["models", "Models & High-Dim", "fit"], ["studio", "Figure Studio", "studio"]];

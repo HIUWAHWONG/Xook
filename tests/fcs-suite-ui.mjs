@@ -31,7 +31,7 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/googlesyndication|adtrafficquality|xook-stars|Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.goto(base + "/fcs-viewer-calculator.html");
-  await page.getByRole("button", { name: "Demo: PBMC + FMO (simulated)" }).click();
+  await page.getByRole("button", { name: "Demo: PBMC + FMO" }).click();
   await page.waitForSelector(".fcs-strip .fcs-chip, .fcs-strip button", { timeout: 15000 }).catch(() => {});
   const modes = page.locator(".fcs-modebar .fcs-mode");
   await page.getByRole("button", { name: "Auto Gates" }).first().click();

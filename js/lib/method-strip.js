@@ -77,6 +77,53 @@
     return "Deterministic client-side calculation \u00b7 covered by the repository unit tests (no external reference set)." ;
   }
 
+  /**
+   * Display-equation helpers. The stored formulas are HTML strings; the drawer shows each one as its own block, turns a single
+   * top-level "a / b" into a stacked fraction and italicises one-letter variables. The text stays plain-copy friendly
+   * because only markup is added, never characters.
+   */
+  function topLevelSlash(html) {
+    const hits = [];
+    let depth = 0, inTag = false;
+    for (let i = 0; i < html.length; i++) {
+      const ch = html[i];
+      if (inTag) { if (ch === ">") inTag = false; continue; }
+      if (ch === "<") { inTag = true; continue; }
+      if (ch === "(") depth++; else if (ch === ")") depth--;
+      else if (ch === "/" && depth === 0 && html[i - 1] === " " && html[i + 1] === " ") hits.push(i);
+    }
+    return hits;
+  }
+  const stripParens = (t) => { t = t.trim(); return /^\([^()]*\)$/.test(t) ? t.slice(1, -1) : t; };
+  function italicVars(html) {
+    return html.split(/(<[^>]+>|&[a-zA-Z0-9#]+;)/).map((part, i) => (i % 2 ? part
+      : part.replace(/(^|[\s(=\u00d7+\u2212\-])([A-Za-z])(?=\s|$|[),;=+]|<su[bp]>)/g, "$1<i>$2</i>"))).join("");
+  }
+  /** [{eq, note}] for one stored formula string. */
+  function equationBlocks(formula) {
+    const blocks = [];
+    String(formula).split(/(?<!&[a-zA-Z0-9#]+);\s+/).forEach((seg) => {
+      const m = seg.match(/^(.*?),\s+((?:where|with|for|using)\b.*)$/i);
+      const eq = m ? m[1] : seg, note = m ? m[2] : "";
+      let out = eq;
+      const slash = topLevelSlash(eq);
+      if (slash.length === 1 && /=/.test(eq.slice(0, slash[0]))) {
+        const left = eq.slice(0, slash[0] - 1), right = eq.slice(slash[0] + 2);
+        const cut = left.lastIndexOf(" = ");
+        const head = cut >= 0 ? left.slice(0, cut + 3) : "";
+        out = italicVars(head) + '<span class="eq-frac"><span class="eq-n">' + italicVars(stripParens(cut >= 0 ? left.slice(cut + 3) : left))
+          + '</span><span class="eq-d">' + italicVars(stripParens(right)) + "</span></span>";
+      } else out = italicVars(eq);
+      blocks.push({ eq: out, note });
+    });
+    return blocks;
+  }
+  /** Rows [{sym, text}] from a "sym: meaning; sym: meaning." string, or null when it does not have that shape. */
+  function notationRows(vars) {
+    const rows = String(vars).split(/(?<!&[a-zA-Z0-9#]+);\s+/).map((seg) => { const i = seg.indexOf(": "); return i > 0 ? { sym: seg.slice(0, i), text: seg.slice(i + 2).replace(/\.$/, "") } : null; });
+    return rows.length && rows.every(Boolean) ? rows : null;
+  }
+
   const SVG_NS = "http://www.w3.org/2000/svg";
   function icon(paths, size) {
     const s = document.createElementNS(SVG_NS, "svg");
@@ -107,9 +154,12 @@
       ? h("ol", { class: "mstrip-refs" }, d.refs.map((r) => h("li", { html: XK.benchCards.refHtml(r) })))
       : h("p", { class: "mstrip-note", html: d.refNote || "No literature model: these are definitions and unit conversions." });
     const body = h("div", { class: "mstrip-body", id: drawerId, hidden: "hidden" },
-      h("h4", null, "Exact equation"),
-      h("ul", { class: "mstrip-formula" }, d.formula.map((f) => h("li", { html: f }))),
-      e.vars ? h("p", { class: "mstrip-vars", html: "<b>Where:</b> " + e.vars }) : null,
+      h("h4", null, "Exact equations"),
+      h("div", { class: "mstrip-formula" }, d.formula.flatMap(equationBlocks).map((b) => h("div", { class: "mstrip-eqblock" },
+        h("div", { class: "mstrip-eq", html: b.eq }), b.note ? h("div", { class: "mstrip-eqnote", html: b.note }) : null))),
+      e.vars ? (notationRows(e.vars)
+        ? h("div", { class: "mstrip-notation" }, h("h5", null, "Where"), h("dl", null, notationRows(e.vars).flatMap((r) => [h("dt", { html: italicVars(r.sym) }), h("dd", { html: r.text })])))
+        : h("p", { class: "mstrip-vars", html: "<b>Where:</b> " + e.vars })) : null,
       h("h4", null, "Valid bounds and assumptions"),
       h("ul", null, d.assume.map((a) => h("li", { html: a }))),
       h("h4", null, d.refs && d.refs.length ? "References" : "Citation"), refs,
@@ -133,6 +183,6 @@
     return build(id, r && typeof r.methods === "function" ? r.methods : null);
   }
 
-  XK.methodStrip = { ENTRIES, has, entry, dataOf, verifyText, build, row, STRICT };
+  XK.methodStrip = { ENTRIES, has, entry, dataOf, verifyText, build, row, STRICT, equationBlocks, notationRows };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.methodStrip;
 })(typeof globalThis !== "undefined" ? globalThis : this);

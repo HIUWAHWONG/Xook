@@ -21,7 +21,7 @@
       const prepHost = h("section", { class: "card ws-card", "aria-live": "polite" });
       const jump = h("button", { type: "button", class: "btn" }, "Go to dilution volumes");
       jump.addEventListener("click", () => { if (prepHost.scrollIntoView) prepHost.scrollIntoView({ block: "start", behavior: "smooth" }); });
-      const exampleBtn = h("button", { type: "button", class: "btn" }, "Load example plate (simulated)");
+      const exampleBtn = h("button", { type: "button", class: "btn btn-secondary" }, "Load example plate (simulated)");
       root.appendChild(h("div", { class: "ws-toolbar" }, exampleBtn, jump));
       root.appendChild(designHost);
       root.appendChild(prepHost);
