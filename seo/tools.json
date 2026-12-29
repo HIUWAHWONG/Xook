@@ -166,7 +166,8 @@
    "liquid-handler",
    "bead-cleanup-simulator",
    "thermocycler-builder",
-   "primer-resuspension"
+   "primer-resuspension",
+   "protocol-builder"
   ],
   "title": "PCR Master Mix Calculator – Free Online Lab Tool | Xook"
  },
@@ -1088,7 +1089,8 @@
    "restriction",
    "biochem-sim",
    "gel-sim",
-   "liquid-handler"
+   "liquid-handler",
+   "protocol-builder"
   ],
   "guideTitle": "Building a protocol that runs",
   "guide": "<h3>What the graph tracks</h3>\n<p>Every wire carries a volume and a list of species held as an <b>amount</b>, never a concentration. Amounts add when\ntubes are combined and concentrations do not, which is why\n<b>C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub></b> falls out of the arithmetic rather than being applied as\na separate rule. Steps run in topological order, so each sees the finished state of everything upstream.</p>\n<h3>Three things worth knowing</h3>\n<ul>\n<li><b>One output wired to two steps is an aliquot</b>, so the volume divides between them. That is what taking 10\n&micro;L into each of two reactions actually does.</li>\n<li><b>A heat step kills what has a threshold.</b> Put the digest before the heat kill and the plasmid is cut; put it\nafter and the gel shows an uncut band, which is exactly the mistake the template is there to show.</li>\n<li><b>A spin does not concentrate what is dissolved.</b> Cells and precipitates go to the pellet; anything in solution\nstays at the same concentration in both fractions, with a share carried over in the volume left behind.</li>\n</ul>\n<h3>Reading the warnings</h3>\n<p>A red block is a step that cannot happen as described &mdash; parts coming to more than the final volume, a spin past\nwhat a rotor is rated for, a readout with nothing arriving at it. An amber one is a step that will happen and may not be\nwhat you meant. For the numbers behind individual steps, see <a href=\"dilution-calculator\">dilution</a> and\n<a href=\"ligation-calculator\">DNA ligation</a>.</p>\n<p>The gel step can be tried on its own in the <a href=\"gel-sim-calculator\">gel simulator</a>.</p>"
@@ -1656,7 +1658,8 @@
    "bead-cleanup-simulator",
    "robot-protocol-compiler",
    "liquid-class-tuner",
-   "hardware-bridge"
+   "hardware-bridge",
+   "protocol-builder"
   ],
   "guideTitle": "Checking a liquid-handler protocol before it runs",
   "guide": "<p>A liquid handler does exactly what the script says, including the things a person at the bench would have noticed: a tube that is about to run dry, a tip that has just been in 10 &micro;M drug and is about to enter the 0.1 &micro;M tube, a well that will not hold the volume it has been given. Running the protocol here first turns those into a message before they cost reagent, tips or a plate.</p>\n<h3>What the dry run enforces</h3>\n<p><b>Dead volume.</b> Every tube has a volume the pipette cannot reach without taking air: about 15 &micro;L in the cone of a 1.5 mL tube and 100 &micro;L in a 15 mL tube. The simulator subtracts each aspiration from the tube in order, and a step that would cross the dead volume is blocked. The message gives the volume to load: everything the protocol takes from the tube plus its dead volume. <b>Add recommended dead-volume overage</b> writes that fill into the table, which is your confirmation that you will load that much.</p>\n<p><b>Tips.</b> A tip may be reused while the liquid it picks up next carries at least as much of every reagent, and of DMSO, as the tip has already touched: medium first, then vehicle, then the drug from the lowest to the highest concentration. A different reagent, or a step from a high concentration to a lower one, drops the tip and picks up a new one. The summary counts the tips used and says why each change was forced. Order your transfers from low to high concentration and the count falls.</p>\n<p><b>DMSO.</b> After the last transfer every well gets its DMSO fraction: the DMSO volume added divided by the total volume. Wells above the limit (0.1% v/v by default, a common ceiling for cell work) are ringed in red on the plate with the adjustment that would bring them under: pre-dilute the DMSO-containing source, or top the well up with DMSO-free medium if the well can hold it.</p>\n<h3>Entering a protocol</h3>\n<p>List the source tubes once (ID, reagent, tube type, fill volume, concentration, DMSO %), then list the transfers. A destination can be one well or a range such as <b>A1:H3</b>; each well gets its own aspirate and dispense. A source written as <b>plate:A1</b> takes liquid from a well of the plate, which is how a serial dilution is made in the plate itself. Leave Conc blank for a diluent such as medium, which never forces a tip change. Load the worked example to see an eight-point drug series with a DMSO vehicle control and a positive control.</p>\n<h3>What you can export</h3>\n<p>When the dry run has no fatal error, the <b>Opentrons Python</b> button writes a protocol for an OT-2 or a Flex, depending on the pipette you chose, with the labware loaded and every <code>pick_up_tip()</code>, <code>aspirate()</code>, <code>dispense()</code> and <code>drop_tip()</code> in order. The <b>CSV worklist</b> has one row per instruction (Step, Action, Source_Slot, Source_Well, Dest_Well, Volume_uL, Tip_Change, DMSO_Pct) and doubles as a step list for a multichannel pipette at the bench.</p>\n<h3>Where it stops</h3>\n<p>The model adds volumes, assumes the tip dispenses above the liquid, and does not mix, model a liquid class, evaporation or the calibration of a particular robot. It checks the logic of the protocol, not the robot. Open the script in the Opentrons app simulator and run a water test before any reagent goes on the deck.</p>",
@@ -1790,7 +1793,8 @@
    "liquid-class-tuner",
    "plate-reader-analyzer",
    "thermocycler-builder",
-   "hardware-bridge"
+   "hardware-bridge",
+   "protocol-builder"
   ],
   "guideTitle": "Checking a robot protocol before it moves",
   "guide": "<p>A robot repeats a mistake faithfully, so most of the work is in the checks that come before the first tip is picked up.</p>\n<h3>Before you export</h3>\n<ul>\n<li><b>Name the labware once.</b> The worklist refers to labware by the name written on its deck slot (<code>tuberack_1</code>, <code>Plate_1</code>), so a typo is an error here rather than a crash on the robot.</li>\n<li><b>Match pipette and volume.</b> A P300 is not specified below 20 &micro;L. Mount a P20 as well, or accept the warning knowingly.</li>\n<li><b>Count the tips.</b> The summary shows tips used per rack size. Mixing and per-sample steps use one tip per sample.</li>\n<li><b>Load the reagents with dead volume.</b> The advice column adds 10% and 20 &micro;L to what the worklist draws.</li>\n</ul>\n<h3>Before real reagents</h3>\n<p>Run the Opentrons script with <code>opentrons_simulate</code>, then a run with water and the same labware. Check labware offsets with Labware Position Check. For an <a href=\"bead-cleanup-simulator-calculator\">SPRI bead cleanup</a>, confirm the magnet engage time and the bead ratio on your own library, and plan the plates from the <a href=\"plate-map-designer-calculator\">plate map designer</a> before you compile.</p>",
@@ -2417,7 +2421,8 @@
    "facs-buffer",
    "antibiotic-working",
    "detergent-stock",
-   "primer-resuspension"
+   "primer-resuspension",
+   "protocol-builder"
   ]
  },
  "wb-gel-workbench": {
@@ -2837,5 +2842,43 @@
   "description": "Primer resuspension calculator: how much TE or water to add to a dried oligo for a 100 uM stock, working dilutions, and oligo concentration from A260.",
   "guideTitle": "Resuspending primers and measuring oligo concentration",
   "guide": "<h3>Why a stock concentration</h3>\n<p>Primers and oligos arrive as a dry film on the wall of a tube, labelled with the amount in nanomoles. The standard practice is to resuspend each one to a round stock concentration, usually 100&nbsp;&micro;M, so the tube can be diluted the same way each time: 1&nbsp;&micro;L of a 10&nbsp;&micro;M working stock in a 20&nbsp;&micro;L PCR gives 0.5&nbsp;&micro;M, and 1&nbsp;&micro;L of a 100&nbsp;&micro;M stock in 50&nbsp;&micro;L gives 2&nbsp;&micro;M. The calculator turns the amount on the tube into the exact volume of diluent. Enter nanomoles, micrograms or OD<sub>260</sub> units, set the stock concentration, and read off the volume.</p>\n<h3>Protocol</h3>\n<ol>\n<li>Centrifuge the tube for 30 seconds at maximum speed, since the dried oligo is nearly invisible and clings to the cap.</li>\n<li>Add the calculated volume of TE buffer (pH 8.0) or nuclease-free water directly to the bottom of the tube.</li>\n<li>Let it stand for a few minutes, then vortex well and spin down. Heating to 55&nbsp;&deg;C for a few minutes helps long or GC-rich oligos dissolve.</li>\n<li>Check that the liquid is clear. Keep the stock at &minus;20&nbsp;&deg;C and make a working aliquot at 10&nbsp;&micro;M for daily use.</li>\n<li>Label the tube with the name, concentration, diluent and date.</li>\n</ol>\n<h3>Measuring concentration from absorbance</h3>\n<p>If you doubt the yield, dilute a small amount of the stock (for example 1:100), read it at 260&nbsp;nm, and enter the reading and the dilution. A reading of 1 is about 33&nbsp;&micro;g/mL for single-stranded DNA, and the calculator turns it into &micro;M using the length or molecular weight. Keep the reading between about 0.05 and 1.5. Primers that were quantified by the manufacturer are usually accurate to within 10&ndash;20%, so measuring is mostly a check on very important oligos.</p>\n<h3>Troubleshooting</h3>\n<ul>\n<li><b>PCR is weak or fails with a new primer:</b> check the volume you added, the primer design and the annealing temperature before you blame the primer.</li>\n<li><b>Different primers give different yields:</b> make sure each was resuspended to the same concentration, using its own nmol figure.</li>\n<li><b>Primer stock looks cloudy:</b> it may not have dissolved. Warm it, vortex and spin.</li>\n<li><b>Freeze-thaw damage:</b> keep a working stock for everyday use and leave the 100&nbsp;&micro;M stock frozen.</li>\n</ul>\n<p>The molecular weight of an oligo depends on its sequence and any modifications. This tool's default of about 309&nbsp;g/mol per nucleotide is only an average, so modified oligos, dyes and quenchers should use the value on the order sheet.</p>"
+ },
+ "protocol-builder": {
+  "h1": "Bench Sheet: Protocol Builder with Sample Scaling &amp; Overage",
+  "methodTitle": "How volumes are scaled",
+  "method": "<p>Total volume = volume per reaction &times; N &times; (1 + overage &divide; 100), plus a fixed allowance for viscous or volatile liquid classes. A line of 12.5&nbsp;&micro;L for 8 reactions with 10% overage is 12.5 &times; 8 &times; 1.1 = 110&nbsp;&micro;L before any allowance. Amounts queued from a calculator are already totals and are not scaled again.</p>",
+  "faq": [
+   [
+    "How much overage should I add to a master mix?",
+    "Ten percent is a common allowance, because some liquid is always lost to tips and tube walls. Use more for viscous stocks or large plates, and set it per line on the sheet when one reagent needs a different allowance."
+   ],
+   [
+    "Why does the sheet warn about volumes under 1 &micro;L?",
+    "Air-displacement pipettes are less accurate near the bottom of their range. The sheet suggests an intermediate working stock so you pipette at least 2&nbsp;&micro;L instead."
+   ],
+   [
+    "Can I print the sheet for the bench?",
+    "Yes. Print Pocket Bench Sheet gives a compact checklist with a check box, the scaled volume and a time and lot number line for each step."
+   ],
+   [
+    "Does the sheet leave my browser?",
+    "No. Steps are stored in this browser. A handoff link carries the steps in the link itself, so only share it with people you want to see the protocol."
+   ],
+   [
+    "Can the sheet drive a liquid handler?",
+    "It can pass the steps to the Robot Protocol Compiler as a worklist. You still assign labware positions there and dry-run the result before running a script."
+   ]
+  ],
+  "related": [
+   "solution-dilution",
+   "pcr-mix",
+   "lab-flow",
+   "robot-protocol-compiler",
+   "liquid-handler"
+  ],
+  "title": "Bench Sheet Protocol Builder: Scale, Print, Run | Xook",
+  "description": "Build a bench checklist, scale it to N samples with pipetting overage, flag sub-microliter dispenses, print a pocket sheet or run it in Bench Mode.",
+  "guideTitle": "Planning and scaling a bench run",
+  "guide": "<h3>What a Bench Sheet is for</h3>\n<p>A bench sheet is the page you work from while your hands are busy: the list of reagents with the volume to pipette for the whole run, the incubation times, and a box to tick as each addition goes in. Most researchers still build it by hand on paper or in a notebook, recalculating a master mix every time the sample number changes. The Bench Sheet protocol builder keeps that plan as structured data in your browser, scales it for you, and hands it on to the next stage of the work. The sheet is the planning stage, <a href=\"#/protocol-builder\">Bench Mode</a> is where you execute it, and the Bench Log is where you record and export what actually happened.</p>\n<h3>Scaling to N samples with overage</h3>\n<p>Every reagent line stores a volume per reaction. The total to prepare is that volume multiplied by the sample count N and by one plus the overage fraction. Overage matters because a master mix is never fully recovered: some liquid stays in the tip, on the tube wall and in the pipetting dead space, and the last reaction of a set comes up short if the mix was made for exactly N. Ten percent is a common allowance for small plates and tubes; large plates or very viscous stocks may need more. You can set one overage for the sheet or override it on a single line.</p>\n<p>Each line also carries a liquid class. Aqueous reagents need no extra allowance. Viscous stocks such as glycerol-containing enzyme preparations and concentrated sample buffers cling to the tip, and volatile liquids such as ethanol drip or evaporate, so the builder adds a small fixed allowance to those lines. These allowances are rule-of-thumb values, not measurements; calibrate them against your own pipettes and technique, and pipette viscous stocks slowly, with the tip held in the liquid for a moment after aspiration.</p>\n<h3>Why sub-microliter additions are flagged</h3>\n<p>Air-displacement pipettes are specified with a larger relative error at the bottom of their range than in the middle, so an addition below one microliter carries a much higher coefficient of variation than the same reagent added at five or ten times the volume. When a reaction needs a very small amount of a stock, the better practice is to make an intermediate working stock and pipette a larger volume of that. The builder checks every line, and when a dispense falls under one microliter it states the dilution that brings the addition to at least two microliters and can save that working stock to Active Tubes so the number follows you to the next calculator.</p>\n<h3>Starting from a template or from a calculator</h3>\n<p>Four starter templates are included: a PCR setup with an agarose gel check, a restriction digest followed by a T4 DNA ligation, RIPA cell lysis with Western blot sample preparation, and cell thawing, counting and plate seeding. They are generic starting points with typical volumes, so check each line against the datasheets of the enzymes, kits and media you actually use. You can also build a sheet from your own calculations: every calculator result has a <b>+ Bench Sheet</b> button that queues its reagent rows, so a buffer recipe, a master mix and a dilution series can sit on one sheet. Amounts queued this way are totals already worked out by the calculator, so they are not scaled a second time.</p>\n<h3>Running, printing and sharing the sheet</h3>\n<p>Start Bench Mode turns the sheet into large one-step-at-a-time cards for a phone or tablet propped up at the bench, with a countdown button on any step that names a waiting time. Print Pocket Bench Sheet produces a compact page with a check box, a bold volume and a write-in line for time and lot number on each step, small enough to fold into a lab coat pocket or tape to a shelf. Share Prep Handoff copies a link that opens the same steps for a colleague, which is useful when someone else prepares the buffers or the dilutions. Copy for Lab Notebook gives plain text for an electronic notebook or a team chat.</p>\n<h3>Structured steps and automation</h3>\n<p>Steps are stored as plain data with the fields action, reagent, volume_uL, liquid_class, overage_pct, duration_s and notes. Keeping a human checklist in that form means it can be exported as JSON, or passed to the Robot Protocol Compiler as a worklist whose transfer rows carry the scaled volumes. The compiler needs deck positions for the source and destination labware, so open the worklist there, assign them, and run the dry run before you trust any exported script.</p>\n<h3>Limits</h3>\n<p>The builder does arithmetic on the numbers you enter; it does not know whether a reagent is compatible with another, whether an enzyme tolerates a given glycerol concentration, or whether a template suits your cell line. Treat the templates as drafts, confirm the reagent concentrations on the labels, and keep a record of what you actually did. Everything is stored in this browser on this device, so clear the sheet when a run is finished and export anything you want to keep.</p>"
  }
 }

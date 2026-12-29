@@ -1,8 +1,12 @@
 # Changelog
 
-## 7.29.0 (2026-12-29)
+## 7.30.0 (2026-12-29)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) now reads FCS 3.2 files (mixed integer, float and double channels), shows an Integrity Guard badge whenever it had to repair a file, adds an Auto-biexponential axis with a Neg-Width slider (display only; all statistics stay on linear values), % Root next to % Parent with full gate paths and a low-event warning, a Grouped export that pivots samples into condition columns, a Staggered offset slider, and a Methodology, Caveats &amp; References section.
+
+## 7.29.0 (2026-12-29)
+
+- [Bench Sheet protocol builder](#/protocol-builder) plans and scales a run: queue results with + Bench Sheet or load one of four starter templates, set the sample count and pipetting overage, get a warning and a working-stock suggestion for any dispense under 1 &micro;L, then print a pocket checklist, run it in Bench Mode, share a handoff link or pass the steps to the Robot Protocol Compiler. It replaces the Bench Mode pill in the top bar.
 
 ## 7.28.1 (2026-12-29)
 

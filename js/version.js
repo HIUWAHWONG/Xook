@@ -3,14 +3,21 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.29.0";
+  root.XK.version = "7.30.0";
   root.XK.updates = [
     {
-      "version": "7.29.0",
+      "version": "7.30.0",
       "date": "2026-12-29",
       "title": "FCS flow cytometry analyzer",
       "text": "now reads FCS 3.2 files (mixed integer, float and double channels), shows an Integrity Guard badge whenever it had to repair a file, adds…",
       "href": "#/fcs-viewer"
+    },
+    {
+      "version": "7.29.0",
+      "date": "2026-12-29",
+      "title": "Bench Sheet protocol builder",
+      "text": "plans and scales a run: queue results with + Bench Sheet or load one of four starter templates, set the sample count and pipetting overage…",
+      "href": "#/protocol-builder"
     },
     {
       "version": "7.28.1",
@@ -53,14 +60,7 @@
       "title": "Eight working-solution calculators",
       "text": "cover complete cell culture medium (with the volume to remove from the bottle first), freezing medium, RIPA lysis buffer, 4% PFA fixative…",
       "href": "#/complete-media"
-    },
-    {
-      "version": "7.24.1",
-      "date": "2026-12-29",
-      "title": "Quick Tour",
-      "text": "grows to six steps (workspace, recipe search, Active Tubes, Bench Log, Favorites, bench conditions), highlights each target exactly through…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer","solution-dilution"];
+  root.XK.recentTools = ["fcs-viewer","protocol-builder"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
