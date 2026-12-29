@@ -102,7 +102,7 @@
 
         outDiv.appendChild(h("p", { class: "cr-count" }, "Found " + hits.length + " " + nz.label + " targets (top 25 shown). Click a row to build its cloning oligos."));
         const rows = hits.slice(0, 25).map((x, i) => {
-          const send = h("button", { type: "button", class: "btn ce-send", title: "Open the Sanger CRISPR editing analyzer with this guide" }, "Send to \u2192 crispr-edit");
+          const send = h("button", { type: "button", class: "btn btn-arrow ce-send", title: "Open the Sanger CRISPR editing analyzer with this guide" }, "Send to crispr-edit");
           send.addEventListener("click", (ev) => {
             ev.stopPropagation();
             const payload = XK.pipeData.fromGuide({ guide: x.spacer, pam: x.pam, strand: x.strand, pos: x.pos });

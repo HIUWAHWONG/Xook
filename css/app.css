@@ -4031,8 +4031,6 @@ body:has(.bt-mini:not([hidden])) .bs-float { padding-right: 76px; }
 .tool-body .tally-actions > .btn-primary:only-child, .tool-body .tally-actions > .btn:only-child { flex: 1 1 100%; }
 .fcs-suite-lbl + .tally-actions, .fcs-suite-lbl + .btn-primary { margin-top: 14px; }
 .fcs-suite-lbl { margin-bottom: 0; }
-.fcs-split-panel .fcs-suite-card .tally-actions > .btn-primary { flex: 1 1 100%; }
-.fcs-split-panel .fcs-suite-card .tally-actions > .btn:not(.btn-primary) { flex: 1 1 0; min-width: 0; white-space: nowrap; }
 
 /* Select boxes: custom chevron with a safe right padding so long option text never runs under the arrow. */
 .tool-body select:not([multiple]):not([size]), select.field-select {
@@ -4094,7 +4092,13 @@ details > summary { white-space: normal; overflow: visible; text-overflow: clip;
 .wb-diagram .wbd-unit { font-weight: 400; font-size: 10.5px; fill: var(--muted); }
 /* Button groups in forms share the row: every button grows equally, so no row ends with a gap. */
 .tool-body .tally-actions > .btn:not(:only-child), .tool-body .tally-actions > button:not(:only-child) { flex: 1 1 auto; white-space: nowrap; }
-.tool-body .fig-data .tally-actions > .btn-primary:first-child:not(:only-child) { flex: 1 1 100%; }
+.tool-body .tally-actions > .btn-primary:first-child:not(:only-child) { flex: 1 1 100%; }
+/* On phones a row of buttons wraps instead of squeezing: labels may break onto two lines, never run past the card. */
+@media (max-width: 560px) {
+  .tool-body .tally-actions > .btn:not(:only-child), .tool-body .tally-actions > button:not(:only-child) { white-space: normal; min-width: min(100%, 132px); line-height: 1.25; }
+}
+/* The floating "Edit inputs / View result" pill never covers the last lines of the page. */
+@media (max-width: 899px) { .tool-body, .fcs-wrap { padding-bottom: 72px; } }
 /* Sequence inputs: file import button, drop highlight and the cleaning notice. */
 .seq-tools { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; }
 .seq-tools .seq-import { min-height: 32px; padding: 4px 12px; font-size: 13px; }
@@ -4211,3 +4215,8 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .fcs-fit-res > .fig-hint { overflow-wrap: anywhere; }
 .fcs-tbrow .fcs-axis select, .fcs-ws-gate .fcs-axis select { max-width: 220px; width: auto; field-sizing: content; text-overflow: ellipsis; }
 .fcs-tbrow .fcs-axis select:last-child { max-width: none; }
+/* Panel channel mapping: the detector selects use the whole second column. */
+.fcs-split-panel .fcs-suite-card .table-wrap table { width: 100%; }
+.fcs-split-panel .fcs-suite-card .table-wrap td:last-child { padding-right: 0; }
+.fcs-split-panel .fcs-suite-card .table-wrap select { width: 100%; min-width: 0; }
+@media (max-width: 560px) { .fig-actions .btn, .fig-actions button { white-space: normal; line-height: 1.25; } }

@@ -13,6 +13,13 @@
       "href": "#/plasmid-editor"
     },
     {
+      "version": "7.33.1",
+      "date": "2026-12-29",
+      "title": "Phone button rows",
+      "text": "wrap instead of squeezing (Apply Panel & Matrix to FCS, Undo last apply and Back to Analyze FCS now stack), the detector mapping rows use…",
+      "href": "#/fcs-viewer"
+    },
+    {
       "version": "7.33.0",
       "date": "2026-12-29",
       "title": "Layout and typesetting polish",
@@ -52,13 +59,6 @@
       "date": "2026-12-29",
       "title": "Bench Sheet steps",
       "text": "now sit in two-tier cards that never overflow on iPad, an empty sheet offers the four starter templates with a one-tap load and start, and…",
-      "href": "#/protocol-builder"
-    },
-    {
-      "version": "7.30.0",
-      "date": "2026-12-29",
-      "title": "Bench Mode execution HUD",
-      "text": "now runs a Bench Sheet as a full-screen checklist: the current step is spotlighted with large tabular volumes, each step records its…",
       "href": "#/protocol-builder"
     }
   ];
