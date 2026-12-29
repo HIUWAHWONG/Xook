@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.36.0 (2026-12-29)
+
+- [Bench pipetting checklist &amp; tube view](#/pcr-mix) turns the recipe tools (PCR master mix, buffer recipes, solution &amp; dilution suite, transfection mix, antibiotic stock) into a tap-to-check list with a Reset button, flags any single volume under 1 &micro;L with a 1:10 pre-dilution toggle, warns when a total will not fit its tube, and draws a schematic tube whose layers follow each volume.
+
 ## 7.35.1 (2026-12-29)
 
 - [Compact Quick Tour button](#/solution-dilution) is now a small badge-sized pill labelled Quick Tour with a 11px play icon, matching the update capsule beside it.

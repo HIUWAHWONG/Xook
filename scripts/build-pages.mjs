@@ -84,7 +84,9 @@ const lazyLibFiles = new Set(Object.values(LAZY_LIBS));
 // dilution throw. Load order is a dependency, not a detail — tests/load-order.test.js guards it.
 const LIBS_FIRST = ["js/lib/units.js", "js/lib/legacy-keys.js"];
 const libFiles = [...LIBS_FIRST, ...fs.readdirSync(rel("js/lib")).filter((f) => f.endsWith(".js")).sort()
-  .map((f) => "js/lib/" + f).filter((f) => !LIBS_FIRST.includes(f))];
+  .map((f) => "js/lib/" + f).filter((f) => !LIBS_FIRST.includes(f)),
+  // Shared UI components (script-global, loaded after the libs).
+  ...fs.readdirSync(rel("js/components")).filter((f) => f.endsWith(".js")).sort().map((f) => "js/components/" + f)];
 // js/version.js is generated: the release number from package.json, and the home page update queue
 // from the newest linked bullets of CHANGELOG.md. It is written before anything hashes or loads it.
 const versionJs = versionScript(JSON.parse(read("package.json")).version, parseChangelog(read("CHANGELOG.md")), parseRecentTools(read("CHANGELOG.md")));
