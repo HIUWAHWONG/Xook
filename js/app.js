@@ -1363,25 +1363,21 @@
   const tubesPanel = h("div", { class: "tubes-panel", id: "tubes-panel", hidden: true });
 
   // "Wet-Lab Quartet": Bench Mode, Timer, Tubes and Bench Log sit together in the top bar, followed by the Support heart.
-  const benchIcon = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5.2 8.2l1.9 1.9 3.7-3.9"/></svg>';
-  const benchLabel = h("span", { class: "dock-label" }, "Bench Mode");
-  const benchPill = h("button", { type: "button", class: "dock-pill bench-pill", "data-tour-target": "bench-mode", "aria-pressed": "false", "aria-label": "Bench Mode: off",
-    title: "Glove-friendly layout: larger tap targets and numbers" }, h("span", { class: "dock-ico", "aria-hidden": "true", html: benchIcon }), benchLabel);
-  function setBenchMode(on, quiet) {
-    document.body.classList.toggle("bench-mode", on);
-    benchPill.setAttribute("aria-pressed", on ? "true" : "false");
-    benchPill.setAttribute("aria-label", on ? "Bench Mode: on" : "Bench Mode: off");
-    benchLabel.textContent = on ? "Bench Mode: ON" : "Bench Mode";
-    prefs.set("benchGlobal", on);
-    if (!quiet) toast(on ? "Bench Mode on: larger tap targets and numbers" : "Bench Mode off");
+  const sheetIcon = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="2.2" width="10" height="11.8" rx="1.6"/><path d="M6 2.2V1.2h4v1M5.8 6.2l.8.8 1.4-1.5M9.4 6.4h1.6M5.8 10l.8.8 1.4-1.5M9.4 10.2h1.6"/></svg>';
+  const sheetBadge = h("span", { class: "dock-badge", "aria-hidden": "true", hidden: true });
+  const sheetPill = h("a", { class: "dock-pill sheet-pill", href: "#/protocol-builder", "data-tour-target": "bench-sheet", "aria-label": "Bench Sheet",
+    title: "Plan and scale a run: Bench Sheet, then Bench Mode, then Bench Log" }, h("span", { class: "dock-ico", "aria-hidden": "true", html: sheetIcon }), h("span", { class: "dock-label" }, "Bench Sheet"), sheetBadge);
+  function renderSheetBadge() {
+    const n = XK.benchSheet ? XK.benchSheet.count() : 0;
+    sheetBadge.hidden = !n; sheetBadge.textContent = String(n);
+    sheetPill.setAttribute("aria-label", n ? "Bench Sheet, " + n + " steps queued" : "Bench Sheet");
   }
-  benchPill.addEventListener("click", () => setBenchMode(!document.body.classList.contains("bench-mode")));
-  setBenchMode(prefs.get("benchGlobal", false) === true, true);
+  if (XK.benchSheet) { XK.benchSheet.onChange(renderSheetBadge); renderSheetBadge(); }
   const timerLabel = h("span", { class: "dock-label" }, "Timer");
   const timerBadge = h("span", { class: "dock-badge", "aria-hidden": "true", hidden: true });
   const timerPill = h("button", { type: "button", class: "dock-pill timer-pill", "data-tour-target": "timer", "aria-expanded": "false", "aria-controls": "bt-panel", "aria-label": "Open the bench timer",
     title: "Floating bench timer: 1, 5, 15 or 30 min or a custom time" }, h("span", { class: "dock-ico", "aria-hidden": "true", html: XK.benchTimer.ICON }), timerLabel, timerBadge);
-  const tubesDock = h("div", { class: "tubes-dock" }, benchPill, timerPill, tubesBtn, tubesPanel);
+  const tubesDock = h("div", { class: "tubes-dock" }, sheetPill, timerPill, tubesBtn, tubesPanel);
   const benchTimerUi = XK.benchTimer.mount(timerPill, tubesDock, { toast });
 
   /** Every unit the tool on screen offers, read off its own fields - no per-tool list to maintain. */
@@ -1591,6 +1587,22 @@
     sel.addEventListener("change", () => prefs.set(key, sel.value));
     return sel;
   }
+  /** "+ Bench Sheet": queue the headline lines of a result (table rows, then steps) on the Bench Sheet. */
+  function addToSheetButton(r, t) {
+    if (!XK.benchSheet || t.id === "protocol-builder") return null;
+    const b = h("button", { type: "button", class: "pill-btn bs-add", title: "Queue this result on your Bench Sheet (plan, scale, then run in Bench Mode)" }, "+ Bench Sheet");
+    b.addEventListener("click", () => {
+      const steps = XK.benchSheet.fromResult(r, t.title);
+      if (!steps.length) { toast("Nothing to queue from this result."); return; }
+      const n = XK.benchSheet.append(steps, t.title);
+      if (n < 0) { toast("The Bench Sheet is full (" + XK.benchSheet.MAX_STEPS + " steps)."); return; }
+      toast("Added " + steps.length + (steps.length === 1 ? " step" : " steps") + " to the Bench Sheet (" + n + " queued).");
+      sheetPill.classList.remove("is-pulse"); void sheetPill.offsetWidth; sheetPill.classList.add("is-pulse");
+      setTimeout(() => sheetPill.classList.remove("is-pulse"), 700);
+    });
+    return b;
+  }
+
   /** "Print Label": a one-label vector PDF of the headline result, sized with the same label settings as the Tubes sheet. */
   function printLabelButton(r, t) {
     const head = r.primary || (r.rows && r.rows[0] && { label: r.rows[0][0], value: r.rows[0][1] });
@@ -1973,7 +1985,7 @@
       const v = inp.tagName === "SELECT" ? (inp.selectedOptions[0] ? inp.selectedOptions[0].textContent : "") : inp.value;
       return [lab.textContent.trim(), String(v).trim() + (unit && inp !== unit && String(v).trim() ? " " + (unit.tagName === "SELECT" ? unit.value : unit.textContent.trim()) : "")];
     }).filter(Boolean);
-    return XK.ui.h("div", { class: "eln-row no-print" }, XK.benchUx.elnButton(r, { title: t.title, toolId: t.id, getInputs }), printLabelButton(r, t));
+    return XK.ui.h("div", { class: "eln-row no-print" }, addToSheetButton(r, t), XK.benchUx.elnButton(r, { title: t.title, toolId: t.id, getInputs }), printLabelButton(r, t));
   });
   // The method attribution strip under a result (js/lib/method-strip.js decides which tools have one).
   XK.resultStrips.push((r) => (activeTool && XK.methodStrip ? XK.methodStrip.row(activeTool.id, r) : null));

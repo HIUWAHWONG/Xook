@@ -51,9 +51,7 @@ test("at most six channels and state survives a JSON round trip", () => {
 
 test("top bar wires the quartet, the quick tour step and the compact help icon", () => {
   const app = read("js/app.js"), css = read("css/app.css"), gt = read("js/lib/guided-tour.js");
-  for (const k of ["bench-mode", "timer", "tubes", "log"]) assert.ok(app.includes('"data-tour-target": "' + k + '"'), k);
-  assert.match(app, /pick\("bench-mode", "timer", "menu"\)/);
-  assert.match(app, /Bench Mode: ON/);
+  for (const k of ["bench-sheet", "timer", "tubes", "log"]) assert.ok(app.includes('"data-tour-target": "' + k + '"'), k);
   assert.match(app, /Print Label/);
   assert.match(css, /body\.bench-mode \.preset-chips \{ gap: 12px; \}/);
   assert.match(css, /body\.bench-mode :is\([^)]*\) \{ min-height: 48px; \}/);

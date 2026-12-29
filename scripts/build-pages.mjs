@@ -199,8 +199,8 @@ function allToolsList(locale, exceptId) {
  * no JavaScript still sees them. The shell reorders this grid once it knows what the visitor has
  * pinned or used; a first-time visitor gets exactly what is in the HTML.
  */
-const MOST_USED = ["solution-dilution", "pcr-mix", "oligo",
-  "ligation", "cells", "lab-flow", "qpcr", "buffers", "primer-designer"];
+const MOST_USED = ["solution-dilution", "protocol-builder", "pcr-mix", "oligo",
+  "ligation", "cells", "lab-flow", "qpcr", "buffers"];
 
 // Tools that read a raw instrument file in the browser. They are listed as one group on the home page and in the sidebar.
 const PARSER_GROUP = ["fcs-viewer", "ab1-viewer", "plate-reader-analyzer", "gel-densitometry"];
