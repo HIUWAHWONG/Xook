@@ -4,6 +4,10 @@
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) now reads FCS 3.2 files (mixed integer, float and double channels), shows an Integrity Guard badge whenever it had to repair a file, adds an Auto-biexponential axis with a Neg-Width slider (display only; all statistics stay on linear values), % Root next to % Parent with full gate paths and a low-event warning, a Grouped export that pivots samples into condition columns, a Staggered offset slider, and a Methodology, Caveats &amp; References section.
 
+## 7.30.1 (2026-12-29)
+
+- [Bench Sheet steps](#/protocol-builder) now sit in two-tier cards that never overflow on iPad, an empty sheet offers the four starter templates with a one-tap load and start, and durations such as 5 min or 30 min in recipe steps, bench notes and Bench Mode are quiet dotted-underline links that start a timer.
+
 ## 7.30.0 (2026-12-29)
 
 - [Bench Mode execution HUD](#/protocol-builder) now runs a Bench Sheet as a full-screen checklist: the current step is spotlighted with large tabular volumes, each step records its completion time with a live &ldquo;done 14m ago&rdquo; badge, one-tap tags (On ice, Extra time, Bubbles noted, Lot verified) and voice notes attach to steps, a bottom thumb bar steps through the run, an exit guard protects running timers, an anti-glare dark theme and Screen Awake badge are built in, and a finished run can be saved to the Bench Log. Voice input uses your browser&#39;s speech service where the browser offers one.

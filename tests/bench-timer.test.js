@@ -87,3 +87,12 @@ test("timer collapses into a corner pill when the Log or Tubes drawer opens", ()
   assert.match(read("css/app.css"), /\.bt-panel\.is-collapsed \{ opacity: 0;/);
   assert.match(read("js/app.js"), /\(max-width: 1079px\)"\) : null/);
 });
+
+test("findDurations finds waiting times in sentences and skips quantities and long spans", () => {
+  const f = (t) => T.findDurations(t).map((d) => [t.slice(d.start, d.end), d.seconds]);
+  assert.deepEqual(f("Incubate 5 min at 37 \u00b0C, then spin 30 seconds."), [["5 min", 300], ["30 seconds", 30]]);
+  assert.deepEqual(f("Stand 15-20 min on ice"), [["15-20 min", 900]]);
+  assert.deepEqual(f("Add 5 \u00b5L of 1 M Tris"), []);
+  assert.deepEqual(f("Overnight, 16 h at 4 \u00b0C"), []);
+  assert.deepEqual(f("Run for 1.5 hours"), [["1.5 hours", 5400]]);
+});

@@ -93,6 +93,56 @@
     return api;
   }
 
+  // ---------- inline durations in running text ----------
+  const DUR_UNIT = { s: 1, sec: 1, secs: 1, second: 1, seconds: 1, min: 60, mins: 60, minute: 60, minutes: 60, h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600 };
+  const DUR_RE = /(\d+(?:\.\d+)?)(\s*[-\u2013]\s*\d+(?:\.\d+)?)?\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?|h|s)\b/gi;
+  /**
+   * The waiting times named in a sentence: [{start, end, seconds}]. A range such as "15-20 min" yields its first number.
+   * Times over six hours are left alone, as nobody stands at the bench for them.
+   */
+  function findDurations(text) {
+    const out = [];
+    const t = String(text == null ? "" : text);
+    let m;
+    DUR_RE.lastIndex = 0;
+    while ((m = DUR_RE.exec(t))) {
+      const sec = Math.round(parseFloat(m[1]) * DUR_UNIT[m[3].toLowerCase()]);
+      // A bare "s" or "h" glued to a unit-less quantity ("5 s" of a gel run) is accepted; a leading letter ("ph 5 h") is not.
+      if (sec > 0 && sec <= 6 * 3600) out.push({ start: m.index, end: m.index + m[0].length, seconds: sec });
+    }
+    return out;
+  }
+  /** Turns every duration in the text of `el` into a quiet inline button. onStart(seconds, phrase) is called on click. */
+  function linkify(el, onStart) {
+    const doc = root.document;
+    if (!el || !doc || el.dataset.lk === "1") return 0;
+    el.dataset.lk = "1";
+    const walker = doc.createTreeWalker(el, 4 /* NodeFilter.SHOW_TEXT */, null);
+    const nodes = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.parentNode.closest && n.parentNode.closest("button, a, input, select, textarea, script, style, .inline-timer-trigger")) continue;
+      if (findDurations(n.nodeValue).length) nodes.push(n);
+    }
+    let made = 0;
+    nodes.forEach((n) => {
+      const text = n.nodeValue, frag = doc.createDocumentFragment();
+      let at = 0;
+      findDurations(text).forEach((d) => {
+        if (d.start > at) frag.appendChild(doc.createTextNode(text.slice(at, d.start)));
+        const phrase = text.slice(d.start, d.end);
+        const b = doc.createElement("button");
+        b.type = "button"; b.className = "inline-timer-trigger"; b.title = "Click to start timer";
+        b.setAttribute("data-seconds", String(d.seconds)); b.textContent = phrase;
+        b.addEventListener("click", (e) => { e.stopPropagation(); onStart(d.seconds, phrase); });
+        frag.appendChild(b); made++;
+        at = d.end;
+      });
+      if (at < text.length) frag.appendChild(doc.createTextNode(text.slice(at)));
+      n.parentNode.replaceChild(frag, n);
+    });
+    return made;
+  }
+
   // ---------- system notifications ----------
   // Asked once, when the first timer starts. A notification only fires while the page is alive (a tab that iOS has
   // suspended cannot run its own timer); on iPhone and iPad web notifications exist only for a site added to the Home
@@ -250,6 +300,6 @@
     return { open, close, minimize, toggle, state, panel, begin };
   }
 
-  XK.benchTimer = { notifySupported, askPermission, notify, PRESETS, MAX_CHANNELS, parseDuration, format, createState, mount, ICON: SVG_CLOCK };
+  XK.benchTimer = { findDurations, linkify, notifySupported, askPermission, notify, PRESETS, MAX_CHANNELS, parseDuration, format, createState, mount, ICON: SVG_CLOCK };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.benchTimer;
 })(typeof globalThis !== "undefined" ? globalThis : this);

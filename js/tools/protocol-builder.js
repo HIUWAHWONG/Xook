@@ -62,12 +62,14 @@
         const liq = h("select", { "aria-label": "Liquid class" }, Object.keys(B.LIQUID).map((k) => h("option", { value: k, selected: k === s.liquid_class }, B.LIQUID[k].label.split(" (")[0])));
         const dur = h("input", { type: "text", inputmode: "decimal", value: s.duration_s ? String(Math.round(s.duration_s / 6) / 10) : "", placeholder: "min", "aria-label": "Duration in minutes", autocomplete: "off" });
         const notes = h("input", { type: "text", value: s.notes, placeholder: "Notes", "aria-label": "Notes", autocomplete: "off" });
-        const total = h("span", { class: "bs-total" });
+        const total = h("output", { class: "bs-total" });
         const tick = h("button", { type: "button", class: "bs-check", "aria-pressed": s.done ? "true" : "false", "aria-label": "Mark step " + (i + 1) + " done" }, s.done ? "\u2611" : "\u2610");
-        const tr = h("div", { class: "bs-step" + (s.done ? " is-done" : ""), role: "group", "aria-label": "Step " + (i + 1) },
-          tick, act, reag, vol, liq, dur, total,
-          h("span", { class: "bs-ops" }, mk("bs-op", "\u2191", "Move up", () => move(i, -1)), mk("bs-op", "\u2193", "Move down", () => move(i, 1)), mk("bs-op", "\u00d7", "Delete step", () => { sheet.steps.splice(i, 1); save(); draw(); })),
-          h("span", { class: "bs-notes" }, notes));
+        const lab = (text, ctl) => h("label", { class: "bs-param" }, h("span", null, text), ctl);
+        const tr = h("div", { class: "protocol-step bs-step" + (s.done ? " is-done" : ""), role: "group", "aria-label": "Step " + (i + 1) },
+          h("div", { class: "bs-top" }, tick, h("span", { class: "bs-num", "aria-hidden": "true" }, String(i + 1)), act, reag,
+            h("span", { class: "bs-ops" }, mk("bs-op", "\u2191", "Move up", () => move(i, -1)), mk("bs-op", "\u2193", "Move down", () => move(i, 1)), mk("bs-op", "\u00d7", "Delete step", () => { sheet.steps.splice(i, 1); save(); draw(); }))),
+          h("div", { class: "bs-params" }, lab("Volume (\u00b5L)", vol), lab("Liquid class", liq), lab("Duration (min)", dur), lab("Total to prepare", total)),
+          h("div", { class: "bs-notes" }, notes));
         tick.addEventListener("click", () => { s.done = !s.done; save(); tr.classList.toggle("is-done", s.done); tick.textContent = s.done ? "\u2611" : "\u2610"; tick.setAttribute("aria-pressed", String(s.done)); refreshGuards(); });
         const upd = () => {
           s.action = act.value; s.reagent = reag.value; s.liquid_class = liq.value; s.notes = notes.value;
@@ -83,6 +85,7 @@
       function draw() {
         tbody.textContent = "";
         sheet.steps.forEach((s, i) => tbody.appendChild(row(s, i)));
+        empty.hidden = sheet.steps.length > 0;
         refreshGuards();
       }
       function redrawTotals() { draw(); }
@@ -90,12 +93,26 @@
       titleIn.addEventListener("input", () => { sheet.title = titleIn.value; save(); refreshGuards(); });
       nIn.addEventListener("input", () => { sheet.n = Math.max(1, Math.round(parseFloat(nIn.value) || 1)); save(); redrawTotals(); });
       ovIn.addEventListener("input", () => { sheet.overage_pct = Math.max(0, parseFloat(ovIn.value.replace(",", ".")) || 0); save(); redrawTotals(); });
+      function loadTemplate(id) {
+        sheet = B.write(B.fromTemplate(id));
+        titleIn.value = sheet.title; nIn.value = String(sheet.n); ovIn.value = String(sheet.overage_pct);
+        tplSel.value = id;
+        draw();
+      }
       loadTpl.addEventListener("click", () => {
         if (!tplSel.value) { XK.toast("Choose a template first."); return; }
-        sheet = B.write(B.fromTemplate(tplSel.value));
-        titleIn.value = sheet.title; nIn.value = String(sheet.n); ovIn.value = String(sheet.overage_pct);
-        draw();
+        loadTemplate(tplSel.value);
       });
+      // Empty state: the four starter templates, one tap to fill the sheet and one more (or the same tap) to run it.
+      const empty = h("div", { class: "bs-empty" },
+        h("p", { class: "bs-empty-lead" }, "Start from a template, or queue results with + Bench Sheet on any calculator."),
+        h("div", { class: "bs-empty-grid" }, B.TEMPLATES.map((t) => {
+          const load = h("button", { type: "button", class: "bs-tpl" }, h("b", null, t.title), h("span", null, t.steps.length + " steps, N = " + t.n));
+          load.addEventListener("click", () => loadTemplate(t.id));
+          const run = h("button", { type: "button", class: "bs-tpl-run" }, "Load and start Bench Mode");
+          run.addEventListener("click", () => { loadTemplate(t.id); start.click(); });
+          return h("div", { class: "bs-tpl-card" }, load, run);
+        })));
       const addStep = mk("btn", "Add step", "Append an empty step", () => { sheet.steps.push(B.makeStep({ action: "add" })); save(); draw(); });
 
       // ---------- pocket sheet (print only) ----------
@@ -137,8 +154,7 @@
       const json = mk("btn", "JSON", "Structured steps for other software", () => { if (need()) XK.data.download("xook-bench-sheet.json", JSON.stringify(B.toRunJson(sheet), null, 2), "application/json"); });
       const clear = mk("btn", "Clear sheet", "Remove every step", () => { sheet = B.write(B.emptySheet()); titleIn.value = sheet.title; nIn.value = "1"; ovIn.value = "10"; draw(); });
 
-      const table = h("div", { class: "bs-list" },
-        h("div", { class: "bs-head", "aria-hidden": "true" }, ["", "Action", "Reagent or step", "\u00b5L / rxn", "Liquid", "Min", "Total", ""].map((t) => h("span", null, t))), tbody);
+      const table = h("div", { class: "bs-list" }, tbody);
       draw();
 
       root.appendChild(h("div", { class: "bs-grid" },
@@ -151,7 +167,7 @@
         h("div", { class: "card result-card bs-main" },
           h("h2", { class: "card-title" }, "Steps"),
           countLine, guardHost,
-          h("div", { class: "bs-wrap" }, table),
+          empty, h("div", { class: "bs-wrap" }, table),
           h("div", { class: "result-actions bs-actions" }, addStep, start, print, share),
           h("div", { class: "result-actions bs-actions" }, robot, copy, json, clear),
           h("p", { class: "hint" }, "Bench Sheet plans and scales the run; Bench Log records what you did. Steps are saved in this browser as structured data (action, reagent, volume_uL, liquid_class, overage_pct, duration_s, notes).")),

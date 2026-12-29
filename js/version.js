@@ -13,6 +13,13 @@
       "href": "#/fcs-viewer"
     },
     {
+      "version": "7.30.1",
+      "date": "2026-12-29",
+      "title": "Bench Sheet steps",
+      "text": "now sit in two-tier cards that never overflow on iPad, an empty sheet offers the four starter templates with a one-tap load and start, and…",
+      "href": "#/protocol-builder"
+    },
+    {
       "version": "7.30.0",
       "date": "2026-12-29",
       "title": "Bench Mode execution HUD",
@@ -53,13 +60,6 @@
       "title": "Bench-side shortcuts",
       "text": "add a Copy for Lab Notebook button to every result (plain text with exact amounts, notes and a source line), one-tap 10 mL to 1 L volume…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.26.0",
-      "date": "2026-12-29",
-      "title": "Primer Resuspension Calculator",
-      "text": "turns the nmol on a tube into the TE or water volume for a 100 µM stock, with working dilutions and oligo concentration from A260; the A280…",
-      "href": "#/primer-resuspension"
     }
   ];
   root.XK.recentTools = ["fcs-viewer","protocol-builder"];
