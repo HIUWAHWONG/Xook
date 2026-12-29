@@ -305,7 +305,7 @@ function guideShelf(locale) {
   return `\n<h2>Protocols &amp; guides</h2>\n<p>Long-form methodology guides with worked examples, troubleshooting tables and references. `
     + `Each one links to the calculators that do its arithmetic.</p>\n<ul class="guide-shelf">\n`
     + guideSlugs.map((g) => `  <li><a href="${locale.up || ""}${g}.html">${esc(GUIDES[g].h1)}</a> &mdash; ${esc(GUIDES[g].description)}</li>`).join("\n")
-    + `\n</ul>\n<p><a href="${locale.up || ""}guides.html"><b>All ${guideSlugs.length} guides &rarr;</b></a></p>`;
+    + `\n</ul>\n<p><a href="${locale.up || ""}guides.html"><b>All ${guideSlugs.length} guides <span class="arr" aria-hidden="true"></span></b></a></p>`;
 }
 // The calculators that carry a block of links to the reference pages written for them.
 const REFERENCE_TOOLS = ["restriction", "ligation", "gel-densitometry"];
@@ -375,7 +375,7 @@ function recipeIndex(exceptSlug) {
   const links = (near.length ? near : recipeSlugs.filter((s) => s !== exceptSlug))
     .map((s) => `<a href="${s}-recipe">${recipeName(s)}</a>`);
   return `<h2>${group ? esc(group) : "Common lab recipes"}</h2>\n<div class="tool-index">\n<p>` + links.join(" &middot; ")
-    + `</p>\n<p><a href="recipes"><b>All ${recipeSlugs.length} lab recipes &rarr;</b></a></p>\n</div>`;
+    + `</p>\n<p><a href="recipes"><b>All ${recipeSlugs.length} lab recipes <span class="arr" aria-hidden="true"></span></b></a></p>\n</div>`;
 }
 
 /**
@@ -390,7 +390,7 @@ function referenceLinks(toolId, locale) {
   return `<h2>Reference tables</h2>\n<div class="tool-index">\n`
     + groups.map((g) => `<h3>${esc(g)}</h3>\n<p>` + mine.filter((s) => REFERENCE[s].group === g)
       .map((s) => `<a href="${locale.up}${s}-reference">${esc(REFERENCE[s].name)}</a>`).join(" &middot; ") + "</p>").join("\n")
-    + `\n<p><a href="${locale.up}reference"><b>All ${refSlugs.length} reference tables &rarr;</b></a></p>\n</div>`;
+    + `\n<p><a href="${locale.up}reference"><b>All ${refSlugs.length} reference tables <span class="arr" aria-hidden="true"></span></b></a></p>\n</div>`;
 }
 
 for (const locale of LOCALES) {
@@ -618,7 +618,7 @@ for (const slug of recipeSlugs) {
     + `<p class="lead">Standard solutions, with the quantities for 100 mL, 500 mL and 1 L side by side, `
     + `the steps, and the mistakes worth knowing about. Every one links to the calculator that works out `
     + `any other volume or strength.</p>\n` + sections
-    + `\n<p class="recipe-back"><a href="./"><b>&larr; All ${tools.length} calculators and tools</b></a></p>`;
+    + `\n<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All ${tools.length} calculators and tools</b></a></p>`;
   out["recipes.html"] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")
@@ -655,7 +655,7 @@ function refIndex(exceptSlug) {
   const group = REFERENCE[exceptSlug].group;
   const near = refSlugs.filter((s) => s !== exceptSlug && REFERENCE[s].group === group);
   return `<h2>${esc(group)}</h2>\n<div class="tool-index">\n<p>` + near.map((s) => `<a href="${s}-reference">${refName(s)}</a>`).join(" &middot; ")
-    + `</p>\n<p><a href="reference"><b>All ${refSlugs.length} reference tables &rarr;</b></a></p>\n</div>`;
+    + `</p>\n<p><a href="reference"><b>All ${refSlugs.length} reference tables <span class="arr" aria-hidden="true"></span></b></a></p>\n</div>`;
 }
 function referenceBody(slug) {
   const r = REFERENCE[slug];
@@ -742,7 +742,7 @@ for (const slug of refSlugs) {
     + `the <a href="guides.html">methodology guides</a> explain when each method is appropriate.</p>\n`
     + `<h2>Reading a band table</h2>\n`
     + `<p>A DNA ladder is read on a logarithmic scale: distance migrated is roughly linear in the logarithm of fragment length, so two neighbouring bands near the top of a gel are closer together in size than their spacing suggests. Prestained protein markers carry dye that shifts mobility, so their apparent masses are approximate and depend on the gel percentage and running buffer. Where an enzyme page lists a heat-inactivation temperature, an entry of &ldquo;no&rdquo; means a column or extraction step is needed instead.</p>\n` + sections
-    + `\n<p class="recipe-back"><a href="./"><b>&larr; All ${tools.length} calculators and tools</b></a></p>`;
+    + `\n<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All ${tools.length} calculators and tools</b></a></p>`;
   out["reference.html"] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")
@@ -782,7 +782,7 @@ function guideParts(slug) {
 const guideWords = {};
 
 // A soft callout on the flow cytometry guides: one mid-article, one at the end. Plain link, no script, no popup.
-const guideSupport = (text) => `<aside class="guide-support"><p>${text} <a href="${esc(SUPPORT_URL)}" target="_blank" rel="noopener noreferrer">Support Xook on Ko-fi &rarr;</a></p></aside>`;
+const guideSupport = (text) => `<aside class="guide-support"><p>${text} <a href="${esc(SUPPORT_URL)}" target="_blank" rel="noopener noreferrer">Support Xook on Ko-fi <span class="arr" aria-hidden="true"></span></a></p></aside>`;
 function withMidSupport(body) {
   const heads = [...body.matchAll(/<h2[ >]/g)].map((m) => m.index);
   if (heads.length < 4) return body;
@@ -816,7 +816,7 @@ function guideBody(slug) {
     `<p class="hint">Editorial note: this guide is compiled by the Xook Maintainer, is not itself peer reviewed, and cites published sources so that you can check it. Spotted a mistake? Tell us on the <a href="contact.html">contact page</a>. See the <a href="about.html#editorial-policy">editorial policy</a> and the <a href="terms.html">research disclaimer</a>.</p>`,
     "<h2 id=\"more-guides\">More guides</h2>",
     "<ul>\n" + others.map((o) => `  <li><a href="${o}.html">${esc(GUIDES[o].h1)}</a></li>`).join("\n") + "\n</ul>",
-    `<p><a href="guides.html"><b>&larr; All ${guideSlugs.length} guides</b></a></p>`,
+    `<p><a href="guides.html"><b><span class="arr arr-l" aria-hidden="true"></span>All ${guideSlugs.length} guides</b></a></p>`,
   ].join("\n");
 }
 
@@ -888,7 +888,7 @@ for (const slug of guideSlugs) {
     + `<p>The guides describe widely used methods and are not a substitute for the manual of your kit, the datasheet of your reagents or your `
     + `institution&rsquo;s safety procedures. They are prepared by the Xook maintainer, are not peer reviewed and are updated when an error is `
     + `found; the date at the top of each guide shows when it last changed. Please report mistakes on the <a href="contact.html">contact page</a>.</p>\n`
-    + `<p class="recipe-back"><a href="./"><b>&larr; All ${tools.length} calculators and tools</b></a></p>`;
+    + `<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All ${tools.length} calculators and tools</b></a></p>`;
   out["guides.html"] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")

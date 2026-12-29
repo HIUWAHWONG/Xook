@@ -116,7 +116,7 @@
         const unit = r.alphabet === "RNA" ? "nt" : "bp";
         const inName = mode === "template" ? "Template" : mode === "rna" ? "RNA" : "Coding";
         const chip = (key, label) => h("button", { type: "button", class: "sc-chip", "data-key": key, onclick: () => select(key, "svg") }, label);
-        const arrow = () => h("span", { class: "sc-arrow", "aria-hidden": "true" }, "\u2192");
+        const arrow = () => h("span", { class: "sc-arrow", "aria-hidden": "true" }, h("span", { class: "arr", "aria-hidden": "true" }));
         diagram.textContent = "";
         diagram.append(
           h("span", { class: "sc-chip sc-chip-in" }, ["5\u2032 ", h("b", {}, inName), " 3\u2032 \u00b7 " + c.seq.length + " " + unit]),
@@ -158,11 +158,11 @@
           b("Uppercase", () => { ta.value = ta.value.toUpperCase(); run(); }, "Convert every letter to upper case"),
           b("Load Demo", () => { ta.value = demo; run(); }, "Load an example coding strand")
         );
-        const send = h("button", { type: "button", class: "btn sc-send", disabled: !c || !c.seq, title: "Open the coding strand in the Plasmid Editor Workbench", onclick: () => {
+        const send = h("button", { type: "button", class: "btn btn-arrow sc-send", disabled: !c || !c.seq, title: "Open the coding strand in the Plasmid Editor Workbench", onclick: () => {
           const seq = C.codingStrand(c.seq, mode);
           if (XK.sendTo) XK.sendTo("plasmid-editor", { kind: "plasmid-construct", name: (fastaName || "sequence").slice(0, 60), seq, circular: false, features: [] });
           else location.hash = "#/plasmid-editor";
-        } }, "Send to Plasmid Editor \u2192");
+        } }, "Send to Plasmid Editor");
         wrap.append(send);
         return wrap;
       }

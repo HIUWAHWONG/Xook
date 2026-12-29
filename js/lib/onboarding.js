@@ -15,9 +15,9 @@
 
   /** Three cross-tool hand-offs the home page advertises. `href` is the tool the chain starts in. */
   const CHAINS = [
-    { title: "CRISPR Design → Sanger KO", href: "#/crispr", text: "Send a guide to the Sanger analyzer with its cut site filled in." },
-    { title: "CCK-8 Plate → IC50 Curve", href: "#/plate-reader-parser", text: "Parsed viability goes straight into the dose-response fit." },
-    { title: "qPCR Plate → Bar & Dot Plot", href: "#/qpcr-plate", text: "Fold changes arrive in the bar plot as a ready table." },
+    { title: "CRISPR Design to Sanger KO", href: "#/crispr", text: "Send a guide to the Sanger analyzer with its cut site filled in." },
+    { title: "CCK-8 Plate to IC50 Curve", href: "#/plate-reader-parser", text: "Parsed viability goes straight into the dose-response fit." },
+    { title: "qPCR Plate to Bar & Dot Plot", href: "#/qpcr-plate", text: "Fold changes arrive in the bar plot as a ready table." },
   ];
 
   /**

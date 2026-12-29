@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.34.0 (2026-12-29)
+
+- [Hand-off banner with reset](#/plasmid-editor): a tool opened through Send to shows one compact banner at the top (where the data came from, with Restore example or Reset and Clear), now also on grid-layout tools where it used to land at the bottom of the page.
+* Final QA sweep: the layout audit and the smoke test now check 375, 768, 1024 and 1440 px for page-level horizontal scroll and overlaps; new hand-off and export-background audits run in the smoke test.
+* Exports: the composed FCS figure (SVG and PNG) and canvas PNG downloads default to an opaque white background; low-contrast series-coloured annotation text (Number at risk, ROC cutoff, power curve) is darkened until it reads on white.
+* Typography: typed arrow characters on buttons, links and navigation (bench mode, home cards, nudge buttons, static page back links, the Plasmid Editor and Sequence Converter) are replaced by the line-icon arrow; Henderson&ndash;Hasselbalch exponents in the buffer pH method are real superscripts.
+
 ## 7.33.0 (2026-12-29)
 
 * FCS flow cytometry analyzer: Overlay / Ridge and CDF modes show a tick on every sample chip to leave a sample out of the overlay; gate percentages, spillover read-outs and the statistics and fit tables use right-aligned tabular numbers; axis channel menus widen to show the full channel name.

@@ -143,7 +143,7 @@
         fig.line(pts, { color: fig.colors[0], width: 2.2 });
         fig.segment(n1, 0, achieved, { color: fig.colors[1], width: 1 });
         fig.point(n1, achieved, { size: 5, fill: fig.colors[1], stroke: "#fff", strokeWidth: 1.2 });
-        fig.text(`n = ${n1}`, { x: fig.X(n1) + 6, y: fig.Y(achieved) - 6, "font-size": v.fontSize, "font-weight": 600, fill: fig.colors[1] });
+        fig.text(`n = ${n1}`, { x: fig.X(n1) + 6, y: fig.Y(achieved) - 6, "font-size": v.fontSize, "font-weight": 600, fill: XK.plot.readableInk(fig.colors[1]) });
         stage.appendChild(fig.svg);
 
         // ---- numbers ----

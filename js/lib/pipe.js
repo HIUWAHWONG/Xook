@@ -90,11 +90,11 @@
     const c = readChain();
     if (c.nodes.length && c.target !== toolId && !hasPipe(toolId)) clearChain();
   }
-  /** "Upstream: A (summary) \u2192 B \u2192 Current: C", the plain text of the breadcrumb. */
+  /** "Upstream: A (summary) > B > Current: C", the plain text of the breadcrumb. */
   function chainText(nodes, currentTitle) {
     if (!nodes.length) return "";
     const named = nodes.map((n) => n.title + (n.summary ? " (" + n.summary + ")" : ""));
-    return "Upstream: " + named.join(" \u2192 ") + " \u2192 Current: " + currentTitle;
+    return "Upstream: " + named.join(" > ") + " > Current: " + currentTitle;
   }
   /** Step back to an upstream node: the chain is cut before it. Returns the hash that reopens it with its inputs. */
   function rewind(index) {
@@ -121,7 +121,7 @@
         if (hash && root.location) root.location.hash = hash;
       });
       bar.appendChild(btn);
-      bar.appendChild(h("span", { class: "crumb-arrow", "aria-hidden": "true" }, "\u2192"));
+      bar.appendChild(h("span", { class: "crumb-arrow", "aria-hidden": "true" }));
     });
     bar.appendChild(h("span", { class: "crumb-label" }, "Current:"));
     bar.appendChild(h("span", { class: "crumb-here" }, currentTitle));
@@ -165,7 +165,7 @@
     if (p.target !== targetToolId) return null;
     clear();
     if (XK.trackMetric) XK.trackMetric("tube_handoff", targetToolId);
-    if (container && root.document && XK.ui && XK.ui.h) container.insertBefore(statusBar(p.sourceTitle || p.sourceId, p.summary), container.firstChild);
+    if (container && root.document && XK.ui && XK.ui.h) container.insertBefore(statusBar(p.sourceTitle || p.sourceId, p.summary, targetToolId), container.firstChild);
     return { sourceId: p.sourceId, sourceTitle: p.sourceTitle, payload: p.payload, summary: p.summary || "" };
   }
 
@@ -175,11 +175,21 @@
     return !!p && p.target === targetToolId && alive(p);
   }
 
-  /** The provenance pill: where the fields came from, with the values that were imported, and a Clear button. */
-  function statusBar(sourceTitle, summary) {
+  /**
+   * The provenance pill: where the fields came from, with the values that were imported, a button that
+   * puts the tool back to its ready-made example (or its default inputs when it has no example), and Clear.
+   */
+  function statusBar(sourceTitle, summary, targetToolId) {
     const h = XK.ui.h;
     const bar = h("div", { class: "pipe-bar", role: "status" },
       h("span", { class: "pipe-text" }, "Loaded from " + sourceTitle + (summary ? " \u00b7 " + summary : "")));
+    if (typeof XK.restoreDefault === "function") {
+      const hasExample = !!(XK.samples && XK.samples.has && XK.samples.has(targetToolId));
+      const label = hasExample ? "Restore example" : "Reset";
+      const reset = h("button", { type: "button", class: "pipe-x pipe-reset", title: hasExample ? "Replace the imported data with this tool's example" : "Discard the imported data and restore the default inputs" }, label);
+      reset.addEventListener("click", () => XK.restoreDefault());
+      bar.appendChild(reset);
+    }
     const x = h("button", { type: "button", class: "pipe-x", "aria-label": "Clear this notice", title: "Clear this notice" }, "Clear");
     x.addEventListener("click", () => bar.remove());
     bar.appendChild(x);

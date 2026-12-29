@@ -44,7 +44,7 @@
           h("div", { class: "row-2" }, prepT.el, useT.el)],
         method:
           "<p>Henderson-Hasselbalch: pH = pKa + log<sub>10</sub>([base] / [acid]). Rearranged, the fraction in the base form is " +
-          "10^(pH−pKa) / (1 + 10^(pH−pKa)), and the two masses follow from the total concentration and the volume.</p>" +
+          "10<sup>(pH&minus;pK<sub>a</sub>)</sup> / (1 + 10<sup>(pH&minus;pK<sub>a</sub>)</sup>), and the two masses follow from the total concentration and the volume.</p>" +
           "<p><b>Temperature is the part the equation leaves out.</b> A buffer's pKa moves with temperature, and once the two " +
           "solids are weighed the ratio between them is fixed — so when the buffer is used somewhere colder or warmer, only " +
           "the pKa moves and the pH follows it exactly. Tris moves −0.028 per degree: titrated to 8.0 at 22 °C it is 8.5 in " +

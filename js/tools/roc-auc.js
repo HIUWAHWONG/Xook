@@ -149,7 +149,7 @@
         if (!isOpt) fig.point(1 - conf.spec, conf.sens, { size: 5, fill: "#ffffff", stroke: "#1a1a1a", strokeWidth: 1.6 });
         const aucLabel = "AUC = " + fmt(res.auc, 3) + " (95% CI " + fmt(res.delong.lo, 3) + "\u2013" + fmt(res.delong.hi, 3) + ")";
         fig.text(aucLabel, { x: fig.pad.left + fig.plotWidth - fs * 0.6, y: fig.pad.top + fig.plotHeight - fs * 2.2, "text-anchor": "end", "font-size": fs, "font-weight": 600, "data-role": "annotation" });
-        fig.text("Youden cutoff " + ge + " " + fmt(res.youden.cutoff, 4), { x: fig.pad.left + fig.plotWidth - fs * 0.6, y: fig.pad.top + fig.plotHeight - fs * 0.7, "text-anchor": "end", "font-size": fs * 0.9, fill: c1, "data-role": "annotation" });
+        fig.text("Youden cutoff " + ge + " " + fmt(res.youden.cutoff, 4), { x: fig.pad.left + fig.plotWidth - fs * 0.6, y: fig.pad.top + fig.plotHeight - fs * 0.7, "text-anchor": "end", "font-size": fs * 0.9, fill: XK.plot.readableInk(c1), "data-role": "annotation" });
         stage.appendChild(fig.svg);
 
         // ---- source data ----

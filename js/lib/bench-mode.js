@@ -195,8 +195,8 @@
     const cards = h("div", { class: "bench-cards" });
     const counter = h("span", { class: "bench-count bench-sr", role: "status" });
     const status = counter;
-    const prevBtn = h("button", { type: "button", class: "bench-nav bench-prev" }, "\u2190 Prev");
-    const nextBtn = h("button", { type: "button", class: "bench-nav bench-next bench-primary" }, "Complete & Next \u2192");
+    const prevBtn = h("button", { type: "button", class: "bench-nav bench-prev" }, [h("span", { class: "arr arr-l", "aria-hidden": "true" }), "Prev"]);
+    const nextBtn = h("button", { type: "button", class: "bench-nav bench-next bench-primary" }, ["Complete & Next", h("span", { class: "arr", "aria-hidden": "true" })]);
     const overlay = h("div", { class: "bench-overlay" + (dark() ? " is-dark" : ""), role: "dialog", "aria-modal": "true", "aria-label": "Bench Mode" },
       h("header", { class: "bench-head" },
         h("div", { class: "bench-hud" }, exitBtn, h("b", { class: "bench-sheet-title", title: o.title || "Bench Mode" }, o.title || "Bench Mode")),
@@ -348,7 +348,9 @@
       const tm = marks[at] && marks[at].tubesDone;
       const doneTubes = tm ? tm.filter(Boolean).length : 0;
       items.forEach((it, i) => { const mm = marks[i].tubesDone; if (mm) els[i]._tubes.querySelectorAll(".bench-tubebtn").forEach((b, k) => b.setAttribute("aria-pressed", String(!!mm[k]))); });
-      nextBtn.textContent = n === items.length ? "Finished" : tm && !d[at] && doneTubes < tm.length ? "\u2713 Next Tube (" + (doneTubes + 1) + "/" + tm.length + ")" : at === items.length - 1 && !d[at] ? "Complete & Finish" : "Complete & Next \u2192";
+      const nextLabel = n === items.length ? "Finished" : tm && !d[at] && doneTubes < tm.length ? "\u2713 Next Tube (" + (doneTubes + 1) + "/" + tm.length + ")" : at === items.length - 1 && !d[at] ? "Complete & Finish" : "Complete & Next";
+      nextBtn.textContent = nextLabel;
+      if (nextLabel === "Complete & Next") nextBtn.appendChild(h("span", { class: "arr", "aria-hidden": "true" }));
       nextBtn.disabled = n === items.length;
       overlay.classList.toggle("is-finished", n === items.length);
       if (n === items.length) showSummary(); else summary.hidden = true;

@@ -18,7 +18,7 @@ test("the four requested hand-offs are defined and join a guided workflow", () =
 });
 test("home shows four shortcuts and the productivity subtitle", () => {
   const app = fs.readFileSync(root + "/js/app.js", "utf8");
-  for (const t of ["Dilution & Master Mix", "Paste Data \\u2192 Plot", "Local .FCS Flow", "Bench Cards & Exports"]) assert.ok(app.includes(t), t);
+  for (const t of ["Dilution & Master Mix", "Paste Data to Plot", "Local .FCS Flow", "Bench Cards & Exports"]) assert.ok(app.includes(t), t);
   assert.match(app, /built for daily wet-lab bench productivity\./);
   assert.ok(!/60 ?fps/i.test(app), "no unmeasured frame-rate claim");
 });

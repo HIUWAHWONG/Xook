@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.33.0";
+  root.XK.version = "7.34.0";
   root.XK.updates = [
+    {
+      "version": "7.34.0",
+      "date": "2026-12-29",
+      "title": "Hand-off banner with reset",
+      "text": ": a tool opened through Send to shows one compact banner at the top (where the data came from, with Restore example or Reset and Clear)…",
+      "href": "#/plasmid-editor"
+    },
     {
       "version": "7.33.0",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Bench Mode execution HUD",
       "text": "now runs a Bench Sheet as a full-screen checklist: the current step is spotlighted with large tabular volumes, each step records its…",
       "href": "#/protocol-builder"
-    },
-    {
-      "version": "7.29.0",
-      "date": "2026-12-29",
-      "title": "Bench Sheet protocol builder",
-      "text": "plans and scales a run: queue results with + Bench Sheet or load one of four starter templates, set the sample count and pipetting overage…",
-      "href": "#/protocol-builder"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer","solution-dilution"];
+  root.XK.recentTools = ["plasmid-editor","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
