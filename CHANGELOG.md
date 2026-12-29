@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.26.0 (2026-12-29)
+
+- [Bench-side shortcuts](#/solution-dilution) add a Copy for Lab Notebook button to every result (plain text with exact amounts, notes and a source line), one-tap 10 mL to 1 L volume chips under total-volume inputs, select-on-focus with Enter to move to the next input, and a clean Print card with a date and operator line.
+
 ## 7.25.0 (2026-12-29)
 
 - [Eight working-solution calculators](#/complete-media) cover complete cell culture medium (with the volume to remove from the bottle first), [freezing medium](#/freezing-medium), [RIPA lysis buffer](#/ripa-lysis), [4% PFA fixative](#/pfa-fixative), [FACS staining buffer](#/facs-buffer), [antibiotic working dilutions](#/antibiotic-working), [LB agar plates](#/lb-agar-plates) and [viscous detergent stocks](#/detergent-stock), each with a +10% Pipetting Overage switch and a Bench Notes &amp; Friendly Reminders card under the result.
