@@ -513,6 +513,13 @@ const STATIC = ["about", "privacy", "terms", "contact"];
  * volume. They are generated from seo/recipes.json through the same template as about and privacy,
  * so they inherit the shell, the styles and the fingerprinting.
  */
+// The static copy of the Bench Notes & Friendly Reminders card (the app draws the same card under a result).
+function benchNotesHtml(items) {
+  if (!items || !items.length) return "";
+  return '<aside class="bench-notes" aria-label="Bench Notes &amp; Friendly Reminders">\n<h3>Bench Notes &amp; Friendly Reminders</h3>\n<ul>\n'
+    + items.map((x) => `<li>${x}</li>`).join("\n") + "\n</ul>\n</aside>\n"
+    + '<p class="bench-closing">Double-check your pipette volume setting before dispensing. Wishing you clean results and a smooth day at the bench!</p>';
+}
 function recipeBody(slug) {
   const r = RECIPES[slug];
   const rows = r.rows.map((cells) =>
@@ -530,6 +537,7 @@ function recipeBody(slug) {
     r.noteCols ? `<p class="hint">${r.noteCols}</p>` : "",
     primary ? `<p class="recipe-cta"><a class="btn btn-primary" href="${primary}-calculator">Work out another volume in the `
       + `${esc(toolText(EN, tools.find((t) => t.id === primary)).title)} calculator</a></p>` : "",
+    '<script src="js/recipe-scale.js" defer></script>',
     "<h2>How to make it</h2>",
     "<ol>\n" + r.steps.map((x) => `  <li>${x}</li>`).join("\n") + "\n</ol>",
     "<h2>What goes wrong</h2>",
@@ -538,6 +546,8 @@ function recipeBody(slug) {
     n.example ? "<h2>Worked example</h2>\n" + n.example : "",
     n.use ? "<h2>Using it at the bench</h2>\n" + n.use : "",
     n.storage ? "<h2>Storage and shelf life</h2>\n" + n.storage : "",
+    n.extra || "",
+    benchNotesHtml(n.bench),
     recipeFaq(slug).length ? "<h2>FAQ</h2>\n" + recipeFaq(slug).map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${a}</p>`).join("\n") : "",
     related.length > 1 ? "<h2>Calculators for this</h2>\n<div class=\"tool-index\"><p>"
       + related.map((id) => `<a href="${id}-calculator">${esc(toolText(EN, tools.find((t) => t.id === id)).title)}</a>`).join(" &middot; ")
@@ -1110,7 +1120,7 @@ for (const locale of LOCALES) {
 }
 
 // Offline cache: the app shell plus every script; the cache name changes whenever any of them changes.
-const assets = ["./", ...Object.keys(out).filter((f) => f.endsWith(".html") && !f.startsWith("seo/")), "css/app.css", "favicon.svg", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
+const assets = ["./", ...Object.keys(out).filter((f) => f.endsWith(".html") && !f.startsWith("seo/")), "css/app.css", "favicon.svg", "js/recipe-scale.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   ...coreScripts, ...libFiles.filter((f) => lazyLibFiles.has(f)), ...toolFiles, ...fs.readdirSync(rel("js")).filter((f) => f.startsWith("vendor")).flatMap((d) =>
     fs.statSync(rel("js", d)).isDirectory() ? fs.readdirSync(rel("js", d)).map((f) => `js/${d}/${f}`) : []), "js/app.js"]
   .map(assetUrl);

@@ -53,8 +53,9 @@
     title: "Protein MW & pI",
     symbol: "Pr",
     category: "Proteins, Assays & Plots",
-    summary: "Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.",
-    keywords: "protein molecular weight kda isoelectric point pi extinction coefficient a280 amino acid",
+    summary: "Calculate protein molecular weight (kDa), pI and A280 extinction coefficient, then turn an A280 reading into a protein concentration.",
+    keywords: "protein molecular weight kda isoelectric point pi extinction coefficient a280 amino acid a280 protein concentration calculator absorbance 280 nm mg/ml beer lambert nanodrop",
+    needs: ["solcalc"],
     render(root) {
       const alertBox = h("div", { class: "tk-alerts" });
       const seqBox = h("textarea", {
@@ -64,6 +65,18 @@
         oninput: () => run()
       });
       const grid = h("div", { class: "tk-grid" });
+      // A280 protein concentration: the reading, path length, dilution and which extinction coefficient to use.
+      const S = XK.solcalc, last = { mw: NaN, extRed: NaN, extOx: NaN };
+      const aRes = h("div", { class: "result", "aria-live": "polite" });
+      const aIn = XK.ui.numberField({ label: "A280 reading", value: "0.5", onChange: () => runA() });
+      const aPath = XK.ui.numberField({ label: "Path length", value: "1", units: { cm: 1 }, onChange: () => runA() });
+      const aDil = XK.ui.numberField({ label: "Sample dilution factor", value: "1", onChange: () => runA() });
+      const aSrc = XK.ui.selectField({ label: "Extinction coefficient", value: "reduced", options: [{ value: "reduced", label: "From sequence, reduced" }, { value: "cystine", label: "From sequence, with cystines" }, { value: "manual", label: "Enter my own" }], onChange: () => runA() });
+      const aExt = XK.ui.numberField({ label: "Own coefficient", value: "", units: { "M^-1 cm^-1": 1 }, hint: "used when 'Enter my own' is selected", onChange: () => runA() });
+      function runA() {
+        XK.ui.compute(aRes, () => S.a280({ a280: aIn.value(), path: aPath.value(), dil: aDil.value(), source: aSrc.value(),
+          extManual: aExt.value(), extRed: last.extRed, extOx: last.extOx, mw: last.mw }));
+      }
 
       function run() {
         // A protein sequence, so the nucleotide ambiguity note is off.
@@ -73,7 +86,7 @@
         alertBox.textContent = "";
         const cEl = XK.benchAlerts(cleaned.alerts);
         if (cEl) alertBox.appendChild(cEl);
-        if (!seq) return;
+        if (!seq) { last.mw = last.extRed = last.extOx = NaN; runA(); return; }
         let mw = WATER;
         let nW = 0, nY = 0, nC = 0;
         for (const aa of seq) {
@@ -82,9 +95,12 @@
           if (aa === "Y") nY++;
           if (aa === "C") nC++;
         }
+        last.mw = mw;
         const pi = calcPI(seq);
         const extRed = nW * 5500 + nY * 1490;
         const extOx = extRed + Math.floor(nC / 2) * 125;
+        last.extRed = extRed; last.extOx = extOx;
+        runA();
 
         const cards = [
           ["Length", `${seq.length} aa`],
@@ -117,7 +133,9 @@
       }
 
       root.append(h("div", { class: "tk-w" }, [
-        h("div", { class: "card" }, [seqBox, grid, alertBox])
+        h("div", { class: "card" }, [seqBox, grid, alertBox]),
+        h("div", { class: "card" }, [h("h2", { class: "card-title" }, "A280 protein concentration calculator"),
+          h("div", { class: "row-2" }, aIn.el, aPath.el), h("div", { class: "row-2" }, aDil.el, aSrc.el), aExt.el, aRes])
       ]));
       run();
     }

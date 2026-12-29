@@ -1,0 +1,54 @@
+{
+ "sodium-deoxycholate-10-percent": {
+  "why": "<p>Sodium deoxycholate is a bile salt and an ionic detergent. In RIPA buffer it works with NP-40 and SDS to dissolve membranes and nuclear envelopes, and it helps break protein-protein interactions, which is why RIPA extracts so completely and why it is a poor choice for co-immunoprecipitation. Its bile-salt structure makes it far more sensitive to pH and to heat than the other detergents on the shelf, so it needs some care when you make and keep it.</p>",
+  "example": "<p><b>Mass-to-volume:</b> grams = percentage &times; final volume (mL) &divide; 100. For 250&nbsp;mL of a 10% stock that is 10 &times; 250 &divide; 100 = 25&nbsp;g. Use the custom-volume box above to scale any batch.</p><p>To add 0.5% to 50&nbsp;mL of buffer from this stock, take 50 &times; 0.5 &divide; 10 = 2.5&nbsp;mL of the stock and make up with the other components. See the <a href=\"detergent-stock-calculator\">detergent stock calculator</a> for other percentages.</p>",
+  "use": "<p>Most workers add the stock to RIPA at 1:20 (0.5% final). Add it while stirring so it does not precipitate against high salt, and always check that the buffer stays clear above pH 8. When making a buffer from the powder directly, dissolve it in warm water before the salts go in.</p>",
+  "storage": "<p>Store the 10% stock at room temperature, wrapped in foil, for several months. Discard it if it turns yellow or brown, or if a precipitate that does not redissolve on warming forms.</p>",
+  "faq": [
+   [
+    "Why does my sodium deoxycholate solution form a gel?",
+    "Sodium deoxycholate gels or precipitates when the pH falls below about 7.5, because the free deoxycholic acid is much less soluble than its salt. Check that the water has not been acidified, make the stock in plain water, and never add acid to it."
+   ],
+   [
+    "Can I autoclave sodium deoxycholate?",
+    "No. Heat degrades it, and autoclaved stock can discolour. Dissolve it and filter it through a 0.22&nbsp;&micro;m membrane."
+   ],
+   [
+    "How much sodium deoxycholate is in RIPA?",
+    "The usual RIPA formulation has 0.5% (w/v), which is 5&nbsp;g per litre, or 2.5&nbsp;mL of a 10% stock in 50&nbsp;mL of buffer."
+   ]
+  ],
+  "bench": [
+   "Protect the bottle from light: wrap it in foil or use amber glass, as deoxycholate discolours when it is left in the light.",
+   "Never autoclave it; filter-sterilise through 0.22&nbsp;&micro;m instead.",
+   "Keep the pH above 7.5. If it gels or precipitates, acid is almost always the reason, and the batch is best remade.",
+   "Store it at room temperature rather than in the fridge, where it may crystallise."
+  ]
+ },
+ "ip-lysis-buffer": {
+  "why": "<p>Tris-HCl at pH 7.4 holds the lysate near physiological pH. NaCl at 150&nbsp;mM mimics cellular ionic strength, which keeps most specific interactions intact while limiting non-specific ionic sticking. NP-40 or Triton X-100 at 1% is a non-ionic detergent that solubilises membranes without denaturing most proteins. EDTA at 1&nbsp;mM chelates divalent metal ions and slows metalloproteases (leave it out if your protein depends on a metal, or if you will use a nickel resin). Glycerol at 10% stabilises many proteins and keeps complexes together during the incubation.</p>",
+  "example": "<p>You are lysing a 10&nbsp;cm dish of HEK293 cells for a co-IP of an epitope-tagged protein and want 1&nbsp;mL per dish for six dishes. Make 7&nbsp;mL with a little spare: use the custom-volume box above, enter 7 mL, and get 0.35&nbsp;mL of 1&nbsp;M Tris pH 7.4, 0.21&nbsp;mL of 5&nbsp;M NaCl, 70&nbsp;&micro;L of NP-40, 14&nbsp;&micro;L of 0.5&nbsp;M EDTA, 0.7&nbsp;mL of glycerol and water to 7&nbsp;mL. Then add inhibitors from the 100&times; stocks (70&nbsp;&micro;L each). The <a href=\"ripa-lysis-calculator\">RIPA lysis calculator</a> does the same arithmetic for the additives.</p>",
+  "use": "<h3>Gentle co-IP lysis protocol</h3><ol><li>Chill the buffer and add inhibitors fresh: PMSF, a protease inhibitor cocktail and, if you care about phosphorylation, phosphatase inhibitors.</li><li>Wash the dish twice with ice-cold PBS and remove all of it.</li><li>Add about 0.5&ndash;1&nbsp;mL of buffer to a 10&nbsp;cm dish, scrape, and move the lysate to a pre-chilled tube.</li><li>Rotate gently at 4&nbsp;&deg;C for 20&ndash;30 minutes. Do not vortex hard or sonicate, which break complexes.</li><li>Spin at 12,000&ndash;14,000&times;&nbsp;g for 10&ndash;15 minutes at 4&nbsp;&deg;C and keep the supernatant.</li><li>Keep a small input sample (about 5&ndash;10%), pre-clear with beads if you need to, and add 1&ndash;5&nbsp;&micro;g antibody per 500&nbsp;&micro;g to 1&nbsp;mg of lysate with beads, overnight or for a few hours at 4&nbsp;&deg;C.</li><li>Wash the beads three to four times in cold lysis buffer, then elute in sample buffer.</li></ol>",
+  "storage": "<p>The base buffer without inhibitors keeps for a few months at 4&nbsp;&deg;C if it is sterile. Do not store buffer with PMSF added, and do not refreeze lysates you plan to use for co-IP: fresh lysate gives the best results.</p>",
+  "faq": [
+   [
+    "What is the difference between IP lysis buffer and RIPA?",
+    "IP buffer is gentle: a non-ionic detergent only, which keeps most protein-protein interactions. RIPA adds deoxycholate and SDS and extracts more completely, but disrupts many interactions, which makes it a better choice for western blots than for co-IP."
+   ],
+   [
+    "Can I use Triton X-100 instead of NP-40?",
+    "Yes. They behave similarly in lysis buffers at 0.5&ndash;1%, and many protocols use them interchangeably. Pick one and keep it the same across experiments."
+   ],
+   [
+    "Do I need glycerol?",
+    "It is not essential, but it stabilises many proteins and complexes and costs nothing. Leave it out if it interferes with your assay, or if the viscosity bothers you."
+   ]
+  ],
+  "bench": [
+   "Add the protease and phosphatase inhibitors fresh, right before lysis, to the volume you will use today.",
+   "Keep it gentle for co-IP: lyse on ice, rotate rather than vortex, and skip sonication so your complexes survive.",
+   "Pre-chill the buffer, the dishes' PBS and the tubes. Cold slows proteases and protein turnover.",
+   "If you lose your partner protein, try less detergent or less salt before you change anything else."
+  ]
+ }
+}

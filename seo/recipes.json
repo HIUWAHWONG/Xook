@@ -355,9 +355,9 @@
   "group": "Electrophoresis & staining"
  },
  "ripa-lysis-buffer": {
-  "h1": "RIPA Lysis Buffer Recipe",
-  "title": "RIPA Lysis Buffer Recipe & Protease Inhibitor Dilution Calculator | Xook",
-  "description": "Complete 1X RIPA lysis buffer formulation plus instant 100X protease/phosphatase inhibitor dilution calculator.",
+  "h1": "RIPA Lysis Buffer Recipe (1X and 10X) and Cell Lysis Protocol",
+  "title": "RIPA Buffer Recipe (1X & 10X) & Cell Lysis Protocol | Xook",
+  "description": "RIPA buffer recipe in 1X and 10X, with cell lysis protocols for adherent cells, suspension cells and tissue, and a comparison with IP and SDS lysis buffers.",
   "intro": "<p>A strong lysis buffer for whole-cell extracts, including most membrane and some nuclear proteins.</p>",
   "rows": [
    [
@@ -410,11 +410,13 @@
    "<b>RIPA is too harsh for co-immunoprecipitation.</b> SDS and deoxycholate break most protein-protein interactions; use a milder NP-40-only buffer for pull-downs."
   ],
   "related": [
+   "ripa-lysis",
+   "detergent-stock",
    "buffers",
    "protein-wb",
    "solution-dilution"
   ],
-  "keywords": "ripa lysis buffer recipe np-40 deoxycholate sds protease inhibitor western blot lysate",
+  "keywords": "ripa buffer recipe 1x 10x ripa lysis buffer cell lysis protocol adherent suspension tissue lysis protein extraction ip lysis buffer sds lysis buffer",
   "group": "Buffers & stocks"
  },
  "70-percent-ethanol": {
@@ -831,9 +833,9 @@
   "group": "Cell culture & media"
  },
  "freezing-medium-10-dmso": {
-  "h1": "Cell Freezing Medium (10% DMSO) Recipe",
-  "title": "Cell Freezing Medium Recipe (10% DMSO, Cryopreservation) | Xook",
-  "description": "How to make cryopreservation medium with 10% DMSO: volumes for 100 mL, 500 mL and 1 L, the cooling rate that matters, and why DMSO goes in cold.",
+  "h1": "Freezing Cells Protocol with DMSO and Cell Freezing Medium (10% DMSO) Recipe",
+  "title": "Freezing Cells with DMSO: Protocol & Medium Recipe | Xook",
+  "description": "Step-by-step cryopreservation protocol for freezing cells with 10% DMSO: freezing medium recipe, slow cooling at -1 degree C per minute and rapid 37 degree C thawing.",
   "intro": "<p>The general-purpose freezing mix: 10% DMSO as the cryoprotectant, serum to buffer the osmotic shock.</p>",
   "rows": [
    [
@@ -868,8 +870,9 @@
    "<b>DMSO dissolves some plastics</b> and leaches plasticiser from others. Use glass or polypropylene, never polystyrene."
   ],
   "related": [
+   "freezing-medium",
    "cells",
-   "percent-molarity",
+   "complete-media",
    "solution-dilution"
   ],
   "keywords": "cell freezing medium recipe 10 percent dmso cryopreservation fbs cryovial freezing rate",
@@ -960,9 +963,9 @@
   "group": "Cell culture & media"
  },
  "coomassie-brilliant-blue-stain": {
-  "h1": "Coomassie R-250 Gel Stain Recipe",
-  "title": "Coomassie Brilliant Blue R-250 Stain & Destain Recipe | Xook",
-  "description": "How to make Coomassie R-250 staining and destaining solutions: quantities for 100 mL, 500 mL and 1 L, staining times and the sensitivity you can expect.",
+  "h1": "Coomassie Blue Staining and Destaining Protocol (R-250 vs G-250)",
+  "title": "Coomassie Staining & Destaining Protocol: R-250 vs G-250 | Xook",
+  "description": "Step-by-step Coomassie Brilliant Blue staining and destaining protocol for protein gels, with a comparison table of Coomassie R-250 and colloidal G-250.",
   "intro": "<p>The classic protein gel stain: 0.1% R-250 in methanol and acetic acid, with a matching destain.</p>",
   "rows": [
    [
@@ -1011,9 +1014,9 @@
   "group": "Electrophoresis & staining"
  },
  "sds-page-running-buffer-10x": {
-  "h1": "10X Tris-Glycine-SDS Running Buffer Recipe",
-  "title": "10X SDS-PAGE Running Buffer Recipe (Tris-Glycine-SDS) | Xook",
-  "description": "How to make 10X Tris-glycine-SDS running buffer: grams for 100 mL, 500 mL and 1 L, and why it must never be pH-adjusted.",
+  "h1": "10X Running Buffer Western Blot / SDS-PAGE Recipe (Tris-Glycine-SDS)",
+  "title": "10X SDS-PAGE Running Buffer Recipe (Western Blot) | Xook",
+  "description": "10X running buffer western blot and SDS-PAGE recipe (Tris-glycine-SDS), with the 1X dilution, and why you must never adjust its pH with HCl.",
   "intro": "<p>The standard denaturing running buffer. Dilute 1:10 for use.</p>",
   "rows": [
    [
@@ -1056,15 +1059,16 @@
   "related": [
    "protein-wb",
    "buffers",
+   "detergent-stock",
    "solution-dilution"
   ],
   "keywords": "10x sds page running buffer recipe tris glycine sds electrophoresis laemmli do not ph",
   "group": "Electrophoresis & staining"
  },
  "western-transfer-buffer-10x": {
-  "h1": "10X Towbin Transfer Buffer Recipe",
-  "title": "10X Western Transfer Buffer Recipe (Towbin, Methanol) | Xook",
-  "description": "How to make 10X Towbin transfer buffer and the 1X working solution with methanol: quantities for 100 mL, 500 mL and 1 L, and how much methanol for which protein size.",
+  "h1": "10X Towbin Transfer Buffer Recipe (20% Methanol) and Semi-Dry Buffer",
+  "title": "10X Towbin Transfer Buffer Recipe & Semi-Dry Buffer | Xook",
+  "description": "10X Towbin western transfer buffer recipe with the 1X working dilution in 20% methanol, when to use 10% methanol or add SDS, and a semi-dry transfer buffer.",
   "intro": "<p>A 10&times; Tris-glycine concentrate; the methanol and the SDS go into the working solution, not the stock.</p>",
   "rows": [
    [
@@ -1107,15 +1111,16 @@
   "related": [
    "protein-wb",
    "antibody",
-   "buffers"
+   "buffers",
+   "solution-dilution"
   ],
   "keywords": "10x western transfer buffer recipe towbin tris glycine methanol pvdf nitrocellulose wet transfer",
   "group": "Electrophoresis & staining"
  },
  "ponceau-s-stain": {
-  "h1": "0.1% Ponceau S Stain Recipe",
-  "title": "0.1% Ponceau S Recipe (Reversible Total Protein Stain) | Xook",
-  "description": "How to make 0.1% Ponceau S in 5% acetic acid: quantities for 100 mL, 500 mL and 1 L, and how to use it as a loading control before blocking.",
+  "h1": "Ponceau S Staining Solution and Western Blot Protocol",
+  "title": "Ponceau S Staining Solution & Western Blot Protocol | Xook",
+  "description": "Ponceau S staining solution recipe and western blot protocol: staining time, water clearing, imaging and complete destaining with TBST or NaOH before blocking.",
   "intro": "<p>A reversible stain for checking a transfer before you commit to an antibody.</p>",
   "rows": [
    [
@@ -1152,6 +1157,7 @@
   "related": [
    "protein-wb",
    "gel-densitometry",
+   "antibody",
    "percent-molarity"
   ],
   "keywords": "ponceau s stain recipe 0.1 percent reversible total protein stain membrane transfer check",
@@ -1941,5 +1947,116 @@
     "For 0.5 mM induction add 0.5 mL of 1M IPTG per litre; for 1 mM add 1 mL per litre (1:1000 dilution)."
    ]
   ]
+ },
+ "sodium-deoxycholate-10-percent": {
+  "h1": "10% Sodium Deoxycholate Recipe (Stock Solution)",
+  "title": "10% Sodium Deoxycholate Recipe (w/v Stock Solution) | Xook",
+  "description": "10% sodium deoxycholate recipe: grams to dissolve for 100 mL, 500 mL or 1 L, dissolution steps, and why to protect from light, never autoclave and keep above pH 7.5.",
+  "intro": "<p>A 10% (w/v) sodium deoxycholate stock is the usual way to add deoxycholate to RIPA and other lysis buffers, because the powder dissolves slowly and is easier to dilute than to weigh each time. Ten grams in a final volume of 100&nbsp;mL gives 10%, so 1&nbsp;mL of stock in 20&nbsp;mL of buffer gives the 0.5% used in RIPA.</p>",
+  "rows": [
+   [
+    "Sodium deoxycholate",
+    "10 g",
+    "50 g",
+    "100 g"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "10% w/v: 10 g per 100 mL of final volume. Dilute 1:20 for 0.5%.",
+  "steps": [
+   "Add about 80% of the final volume of water to a bottle with a stir bar, at room temperature.",
+   "Weigh the sodium deoxycholate (wear a mask and gloves) and add it slowly while stirring, so it does not clump.",
+   "Stir gently until clear. If it is slow, warm briefly to about 37&nbsp;&deg;C, but do not boil.",
+   "Bring to the final volume with water and mix.",
+   "Filter through 0.22&nbsp;&micro;m if you want it sterile. <b>Do not autoclave.</b>",
+   "Wrap the bottle in foil, label it and store at room temperature."
+  ],
+  "pitfalls": [
+   "<b>Light.</b> Deoxycholate is light-sensitive and discolours over time. Wrap the bottle in foil or use an amber bottle.",
+   "<b>Autoclaving.</b> Heat sterilisation degrades it. Filter-sterilise instead.",
+   "<b>Low pH.</b> Below about pH 7.5 the free acid comes out of solution as a gel or precipitate, and it will not be recoverable by stirring. Keep it in neutral or slightly alkaline water and never add acid to it.",
+   "<b>The cold.</b> It can crystallise at 4&nbsp;&deg;C. Store at room temperature, and warm to dissolve if it has crystallised."
+  ],
+  "related": [
+   "detergent-stock",
+   "ripa-lysis",
+   "percent-molarity",
+   "buffers"
+  ],
+  "keywords": "10% sodium deoxycholate recipe 10 sodium deoxycholate stock solution w/v 10 g 100 ml ripa deoxycholate",
+  "group": "Buffers & stocks"
+ },
+ "ip-lysis-buffer": {
+  "h1": "IP Lysis Buffer Recipe (Mild NP-40 Buffer for Co-IP)",
+  "title": "IP Lysis Buffer Recipe: Mammalian Cell Lysis for Co-IP | Xook",
+  "description": "IP lysis buffer recipe (50 mM Tris pH 7.4, 150 mM NaCl, 1% NP-40, 1 mM EDTA, 10% glycerol) for mammalian cell lysis, with a gentle Co-IP lysis protocol.",
+  "intro": "<p>A mild, non-ionic lysis buffer that keeps most protein-protein interactions intact, for immunoprecipitation, co-immunoprecipitation and mammalian cell lysis where native complexes matter. It is the gentler cousin of RIPA, without SDS and deoxycholate.</p>",
+  "rows": [
+   [
+    "1M Tris-HCl pH 7.4",
+    "5 mL",
+    "25 mL",
+    "50 mL"
+   ],
+   [
+    "5M NaCl",
+    "3 mL",
+    "15 mL",
+    "30 mL"
+   ],
+   [
+    "NP-40 (or Triton X-100)",
+    "1 mL",
+    "5 mL",
+    "10 mL"
+   ],
+   [
+    "0.5M EDTA pH 8.0",
+    "0.2 mL",
+    "1 mL",
+    "2 mL"
+   ],
+   [
+    "Glycerol (100%)",
+    "10 mL",
+    "50 mL",
+    "100 mL"
+   ],
+   [
+    "Water, to",
+    "100 mL",
+    "500 mL",
+    "1 L"
+   ]
+  ],
+  "noteCols": "Final: 50 mM Tris-HCl pH 7.4, 150 mM NaCl, 1% NP-40, 1 mM EDTA, 10% glycerol.",
+  "steps": [
+   "Add about 60% of the final volume of water to a bottle.",
+   "Add the Tris-HCl, NaCl, EDTA and glycerol, and mix. Glycerol is viscous, so pour it slowly or weigh it (1.26 g per mL).",
+   "Add the NP-40 or Triton X-100 with a cut tip, rinsing the tip in the buffer, and stir gently to avoid foam.",
+   "Bring to the final volume with water and mix.",
+   "Store at 4&nbsp;&deg;C. <b>Add protease and phosphatase inhibitors fresh</b> to the amount you will use.",
+   "Keep on ice from the moment cells are lysed."
+  ],
+  "pitfalls": [
+   "<b>Inhibitors do not keep.</b> Add them on the day, to the aliquot you are about to use.",
+   "<b>Too much salt or detergent can break interactions.</b> If you lose your partner protein, try 100 mM NaCl or 0.5% detergent.",
+   "<b>Weak extraction of nuclear proteins.</b> Mild buffers leave chromatin-bound proteins behind; use RIPA or sonicate if you need them and can accept some loss of interactions.",
+   "<b>Glycerol is hard to pipette.</b> Use a cut tip or weigh it, and mix well so the buffer is uniform."
+  ],
+  "related": [
+   "ripa-lysis",
+   "detergent-stock",
+   "buffers",
+   "protein-wb",
+   "solution-dilution"
+  ],
+  "keywords": "ip lysis buffer recipe ip buffer recipe mammalian cell lysis buffer recipe co-ip lysis buffer np-40 triton x-100 tris nacl edta glycerol",
+  "group": "Buffers & stocks"
  }
 }

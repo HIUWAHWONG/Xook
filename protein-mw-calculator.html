@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Protein MW, pI &amp; Extinction Coefficient Calculator | Xook</title>
-  <meta name="description" content="Molecular weight, theoretical pI and the A280 extinction coefficient from an amino acid sequence, with and without disulfides. Runs in your browser.">
+  <title>A280 Protein Concentration &amp; Protein MW Calculator | Xook</title>
+  <meta name="description" content="A280 protein concentration calculator (Beer-Lambert) using the extinction coefficient from the sequence, plus protein molecular weight and theoretical pI.">
   <link rel="canonical" href="https://xook.uk/protein-mw-calculator">
   
   <meta name="google-site-verification" content="0sJf8hsMiy1S4wUffCa4X7WOjq4NGqZ2ISZtxPC_Bv8">
   <meta name="google-site-verification" content="JmU5wnEdYSIgFy0CWTzih2SaaBg5P3X4k5Trt2Roc74">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xook">
-  <meta property="og:title" content="Protein MW, pI &amp; Extinction Coefficient Calculator | Xook">
-  <meta property="og:description" content="Molecular weight, theoretical pI and the A280 extinction coefficient from an amino acid sequence, with and without disulfides. Runs in your browser.">
+  <meta property="og:title" content="A280 Protein Concentration &amp; Protein MW Calculator | Xook">
+  <meta property="og:description" content="A280 protein concentration calculator (Beer-Lambert) using the extinction coefficient from the sequence, plus protein molecular weight and theoretical pI.">
   <meta property="og:url" content="https://xook.uk/protein-mw-calculator">
   <meta property="og:image" content="https://xook.uk/icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Protein MW, pI &amp; Extinction Coefficient Calculator | Xook">
-  <meta name="twitter:description" content="Molecular weight, theoretical pI and the A280 extinction coefficient from an amino acid sequence, with and without disulfides. Runs in your browser.">
+  <meta name="twitter:title" content="A280 Protein Concentration &amp; Protein MW Calculator | Xook">
+  <meta name="twitter:description" content="A280 protein concentration calculator (Beer-Lambert) using the extinction coefficient from the sequence, plus protein molecular weight and theoretical pI.">
   <meta name="twitter:image" content="https://xook.uk/icons/og-image.png">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
@@ -27,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=bde419fa3a">
+  <link rel="stylesheet" href="css/app.css?v=e43faa3ee4">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Protein MW & pI (Xook)","url":"https://xook.uk/protein-mw-calculator","inLanguage":"en","keywords":"protein molecular weight kda isoelectric point pi extinction coefficient a280 amino acid","description":"Molecular weight, theoretical pI and the A280 extinction coefficient from an amino acid sequence, with and without disulfides. Runs in your browser.","softwareVersion":"7.25.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.","Proteins, Assays & Plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Proteins, Assays & Plots","item":"https://xook.uk/#cat-proteins-assays-plots"},{"@type":"ListItem","position":3,"name":"Protein MW & pI","item":"https://xook.uk/protein-mw-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this agree with ExPASy ProtParam?","acceptedAnswer":{"@type":"Answer","text":"That is the point of the pKa set and the mass table it uses, and the figures are checked against Biopython on every push. If you see a difference, check that you pasted the mature chain rather than the precursor, and that any signal peptide or tag is included or excluded the same way in both."}},{"@type":"Question","name":"Why does my measured pI differ?","acceptedAnswer":{"@type":"Answer","text":"Theoretical pI uses free-amino-acid pKa values and ignores folding, post-translational modifications and buffer effects. Treat it as a starting point for IEF or ion-exchange conditions."}},{"@type":"Question","name":"Can I use A280 if my protein has no Trp or Tyr?","acceptedAnswer":{"@type":"Answer","text":"No &mdash; the extinction coefficient is near zero. Use a BCA or Bradford assay instead."}},{"@type":"Question","name":"Why does my protein run at a different size on a gel?","acceptedAnswer":{"@type":"Answer","text":"Because migration depends on shape, charge and modifications as well as mass, so apparent size can differ by 10% or more."}},{"@type":"Question","name":"Can I use the extinction coefficient for quantification?","acceptedAnswer":{"@type":"Answer","text":"Yes, for a pure protein in a buffer that does not absorb at 280 nm, and with the sequence of the construct actually expressed, including tags."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Protein MW & pI (Xook)","url":"https://xook.uk/protein-mw-calculator","inLanguage":"en","keywords":"protein molecular weight kda isoelectric point pi extinction coefficient a280 amino acid a280 protein concentration calculator absorbance 280 nm mg/ml beer lambert nanodrop","description":"A280 protein concentration calculator (Beer-Lambert) using the extinction coefficient from the sequence, plus protein molecular weight and theoretical pI.","softwareVersion":"7.26.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Calculate protein molecular weight (kDa), pI and A280 extinction coefficient, then turn an A280 reading into a protein concentration.","Proteins, Assays & Plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Proteins, Assays & Plots","item":"https://xook.uk/#cat-proteins-assays-plots"},{"@type":"ListItem","position":3,"name":"Protein MW & pI","item":"https://xook.uk/protein-mw-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this agree with ExPASy ProtParam?","acceptedAnswer":{"@type":"Answer","text":"That is the point of the pKa set and the mass table it uses, and the figures are checked against Biopython on every push. If you see a difference, check that you pasted the mature chain rather than the precursor, and that any signal peptide or tag is included or excluded the same way in both."}},{"@type":"Question","name":"Why does my measured pI differ?","acceptedAnswer":{"@type":"Answer","text":"Theoretical pI uses free-amino-acid pKa values and ignores folding, post-translational modifications and buffer effects. Treat it as a starting point for IEF or ion-exchange conditions."}},{"@type":"Question","name":"Can I use A280 if my protein has no Trp or Tyr?","acceptedAnswer":{"@type":"Answer","text":"No &mdash; the extinction coefficient is near zero. Use a BCA or Bradford assay instead."}},{"@type":"Question","name":"Why does my protein run at a different size on a gel?","acceptedAnswer":{"@type":"Answer","text":"Because migration depends on shape, charge and modifications as well as mass, so apparent size can differ by 10% or more."}},{"@type":"Question","name":"Can I use the extinction coefficient for quantification?","acceptedAnswer":{"@type":"Answer","text":"Yes, for a pure protein in a buffer that does not absorb at 280 nm, and with the sequence of the construct actually expressed, including tags."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/protein-mw");</script>
 </head>
@@ -39,9 +39,9 @@
   <noscript><p style="padding:2rem">Xook needs JavaScript to run its tools.</p></noscript>
 
   <article id="page-info" class="page-info" data-tool="protein-mw">
-    <h1 class="seo-h1">Protein Molecular Weight &amp; pI Calculator</h1>
+    <h1 class="seo-h1">A280 Protein Concentration Calculator &amp; Protein MW Calculator</h1>
     <h2>About the Protein MW &amp; pI tool</h2>
-    <p>Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.</p>
+    <p>Calculate protein molecular weight (kDa), pI and A280 extinction coefficient, then turn an A280 reading into a protein concentration.</p>
     <h3>How it's calculated</h3>
     <p>Molecular weight is the sum of the average residue masses plus one water for the finished chain, using the IUPAC amino-acid weights that ExPASy ProtParam uses. The average water is 18.0153 — the monoisotopic 18.0106 would be wrong here, and over a few hundred peptide bonds the two differ by most of a dalton.</p><p>The isoelectric point is the pH at which the net charge is zero, found by bisection over the <b>Bjellqvist pKa values</b> — the same set ProtParam uses, including the shift each terminus takes depending on which residue it is. That last part is what most calculators leave out, and it is why their pI can differ from ProtParam's by a few tenths.</p><p>The extinction coefficient at 280 nm follows Pace et al. (1995): 5500 M<sup>-1</sup>cm<sup>-1</sup> per tryptophan, 1490 per tyrosine, and 125 per cystine for the oxidised figure.</p><p>Checked against Biopython in the test suite: molecular weight to within 0.05 Da, pI and both extinction coefficients exactly.</p>
     <h3>Does this agree with ExPASy ProtParam?</h3>
@@ -58,7 +58,21 @@
     <p>The mass is the sum of the residue masses plus one water. As a rough check, the average residue is about 110 Da, so a 330-residue protein weighs about 36 kDa. The extinction coefficient at 280 nm from the sequence is n<sub>Trp</sub> &times; 5,500 + n<sub>Tyr</sub> &times; 1,490 (plus 125 per cystine). A protein with 2 Trp and 10 Tyr has &epsilon; = 11,000 + 14,900 = 25,900 M<sup>&minus;1</sup>cm<sup>&minus;1</sup>; if its mass is 36 kDa, an A<sub>280</sub> of 1.0 in a 1 cm cell corresponds to 36,000 / 25,900 = 1.39 mg/mL.</p>
     <h2>Notes and limits</h2>
     <p>Values are calculated from the sequence alone. They ignore signal peptides that are cleaved, glycosylation, phosphorylation, disulfides (unless counted) and the folded state, so SDS-PAGE can show a different apparent mass, especially for glycoproteins and highly charged proteins. The theoretical pI is useful for choosing ion-exchange conditions and buffer pH but can differ from a measured value. If a protein has no tryptophan or tyrosine, A<sub>280</sub> is not suitable for quantification and a colorimetric assay is better.</p>
-    <h2>Quantifying a protein by A280</h2>
+    <h2>Calculating protein concentration from A280</h2>
+    <h3>A280 protein concentration calculator</h3>
+    <p>Proteins that contain tryptophan and tyrosine absorb ultraviolet light at 280&nbsp;nm, so the absorbance of a pure protein gives its concentration through the Beer-Lambert law: <b>A = &epsilon; &times; c &times; l</b>. Rearranged, the molar concentration is A &divide; (&epsilon; &times; path length), and the mass concentration is that multiplied by the molecular weight. Paste the sequence above, and the tool calculates the molecular weight and the extinction coefficient; then enter the reading, the path length (1&nbsp;cm for a standard cuvette) and any dilution.</p>
+    <p>For example, a 26.9&nbsp;kDa protein with &epsilon; = 21,890&nbsp;M<sup>&minus;1</sup>cm<sup>&minus;1</sup> and A<sub>280</sub> = 0.5 in a 1&nbsp;cm cuvette is 0.5 &divide; 21,890 = 22.8&nbsp;&micro;M, or about 0.61&nbsp;mg/mL.</p>
+    <p>Keep the reading between roughly 0.1 and 1.0 for accuracy. The method needs a pure protein: nucleic acid and many buffer components also absorb near 280&nbsp;nm, so use the same buffer for the blank. If the sequence has no tryptophan or tyrosine, A<sub>280</sub> cannot be used at all.</p>
+    <aside class="bench-notes" aria-label="Bench Notes &amp; Friendly Reminders">
+    <h3>Bench Notes &amp; Friendly Reminders</h3>
+    <ul>
+    <li>Blank with exactly the buffer your protein is in, including any imidazole or detergent, which can absorb at 280 nm.</li>
+    <li>A 260/280 ratio well above about 0.6 suggests nucleic acid contamination is inflating the number.</li>
+    <li>Use a measured extinction coefficient if you have one; the one from sequence ignores modifications and folding.</li>
+    <li>Mix the sample thoroughly before reading, and clean the pedestal or cuvette between samples.</li>
+    </ul>
+    </aside>
+    <p class="bench-closing">Double-check your pipette volume setting before dispensing. Wishing you clean results and a smooth day at the bench!</p>
     <h3>The extinction coefficient comes from three residues</h3>
     <p><b>&epsilon;<sub>280</sub> = n<sub>W</sub> &times; 5500 + n<sub>Y</sub> &times; 1490</b>, plus 125 per disulfide.
     A protein with no tryptophan and no tyrosine cannot be quantified by A280 at all; one with no tryptophan carries a
@@ -108,62 +122,63 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=bde419fa3a"></script>
-  <script src="js/lib/units.js?v=bde419fa3a"></script>
-  <script src="js/lib/legacy-keys.js?v=bde419fa3a"></script>
-  <script src="js/lib/bench-bom.js?v=bde419fa3a"></script>
-  <script src="js/lib/bench-cards.js?v=bde419fa3a"></script>
-  <script src="js/lib/bench-log.js?v=bde419fa3a"></script>
-  <script src="js/lib/bench-mode.js?v=bde419fa3a"></script>
-  <script src="js/lib/bench.js?v=bde419fa3a"></script>
-  <script src="js/lib/command-palette.js?v=bde419fa3a"></script>
-  <script src="js/lib/continue-flow.js?v=bde419fa3a"></script>
-  <script src="js/lib/demo-profile.js?v=bde419fa3a"></script>
-  <script src="js/lib/embed.js?v=bde419fa3a"></script>
-  <script src="js/lib/feedback.js?v=bde419fa3a"></script>
-  <script src="js/lib/figure-standard.js?v=bde419fa3a"></script>
-  <script src="js/lib/guardrail-ui.js?v=bde419fa3a"></script>
-  <script src="js/lib/guardrails.js?v=bde419fa3a"></script>
-  <script src="js/lib/guided-tour.js?v=bde419fa3a"></script>
-  <script src="js/lib/lab-auth-ui.js?v=bde419fa3a"></script>
-  <script src="js/lib/lab-auth.js?v=bde419fa3a"></script>
-  <script src="js/lib/lab-memory-ui.js?v=bde419fa3a"></script>
-  <script src="js/lib/lab-memory.js?v=bde419fa3a"></script>
-  <script src="js/lib/labdata.js?v=bde419fa3a"></script>
-  <script src="js/lib/method-strip.js?v=bde419fa3a"></script>
-  <script src="js/lib/methods-cite.js?v=bde419fa3a"></script>
-  <script src="js/lib/nucleic.js?v=bde419fa3a"></script>
-  <script src="js/lib/onboarding.js?v=bde419fa3a"></script>
-  <script src="js/lib/pipe-payloads.js?v=bde419fa3a"></script>
-  <script src="js/lib/pipe-units.js?v=bde419fa3a"></script>
-  <script src="js/lib/pipe.js?v=bde419fa3a"></script>
-  <script src="js/lib/plate.js?v=bde419fa3a"></script>
-  <script src="js/lib/qr.js?v=bde419fa3a"></script>
-  <script src="js/lib/quick-guide.js?v=bde419fa3a"></script>
-  <script src="js/lib/samples.js?v=bde419fa3a"></script>
-  <script src="js/lib/seq.js?v=bde419fa3a"></script>
-  <script src="js/lib/session-draft.js?v=bde419fa3a"></script>
-  <script src="js/lib/share.js?v=bde419fa3a"></script>
-  <script src="js/lib/site-config.js?v=bde419fa3a"></script>
-  <script src="js/lib/solutions.js?v=bde419fa3a"></script>
-  <script src="js/lib/star-counts.js?v=bde419fa3a"></script>
-  <script src="js/lib/telemetry.js?v=bde419fa3a"></script>
-  <script src="js/lib/testimonials.js?v=bde419fa3a"></script>
-  <script src="js/lib/tour-content.js?v=bde419fa3a"></script>
-  <script src="js/lib/tube-ux.js?v=bde419fa3a"></script>
-  <script src="js/lib/tubes.js?v=bde419fa3a"></script>
-  <script src="js/lib/workbenches.js?v=bde419fa3a"></script>
-  <script src="js/lib/workflows.js?v=bde419fa3a"></script>
-  <script src="js/lib/xook-pipeline.js?v=bde419fa3a"></script>
-  <script src="js/ui.js?v=bde419fa3a"></script>
-  <script src="js/icons.js?v=bde419fa3a"></script>
-  <script src="js/ads.js?v=bde419fa3a"></script>
-  <script src="js/store.js?v=bde419fa3a"></script>
-  <script src="js/tools-manifest.js?v=bde419fa3a"></script>
+  <script src="js/version.js?v=e43faa3ee4"></script>
+  <script src="js/lib/units.js?v=e43faa3ee4"></script>
+  <script src="js/lib/legacy-keys.js?v=e43faa3ee4"></script>
+  <script src="js/lib/bench-bom.js?v=e43faa3ee4"></script>
+  <script src="js/lib/bench-cards.js?v=e43faa3ee4"></script>
+  <script src="js/lib/bench-log.js?v=e43faa3ee4"></script>
+  <script src="js/lib/bench-mode.js?v=e43faa3ee4"></script>
+  <script src="js/lib/bench.js?v=e43faa3ee4"></script>
+  <script src="js/lib/command-palette.js?v=e43faa3ee4"></script>
+  <script src="js/lib/continue-flow.js?v=e43faa3ee4"></script>
+  <script src="js/lib/demo-profile.js?v=e43faa3ee4"></script>
+  <script src="js/lib/embed.js?v=e43faa3ee4"></script>
+  <script src="js/lib/feedback.js?v=e43faa3ee4"></script>
+  <script src="js/lib/figure-standard.js?v=e43faa3ee4"></script>
+  <script src="js/lib/guardrail-ui.js?v=e43faa3ee4"></script>
+  <script src="js/lib/guardrails.js?v=e43faa3ee4"></script>
+  <script src="js/lib/guided-tour.js?v=e43faa3ee4"></script>
+  <script src="js/lib/lab-auth-ui.js?v=e43faa3ee4"></script>
+  <script src="js/lib/lab-auth.js?v=e43faa3ee4"></script>
+  <script src="js/lib/lab-memory-ui.js?v=e43faa3ee4"></script>
+  <script src="js/lib/lab-memory.js?v=e43faa3ee4"></script>
+  <script src="js/lib/labdata.js?v=e43faa3ee4"></script>
+  <script src="js/lib/method-strip.js?v=e43faa3ee4"></script>
+  <script src="js/lib/methods-cite.js?v=e43faa3ee4"></script>
+  <script src="js/lib/nucleic.js?v=e43faa3ee4"></script>
+  <script src="js/lib/onboarding.js?v=e43faa3ee4"></script>
+  <script src="js/lib/pipe-payloads.js?v=e43faa3ee4"></script>
+  <script src="js/lib/pipe-units.js?v=e43faa3ee4"></script>
+  <script src="js/lib/pipe.js?v=e43faa3ee4"></script>
+  <script src="js/lib/plate.js?v=e43faa3ee4"></script>
+  <script src="js/lib/qr.js?v=e43faa3ee4"></script>
+  <script src="js/lib/quick-guide.js?v=e43faa3ee4"></script>
+  <script src="js/lib/samples.js?v=e43faa3ee4"></script>
+  <script src="js/lib/seq.js?v=e43faa3ee4"></script>
+  <script src="js/lib/session-draft.js?v=e43faa3ee4"></script>
+  <script src="js/lib/share.js?v=e43faa3ee4"></script>
+  <script src="js/lib/site-config.js?v=e43faa3ee4"></script>
+  <script src="js/lib/solutions.js?v=e43faa3ee4"></script>
+  <script src="js/lib/star-counts.js?v=e43faa3ee4"></script>
+  <script src="js/lib/telemetry.js?v=e43faa3ee4"></script>
+  <script src="js/lib/testimonials.js?v=e43faa3ee4"></script>
+  <script src="js/lib/tour-content.js?v=e43faa3ee4"></script>
+  <script src="js/lib/tube-ux.js?v=e43faa3ee4"></script>
+  <script src="js/lib/tubes.js?v=e43faa3ee4"></script>
+  <script src="js/lib/workbenches.js?v=e43faa3ee4"></script>
+  <script src="js/lib/workflows.js?v=e43faa3ee4"></script>
+  <script src="js/lib/xook-pipeline.js?v=e43faa3ee4"></script>
+  <script src="js/ui.js?v=e43faa3ee4"></script>
+  <script src="js/icons.js?v=e43faa3ee4"></script>
+  <script src="js/ads.js?v=e43faa3ee4"></script>
+  <script src="js/store.js?v=e43faa3ee4"></script>
+  <script src="js/tools-manifest.js?v=e43faa3ee4"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/tools/protein-mw.js?v=bde419fa3a"></script>
+  <script src="js/lib/solution-calc.js?v=e43faa3ee4"></script>
+  <script src="js/tools/protein-mw.js?v=e43faa3ee4"></script>
 
-  <script src="js/app.js?v=bde419fa3a"></script>
+  <script src="js/app.js?v=e43faa3ee4"></script>
 </body>
 </html>

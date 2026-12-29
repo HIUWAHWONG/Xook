@@ -380,6 +380,86 @@
     return finish({ primary, rows, table, steps, formula, alerts, benchNotes: notes.filter(Boolean) });
   }
 
+  // ---------- 9. primer / oligo resuspension and concentration ----------
+  const NT_MW = 309;        // average mass of one DNA nucleotide in a single strand, g/mol (an approximation)
+  const OD_UG = 33;         // ug of single-stranded DNA per A260 unit, the usual rule of thumb
+
+  function primerResuspension(v) {
+    const mode = v.mode === "a260" ? "a260" : "resuspend";
+    const mw = pos(v.mw) ? v.mw : (pos(v.length) ? v.length * NT_MW : NaN);
+    const notes = [
+      "Spin the tube for 30 seconds before opening: the dried oligo is an almost invisible film on the wall or cap.",
+      "TE (10 mM Tris, 0.1 mM EDTA, pH 8.0) keeps oligos longer than water in the freezer, because it buffers the pH and chelates metal ions; use water if EDTA would interfere with your assay.",
+      "Let it sit for a few minutes, then vortex and spin briefly so the stock is fully dissolved and mixed before you pipette from it.",
+      "Make a 100 \u00b5M stock, then a 10 \u00b5M working aliquot, and keep the stock at -20 \u00b0C so it goes through fewer freeze-thaw cycles.",
+      "Label the tube with the name, concentration, diluent and date, and check the nmol figure on the tube against your order sheet.",
+    ];
+    if (mode === "a260") {
+      if (!pos(v.a260)) return need("the A260 reading");
+      if (!pos(mw)) return need("the oligo length or molecular weight");
+      const dil = pos(v.dil) ? v.dil : 1;
+      const ugMl = v.a260 * dil * OD_UG;
+      const uM = ugMl * 1000 / mw;
+      const alerts = [];
+      if (v.a260 > 1.5) alerts.push("A260 above about 1.5 is outside the linear range of most spectrophotometers: dilute the sample and read again.");
+      if (v.a260 < 0.05) alerts.push("A260 below about 0.05 is mostly noise: use a more concentrated sample.");
+      return finish({
+        primary: { label: "Oligo concentration", value: trim(uM, uM < 10 ? 2 : 1) + " \u00b5M" },
+        rows: [["Mass concentration", trim(ugMl, 1) + " \u00b5g/mL"], ["Molecular weight used", trim(mw, 0) + " g/mol"]],
+        formula: "ug/mL = A260 x dilution x " + OD_UG + "; uM = ug/mL x 1000 / MW = " + trim(ugMl, 2) + " x 1000 / " + trim(mw, 0),
+        alerts, benchNotes: notes.slice(0, 1).concat(["A260 of 1 is about 33 \u00b5g/mL of single-stranded DNA only as a rule of thumb. The true value depends on base composition, so use the extinction coefficient from your synthesis sheet for anything that needs accuracy."]).concat(notes.slice(3)),
+      });
+    }
+    if (!pos(v.amount)) return need("the amount on the tube");
+    if (!pos(v.stock)) return need("the stock concentration");
+    let nmol = v.amount, how = "nmol on the tube";
+    if (v.unit === "ug") { if (!pos(mw)) return need("the oligo length or molecular weight"); nmol = v.amount * 1000 / mw; how = trim(v.amount, 2) + " \u00b5g at " + trim(mw, 0) + " g/mol"; }
+    if (v.unit === "od") { if (!pos(mw)) return need("the oligo length or molecular weight"); nmol = v.amount * OD_UG * 1000 / mw; how = trim(v.amount, 2) + " OD260 units at " + trim(mw, 0) + " g/mol"; }
+    const ul = nmol / v.stock * 1000;
+    const rows = [["Amount", trim(nmol, 1) + " nmol" + (v.unit === "nmol" ? "" : " (" + how + ")")], ["Stock concentration", trim(v.stock, 1) + " \u00b5M"]];
+    const alerts = [];
+    if (ul < 20) alerts.push("The diluent volume is under 20 \u00b5L: that is hard to pipette accurately; choose a lower stock concentration.");
+    if (pos(v.work) && pos(v.workVol)) {
+      if (v.work >= v.stock) alerts.push({ level: "err", text: "The working concentration must be lower than the stock." });
+      else {
+        const take = v.work * v.workVol / v.stock;
+        rows.push(["Working " + trim(v.work, 1) + " \u00b5M x " + trim(v.workVol, 0) + " \u00b5L", trim(take, 1) + " \u00b5L stock + " + trim(v.workVol - take, 1) + " \u00b5L diluent"]);
+      }
+    }
+    return finish({
+      primary: { label: "Add to the tube", value: fmtVol(ul / 1000) + " of " + (v.diluent === "water" ? "nuclease-free water" : "TE buffer (pH 8.0)") },
+      rows, formula: "Volume (uL) = nmol / concentration (uM) x 1000 = " + trim(nmol, 2) + " / " + trim(v.stock, 2) + " x 1000 = " + trim(ul, 1) + " uL",
+      alerts, benchNotes: notes,
+    });
+  }
+
+  // ---------- 10. A280 protein concentration ----------
+  function a280(v) {
+    if (!pos(v.a280)) return need("the A280 reading");
+    const path = pos(v.path) ? v.path : 1, dil = pos(v.dil) ? v.dil : 1;
+    let eps = NaN, label = "";
+    if (v.source === "manual") { eps = v.extManual; label = "entered"; }
+    else if (v.source === "cystine") { eps = v.extOx; label = "from sequence, with cystines"; }
+    else { eps = v.extRed; label = "from sequence, reduced"; }
+    if (!pos(eps)) return need("an extinction coefficient (paste a sequence above, or enter one)");
+    if (!pos(v.mw)) return need("a molecular weight (paste a sequence above)");
+    const molar = v.a280 * dil / (eps * path);
+    const mgMl = molar * v.mw;
+    const alerts = [];
+    if (v.a280 > 1.5) alerts.push("A280 above about 1.5 is outside the linear range of most spectrophotometers: dilute the sample and read again.");
+    if (v.a280 < 0.05) alerts.push("A280 below about 0.05 is mostly noise: use a more concentrated sample or a longer path length.");
+    return finish({
+      primary: { label: "Protein concentration", value: trim(mgMl, mgMl < 1 ? 3 : 2) + " mg/mL" },
+      rows: [["Molar concentration", trim(molar * 1e6, 2) + " \u00b5M"], ["Extinction coefficient", trim(eps, 0) + " M^-1 cm^-1 (" + label + ")"], ["Path length", trim(path, 2) + " cm"]],
+      formula: "c (mg/mL) = A280 x dilution / (e x path) x MW = " + trim(v.a280, 3) + " x " + trim(dil, 2) + " / (" + trim(eps, 0) + " x " + trim(path, 2) + ") x " + trim(v.mw, 0),
+      alerts,
+      benchNotes: ["Blank with exactly the buffer the protein is in, and read after the lamp has warmed up.",
+        "Nucleic acid absorbs at 280 nm too: a 260/280 ratio well above 0.6 for a protein usually means contaminating DNA or RNA is inflating the number.",
+        "The coefficient is calculated from the sequence alone (tryptophan, tyrosine, cystine); it ignores modifications, bound cofactors and folding, so a measured coefficient is better when you have one.",
+        "Stay in the linear range, roughly 0.1 to 1.0 absorbance units, by diluting and multiplying back."],
+    });
+  }
+
   // ---------- the shared form engine (browser only) ----------
   /*
    * mount(root, cfg): cfg.fields is a list of
@@ -429,6 +509,6 @@
   }
 
   XK.solcalc = { OVERAGE, WARM_CLOSING, fmtVol, fmtMass, BASE_MEDIA, FREEZE_PRESETS, COCKTAIL_X, ANTIBIOTICS, PLATE_ML, LB_TYPES, LB_ANTIBIOTICS, DETERGENTS,
-    completeMedia, freezing, ripa, pfa, facs, antibiotic, lbAgar, detergent, mount };
+    completeMedia, freezing, ripa, pfa, facs, antibiotic, lbAgar, detergent, primerResuspension, a280, NT_MW, OD_UG, mount };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.solcalc;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.26.0 (2026-12-29)
+
+- [Primer Resuspension Calculator](#/primer-resuspension) turns the nmol on a tube into the TE or water volume for a 100 &micro;M stock, with working dilutions and oligo concentration from A260; the [A280 Protein Concentration Calculator](#/protein-mw) and a Cell Culture Split Ratio and plate-format Seeding Calculator in [Cells](#/cells) arrive with it, plus new 10% sodium deoxycholate and IP lysis buffer recipes and expanded RIPA, Ponceau S, Coomassie, transfer and running buffer, and freezing protocol pages with Bench Notes.
+
 ## 7.25.0 (2026-12-29)
 
 - [Eight working-solution calculators](#/complete-media) cover complete cell culture medium (with the volume to remove from the bottle first), [freezing medium](#/freezing-medium), [RIPA lysis buffer](#/ripa-lysis), [4% PFA fixative](#/pfa-fixative), [FACS staining buffer](#/facs-buffer), [antibiotic working dilutions](#/antibiotic-working), [LB agar plates](#/lb-agar-plates) and [viscous detergent stocks](#/detergent-stock), each with a +10% Pipetting Overage switch and a Bench Notes &amp; Friendly Reminders card under the result.

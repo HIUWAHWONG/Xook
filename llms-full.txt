@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-87 tools, 40 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
+88 tools, 42 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
 
 # Tools
 
@@ -207,7 +207,7 @@ A: Divide the volume by the dilution: 5 µL of antibody in 5 mL, or 10 µL in 10
 Q: How do I calculate 1:500 and 1:2000 antibody dilutions?
 A: For 1:500 add 10 µL per 5 mL (20 µL per 10 mL); for 1:2000 add 2.5 µL per 5 mL (5 µL per 10 mL). To test both, make the 1:500 first and then dilute it serially: mixing 5 mL of 1:500 with 5 mL of buffer gives 1:1000, and 5 mL of that with 5 mL of buffer gives 1:2000. Each 1:2 step halves the concentration, and the whole series costs only the first 10 µL of antibody. The calculator above does the same arithmetic for any volume or stock concentration.
 
-Diluting an antibody: Common dilution cheat sheet Volume of antibody to add to the blocking buffer (V = total volume ÷ dilution). Dilution In 5 mL In 10 mL In 20 mL 1:200 25 µL 50 µL 100 µL 1:500 10 µL 20 µL 40 µL 1:1000 5 µL 10 µL 20 µL 1:2000 2.5 µL 5 µL 10 µL 1:5000 1 µL 2 µL 4 µL The antibody is counted as part of the total volume: at these ratios the buffer is within 0.5% of the total, so adding the antibody to the full volume of buffer makes no practical difference. Start from the datasheet, then titrate A recommended dilution is a range, not a value, and it is application-specific: the same antibody is commonly 1:1000 for western blot, 1:200 for immunofluorescence and 1:50 for IHC on fixed tissue. What works on one lysate at one exposure does not transfer unchanged to another. Titrate in threefold steps around the recommendation — 1:300, 1:1000, 1:3000 — rather than twofold, which rarely separates them. Too much antibody looks like failure. High background, non-specific bands and a weak apparent signal are symptoms of excess primary, not of too little. Work in µg/mL where you can. At a 1 mg/mL stock, 1:1000 is 1 µg/mL; a new lot at 0.4 mg/mL at the same dilution gives 2.5 times less antibody and a blot that suddenly stops working. Keep every volume above 1 µL — make an intermediate dilution rather than trusting the pipette — and do not freeze-thaw a working dilution. For the loading side of a blot see BCA / Bradford & WB loading; for a plain stock dilution, the C_1V_1 calculator.
+Western blot antibody dilution, diluent and IP amounts: Western blot antibody dilution at a glance A 1:1000 dilution means 1 part antibody in 1000 parts total. The volume of antibody is the final volume divided by the dilution factor. The calculator does it for any ratio, and these are the usual cases: Dilution Into 5 mL diluent Into 10 mL diluent 1:500 10 µL 20 µL 1:1000 5 µL 10 µL 1:2000 2.5 µL 5 µL 1:5000 1 µL 2 µL 1:10,000 0.5 µL 1 µL Below about 2 µL it is more accurate to make a larger volume or an intermediate dilution. Start with the supplier's recommended dilution, and optimise from there with a titration. Antibody diluent recipes: 5% BSA vs 5% milk in TBST Diluent Recipe (50 mL) Good for Avoid for 5% BSA in TBST 2.5 g BSA in 50 mL TBST Phospho-specific antibodies, many primary antibodies, low background Nothing in particular; it costs more 5% non-fat milk in TBST 2.5 g milk powder in 50 mL TBST Routine total-protein blots, cheap and effective blocking Phospho-proteins (casein is a phosphoprotein), biotin-streptavidin detection Dissolve BSA or milk slowly in TBST, filter milk through a coarse filter if it is gritty, and make fresh solutions, or store at 4 °C for a few days. If you reuse a primary antibody dilution, a little sodium azide (0.02%) keeps it from growing things, but never use azide with HRP-conjugated antibodies, as it inhibits the enzyme. How much antibody to use for IP (immunoprecipitation) As a starting point, use 1–5 µg of antibody per 500 µg to 1 mg of total lysate, with about 20–30 µL of a 50% slurry of protein A/G beads. A larger amount of antibody does not always give more pulldown and can raise the background. Titrate it, include an isotype-matched IgG control, and always keep an input sample. Lysate Antibody (starting point) Beads (50% slurry) 500 µg 1–2.5 µg 20 µL 1 mg 2–5 µg 30 µL These figures are typical starting points. For your own antibody, the supplier's datasheet and a pilot titration are the best guide. Bench Notes & Friendly Reminders Spin the antibody vial for a few seconds before opening it, so no droplets are lost on the cap. Mix the antibody into the diluent by gentle inversion, not vigorous vortexing, which can damage antibodies. Use BSA instead of milk for phospho-specific antibodies, and skip azide for HRP-conjugated ones. Pipetting under 2 µL is imprecise: make a bigger volume or an intermediate dilution. Double-check your pipette volume setting before dispensing. Wishing you clean results and a smooth day at the bench! Common dilution cheat sheet Volume of antibody to add to the blocking buffer (V = total volume ÷ dilution). Dilution In 5 mL In 10 mL In 20 mL 1:200 25 µL 50 µL 100 µL 1:500 10 µL 20 µL 40 µL 1:1000 5 µL 10 µL 20 µL 1:2000 2.5 µL 5 µL 10 µL 1:5000 1 µL 2 µL 4 µL The antibody is counted as part of the total volume: at these ratios the buffer is within 0.5% of the total, so adding the antibody to the full volume of buffer makes no practical difference. Start from the datasheet, then titrate A recommended dilution is a range, not a value, and it is application-specific: the same antibody is commonly 1:1000 for western blot, 1:200 for immunofluorescence and 1:50 for IHC on fixed tissue. What works on one lysate at one exposure does not transfer unchanged to another. Titrate in threefold steps around the recommendation — 1:300, 1:1000, 1:3000 — rather than twofold, which rarely separates them. Too much antibody looks like failure. High background, non-specific bands and a weak apparent signal are symptoms of excess primary, not of too little. Work in µg/mL where you can. At a 1 mg/mL stock, 1:1000 is 1 µg/mL; a new lot at 0.4 mg/mL at the same dilution gives 2.5 times less antibody and a blot that suddenly stops working. Keep every volume above 1 µL — make an intermediate dilution rather than trusting the pipette — and do not freeze-thaw a working dilution. For the loading side of a blot see BCA / Bradford & WB loading; for a plain stock dilution, the C_1V_1 calculator.
 
 ## Automated liquid handler simulator
 
@@ -422,7 +422,7 @@ Used for: hemocytometer haemocytometer trypan blue viability cell density seedin
 Q: How many cells should I count?
 A: Aim for 20–200 cells per large square across at least four squares; outside that range the count is unreliable.
 
-Counting and seeding: Counting the four corner 1 mm × 1 mm squares, each holding 0.1 mm³ = 10^−4 mL: Cells/mL = (live cells counted ÷ squares counted) × dilution factor × 10^4. Aim for 20–200 cells per square. Below that the count is mostly scatter; above it they overlap and are undercounted. The tool says so when your count falls outside. Seeding densities Vessel Growth area Medium Seed for 24–48 h 96-well 0.32 cm² 100–200 µL 0.5–2.0 × 10^4 24-well 1.9 cm² 0.5–1.0 mL 0.5–1.0 × 10^5 6-well 9.6 cm² 2.0–3.0 mL 2.5–5.0 × 10^5 T-75 flask 75 cm² 10–15 mL 1.5–3.0 × 10^6 Make one master suspension. Dilute the stock into a single tube holding the whole volume you need, invert to mix, then dispense. Diluting well by well gives you well-to-well variation that looks like biology. Plates also dry fastest at the edges: for anything quantitative, fill the outer wells with medium or PBS and leave them out of the analysis. Worked example Known: 200 live and 20 dead cells over 4 large squares at a 1 : 2 trypan blue dilution; seed 24 wells at 50,000 cells in 0.5 mL, with 10% extra.Step 1: live cells/mL = 200 ÷ 4 × 2 × 10^4 = 1.0 × 10^6, and viability = 200 ÷ 220 = 90.9%.Step 2: cells needed = 50,000 × 24 × 1.10 = 1.32 × 10^6. Take 1.32 mL of suspension and add 11.9 mL of medium (13.2 mL at 100,000 cells/mL), then dispense 500 µL per well. Load this example into the calculator →
+Cell seeding density, split ratios and counting: Cell seeding calculator: plating density by plate format Choose a plate format and the tool fills in a typical density and volume that you can edit. These are common starting values for adherent cell lines, not a rule: the right density depends on the cell line, its growth rate and how long the experiment runs. Plate Cells per well (typical) Medium per well 6-well 2.5 × 10^5 2 mL 12-well 1.2 × 10^5 1 mL 24-well 5 × 10^4 0.5 mL 96-well 1 × 10^4 0.1 mL Cell culture split ratio calculator (1:2 to 1:20) A split of 1:N means that one part of the resuspended cells is brought up to N parts with fresh medium. The suspension volume is the final volume divided by N: a 1:5 split into a T-75 flask with 12 mL needs 2.4 mL of suspension and 9.6 mL of medium. A 1:10 split of the same flask takes 1.2 mL, and 1:20 takes 0.6 mL. Pick the ratio by how fast the line grows and when you next want to passage it: a 1:3 to 1:5 split gives confluent cells again in 2–3 days for fast lines, and a 1:10 to 1:20 split gives you a weekend. Bench Notes & Friendly Reminders Resuspend the cells thoroughly before taking any volume. Clumps give uneven wells and flasks. Keep the extra volume the calculator adds: pipetting multiple wells always loses a little to the tip. Seed a bit lower than you think for long experiments, since cells will keep dividing. Gently rock the plate in a cross pattern after seeding and let it sit a few minutes before the incubator, to avoid the cells piling up at the well edges. Double-check your pipette volume setting before dispensing. Wishing you clean results and a smooth day at the bench! Counting the four corner 1 mm × 1 mm squares, each holding 0.1 mm³ = 10^−4 mL: Cells/mL = (live cells counted ÷ squares counted) × dilution factor × 10^4. Aim for 20–200 cells per square. Below that the count is mostly scatter; above it they overlap and are undercounted. The tool says so when your count falls outside. Seeding densities Vessel Growth area Medium Seed for 24–48 h 96-well 0.32 cm² 100–200 µL 0.5–2.0 × 10^4 24-well 1.9 cm² 0.5–1.0 mL 0.5–1.0 × 10^5 6-well 9.6 cm² 2.0–3.0 mL 2.5–5.0 × 10^5 T-75 flask 75 cm² 10–15 mL 1.5–3.0 × 10^6 Make one master suspension. Dilute the stock into a single tube holding the whole volume you need, invert to mix, then dispense. Diluting well by well gives you well-to-well variation that looks like biology. Plates also dry fastest at the edges: for anything quantitative, fill the outer wells with medium or PBS and leave them out of the analysis. Worked example Known: 200 live and 20 dead cells over 4 large squares at a 1 : 2 trypan blue dilution; seed 24 wells at 50,000 cells in 0.5 mL, with 10% extra.Step 1: live cells/mL = 200 ÷ 4 × 2 × 10^4 = 1.0 × 10^6, and viability = 200 ÷ 220 = 90.9%.Step 2: cells needed = 50,000 × 24 × 1.10 = 1.32 × 10^6. Take 1.32 mL of suspension and add 11.9 mL of medium (13.2 mL at 100,000 cells/mL), then dispense 500 µL per well. Load this example into the calculator →
 
 ## Centrifuge speed
 
@@ -1195,7 +1195,7 @@ A: See the flow panel spillover estimator.
 
 At the bench: You stained a cell line for a surface marker with a matched negative control and exported the median fluorescence of both populations from your flow cytometry analysis software. Entering the two medians and the SD of the negative gives a staining index, which lets you compare the stain between experiments run on different days or with different antibody lots.
 
-Comparing stains across experiments: Why staining index and not fold change A bare MFI ratio depends on the PMT voltage, the laser and the day. The staining index divides the separation by the negative population's own spread, (MFI_pos − MFI_neg) ÷ (2 × SD_neg), which is why it travels between instruments and settings in a way a fold change does not. Index under 1 means the populations overlap and the marker is not resolvable as set up; 1 to 3 is weak but usable for a bright population and marginal for a rare one; above 3 separates cleanly. Use the same negative control throughout. Unstained, isotype and FMO give three different numbers, and only FMO accounts for spillover from the other channels. Use a robust SD if your software offers one. A long tail from debris inflates the ordinary SD and makes a good stain look mediocre. Counting beads Absolute counts rest on the bead events, so their Poisson error goes straight into the concentration: at 100 beads that is 10% before anything else. Collect at least 1,000, and vortex the bead stock thoroughly — they settle, and a lot-specific concentration from the datasheet is not optional. For the tube's own cell density see cell count & seeding.
+How to calculate MFI and stain index: How to calculate MFI and stain index Median fluorescence intensity (MFI) summarises a whole population as one number: the fluorescence in the middle of the stained cells, read from the gated population in your acquisition or analysis software. To compare two samples, report the fold change of MFI, which is MFI of the sample divided by MFI of the control (unstained, isotype or fluorescence-minus-one control). The stain index puts the separation in the context of the background spread: Stain index = (MFI_positive − MFI_negative) ÷ (2 × SD_negative) A higher stain index means the positive population is better separated from the negative one. It helps when you titrate antibodies or compare fluorochromes, since the best concentration is the one with the highest stain index, not necessarily the brightest signal. Enter the MFI of the positive and negative populations and the standard deviation of the negative, and the calculator does the rest. Median MFI or geometric mean MFI? Median MFI is the safe default. It is robust to outliers and to skewed distributions, it does not care about negative values (common after compensation), and it is what most journals and instrument software report. Geometric mean MFI is useful for roughly log-normal data on a log scale, where it is the mean of the log values. It breaks down when compensated data contain zero or negative events, so check that first. The arithmetic mean of a log-scaled population is dominated by a few bright events and is rarely the right choice. Whichever you use, say which one in your methods and use the same one for every sample in the comparison. Bench Notes & Friendly Reminders Report median MFI unless you have a reason to use the geometric mean, and say in your methods which one you used. Always compare MFI between samples acquired with the same instrument settings, voltages and compensation, on the same day if possible. Gate on live single cells before reading MFI, and keep an unstained and an FMO control from the same experiment for the negative reference. MFI in arbitrary units is not comparable between instruments or between fluorochromes; for that, calibrate with beads. Double-check your pipette volume setting before dispensing. Wishing you clean results and a smooth day at the bench! Why staining index and not fold change A bare MFI ratio depends on the PMT voltage, the laser and the day. The staining index divides the separation by the negative population's own spread, (MFI_pos − MFI_neg) ÷ (2 × SD_neg), which is why it travels between instruments and settings in a way a fold change does not. Index under 1 means the populations overlap and the marker is not resolvable as set up; 1 to 3 is weak but usable for a bright population and marginal for a rare one; above 3 separates cleanly. Use the same negative control throughout. Unstained, isotype and FMO give three different numbers, and only FMO accounts for spillover from the other channels. Use a robust SD if your software offers one. A long tail from debris inflates the ordinary SD and makes a good stain look mediocre. Counting beads Absolute counts rest on the bead events, so their Poisson error goes straight into the concentration: at 100 beads that is 10% before anything else. Collect at least 1,000, and vortex the bead stock thoroughly — they settle, and a lot-specific concentration from the datasheet is not optional. For the tube's own cell density see cell count & seeding.
 
 ## Molecular weight
 
@@ -1615,6 +1615,31 @@ A: It uses the same nearest-neighbour parameters, so it will flag the same struc
 
 Checking primers before you order: The ΔG figures worth knowing More negative is more stable, and so more trouble. The thresholds most design tools use: Self- or cross-dimer ΔG more negative than about −9 kcal/mol — redesign. A 3′-end dimer more negative than about −5 kcal/mol — redesign even if the overall ΔG looks fine. A structure pairing the 3′ ends is extendable, so the polymerase makes primer-dimer in preference to product, from the first cycle. Hairpin ΔG more negative than about −3 kcal/mol, or one melting near the annealing temperature, takes primer out of circulation at exactly the wrong moment. The symptom on a gel A bright band under about 100 bp with little or no product, present in the no-template control, is primer-dimer rather than a small amplicon. Dropping primer to 0.1–0.2 µM, raising the annealing temperature or using a hot-start polymerase all help — but none of them fixes a 3′-complementary pair, which has to be redesigned. Check T_m and GC in primer & oligo, or design a fresh pair with the primer designer.
 
+## Primer resuspension calculator
+
+URL: https://xook.uk/primer-resuspension
+Category: Cloning & Sequences
+
+How much TE or water to add to a dried primer for a 100 µM stock, plus oligo concentration from an A260 reading.
+
+How it is calculated: Volume (µL) = amount (nmol) ÷ concentration (µM) × 1000. A tube of 25 nmol made up to 100 µM takes 250 µL; 10 nmol takes 100 µL. If the order sheet gives micrograms or OD_260 units, they are converted to nmol using the molecular weight, which defaults to about 309 g/mol per nucleotide, and 33 µg per OD_260 unit for single-stranded DNA. To measure an oligo instead, the concentration in µg/mL is A_260 × dilution × 33, and in µM it is that figure × 1000 ÷ MW. These are averages for single-stranded DNA; for an accurate value use the extinction coefficient and molecular weight from your synthesis sheet.
+
+Used for: primer resuspension calculator oligo concentration calculator nmol 100 um stock te buffer water lyophilized oligo a260 od260 working dilution 10 um
+
+Q: How much TE do I add to a 25 nmol primer for a 100 µM stock?
+A: 250 µL. The arithmetic is nmol ÷ µM × 1000, so 25 ÷ 100 × 1000 = 250 µL. For a 10 nmol tube add 100 µL, and for 50 nmol add 500 µL.
+
+Q: TE or water for resuspending primers?
+A: TE (10 mM Tris, 0.1 mM EDTA, pH 8.0) is the usual choice for stocks stored in the freezer because it protects against acid hydrolysis and nuclease activity. Nuclease-free water is fine for short-term use and for applications where EDTA matters, such as some enzymatic reactions at low magnesium.
+
+Q: How do I make a 10 µM working primer from a 100 µM stock?
+A: Dilute 1:10: for 100 µL, take 10 µL of the stock and add 90 µL of water or TE. Enter the working concentration and volume above and the calculator gives the numbers.
+
+Q: How do I calculate oligo concentration from A260?
+A: Multiply the reading by the dilution factor and by about 33 µg/mL per absorbance unit for single-stranded DNA, then convert to µM with the molecular weight. This is an approximation; the extinction coefficient on your synthesis sheet is more accurate.
+
+Resuspending primers and measuring oligo concentration: Why a stock concentration Primers and oligos arrive as a dry film on the wall of a tube, labelled with the amount in nanomoles. The standard practice is to resuspend each one to a round stock concentration, usually 100 µM, so the tube can be diluted the same way each time: 1 µL of a 10 µM working stock in a 20 µL PCR gives 0.5 µM, and 1 µL of a 100 µM stock in 50 µL gives 2 µM. The calculator turns the amount on the tube into the exact volume of diluent. Enter nanomoles, micrograms or OD_260 units, set the stock concentration, and read off the volume. Protocol Centrifuge the tube for 30 seconds at maximum speed, since the dried oligo is nearly invisible and clings to the cap. Add the calculated volume of TE buffer (pH 8.0) or nuclease-free water directly to the bottom of the tube. Let it stand for a few minutes, then vortex well and spin down. Heating to 55 °C for a few minutes helps long or GC-rich oligos dissolve. Check that the liquid is clear. Keep the stock at −20 °C and make a working aliquot at 10 µM for daily use. Label the tube with the name, concentration, diluent and date. Measuring concentration from absorbance If you doubt the yield, dilute a small amount of the stock (for example 1:100), read it at 260 nm, and enter the reading and the dilution. A reading of 1 is about 33 µg/mL for single-stranded DNA, and the calculator turns it into µM using the length or molecular weight. Keep the reading between about 0.05 and 1.5. Primers that were quantified by the manufacturer are usually accurate to within 10–20%, so measuring is mostly a check on very important oligos. Troubleshooting PCR is weak or fails with a new primer: check the volume you added, the primer design and the annealing temperature before you blame the primer. Different primers give different yields: make sure each was resuspended to the same concentration, using its own nmol figure. Primer stock looks cloudy: it may not have dissolved. Warm it, vortex and spin. Freeze-thaw damage: keep a working stock for everyday use and leave the 100 µM stock frozen. The molecular weight of an oligo depends on its sequence and any modifications. This tool's default of about 309 g/mol per nucleotide is only an average, so modified oligos, dyes and quenchers should use the value on the order sheet.
+
 ## Protein assay & Western loading
 
 URL: https://xook.uk/protein-wb
@@ -1642,11 +1667,11 @@ Loading a western blot evenly: The standard curve decides everything downstream 
 URL: https://xook.uk/protein-mw
 Category: Proteins, Assays & Plots
 
-Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.
+Calculate protein molecular weight (kDa), pI and A280 extinction coefficient, then turn an A280 reading into a protein concentration.
 
 How it is calculated: Molecular weight is the sum of the average residue masses plus one water for the finished chain, using the IUPAC amino-acid weights that ExPASy ProtParam uses. The average water is 18.0153 — the monoisotopic 18.0106 would be wrong here, and over a few hundred peptide bonds the two differ by most of a dalton. The isoelectric point is the pH at which the net charge is zero, found by bisection over the Bjellqvist pKa values — the same set ProtParam uses, including the shift each terminus takes depending on which residue it is. That last part is what most calculators leave out, and it is why their pI can differ from ProtParam's by a few tenths. The extinction coefficient at 280 nm follows Pace et al. (1995): 5500 M^-1cm^-1 per tryptophan, 1490 per tyrosine, and 125 per cystine for the oxidised figure. Checked against Biopython in the test suite: molecular weight to within 0.05 Da, pI and both extinction coefficients exactly.
 
-Used for: protein molecular weight kda isoelectric point pi extinction coefficient a280 amino acid
+Used for: protein molecular weight kda isoelectric point pi extinction coefficient a280 amino acid a280 protein concentration calculator absorbance 280 nm mg/ml beer lambert nanodrop
 
 Q: Does this agree with ExPASy ProtParam?
 A: That is the point of the pKa set and the mass table it uses, and the figures are checked against Biopython on every push. If you see a difference, check that you pasted the mature chain rather than the precursor, and that any signal peptide or tag is included or excluded the same way in both.
@@ -1657,7 +1682,7 @@ A: Theoretical pI uses free-amino-acid pKa values and ignores folding, post-tran
 Q: Can I use A280 if my protein has no Trp or Tyr?
 A: No — the extinction coefficient is near zero. Use a BCA or Bradford assay instead.
 
-Quantifying a protein by A280: The extinction coefficient comes from three residues ε_280 = n_W × 5500 + n_Y × 1490, plus 125 per disulfide. A protein with no tryptophan and no tyrosine cannot be quantified by A280 at all; one with no tryptophan carries a much larger error, so treat it as an estimate and use a colorimetric assay instead. A280 counts anything aromatic. Nucleic acid contamination inflates it badly — check A260/A280, which should be around 0.57 for pure protein. Use the reduced value unless you know the disulfides form. The difference is small but systematic. Theoretical pI assumes a fully unfolded chain with standard pKa values. Real proteins routinely run 1–2 units away on an IEF gel because buried residues titrate differently. Use it to choose a starting buffer, not as a measurement. Buffer at least one unit from the pI for anything you need to keep soluble — solubility is at its minimum there. For the assay-based route and loading a gel, see BCA / Bradford & WB loading; for a molar extinction used in kinetics, enzyme kinetics.
+Calculating protein concentration from A280: A280 protein concentration calculator Proteins that contain tryptophan and tyrosine absorb ultraviolet light at 280 nm, so the absorbance of a pure protein gives its concentration through the Beer-Lambert law: A = ε × c × l. Rearranged, the molar concentration is A ÷ (ε × path length), and the mass concentration is that multiplied by the molecular weight. Paste the sequence above, and the tool calculates the molecular weight and the extinction coefficient; then enter the reading, the path length (1 cm for a standard cuvette) and any dilution. For example, a 26.9 kDa protein with ε = 21,890 M^−1cm^−1 and A_280 = 0.5 in a 1 cm cuvette is 0.5 ÷ 21,890 = 22.8 µM, or about 0.61 mg/mL. Keep the reading between roughly 0.1 and 1.0 for accuracy. The method needs a pure protein: nucleic acid and many buffer components also absorb near 280 nm, so use the same buffer for the blank. If the sequence has no tryptophan or tyrosine, A_280 cannot be used at all. Bench Notes & Friendly Reminders Blank with exactly the buffer your protein is in, including any imidazole or detergent, which can absorb at 280 nm. A 260/280 ratio well above about 0.6 suggests nucleic acid contamination is inflating the number. Use a measured extinction coefficient if you have one; the one from sequence ignores modifications and folding. Mix the sample thoroughly before reading, and clean the pedestal or cuvette between samples. Double-check your pipette volume setting before dispensing. Wishing you clean results and a smooth day at the bench! The extinction coefficient comes from three residues ε_280 = n_W × 5500 + n_Y × 1490, plus 125 per disulfide. A protein with no tryptophan and no tyrosine cannot be quantified by A280 at all; one with no tryptophan carries a much larger error, so treat it as an estimate and use a colorimetric assay instead. A280 counts anything aromatic. Nucleic acid contamination inflates it badly — check A260/A280, which should be around 0.57 for pure protein. Use the reduced value unless you know the disulfides form. The difference is small but systematic. Theoretical pI assumes a fully unfolded chain with standard pKa values. Real proteins routinely run 1–2 units away on an IEF gel because buried residues titrate differently. Use it to choose a starting buffer, not as a measurement. Buffer at least one unit from the pI for anything you need to keep soluble — solubility is at its minimum there. For the assay-based route and loading a gel, see BCA / Bradford & WB loading; for a molar extinction used in kinetics, enzyme kinetics.
 
 ## qPCR fold change & efficiency
 
@@ -2565,11 +2590,11 @@ Pitfalls:
 - Borate inhibits ligation and many enzymes. Use TAE for anything you intend to cut out of the gel and clone.
 - Boric acid is a reproductive toxin. Weigh it in a hood and keep the powder off the bench.
 
-## RIPA Lysis Buffer Recipe
+## RIPA Lysis Buffer Recipe (1X and 10X) and Cell Lysis Protocol
 
 URL: https://xook.uk/ripa-lysis-buffer-recipe
 
-Complete 1X RIPA lysis buffer formulation plus instant 100X protease/phosphatase inhibitor dilution calculator.
+RIPA buffer recipe in 1X and 10X, with cell lysis protocols for adherent cells, suspension cells and tissue, and a comparison with IP and SDS lysis buffers.
 
 Quantities (100 mL | 500 mL | 1 L):
 - 1M Tris-HCl pH 8.0 | 5 mL | 25 mL | 50 mL
@@ -2787,11 +2812,11 @@ Pitfalls:
 - Repeated freeze-thaw kills the activity. Single-use aliquots are the difference between a 3 minute lift and a 15 minute one.
 - EDTA alone will lift some lines. For anything where surface epitopes matter, try EDTA on its own before reaching for trypsin.
 
-## Cell Freezing Medium (10% DMSO) Recipe
+## Freezing Cells Protocol with DMSO and Cell Freezing Medium (10% DMSO) Recipe
 
 URL: https://xook.uk/freezing-medium-10-dmso-recipe
 
-How to make cryopreservation medium with 10% DMSO: volumes for 100 mL, 500 mL and 1 L, the cooling rate that matters, and why DMSO goes in cold.
+Step-by-step cryopreservation protocol for freezing cells with 10% DMSO: freezing medium recipe, slow cooling at -1 degree C per minute and rapid 37 degree C thawing.
 
 Quantities (100 mL | 500 mL | 1 L):
 - DMSO (cell-culture grade) | 10 mL | 50 mL | 100 mL
@@ -2852,11 +2877,11 @@ Pitfalls:
 - D not L for long cultures. Cells secrete proteases that degrade poly-L-lysine over days; the D isomer is not a substrate.
 - Coated plates keep about two weeks at 4 °C, wrapped. Dried-on coating that has gone cloudy should be discarded.
 
-## Coomassie R-250 Gel Stain Recipe
+## Coomassie Blue Staining and Destaining Protocol (R-250 vs G-250)
 
 URL: https://xook.uk/coomassie-brilliant-blue-stain-recipe
 
-How to make Coomassie R-250 staining and destaining solutions: quantities for 100 mL, 500 mL and 1 L, staining times and the sensitivity you can expect.
+Step-by-step Coomassie Brilliant Blue staining and destaining protocol for protein gels, with a comparison table of Coomassie R-250 and colloidal G-250.
 
 Quantities (100 mL | 500 mL | 1 L):
 - Coomassie R-250 | 0.1 g | 0.5 g | 1.0 g
@@ -2875,11 +2900,11 @@ Pitfalls:
 - Methanol and acetic acid fix the gel. Once stained, a band cannot be transferred, so run a separate gel for blotting.
 - Do not microwave the gel in stain. It is fast and it is also a hood full of hot methanol vapour.
 
-## 10X Tris-Glycine-SDS Running Buffer Recipe
+## 10X Running Buffer Western Blot / SDS-PAGE Recipe (Tris-Glycine-SDS)
 
 URL: https://xook.uk/sds-page-running-buffer-10x-recipe
 
-How to make 10X Tris-glycine-SDS running buffer: grams for 100 mL, 500 mL and 1 L, and why it must never be pH-adjusted.
+10X running buffer western blot and SDS-PAGE recipe (Tris-glycine-SDS), with the 1X dilution, and why you must never adjust its pH with HCl.
 
 Quantities (100 mL | 500 mL | 1 L):
 - Tris base | 3.03 g | 15.1 g | 30.3 g
@@ -2898,11 +2923,11 @@ Pitfalls:
 - The 10× concentrate precipitates in the cold. Warm and redissolve before diluting, or the running buffer is short of SDS.
 - Reusing running buffer costs resolution. It is depleted and its pH has shifted; it is cheap enough to make fresh.
 
-## 10X Towbin Transfer Buffer Recipe
+## 10X Towbin Transfer Buffer Recipe (20% Methanol) and Semi-Dry Buffer
 
 URL: https://xook.uk/western-transfer-buffer-10x-recipe
 
-How to make 10X Towbin transfer buffer and the 1X working solution with methanol: quantities for 100 mL, 500 mL and 1 L, and how much methanol for which protein size.
+10X Towbin western transfer buffer recipe with the 1X working dilution in 20% methanol, when to use 10% methanol or add SDS, and a semi-dry transfer buffer.
 
 Quantities (100 mL | 500 mL | 1 L):
 - Tris base | 3.03 g | 15.1 g | 30.3 g
@@ -2921,11 +2946,11 @@ Pitfalls:
 - Do not pH-adjust this either. Same reason as the running buffer.
 - PVDF must be methanol-wetted first and must not be allowed to dry; nitrocellulose needs no activation.
 
-## 0.1% Ponceau S Stain Recipe
+## Ponceau S Staining Solution and Western Blot Protocol
 
 URL: https://xook.uk/ponceau-s-stain-recipe
 
-How to make 0.1% Ponceau S in 5% acetic acid: quantities for 100 mL, 500 mL and 1 L, and how to use it as a loading control before blocking.
+Ponceau S staining solution recipe and western blot protocol: staining time, water clearing, imaging and complete destaining with TBST or NaOH before blocking.
 
 Quantities (100 mL | 500 mL | 1 L):
 - Ponceau S | 0.1 g | 0.5 g | 1.0 g
@@ -3306,6 +3331,58 @@ A: Dissolve 238.3 g IPTG (238.30 g/mol) in water to 1 L, or 2.38 g to 10 mL. Fil
 
 Q: How much 1M IPTG do I add to a culture?
 A: For 0.5 mM induction add 0.5 mL of 1M IPTG per litre; for 1 mM add 1 mL per litre (1:1000 dilution).
+
+## 10% Sodium Deoxycholate Recipe (Stock Solution)
+
+URL: https://xook.uk/sodium-deoxycholate-10-percent-recipe
+
+10% sodium deoxycholate recipe: grams to dissolve for 100 mL, 500 mL or 1 L, dissolution steps, and why to protect from light, never autoclave and keep above pH 7.5.
+
+Quantities (100 mL | 500 mL | 1 L):
+- Sodium deoxycholate | 10 g | 50 g | 100 g
+- Water, to | 100 mL | 500 mL | 1 L
+
+Steps:
+1. Add about 80% of the final volume of water to a bottle with a stir bar, at room temperature.
+2. Weigh the sodium deoxycholate (wear a mask and gloves) and add it slowly while stirring, so it does not clump.
+3. Stir gently until clear. If it is slow, warm briefly to about 37 °C, but do not boil.
+4. Bring to the final volume with water and mix.
+5. Filter through 0.22 µm if you want it sterile. Do not autoclave.
+6. Wrap the bottle in foil, label it and store at room temperature.
+
+Pitfalls:
+- Light. Deoxycholate is light-sensitive and discolours over time. Wrap the bottle in foil or use an amber bottle.
+- Autoclaving. Heat sterilisation degrades it. Filter-sterilise instead.
+- Low pH. Below about pH 7.5 the free acid comes out of solution as a gel or precipitate, and it will not be recoverable by stirring. Keep it in neutral or slightly alkaline water and never add acid to it.
+- The cold. It can crystallise at 4 °C. Store at room temperature, and warm to dissolve if it has crystallised.
+
+## IP Lysis Buffer Recipe (Mild NP-40 Buffer for Co-IP)
+
+URL: https://xook.uk/ip-lysis-buffer-recipe
+
+IP lysis buffer recipe (50 mM Tris pH 7.4, 150 mM NaCl, 1% NP-40, 1 mM EDTA, 10% glycerol) for mammalian cell lysis, with a gentle Co-IP lysis protocol.
+
+Quantities (100 mL | 500 mL | 1 L):
+- 1M Tris-HCl pH 7.4 | 5 mL | 25 mL | 50 mL
+- 5M NaCl | 3 mL | 15 mL | 30 mL
+- NP-40 (or Triton X-100) | 1 mL | 5 mL | 10 mL
+- 0.5M EDTA pH 8.0 | 0.2 mL | 1 mL | 2 mL
+- Glycerol (100%) | 10 mL | 50 mL | 100 mL
+- Water, to | 100 mL | 500 mL | 1 L
+
+Steps:
+1. Add about 60% of the final volume of water to a bottle.
+2. Add the Tris-HCl, NaCl, EDTA and glycerol, and mix. Glycerol is viscous, so pour it slowly or weigh it (1.26 g per mL).
+3. Add the NP-40 or Triton X-100 with a cut tip, rinsing the tip in the buffer, and stir gently to avoid foam.
+4. Bring to the final volume with water and mix.
+5. Store at 4 °C. Add protease and phosphatase inhibitors fresh to the amount you will use.
+6. Keep on ice from the moment cells are lysed.
+
+Pitfalls:
+- Inhibitors do not keep. Add them on the day, to the aliquot you are about to use.
+- Too much salt or detergent can break interactions. If you lose your partner protein, try 100 mM NaCl or 0.5% detergent.
+- Weak extraction of nuclear proteins. Mild buffers leave chromatin-bound proteins behind; use RIPA or sonicate if you need them and can accept some loss of interactions.
+- Glycerol is hard to pipette. Use a cut tip or weigh it, and mix well so the buffer is uniform.
 
 # Reference tables
 

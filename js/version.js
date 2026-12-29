@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.25.0";
+  root.XK.version = "7.26.0";
   root.XK.updates = [
+    {
+      "version": "7.26.0",
+      "date": "2026-12-29",
+      "title": "Primer Resuspension Calculator",
+      "text": "turns the nmol on a tube into the TE or water volume for a 100 µM stock, with working dilutions and oligo concentration from A260; the A280…",
+      "href": "#/primer-resuspension"
+    },
     {
       "version": "7.25.0",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Lab Pass and figure standard",
       "text": "lets a PI sign a Member Pass offline (ECDSA P-256 with a passphrase-protected .xookkey file) and share it by link, e-mail or a printable QR…",
       "href": "#/barplot"
-    },
-    {
-      "version": "7.18.0",
-      "date": "2026-12-27",
-      "title": "Anonymous workflow counter",
-      "text": "counts only fixed event names (such as a Consumables List export or a local .fcs parse) and an optional tool name, with no cookies, IP…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["complete-media","freezing-medium","ripa-lysis","pfa-fixative","facs-buffer","antibiotic-working","lb-agar-plates","detergent-stock","solution-dilution"];
+  root.XK.recentTools = ["primer-resuspension","protein-mw","cells","complete-media","freezing-medium","ripa-lysis","pfa-fixative","facs-buffer","antibiotic-working","lb-agar-plates","detergent-stock"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

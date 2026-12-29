@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-Xook has 87 free browser-based calculators and tools, 15 methodology guides, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+Xook has 88 free browser-based calculators and tools, 15 methodology guides, 42 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
 
 ## Solutions & Cell Culture
 
@@ -59,7 +59,7 @@ Xook has 87 free browser-based calculators and tools, 15 methodology guides, 40 
 - [Plate reader analyzer](https://xook.uk/plate-reader-analyzer): Fit a linear or 4PL standard curve to a 96 or 384-well plate, read samples, flag noisy replicates and cherry-pick wells for the robot.
 - [Plate reader parser](https://xook.uk/plate-reader-parser): Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.
 - [Protein assay & Western loading](https://xook.uk/protein-wb): Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.
-- [Protein MW & pI](https://xook.uk/protein-mw): Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient.
+- [Protein MW & pI](https://xook.uk/protein-mw): Calculate protein molecular weight (kDa), pI and A280 extinction coefficient, then turn an A280 reading into a protein concentration.
 - [qPCR fold change & efficiency](https://xook.uk/qpcr): Calculate relative gene expression fold change (2^-ΔΔCt or Pfaffl) with several reference genes, replicate QC, Welch's t test and a bar plot.
 - [Robot protocol compiler](https://xook.uk/robot-protocol-compiler): Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.
 - [ROC Curve & AUC Analyzer](https://xook.uk/roc-auc): Draws a ROC curve, reports AUC with DeLong confidence interval and the Youden cutoff, and gives a live confusion matrix at any threshold.
@@ -91,6 +91,7 @@ Xook has 87 free browser-based calculators and tools, 15 methodology guides, 40 
 - [Plasmid map maker](https://xook.uk/plasmid-map): Draw publication-ready plasmid maps live, with directional features, scale ticks and SVG, PNG, PDF and GenBank export.
 - [Primer & oligo](https://xook.uk/oligo): Tm, GC content, molecular weight and reverse complement of a DNA oligo.
 - [Primer dimer & hairpin](https://xook.uk/dimer): Check a primer pair for self-dimers, cross-dimers and hairpins, with the binding free energy and where it sits.
+- [Primer resuspension calculator](https://xook.uk/primer-resuspension): How much TE or water to add to a dried primer for a 100 µM stock, plus oligo concentration from an A260 reading.
 - [Restriction digest](https://xook.uk/restriction): Find common restriction enzyme cut sites and predict linear or circular plasmid fragment sizes (bp).
 - [Sanger CRISPR editing analyzer](https://xook.uk/crispr-edit): Estimate CRISPR editing efficiency and frameshift rate from a control and an edited Sanger .ab1 read, locally in your browser.
 - [Sequence alignment plot](https://xook.uk/msa-viewer): Visualize aligned FASTA sequences with color-coded bases, mismatch highlighting, and consensus PNG export.
@@ -138,7 +139,7 @@ Xook has 87 free browser-based calculators and tools, 15 methodology guides, 40 
 - [10% SDS Solution Recipe](https://xook.uk/10-percent-sds-recipe): How to make a 10% w/v SDS stock: grams for 100 mL, 500 mL and 1 L, why it must not be autoclaved, and what to do when it precipitates in the cold.
 - [50X TAE Buffer Recipe](https://xook.uk/50x-tae-recipe): How to make 50X TAE: Tris base, glacial acetic acid and 0.5M EDTA for 100 mL, 500 mL and 1 L, and when to use TAE rather than TBE.
 - [10X TBE Buffer Recipe](https://xook.uk/10x-tbe-recipe): How to make 10X TBE: Tris base, boric acid and EDTA for 100 mL, 500 mL and 1 L, and why the concentrate crystallises on the shelf.
-- [RIPA Lysis Buffer Recipe](https://xook.uk/ripa-lysis-buffer-recipe): Complete 1X RIPA lysis buffer formulation plus instant 100X protease/phosphatase inhibitor dilution calculator.
+- [RIPA Lysis Buffer Recipe (1X and 10X) and Cell Lysis Protocol](https://xook.uk/ripa-lysis-buffer-recipe): RIPA buffer recipe in 1X and 10X, with cell lysis protocols for adherent cells, suspension cells and tissue, and a comparison with IP and SDS lysis buffers.
 - [70% Ethanol Recipe](https://xook.uk/70-percent-ethanol-recipe): How to make 70% ethanol from 95% or absolute stock: exact volumes for 100 mL, 500 mL and 1 L, and why 70% disinfects better than 100%.
 - [50 mg/mL Kanamycin Stock Recipe](https://xook.uk/50mg-ml-kanamycin-recipe): How to make a 1000X kanamycin stock: 50 mg/mL in water, filter-sterilised, with working concentrations for broth and plates and how long it keeps.
 - [100 mg/mL Ampicillin Stock Recipe](https://xook.uk/100mg-ml-ampicillin-recipe): How to make a 1000X ampicillin stock: 100 mg/mL in water, filter-sterilised, with working concentrations and why satellite colonies appear.
@@ -148,13 +149,13 @@ Xook has 87 free browser-based calculators and tools, 15 methodology guides, 40 
 - [LB Broth and LB Agar Recipe](https://xook.uk/lb-broth-agar-recipe): How to make LB broth and LB agar: tryptone, yeast extract, NaCl and agar for 100 mL, 500 mL and 1 L, with the Lennox and Miller salt difference explained.
 - [1X DPBS (Calcium and Magnesium Free) Recipe](https://xook.uk/1x-pbs-calcium-magnesium-free-recipe): How to make 1X Dulbecco's PBS without calcium or magnesium: grams for 100 mL, 500 mL and 1 L, and why the divalent cations are left out before trypsinising.
 - [0.25% Trypsin-EDTA Recipe](https://xook.uk/0-25-percent-trypsin-edta-recipe): How to make 0.25% trypsin with 0.02% EDTA for passaging: quantities for 100 mL, 500 mL and 1 L, with storage, warming and neutralisation notes.
-- [Cell Freezing Medium (10% DMSO) Recipe](https://xook.uk/freezing-medium-10-dmso-recipe): How to make cryopreservation medium with 10% DMSO: volumes for 100 mL, 500 mL and 1 L, the cooling rate that matters, and why DMSO goes in cold.
+- [Freezing Cells Protocol with DMSO and Cell Freezing Medium (10% DMSO) Recipe](https://xook.uk/freezing-medium-10-dmso-recipe): Step-by-step cryopreservation protocol for freezing cells with 10% DMSO: freezing medium recipe, slow cooling at -1 degree C per minute and rapid 37 degree C thawing.
 - [1M HEPES Buffer pH 7.4 Recipe](https://xook.uk/hepes-1m-buffer-recipe): How to make 1M HEPES at pH 7.4: grams for 100 mL, 500 mL and 1 L, how much NaOH it takes, and why HEPES beats phosphate for cell work.
 - [Poly-D-Lysine Coating Solution Recipe](https://xook.uk/poly-d-lysine-coating-recipe): How to make poly-D-lysine coating solution: stock and working concentrations for 100 mL, 500 mL and 1 L, coating times, and the rinse people forget.
-- [Coomassie R-250 Gel Stain Recipe](https://xook.uk/coomassie-brilliant-blue-stain-recipe): How to make Coomassie R-250 staining and destaining solutions: quantities for 100 mL, 500 mL and 1 L, staining times and the sensitivity you can expect.
-- [10X Tris-Glycine-SDS Running Buffer Recipe](https://xook.uk/sds-page-running-buffer-10x-recipe): How to make 10X Tris-glycine-SDS running buffer: grams for 100 mL, 500 mL and 1 L, and why it must never be pH-adjusted.
-- [10X Towbin Transfer Buffer Recipe](https://xook.uk/western-transfer-buffer-10x-recipe): How to make 10X Towbin transfer buffer and the 1X working solution with methanol: quantities for 100 mL, 500 mL and 1 L, and how much methanol for which protein size.
-- [0.1% Ponceau S Stain Recipe](https://xook.uk/ponceau-s-stain-recipe): How to make 0.1% Ponceau S in 5% acetic acid: quantities for 100 mL, 500 mL and 1 L, and how to use it as a loading control before blocking.
+- [Coomassie Blue Staining and Destaining Protocol (R-250 vs G-250)](https://xook.uk/coomassie-brilliant-blue-stain-recipe): Step-by-step Coomassie Brilliant Blue staining and destaining protocol for protein gels, with a comparison table of Coomassie R-250 and colloidal G-250.
+- [10X Running Buffer Western Blot / SDS-PAGE Recipe (Tris-Glycine-SDS)](https://xook.uk/sds-page-running-buffer-10x-recipe): 10X running buffer western blot and SDS-PAGE recipe (Tris-glycine-SDS), with the 1X dilution, and why you must never adjust its pH with HCl.
+- [10X Towbin Transfer Buffer Recipe (20% Methanol) and Semi-Dry Buffer](https://xook.uk/western-transfer-buffer-10x-recipe): 10X Towbin western transfer buffer recipe with the 1X working dilution in 20% methanol, when to use 10% methanol or add SDS, and a semi-dry transfer buffer.
+- [Ponceau S Staining Solution and Western Blot Protocol](https://xook.uk/ponceau-s-stain-recipe): Ponceau S staining solution recipe and western blot protocol: staining time, water clearing, imaging and complete destaining with TBST or NaOH before blocking.
 - [5% Non-Fat Milk Blocking Buffer Recipe](https://xook.uk/5-percent-milk-blocking-recipe): How to make 5% non-fat milk blocking buffer in TBST: quantities for 100 mL, 500 mL and 1 L, and when milk is the wrong blocker.
 - [5% BSA Blocking Buffer Recipe](https://xook.uk/5-percent-bsa-blocking-recipe): How to make 5% BSA blocking buffer in TBST: quantities for 100 mL, 500 mL and 1 L, which BSA grade to use, and why phospho antibodies need it.
 - [1M DTT Stock Solution Recipe](https://xook.uk/1m-dtt-stock-recipe): How to make a 1M DTT stock: grams for 100 mL, 500 mL and 1 L, why it goes in sodium acetate, and how quickly it oxidises.
@@ -171,6 +172,8 @@ Xook has 87 free browser-based calculators and tools, 15 methodology guides, 40 
 - [34 mg/mL Chloramphenicol Stock Recipe](https://xook.uk/34mg-ml-chloramphenicol-recipe): How to make a 1000X chloramphenicol stock in ethanol: quantities for 100 mL, 500 mL and 1 L, working concentrations, and why it is not made in water.
 - [10 mg/mL Tetracycline Stock Recipe](https://xook.uk/10mg-ml-tetracycline-recipe): How to make a 1000X tetracycline stock: quantities for 100 mL, 500 mL and 1 L, which solvent, and why the plates go in foil.
 - [1M IPTG Recipe (Stock Solution)](https://xook.uk/iptg-1m-stock-recipe): How to make a 1M IPTG stock: grams for 100 mL, 500 mL and 1 L, the induction concentrations that matter, and why more is not better.
+- [10% Sodium Deoxycholate Recipe (Stock Solution)](https://xook.uk/sodium-deoxycholate-10-percent-recipe): 10% sodium deoxycholate recipe: grams to dissolve for 100 mL, 500 mL or 1 L, dissolution steps, and why to protect from light, never autoclave and keep above pH 7.5.
+- [IP Lysis Buffer Recipe (Mild NP-40 Buffer for Co-IP)](https://xook.uk/ip-lysis-buffer-recipe): IP lysis buffer recipe (50 mM Tris pH 7.4, 150 mM NaCl, 1% NP-40, 1 mM EDTA, 10% glycerol) for mammalian cell lysis, with a gentle Co-IP lysis protocol.
 - [All recipes](https://xook.uk/recipes)
 
 ## Reference tables

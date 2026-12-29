@@ -73,3 +73,31 @@ test("the eight pages exist, are indexed and linked both ways", () => {
   const ui = fs.readFileSync(path.join(root, "js/ui.js"), "utf8");
   assert.ok(ui.includes("Bench Notes & Friendly Reminders") && ui.includes("+10% Pipetting Overage"));
 });
+
+test("primer resuspension: 25 nmol to 100 uM takes 250 uL; A260 converts through the molecular weight", () => {
+  const r = S.primerResuspension({ mode: "resuspend", amount: 25, unit: "nmol", stock: 100, work: 10, workVol: 100, diluent: "te" });
+  assert.ok(r.primary.value.startsWith("250 \u00b5L"));
+  assert.ok(r.rows[2][1].startsWith("10 \u00b5L stock"));
+  const ug = S.primerResuspension({ mode: "resuspend", amount: 100, unit: "ug", stock: 100, length: 20 });   // 100 ug / 6180 g/mol = 16.18 nmol
+  assert.ok(ug.primary.value.startsWith("162 \u00b5L"));
+  const a = S.primerResuspension({ mode: "a260", a260: 0.25, dil: 100, length: 20 });
+  assert.strictEqual(a.primary.value, "133.5 \u00b5M");
+});
+test("A280 concentration follows Beer-Lambert with the molecular weight", () => {
+  const r = S.a280({ a280: 0.5, path: 1, dil: 1, source: "reduced", extRed: 21890, mw: 26900 });
+  assert.strictEqual(r.primary.value, "0.614 mg/mL");
+  assert.ok(S.a280({ a280: 0.5, source: "manual", extManual: NaN, mw: 1000 }).empty);
+});
+test("recipe pages: new recipes, scaler script, bench notes and the six upgraded pages", () => {
+  for (const f of ["sodium-deoxycholate-10-percent-recipe.html", "ip-lysis-buffer-recipe.html"]) {
+    const html = fs.readFileSync(path.join(root, f), "utf8");
+    assert.ok(html.includes("bench-notes") && html.includes("js/recipe-scale.js"), f);
+  }
+  const must = { "ripa-lysis-buffer-recipe.html": "10X RIPA", "ponceau-s-stain-recipe.html": "destain", "coomassie-brilliant-blue-stain-recipe.html": "G-250",
+    "western-transfer-buffer-10x-recipe.html": "Semi-dry", "sds-page-running-buffer-10x-recipe.html": "HCl", "freezing-medium-10-dmso-recipe.html": "37" };
+  for (const [f, term] of Object.entries(must)) {
+    const html = fs.readFileSync(path.join(root, f), "utf8");
+    assert.ok(html.toLowerCase().includes(term.toLowerCase()) && html.includes("Bench Notes"), f);
+  }
+  for (const id of ["primer-resuspension"]) assert.ok(fs.readFileSync(path.join(root, "sitemap.xml"), "utf8").includes("/" + id + "-calculator<"));
+});
