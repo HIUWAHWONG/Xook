@@ -552,7 +552,7 @@
     close.addEventListener("click", () => { WF.dismiss(sessionStorage); bar.remove(); });
     return bar;
   }
-  /** "Quick Tour": a 6-step spotlight tour. A dark backdrop cuts out the one element each step is about. */
+  /** "Quick Tour": a 10-step spotlight tour. A dark backdrop cuts out the one element each step is about. */
   function quickTour() {
     const key = XK.onboarding ? XK.onboarding.shortcutLabel(navigator) : "Ctrl+K";
     const mq = (q) => (window.matchMedia ? window.matchMedia(q).matches : false);
@@ -580,6 +580,10 @@
       { t: "Capture every calculation in Bench Log", x: () => (touch() ? "Tap" : "Click") + " \u2018+ Log\u2019 on any tool result to automatically record your inputs, formulas and outputs with a timestamp. Everything is organized locally by date so you can copy or export your entire day\u2019s bench work into your ELN.", target: () => pick("log"), top: true },
       { t: "Pin your daily go-to tools", x: () => (touch() ? "Tap" : "Click") + " the bookmark icon on any card to pin your most-used calculators and recipes under Favorites, keeping them one " + (touch() ? "tap" : "click") + " away right at the top of your screen.", target: () => pick("bookmark"), reveal: true },
       { t: "Built for real bench conditions", x: () => "Working with gloves at the bench? Open the menu for every tool, and use Bench Mode on a protocol result for large step cards, timers and high-contrast numbers. Calculations keep working offline whenever lab Wi-Fi drops.", target: () => pick("menu", "menu-list") },
+      { t: "Warm bench reminders & +10% overage", x: () => "Every recipe and calculator includes practical bench reminders from veteran scientists\u2014like cooling agar before adding antibiotics, light-protection alerts, unit guardrails, and a +10% pipetting overage toggle so you never run short on the last tube.", target: () => pick("hero") },
+      { t: "Parse raw instrument files in-browser", x: () => "No expensive desktop software needed\u2014drop in raw .fcs flow cytometry files, .ab1 Sanger traces, gel images, or 96-well plate reader matrices to gate, fit 4PL curves, and analyze data locally.", target: () => pick("menu", "menu-list") },
+      { t: "Publication-ready plots & bench guides", x: () => "Generate color-blind-safe figures (volcano, Kaplan-Meier, ROC, heatmaps) formatted for Nature, Cell, and Science, or explore 15 in-depth methodology guides linked directly to their calculators.", target: () => pick("menu", "menu-list") },
+      { t: "One-click ELN copy, bottle labels & URL share", x: () => "Finished a calculation? Hit \u2018Copy for Lab Notebook\u2019 to paste formatted recipes into your lab notebook or team chat, press Print for a clean bottle-label card, or share a URL that restores your exact inputs on a colleague\u2019s screen.", target: () => pick("log") },
     ];
     let i = 0, token = 0;
     const back = h("button", { type: "button", class: "btn qt-back" }, "Back");
@@ -626,7 +630,7 @@
       const my = ++token, st = steps[i];
       count.textContent = "Step " + (i + 1) + " / " + steps.length;
       title.textContent = st.t; text.textContent = st.x();
-      back.disabled = i === 0; nextB.textContent = i === steps.length - 1 ? "Done" : "Next";
+      back.disabled = i === 0; nextB.textContent = i === steps.length - 1 ? "Finish" : "Next";
       document.body.classList.toggle("qt-reveal", !!st.reveal);
       target = st.target();
       spot.style.display = "none";
@@ -932,7 +936,7 @@
         // The count is the real length of the manifest, so it can never drift from the tool list.
         h("div", { class: "hero-line" },
           h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools built for daily wet-lab bench productivity."),
-          !q && filter === "all" ? (() => { const b = h("button", { type: "button", class: "hero-tour", title: "A 6-step tour of how to use Xook" }, "Quick Tour"); b.addEventListener("click", quickTour); return b; })() : null,
+          !q && filter === "all" ? (() => { const b = h("button", { type: "button", class: "hero-tour", title: "A 10-step tour of how to use Xook" }, "Quick Tour"); b.addEventListener("click", quickTour); return b; })() : null,
           // Only on an unfiltered, unsearched home page.
           !q && filter === "all" ? updateCapsule() : null),
         !q && filter === "all" && XK.labMemoryUI ? XK.labMemoryUI.metaBar() : null),

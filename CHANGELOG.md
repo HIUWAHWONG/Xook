@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.27.1 (2026-12-29)
+
+- [Quick Tour](#/solution-dilution) now has ten steps: it adds bench reminders and the +10% overage toggle, raw instrument file parsing, publication-ready figures with the methodology guides, and one-click notebook copy, labels and share links.
+
 ## 7.27.0 (2026-12-29)
 
 - [Bench-side shortcuts](#/solution-dilution) add a Copy for Lab Notebook button to every result (plain text with exact amounts, notes and a source line), one-tap 10 mL to 1 L volume chips under total-volume inputs, select-on-focus with Enter to move to the next input, and a clean Print card with a date and operator line.
