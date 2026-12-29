@@ -427,11 +427,13 @@
     nav,
     XK.labMemoryUI ? XK.labMemoryUI.sidebarButtons() : null,
     h("div", { class: "sidebar-foot" },
-      h("a", { href: (XK.root || "") + "guides.html" }, "Guides"),
-      h("a", { href: REPO, target: "_blank", rel: "noopener" }, "GitHub"),
-      h("a", { href: REPO + "/issues/new?template=tool_request.md", target: "_blank", rel: "noopener" }, "Suggest a tool"),
-      XK.feedback ? XK.feedback.sidebarButton() : null,
-      h("span", { class: "version" }, "v" + XK.version)));
+      h("div", { class: "sidebar-foot-links" },
+        h("a", { href: (XK.root || "") + "guides.html" }, "Guides"),
+        h("a", { href: REPO, target: "_blank", rel: "noopener" }, "GitHub"),
+        h("a", { href: REPO + "/issues/new?template=tool_request.md", target: "_blank", rel: "noopener" }, "Suggest a tool")),
+      h("div", { class: "sidebar-foot-meta" },
+        XK.feedback ? XK.feedback.sidebarButton() : h("span"),
+        h("span", { class: "version" }, "v" + XK.version))));
 
   function navItem(t) {
     const dot = unseenRecent().includes(t.id) && current !== t.id
