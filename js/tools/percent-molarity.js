@@ -151,6 +151,8 @@
                 ? (molar >= 0.1 ? molar.toFixed(3) + " M" : (molar * 1000).toFixed(2) + " mM")
                 : percent.toFixed(2) + "%" },
             rows, table, note: null,
+            recipe: table && table.rows.length ? { components: [{ name: "Stock solution", text: table.rows[0][1] }, { name: "Solvent to final volume", text: table.rows[0][2] }],
+              totalUl: vol * 1000 } : null,
             alerts: notes.concat(percent > 100 ? ["A percentage above 100 is not possible for a w/v, w/w or v/v solution."] : [])
               .concat(st.kind !== "wv" && !(D > 0) ? ["w/w and v/v need the solution density; enter it, or use w/v."] : []),
             formula: "M = (percent " + percent.toFixed(2) + "% " + ({ wv: "w/v", ww: "w/w", vv: "v/v" })[st.kind] + " x 10"

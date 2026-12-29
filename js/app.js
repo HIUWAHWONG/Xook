@@ -2100,6 +2100,8 @@
     b.addEventListener("click", () => copyValueLink(t, body));
     return b;
   });
+  // Bench checklist and tube view for the recipe tools (js/components/pipetting-checklist.js).
+  XK.resultDecorators.push((r, el) => { if (XK.pipettingChecklist && activeTool) XK.pipettingChecklist.decorate(r, el, activeTool.id); });
   // "Copy for Lab Notebook": a plain-text summary of the result and the inputs that produced it (js/lib/bench-ux.js).
   XK.resultExtras.push((r) => {
     if (!activeTool || !XK.benchUx || !r || !(r.primary || (r.rows && r.rows.length) || r.table)) return null;

@@ -74,6 +74,9 @@
             primary: { label: "In every tube", value: U.best(rows[0].diluent, U.VOLUME).text + " diluent + " + U.best(rows[0].transfer, U.VOLUME).text + " from the previous tube" },
             table: { head: ["Tube", "Concentration", "Total dilution", "Transfer", "Diluent"],
               rows: rows.map((r) => [String(r.tube), U.fmt(r.conc) + " " + unit, "1 : " + U.fmt(r.totalFactor), fmtV(r.transfer), fmtV(r.diluent)]) },
+            // One tube of the series for the tube view: the diluent that is already in it and the transfer that arrives.
+            recipe: { tube: { components: [{ name: "Diluent in each tube", ul: rows[0].diluent * 1e6 }, { name: "Transfer from previous tube", ul: rows[0].transfer * 1e6 }],
+              totalUl: vol.base() * 1e6 } },
             formula: "Transfer = " + U.fmt(vol.base() * 1e3, 4) + " mL / " + U.fmt(fac()) + " = "
               + U.fmt(rows[0].transfer * 1e6, 4) + " uL; tube n = " + U.fmt(stock.value()) + " " + unit + " / "
               + U.fmt(fac()) + "^n; last tube = " + U.fmt(rows[rows.length - 1].conc) + " " + unit,
