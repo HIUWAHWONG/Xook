@@ -33,5 +33,12 @@
     return !!(s && s.own.indexOf(toolId) >= 0);
   }
 
-  XK.workbenches = { list: LIST, suiteOf, hasOwnHandoff, LABEL: "Open in Full Workbench \u2192" };
+  /** Entry calculator -> the deeper workbench it naturally leads into (inline "Next step" link). */
+  const NEXT = {
+    "nucleic-acid": [["pcr-mix", "PCR master mix"], ["protocol-builder", "Bench Sheet"]],
+    "primer-resuspension": [["oligo", "Primer & oligo"]],
+    "buffers": [["protocol-builder", "Bench Sheet"]],
+  };
+
+  XK.workbenches = { list: LIST, NEXT, suiteOf, hasOwnHandoff, LABEL: "Open in Full Workbench \u2192" };
 })(typeof globalThis !== "undefined" ? globalThis : this);

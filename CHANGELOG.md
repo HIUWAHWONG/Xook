@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.32.0 (2026-12-29)
+
+- [Core Workbenches](#/solution-dilution) are now pinned at the top of the sidebar and shown as a six-card home grid (FCS analyzer, Solution &amp; Dilution Suite, Bench Sheet, Primer &amp; oligo, qPCR fold change, Western Blot &amp; Gel Suite), and entry calculators such as DNA &amp; RNA quantity, Primer resuspension and Buffer recipes offer a quiet Next step link into the deeper workflow.
+
 ## 7.31.0 (2026-12-29)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) now reads FCS 3.2 files (mixed integer, float and double channels), shows an Integrity Guard badge whenever it had to repair a file, adds an Auto-biexponential axis with a Neg-Width slider (display only; all statistics stay on linear values), % Root next to % Parent with full gate paths and a low-event warning, a Grouped export that pivots samples into condition columns, a Staggered offset slider, and a Methodology, Caveats &amp; References section.

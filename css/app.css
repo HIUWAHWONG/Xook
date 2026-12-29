@@ -3884,3 +3884,10 @@ body.bench-mode :focus-visible { outline: 3px solid #2563eb; outline-offset: 3px
 .bs-tpl-run { font: inherit; font-size: 13px; font-weight: 600; min-height: 36px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent-soft); color: var(--accent); cursor: pointer; }
 .bs-tpl-run:hover { background: var(--accent); color: #fff; }
 .bs-side .field select, .bs-side .field input { min-width: 0; max-width: 100%; box-sizing: border-box; }
+
+/* Core Workbenches funnel (7.32.0): pinned sidebar group, home 3x2 grid, inline "Next step" link. */
+.nav-core .nav-title { letter-spacing: .06em; font-size: 11px; }
+.home-core .cards-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.next-step { margin: 10px 0 0; font-size: .86rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.next-step a { color: inherit; border-bottom: 1px dotted #9CA3AF; text-decoration: none; }
+.next-step a:hover { color: var(--text, #0F172A); }

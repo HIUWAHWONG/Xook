@@ -19,7 +19,7 @@ const en = JSON.parse(read("i18n", "en.json"));
 
 // Every string the build asks for by name. Missing one from English is a crash at build time,
 // because English is what every other language falls back to.
-const REQUIRED = ["site.tagline", "home.title", "home.description", "home.h1", "home.mostUsed", "home.allTools",
+const REQUIRED = ["site.tagline", "home.title", "home.description", "home.h1", "home.coreWorkbenches", "home.allTools",
   "tool.title", "tool.description", "tool.about", "tool.method", "tool.related", "tool.privacy",
   "about.title", "about.description", "privacy.title", "privacy.description",
   "terms.title", "terms.description", "contact.title", "contact.description",
@@ -258,22 +258,22 @@ test("the DOI is the same in every place that publishes it", () => {
   assert.ok(app.sameAs.includes(`https://doi.org/${DOI}`));
 });
 
-test("the home page ships the nine most-used tools as crawlable links", () => {
+test("the home page ships the six core workbenches as crawlable links", () => {
   const manifest = read("js", "tools-manifest.js");
-  const ids = JSON.parse(manifest.match(/root\.XK\.mostUsed = (\[[\s\S]*?\]);/)[1]);
-  assert.strictEqual(ids.length, 9, "a three-by-three grid");
-  assert.strictEqual(new Set(ids).size, 9, "no tool listed twice");
+  const ids = JSON.parse(manifest.match(/root\.XK\.coreWorkbenches = (\[[\s\S]*?\]);/)[1]).map((c) => c.id);
+  assert.strictEqual(ids.length, 6, "a three-by-two grid");
+  assert.strictEqual(new Set(ids).size, 6, "no tool listed twice");
 
   // The grid must be in the HTML, not drawn by script: a crawler that runs no JavaScript, and a
   // visitor on a slow connection, both see it before the shell loads.
   const html = read("index.html");
-  const block = html.match(/<h2>Most used<\/h2>\s*([\s\S]*?)<h2>All tools<\/h2>/)[1];
+  const block = html.match(/<h2>Core Workbenches<\/h2>\s*([\s\S]*?)<h2>All tools<\/h2>/)[1];
   for (const id of ids) {
     assert.ok(manifest.includes(`"id": "${id}"`), `${id} is a real tool`);
-    assert.ok(block.includes(`href="${id}-calculator"`), `${id} is linked in the Most used block`);
+    assert.ok(block.includes(`href="${id}-calculator"`), `${id} is linked in the Core Workbenches block`);
   }
   // And the full categorised list stays below it.
-  assert.ok(html.indexOf("<h2>All tools</h2>") > html.indexOf("<h2>Most used</h2>"));
+  assert.ok(html.indexOf("<h2>All tools</h2>") > html.indexOf("<h2>Core Workbenches</h2>"));
   // The search box itself is built by the shell, so the hint lives there, not in the HTML. The
   // shortcut it advertises has to actually be bound, and bound only when nothing is being typed
   // into - otherwise a slash in a sequence box would jump focus to the sidebar.

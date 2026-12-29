@@ -449,7 +449,8 @@
   function workbenchEntries(q) {
     const W = XK.workbenches;
     if (!W) return [];
-    return W.list.filter((w) => !q || (w.title + " workbench suite").toLowerCase().indexOf(q.toLowerCase()) >= 0 || (byId(w.id) && matches(byId(w.id), q))).map((w) => {
+    const core = (XK.coreWorkbenches || []).map((c) => c.id);
+    return W.list.filter((w) => !core.includes(w.id)).filter((w) => !q || (w.title + " workbench suite").toLowerCase().indexOf(q.toLowerCase()) >= 0 || (byId(w.id) && matches(byId(w.id), q))).map((w) => {
       const t = w.ready && byId(w.id);
       if (!t) return h("div", { class: "nav-item nav-soon", "aria-disabled": "true", title: w.title + " (coming soon)" }, h("span", { class: "nav-text" }, w.title), h("span", { class: "soon-pill" }, "Coming soon"));
       return h("a", { href: "#/" + w.id, class: "nav-item nav-suite" + (current === w.id ? " is-active" : ""), "aria-current": current === w.id ? "page" : null },
@@ -465,6 +466,11 @@
     if (favs.length) {
       any = true;
       nav.appendChild(h("div", { class: "nav-group" }, h("div", { class: "nav-title" }, "Favorites"), favs.map(navItem)));
+    }
+    const coreItems = (XK.coreWorkbenches || []).map((c) => byId(c.id)).filter((t) => t && matches(t, q));
+    if (coreItems.length) {
+      any = true;
+      nav.appendChild(h("div", { class: "nav-group nav-core" }, h("div", { class: "nav-title" }, "CORE WORKBENCHES"), coreItems.map(navItem)));
     }
     const wbs = workbenchEntries(q);
     if (wbs.length) { any = true; nav.appendChild(h("div", { class: "nav-group nav-workbenches", "data-tour-target": "menu-list" }, h("div", { class: "nav-title" }, "Workbenches"), wbs)); }
@@ -725,6 +731,17 @@
         favButton(t.id)))));
   }
 
+  /** The six flagship workbenches as a balanced three-by-two grid with one-line value propositions. */
+  function coreCards() {
+    const list = (XK.coreWorkbenches || []).filter((c) => byId(c.id));
+    if (!list.length) return null;
+    return h("section", { class: "home-group home-core", "aria-label": "Core Workbenches" },
+      h("div", { class: "group-head" }, h("h2", { class: "group-title" }, "Core Workbenches")),
+      h("div", { class: "cards cards-quick" }, list.map((c) => { const t = byId(c.id);
+        return h("a", { class: "tool-card", href: "#/" + t.id }, tile(t),
+          h("span", { class: "tool-card-text" }, h("span", { class: "tool-card-title" }, t.title), h("span", { class: "tool-card-sum" }, c.line))); })));
+  }
+
   /** A muted card row of the integrated suites, above the discipline groups. */
   function workbenchHome() {
     const W = XK.workbenches;
@@ -899,10 +916,9 @@
       const feat = featuredCards();
       if (feat) sections.push(feat);
       const own = favorites.concat(recent.filter((id) => !favorites.includes(id)));
-      const picks = own.concat((XK.mostUsed || []).filter((id) => !own.includes(id)))
-        .map(byId).filter(Boolean).slice(0, 9);
-      section(own.length ? "Quick access" : "Most used", picks,
-        own.length ? "Your pinned and recent tools" : null, "quick");
+      if (own.length) section("Quick access", own.map(byId).filter(Boolean).slice(0, 6), "Your pinned and recent tools", "quick");
+      const core = coreCards();
+      if (core) sections.push(core);
       const wbHome = workbenchHome();
       if (wbHome) sections.push(wbHome);
       const walk = walkthroughCards();
@@ -964,6 +980,16 @@
         return a;
       })());
   }
+  /** A quiet inline "Next step" link from an entry calculator into a deeper workflow. */
+  function nextStep(t) {
+    const list = XK.workbenches && XK.workbenches.NEXT && XK.workbenches.NEXT[t.id];
+    if (!list) return null;
+    const links = list.filter(([id]) => byId(id));
+    if (!links.length) return null;
+    const p = h("p", { class: "next-step" }, "Next step \u2192 ");
+    links.forEach(([id, label], i) => { if (i) p.appendChild(document.createTextNode(" or ")); p.appendChild(h("a", { href: "#/" + id }, label)); });
+    return p;
+  }
   function toolPage(t, link) {
     const body = h("div", { class: "tool-body" });
     const actions = h("div", { class: "tool-actions" },
@@ -980,6 +1006,7 @@
       h("header", { class: "tool-head" }, pageArt(t), tile(t), h("div", { class: "tool-head-text" }, h("div", { class: "crumb" }, t.category), h("h1", null, t.title), h("p", { class: "lead" }, t.summary)), actions),
       suiteBanner(t),
       body,
+      nextStep(t),
       XK.benchCards ? XK.benchCards.render(t.id) : null,
       XK.ads && XK.ads.slot("tool"),
       related.length ? h("section", { class: "related" }, h("h2", { class: "group-title" }, "More " + t.category.toLowerCase() + " tools"), h("div", { class: "cards" }, related.map(card))) : null,

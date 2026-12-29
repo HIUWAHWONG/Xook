@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.31.0";
+  root.XK.version = "7.32.0";
   root.XK.updates = [
+    {
+      "version": "7.32.0",
+      "date": "2026-12-29",
+      "title": "Core Workbenches",
+      "text": "are now pinned at the top of the sidebar and shown as a six-card home grid (FCS analyzer, Solution & Dilution Suite, Bench Sheet, Primer &…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.31.0",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Quick Tour",
       "text": "now has ten steps: it adds bench reminders and the +10% overage toggle, raw instrument file parsing, publication-ready figures with the…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.27.0",
-      "date": "2026-12-29",
-      "title": "Bench-side shortcuts",
-      "text": "add a Copy for Lab Notebook button to every result (plain text with exact amounts, notes and a source line), one-tap 10 mL to 1 L volume…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer","protocol-builder"];
+  root.XK.recentTools = ["solution-dilution","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
