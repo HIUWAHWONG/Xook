@@ -1038,6 +1038,26 @@
     }, 60);
   }
 
+  // One-tap volume chips under total-volume inputs; re-scanned when a tool redraws its form (js/lib/bench-ux.js).
+  let presetObserver = null, presetBody = null;
+  function watchPresets(body) {
+    if (!XK.benchUx) return;
+    XK.benchUx.scanPresets(body);
+    // A panel embedded in a suite page is already watched through the page that holds it.
+    if (presetBody && presetBody.isConnected && presetBody !== body && presetBody.contains(body)) return;
+    if (presetObserver) presetObserver.disconnect();
+    presetBody = body;
+    if (typeof MutationObserver === "undefined") return;
+    let queued = false;
+    presetObserver = new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; if (activeBody === body || body.isConnected) XK.benchUx.scanPresets(body); });
+    });
+    presetObserver.observe(body, { childList: true, subtree: true });
+  }
+  if (XK.benchUx) XK.benchUx.wireKeyboard(document);
+
   function renderTool(t, body, link) {
     body.innerHTML = "";
     activeTool = t; activeBody = body;
@@ -1046,7 +1066,12 @@
     // by a shared link that happens to be open in the same tab.
     const piping = !!(XK.pipe && XK.pipe.hasPipe(t.id));
     XK.lastResult = null;
+    // Paper-only title and date line for Ctrl/Cmd+P; a suite page gets one head, not one per embedded panel.
+    const ensureHead = () => { if (!XK.benchUx) return; const top = (body.parentElement && body.parentElement.closest(".tool-body")) || body; if (!top.querySelector(".print-head")) top.insertBefore(XK.benchUx.printHead(t.title), top.firstChild); };
+    ensureHead();
     try { t.render(body, link); } catch (e) { body.appendChild(h("p", { class: "error" }, "This tool failed to load: " + e.message)); return; }
+    ensureHead();
+    watchPresets(body);
     snapshotDefaults(body);
     // Offered after the remembered or shared inputs below were applied, so a value the person set is never overwritten.
     const namedValues = link && link.values ? Array.from(link.values.keys()).filter((k) => k !== "tab") : [];   // ?tab= only picks a suite tab
@@ -1889,6 +1914,19 @@
     const b = h("button", { type: "button", class: "pill-btn", title: "Copy a link that opens this tool with these values" }, "Share link");
     b.addEventListener("click", () => copyValueLink(t, body));
     return b;
+  });
+  // "Copy for Lab Notebook": a plain-text summary of the result and the inputs that produced it (js/lib/bench-ux.js).
+  XK.resultExtras.push((r) => {
+    if (!activeTool || !XK.benchUx || !r || !(r.primary || (r.rows && r.rows.length) || r.table)) return null;
+    const t = activeTool, body = activeBody;
+    const getInputs = () => Array.from(body.querySelectorAll(".field")).slice(0, 14).map((f) => {
+      const lab = f.querySelector("label"), inp = f.querySelector("input:not([type=checkbox]):not([type=file]), select");
+      if (!lab || !inp || f.offsetParent === null) return null;
+      const unit = f.querySelector(".input-group select, .unit-tag");
+      const v = inp.tagName === "SELECT" ? (inp.selectedOptions[0] ? inp.selectedOptions[0].textContent : "") : inp.value;
+      return [lab.textContent.trim(), String(v).trim() + (unit && inp !== unit && String(v).trim() ? " " + (unit.tagName === "SELECT" ? unit.value : unit.textContent.trim()) : "")];
+    }).filter(Boolean);
+    return XK.ui.h("div", { class: "eln-row no-print" }, XK.benchUx.elnButton(r, { title: t.title, toolId: t.id, getInputs }));
   });
   // The method attribution strip under a result (js/lib/method-strip.js decides which tools have one).
   XK.resultStrips.push((r) => (activeTool && XK.methodStrip ? XK.methodStrip.row(activeTool.id, r) : null));
