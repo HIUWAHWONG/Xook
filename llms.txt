@@ -2,7 +2,39 @@
 
 > Free, private calculators and tools for the lab bench.
 
-Xook has 79 free browser-based calculators and tools, 15 methodology guides, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+Xook has 87 free browser-based calculators and tools, 15 methodology guides, 40 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+
+## Solutions & Cell Culture
+
+- [4% PFA fixative calculator](https://xook.uk/pfa-fixative): Dilute a 16% or 32% paraformaldehyde ampoule into PBS, or make 4% PFA from powder with NaOH and HCl steps.
+- [Acid & base molarity](https://xook.uk/acid-base-molarity): What the concentrated bottle actually is in mol/L, and the volume to take for a target.
+- [Antibiotic stocks](https://xook.uk/antibiotics): Stock and working concentrations for the usual antibiotics, and how much stock to add.
+- [Antibiotic working dilution](https://xook.uk/antibiotic-working): Powder mass for a stock and the 1000X dilution into media, with presets for ampicillin, kanamycin, puromycin and others.
+- [Antibody dilution](https://xook.uk/antibody): Calculate antibody stock and blocking buffer volumes by dilution ratio (1:X) or working concentration.
+- [Bench timers](https://xook.uk/timers): Run several named countdowns at once for incubations, spins and washes.
+- [Buffer pH & recipe](https://xook.uk/buffer-ph): Work out what to weigh for a buffer at a given pH, and what that pH becomes at the temperature you use it.
+- [Buffer recipes](https://xook.uk/buffers): Scale standard lab buffer recipes (1X/10X PBS, 1X/50X TAE, Tris-HCl, RIPA) to any target volume.
+- [Cell count & seeding](https://xook.uk/cells): Cells per mL and viability from a hemocytometer, and how much to seed.
+- [Centrifuge speed](https://xook.uk/centrifuge): Convert rpm to × g (RCF) and back for your rotor.
+- [CFU/mL](https://xook.uk/cfu): Viable count from colony counts, the dilution plated and the volume spread.
+- [Complete media calculator](https://xook.uk/complete-media): Add FBS, Pen-Strep, L-glutamine and HEPES to DMEM or RPMI, and see the exact volume to remove from the bottle first.
+- [Detergent stock calculator](https://xook.uk/detergent-stock): Make 10% SDS, Triton X-100 or Tween-20 stocks as w/v or v/v, with low-foam mixing instructions.
+- [Doubling time & passage](https://xook.uk/doubling): Doubling time from two counts, then how many cells to seed to have what you need on the day you need it.
+- [Equipment schedule](https://xook.uk/maintenance): Keep calibration and service dates, see what is overdue, and export to your calendar.
+- [FACS staining buffer calculator](https://xook.uk/facs-buffer): Masses and volumes for PBS with BSA or FBS, EDTA and optional sodium azide, for a batch of flow cytometry buffer.
+- [Freezer box map](https://xook.uk/boxes): Map what is in every position of your freezer and nitrogen boxes, and find a vial fast.
+- [Freezing medium calculator](https://xook.uk/freezing-medium): Volumes of FBS, DMSO and medium to freeze a set number of cryovials, with the extra volume built in.
+- [LB agar plates calculator](https://xook.uk/lb-agar-plates): Tryptone, yeast extract, NaCl and agar for a number of 10 cm or 6 cm plates, plus the antibiotic to add after cooling.
+- [Molecular weight](https://xook.uk/molecular-weight): Molecular weight from a chemical formula, hydrates included, and the grams to weigh out.
+- [Percent ↔ molarity](https://xook.uk/percent-molarity): Convert between % w/v, % w/w and % v/v and molar concentration, then work out the dilution.
+- [Plate layout](https://xook.uk/plate): Design a 96- or 384-well plate by dragging, then export CSV for your instrument.
+- [Reagent inventory](https://xook.uk/inventory): Track reagents and supplies with locations, and see what is low or expiring.
+- [RIPA lysis buffer calculator](https://xook.uk/ripa-lysis): Base RIPA plus PMSF, protease and phosphatase inhibitor cocktails for a number of samples, in microlitres.
+- [Rotor k-factor & spin time](https://xook.uk/rotor-k): Convert a spin between rotors by k-factor, with the correction for running below top speed.
+- [Solution & Dilution Suite](https://xook.uk/solution-dilution): Molarity and mass, C1V1 stock dilution and serial dilution series in one three-tab workbench.
+- [Tally counter](https://xook.uk/tally-counter): Two-channel click counter for cells or colonies, with viability and an undo.
+- [Transfection mix](https://xook.uk/transfection-mix): Scale a Lipofectamine or PEI transfection to any number of wells, with the two tubes written out.
+- [Tube labels & QR](https://xook.uk/labels): Print numbered cryovial and tube labels, with QR codes, on standard label sheets.
 
 ## Proteins, Assays & Plots
 
@@ -38,30 +70,6 @@ Xook has 79 free browser-based calculators and tools, 15 methodology guides, 40 
 - [Western Blot & Gel Suite](https://xook.uk/wb-gel-workbench): Protein assay and loading volumes, band densitometry with a loading control, and a bar plot with statistics in three steps.
 - [Western blot panel composer](https://xook.uk/blot-composer): Crop and label blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.
 - [Wet-lab flow simulator](https://xook.uk/lab-flow): Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.
-
-## Solutions & Cell Culture
-
-- [Acid & base molarity](https://xook.uk/acid-base-molarity): What the concentrated bottle actually is in mol/L, and the volume to take for a target.
-- [Antibiotic stocks](https://xook.uk/antibiotics): Stock and working concentrations for the usual antibiotics, and how much stock to add.
-- [Antibody dilution](https://xook.uk/antibody): Calculate antibody stock and blocking buffer volumes by dilution ratio (1:X) or working concentration.
-- [Bench timers](https://xook.uk/timers): Run several named countdowns at once for incubations, spins and washes.
-- [Buffer pH & recipe](https://xook.uk/buffer-ph): Work out what to weigh for a buffer at a given pH, and what that pH becomes at the temperature you use it.
-- [Buffer recipes](https://xook.uk/buffers): Scale standard lab buffer recipes (1X/10X PBS, 1X/50X TAE, Tris-HCl, RIPA) to any target volume.
-- [Cell count & seeding](https://xook.uk/cells): Cells per mL and viability from a hemocytometer, and how much to seed.
-- [Centrifuge speed](https://xook.uk/centrifuge): Convert rpm to × g (RCF) and back for your rotor.
-- [CFU/mL](https://xook.uk/cfu): Viable count from colony counts, the dilution plated and the volume spread.
-- [Doubling time & passage](https://xook.uk/doubling): Doubling time from two counts, then how many cells to seed to have what you need on the day you need it.
-- [Equipment schedule](https://xook.uk/maintenance): Keep calibration and service dates, see what is overdue, and export to your calendar.
-- [Freezer box map](https://xook.uk/boxes): Map what is in every position of your freezer and nitrogen boxes, and find a vial fast.
-- [Molecular weight](https://xook.uk/molecular-weight): Molecular weight from a chemical formula, hydrates included, and the grams to weigh out.
-- [Percent ↔ molarity](https://xook.uk/percent-molarity): Convert between % w/v, % w/w and % v/v and molar concentration, then work out the dilution.
-- [Plate layout](https://xook.uk/plate): Design a 96- or 384-well plate by dragging, then export CSV for your instrument.
-- [Reagent inventory](https://xook.uk/inventory): Track reagents and supplies with locations, and see what is low or expiring.
-- [Rotor k-factor & spin time](https://xook.uk/rotor-k): Convert a spin between rotors by k-factor, with the correction for running below top speed.
-- [Solution & Dilution Suite](https://xook.uk/solution-dilution): Molarity and mass, C1V1 stock dilution and serial dilution series in one three-tab workbench.
-- [Tally counter](https://xook.uk/tally-counter): Two-channel click counter for cells or colonies, with viability and an undo.
-- [Transfection mix](https://xook.uk/transfection-mix): Scale a Lipofectamine or PEI transfection to any number of wells, with the two tubes written out.
-- [Tube labels & QR](https://xook.uk/labels): Print numbered cryovial and tube labels, with QR codes, on standard label sheets.
 
 ## Cloning & Sequences
 

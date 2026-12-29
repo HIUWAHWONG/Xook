@@ -367,6 +367,8 @@
     if (r.extra instanceof Node) el.appendChild(r.extra);
     const fEl = formulaBar(r.formula, resultMetrics(r)); if (fEl) { el.appendChild(fEl); lines.push("Formula: " + r.formula); }
     if (r.note) el.appendChild(h("p", { class: "note" }, r.note));
+    // Bench Notes & Friendly Reminders: practical advice specific to the reagent (r.benchNotes: string[]).
+    const notesEl = benchNotesCard(r.benchNotes); if (notesEl) el.appendChild(notesEl);
     // Outbound links (r.links: [{label, href, title}]) open in a new tab and are never part of the copied text.
     const links = (r.links || []).filter(Boolean);
     if (links.length) {
@@ -408,6 +410,29 @@
       x.addEventListener("click", () => { O.dismissHint(localStorage); tip.remove(); });
       el.appendChild(tip);
     }
+    // A quiet closing line closes the result card of the solution calculators (r.closing = true or a string).
+    if (r.closing) el.appendChild(h("p", { class: "bench-closing" }, typeof r.closing === "string" ? r.closing : BENCH_CLOSING));
+  }
+
+  const BENCH_CLOSING = "Double-check your pipette volume setting before dispensing. Wishing you clean results and a smooth day at the bench!";
+  const BENCH_NOTES_TITLE = "Bench Notes & Friendly Reminders";
+  /** The warm advice card shown under a result; null when there is nothing to say. */
+  function benchNotesCard(items) {
+    const list = (items || []).filter(Boolean);
+    if (!list.length) return null;
+    return h("aside", { class: "bench-notes", "aria-label": BENCH_NOTES_TITLE },
+      h("h3", null, glyph("info", 14), h("span", null, BENCH_NOTES_TITLE)),
+      h("ul", null, list.map((t) => h("li", null, t))));
+  }
+
+  /** The "+10% Pipetting Overage" switch of the multi-component calculators. factor() is 1.1 when on, else 1. */
+  function overageField({ onChange, label, checked } = {}) {
+    const input = h("input", { type: "checkbox" });
+    if (checked) input.checked = true;
+    if (onChange) input.addEventListener("change", onChange);
+    return { el: h("div", { class: "field" }, h("label", { class: "check" }, input, h("span", null, label || "+10% Pipetting Overage")),
+      h("div", { class: "hint" }, "Covers tip retention so the last tube is not short.")),
+      input, on: () => input.checked, factor: () => (input.checked ? 1.1 : 1) };
   }
 
   function copyButton(getText) {
@@ -587,7 +612,7 @@
     const svg = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (EMPTY_ICONS[kind] || EMPTY_ICONS.search) + "</svg>";
     return h("div", { class: "empty-state" }, h("span", { class: "empty-ico", "aria-hidden": "true", html: svg }), h("p", { class: "empty-text" }, ...children));
   }
-  XK.ui = { emptyState, theme, h, glyph, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton,
+  XK.ui = { emptyState, theme, h, glyph, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton, benchNotesCard, overageField, BENCH_CLOSING,
     formulaBar, metricsFromFormula, benchAlerts, seqClean, pills, valuePills, unitPills, workbench };
   // Also on XK itself: tools reach for these by name, and they are not only part of a result.
   XK.formulaBar = formulaBar;

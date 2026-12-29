@@ -3549,3 +3549,11 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
   .tool-body .field, .tool-body .row-inline > * { min-width: 0; }
   .row-2, .row-3, .qpcr-fields, .qpcr-eff { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Bench Notes & Friendly Reminders: a warm advice card under the result of the solution calculators. */
+.bench-notes { margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--warn, #e07a10); border-radius: 10px; background: color-mix(in srgb, var(--warn, #e07a10) 6%, var(--card, #fff)); }
+.bench-notes h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.bench-notes h3 svg { flex: none; }
+.bench-notes ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; }
+.bench-notes li + li { margin-top: 5px; }
+.bench-closing { margin: 12px 0 0; font-size: 12.5px; font-style: italic; color: var(--muted); }

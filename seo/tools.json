@@ -30,7 +30,9 @@
   ],
   "related": [
    "buffer-ph",
-   "antibiotics"
+   "antibiotics",
+   "ripa-lysis",
+   "detergent-stock"
   ],
   "h1": "Common Lab Buffer Recipes",
   "title": "Lab Buffer Recipes (TAE, TBE, PBS, TBS, SDS-PAGE) | Xook",
@@ -49,7 +51,10 @@
   "related": [
    "doubling",
    "transfection-mix",
-   "flow-panel"
+   "flow-panel",
+   "complete-media",
+   "freezing-medium",
+   "pfa-fixative"
   ],
   "title": "Cell Seeding & Hemocytometer Counting Calculator | Xook",
   "description": "Cell density (cells/mL), viability (%) and the volumes to seed 96-, 24- and 6-well plates or T-flasks, from a hemocytometer count. Works offline.",
@@ -372,7 +377,9 @@
    "stdcurve",
    "gel-sim",
    "blot-composer",
-   "wb-gel-workbench"
+   "wb-gel-workbench",
+   "ripa-lysis",
+   "detergent-stock"
   ],
   "guideTitle": "Loading a western blot evenly",
   "guide": "<h3>The standard curve decides everything downstream</h3>\n<p>BCA and Bradford are both non-linear outside their range. Keep every sample <b>inside</b> the standards &mdash; a\nreading above the top standard is extrapolation, not measurement, and a reading below the blank is a plate problem\n(a bubble, the wrong blank well, read too early), not a very dilute sample. An R<sup>2</sup> below about 0.99 means the\nline is not describing the standards at all.</p>\n<h3>Which assay for which sample</h3>\n<ul>\n<li><b>BCA</b> tolerates detergent (up to about 5% SDS) but is thrown by reducing agents: DTT and\n&beta;-mercaptoethanol above about 1 mM inflate every reading.</li>\n<li><b>Bradford</b> tolerates reducing agents but not detergent, and it responds very differently to different\nproteins &mdash; a BSA standard can overstate a protein poor in arginine by twofold.</li>\n<li><b>Dilute the lysis buffer out</b> rather than correcting for it, and include the same buffer in the blank.</li>\n</ul>\n<h3>Loading</h3>\n<p>20&ndash;30 &micro;g per lane is typical for a mini-gel; a 10-well 1.0 mm comb holds about 30 &micro;L, so a sample\nneeding more than that cannot be loaded at the asked-for mass whatever the arithmetic says. Equalise the total volume\nacross lanes with lysis buffer, not just the protein mass, or the lanes run at different speeds. A loading control\noutside the linear range of the detection is the commonest reason a blot \"normalises\" the wrong way &mdash; see\n<a href=\"gel-densitometry-calculator\">gel densitometry</a> for what saturation does to a ratio.</p>\n<p>Pick the acrylamide percentage and run time with the <a href=\"gel-sim-calculator\">SDS-PAGE gel simulator</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: standard curve OD = 0.9303 &times; conc + 0.0812 (BSA, R<sup>2</sup> = 1.000), a sample reading OD 0.620 at a 1 : 5 dilution, 30 &micro;g to load per lane, a 20 &micro;L well and 5&times; loading buffer.<br>Step 1: conc = (0.620 &minus; 0.0812) &divide; 0.9303 &times; 5 = 2.896 &micro;g/&micro;L.<br>Step 2: sample = 30 &divide; 2.896 = 10.36 &micro;L; dye = 20 &divide; 5 = 4.00 &micro;L; lysis buffer = 20 &minus; 10.36 &minus; 4.00 = 5.64 &micro;L. The three volumes add up to the 20 &micro;L well.</p>\n<p><a href=\"#/protein-wb?protein-per-lane=30&amp;well-volume=20&amp;loading-buffer=5\">Load this example into the calculator &rarr;</a></p>\n"
@@ -465,7 +472,8 @@
    "plate-reader-analyzer",
    "figure-assembler",
    "roc-auc",
-   "wb-gel-workbench"
+   "wb-gel-workbench",
+   "ripa-lysis"
   ],
   "guideTitle": "Fitting a standard curve",
   "guide": "<h3>Linear or four-parameter?</h3>\n<p>ELISA and most immunoassays are sigmoidal across their full range, so <b>4PL</b> is the correct model and a straight\nline is valid only in the middle. Fitting a line through everything underestimates high samples and overestimates low\nones &mdash; the two ends where it matters most.</p>\n<ul>\n<li><b>Only read samples inside the standards.</b> Above the top standard is extrapolation, not measurement: dilute\nand re-run. The same below the bottom one.</li>\n<li><b>Weight the fit</b> (1/y or 1/y<sup>2</sup>) when standards span orders of magnitude, or the top points dominate\nand the low end is read off a line never fitted to it.</li>\n<li><b>R<sup>2</sup> is nearly useless here.</b> A clearly curved dataset still gives R<sup>2</sup> above 0.99 on a\nlinear fit. Look at the residuals: a systematic arc means the wrong model, not noise.</li>\n<li><b>Standards in duplicate on every plate.</b> A curve carried over from last week assumes nothing changed about\nthe reagents or the reader.</li>\n</ul>\n<p>For the dilutions behind the standards see <a href=\"serial-dilution-calculator\">serial dilution</a>; for the\nprotein-assay version of the same problem, <a href=\"protein-wb-calculator\">BCA / Bradford &amp; WB loading</a>.</p>\n<h3>Worked example</h3>\n<p class=\"worked\">Known: standards of 0, 200, 400 and 800 &micro;g/mL read A<sub>562</sub> 0.05, 0.25, 0.45 and 0.85, and a lysate diluted 1:2 reads 0.35.<br>Step 1: the straight-line fit gives slope = 0.001 per &micro;g/mL and intercept = 0.05, so y = 0.001x + 0.05 with r<sup>2</sup> = 1.<br>Step 2: x = (0.35 &minus; 0.05) &divide; 0.001 = 300 &micro;g/mL in the diluted sample, and 300 &times; 2 = 600 &micro;g/mL in the original lysate. The reading sits inside the standards, so it is interpolated, not extrapolated.</p>\n<p><a href=\"#/stdcurve?standards=Conc%09A562%0A0%090.05%0A200%090.25%0A400%090.45%0A800%090.85&amp;unknowns=Lysate%090.35&amp;fit=linear&amp;dilution=2\">Load this example into the calculator &rarr;</a></p>",
@@ -849,7 +857,8 @@
   "related": [
    "ligation",
    "gibson",
-   "antibiotics"
+   "antibiotics",
+   "lb-agar-plates"
   ],
   "title": "Transformation Efficiency Calculator (CFU per ug DNA) | Xook",
   "description": "Transformation efficiency in CFU per microgram, including the plated fraction and the dilution, with the competent cell grade it corresponds to.",
@@ -1006,7 +1015,9 @@
   ],
   "related": [
    "buffers",
-   "transformation-efficiency"
+   "transformation-efficiency",
+   "antibiotic-working",
+   "lb-agar-plates"
   ],
   "title": "Antibiotic Stock Solution Calculator (Amp, Kan, Cm) | Xook",
   "description": "Stock and working concentrations for ampicillin, kanamycin, carbenicillin, chloramphenicol and more, with the volume to add per litre of medium or plates.",
@@ -1222,7 +1233,10 @@
     "Use the <a href=\"serial-dilution-calculator\">serial dilution</a> tool to lay out the tubes."
    ]
   ],
-  "scenario": "<p>You grew an overnight culture, diluted it tenfold six times and plated 100 &micro;L from the last three tubes. Enter the dilution and colony counts of the plate that landed in the countable window and you get the viable titre of the culture in CFU/mL, ready for a growth curve or an inoculation calculation.</p>"
+  "scenario": "<p>You grew an overnight culture, diluted it tenfold six times and plated 100 &micro;L from the last three tubes. Enter the dilution and colony counts of the plate that landed in the countable window and you get the viable titre of the culture in CFU/mL, ready for a growth curve or an inoculation calculation.</p>",
+  "related": [
+   "lb-agar-plates"
+  ]
  },
  "flow-cytometry-mfi": {
   "h1": "Flow Cytometry Staining Index &amp; Absolute Count Calculator",
@@ -1482,7 +1496,8 @@
   "related": [
    "flow-cytometry-mfi",
    "cells",
-   "fcs-viewer"
+   "fcs-viewer",
+   "facs-buffer"
   ],
   "guideTitle": "Designing a multicolour flow panel",
   "guide": "<h3>Match brightness to abundance</h3>\n<p>Put the brightest fluorophores on the weakest or rarest antigens and the dim ones on abundant markers such as lineage antigens. A low-abundance cytokine on a dim dye may never separate from the negative population, however well it is compensated.</p>\n<ul>\n<li><b>Mind the neighbours.</b> A very bright dye on a strong antigen spreads into adjacent detectors. If a neighbour carries a weak marker, that spread can hide it; move one of them.</li>\n<li><b>One dye per detector.</b> FITC and Alexa Fluor 488, APC and Alexa Fluor 647, or BV421 and Pacific Blue are read in the same detector on a typical setup and cannot be used together in one panel.</li>\n<li><b>Use the laser lines you have.</b> A 561 nm laser moves PE and its tandems off the blue laser, which removes most of the FITC into PE overlap. Tick the option in the tool to see the change.</li>\n</ul>\n<h3>Tandem dyes</h3>\n<p>PE-Cy7, APC-Cy7, PerCP-Cy5.5 and PE-Texas Red lose their acceptor with light, heat and time, and with long fixation or permeabilisation. Store them dark and cold, stain, fix and acquire promptly, and prepare the single-stain control from the same vial.</p>\n<h3>Controls</h3>\n<p>Run an unstained tube and a single-stain tube for every fluorophore, each at least as bright as the sample. Compensation beads give a clean positive for most antibody conjugates, while cells suit abundant antigens. Add an FMO control for every channel where the gate boundary matters, above all for dim markers and channels that receive spillover. Counting and seeding the cells for the run is covered by <a href=\"cells-calculator\">cell count &amp; seeding</a>, and the staining index of a finished stain by the <a href=\"flow-cytometry-mfi-calculator\">flow cytometry MFI</a> tool.</p>"
@@ -2035,7 +2050,10 @@
    "ab1-viewer",
    "plate-reader-analyzer",
    "stat-test",
-   "roc-auc"
+   "roc-auc",
+   "freezing-medium",
+   "pfa-fixative",
+   "facs-buffer"
   ],
   "guideTitle": "From a raw .fcs file to a reportable gate",
   "guide": "<h3>Order of operations</h3><p>Start by checking the acquisition itself: a Time QC gate removes stretches where the event rate collapsed because of a clog or a bubble. Then isolate cells from debris on forward and side scatter, remove doublets on forward scatter area against height, and only then gate on the markers. Each step works on the population that the one before it kept, which is why the breadcrumb trail above the plot reads from All events through to the last gate with the percentage of its parent.</p><h3>Controls decide where positive starts</h3><p>A positive gate is only as good as the control behind it. A fluorescence-minus-one tube carries every stain except the one being set, so its 99th percentile shows how far spread from the other fluorochromes pushes background. Single-stain tubes give the compensation matrix. Without them, an event that looks double-positive may only be spillover.</p><h3>Reporting</h3><p>Report the population as a percentage of its named parent, the number of events behind it, the MFI channel and statistic, and whether the data were compensated. Median is less sensitive than the mean to a few extreme events. The batch table is built for exactly that list and exports to CSV. The full methodology is in the <a href=\"guide-flow-cytometry-gating-mfi.html\">flow cytometry gating and MFI guide</a>.</p>",
@@ -2372,7 +2390,13 @@
    "liquid-handler",
    "plate-map-designer",
    "robot-protocol-compiler",
-   "assay-plate-workbench"
+   "assay-plate-workbench",
+   "complete-media",
+   "freezing-medium",
+   "pfa-fixative",
+   "facs-buffer",
+   "antibiotic-working",
+   "detergent-stock"
   ]
  },
  "wb-gel-workbench": {
@@ -2494,5 +2518,269 @@
    "solution-dilution",
    "stat-test"
   ]
+ },
+ "complete-media": {
+  "h1": "Complete Cell Culture Media Calculator (DMEM / RPMI + FBS + Pen-Strep)",
+  "methodTitle": "How much medium to remove before supplementing",
+  "method": "<p>Each supplement is its final fraction of the total volume: 10% FBS is 50&nbsp;mL in a 500&nbsp;mL bottle, a 100&times; Pen-Strep stock goes in at 1%, and a stock at C<sub>s</sub> diluted to a final C<sub>f</sub> goes in at C<sub>f</sub>&nbsp;&divide;&nbsp;C<sub>s</sub> of the volume (2&nbsp;mM L-glutamine from a 200&nbsp;mM stock is 1%; 10&nbsp;mM HEPES from a 1&nbsp;M stock is 1%).</p><p>In bottle mode the supplements replace an equal volume of base medium, so the bottle ends at its label volume and every percentage is exact: <b>volume to remove = bottle volume &times; the sum of the supplement fractions</b>. For 10% FBS and 1% Pen-Strep that is 11% of the bottle, 55&nbsp;mL from 500&nbsp;mL. The recipe is the usual one; follow your own protocol where it differs.</p>",
+  "faq": [
+   [
+    "How much medium do I remove from a 500 mL bottle before adding 10% FBS and 1% Pen-Strep?",
+    "Remove 55&nbsp;mL (11% of 500&nbsp;mL), then add 50&nbsp;mL of FBS and 5&nbsp;mL of 100&times; Pen-Strep. The bottle returns to 500&nbsp;mL and the final concentrations are exactly 10% and 1%. If you add the supplements without removing anything the totals are 555&nbsp;mL and the percentages drift to about 9.0% and 0.9%."
+   ],
+   [
+    "Do I need to add L-glutamine to DMEM or RPMI?",
+    "Most formulations already contain L-glutamine, and many labs add more only for glutamine-free media or when the protocol says so. L-glutamine slowly breaks down to ammonia at 37&nbsp;&deg;C, which is why stable dipeptide forms exist. Check the formulation printed on your bottle before supplementing."
+   ],
+   [
+    "Should I heat-inactivate the FBS?",
+    "Only if your cell type or assay needs it, usually complement-sensitive work. The usual protocol is 56&nbsp;&deg;C for 30 minutes with gentle swirling. Heat inactivation is not needed for routine culture of most adherent lines, and it can change growth-factor activity."
+   ],
+   [
+    "How long does complete medium keep?",
+    "About four weeks at 4&nbsp;&deg;C, protected from light, for medium containing glutamine. Label the bottle with the date and the additions, and aliquot only what you plan to warm: repeated warming and cooling shortens its life."
+   ]
+  ],
+  "related": [
+   "cells",
+   "solution-dilution",
+   "freezing-medium",
+   "antibiotic-working"
+  ],
+  "title": "Complete Media Calculator: DMEM + FBS + Pen-Strep | Xook",
+  "description": "Complete cell culture media calculator: how much DMEM or RPMI to remove from a 500 mL bottle before adding FBS, Pen-Strep, L-glutamine and HEPES.",
+  "guideTitle": "Making complete medium without changing the final concentrations",
+  "guide": "<h3>The principle</h3>\n<p>Basal medium arrives without serum or antibiotics, and a bottle of &ldquo;DMEM&rdquo; is nominally 500&nbsp;mL. If you pour 50&nbsp;mL of serum and 5&nbsp;mL of antibiotic straight into it, the bottle now holds 555&nbsp;mL and the real FBS fraction is 9.0%, not 10%. Across a series of experiments that quiet drift matters, and it matters most when you compare against a colleague who made the medium the same way a few weeks apart. Removing the volume first is the simplest fix: the supplements go in to replace what you took out, so the bottle is back at its label volume and the arithmetic is exact.</p>\n<p>The formula is short. For each supplement the fraction is final concentration divided by stock concentration. Add the fractions, multiply by the bottle volume, and that is the volume to remove. The calculator does this for FBS, a 100&times; Pen-Strep stock, L-glutamine, HEPES and non-essential amino acids, and shows the volume of each so you can tick them off.</p>\n<h3>Step by step</h3>\n<ol>\n<li>Warm the base medium and the supplements as needed. FBS thaws best overnight at 4&nbsp;&deg;C; do not microwave or thaw it in a hot bath.</li>\n<li>Work in a clean hood. Spray the bottles with 70% ethanol, and use a fresh sterile pipette for each addition.</li>\n<li>Remove the calculated volume of base medium and discard it, or keep it for a smaller batch.</li>\n<li>Add the supplements one by one. Mix the FBS by gentle inversion beforehand, since lipoproteins and proteins settle.</li>\n<li>Close the bottle, invert slowly several times, and label it with the medium name, the supplements, the date and your initials.</li>\n</ol>\n<h3>Preparing a set volume instead</h3>\n<p>When you make a smaller working volume, for example 100&nbsp;mL for a single experiment, switch to <b>Prepare a set volume</b>. The tool gives the base medium needed and each supplement for the total, and the <b>+10% Pipetting Overage</b> switch adds a little extra so the last flask is not short.</p>\n<h3>Troubleshooting</h3>\n<ul>\n<li><b>Medium turned yellow quickly:</b> acid from contamination or overgrown cells; check under the microscope and discard if bacteria or yeast are visible.</li>\n<li><b>Cloudy or flaky precipitate:</b> often calcium salts or denatured protein after repeated warming. Filter-sterilise if it is only protein, otherwise discard.</li>\n<li><b>Cells grow slower than expected:</b> check the serum lot, the age of L-glutamine, and whether the percentages were calculated against the label volume.</li>\n<li><b>Pink medium in the incubator turns purple:</b> the CO<sub>2</sub> is too low for the bicarbonate in the medium.</li>\n</ul>\n<p>This tool follows common recipes and does not know your specific lines. Use the manufacturer's data sheet and your lab's protocol when they differ.</p>"
+ },
+ "freezing-medium": {
+  "h1": "Cell Freezing Medium Calculator (90% FBS + 10% DMSO)",
+  "methodTitle": "Total volume, percentages and overage",
+  "method": "<p>Total volume = number of cryovials &times; volume per vial &times; overage factor. The overage factor is 1.1 with the <b>+10% Pipetting Overage</b> switch on, which is on by default here because the dead volume of a tube and tip retention add up over ten vials. Each component is its percentage of that total: for the classic recipe, 90% FBS and 10% DMSO.</p><p>The other presets are 70% medium + 20% FBS + 10% DMSO and a serum-free version with 90% serum-free medium. Choose <b>Custom</b> to enter your own FBS and DMSO percentages, with the medium as the balance.</p>",
+  "faq": [
+   [
+    "How much freezing medium do I need for 10 cryovials?",
+    "With 1&nbsp;mL per vial and 10% overage you need 11&nbsp;mL: for 90% FBS + 10% DMSO that is 9.9&nbsp;mL of FBS and 1.1&nbsp;mL of DMSO. Prepare it cold and use it promptly."
+   ],
+   [
+    "Why is DMSO added last and slowly?",
+    "DMSO mixing with water or serum releases heat, and DMSO is toxic to cells at warm temperatures. Adding it to cold medium or serum and mixing gently keeps the solution cool and the cells happier."
+   ],
+   [
+    "What cooling rate should I use?",
+    "A controlled rate of about &minus;1&nbsp;&deg;C per minute is the standard: a freezing container at &minus;80&nbsp;&deg;C overnight, then transfer to liquid nitrogen vapour for long-term storage. Fast cooling forms damaging ice crystals; very slow cooling dehydrates cells."
+   ],
+   [
+    "Can I freeze cells without serum?",
+    "Yes. Serum-free freezing media typically contain DMSO and a defined protein or polymer supplement. The serum-free preset here is 90% serum-free medium with 10% DMSO; follow your cell line's recommended formulation."
+   ]
+  ],
+  "related": [
+   "cells",
+   "complete-media",
+   "solution-dilution",
+   "fcs-viewer"
+  ],
+  "title": "Cell Freezing Medium Calculator: FBS + DMSO | Xook",
+  "description": "Cell freezing medium calculator for 90% FBS + 10% DMSO or serum-free presets: enter cryovials and volume per vial, with automatic overage.",
+  "guideTitle": "Freezing medium and freezing cells well",
+  "guide": "<h3>What the medium does</h3>\n<p>When cells are cooled, water leaves the cell and ice forms outside, and the remaining solute concentration rises; if the cooling is too fast, ice forms inside the cell and ruptures it. A cryoprotectant such as DMSO lowers the freezing point and reduces damaging ice formation. The usual working concentration is 5&ndash;10% DMSO, and serum provides protein and osmotic support during freezing and thawing.</p>\n<p>The calculator turns a vial count and a volume per vial into component volumes. Multiply vials by volume per vial, add a margin for tip retention and the dead volume of the tube, and split that by the recipe percentages. With the switch on, 10 vials of 1&nbsp;mL need 11&nbsp;mL in total.</p>\n<h3>Protocol</h3>\n<ol>\n<li>Label cryovials and pre-chill the freezing container and the medium at 4&nbsp;&deg;C.</li>\n<li>Harvest the cells during log-phase growth, count them, and spin at about 200&ndash;300&times;&nbsp;g for 5 minutes. Cells in good condition (above about 90% viable) freeze best.</li>\n<li>Make the freezing medium cold. Add the DMSO last, a drop at a time, into the serum or medium while mixing.</li>\n<li>Resuspend the pellet gently in the freezing medium at about 1&ndash;5&nbsp;&times;&nbsp;10<sup>6</sup> cells per mL, a range that suits many lines, and dispense 1&nbsp;mL per vial straight away.</li>\n<li>Place vials in the freezing container at &minus;80&nbsp;&deg;C overnight, then move them into liquid nitrogen vapour for storage.</li>\n<li>Record the line, passage, date, count and location in your inventory.</li>\n</ol>\n<h3>Thawing</h3>\n<p>Warm the vial quickly at 37&nbsp;&deg;C until a small ice crystal remains, transfer it to pre-warmed medium, and spin or dilute out the DMSO within minutes. Plate at higher density than usual, since some cells will not survive.</p>\n<h3>Troubleshooting</h3>\n<ul>\n<li><b>Low viability after thawing:</b> check the cooling rate, the time cells spent in DMSO at room temperature, and the viability before freezing.</li>\n<li><b>Cells do not attach:</b> give them 24&ndash;48 hours; change the medium after the first day to remove dead cells and residual DMSO.</li>\n<li><b>Vial leaks or shatters:</b> use vials rated for liquid nitrogen and keep them in vapour phase.</li>\n</ul>\n<p>These figures are common starting points. Some cell types, including stem cells and primary cells, have their own validated formulations, and those should be preferred.</p>"
+ },
+ "ripa-lysis": {
+  "h1": "RIPA Lysis Buffer Calculator (with PMSF and Inhibitor Cocktails)",
+  "methodTitle": "Working buffer from base RIPA and 100X additives",
+  "method": "<p>Total volume = samples &times; lysis volume per sample &times; overage factor (1.1 with the switch on). An additive supplied at nX is added at total &divide; n: for the usual 100&times; PMSF, protease inhibitor cocktail and phosphatase inhibitor cocktail, that is 1% each, so three additives take 3% of the total. The base RIPA buffer is the balance.</p><p>PMSF is made as a 100&nbsp;mM stock in an alcohol and used at 1&nbsp;mM, which is the 1/100 step. Cocktail strengths vary between products, so the tool lets you choose 100&times;, 50&times; or 25&times; and calculates the volume from that.</p>",
+  "faq": [
+   [
+    "How much RIPA do I need for 6 samples at 150 &micro;L each?",
+    "900&nbsp;&micro;L, or 990&nbsp;&micro;L with 10% overage. Of that, 9.9&nbsp;&micro;L each goes to PMSF, the protease inhibitor cocktail and the phosphatase inhibitor cocktail, and 960&nbsp;&micro;L is base RIPA buffer."
+   ],
+   [
+    "When should I add PMSF?",
+    "Right before lysis. PMSF is unstable in aqueous solution and its half-life is only tens of minutes, so add it fresh to the amount of buffer you will use in the next few minutes rather than to the whole bottle."
+   ],
+   [
+    "Do I need phosphatase inhibitors?",
+    "Yes for phosphoprotein analysis, such as phospho-specific antibodies on a western blot. For total protein only, they are optional. Add them together with the protease inhibitors."
+   ],
+   [
+    "What volume of RIPA should I use per plate?",
+    "A rule of thumb is 100&ndash;200&nbsp;&micro;L for a well of a 6-well plate or about 300&ndash;500&nbsp;&micro;L for a 10&nbsp;cm dish, scaled to the cell number. Too little buffer gives a viscous lysate full of DNA; too much dilutes the protein."
+   ]
+  ],
+  "related": [
+   "protein-wb",
+   "stdcurve",
+   "buffers",
+   "detergent-stock"
+  ],
+  "title": "RIPA Lysis Buffer Calculator: PMSF + Inhibitors | Xook",
+  "description": "RIPA lysis working buffer calculator: base RIPA plus 100X PMSF, protease and phosphatase inhibitor cocktails in microlitres for your sample count.",
+  "guideTitle": "Preparing RIPA working buffer for western blot lysates",
+  "guide": "<h3>Why a working buffer is mixed fresh</h3>\n<p>RIPA (radioimmunoprecipitation assay) buffer is a mix of detergents, usually 1% NP-40 or Triton X-100, 0.5% sodium deoxycholate and 0.1% SDS in Tris-buffered saline. It lyses most cultured cells and extracts membrane, cytoplasmic and nuclear proteins. The base buffer keeps for months at 4&nbsp;&deg;C, but the additives do not: proteases and phosphatases start digesting the proteins the moment the cell is opened, so inhibitors must be present from the first second. PMSF in particular loses activity in water within minutes to an hour, so it is the last thing to go into the buffer.</p>\n<p>The calculator multiplies the sample count by the volume per sample, adds a margin, and divides the total by the stock strength of each additive. It reports each in microlitres so you can pipette directly.</p>\n<h3>Protocol</h3>\n<ol>\n<li>Chill the base RIPA, a tube and the centrifuge to 4&nbsp;&deg;C.</li>\n<li>Aliquot the volume of RIPA you need and add PMSF, protease and phosphatase inhibitors in the amounts shown. Mix by inversion and keep on ice.</li>\n<li>Wash cells once with cold PBS, remove it completely, add the buffer, and scrape on ice.</li>\n<li>Transfer to a tube, incubate on ice for about 15&ndash;30 minutes with occasional vortexing, and clear at about 14,000&times;&nbsp;g for 15 minutes at 4&nbsp;&deg;C.</li>\n<li>Collect the supernatant, measure protein by a standard curve, and freeze aliquots at &minus;80&nbsp;&deg;C.</li>\n</ol>\n<h3>Troubleshooting</h3>\n<ul>\n<li><b>Viscous lysate:</b> genomic DNA. Shear through a narrow needle, sonicate briefly, or add a nuclease.</li>\n<li><b>Degraded bands on the blot:</b> inhibitors added late or expired; keep everything cold and process quickly.</li>\n<li><b>Weak phospho signal:</b> check that phosphatase inhibitors were present and avoid phosphate buffers for blocking if the antibody manufacturer advises.</li>\n<li><b>Precipitate in the buffer:</b> SDS and deoxycholate can crystallise in the cold; warm the base buffer briefly to redissolve it.</li>\n</ul>\n<p>Concentrations here follow common practice. Product inserts differ in strength and in whether EDTA is included, so check yours before relying on the volumes.</p>"
+ },
+ "pfa-fixative": {
+  "h1": "4% PFA (Paraformaldehyde) Fixative Preparation Calculator",
+  "methodTitle": "Diluting an ampoule or dissolving powder",
+  "method": "<p><b>From an ampoule:</b> V<sub>stock</sub> = C<sub>final</sub> &times; V<sub>final</sub> &divide; C<sub>stock</sub>. For 50&nbsp;mL of 4% from a 16% ampoule that is 12.5&nbsp;mL of stock and 37.5&nbsp;mL of 1&times; PBS; from a 32% ampoule it is 6.25&nbsp;mL and 43.75&nbsp;mL.</p><p><b>From powder:</b> the mass is percentage &times; volume &divide; 100, so 4% is 4&nbsp;g per 100&nbsp;mL. The powder is depolymerised at about 60&nbsp;&deg;C with a few drops of NaOH until the solution clears, cooled, and brought to pH 7.2&ndash;7.4 with HCl before it is made up to volume.</p>",
+  "faq": [
+   [
+    "How do I make 4% PFA from a 16% ampoule?",
+    "Mix one volume of 16% PFA with three volumes of 1&times; PBS. For 50&nbsp;mL, that is 12.5&nbsp;mL of 16% PFA plus 37.5&nbsp;mL of PBS. Work in a fume hood and use the solution the same day if possible."
+   ],
+   [
+    "Why does PFA powder not dissolve in PBS?",
+    "Paraformaldehyde is a polymer that has to be depolymerised into formaldehyde. Heating to about 60&nbsp;&deg;C and raising the pH with a few drops of NaOH breaks it down, and the solution turns clear. Do not boil it."
+   ],
+   [
+    "How long does 4% PFA keep?",
+    "Freshly made 4% PFA keeps about a week at 4&nbsp;&deg;C. For longer storage, freeze aliquots at &minus;20&nbsp;&deg;C and thaw them once. Cloudy or yellowed solution should be discarded."
+   ],
+   [
+    "Is methanol-free PFA worth using?",
+    "Many stocks contain methanol as a stabiliser, and methanol can permeabilise or extract membrane components. For delicate membrane markers and many flow cytometry stains, methanol-free ampoules are preferred."
+   ]
+  ],
+  "related": [
+   "facs-buffer",
+   "cells",
+   "solution-dilution",
+   "fcs-viewer"
+  ],
+  "title": "4% PFA Fixative Calculator: Ampoule or Powder | Xook",
+  "description": "4% PFA paraformaldehyde calculator: dilute a 16% or 32% ampoule into PBS, or prepare from powder with NaOH clearing and HCl pH adjustment steps.",
+  "guideTitle": "Preparing paraformaldehyde fixative safely",
+  "guide": "<h3>What PFA does</h3>\n<p>Formaldehyde fixes cells by forming methylene bridges between neighbouring amino groups, locking proteins in place and preserving morphology for immunofluorescence, imaging and flow cytometry. Paraformaldehyde is the solid polymer of formaldehyde; once depolymerised in solution it behaves as formaldehyde. A 4% solution (4&nbsp;g per 100&nbsp;mL) is the standard for cultured cells and tissue.</p>\n<p>Two routes are common. Single-use ampoules of 16% or 32% methanol-free solution are convenient and reproducible, and only need diluting into PBS. Powder is cheaper per litre and gives more control, but it must be dissolved with heat and base, which takes time and care. Choose the route in the calculator and it gives the amounts and the steps.</p>\n<h3>Protocol from powder</h3>\n<ol>\n<li>In a fume hood, heat about 80% of the final PBS volume to roughly 60&nbsp;&deg;C on a stir plate. Do not boil.</li>\n<li>Weigh the powder with a mask and gloves, and add it to the warm PBS while stirring. The solution looks cloudy.</li>\n<li>Add 1&nbsp;M NaOH a drop at a time until it clears.</li>\n<li>Cool to room temperature and adjust to pH 7.2&ndash;7.4 with 1&nbsp;M HCl.</li>\n<li>Make up to the final volume with PBS, filter through 0.22&nbsp;&micro;m, and aliquot.</li>\n</ol>\n<h3>Using the fixative</h3>\n<p>Cultured cells are usually fixed for 10&ndash;15 minutes at room temperature, then washed three times with PBS. Over-fixation masks epitopes, and under-fixation leaves cells unstable; adjust the time to the antibody. For flow cytometry, fix after surface staining, wash, and resuspend in staining buffer.</p>\n<h3>Safety</h3>\n<ul>\n<li>PFA is toxic, a sensitiser and a suspected carcinogen: use a fume hood, gloves and eye protection.</li>\n<li>Collect waste in a labelled formaldehyde container and follow your institution's disposal rules.</li>\n<li>Do not autoclave PFA solutions.</li>\n</ul>\n<h3>Troubleshooting</h3>\n<ul>\n<li><b>Solution stays cloudy:</b> a little more NaOH, or the temperature fell; warm gently.</li>\n<li><b>High background fluorescence:</b> old or heated PFA generates autofluorescence; make it fresh and quench with glycine or ammonium chloride if needed.</li>\n</ul>"
+ },
+ "facs-buffer": {
+  "h1": "Flow Cytometry (FACS) Staining Buffer Calculator",
+  "methodTitle": "Masses and volumes for a batch of staining buffer",
+  "method": "<p>Every liquid is its percentage of the batch volume: 2% FBS in 500&nbsp;mL is 10&nbsp;mL. BSA is weighed, and percent w/v means grams per 100&nbsp;mL, so 0.5% BSA in 500&nbsp;mL is 2.5&nbsp;g. A 0.5&nbsp;M EDTA stock at a final c&nbsp;mM goes in at c &divide; 500 of the volume (2&nbsp;mM in 500&nbsp;mL is 2&nbsp;mL), and a 10% sodium azide stock at p% final goes in at p &divide; 10 of the volume. PBS without calcium and magnesium makes up the balance.</p><p>Common recipes are PBS + 2% FBS + 2&nbsp;mM EDTA, or PBS + 0.5% BSA + 2&nbsp;mM EDTA. Sodium azide is optional, and should be left out for live-cell work.</p>",
+  "faq": [
+   [
+    "What is in a standard FACS staining buffer?",
+    "PBS without calcium and magnesium, a protein carrier (0.5&ndash;2% BSA or 2% FBS) to block non-specific binding, and 1&ndash;5&nbsp;mM EDTA to reduce clumping. Some recipes add 0.05&ndash;0.1% sodium azide to prevent growth and receptor internalisation during staining."
+   ],
+   [
+    "Can I use sodium azide when sorting live cells?",
+    "No. Azide is toxic to cells and inhibits their metabolism, so it is for staining and analysis of cells that will not be cultured afterwards. Leave it out of buffers used for sorting."
+   ],
+   [
+    "BSA or FBS?",
+    "Both work. FBS carries Fc-binding proteins that block some background and is convenient if you already have it; BSA is cheaper, more defined, and avoids bovine IgG that can interfere with some anti-bovine or anti-species secondary antibodies."
+   ],
+   [
+    "Why filter the buffer?",
+    "Aggregates and particles in the buffer can show up as events and can clog the nozzle of a sorter. A 0.22&nbsp;&micro;m filter removes them and also helps keep the buffer sterile."
+   ]
+  ],
+  "related": [
+   "fcs-viewer",
+   "flow-panel",
+   "pfa-fixative",
+   "solution-dilution"
+  ],
+  "title": "FACS Staining Buffer Calculator: PBS, BSA, EDTA | Xook",
+  "description": "Flow cytometry FACS buffer calculator: grams of BSA or mL of FBS, EDTA and optional sodium azide to make a batch of staining buffer in PBS.",
+  "guideTitle": "Making a clean FACS staining buffer",
+  "guide": "<h3>What each component does</h3>\n<p>Staining buffer carries cells through washes and antibody incubations. PBS provides isotonic salts and a stable pH. The protein, usually BSA or FBS, coats sticky surfaces and occupies non-specific binding sites, which lowers background. EDTA chelates calcium and magnesium that cells use to adhere to each other and to plastic, which reduces clumps that would block the flow cell. Azide, when used, stops metabolism and so keeps receptors from internalising while you stain; it is never used for cells that must stay alive.</p>\n<p>The calculator takes the batch size and your chosen recipe and returns grams of BSA or millilitres of FBS, EDTA and azide stock, and the volume of PBS to make up the balance. The default is the common 2% FBS + 2&nbsp;mM EDTA in 500&nbsp;mL.</p>\n<h3>Preparation</h3>\n<ol>\n<li>Pour about 80% of the PBS into a clean bottle. If using BSA, sprinkle the powder onto the surface and let it dissolve without stirring hard, to avoid foam.</li>\n<li>Add EDTA stock, FBS if used, and azide stock if required (with gloves, and with care for disposal).</li>\n<li>Bring to the final volume with PBS, mix by inversion, and check the pH is near 7.2&ndash;7.4.</li>\n<li>Filter through a 0.22&nbsp;&micro;m membrane, label with the recipe and date, and store at 4&nbsp;&deg;C.</li>\n</ol>\n<h3>Use at the bench</h3>\n<p>Keep cells and buffer cold unless the antibody requires otherwise, and wash after each incubation by adding 2&ndash;3 volumes of buffer and spinning at about 300&times;&nbsp;g for 5 minutes. When you analyse the data, compensation controls and fluorescence-minus-one controls matter more than buffer details, so prepare them from the same batch of buffer.</p>\n<h3>Troubleshooting</h3>\n<ul>\n<li><b>Cells clump:</b> raise EDTA to as much as about 5&nbsp;mM, add a little DNase if dead cells release DNA, and filter through a cell strainer before acquisition.</li>\n<li><b>High background:</b> raise the protein percentage or block Fc receptors before staining.</li>\n<li><b>Cloudy buffer:</b> microbial growth or protein aggregates; discard and make fresh, especially if azide was left out.</li>\n<li><b>Sort viability is poor:</b> check that no azide was used and that the buffer is cold and sterile.</li>\n</ul>\n<p>These are common formulations, not a validated assay protocol; follow your antibody supplier's instructions where they differ.</p>"
+ },
+ "antibiotic-working": {
+  "h1": "Antibiotic Stock &amp; Working Dilution Calculator (Amp, Kan, Cm, Puro, Hygro, G418)",
+  "methodTitle": "Stock mass and the 1000X dilution",
+  "method": "<p>Powder (mg) = stock (mg/mL) &times; stock volume (mL) &divide; potency. A potency below 100% means that part of the weighed powder is not active, so more is weighed. Stock to add (&micro;L) = working (&micro;g/mL) &times; medium volume (mL) &divide; stock (mg/mL): 100&nbsp;&micro;g/mL ampicillin in 500&nbsp;mL from a 100&nbsp;mg/mL stock is 500&nbsp;&micro;L. A stock 1000 times stronger than the working concentration is the usual 1000&times; stock.</p><p>Presets give common stock and working concentrations: ampicillin 100 mg/mL and 100 &micro;g/mL; kanamycin 50 and 50; chloramphenicol 34 (in ethanol) and 34; puromycin 10 mg/mL and 2 &micro;g/mL; hygromycin B 50 mg/mL and 200 &micro;g/mL; G418 50 mg/mL and 400 &micro;g/mL. Edit the numbers to match your protocol.</p>",
+  "faq": [
+   [
+    "How do I make a 100 mg/mL ampicillin stock?",
+    "Dissolve 1&nbsp;g of ampicillin sodium salt in 10&nbsp;mL of water, filter through 0.22&nbsp;&micro;m, and store in aliquots at &minus;20&nbsp;&deg;C. Add 1&nbsp;&micro;L per mL of medium for 100&nbsp;&micro;g/mL."
+   ],
+   [
+    "Why is chloramphenicol dissolved in ethanol?",
+    "It dissolves poorly in water. A 34&nbsp;mg/mL stock in ethanol is added at 1:1000 to reach 34&nbsp;&micro;g/mL. Do not filter ethanol stocks through membranes that ethanol dissolves, and add to agar only when cooled to about 55&nbsp;&deg;C."
+   ],
+   [
+    "What concentration of puromycin should I use?",
+    "It depends strongly on the cell line, typically 1&ndash;10&nbsp;&micro;g/mL for mammalian cells. Run a kill curve on parental cells and use the lowest dose that kills all of them within about 3&ndash;7 days."
+   ],
+   [
+    "What is potency, and why does it matter?",
+    "For some antibiotics, such as G418 and hygromycin, the powder contains inactive salt or water, and each lot lists the active fraction. Entering it makes the calculator weigh more powder, so the stock has the intended activity."
+   ]
+  ],
+  "related": [
+   "antibiotics",
+   "lb-agar-plates",
+   "complete-media",
+   "solution-dilution"
+  ],
+  "title": "Antibiotic Stock & Working Dilution Calculator | Xook",
+  "description": "Antibiotic stock and 1000X working dilution calculator with presets for ampicillin, kanamycin, chloramphenicol, puromycin, hygromycin and G418.",
+  "guideTitle": "Antibiotic stocks: weigh, dissolve, filter, dilute",
+  "guide": "<h3>The principle</h3>\n<p>Antibiotic selection works only if the concentration is right: too low and untransformed or untransfected cells survive, too high and resistant cells suffer. Making a concentrated stock, typically 1000 times the working concentration, lets you add a convenient microlitre volume per millilitre of medium and keep the powder in a tube for months rather than weighing milligrams each time.</p>\n<p>The arithmetic has two steps. First, the mass for the stock is concentration times volume, corrected for the potency of the powder. Second, the volume to add is working concentration times medium volume divided by the stock concentration. Because mg/mL is 1000 times larger than &micro;g/mL, a stock of 100&nbsp;mg/mL and a working concentration of 100&nbsp;&micro;g/mL give a 1:1000 dilution.</p>\n<h3>Making a stock</h3>\n<ol>\n<li>Weigh the powder (wear gloves and a mask; many antibiotics sensitise) and dissolve it in the specified solvent in a sterile tube.</li>\n<li>Filter through a 0.22&nbsp;&micro;m syringe filter. Never autoclave an antibiotic.</li>\n<li>Dispense into single-use aliquots, label with the name, concentration, solvent and date, and freeze at &minus;20&nbsp;&deg;C. Protect light-sensitive stocks with foil.</li>\n<li>Thaw one aliquot per experiment and discard what is left.</li>\n</ol>\n<h3>Adding to medium or agar</h3>\n<p>For liquid cultures add the stock to the medium just before use. For plates, cool the molten agar to about 55&nbsp;&deg;C first, add the stock, swirl gently, and pour. Heat inactivates many antibiotics and ethanol stocks precipitate in hot agar.</p>\n<h3>Troubleshooting</h3>\n<ul>\n<li><b>Satellite colonies around large colonies on ampicillin plates:</b> the antibiotic has been degraded locally; pick earlier, use fresh plates, or switch to carbenicillin.</li>\n<li><b>No selection:</b> check the stock age, potency, whether it was added to hot agar, and whether the plasmid carries the right marker.</li>\n<li><b>Everything dies in mammalian selection:</b> the concentration is above the cell line's tolerance, or selection started before the resistance gene was expressed.</li>\n</ul>\n<p>The presets are common starting points and are not a substitute for your own validation; check supplier recommendations for each lot.</p>"
+ },
+ "lb-agar-plates": {
+  "h1": "LB Broth &amp; Agar Plates Pouring Calculator",
+  "methodTitle": "Weights, total volume and antibiotic per batch",
+  "method": "<p>Total volume = plates &times; mL per plate &times; overage factor. A 10&nbsp;cm dish takes about 25&nbsp;mL and a 6&nbsp;cm dish about 7&nbsp;mL; the volume is editable. Per litre, Lennox LB contains 10&nbsp;g tryptone, 5&nbsp;g yeast extract and 5&nbsp;g NaCl (Miller LB uses 10&nbsp;g NaCl), and agar plates add 15&nbsp;g of agar, which is 1.5%. Each mass is the per-litre amount &times; total volume &divide; 1000.</p><p>Antibiotic volume (&micro;L) = working (&micro;g/mL) &times; total volume (mL) &divide; stock (mg/mL). It is added after the molten agar has cooled to about 55&nbsp;&deg;C.</p>",
+  "faq": [
+   [
+    "How much LB agar do I need for 20 plates?",
+    "About 500&nbsp;mL at 25&nbsp;mL per 10&nbsp;cm plate, or 550&nbsp;mL with 10% overage: 5.5&nbsp;g tryptone, 2.75&nbsp;g yeast extract, 2.75&nbsp;g NaCl and 8.25&nbsp;g agar, with 550&nbsp;&micro;L of a 100&nbsp;mg/mL ampicillin stock for 100&nbsp;&micro;g/mL."
+   ],
+   [
+    "At what temperature do I add antibiotics to agar?",
+    "About 55&nbsp;&deg;C, when the flask is comfortable to hold. Hotter degrades most antibiotics; much cooler and the agar starts to set."
+   ],
+   [
+    "What is the difference between Lennox and Miller LB?",
+    "Lennox has 5&nbsp;g/L NaCl, Miller has 10&nbsp;g/L. Lennox is gentler on salt-sensitive plasmids and selection antibiotics; Miller is the original. Use what your protocol specifies."
+   ],
+   [
+    "How long do LB plates keep?",
+    "Plain plates keep for months at 4&nbsp;&deg;C sealed in a bag; plates with ampicillin should be used within about two weeks, and most others within four to six weeks."
+   ]
+  ],
+  "related": [
+   "antibiotic-working",
+   "antibiotics",
+   "transformation-efficiency",
+   "cfu"
+  ],
+  "title": "LB Agar Plates Calculator: Weights & Antibiotic | Xook",
+  "description": "LB broth and agar plates calculator: grams of tryptone, yeast extract, NaCl and agar for 10 cm or 6 cm dishes, with antibiotic volume to add.",
+  "guideTitle": "Pouring LB agar plates that behave",
+  "guide": "<h3>Recipe and arithmetic</h3>\n<p>Luria-Bertani (LB) broth is the workhorse growth medium for <i>E. coli</i>. Tryptone and yeast extract provide peptides, amino acids and vitamins; NaCl keeps it osmotically balanced. Adding agar at 1.5% turns it into a solid surface for colonies. The calculator works out the total volume from the number of plates and the volume per plate, adds the pipetting margin, and then scales the per-litre recipe: tryptone 10&nbsp;g/L, yeast extract 5&nbsp;g/L, NaCl 5 or 10&nbsp;g/L and agar 15&nbsp;g/L.</p>\n<h3>Step by step</h3>\n<ol>\n<li>Weigh the dry ingredients into a flask at least twice the final volume, so the medium does not boil over in the autoclave.</li>\n<li>Add about 90% of the water and swirl to dissolve. Agar will not dissolve until heated.</li>\n<li>Bring to the final volume, add a stir bar if you wish, loosely cap with foil, and autoclave on a liquid cycle at 121&nbsp;&deg;C for 20 minutes.</li>\n<li>Move the flask to a 55&nbsp;&deg;C water bath, or let it cool on the bench until it is warm to the hand.</li>\n<li>Add the antibiotic stock, swirl gently to avoid bubbles, and pour about 25&nbsp;mL into each 10&nbsp;cm dish. Flame the surface or touch a bubble with a hot loop to pop it.</li>\n<li>Let the plates set with the lids slightly ajar for about 30 minutes, then lid fully and dry overnight upside down.</li>\n<li>Store sealed at 4&nbsp;&deg;C and label with the antibiotic and date.</li>\n</ol>\n<h3>Liquid LB</h3>\n<p>For broth, switch to <b>Liquid LB broth</b>, enter the volume, and the agar is left out. Autoclave with the cap loose, cool, and add antibiotics just before use.</p>\n<h3>Troubleshooting</h3>\n<ul>\n<li><b>Soft plates:</b> too little agar, or agar degraded by prolonged autoclaving with acid. Check the weight and use a single cycle.</li>\n<li><b>Condensation on the lid:</b> plates poured too hot or stored right-side-up while wet; cool them and store inverted.</li>\n<li><b>No colonies after transformation:</b> antibiotic added too hot, wrong antibiotic, or too little.</li>\n<li><b>Satellite colonies:</b> ampicillin breaks down around colonies; use fresh plates and pick colonies early.</li>\n</ul>\n<p>These quantities follow the usual protocol; adjust them to the rules your lab and supplier set.</p>"
+ },
+ "detergent-stock": {
+  "h1": "Viscous Detergent Stock Calculator (10% SDS, Triton X-100, Tween-20)",
+  "methodTitle": "w/v and v/v for viscous detergents",
+  "method": "<p><b>w/v:</b> mass (g) = percent &times; volume (mL) &divide; 100, so 10% is 10&nbsp;g per 100&nbsp;mL, topped up with water to the final volume. This is how powders such as SDS are made. <b>v/v:</b> detergent volume = percent &times; volume &divide; 100, so 10% in 100&nbsp;mL is 10&nbsp;mL of detergent plus water to 100&nbsp;mL.</p><p>Liquid detergents are viscous enough that pipetting them is inaccurate, so weighing is often better: mass = volume &times; density. Triton X-100 is about 1.07&nbsp;g/mL and Tween-20 about 1.095&nbsp;g/mL, so a 10% v/v stock is 10.7&nbsp;g or 10.95&nbsp;g per 100&nbsp;mL. Check the density on your own bottle.</p>",
+  "faq": [
+   [
+    "How do I make 10% SDS?",
+    "Dissolve 10&nbsp;g of SDS in about 80&nbsp;mL of water at 37&ndash;50&nbsp;&deg;C with gentle stirring, then bring to 100&nbsp;mL. Do not shake, since it foams; wear a mask while weighing."
+   ],
+   [
+    "Why does my SDS stock turn cloudy?",
+    "SDS crystallises below about 15&nbsp;&deg;C. Warm the bottle gently, to about 37&nbsp;&deg;C, and it redissolves. Store it at room temperature."
+   ],
+   [
+    "How do I pipette Triton X-100 accurately?",
+    "Use a wide-bore or cut-off tip, pipette slowly, and wait for the liquid to reach the end of the tip. Reverse pipetting and weighing are more accurate still. Warming the bottle to 37&nbsp;&deg;C lowers the viscosity."
+   ],
+   [
+    "Should I make a v/v or w/v Tween stock?",
+    "Either is fine as long as you label it. Many protocols use v/v for liquid detergents (10% v/v Tween-20 is 10&nbsp;mL in 100&nbsp;mL); w/v is more reproducible if you weigh. The tool reports both."
+   ]
+  ],
+  "related": [
+   "ripa-lysis",
+   "buffers",
+   "solution-dilution",
+   "protein-wb"
+  ],
+  "title": "Detergent Stock Calculator: 10% SDS, Triton, Tween | Xook",
+  "description": "Detergent stock calculator for 10% SDS, Triton X-100 and Tween-20 as w/v or v/v, with low-foam mixing instructions for viscous solutions.",
+  "guideTitle": "Making viscous detergent stocks without the foam",
+  "guide": "<h3>Why a stock</h3>\n<p>Detergents appear in lysis buffers, wash buffers and blocking solutions at fractions of a percent. Pipetting a viscous liquid such as Triton X-100 or Tween-20 directly into a buffer is slow and inaccurate, so a 10% stock is made once and diluted as needed. A 10% stock added at 1:100 gives 0.1%, the usual Tween-20 concentration in TBST or PBST; added at 1:10 it gives 1%, a common Triton concentration for permeabilisation or lysis.</p>\n<p>The calculator handles weight-per-volume and volume-per-volume, converts between them with the density of the liquid detergents, and gives the mixing steps. SDS is a powder and is only meaningful as w/v.</p>\n<h3>Mixing</h3>\n<ol>\n<li>Choose the detergent, the percentage and the final volume.</li>\n<li>Measure about 80% of the water into a clean bottle with a stir bar.</li>\n<li>For SDS, weigh the powder carefully in a hood and add it slowly. For Triton X-100 or Tween-20, weigh or pipette with a cut tip into the water; rinse the tip by drawing water up and down once.</li>\n<li>Stir slowly to avoid bubbles. Warming to 37&ndash;50&nbsp;&deg;C speeds dissolving.</li>\n<li>When clear, bring to the final volume with water, mix gently, and label with the percentage, basis and date.</li>\n</ol>\n<h3>Storage</h3>\n<p>SDS stocks keep at room temperature. Triton and Tween stocks keep at room temperature or 4&nbsp;&deg;C protected from light; Tween-20 slowly forms peroxides, so small aliquots and a fresh stock every few months are safer for sensitive enzymes and for fluorescence work.</p>\n<h3>Troubleshooting</h3>\n<ul>\n<li><b>Foam:</b> you stirred too fast or shook it. Let it settle, or skim off the foam.</li>\n<li><b>Cloudy Triton stock:</b> it has a cloud point of about 65&nbsp;&deg;C; do not overheat. Cloudiness at room temperature suggests contamination or a wrong concentration.</li>\n<li><b>Stock not mixing in the buffer:</b> add the detergent last, slowly, with stirring.</li>\n<li><b>Inconsistent results between batches:</b> always state whether a stock is w/v or v/v.</li>\n</ul>\n<p>Densities and storage advice come from common product information and can vary by supplier and lot; confirm against the label on your bottle.</p>"
  }
 }

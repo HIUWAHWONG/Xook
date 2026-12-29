@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.25.0 (2026-12-29)
+
+- [Eight working-solution calculators](#/complete-media) cover complete cell culture medium (with the volume to remove from the bottle first), [freezing medium](#/freezing-medium), [RIPA lysis buffer](#/ripa-lysis), [4% PFA fixative](#/pfa-fixative), [FACS staining buffer](#/facs-buffer), [antibiotic working dilutions](#/antibiotic-working), [LB agar plates](#/lb-agar-plates) and [viscous detergent stocks](#/detergent-stock), each with a +10% Pipetting Overage switch and a Bench Notes &amp; Friendly Reminders card under the result.
+
 ## 7.24.1 (2026-12-29)
 
 - [Quick Tour](#/solution-dilution) grows to six steps (workspace, recipe search, Active Tubes, Bench Log, Favorites, bench conditions), highlights each target exactly through dedicated tour hooks, and shows its card as a bottom sheet on phones so it never covers the highlighted icon.

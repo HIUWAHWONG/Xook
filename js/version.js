@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.24.1";
+  root.XK.version = "7.25.0";
   root.XK.updates = [
+    {
+      "version": "7.25.0",
+      "date": "2026-12-29",
+      "title": "Eight working-solution calculators",
+      "text": "cover complete cell culture medium (with the volume to remove from the bottle first), freezing medium, RIPA lysis buffer, 4% PFA fixative…",
+      "href": "#/complete-media"
+    },
     {
       "version": "7.24.1",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Anonymous workflow counter",
       "text": "counts only fixed event names (such as a Consumables List export or a local .fcs parse) and an optional tool name, with no cookies, IP…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.17.0",
-      "date": "2026-12-27",
-      "title": "Bench Card & Consumables List",
-      "text": "puts a Print Bench Card button (one sheet with check boxes, Date and Operator lines and guardrail notes) and a Consumables List button…",
-      "href": "#/pcr-mix"
     }
   ];
-  root.XK.recentTools = ["solution-dilution"];
+  root.XK.recentTools = ["complete-media","freezing-medium","ripa-lysis","pfa-fixative","facs-buffer","antibiotic-working","lb-agar-plates","detergent-stock","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
