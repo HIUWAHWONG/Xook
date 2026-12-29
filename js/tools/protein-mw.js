@@ -64,6 +64,7 @@
         value: ">EGFP_Demo\nMVSKGEELFTGVVPILVELDGDVNGHKFSVSGEGEGDATYGKLTLKFICTTGKLPVPWPTLVTTLTYGVQCFSRYPDHMKQHDFFKSAMPEGYVQERTIFFKDDGNYKTRAEVKFEGDTLVNRIELKGIDFKEDGNILGHKLEYNYNSHNVYIMADKQKNGIKVNFKIRHNIEDGSVQLADHYQQNTPIGDGPVLLPDNHYLSTQSALSKDPNEKRDHMVLLEFVTAAGITLGMDELYK",
         oninput: () => run()
       });
+      XK.seqTrack.mountWhenReady(seqBox, { protein: true });
       const grid = h("div", { class: "tk-grid" });
       // A280 protein concentration: the reading, path length, dilution and which extinction coefficient to use.
       const S = XK.solcalc, last = { mw: NaN, extRed: NaN, extOx: NaN };

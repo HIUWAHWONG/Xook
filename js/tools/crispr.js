@@ -28,7 +28,7 @@
         h("option", { value: "BbsI" }, "BbsI (e.g. pX330-style vectors)"), h("option", { value: "BsmBI" }, "BsmBI (e.g. lentiviral U6 vectors)"));
       const outDiv = h("div", { class: "cr-results" });
       const oligoDiv = h("div", { class: "cr-oligos" });
-      const seqStatus = XK.seq.statusEl();
+      const seqStatus = XK.seq.statusEl({ preset: "crispr", autoOptions: () => ({ nuclease: nucSel.value }) });
       let hits = [], sel = 0, seqText = "";
 
       function copyBtn(label, text) {
