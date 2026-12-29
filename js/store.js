@@ -238,7 +238,13 @@
   /** Save an element as a PNG (canvas or SVG). */
   async function savePNG(el, filename, scale) {
     scale = scale || 2;
-    if (el.tagName === "CANVAS") { el.toBlob((b) => download(filename, b)); return; }
+    if (el.tagName === "CANVAS") {
+      // Composite onto opaque white so a canvas that was drawn on a clear background never exports transparent.
+      const flat = h("canvas", { width: el.width, height: el.height }), fx = flat.getContext("2d");
+      fx.fillStyle = "#ffffff"; fx.fillRect(0, 0, flat.width, flat.height); fx.drawImage(el, 0, 0);
+      flat.toBlob((b) => download(filename, b));
+      return;
+    }
     const svg = el.cloneNode(true);
     const box = el.getBoundingClientRect();
     const w = parseFloat(svg.getAttribute("width")) || box.width, hgt = parseFloat(svg.getAttribute("height")) || box.height;

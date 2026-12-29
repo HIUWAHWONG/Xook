@@ -27,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=cdfd03015f">
+  <link rel="stylesheet" href="css/app.css?v=1a5c89c4a0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Dose-response & IC50 (Xook)","url":"https://xook.uk/doseresponse-calculator","inLanguage":"en","keywords":"ic50 ec50 dose response curve four parameter logistic 4pl hill slope inhibition viability drug screen mtt cck8 cck-8 potency sigmoid","description":"Fit a four-parameter dose-response curve to your data: IC50 or EC50, Hill slope, top and bottom plateaus, with the curve plotted and exportable.","softwareVersion":"7.33.2","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.","Proteins, Assays & Plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Proteins, Assays & Plots","item":"https://xook.uk/#cat-proteins-assays-plots"},{"@type":"ListItem","position":3,"name":"Dose-response & IC50","item":"https://xook.uk/doseresponse-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"IC50 or EC50?","acceptedAnswer":{"@type":"Answer","text":"The same number with a different name: IC50 when the response falls with dose (inhibition, killing), EC50 when it rises (activation, binding). The table follows the direction of your data."}},{"@type":"Question","name":"Should I hold the plateaus?","acceptedAnswer":{"@type":"Answer","text":"Hold them when you know what they are — 100% for an untreated control and 0% for a full-kill control — and your highest doses have not actually reached them. Holding a plateau at a value your data contradicts will bend the curve and move the IC50."}},{"@type":"Question","name":"My confidence interval is enormous.","acceptedAnswer":{"@type":"Answer","text":"The curve has no real plateau at one end, so the midpoint is poorly determined. Add doses above or below the range rather than reporting the number."}},{"@type":"Question","name":"Hill slope far from 1?","acceptedAnswer":{"@type":"Answer","text":"A slope much steeper than 1 can mean cooperativity, or just too few doses through the transition. A shallow slope often means a mixed population or a solubility limit. Either way it is a signal to look at the curve, not only the IC50."}},{"@type":"Question","name":"Why are doses of zero left out of the fit?","acceptedAnswer":{"@type":"Answer","text":"The curve is fitted on a log dose scale, where zero does not exist. Put the untreated control in as the response at the lowest plateau (or fix the bottom) rather than as a dose of 0."}},{"@type":"Question","name":"What does R squared tell me for a four-parameter fit?","acceptedAnswer":{"@type":"Answer","text":"Xook reports 1 − SSres / SStot. It says how much of the spread the curve removes but it is not comparable between models with different numbers of parameters."}},{"@type":"Question","name":"How many points do I need?","acceptedAnswer":{"@type":"Answer","text":"At least as many doses above zero as free parameters: four, or two if you fix both plateaus. A confidence interval also needs spare degrees of freedom, so more doses on the slope of the curve help most."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"Dose-response & IC50 (Xook)","url":"https://xook.uk/doseresponse-calculator","inLanguage":"en","keywords":"ic50 ec50 dose response curve four parameter logistic 4pl hill slope inhibition viability drug screen mtt cck8 cck-8 potency sigmoid","description":"Fit a four-parameter dose-response curve to your data: IC50 or EC50, Hill slope, top and bottom plateaus, with the curve plotted and exportable.","softwareVersion":"7.34.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.","Proteins, Assays & Plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Proteins, Assays & Plots","item":"https://xook.uk/#cat-proteins-assays-plots"},{"@type":"ListItem","position":3,"name":"Dose-response & IC50","item":"https://xook.uk/doseresponse-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"IC50 or EC50?","acceptedAnswer":{"@type":"Answer","text":"The same number with a different name: IC50 when the response falls with dose (inhibition, killing), EC50 when it rises (activation, binding). The table follows the direction of your data."}},{"@type":"Question","name":"Should I hold the plateaus?","acceptedAnswer":{"@type":"Answer","text":"Hold them when you know what they are — 100% for an untreated control and 0% for a full-kill control — and your highest doses have not actually reached them. Holding a plateau at a value your data contradicts will bend the curve and move the IC50."}},{"@type":"Question","name":"My confidence interval is enormous.","acceptedAnswer":{"@type":"Answer","text":"The curve has no real plateau at one end, so the midpoint is poorly determined. Add doses above or below the range rather than reporting the number."}},{"@type":"Question","name":"Hill slope far from 1?","acceptedAnswer":{"@type":"Answer","text":"A slope much steeper than 1 can mean cooperativity, or just too few doses through the transition. A shallow slope often means a mixed population or a solubility limit. Either way it is a signal to look at the curve, not only the IC50."}},{"@type":"Question","name":"Why are doses of zero left out of the fit?","acceptedAnswer":{"@type":"Answer","text":"The curve is fitted on a log dose scale, where zero does not exist. Put the untreated control in as the response at the lowest plateau (or fix the bottom) rather than as a dose of 0."}},{"@type":"Question","name":"What does R squared tell me for a four-parameter fit?","acceptedAnswer":{"@type":"Answer","text":"Xook reports 1 − SSres / SStot. It says how much of the spread the curve removes but it is not comparable between models with different numbers of parameters."}},{"@type":"Question","name":"How many points do I need?","acceptedAnswer":{"@type":"Answer","text":"At least as many doses above zero as free parameters: four, or two if you fix both plateaus. A confidence interval also needs spare degrees of freedom, so more doses on the slope of the curve help most."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/doseresponse");</script>
 </head>
@@ -87,7 +87,7 @@
     <a href="enzyme-kinetics-calculator">enzyme kinetics</a>.</p>
     <h3>Worked example</h3>
     <p class="worked">Known: Compound A on nine doses from 0.01 to 100 &micro;M, response 99, 97, 91, 74, 49, 24, 10, 4, 3% of control.<br>Step 1: the four-parameter fit is Y = Y<sub>high</sub> + (Y<sub>low</sub> &minus; Y<sub>high</sub>) &divide; (1 + (X &divide; IC<sub>50</sub>)<sup>Hill</sup>), where Y<sub>low</sub> and Y<sub>high</sub> are the plateaus at the lowest and highest dose. It returns 100.4 and 1.6, Hill 0.99 and IC<sub>50</sub> 0.888 &micro;M (95% CI 0.811&ndash;0.974).<br>Step 2: check by substituting X = 1 &micro;M: 1.6 + 98.8 &divide; (1 + (1 &divide; 0.888)<sup>0.99</sup>) = 48.1%, close to the 49% measured. The calculator opens with this data set.</p>
-    <p><a href="#/doseresponse?column-1-name=Dose%20(%C2%B5M)&amp;column-2-name=Compound%20A&amp;column-3-name=Compound%20B">Load this example into the calculator &rarr;</a></p>
+    <p><a href="#/doseresponse?column-1-name=Dose%20(%C2%B5M)&amp;column-2-name=Compound%20A&amp;column-3-name=Compound%20B">Load this example into the calculator <span class="arr" aria-hidden="true"></span></a></p>
     
     <h2>Guides that use this tool</h2>
     <p><a href="guide-cell-culture-seeding-viability-ic50.html">Cell Culture Seeding Density, Hemocytometer Viability &amp; 4PL Dose-Response IC50 Analysis</a><br><a href="guide-biostatistics-test-selection.html">Choosing a Statistical Test: Normality, Welch vs Student t Test &amp; Multiple Comparisons</a></p>
@@ -122,73 +122,73 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=cdfd03015f"></script>
-  <script src="js/lib/units.js?v=cdfd03015f"></script>
-  <script src="js/lib/legacy-keys.js?v=cdfd03015f"></script>
-  <script src="js/lib/bench-bom.js?v=cdfd03015f"></script>
-  <script src="js/lib/bench-cards.js?v=cdfd03015f"></script>
-  <script src="js/lib/bench-log.js?v=cdfd03015f"></script>
-  <script src="js/lib/bench-mode.js?v=cdfd03015f"></script>
-  <script src="js/lib/bench-sheet.js?v=cdfd03015f"></script>
-  <script src="js/lib/bench-timer.js?v=cdfd03015f"></script>
-  <script src="js/lib/bench-ux.js?v=cdfd03015f"></script>
-  <script src="js/lib/bench.js?v=cdfd03015f"></script>
-  <script src="js/lib/command-palette.js?v=cdfd03015f"></script>
-  <script src="js/lib/continue-flow.js?v=cdfd03015f"></script>
-  <script src="js/lib/demo-profile.js?v=cdfd03015f"></script>
-  <script src="js/lib/embed.js?v=cdfd03015f"></script>
-  <script src="js/lib/feedback.js?v=cdfd03015f"></script>
-  <script src="js/lib/figure-standard.js?v=cdfd03015f"></script>
-  <script src="js/lib/guardrail-ui.js?v=cdfd03015f"></script>
-  <script src="js/lib/guardrails.js?v=cdfd03015f"></script>
-  <script src="js/lib/guided-tour.js?v=cdfd03015f"></script>
-  <script src="js/lib/lab-auth-ui.js?v=cdfd03015f"></script>
-  <script src="js/lib/lab-auth.js?v=cdfd03015f"></script>
-  <script src="js/lib/lab-memory-ui.js?v=cdfd03015f"></script>
-  <script src="js/lib/lab-memory.js?v=cdfd03015f"></script>
-  <script src="js/lib/labdata.js?v=cdfd03015f"></script>
-  <script src="js/lib/method-strip.js?v=cdfd03015f"></script>
-  <script src="js/lib/methods-cite.js?v=cdfd03015f"></script>
-  <script src="js/lib/nucleic.js?v=cdfd03015f"></script>
-  <script src="js/lib/onboarding.js?v=cdfd03015f"></script>
-  <script src="js/lib/pipe-payloads.js?v=cdfd03015f"></script>
-  <script src="js/lib/pipe-units.js?v=cdfd03015f"></script>
-  <script src="js/lib/pipe.js?v=cdfd03015f"></script>
-  <script src="js/lib/plate.js?v=cdfd03015f"></script>
-  <script src="js/lib/qr.js?v=cdfd03015f"></script>
-  <script src="js/lib/quick-calc.js?v=cdfd03015f"></script>
-  <script src="js/lib/quick-guide.js?v=cdfd03015f"></script>
-  <script src="js/lib/samples.js?v=cdfd03015f"></script>
-  <script src="js/lib/seq.js?v=cdfd03015f"></script>
-  <script src="js/lib/session-draft.js?v=cdfd03015f"></script>
-  <script src="js/lib/share.js?v=cdfd03015f"></script>
-  <script src="js/lib/site-config.js?v=cdfd03015f"></script>
-  <script src="js/lib/solutions.js?v=cdfd03015f"></script>
-  <script src="js/lib/star-counts.js?v=cdfd03015f"></script>
-  <script src="js/lib/telemetry.js?v=cdfd03015f"></script>
-  <script src="js/lib/testimonials.js?v=cdfd03015f"></script>
-  <script src="js/lib/tour-content.js?v=cdfd03015f"></script>
-  <script src="js/lib/tube-ux.js?v=cdfd03015f"></script>
-  <script src="js/lib/tubes.js?v=cdfd03015f"></script>
-  <script src="js/lib/typeset.js?v=cdfd03015f"></script>
-  <script src="js/lib/workbenches.js?v=cdfd03015f"></script>
-  <script src="js/lib/workflows.js?v=cdfd03015f"></script>
-  <script src="js/lib/xook-pipeline.js?v=cdfd03015f"></script>
-  <script src="js/ui.js?v=cdfd03015f"></script>
-  <script src="js/icons.js?v=cdfd03015f"></script>
-  <script src="js/ads.js?v=cdfd03015f"></script>
-  <script src="js/store.js?v=cdfd03015f"></script>
-  <script src="js/tools-manifest.js?v=cdfd03015f"></script>
+  <script src="js/version.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/units.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/legacy-keys.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/bench-bom.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/bench-cards.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/bench-log.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/bench-mode.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/bench-sheet.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/bench-timer.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/bench-ux.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/bench.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/command-palette.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/continue-flow.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/demo-profile.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/embed.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/feedback.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/figure-standard.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/guardrail-ui.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/guardrails.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/guided-tour.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/lab-auth-ui.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/lab-auth.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/lab-memory-ui.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/lab-memory.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/labdata.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/method-strip.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/methods-cite.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/nucleic.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/onboarding.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/pipe-payloads.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/pipe-units.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/pipe.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/plate.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/qr.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/quick-calc.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/quick-guide.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/samples.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/seq.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/session-draft.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/share.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/site-config.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/solutions.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/star-counts.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/telemetry.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/testimonials.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/tour-content.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/tube-ux.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/tubes.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/typeset.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/workbenches.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/workflows.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/xook-pipeline.js?v=1a5c89c4a0"></script>
+  <script src="js/ui.js?v=1a5c89c4a0"></script>
+  <script src="js/icons.js?v=1a5c89c4a0"></script>
+  <script src="js/ads.js?v=1a5c89c4a0"></script>
+  <script src="js/store.js?v=1a5c89c4a0"></script>
+  <script src="js/tools-manifest.js?v=1a5c89c4a0"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=cdfd03015f"></script>
-  <script src="js/lib/stats.js?v=cdfd03015f"></script>
-  <script src="js/lib/figui.js?v=cdfd03015f"></script>
-  <script src="js/lib/grid.js?v=cdfd03015f"></script>
-  <script src="js/lib/datatable.js?v=cdfd03015f"></script>
-  <script src="js/lib/synergy.js?v=cdfd03015f"></script>
-  <script src="js/tools/doseresponse.js?v=cdfd03015f"></script>
+  <script src="js/lib/plot.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/stats.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/figui.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/grid.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/datatable.js?v=1a5c89c4a0"></script>
+  <script src="js/lib/synergy.js?v=1a5c89c4a0"></script>
+  <script src="js/tools/doseresponse.js?v=1a5c89c4a0"></script>
 
-  <script src="js/app.js?v=cdfd03015f"></script>
+  <script src="js/app.js?v=1a5c89c4a0"></script>
 </body>
 </html>

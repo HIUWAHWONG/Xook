@@ -276,6 +276,14 @@ server.close();
   console.log("Layout audit: " + Object.entries(counts).map(([c, n]) => `${c} ${n}`).join(", ") + `, ${results.length - real.length} allow-listed.`);
 }
 
+// ---- hand-off banners (Send to) at four widths, and opaque white default exports (see tests/handoff-audit.mjs) ----
+{
+  const { runHandoffAudit } = await import("./handoff-audit.mjs");
+  const problems = await runHandoffAudit({ chromium, executablePath: process.env.CHROME_PATH || undefined });
+  for (const m of problems) note("hand-off audit", m);
+  console.log(`Hand-off audit: ${problems.length} problem(s).`);
+}
+
 if (failures.length) {
   console.error(`\n${failures.length} page(s) in trouble:\n` + failures.map((f) => "  - " + f).join("\n") + "\n");
   process.exit(1);

@@ -231,7 +231,7 @@
         historyEl.appendChild(h("span", { class: "pe-lbl" }, "History"));
         const list = h("div", { class: "pe-hist" });
         t.history.forEach((n, i) => {
-          if (i) list.appendChild(h("span", { class: "pe-arrow", "aria-hidden": "true" }, "\u2192"));
+          if (i) list.appendChild(h("span", { class: "pe-arrow", "aria-hidden": "true" }, h("span", { class: "arr", "aria-hidden": "true" })));
           list.appendChild(h("button", { type: "button", class: "pe-node" + (i === t.hi ? " on" : ""), title: "Restore this snapshot (" + fmt(n.c.seq.length) + " bp)",
             onclick: () => { t.undo.push({ c: t.c, sel: t.sel, caret: t.caret }); t.c = stamp(n.c); t.hi = i; t.sel = null; renderAll(); say("Restored \u201c" + n.label + "\u201d."); } }, n.label));
         });
@@ -711,7 +711,7 @@
             const rows = sorted.map((f, i) => {
               const L = E.endOf(f, "L"), R = E.endOf(f, "R");
               const end = (e, enz) => (enz || "end") + (e.kind === "blunt" ? " blunt" : " " + e.kind + " " + e.seq);
-              return [String(i + 1), fmt(f.size) + " bp", (f.startAbs + 1) + "\u2192", end(L, f.leftEnz), end(R, f.rightEnz),
+              return [String(i + 1), fmt(f.size) + " bp", (f.startAbs + 1) + " +", end(L, f.leftEnz), end(R, f.rightEnz),
                 btn("Select", () => { select(t, f.startAbs, (f.startAbs + f.size) % c.seq.length || c.seq.length, { scroll: true }); }, "", "Select this fragment in the sequence")];
             });
             out.appendChild(h("div", { class: "pe-digest-grid" }, [
@@ -729,7 +729,7 @@
         const frags = E.digest(c, names.filter(Boolean)).sort((a, b) => b.size - a.size);
         return frags;
       }
-      function fragLabel(f, i) { return (i + 1) + ": " + fmt(f.size) + " bp (" + (f.leftEnz || "end") + " \u2192 " + (f.rightEnz || "end") + ")"; }
+      function fragLabel(f, i) { return (i + 1) + ": " + fmt(f.size) + " bp (" + (f.leftEnz || "end") + " to " + (f.rightEnz || "end") + ")"; }
       function openProduct(c, label, parents) {
         const t = cur();
         const hist = [{ label: "Original", c: stamp(t.c) }].concat(parents || [], [{ label, c: stamp(c) }]);
@@ -755,7 +755,7 @@
         const t = cur();
         const o = others();
         body.appendChild(h("p", { class: "pe-note" }, "Cut this construct (the backbone) and another tab (the insert) with the same enzymes, pick one fragment from each, and check that the sticky ends fit in either orientation."));
-        if (!o.length) { body.appendChild(h("p", { class: "pe-empty" }, "Open a second construct to use as the insert (New or demo \u2192 EGFP insert).")); return; }
+        if (!o.length) { body.appendChild(h("p", { class: "pe-empty" }, "Open a second construct to use as the insert (New, then the EGFP insert demo).")); return; }
         const bbEnz = enzPair("Backbone", state.l1 || "EcoRI", state.l2 === undefined ? "BamHI" : state.l2, () => refresh());
         const defIns = (o.find((x) => !x.c.circular) || o[o.length - 1]).id;   // an insert is usually a linear piece
         const insSel = selectEl(o.map((x) => [x.id, x.c.name + " (" + fmt(x.c.seq.length) + " bp)"]), state.lIns && o.some((x) => x.id === state.lIns) ? state.lIns : defIns, () => refresh(), "Insert construct");

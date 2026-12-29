@@ -1544,12 +1544,12 @@
           if (!isFinite(raw)) { errorEl.textContent = "Type a number for the threshold."; return; }
           setThrValue(q, G.transformFn(spec(c).kind, spec(c).cof)(raw)); errorEl.textContent = ""; thrChanged();
         });
-        const nb = (glyph, dir, label) => { const b = btn(glyph, () => nudgeThr(q, dir, false), "fcs-icon", label); b.setAttribute("aria-label", label); return b; };
+        const nb = (glyph, dir, label) => { const b = btn("", () => nudgeThr(q, dir, false), "fcs-icon", label); b.appendChild(h("span", { class: "arr " + glyph, "aria-hidden": "true" })); b.setAttribute("aria-label", label); return b; };
         const snapFmo = btn("Snap to FMO 99%", () => snapThr(q, "fmo"), "fcs-pill", "Align to the 99th percentile of the FMO or isotype control FCS sample inside the same population");
         const snapVal = btn("Snap to Density Valley", () => snapThr(q, "valley"), "fcs-pill", "Kernel density estimate along the axis; moves the line to the trough between the negative and positive modes");
         const all = btn("Apply to All Samples", () => applyThrAll(q), "fcs-pill", "Use this value for every loaded FCS sample and drop per-sample snaps");
         thrBar.append(h("span", { class: "fcs-thr-label" }, "Threshold " + (c.label || c.name)), inp,
-          nb(hy ? "\u2191" : "\u2190", hy ? 1 : -1, hy ? "Nudge up" : "Nudge left"), nb(hy ? "\u2193" : "\u2192", hy ? -1 : 1, hy ? "Nudge down" : "Nudge right"),
+          nb(hy ? "arr-u" : "arr-l", hy ? 1 : -1, hy ? "Nudge up" : "Nudge left"), nb(hy ? "arr-d" : "arr-r", hy ? -1 : 1, hy ? "Nudge down" : "Nudge right"),
           snapFmo, snapVal, all);
         if (own) thrBar.append(h("span", { class: "fcs-thr-own" }, "own value for " + t.name));
       }
@@ -2345,7 +2345,7 @@
       }
 
       // ---------- keyboard-first shortcuts ----------
-      const SHORTCUTS = [["\u2190 / \u2192", "Previous / next FCS sample"], ["\u2191 / \u2193", "Parent / child gate"], ["R", "Rectangle gate"], ["P", "Polygon gate"], ["L", "Freehand lasso"], ["M", "Magnetic density"], ["E", "Rotatable ellipse"],
+      const SHORTCUTS = [["Left / Right", "Previous / next FCS sample"], ["Up / Down", "Parent / child gate"], ["R", "Rectangle gate"], ["P", "Polygon gate"], ["L", "Freehand lasso"], ["M", "Magnetic density"], ["E", "Rotatable ellipse"],
         ["Space", "Toggle Compare Overlay"], ["Ctrl+Z / Ctrl+Y", "Undo / redo a gate edit"], ["Delete", "Delete the selected gate"], ["Esc", "Cancel drawing / close this list"], ["?", "Show this list"]];
       const helpBox = h("div", { class: "fcs-help", role: "dialog", "aria-label": "Keyboard shortcuts", hidden: "hidden" },
         h("div", { class: "fcs-help-card card" }, h("h3", null, "Keyboard shortcuts"),
@@ -2552,7 +2552,7 @@
               logBtn.addEventListener("click", () => {
                 let ok = false;
                 try { ok = XK.logHook(text, bar); } catch (_) { ok = false; }
-                if (ok && XK.toast) XK.toast("\u2713 Saved to Bench Log", { label: "View Log \u2192", fn: () => XK.openLog && XK.openLog() });
+                if (ok && XK.toast) XK.toast("\u2713 Saved to Bench Log", { label: "View Log", fn: () => XK.openLog && XK.openLog() });
               });
               if (typeof XK.logHook === "function") bar.insertBefore(h("div", { class: "fcs-log-ctl" }, h("span", null, "Gate"), gSel, logBtn), bar.firstChild.nextSibling);
               statsHost.appendChild(bar);
@@ -4441,10 +4441,11 @@
         });
         composeTitle(g, cell, "Population summary \u00b7 " + popLabel(slot.pop));
       }
-      /** The composed figure as one SVG with a transparent background: nothing is drawn behind the panels. */
+      /** The composed figure as one SVG on an opaque white background. */
       function composeSvg() {
         const C = state.compose, used = C.slots.filter((s) => s.type !== "none"), lay = CM.layout(C.layout, used.length);
         const svg = sv("svg", { xmlns: NS, width: lay.width, height: lay.height, viewBox: "0 0 " + lay.width + " " + lay.height, role: "img", "font-family": CM.FONT, class: "fcs-composed" });
+        svg.appendChild(sv("rect", { x: 0, y: 0, width: lay.width, height: lay.height, fill: "#ffffff", "data-role": "bg" }));
         used.slice(0, lay.cells.length).forEach((slot, k) => {
           const cell = lay.cells[k], g = sv("g", { "data-panel": cell.letter });
           svg.appendChild(g);
@@ -4470,7 +4471,7 @@
         const repaint = () => {
           preview.textContent = "";
           const used = C.slots.filter((s) => s.type !== "none").length, cap = CM.LAYOUTS[C.layout].max;
-          note.textContent = used > cap ? "This layout holds " + cap + " panels; the first " + cap + " are drawn." : "Panels are lettered in order. Axis lines 1.25 px, outward 4 px ticks, transparent background. 2D panels draw an even subsample of up to 12,000 events; percentages and medians use every event. Research Use Only.";
+          note.textContent = used > cap ? "This layout holds " + cap + " panels; the first " + cap + " are drawn." : "Panels are lettered in order. Axis lines 1.25 px, outward 4 px ticks, white background. 2D panels draw an even subsample of up to 12,000 events; percentages and medians use every event. Research Use Only.";
           try { preview.appendChild(composeSvg()); } catch (e) { preview.appendChild(h("p", { class: "error" }, "Could not draw the figure: " + e.message)); }
         };
         const rows = C.slots.map((slot, k) => {
@@ -4487,8 +4488,8 @@
         const ridgeSel = sel(C.ridge, [{ value: "stagger", label: "Staggered ridge" }, { value: "overlay", label: "Transparent overlay" }], () => { C.ridge = ridgeSel.value; repaint(); });
         [layoutSel2, ridgeSel].forEach((e) => e.setAttribute("data-no-remember", "1"));
         const withCredit = (svg) => { const c = svg.cloneNode(true); if (XK.credit && XK.credit.enabled()) XK.credit.addToSVG(c, { background: false }); return c; };
-        const dl = btn("Download SVG (vector)", () => XK.data.download("fcs-composed-figure.svg", XK.plot.toSVGString(withCredit(composeSvg())), "image/svg+xml;charset=utf-8"), "btn-primary", "Vector SVG with a transparent background");
-        const png = btn("PNG 300 DPI (transparent)", () => { XK.plot.savePNG(withCredit(composeSvg()), "fcs-composed-figure_300dpi.png", 300 / 96, { transparent: true }).catch((e) => { errorEl.textContent = e.message; }); }, "", "300 dpi PNG with a transparent background");
+        const dl = btn("Download SVG (vector)", () => XK.data.download("fcs-composed-figure.svg", XK.plot.toSVGString(withCredit(composeSvg())), "image/svg+xml;charset=utf-8"), "btn-primary", "Vector SVG with a white background");
+        const png = btn("PNG 300 DPI", () => { XK.plot.savePNG(withCredit(composeSvg()), "fcs-composed-figure_300dpi.png", 300 / 96).catch((e) => { errorEl.textContent = e.message; }); }, "", "300 dpi PNG with a white background");
         const close = btn("Close", () => { composeEl.remove(); composeEl = null; }, "", "Close (Esc)");
         composeEl = h("div", { class: "fcs-compose", role: "dialog", "aria-modal": "true", "aria-label": "Compose Figure" },
           h("div", { class: "fcs-compose-card" },
@@ -4515,7 +4516,7 @@
         const url = (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook";
         return h("div", { class: "support-card" + (compact ? " support-card-sm" : "") },
           h("span", null, compact ? "Saved time on a figure or panel? " : "Saved time on a figure or panel? Xook is free and runs locally in your browser. "),
-          h("a", { href: url, target: "_blank", rel: "noopener noreferrer", title: "Support Xook on Ko-fi" }, "Support Xook on Ko-fi \u2192"));
+          h("a", { href: url, target: "_blank", rel: "noopener noreferrer", title: "Support Xook on Ko-fi" }, ["Support Xook on Ko-fi", h("span", { class: "arr", "aria-hidden": "true" })]));
       }
       const exportBar = F.exportBar(exportSvg, "fcs-plot", [], { source: () => sourceData() });
       exportBar.classList.add("fcs-loaded-only");

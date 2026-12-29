@@ -96,7 +96,7 @@ test("sendTo records the sender in a chain that survives until the tool is left"
   assert.strictEqual(nodes.length, 1);
   assert.deepStrictEqual([nodes[0].id, nodes[0].summary, nodes[0].state], ["serial-dilution", "3x, 8 steps, 200 uL", "ABC"]);
   assert.strictEqual(XK.pipe.chainText(nodes, "Plate Reader Parser"),
-    "Upstream: Serial Dilution (3x, 8 steps, 200 uL) → Current: Plate Reader Parser");
+    "Upstream: Serial Dilution (3x, 8 steps, 200 uL) > Current: Plate Reader Parser");
   XK.pipe.consumePipe("plate-reader-parser");              // the packet is single use, the chain is not
   assert.strictEqual(XK.pipe.chainFor("plate-reader-parser").length, 1, "a refresh keeps the breadcrumb");
   assert.deepStrictEqual(XK.pipe.chainFor("molarity"), [], "another tool has no chain");

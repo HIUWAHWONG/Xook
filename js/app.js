@@ -3,6 +3,8 @@
 (function (XK) {
   "use strict";
   const { h } = XK.ui;
+  /** A line arrow for text links and labels, in place of a typed arrow character (css .arr). */
+  const arrowIcon = (dir) => h("span", { class: "arr" + (dir === "l" ? " arr-l" : ""), "aria-hidden": "true" });
   const REPO = "https://github.com/HIUWAHWONG/Xook";
 
   // ---------- categories ----------
@@ -516,14 +518,14 @@
     const sv = (d) => '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + "</svg>";
     const items = [
       { t: "Dilution & Master Mix", x: "Calculate stock dilutions, <1 \u00b5L volume alerts, and master mix overage.", href: "#/solution-dilution?tab=dilution", icon: sv('<path d="M6 2h4M7 2v4L3.5 12.5A1.2 1.2 0 0 0 4.6 14h6.8a1.2 1.2 0 0 0 1.1-1.5L9 6V2"/>') },
-      { t: "Paste Data \u2192 Plot", x: "Paste qPCR, ELISA, or plate numbers for instant stats and clean charts.", href: "#/qpcr-plate", icon: sv('<path d="M2.5 13.5h11M4 13V8M7.5 13V4M11 13V6.5"/>') },
+      { t: "Paste Data to Plot", x: "Paste qPCR, ELISA, or plate numbers for instant stats and clean charts.", href: "#/qpcr-plate", icon: sv('<path d="M2.5 13.5h11M4 13V8M7.5 13V4M11 13V6.5"/>') },
       { t: "Local .FCS Flow", x: "Drop .fcs files in your browser to gate, compensate, and overlay samples.", href: "#/fcs-viewer", icon: sv('<circle cx="5" cy="10.5" r="1.4"/><circle cx="8.5" cy="6" r="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><path d="M2.5 2.5v11h11"/>') },
       { t: "Bench Cards & Exports", x: "Print clean bench cards for the wet lab, or export 300 DPI PNG, SVG, and PDF.", href: "#/barplot", icon: sv('<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5 11V8.5M8 11V5.5M11 11V7"/>') },
     ];
     return h("section", { class: "home-quickstarts", "aria-label": "Quick-Start Shortcuts" }, items.map((it) => {
       const inner = [h("span", { class: "qs-ico", "aria-hidden": "true", html: it.icon }),
         h("span", { class: "qs-text" }, h("span", { class: "qs-title" }, it.t), h("span", { class: "qs-sub" }, it.x)),
-        h("span", { class: "qs-arrow", "aria-hidden": "true" }, "\u2192")];
+        h("span", { class: "qs-arrow", "aria-hidden": "true" }, arrowIcon())];
       if (it.drawer) {
         const b = h("button", { type: "button", class: "qs-card", title: it.x }, inner);
         b.addEventListener("click", () => { if (XK.labMemoryUI) XK.labMemoryUI.openKeyDrawer(); });
@@ -539,8 +541,8 @@
     return h("section", { class: "home-group home-workflows", "aria-label": "Guided Bench Workflows" },
       h("div", { class: "group-head" }, h("h2", { class: "group-title" }, "Guided Bench Workflows"), h("span", { class: "group-note" }, "A step bar walks you through the tools in order")),
       h("div", { class: "wf-pills" }, WF.WORKFLOWS.map((w) => {
-        const b = h("button", { type: "button", class: "wf-pill", "data-workflow": w.id, title: w.steps.map((x) => x.label).join(" \u2192 ") },
-          h("span", { class: "wf-pill-title" }, w.title), h("span", { class: "wf-pill-steps" }, w.steps.map((x) => x.label).join(" \u2192 ")));
+        const b = h("button", { type: "button", class: "wf-pill", "data-workflow": w.id, title: w.steps.map((x) => x.label).join(" \u203a ") },
+          h("span", { class: "wf-pill-title" }, w.title), h("span", { class: "wf-pill-steps" }, w.steps.map((x) => x.label).join(" \u203a ")));
         b.addEventListener("click", () => { WF.start(sessionStorage, w.id); location.hash = w.steps[0].href; });
         return b;
       })));
@@ -555,7 +557,7 @@
     const bar = h("div", { class: "wf-bar", role: "status", "data-workflow-bar": m.workflow.id },
       h("span", { class: "wf-bar-name", title: m.workflow.title }, m.workflow.title),
       h("span", { class: "wf-bar-step" }, "Step " + m.index + " of " + m.total + " \u00b7 " + m.current.label),
-      m.next ? h("a", { class: "wf-next", href: m.next.href }, "Next: " + m.next.label + " \u2192") : h("span", { class: "wf-done" }, "Last step"),
+      m.next ? h("a", { class: "wf-next", href: m.next.href }, ["Next: " + m.next.label, arrowIcon()]) : h("span", { class: "wf-done" }, "Last step"),
       close);
     close.addEventListener("click", () => { WF.dismiss(sessionStorage); bar.remove(); });
     return bar;
@@ -676,7 +678,7 @@
   function walkthroughCards() {
     const O = XK.onboarding;
     if (!O || !O.WALKTHROUGHS) return null;
-    const names = (w) => w.tools.map((id) => (byId(id) || {}).title).filter(Boolean).join(" \u2192 ");
+    const names = (w) => w.tools.map((id) => (byId(id) || {}).title).filter(Boolean).join(" \u203a ");
     return h("section", { class: "home-group home-walk" },
       h("div", { class: "group-head" }, h("h2", { class: "group-title" }, "New here? Start with a real lab walkthrough"),
         h("span", { class: "group-note" }, "Three short stories from the bench, with example data ready to go")),
@@ -684,7 +686,7 @@
         h("h3", { class: "walk-title" }, w.title),
         h("p", { class: "walk-text" }, w.text),
         h("p", { class: "walk-tools" }, names(w)),
-        h("a", { class: "btn btn-primary walk-go", href: w.href }, "Try this workflow \u2192")))));
+        h("a", { class: "btn btn-primary walk-go", href: w.href }, ["Try this workflow", arrowIcon()])))));
   }
 
   // Decorative, text-free backdrop for the home hero: a hairline coordinate grid, a DNA double helix
@@ -729,7 +731,7 @@
           h("span", { class: "feature-title" }, t.title),
           h("span", { class: "feature-sum" }, t.summary),
           capsOf(t.id).length ? h("span", { class: "cap-row" }, capsOf(t.id).map(([label, tip]) => h("span", { class: "cap-pill", title: tip }, label))) : null,
-          h("span", { class: "feature-go" }, "Open tool \u2192")),
+          h("span", { class: "feature-go" }, ["Open tool", arrowIcon()])),
         favButton(t.id)))));
   }
 
@@ -851,7 +853,7 @@
       const items = XK.onboarding ? XK.onboarding.recentUpdates(list, 3) : list.slice(0, 3);
       items.forEach((u) => pop.appendChild(h("a", { class: "news-item", href: u.href },
         h("b", null, u.title), h("span", null, u.text))));
-      pop.appendChild(h("a", { class: "news-all", href: REPO + "/blob/main/CHANGELOG.md", target: "_blank", rel: "noopener" }, "Full changelog \u2192"));
+      pop.appendChild(h("a", { class: "news-all", href: REPO + "/blob/main/CHANGELOG.md", target: "_blank", rel: "noopener" }, ["Full changelog", arrowIcon()]));
     }
     function go() {
       if (pop.hidden) { buildPop(); pop.hidden = false; } else pop.hidden = true;
@@ -970,7 +972,7 @@
       !q && filter === "all" ? h("aside", { class: "support-banner", "aria-label": "Support Xook" },
         h("p", null, h("strong", null, "Xook is 100% free, browser-local, and open-methodology \u2014 zero uploads, zero paywalls."),
           " If these tools save you hours at the bench, help keep Xook independent."),
-        h("a", { class: "support-pill support-pill-lg", href: (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook", target: "_blank", rel: "noopener noreferrer" }, "Support Xook on Ko-fi \u2192")) : null,
+        h("a", { class: "support-pill support-pill-lg", href: (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook", target: "_blank", rel: "noopener noreferrer" }, ["Support Xook on Ko-fi", arrowIcon()])) : null,
       XK.ads && XK.ads.slot("home"),
       pageInfo(null),
       // Curated testimonials sit just above the footer, only on the unfiltered home page.
@@ -994,10 +996,19 @@
     if (!list) return null;
     const links = list.filter(([id]) => byId(id));
     if (!links.length) return null;
-    const p = h("p", { class: "next-step" }, "Next step \u2192 ");
+    const p = h("p", { class: "next-step" }, "Next step: ");
     links.forEach(([id, label], i) => { if (i) p.appendChild(document.createTextNode(" or ")); p.appendChild(h("a", { href: "#/" + id }, label)); });
     return p;
   }
+  /** Put the open tool back to its ready-made example, or to its default inputs when it has none (the "Restore example" button on the import banner). */
+  XK.restoreDefault = () => {
+    const t = activeTool, body = activeBody;
+    if (!t || !body || typeof t.render !== "function") return;
+    prefs.del("inputs." + t.id);
+    if (XK.sessionDraft) XK.sessionDraft.clear(t.id);
+    renderTool(t, body, XK.samples && XK.samples.has(t.id) ? XK.samples.linkFor(t.id) : null);
+    toast(XK.samples && XK.samples.has(t.id) ? "Example restored" : "Inputs reset");
+  };
   function toolPage(t, link) {
     const body = h("div", { class: "tool-body" });
     const actions = h("div", { class: "tool-actions" },
@@ -2032,7 +2043,7 @@
     if (!got || !got.value) return null;
     const chips = XK.tubeUx.chipsFor(got.unit, activeTool.id);
     if (!chips.length) return null;
-    const row = h("div", { class: "next-chips" }, h("span", { class: "next-chips-label" }, "Save & continue \u2192"));
+    const row = h("div", { class: "next-chips" }, h("span", { class: "next-chips-label" }, ["Save & continue", arrowIcon()]));
     chips.forEach((c) => {
       const b = h("button", { type: "button", class: "next-chip", title: "Save this result to a Tube and open " + c.label }, c.label);
       b.addEventListener("click", () => {

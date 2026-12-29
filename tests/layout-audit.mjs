@@ -62,7 +62,7 @@ function inPage(opts) {
 
   // 0. horizontal scroll of the page itself
   const de = document.documentElement;
-  if (de.scrollWidth > W + 1 && getComputedStyle(document.body).overflowX !== "hidden" && getComputedStyle(de).overflowX !== "clip") {
+  if (de.scrollWidth > W) {
     add("hscroll", `scrollWidth ${de.scrollWidth} > ${W}`);
   } else {
     // Overflow clipped by html/body still means something is wider than the viewport.
@@ -191,6 +191,14 @@ function inPage(opts) {
   return out;
 }
 
+/** The four breakpoints the site is checked at: iPhone portrait, iPad portrait, iPad landscape, wide desktop. */
+export const VIEWPORTS = [
+  { name: "desktop", width: 1440, height: 900 },
+  { name: "ipad-landscape", width: 1024, height: 768 },
+  { name: "ipad-portrait", width: 768, height: 1024 },
+  { name: "mobile", width: 375, height: 812 },
+];
+
 export async function runAudit({ chromium, executablePath, pages, only, log = () => {} }) {
   const server = createServer(async (req, res) => {
     try {
@@ -205,8 +213,8 @@ export async function runAudit({ chromium, executablePath, pages, only, log = ()
   const browser = await chromium.launch({ executablePath });
   const results = []; // {id, vp, cat, detail}
   try {
-    for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844 }]) {
-      const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: vp.name === "mobile" });
+    for (const vp of VIEWPORTS) {
+      const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: vp.width < 1024 });
       await ctx.route(IGNORE, (r) => r.abort());
       const p = await ctx.newPage();
       if (!pages) {
@@ -220,7 +228,7 @@ export async function runAudit({ chromium, executablePath, pages, only, log = ()
           await p.waitForTimeout(450);
           const found = await p.evaluate(inPage, {});
           for (const f of found) {
-            if (vp.name === "mobile" && !["overlap", "hscroll", "cell"].includes(f.cat)) continue;
+            if (vp.width < 1440 && !["overlap", "hscroll", "cell"].includes(f.cat)) continue;
             results.push({ id, vp: vp.name, ...f });
           }
         } catch (e) { results.push({ id, vp: vp.name, cat: "hscroll", detail: "did not load: " + String(e).split("\n")[0] }); }
@@ -236,7 +244,7 @@ export function summarize(results) {
   const real = results.filter((r) => !ALLOW[`${r.id}|${r.cat}`]);
   const counts = Object.fromEntries(Object.keys(CATEGORIES).map((c) => [c, 0]));
   const pagesBy = Object.fromEntries(Object.keys(CATEGORIES).map((c) => [c, new Set()]));
-  for (const r of real) { counts[r.cat]++; pagesBy[r.cat].add(r.id + (r.vp === "mobile" ? "@390" : "")); }
+  for (const r of real) { counts[r.cat]++; pagesBy[r.cat].add(r.id + (r.vp === "desktop" ? "" : "@" + r.vp)); }
   return { real, counts, pagesBy, allowed: results.length - real.length };
 }
 

@@ -155,7 +155,7 @@
           fig.text("Number at risk", { x: fig.pad.left, y: y0, "font-size": fs, "font-weight": 700, "data-role": "risk-title" });
           groups.forEach((g, i) => {
             const y = y0 + (i + 1) * rowH, c = fig.colors[i % fig.colors.length];
-            fig.text(g.name, { x: fig.pad.left - tl - gap - fs * 1.4, y, "text-anchor": "end", "font-size": fs, fill: c, "font-weight": 600 });
+            fig.text(g.name, { x: fig.pad.left - tl - gap - fs * 1.4, y, "text-anchor": "end", "font-size": fs, fill: XK.plot.readableInk(c), "font-weight": 600 });
             for (const t of riskTimes) fig.text(String(S.numberAtRisk(g.times, t)), { x: fig.X(t), y, "text-anchor": "middle", "font-size": fs, "data-role": "risk" });
           });
         }

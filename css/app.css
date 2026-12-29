@@ -882,7 +882,9 @@ button, a, .chip, .tool-card, summary, label { touch-action: manipulation; }
 
 /* ---------- recipe index page ---------- */
 .chip-link { text-decoration: none; color: var(--muted); border-style: dashed; }
-.chip-link::after { content: " \2197"; }
+.chip-link::after { content: ""; display: inline-block; width: 11px; height: 11px; margin-left: 5px; vertical-align: -1px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 11.5l7-7M5.5 4.5h6v6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 11.5l7-7M5.5 4.5h6v6'/%3E%3C/svg%3E") center / contain no-repeat; }
 .chip-link:hover { color: var(--accent); border-color: var(--accent); }
 .recipe-group { margin: 28px 0 0; }
 .recipe-group h2 { display: flex; align-items: baseline; gap: 8px; }
@@ -1524,8 +1526,15 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .card .card { border: 0; box-shadow: none; border-radius: 0; background: transparent; padding-left: 0; padding-right: 0; border-top: 1px solid var(--line); }
 /* Provenance pill (XK.consumePipe): quiet, one line, with a text Clear button. */
 .pipe-bar { gap: 8px; padding: 4px 8px 4px 12px; font-size: 12px; font-variant-numeric: tabular-nums; border-left-width: 2px; }
-.pipe-bar .pipe-text::before { content: "\2190\00a0"; color: var(--muted); }
-.pipe-x { width: auto; padding: 0 8px; font-size: 12px; border-radius: var(--r-pill); }
+.pipe-bar { flex-wrap: wrap; }
+.pipe-bar .pipe-text { overflow-wrap: anywhere; }
+.pipe-x { width: auto; padding: 0 8px; font-size: 12px; border-radius: var(--r-pill); white-space: nowrap; }
+.pipe-reset { border: 1px solid var(--line); background: #fff; color: var(--text); }
+.pipe-reset:hover { background: var(--accent-soft); }
+/* Workflow breadcrumb separator: a line chevron instead of a text arrow. */
+.crumb-arrow { display: inline-block; flex: none; width: 12px; height: 12px; margin: 0 2px; vertical-align: -2px; background: var(--muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3l5 5-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3l5 5-5 5'/%3E%3C/svg%3E") center / contain no-repeat; }
 /* Inline "Copied" feedback pill. */
 .copied-pill { position: fixed; z-index: 2000; padding: 3px 10px; border-radius: var(--r-pill); background: var(--text); color: var(--panel); font-size: 12px; font-weight: 600;
   pointer-events: none; animation: copied-pop 1.3s ease-out forwards; }
@@ -1539,6 +1548,14 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat; }
 .btn-arrow-back::before { margin: 0 6px -2px 0; transform: scaleX(-1); }
+/* Inline line arrow for text links and labels (replaces typed arrow characters). */
+.arr { display: inline-block; flex: none; width: 1em; height: 1em; margin: 0 0 0 .3em; vertical-align: -.14em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat; }
+.arr-l { margin: 0 .3em 0 0; transform: scaleX(-1); }
+.fcs-icon .arr, .sc-arrow .arr, .pe-arrow .arr, .qs-arrow .arr { margin: 0; }
+.arr-u { margin: 0; transform: rotate(-90deg); }
+.arr-d { margin: 0; transform: rotate(90deg); }
 .btn-icon .glyph { vertical-align: middle; }
 
 /* ---- 5.0.0: publication figure workstation ---- */
@@ -4079,11 +4096,12 @@ details > summary { white-space: normal; overflow: visible; text-overflow: clip;
   .tool-body:has(> .fig-wrap:not(.fcs-wrap) + details.method) { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); column-gap: 16px; align-items: start; }
   .tool-body:has(> .fig-wrap:not(.fcs-wrap) + details.method) > * { grid-column: 1 / -1; }
   .tool-body:has(> .fig-wrap:not(.fcs-wrap) + details.method) > .fig-wrap { display: contents; }
-  .tool-body:has(> .fig-wrap:not(.fcs-wrap) + details.method) > .fig-wrap > .fig-side { grid-column: 1; grid-row: 1 / span 4; }
-  .tool-body:has(> .fig-wrap:not(.fcs-wrap) + details.method) > .fig-wrap > .fig-main { grid-column: 2; grid-row: 1; }
+  /* The figure rows start at row 10 so full-width banners above them (crumb bar, import notice, draft bar) auto-place into rows 1-9 and stay on top. */
+  .tool-body:has(> .fig-wrap:not(.fcs-wrap) + details.method) > .fig-wrap > .fig-side { grid-column: 1; grid-row: 10 / span 4; }
+  .tool-body:has(> .fig-wrap:not(.fcs-wrap) + details.method) > .fig-wrap > .fig-main { grid-column: 2; grid-row: 10; }
   .tool-body:has(> .fig-wrap:not(.fcs-wrap) + details.method) > details.method,
   .tool-body:has(> .fig-wrap:not(.fcs-wrap) + details.method) > .bench-notes { grid-column: 2; grid-row: auto; margin: 16px 0 0; }
-  .tool-body:has(> .fig-wrap:not(.fcs-wrap) + details.method) > details.method { grid-row: 2; }
+  .tool-body:has(> .fig-wrap:not(.fcs-wrap) + details.method) > details.method { grid-row: 11; }
 }
 .fig-opts:not(.list-actions), .tk-r, .qpcr-fields { align-items: end; }
 .fig-opts:not(.list-actions) > .field, .tk-r > .field { display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 0; min-width: 0; }

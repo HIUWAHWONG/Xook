@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.33.2";
+  root.XK.version = "7.34.0";
   root.XK.updates = [
+    {
+      "version": "7.34.0",
+      "date": "2026-12-29",
+      "title": "Hand-off banner with reset",
+      "text": ": a tool opened through Send to shows one compact banner at the top (where the data came from, with Restore example or Reset and Clear)…",
+      "href": "#/plasmid-editor"
+    },
     {
       "version": "7.33.1",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Bench Sheet steps",
       "text": "now sit in two-tier cards that never overflow on iPad, an empty sheet offers the four starter templates with a one-tap load and start, and…",
       "href": "#/protocol-builder"
-    },
-    {
-      "version": "7.30.0",
-      "date": "2026-12-29",
-      "title": "Bench Mode execution HUD",
-      "text": "now runs a Bench Sheet as a full-screen checklist: the current step is spotlighted with large tabular volumes, each step records its…",
-      "href": "#/protocol-builder"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer"];
+  root.XK.recentTools = ["plasmid-editor"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

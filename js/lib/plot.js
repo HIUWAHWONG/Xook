@@ -807,6 +807,17 @@
     });
   }
 
+  /** A series colour darkened until text drawn in it reads on white (contrast >= 4.5:1); other colour forms pass through. */
+  function readableInk(color) {
+    const m = /^#([0-9a-f]{6})$/i.exec(String(color || "").trim());
+    if (!m) return color;
+    const rgb = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+    const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    let k = 1, c = rgb;
+    while (k > 0.2 && 1.05 / (lum(c) + 0.05) < 4.5) { k -= 0.05; c = rgb.map((x) => Math.round(x * k)); }
+    return "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+
   // ---------- export ----------
   /** Round every coordinate in an exported SVG to two decimals so files carry no 12.000000000000002 artifacts. */
   function roundGeometry(root) {
@@ -851,5 +862,5 @@
     } finally { URL.revokeObjectURL(url); }
   }
 
-  XK.plot = { MM_PER_PT, PX_PER_MM, PX_PER_PT, ptToMm, mmToPx, measureTextMm, measureTextFallbackMm, wrapMm, formatScientificUnicode, fmtAxis, densityAlpha, densityRadiusMm, beeswarm, svgContext, figure, niceStep, niceTicks, stepDecimals, logTicks, fmtTick, fmtVal, jitter, roundGeometry, toSVGString, saveSVG, savePNG, repelLabels, PALETTES, FONTS };
+  XK.plot = { MM_PER_PT, PX_PER_MM, PX_PER_PT, ptToMm, mmToPx, measureTextMm, measureTextFallbackMm, wrapMm, formatScientificUnicode, fmtAxis, densityAlpha, densityRadiusMm, beeswarm, svgContext, figure, niceStep, niceTicks, stepDecimals, logTicks, fmtTick, fmtVal, jitter, roundGeometry, readableInk, toSVGString, saveSVG, savePNG, repelLabels, PALETTES, FONTS };
 })(typeof globalThis !== "undefined" ? globalThis : this);
