@@ -35,7 +35,7 @@
       const ovLen = h("input", { type: "number", value: "20", min: "15", max: "40" });
       const annealLen = h("input", { type: "number", value: "20", min: "15", max: "35" });
       const outBox = h("div", { class: "tk-res gb-out" });
-      const statUp = XK.seq.statusEl(), statIns = XK.seq.statusEl(), statDn = XK.seq.statusEl();
+      const statUp = XK.seq.statusEl(), statIns = XK.seq.statusEl(), statDn = XK.seq.statusEl();  // each also mounts a Sequence Track
       const paintStatus = () => {
         XK.seq.update(statUp, vecUp.value, { alphabet: "ACGT" });
         XK.seq.update(statIns, insBox.value, { alphabet: "ACGT" });

@@ -3,14 +3,21 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.38.1";
+  root.XK.version = "7.39.1";
   root.XK.updates = [
     {
-      "version": "7.38.1",
-      "date": "2026-12-29",
+      "version": "7.39.1",
+      "date": "2026-12-30",
       "title": "Phone fit pass",
       "text": "stops unit selects from swallowing the number field on phones, wraps tab strips instead of cutting labels, shortens the FCS spillover…",
       "href": "#/solution-dilution"
+    },
+    {
+      "version": "7.39.0",
+      "date": "2026-12-30",
+      "title": "Primer & oligo",
+      "text": "and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5'/3' anchors, GC/AT colouring…",
+      "href": "#/oligo"
     },
     {
       "version": "7.38.0",
@@ -53,14 +60,7 @@
       "title": "Compact Quick Tour button",
       "text": "is now a small badge-sized pill labelled Quick Tour with a 11px play icon, matching the update capsule beside it.",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.35.0",
-      "date": "2026-12-29",
-      "title": "FCS flow cytometry analyzer",
-      "text": "now has a one-tap &ldquo;Back to&rdquo; button after any Send to hand-over (for example to Bar Plot); going back restores the open samples…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["solution-dilution","plate-reader-analyzer","cells"];
+  root.XK.recentTools = ["solution-dilution","oligo"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

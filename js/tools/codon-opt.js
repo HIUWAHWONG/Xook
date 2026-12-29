@@ -35,7 +35,7 @@
       ]);
       const infoLine = h("div", { style: "font-size:.85rem;font-weight:600;margin-bottom:.4rem" }, "");
       const outDna = h("div", { class: "tk-out" });
-      const seqStatus = XK.seq.statusEl();
+      const seqStatus = XK.seq.statusEl({ preset: "coding", protein: true });
 
       function run() {
         // A protein sequence, so the ambiguity note - which is about nucleotides - is turned off.

@@ -10,7 +10,7 @@
     keywords: "primer tm melting temperature gc content reverse complement oligo sequence nearest neighbor mw",
     render(root) {
       const upd = () => run();
-      const seqStatus = XK.seq.statusEl();
+      const seqStatus = XK.seq.statusEl({ preset: "primer" });
       const seq = textArea({ label: "Sequence (5' → 3')", value: "AGCGGATAACAATTTCACACAGG", rows: 3,
         placeholder: "Paste a sequence; spaces, numbers and FASTA headers are ignored", onChange: upd });
       const oligo = numberField({ label: "Oligo concentration", value: "250", units: { nM: 1 }, onChange: upd });

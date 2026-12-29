@@ -54,7 +54,7 @@
         h("label", { for: taId }, "Sequence (DNA or RNA)"), badge,
         h("span", { class: "sc-quick" }, [pill("Clear", () => { ta.value = ""; run(); }, "Empty the box"), pasteBtn])
       ]);
-      const status = XK.seq.statusEl();
+      const status = XK.seq.statusEl({ preset: "coding" });
 
       // Input-strand selector: three icon cards (real radio inputs, so keyboard and the Share link work).
       const modeName = "scm" + ++uid;
