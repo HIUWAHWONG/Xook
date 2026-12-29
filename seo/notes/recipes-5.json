@@ -18,7 +18,7 @@
     "The usual RIPA formulation has 0.5% (w/v), which is 5&nbsp;g per litre, or 2.5&nbsp;mL of a 10% stock in 50&nbsp;mL of buffer."
    ]
   ],
-  "bench": [
+  "benchNotes": [
    "Protect the bottle from light: wrap it in foil or use amber glass, as deoxycholate discolours when it is left in the light.",
    "Never autoclave it; filter-sterilise through 0.22&nbsp;&micro;m instead.",
    "Keep the pH above 7.5. If it gels or precipitates, acid is almost always the reason, and the batch is best remade.",
@@ -44,7 +44,7 @@
     "It is not essential, but it stabilises many proteins and complexes and costs nothing. Leave it out if it interferes with your assay, or if the viscosity bothers you."
    ]
   ],
-  "bench": [
+  "benchNotes": [
    "Add the protease and phosphatase inhibitors fresh, right before lysis, to the volume you will use today.",
    "Keep it gentle for co-IP: lyse on ice, rotate rather than vortex, and skip sonication so your complexes survive.",
    "Pre-chill the buffer, the dishes' PBS and the tubes. Cold slows proteases and protein turnover.",

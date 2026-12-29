@@ -36,11 +36,11 @@
   "date": "2026-12-29"
  },
  "50mg-ml-kanamycin-recipe.html": {
-  "hash": "4ec85a8f0fbfeaed",
+  "hash": "98aa6058bfbe2436",
   "date": "2026-12-29"
  },
  "100mg-ml-ampicillin-recipe.html": {
-  "hash": "669f1cbbc7d88f3b",
+  "hash": "ec8364b22f40a9b7",
   "date": "2026-12-29"
  },
  "1m-mgcl2-recipe.html": {
@@ -128,11 +128,11 @@
   "date": "2026-12-29"
  },
  "10mg-ml-rnase-a-recipe.html": {
-  "hash": "b8624dfbca5b224f",
+  "hash": "5ba60a00ca843307",
   "date": "2026-12-29"
  },
  "20mg-ml-proteinase-k-recipe.html": {
-  "hash": "de37de7ff49694ba",
+  "hash": "65a08fe83969045c",
   "date": "2026-12-29"
  },
  "soc-medium-recipe.html": {
@@ -148,15 +148,15 @@
   "date": "2026-12-29"
  },
  "34mg-ml-chloramphenicol-recipe.html": {
-  "hash": "6c7fe600c53928dc",
+  "hash": "c2eacb4949805f31",
   "date": "2026-12-29"
  },
  "10mg-ml-tetracycline-recipe.html": {
-  "hash": "e4b2578c15dac77f",
+  "hash": "ddbe148561baec86",
   "date": "2026-12-29"
  },
- "iptg-1m-stock-recipe.html": {
-  "hash": "2a3d823c59635f7b",
+ "1m-iptg-stock-recipe.html": {
+  "hash": "5279e5d9cdfcd9c8",
   "date": "2026-12-29"
  },
  "sodium-deoxycholate-10-percent-recipe.html": {
@@ -168,7 +168,7 @@
   "date": "2026-12-29"
  },
  "recipes.html": {
-  "hash": "c018ee6401d76edf",
+  "hash": "3cad61bdf8be4cbc",
   "date": "2026-12-29"
  },
  "1-kb-plus-dna-ladder-reference.html": {
@@ -380,7 +380,7 @@
   "date": "2026-12-29"
  },
  "buffers-calculator.html": {
-  "hash": "f379d8d731557651",
+  "hash": "8d1c678733fa0859",
   "date": "2026-12-29"
  },
  "cells-calculator.html": {
@@ -392,7 +392,7 @@
   "date": "2026-12-29"
  },
  "cfu-calculator.html": {
-  "hash": "bbfcc2f9b2b71fea",
+  "hash": "f76c2c459c476ea7",
   "date": "2026-12-29"
  },
  "ab1-viewer-calculator.html": {
@@ -628,7 +628,7 @@
   "date": "2026-12-29"
  },
  "solution-dilution-calculator.html": {
-  "hash": "91cc5cb07e27cab6",
+  "hash": "68f61349c574607c",
   "date": "2026-12-29"
  },
  "stdcurve-calculator.html": {

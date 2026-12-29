@@ -3305,21 +3305,22 @@ Pitfalls:
 - Magnesium chelates it. Tetracycline is inactivated by divalent cations, so it works poorly in magnesium-rich media such as SOC or TB.
 - A yellow-brown stock has degraded. Fresh tetracycline solution is pale yellow; a dark one should be discarded.
 
-## 1M IPTG Recipe (Stock Solution)
+## 1M IPTG Stock Solution Recipe (1 M and 100 mM)
 
-URL: https://xook.uk/iptg-1m-stock-recipe
+URL: https://xook.uk/1m-iptg-stock-recipe
 
-How to make a 1M IPTG stock: grams for 100 mL, 500 mL and 1 L, the induction concentrations that matter, and why more is not better.
+1M IPTG recipe: grams of IPTG for 1 M and 100 mM stock in 1 to 100 mL, 0.22 µm filter sterilisation, aliquot storage and when to add it to LB agar.
 
 Quantities (100 mL | 500 mL | 1 L):
 - IPTG | 23.8 g | 119.2 g | 238.3 g
 - Water, to | 100 mL | 500 mL | 1 L
 
 Steps:
-1. Dissolve the IPTG in purified water — it goes in readily.
-2. Filter through 0.22 µm. Never autoclave.
-3. Aliquot and store at −20 °C.
-4. Induce at 0.1–1 mM; for blue-white screening, 40 µL of 100 mM spread per plate.
+1. Weigh IPTG (238.30 g/mol): 2.383 g for 10 mL of 1 M, or 0.238 g for 10 mL of 100 mM (see the mass table below).
+2. Dissolve in about 80% of the final volume of purified water; it goes in readily. Make up to volume.
+3. Sterilise through a 0.22 µm syringe filter into a sterile tube. Never autoclave.
+4. Aliquot into 0.5–1 mL volumes and store at −20 °C, protected from light.
+5. Induce at 0.1–1 mM; for blue-white screening, 40 µL of 100 mM spread per plate.
 
 Pitfalls:
 - More IPTG is not more protein. 1 mM at 37 °C drives expression so fast that much of the product goes into inclusion bodies. 0.1–0.4 mM at 16–18 °C overnight gives far more soluble protein from the same culture.

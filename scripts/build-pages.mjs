@@ -538,16 +538,18 @@ function recipeBody(slug) {
     primary ? `<p class="recipe-cta"><a class="btn btn-primary" href="${primary}-calculator">Work out another volume in the `
       + `${esc(toolText(EN, tools.find((t) => t.id === primary)).title)} calculator</a></p>` : "",
     '<script src="js/recipe-scale.js" defer></script>',
+    n.mass ? "<h2>Mass for other volumes</h2>\n" + n.mass : "",
     "<h2>How to make it</h2>",
     "<ol>\n" + r.steps.map((x) => `  <li>${x}</li>`).join("\n") + "\n</ol>",
     "<h2>What goes wrong</h2>",
     "<ul>\n" + r.pitfalls.map((x) => `  <li>${x}</li>`).join("\n") + "\n</ul>",
+    n.bench ? '<div class="bench-notes"><h3>Bench Note</h3>\n' + n.bench + "</div>" : "",
     n.why ? "<h2>What each component does</h2>\n" + n.why : "",
     n.example ? "<h2>Worked example</h2>\n" + n.example : "",
     n.use ? "<h2>Using it at the bench</h2>\n" + n.use : "",
     n.storage ? "<h2>Storage and shelf life</h2>\n" + n.storage : "",
     n.extra || "",
-    benchNotesHtml(n.bench),
+    benchNotesHtml(n.benchNotes),
     recipeFaq(slug).length ? "<h2>FAQ</h2>\n" + recipeFaq(slug).map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${a}</p>`).join("\n") : "",
     related.length > 1 ? "<h2>Calculators for this</h2>\n<div class=\"tool-index\"><p>"
       + related.map((id) => `<a href="${id}-calculator">${esc(toolText(EN, tools.find((t) => t.id === id)).title)}</a>`).join(" &middot; ")
@@ -1003,7 +1005,8 @@ out["sitemap.xml"] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
   (multilingual ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : "") + ">\n" +
   sitemapEntries.map((e) => `  <url><loc>${e.loc}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""}${alternates(e.page)}</url>`).join("\n") + "\n</urlset>\n";
 // Search and AdSense crawlers are named so that nobody has to guess whether the wildcard covers them.
-out["robots.txt"] = `User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Mediapartners-Google\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
+// Content-Signal (contentsignals.org): public calculators and recipes are open to search, AI answers and training.
+out["robots.txt"] = `User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Mediapartners-Google\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
 // llms.txt: a plain-text map of the site for AI search engines and crawlers - every tool, recipe and
 // reference table, one line each, in the llms.txt convention (H1, blockquote summary, H2 link lists).
 // llms-full.txt carries the same pages with their content (formula, questions, steps, tables), so a
