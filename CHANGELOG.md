@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.28.1 (2026-12-29)
+
+- [Bench Timer corner pill](#/solution-dilution) keeps a running timer visible as a small clock pill when you minimize it or open Bench Log or Tubes, asks once for browser notification permission so a finished timer can alert you where your device supports it, and the Wet-Lab Quartet now sits inside the top bar on iPad landscape so it never covers the search button.
+
 ## 7.28.0 (2026-12-29)
 
 - [Wet-Lab Quartet in the top bar](#/solution-dilution) puts Bench Mode, a floating multi-channel Timer (1, 5, 15 and 30 min presets or a custom time), Tubes and Bench Log side by side with a compact Support heart, on one clean row down to phone width. Bench Mode now switches the whole page to glove-friendly 48 px targets, larger numbers and wider volume chips; tool headers use a compact ? help button, and results offer Print Label next to Copy for Lab Notebook.
