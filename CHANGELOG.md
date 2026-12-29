@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.27.0 (2026-12-29)
+
+- [Bench-side shortcuts](#/solution-dilution) add a Copy for Lab Notebook button to every result (plain text with exact amounts, notes and a source line), one-tap 10 mL to 1 L volume chips under total-volume inputs, select-on-focus with Enter to move to the next input, and a clean Print card with a date and operator line.
+
 ## 7.26.0 (2026-12-29)
 
 - [Primer Resuspension Calculator](#/primer-resuspension) turns the nmol on a tube into the TE or water volume for a 100 &micro;M stock, with working dilutions and oligo concentration from A260; the [A280 Protein Concentration Calculator](#/protein-mw) and a Cell Culture Split Ratio and plate-format Seeding Calculator in [Cells](#/cells) arrive with it, plus new 10% sodium deoxycholate and IP lysis buffer recipes and expanded RIPA, Ponceau S, Coomassie, transfer and running buffer, and freezing protocol pages with Bench Notes.

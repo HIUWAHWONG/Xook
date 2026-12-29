@@ -3558,6 +3558,26 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
 .bench-notes li + li { margin-top: 5px; }
 .bench-closing { margin: 12px 0 0; font-size: 12.5px; font-style: italic; color: var(--muted); }
 
+/* ---------- Bench-side micro-interactions (js/lib/bench-ux.js) ---------- */
+.preset-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.preset-chip { font: inherit; font-size: 13px; font-weight: 500; min-height: 32px; padding: 4px 12px; border: 1px solid var(--field-line); border-radius: 999px;
+  background: var(--field); color: var(--text); cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.preset-chip:hover { border-color: var(--accent); color: var(--accent); }
+.preset-chip:active { background: var(--accent-soft); }
+.eln-btn { white-space: nowrap; flex-shrink: 0; }
+@media (pointer: coarse) { .preset-chip { min-height: 40px; padding: 6px 14px; font-size: 14px; } }
+/* The title and date line exists only on paper. */
+.print-head { display: none; }
+@media print {
+  .print-head { display: block; margin: 0 0 10pt; padding-bottom: 6pt; border-bottom: 1pt solid #000; color: #000; }
+  .print-head-title { font-size: 16pt; font-weight: 700; margin: 0 0 6pt; }
+  .print-head-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6pt 18pt; font-size: 10pt; }
+  .preset-chips, .eln-row, .eln-btn, .related, .ad-slot, .site-footer, .support-pill, .star-btn, .bench-closing, .pipe-bar, .draft-bar, .next-chips, .tube-tip { display: none !important; }
+  /* Controls print as plain values, not boxes with arrows. */
+  .tool-body input, .tool-body select { border: 0 !important; background: transparent !important; box-shadow: none !important; appearance: none; -webkit-appearance: none; padding: 0 4pt !important; color: #000 !important; }
+  .tool-body .field { margin-bottom: 6pt; break-inside: avoid; }
+}
+.eln-row { margin-top: 8px; }
 /* Custom-volume scaler on the recipe pages (js/recipe-scale.js). */
 .recipe-scale { margin: 10px 0 0; font-size: 14px; }
 .recipe-scale input { width: 8em; margin-left: 6px; }
