@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.28.0";
+  root.XK.version = "7.28.1";
   root.XK.updates = [
+    {
+      "version": "7.28.1",
+      "date": "2026-12-29",
+      "title": "Bench Timer corner pill",
+      "text": "keeps a running timer visible as a small clock pill when you minimize it or open Bench Log or Tubes, asks once for browser notification…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.28.0",
       "date": "2026-12-29",
@@ -53,13 +60,6 @@
       "title": "Spotlight Quick Tour",
       "text": "is now a four-step walkthrough that dims the page and highlights the workflow cards, search, Favorites bookmark and Transfer Key, and the…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.23.0",
-      "date": "2026-12-27",
-      "title": "FCS gating craft",
-      "text": "caches the pseudocolor dots in an offscreen canvas under a light SVG gate layer (a gate drag on 100,000 events went from about 215 ms to…",
-      "href": "#/fcs-viewer"
     }
   ];
   root.XK.recentTools = ["solution-dilution"];

@@ -1729,7 +1729,7 @@
 
   function openTubes(on) {
     const show = on === undefined ? tubesPanel.hasAttribute("hidden") : on;
-    if (show) { guideOnOpen("tube"); renderTubes(); }
+    if (show) { guideOnOpen("tube"); renderTubes(); benchTimerUi.minimize(); }
     if (show) tubesPanel.removeAttribute("hidden"); else tubesPanel.setAttribute("hidden", "");
     tubesBtn.setAttribute("aria-expanded", show ? "true" : "false");
     tubesDock.classList.toggle("is-open", show);
@@ -1862,7 +1862,7 @@
 
   function openLog(on) {
     const show = on === undefined ? logPanel.hasAttribute("hidden") : on;
-    if (show) { openTubes(false); logPanel.removeAttribute("hidden"); } else logPanel.setAttribute("hidden", "");
+    if (show) { openTubes(false); benchTimerUi.minimize(); logPanel.removeAttribute("hidden"); } else logPanel.setAttribute("hidden", "");
     logBtn.setAttribute("aria-expanded", show ? "true" : "false");
     if (show) { guideOnOpen("benchlog"); renderLog(); }
   }
@@ -2368,7 +2368,7 @@
   document.getElementById("app").append(topbar, sidebar, scrim, main, tubesDock, toastEl);
   // On phones the Tubes/Log dock lives inside the top bar's flex row, so it can never be positioned past the viewport edge
   // (a fixed dock anchors to the layout viewport, which iOS Safari may widen). On wider screens it stays the floating dock.
-  const phoneBar = window.matchMedia ? window.matchMedia("(max-width: 900px)") : null;
+  const phoneBar = window.matchMedia ? window.matchMedia("(max-width: 1079px)") : null;
   function placeDock() {
     // The Support heart is the last pill of the dock, in the top bar on phones and in the floating dock on desktop.
     if (phoneBar && phoneBar.matches) topbar.appendChild(tubesDock);

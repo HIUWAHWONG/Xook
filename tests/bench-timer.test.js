@@ -60,3 +60,32 @@ test("top bar wires the quartet, the quick tour step and the compact help icon",
   assert.match(gt, /gt-help/);
   assert.doesNotMatch(gt, /mk\("Guided Tour"/);
 });
+
+test("notifications are asked once, fire only for a page that is not in front and never throw", () => {
+  const made = [];
+  globalThis.Notification = function (t, o) { made.push([t, o.body]); };
+  globalThis.Notification.permission = "granted";
+  globalThis.document = { hidden: true, hasFocus: () => false };
+  assert.equal(T.notify("Xook bench timer", "5 min timer is done", "t1"), true);
+  assert.deepEqual(made[0], ["Xook bench timer", "5 min timer is done"]);
+  globalThis.document = { hidden: false, hasFocus: () => true };
+  assert.equal(T.notify("x", "y"), false);
+  globalThis.Notification.permission = "denied";
+  globalThis.document = { hidden: true, hasFocus: () => false };
+  assert.equal(T.notify("x", "y"), false);
+  let asked = 0;
+  globalThis.Notification.permission = "default";
+  globalThis.Notification.requestPermission = () => { asked++; return Promise.resolve("granted"); };
+  T.askPermission(); assert.equal(asked, 1);
+  globalThis.Notification.permission = "granted"; T.askPermission(); assert.equal(asked, 1);
+  delete globalThis.Notification; delete globalThis.document;
+  assert.equal(T.notify("x", "y"), false);
+});
+
+test("timer collapses into a corner pill when the Log or Tubes drawer opens", () => {
+  const app = read("js/app.js");
+  assert.match(app, /openTubes\(false\); benchTimerUi\.minimize\(\)/);
+  assert.match(app, /renderTubes\(\); benchTimerUi\.minimize\(\)/);
+  assert.match(read("css/app.css"), /\.bt-panel\.is-collapsed \{ opacity: 0;/);
+  assert.match(read("js/app.js"), /\(max-width: 1079px\)"\) : null/);
+});

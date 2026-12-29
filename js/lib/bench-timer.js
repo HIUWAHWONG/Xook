@@ -93,6 +93,29 @@
     return api;
   }
 
+  // ---------- system notifications ----------
+  // Asked once, when the first timer starts. A notification only fires while the page is alive (a tab that iOS has
+  // suspended cannot run its own timer); on iPhone and iPad web notifications exist only for a site added to the Home
+  // Screen. Mirroring to a paired Apple Watch is decided by the phone, not by this page.
+  function notifySupported() { return typeof root.Notification !== "undefined"; }
+  function askPermission() {
+    if (!notifySupported() || root.Notification.permission !== "default") return;
+    try { const r = root.Notification.requestPermission(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* older engines take a callback only */ }
+  }
+  function notify(title, body, tag) {
+    if (!notifySupported() || root.Notification.permission !== "granted") return false;
+    const d = root.document;
+    if (d && !d.hidden && d.hasFocus && d.hasFocus()) return false; // the in-app toast and sound are enough while the page is in front
+    const opts = { body, tag: tag || "xk-timer", renotify: true, icon: (XK.root || "") + "icons/icon-192.png" };
+    const plain = () => { try { new root.Notification(title, opts); } catch (e) { /* Android Chrome only allows the service worker route */ } };
+    try {
+      const sw = root.navigator && root.navigator.serviceWorker;
+      if (sw && sw.getRegistration) sw.getRegistration().then((reg) => (reg ? reg.showNotification(title, opts) : plain())).catch(plain);
+      else plain();
+    } catch (e) { plain(); }
+    return true;
+  }
+
   const SVG_CLOCK = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="8" cy="9" r="5.2"/><path d="M8 9V6.2M6.4 1.8h3.2"/></svg>';
 
   /**
@@ -107,13 +130,19 @@
     const state = createState(Array.isArray(saved) ? saved : []);
     const label = btn.querySelector(".dock-label");
     const badge = btn.querySelector(".dock-badge");
-    let timerId = null;
+    let timerId = null, collapsed = false;
 
     const list = h("div", { class: "bt-list", role: "list" });
     const nameIn = h("input", { type: "text", class: "bt-name", placeholder: "Label (optional)", maxlength: "28", "aria-label": "Timer label", autocomplete: "off" });
     const timeIn = h("input", { type: "text", class: "bt-time", placeholder: "mm:ss, 90s or 12m", "aria-label": "Custom time", inputmode: "text", autocomplete: "off" });
     const startB = h("button", { type: "button", class: "btn btn-primary bt-start" }, "Start");
     const closeB = h("button", { type: "button", class: "bt-close", "aria-label": "Close timer", title: "Close (timers keep running)" }, "\u00d7");
+    const minB = h("button", { type: "button", class: "bt-close bt-min", "aria-label": "Minimize timer to a corner pill", title: "Minimize to a corner pill" },
+      h("span", { "aria-hidden": "true", html: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 12h9"/></svg>' }));
+    const miniTime = h("span", { class: "bt-mini-time" }, "0:00");
+    const mini = h("button", { type: "button", class: "bt-mini", "aria-label": "Open the bench timer", title: "Open the bench timer", hidden: true },
+      h("span", { class: "dock-ico", "aria-hidden": "true", html: SVG_CLOCK }), miniTime);
+    root.document.body.appendChild(mini);
     const hint = h("p", { class: "bt-hint", role: "status" }, "");
     const presetRow = h("div", { class: "bt-presets", role: "group", "aria-label": "Quick timers" }, PRESETS.map((p) => {
       const b = h("button", { type: "button", class: "bt-preset", "data-s": String(p.s) }, p.label);
@@ -121,7 +150,7 @@
       return b;
     }));
     const panel = h("div", { class: "bt-panel", id: "bt-panel", role: "dialog", "aria-label": "Bench timer", hidden: true },
-      h("div", { class: "bt-head" }, h("b", null, "Bench Timer"), closeB),
+      h("div", { class: "bt-head" }, h("b", null, "Bench Timer"), h("span", { class: "bt-head-acts" }, minB, closeB)),
       presetRow,
       h("div", { class: "bt-custom" }, nameIn, timeIn, startB),
       hint, list);
@@ -133,6 +162,7 @@
       if (!(seconds > 0)) { hint.textContent = "Enter a time such as 12:30, 90s or 15m."; return; }
       if (!state.add(name, seconds)) { hint.textContent = "Up to " + MAX_CHANNELS + " timers at once. Remove one first."; return; }
       hint.textContent = "";
+      askPermission();
       nameIn.value = ""; timeIn.value = "";
       save(); refresh(); schedule();
     }
@@ -163,7 +193,11 @@
       const fin = state.tick(now);
       if (fin.length) {
         save();
-        fin.forEach((c) => { if (o.toast) o.toast((c.label || format(c.total) + " timer") + " is done"); });
+        fin.forEach((c) => {
+          const name = (c.label || format(c.total) + " timer") + " is done";
+          if (o.toast) o.toast(name);
+          notify("Xook bench timer", name, "xk-timer-" + c.id + "-" + c.end);
+        });
         try { if (XK.benchMode && XK.benchMode.beep) XK.benchMode.beep("done"); } catch (e) { /* sound is a courtesy */ }
         try { if (root.navigator && root.navigator.vibrate) root.navigator.vibrate([200, 100, 200]); } catch (e) { /* not on every device */ }
       }
@@ -175,6 +209,10 @@
       const nx = state.next(now);
       const doneN = state.channels.filter((c) => c.done).length;
       const active = state.running().length;
+      const showMini = collapsed && !panel.hidden && state.channels.length > 0;
+      mini.hidden = !showMini;
+      miniTime.textContent = nx ? format(nx.left) : doneN ? "Done" : "0:00";
+      mini.classList.toggle("is-alarm", doneN > 0);
       btn.classList.toggle("is-running", active > 0);
       btn.classList.toggle("is-alarm", state.channels.some((c) => c.done && !c.acked));
       if (label) label.textContent = nx ? format(nx.left) : doneN ? "Done" : "Timer";
@@ -189,21 +227,29 @@
     }
 
     function open() {
-      panel.hidden = false;
+      panel.hidden = false; collapsed = false;
+      panel.classList.remove("is-collapsed");
       btn.setAttribute("aria-expanded", "true");
       // Opening acknowledges finished timers, so the alarm state on the pill does not linger.
       state.channels.forEach((c) => { c.acked = true; });
       refresh(); schedule();
     }
-    function close() { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); }
-    function toggle() { panel.hidden ? open() : close(); }
+    function close() { panel.hidden = true; collapsed = false; btn.setAttribute("aria-expanded", "false"); mini.hidden = true; }
+    /** Slides the panel away into the corner pill; used by the minimize button and when a drawer opens. */
+    function minimize() {
+      if (panel.hidden || collapsed) return;
+      collapsed = true; panel.classList.add("is-collapsed"); refresh();
+    }
+    function toggle() { panel.hidden || collapsed ? open() : close(); }
     btn.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
+    mini.addEventListener("click", open);
+    minB.addEventListener("click", () => { minimize(); mini.focus(); });
     closeB.addEventListener("click", () => { close(); btn.focus(); });
     root.document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden && panel.contains(root.document.activeElement)) { close(); btn.focus(); } });
     refresh(); schedule();
-    return { open, close, toggle, state, panel, begin };
+    return { open, close, minimize, toggle, state, panel, begin };
   }
 
-  XK.benchTimer = { PRESETS, MAX_CHANNELS, parseDuration, format, createState, mount, ICON: SVG_CLOCK };
+  XK.benchTimer = { notifySupported, askPermission, notify, PRESETS, MAX_CHANNELS, parseDuration, format, createState, mount, ICON: SVG_CLOCK };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.benchTimer;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -3652,8 +3652,11 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
 .tubes-dock .support-pill { margin-left: 0; height: 32px; padding: 0 12px; font-size: 12.5px; box-shadow: none; }
 .tubes-dock .support-pill .sp-long { display: none; }
 .tubes-dock .dock-pill .dock-badge { position: absolute; top: -5px; right: -4px; }
-@media (max-width: 900px) {
-  .topbar .tubes-dock { gap: 6px; flex-wrap: nowrap; min-width: 0; }
+@media (max-width: 1079px) {
+  /* Below 1080px the dock lives inside the top bar (js/app.js placeDock), so it can never cover the search button. */
+  .topbar .tubes-dock { position: static; top: auto; right: auto; flex: none; margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+  .topbar .palette-trigger { margin-left: auto; flex: none; }
+  .tubes-panel, .log-panel, .bt-panel { position: fixed; top: 56px; left: auto; right: 8px; width: min(380px, calc(100vw - 16px)); }
   .topbar .dock-pill, .topbar .tubes-btn, .topbar .log-btn { height: 36px; min-height: 36px; padding: 0 10px; box-sizing: border-box; box-shadow: none; }
   .topbar .tubes-dock .support-pill { height: 36px; padding: 0 10px; }
 }
@@ -3727,3 +3730,17 @@ body.bench-mode .topbar :is(.menu-btn, .palette-trigger, .dock-pill, .tubes-btn,
   body.bench-mode .topbar :is(.dock-pill, .tubes-btn, .log-btn, .support-pill, .palette-trigger) { width: 44px; min-width: 44px; }
   body.bench-mode .topbar .tubes-dock { gap: 4px; }
 }
+/* Timer panel slides into a corner pill; the pill stays on screen so a running timer never blocks drawers or calculators. */
+.bt-panel { transition: opacity .18s ease, transform .18s ease, visibility .18s; transform-origin: top right; }
+.bt-panel.is-collapsed { opacity: 0; transform: translateY(-8px) scale(.96); visibility: hidden; pointer-events: none; }
+.bt-head-acts { display: inline-flex; gap: 2px; }
+.bt-min { font-size: 14px; display: inline-grid; place-items: center; }
+.bt-mini { position: fixed; z-index: 41; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px;
+  font: inherit; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; color: var(--accent);
+  background: var(--panel); border: 1px solid var(--accent); box-shadow: var(--shadow-lift); }
+.bt-mini[hidden] { display: none; }
+.bt-mini.is-alarm { background: var(--accent); color: #fff; animation: tube-pulse .9s ease-out 3; }
+.bt-mini .dock-ico { display: inline-flex; line-height: 0; }
+@media (max-width: 900px) { .bt-mini { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); right: 12px; } }
+@media print { .bt-mini { display: none !important; } }
+.xk-embed .bt-mini { display: none; }
