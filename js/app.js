@@ -582,7 +582,7 @@
       { t: "Execute checklists in distraction-free Bench Mode", x: () => "Queue results into the Bench Sheet, then start Bench Mode for a full-screen checklist with large target volumes, tap-to-strike steps with a soft confirmation chime, an anti-glare dark theme and a screen wake lock. The Bench Sheet scales steps to your sample count, flags sub-microliter pipetting and exports to the Robot Protocol Compiler. The floating Timer offers 1, 5, 15 or 30 minute presets and sends a browser notification where your device supports them. Calculations keep working offline.", target: () => pick("bench-sheet", "timer", "menu") },
       { t: "Warm bench reminders & +10% overage", x: () => "Many recipes and calculators include practical bench reminders from veteran scientists\u2014like cooling agar before adding antibiotics, light-protection alerts, unit guardrails, and a +10% pipetting overage toggle so you never run short on the last tube.", target: () => pick("hero") },
       { t: "Parse raw instrument files in-browser", x: () => "No expensive desktop software needed\u2014drop in raw .fcs flow cytometry files, .ab1 Sanger traces, gel images, or 96-well plate reader matrices to gate, fit 4PL curves, and analyze data locally.", target: () => pick("menu", "menu-list") },
-      { t: "Publication-ready plots & bench guides", x: () => "Generate color-blind-safe figures (volcano, Kaplan-Meier, ROC, heatmaps) formatted for Nature, Cell, and Science, or explore 15 in-depth methodology guides linked directly to their calculators.", target: () => pick("menu", "menu-list") },
+      { t: "Scale, print & compile protocols", x: () => "Open the Bench Sheet to scale every step to your sample count, print a pocket checklist, share a prep handoff link or send the worklist to the Robot Protocol Compiler. Use Save Preset on a recurring calculator to bring back its inputs in one tap.", target: () => pick("bench-sheet", "menu") },
       { t: "One-click ELN copy, bottle labels & URL share", x: () => "Finished a calculation? Hit \u2018Copy for Lab Notebook\u2019 to paste formatted recipes into your lab notebook or team chat, press Print for a clean bottle-label card, or share a URL that restores your exact inputs on a colleague\u2019s screen.", target: () => pick("log") },
     ];
     let i = 0, token = 0;
@@ -1617,6 +1617,53 @@
     return b;
   }
 
+  /** "Save Preset": keep the current inputs of a recurring calculator in localStorage and reload or delete them from a small menu. */
+  const PRESET_KEY = "xk.presets", PRESET_MAX = 8;
+  function readPresets(id) {
+    try { const all = JSON.parse(localStorage.getItem(PRESET_KEY) || "{}"); return Array.isArray(all[id]) ? all[id].filter((p) => p && typeof p.name === "string" && typeof p.s === "string") : []; }
+    catch (e) { return []; }
+  }
+  function writePresets(id, list) {
+    try { const all = JSON.parse(localStorage.getItem(PRESET_KEY) || "{}"); all[id] = list; localStorage.setItem(PRESET_KEY, JSON.stringify(all)); return true; }
+    catch (e) { return false; }
+  }
+  function presetControls(t, body) {
+    const wrap = h("span", { class: "preset-ctl" });
+    const save = h("button", { type: "button", class: "pill-btn preset-save", title: "Save the current inputs as a preset on this device" }, "Save Preset");
+    const sel = h("select", { class: "preset-select", "aria-label": "Saved presets", "data-no-remember": "" });
+    const del = h("button", { type: "button", class: "pill-btn preset-del", title: "Delete the selected preset" }, "Delete");
+    function refresh() {
+      const list = readPresets(t.id);
+      sel.textContent = "";
+      sel.appendChild(h("option", { value: "" }, "Presets (" + list.length + ")"));
+      list.forEach((p, i) => sel.appendChild(h("option", { value: String(i) }, p.name)));
+      sel.hidden = del.hidden = !list.length;
+    }
+    save.addEventListener("click", () => {
+      const packed = XK.share.pack(shareValues(body), ((XK.grid && XK.grid.live) || []).map((g) => g.value));
+      if (packed.skipped.length) { toast("Inputs are too large to save as a preset."); return; }
+      const list = readPresets(t.id);
+      const d = new Date(), pad = (n) => String(n).padStart(2, "0");
+      list.unshift({ name: "Preset " + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()), s: packed.s });
+      if (!writePresets(t.id, list.slice(0, PRESET_MAX))) { toast("Could not save the preset on this device."); return; }
+      refresh(); toast("Preset saved on this device");
+    });
+    sel.addEventListener("change", () => {
+      const p = readPresets(t.id)[Number(sel.value)];
+      const st = p && decodeState(p.s);
+      if (st && applyShared(body, st)) toast("Loaded " + p.name);
+      sel.value = "";
+    });
+    del.addEventListener("click", () => {
+      const i = Number(sel.value);
+      if (!sel.value) { toast("Pick a preset in the menu first."); return; }
+      const list = readPresets(t.id); list.splice(i, 1); writePresets(t.id, list); refresh(); toast("Preset deleted");
+    });
+    refresh();
+    wrap.append(save, sel, del);
+    return wrap;
+  }
+
   /** "Print Label": a one-label vector PDF of the headline result, sized with the same label settings as the Tubes sheet. */
   function printLabelButton(r, t) {
     const head = r.primary || (r.rows && r.rows[0] && { label: r.rows[0][0], value: r.rows[0][1] });
@@ -1999,7 +2046,7 @@
       const v = inp.tagName === "SELECT" ? (inp.selectedOptions[0] ? inp.selectedOptions[0].textContent : "") : inp.value;
       return [lab.textContent.trim(), String(v).trim() + (unit && inp !== unit && String(v).trim() ? " " + (unit.tagName === "SELECT" ? unit.value : unit.textContent.trim()) : "")];
     }).filter(Boolean);
-    return XK.ui.h("div", { class: "eln-row no-print" }, addToSheetButton(r, t), XK.benchUx.elnButton(r, { title: t.title, toolId: t.id, getInputs }), printLabelButton(r, t));
+    return XK.ui.h("div", { class: "eln-row no-print" }, addToSheetButton(r, t), XK.benchUx.elnButton(r, { title: t.title, toolId: t.id, getInputs }), printLabelButton(r, t), presetControls(t, body));
   });
   // The method attribution strip under a result (js/lib/method-strip.js decides which tools have one).
   XK.resultStrips.push((r) => (activeTool && XK.methodStrip ? XK.methodStrip.row(activeTool.id, r) : null));

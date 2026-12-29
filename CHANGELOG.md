@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.31.2 (2026-12-29)
+
+- [Save Preset](#/solution-dilution) keeps the inputs of a recurring calculator on this device and reloads or deletes them from a small menu beside Copy for Lab Notebook. Quick Tour step 9 now covers scaling, printing and compiling bench protocols.
+
 ## 7.31.1 (2026-12-29)
 
 * Quick Tour: the bench step now describes the Bench Sheet, Bench Mode and Timer without voice claims, mentions Bench Sheet scaling and the compiler hand-off, and the reminders step says many recipes and calculators.
