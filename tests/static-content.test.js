@@ -65,6 +65,7 @@ test("robots.txt allows Googlebot and Mediapartners-Google and names the sitemap
     assert.match(robots, new RegExp(`User-agent: ${agent}\\nAllow: /\\n`), agent + " is not allowed");
   }
   assert.match(robots, /Sitemap: https:\/\/xook\.uk\/sitemap\.xml/);
+  assert.match(robots, /^Content-Signal: search=yes, ai-input=yes, ai-train=yes$/m, "Content-Signal is missing");
   assert.match(read("ads.txt"), /^google\.com, pub-4397402201565491, DIRECT, f08c47fec0942fa0/m);
   const tag = /<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-4397402201565491" crossorigin="anonymous"><\/script>/;
   assert.ok(tag.test(read("index.html")) && tag.test(read("solution-dilution-calculator.html")), "the AdSense script is missing or broken in a tool or home page head");
