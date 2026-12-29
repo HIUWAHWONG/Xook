@@ -431,6 +431,7 @@ function* walk(dir) {
     if (SKIP_DIRS.has(e.name)) continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) yield* walk(p);
+    else if (p === path.join(ROOT, "CLAUDE.md")) continue; // the engineering rulebook names the forbidden terms by necessity
     else if (TEXT_EXT.test(e.name) || e.name === "LICENSE" || e.name === "_redirects") yield p;
   }
 }
