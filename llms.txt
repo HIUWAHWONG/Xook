@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-Xook has 89 free browser-based calculators and tools, 15 methodology guides, 42 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+Xook has 89 free browser-based calculators and tools, 16 methodology guides, 42 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
 
 ## Solutions & Cell Culture
 
@@ -122,6 +122,7 @@ Xook has 89 free browser-based calculators and tools, 15 methodology guides, 42 
 - [Choosing a Statistical Test: Normality, Welch vs Student t Test & Multiple Comparisons](https://xook.uk/guide-biostatistics-test-selection): How to pick a t test, ANOVA or rank test: checking normality and variance, Welch vs Student, small-sample limits and Tukey, Dunnett or Dunn corrections.
 - [Kaplan-Meier Survival Analysis: Censoring, Log-Rank Test & Hazard Ratio](https://xook.uk/guide-kaplan-meier-survival-analysis): How to build and read a Kaplan-Meier curve: censoring, Greenwood confidence bands, median survival, the log-rank test and what a hazard ratio really says.
 - [ROC Curves & AUC for Biomarkers: DeLong Intervals, Youden Cutoff & Predictive Values](https://xook.uk/guide-roc-curve-auc-biomarkers): How to build and read a ROC curve: what AUC means, DeLong confidence intervals, choosing a cutoff with Youden's index and why predictive values depend on prevalence.
+- [PCR Cloning & Genotyping Bench Workflow: From Primer Resuspension to Gel & Ligation](https://xook.uk/guide-pcr-cloning-genotyping-workflow): Step-by-step bench workflow for routine PCR cloning and mouse/cell genotyping. Calculate primer resuspension, PCR master mix with 10% pipetting overage, agarose gel percentage, and 1:3 vector-to-insert ligation ratios locally in your browser.
 - [All guides](https://xook.uk/guides)
 
 ## About and policies

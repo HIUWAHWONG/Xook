@@ -882,6 +882,13 @@ button, a, .chip, .tool-card, summary, label { touch-action: manipulation; }
 .recipe-card { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px;
   background: var(--panel); color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s; }
 .recipe-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.static-body a.step-tool { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; max-width: 100%; box-sizing: border-box; margin: 8px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); text-decoration: none; transition: border-color .15s, color .15s; }
+.static-body a.step-tool b { display: block; font-size: 14px; font-weight: 600; }
+.static-body a.step-tool em { display: block; margin-top: 2px; font-style: normal; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.static-body a.step-tool svg { flex: none; color: var(--muted); transition: color .15s, transform .15s; }
+.static-body a.step-tool:hover { border-color: var(--accent); }
+.static-body a.step-tool:hover svg { color: var(--accent); transform: translateX(2px); }
+.static-body .table-wrap table { font-variant-numeric: tabular-nums; }
 .static-body a.recipe-card, .recipe-card b, .recipe-card span { text-decoration: none; }
 .recipe-card b { display: block; font-size: 14px; font-weight: 600; }
 .recipe-card span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--muted); }
