@@ -4,6 +4,10 @@
 
 - [Wet-Lab Quartet in the top bar](#/solution-dilution) puts Bench Mode, a floating multi-channel Timer (1, 5, 15 and 30 min presets or a custom time), Tubes and Bench Log side by side with a compact Support heart, on one clean row down to phone width. Bench Mode now switches the whole page to glove-friendly 48 px targets, larger numbers and wider volume chips; tool headers use a compact ? help button, and results offer Print Label next to Copy for Lab Notebook.
 
+## 7.27.1 (2026-12-29)
+
+- [Quick Tour](#/solution-dilution) now has ten steps: it adds bench reminders and the +10% overage toggle, raw instrument file parsing, publication-ready figures with the methodology guides, and one-click notebook copy, labels and share links.
+
 ## 7.27.0 (2026-12-29)
 
 - [Bench-side shortcuts](#/solution-dilution) add a Copy for Lab Notebook button to every result (plain text with exact amounts, notes and a source line), one-tap 10 mL to 1 L volume chips under total-volume inputs, select-on-focus with Enter to move to the next input, and a clean Print card with a date and operator line.

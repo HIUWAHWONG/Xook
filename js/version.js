@@ -13,6 +13,13 @@
       "href": "#/solution-dilution"
     },
     {
+      "version": "7.27.1",
+      "date": "2026-12-29",
+      "title": "Quick Tour",
+      "text": "now has ten steps: it adds bench reminders and the +10% overage toggle, raw instrument file parsing, publication-ready figures with the…",
+      "href": "#/solution-dilution"
+    },
+    {
       "version": "7.27.0",
       "date": "2026-12-29",
       "title": "Bench-side shortcuts",
@@ -53,13 +60,6 @@
       "title": "FCS gating craft",
       "text": "caches the pseudocolor dots in an offscreen canvas under a light SVG gate layer (a gate drag on 100,000 events went from about 215 ms to…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.22.0",
-      "date": "2026-12-27",
-      "title": "Continue Workflow",
-      "text": "adds a one-line \"Next:\" pill under finished Oligo Tm, PCR Master Mix, Cell Count and Protein Std Curve results that saves the number to…",
-      "href": "#/oligo"
     }
   ];
   root.XK.recentTools = ["solution-dilution"];
