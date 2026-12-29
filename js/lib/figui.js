@@ -849,12 +849,10 @@
     fileIn.addEventListener("change", () => { if (fileIn.files && fileIn.files[0]) importSVGFile(fileIn.files[0]); fileIn.value = ""; });
     const importBtn = btn("Import .svg to Re-Edit", () => fileIn.click());
 
-    const buttons = [
-      btn("Download SVG", saveSVG, "btn-primary"),
-      pngBtn,
-      btn("PNG (screen)", () => XK.plot.savePNG(prepared(), basename + "@1x.png", 1, pngOptions(st))),
-      ...(extraButtons || []),
-    ];
+    const dlBtn = btn("Download SVG", saveSVG, "btn-primary");
+    const screenBtn = btn("PNG (screen)", () => XK.plot.savePNG(prepared(), basename + "@1x.png", 1, pngOptions(st)));
+    const buttons = [dlBtn, pngBtn, screenBtn, ...(extraButtons || [])];
+    let pinEls = [];
     if (opts.source) {
       const stats = () => { try { return opts.source(); } catch (e) { return null; } };
       buttons.push(btn("Source Data (.csv)", () => {
@@ -873,11 +871,14 @@
     if (XK.figbasket && XK.figbasket.pinButton) {
       const pin = XK.figbasket.pinButton(() => prepared(), () => stateNow(), basename, opts.pinLabel);
       buttons.push(pin);
-      if (pin.composerLink) buttons.push(pin.composerLink);
+      pinEls = [pin];
+      if (pin.composerLink) { buttons.push(pin.composerLink); pinEls.push(pin.composerLink); }
     }
     buttons.push(importBtn, fileIn);
 
-    const bar = h("div", { class: "fig-bar" }, h("div", { class: "fig-actions" }, ...buttons), pill, drawer);
+    const bar = opts.toolbar
+      ? toolbarBar({ opts: opts.toolbar, drawer, pill, importBtn, fileIn, dlBtn, pngBtn, screenBtn, pinEls, extra: buttons.filter((b) => ![dlBtn, pngBtn, screenBtn, importBtn, fileIn, ...pinEls].includes(b)) })
+      : h("div", { class: "fig-bar" }, h("div", { class: "fig-actions" }, ...buttons), pill, drawer);
 
     // Drop an exported SVG on the bar to re-edit it.
     bar.addEventListener("dragover", (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) { e.preventDefault(); bar.classList.add("is-drop"); } });
@@ -897,6 +898,44 @@
       refresh();
     }, 0);
     return bar;
+  }
+
+  /**
+   * The single-row Figure Studio toolbar: [Style, Import] | [centre: zoom strip] | [Pin, PNG split, Download SVG].
+   * parts.opts.center is an optional node for the middle group; groups wrap as whole units on narrow screens.
+   */
+  function toolbarBar(parts) {
+    const gl = (n) => (XK.ui && XK.ui.glyph ? XK.ui.glyph(n, 14) : h("span", { "aria-hidden": "true" }));
+    const { drawer, pill, importBtn, fileIn, dlBtn, pngBtn, screenBtn, pinEls, extra } = parts;
+    // Style: the drawer's own summary is hidden; this pill opens and closes it below the row.
+    const styleBtn = h("button", { type: "button", class: "btn fig-style-toggle", "aria-expanded": drawer.open ? "true" : "false", title: "Show or hide the style options" }, gl("chevron"), "Style");
+    const syncStyle = () => { styleBtn.setAttribute("aria-expanded", drawer.open ? "true" : "false"); };
+    styleBtn.addEventListener("click", () => { drawer.open = !drawer.open; syncStyle(); });
+    drawer.addEventListener("toggle", syncStyle);
+    importBtn.textContent = "";
+    importBtn.append(gl("upload"), h("span", { class: "fig-lbl" }, "Import .svg"));
+    importBtn.setAttribute("aria-label", "Import .svg");
+    importBtn.title = "Import .svg to Re-Edit: load a figure exported from here (or drop the file on this bar)";
+    // PNG: the high-resolution button plus a caret that opens the screen-resolution option.
+    const caret = h("button", { type: "button", class: "btn fig-split-caret", "aria-haspopup": "true", "aria-expanded": "false", "aria-label": "More PNG sizes", title: "More PNG sizes" }, gl("chevron"));
+    const menu = h("div", { class: "fig-split-menu", role: "menu", hidden: "" }, screenBtn);
+    const split = h("div", { class: "fig-split" }, pngBtn, caret, menu);
+    const onDoc = (e) => { if (!split.contains(e.target)) closeMenu(); };
+    const onKey = (e) => { if (e.key === "Escape") closeMenu(); };
+    function closeMenu() { menu.hidden = true; caret.setAttribute("aria-expanded", "false"); document.removeEventListener("click", onDoc); document.removeEventListener("keydown", onKey); }
+    caret.addEventListener("click", () => {
+      if (!menu.hidden) { closeMenu(); return; }
+      menu.hidden = false; caret.setAttribute("aria-expanded", "true");
+      setTimeout(() => { document.addEventListener("click", onDoc); document.addEventListener("keydown", onKey); }, 0);
+    });
+    screenBtn.addEventListener("click", closeMenu);
+    const center = parts.opts && parts.opts.center;
+    const grp = (cls, ...kids) => h("div", { class: "fig-grp " + cls }, ...kids.filter(Boolean));
+    const row = h("div", { class: "fig-row" },
+      grp("fig-grp-left", styleBtn, importBtn, fileIn),
+      center ? grp("fig-grp-view", center) : null,
+      grp("fig-grp-out", ...extra, ...pinEls, split, dlBtn));
+    return h("div", { class: "fig-bar fig-toolbar" }, row, pill, drawer);
   }
 
   const ROLE_KEY = { title: "title", xlabel: "xLabel", ylabel: "yLabel" };
