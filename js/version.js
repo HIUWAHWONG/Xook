@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.34.4";
+  root.XK.version = "7.35.0";
   root.XK.updates = [
+    {
+      "version": "7.35.0",
+      "date": "2026-12-29",
+      "title": "FCS flow cytometry analyzer",
+      "text": "now has a one-tap &ldquo;Back to&rdquo; button after any Send to hand-over (for example to Bar Plot); going back restores the open samples…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.34.4",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Layout and typesetting polish",
       "text": ": Panel & Spillover uses three columns on wide screens and two on tablets with no nested scrolling, the freezer box plate takes the main…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.32.0",
-      "date": "2026-12-29",
-      "title": "Core Workbenches",
-      "text": "are now pinned at the top of the sidebar and shown as a six-card home grid (FCS flow cytometry analyzer, Solution & Dilution Suite, Bench…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["solution-dilution","fcs-viewer"];
+  root.XK.recentTools = ["fcs-viewer","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
