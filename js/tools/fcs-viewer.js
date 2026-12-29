@@ -4969,6 +4969,22 @@
           comments: ["MFI channel: " + state.mfi, "Compensation: " + (state.comp ? state.compSource : "none"), "Statistics use all events", "gMFI: geometric mean of events above zero", "Robust CV% = 1.4826 x MAD / median x 100", "Stain Index = (median in - median out) / (2 x 1.4826 x MAD out), 1D interval gates only"] };
       }
 
+      // Hand-over round trip: the open samples and the analysis settings are kept in tab memory while another tool
+      // is open, and put back when the person steps back here (XK.pipe.keep / takeHeld, js/lib/pipe.js).
+      if (XK.pipe && XK.pipe.keep) {
+        XK.pipe.keep("fcs-viewer", () => (state.tubes.length || state.gates.length
+          ? { tubes: state.tubes.map((q) => ({ name: q.name, role: q.role, ds: q.ds })), session: JSON.parse(G.sessionToJSON(sessionSnapshot())) } : null));
+        const back = XK.pipe.takeHeld("fcs-viewer");
+        if (back) {
+          try {
+            back.tubes.forEach((q) => { if (!state.tubes.some((o) => o.name === q.name)) addTube(q.ds, q.name, q.role || "sample"); });
+            cache.clear(); alignCache.clear(); invalidate(); afterTubes(!state.xName);
+            applySession(back.session);
+            statusEl.textContent = "Restored your FCS analysis as you left it.";
+          } catch (e) { errorEl.textContent = "Could not restore the previous FCS analysis: " + e.message; }
+        }
+      }
+
       refreshAll();
     },
   });

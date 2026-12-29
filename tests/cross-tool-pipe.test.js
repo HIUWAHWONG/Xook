@@ -201,3 +201,14 @@ test("plate-reader-parser -> doseresponse: normalized viability arrives as a rea
   assert.deepStrictEqual(fill.data.split("\n").slice(0, 3), ["Dose\tViability (% of control)", "0.1\t90", "0.1\t80"]);
   assert.strictEqual(XK.consumePipe("doseresponse"), null, "single use");
 });
+
+test("a keeper's state is held at send time and returned once after a rewind", () => {
+  const { XK } = load();
+  XK.pipe.keep("fcs-viewer", () => ({ n: 3 }));
+  XK.sendTo("barplot", { a: 1 }, { id: "fcs-viewer", title: "FCS" });
+  assert.strictEqual(XK.pipe.takeHeld("fcs-viewer"), null, "not handed back before stepping back");
+  XK.consumePipe("barplot");
+  assert.ok(XK.pipe.rewind(0));
+  assert.deepStrictEqual(XK.pipe.takeHeld("fcs-viewer"), { n: 3 });
+  assert.strictEqual(XK.pipe.takeHeld("fcs-viewer"), null, "single use");
+});
