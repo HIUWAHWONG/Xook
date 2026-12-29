@@ -233,9 +233,13 @@
     opts = opts || {};
     const cvLimit = opts.cvLimit > 0 ? opts.cvLimit : 15, recLo = opts.recoveryLow || 80, recHi = opts.recoveryHigh || 120;
     const notes = [];
-    const raw = (name) => { const m = /^([A-P])(\d+)$/.exec(name); const v = m && values[ROW_LETTERS.indexOf(m[1])] && values[ROW_LETTERS.indexOf(m[1])][+m[2] - 1]; return typeof v === "number" ? v : null; };
+    // Wells the user clicked out of the plate view are treated as unread: they drive no blank, curve or group.
+    const excludedSet = new Set(opts.excluded || []);
+    const raw = (name) => { if (excludedSet.has(name)) return null; const m = /^([A-P])(\d+)$/.exec(name); const v = m && values[ROW_LETTERS.indexOf(m[1])] && values[ROW_LETTERS.indexOf(m[1])][+m[2] - 1]; return typeof v === "number" ? v : null; };
     const names = Object.keys(wells).sort((a, b) => ROW_LETTERS.indexOf(a[0]) - ROW_LETTERS.indexOf(b[0]) || parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10));
-    const missing = names.filter((n) => raw(n) === null);
+    const missing = names.filter((n) => raw(n) === null && !excludedSet.has(n));
+    const excludedMapped = names.filter((n) => excludedSet.has(n));
+    if (excludedMapped.length) notes.push(excludedMapped.length + " well" + (excludedMapped.length === 1 ? " is" : "s are") + " excluded by you (" + excludedMapped.slice(0, 6).join(", ") + (excludedMapped.length > 6 ? ", \u2026" : "") + ") and left out of the blank, curve and groups; the readings you pasted are unchanged.");
     if (missing.length) notes.push(missing.length + " mapped well" + (missing.length === 1 ? " has" : "s have") + " no reading and " + (missing.length === 1 ? "is" : "are") + " left out (" + missing.slice(0, 4).join(", ") + (missing.length > 4 ? ", \u2026" : "") + ").");
     const used = names.filter((n) => raw(n) !== null);
 
@@ -292,7 +296,9 @@
         highCV, outlier, outOfRange: fit ? g.wells.some((n) => wellRes[n].inRange === false) : false };
       (g.type === "sample" ? samples : controls).push(row);
     });
-    standards.forEach((st) => st.wells.forEach((n) => { wellRes[n] = { well: n, type: "standard", label: wells[n].label, raw: raw(n), signal: sig(n), conc: wells[n].conc, inRange: true, flags: [] }; }));
+    standards.forEach((st) => st.wells.forEach((n) => { wellRes[n] = { well: n, type: "standard", label: wells[n].label, raw: raw(n), signal: sig(n), conc: wells[n].conc, inRange: true, flags: [],
+      // Back-calculated concentration of this one well and its residual against the nominal value (%).
+      back: fit ? toConc(sig(n)) : null, residual: fit && toConc(sig(n)) !== null && wells[n].conc > 0 ? 100 * (toConc(sig(n)) - wells[n].conc) / wells[n].conc : null }; }));
     blankVals.length && used.filter((n) => wells[n].type === "blank").forEach((n) => { wellRes[n] = { well: n, type: "blank", label: "Blank", raw: raw(n), signal: sig(n), conc: null, inRange: null, flags: [] }; });
 
     const qc = { cvLimit, flagged: samples.filter((s) => s.highCV).length, outOfRange: samples.filter((s) => s.outOfRange).length, lowRecovery: standards.filter((s) => s.recoveryFlag).length, blankSd: blankVals.length > 1 ? sd(blankVals) : null };

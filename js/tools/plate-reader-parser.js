@@ -37,9 +37,12 @@
     id: "plate-reader-parser", title: "Plate reader parser", symbol: "Pr", category: "Proteins, Assays & Plots",
     summary: "Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.",
     keywords: "plate reader 96 well biotek tecan spectramax absorbance fluorescence blank subtract replicate cv matrix parse elisa cck-8 cck8 mtt celltiter-glo cell viability elisa od450 normalize control ic50",
-    needs: ["figui"],
+    needs: ["figui", "plateheatmap"],
     render(root) {
       const upd = () => run();
+      // Wells clicked out in the plate view: kept in memory only and cleared when an example is loaded.
+      const excluded = new Set();
+      const heat = XK.plateHeatmap.create({ onToggle(well, on) { if (on) excluded.add(well); else excluded.delete(well); run(); } });
 
       const raw = textArea({ label: "Readings — 8 rows of 12", rows: 9, value: RAW, onChange: upd });
       const map = textArea({ label: "Well map — the same shape", rows: 9, value: MAP, onChange: upd });
@@ -54,7 +57,7 @@
         inputs: [example.el, raw.el,
           h("p", { class: "lead" }, "In the map, write B for a blank, a number for a standard of that concentration, " +
             "and any other label for a sample. Wells left empty are ignored, so a partly used plate needs no padding."),
-          map.el, cvLimit.el, control.el],
+          map.el, heat.el, cvLimit.el, control.el],
         method: "<p>The mean of the blank wells is subtracted from every other well. Wells sharing a label are " +
           "replicates: their mean, SD and CV are reported together.</p>" +
           "<p><b>CV = SD ÷ mean × 100%</b>, on the blanked values. A high CV near the blank is usually the " +
@@ -90,6 +93,7 @@
 
       /** Replace both grids with a preset; the demo also picks its control group. */
       function loadExample(key) {
+        excluded.clear();
         raw.input.value = key === "cck8" ? DEMO_RAW : RAW;
         map.input.value = key === "cck8" ? DEMO_MAP : MAP;
         pendingControl = key === "cck8" ? "Control" : NONE;
@@ -116,12 +120,19 @@
       }
 
       function run() {
+        const pv = readGrid(raw.value(), true), pl = readGrid(map.value(), false), roles = {};
+        for (let r = 0; r < ROWS.length; r++) for (let c = 0; c < COLS; c++) {
+          const t = pl[r][c];
+          if (t && !/^b(lank)?$/i.test(t)) roles[ROWS[r] + (c + 1)] = isFinite(Number(t)) ? "S" : (/^(ctrl|control)/i.test(t) ? "C" : "U");
+        }
+        heat.set({ format: 96, values: pv, roles, excluded,
+          info(n) { const m = /^([A-H])(\d+)$/.exec(n); const t = m && pl[ROWS.indexOf(m[1])][+m[2] - 1]; return t ? { label: t } : null; } });
         compute(result, () => {
-          const vals = readGrid(raw.value(), true), labels = readGrid(map.value(), false);
+          const vals = pv, labels = pl;
           const used = [];
           for (let r = 0; r < ROWS.length; r++) for (let c = 0; c < COLS; c++) {
             const label = labels[r][c];
-            if (!label || vals[r][c] === null) continue;
+            if (!label || vals[r][c] === null || excluded.has(ROWS[r] + (c + 1))) continue;
             used.push({ well: ROWS[r] + (c + 1), label, value: vals[r][c] });
           }
           if (!used.length) return { empty: "Paste the readings and a map with at least one labelled well." };

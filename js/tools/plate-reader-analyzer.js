@@ -22,14 +22,14 @@
 
   XK.registerTool({
     id: "plate-reader-analyzer", title: "Plate reader analyzer", symbol: "Pa", category: "Proteins, Assays & Plots",
-    needs: ["plot", "figui", "platereader"],
+    needs: ["plot", "figui", "platereader", "plateheatmap"],
     summary: "Fit a linear or 4PL standard curve to a 96 or 384-well plate, read samples, flag noisy replicates and cherry-pick wells for the robot.",
     keywords: "plate reader analyzer 96 well 384 well absorbance fluorescence standard curve 4pl four parameter logistic linear regression r2 blank subtraction replicate cv bca protein assay elisa od600 "
       + "growth curve interpolation cherry pick worklist threshold hit picking opentrons robot closed loop",
     render(root) {
       const F = XK.figui, A = XK.plateAnalysis;
       const store = XK.store("plate-reader-analyzer", { example: "", readings: "", map: "", model: "auto", unit: "", cv: "15", logx: false,
-        mode: "conc-gt", threshold: "", volume: "10", dest: "96", byColumn: true });
+        mode: "conc-gt", threshold: "", volume: "10", dest: "96", byColumn: true, excluded: [] });
       const st = store.data;
       let result = null, matrix = null, cp = null, curveSvg = null;
 
@@ -62,7 +62,7 @@
         const f = fileIn.files && fileIn.files[0];
         if (!f) return;
         const rd = new FileReader();
-        rd.onload = () => { readIn.value = String(rd.result || "").slice(0, 200000); st.readings = readIn.value; st.example = ""; exSel.value = ""; store.touch(); run(); };
+        rd.onload = () => { readIn.value = String(rd.result || "").slice(0, 200000); st.readings = readIn.value; st.excluded = []; st.example = ""; exSel.value = ""; store.touch(); run(); };
         rd.readAsText(f); fileIn.value = "";
       });
 
@@ -73,7 +73,7 @@
       function loadDemo(id) {
         if (!id) { st.example = ""; store.touch(); return; }
         const d = A.demo(id);
-        st.example = id; readIn.value = st.readings = d.readings; mapIn.value = st.map = d.map; st.unit = unitIn.value = d.unit; st.model = modelSel.value = d.model;
+        st.excluded = []; st.example = id; readIn.value = st.readings = d.readings; mapIn.value = st.map = d.map; st.unit = unitIn.value = d.unit; st.model = modelSel.value = d.model;
         st.mode = modeSel.value = d.filter.mode; st.threshold = thrIn.value = d.filter.threshold; exNote.textContent = d.note;
         store.touch(); run();
       }
@@ -90,8 +90,9 @@
         const reading = A.parseMatrix(readIn.value);
         matrix = reading;
         const mp = A.parseMap(mapIn.value, reading.format);
+        lastMap = mp;
         result = null;
-        if (reading.values.length && Object.keys(mp.wells).length) result = A.analyze(reading.values, mp.wells, { model: st.model, cvLimit: parseFloat(st.cv) || 15 });
+        if (reading.values.length && Object.keys(mp.wells).length) result = A.analyze(reading.values, mp.wells, { model: st.model, cvLimit: parseFloat(st.cv) || 15, excluded: st.excluded });
         const items = [];
         if (!reading.values.length) items.push(reading.errors[0]); else reading.errors.forEach((t) => items.push(t));
         if (reading.values.length && !Object.keys(mp.wells).length) items.push("Fill in the well map: B for blanks, a number for each standard, and a name for each sample.");
@@ -165,29 +166,29 @@
         stage.appendChild(F.exportBar(() => curveSvg, "plate-reader-standard-curve"));
       }
 
-      // ---- the plate view ----
+      // ---- the plate view: shared heatmap component, click a well to exclude it ----
+      const heat = XK.plateHeatmap.create({
+        onToggle(well, on) {
+          const set = new Set(st.excluded);
+          if (on) set.add(well); else set.delete(well);
+          st.excluded = [...set]; store.touch(); run();
+        },
+      });
+      plateHost.appendChild(heat.el);
+      let lastMap = null;
       function drawPlate() {
-        plateHost.textContent = "";
-        if (!matrix || !matrix.values.length) return;
-        const fm = A.FORMATS[matrix.format], big = matrix.format === 384, cell = big ? 15 : 28, ox = 26, oy = 22;
-        const W = ox + fm.cols * cell + 8, H = oy + fm.rows * cell + 8;
-        const svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", role: "img", "aria-label": "Plate view", class: "fig-svg", xmlns: NS, style: "max-width:" + Math.min(W * 1.6, 760) + "px" });
-        const maxSig = result ? Math.max.apply(null, Object.keys(result.wells).map((n) => result.wells[n].signal).concat([1e-9])) : 1;
-        const picked = new Set(cp ? cp.picked.map((w) => w.well) : []);
-        for (let c = 0; c < fm.cols; c++) if (!big || c % 2 === 0 || c === fm.cols - 1) svg.appendChild(el("text", { x: ox + c * cell + cell / 2, y: oy - 7, "text-anchor": "middle", "font-size": big ? 7 : 10, fill: "#555" }, c + 1));
-        for (let r = 0; r < fm.rows; r++) svg.appendChild(el("text", { x: ox - 8, y: oy + r * cell + cell / 2 + 3, "text-anchor": "end", "font-size": big ? 7 : 10, fill: "#555" }, A.ROW_LETTERS[r]));
-        for (let r = 0; r < fm.rows; r++) for (let c = 0; c < fm.cols; c++) {
-          const n = A.wellName(r, c), w = result && result.wells[n];
-          const cx = ox + c * cell + cell / 2, cy = oy + r * cell + cell / 2, rad = cell / 2 - 1.5;
-          if (!w) { svg.appendChild(el("circle", { cx, cy, r: rad, fill: "none", stroke: "#cfd3d8" })); continue; }
-          const flagged = w.flags.length > 0;
-          const g = el("circle", { cx, cy, r: rad, fill: COL[w.type], "fill-opacity": w.type === "sample" ? 0.25 + 0.75 * Math.max(0, Math.min(1, w.signal / maxSig)) : 0.85,
-            stroke: picked.has(n) ? COL.pick : (flagged ? COL.flag : "#fff"), "stroke-width": picked.has(n) ? 2.2 : (flagged ? 2 : 0.5) });
-          g.appendChild(el("title", null, n + " " + w.label + ", signal " + A.fmt(w.signal) + (w.conc !== null && w.type === "sample" ? ", " + A.fmt(w.conc) + " " + unit() : "") + (flagged ? " (" + w.flags.join(", ") + ")" : "") + (picked.has(n) ? ", picked" : "")));
-          svg.appendChild(g);
-        }
-        plateHost.appendChild(svg);
-        plateHost.appendChild(h("p", { class: "fig-hint" }, "Plate view: grey blank, blue standard, purple control, green sample (darker is a stronger signal). A red ring marks a flagged well and a black ring a well picked for the robot."));
+        plateHost.hidden = !(matrix && matrix.values.length);
+        if (plateHost.hidden) return;
+        const roles = {}, kind = { standard: "S", control: "C", sample: "U" };
+        Object.keys(lastMap ? lastMap.wells : {}).forEach((n) => { const k = kind[lastMap.wells[n].type]; if (k) roles[n] = k; });
+        heat.set({ format: matrix.format, values: matrix.values, roles, excluded: st.excluded, picked: cp ? cp.picked.map((w) => w.well) : [],
+          info(n) {
+            const w = result && result.wells[n];
+            if (!w) return null;
+            const std = w.type === "standard", val = std ? w.back : w.conc;
+            return { label: std ? "standard " + A.fmt(w.conc) : w.label, conc: typeof val === "number" ? val : undefined, unit: unit(),
+              residual: std ? w.residual : undefined, note: w.flags.length ? w.flags.join(", ") : (w.type === "blank" ? "blank" : "") };
+          } });
       }
 
       // ---- tables ----

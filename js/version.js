@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.35.1";
+  root.XK.version = "7.36.0";
   root.XK.updates = [
+    {
+      "version": "7.36.0",
+      "date": "2026-12-29",
+      "title": "Plate reader analyzer",
+      "text": "now shows a clickable plate heatmap (96 or 384 wells) with standard, control and unknown rings; click a well to exclude it and the curve…",
+      "href": "#/plate-reader-analyzer"
+    },
     {
       "version": "7.35.1",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Hand-off banner with reset",
       "text": ": a tool opened through Send to shows one compact banner at the top (where the data came from, with Restore example or Reset and Clear)…",
       "href": "#/plasmid-editor"
-    },
-    {
-      "version": "7.33.1",
-      "date": "2026-12-29",
-      "title": "Phone button rows",
-      "text": "wrap instead of squeezing (Apply Panel & Matrix to FCS, Undo last apply and Back to Analyze FCS now stack), the detector mapping rows use…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["solution-dilution","fcs-viewer"];
+  root.XK.recentTools = ["plate-reader-analyzer","cells","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
