@@ -328,6 +328,7 @@
         return h("div", { class: "fcs-pillgroup" }, h("span", { class: "fcs-pill-title" }, title), row);
       }
       function syncPills() {
+        strip.classList.toggle("is-overlay", state.mode === "hist" || state.mode === "cdf");
         pillBtns.forEach(({ b, mode, layout }) => {
           const on = state.mode === mode && (!layout || state.layout === layout);
           b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -452,8 +453,14 @@
             del = h("button", { type: "button", class: "fcs-tube-del", title: "Remove FCS sample " + t.name, "aria-label": "Remove FCS sample " + t.name }, XK.ui.glyph("close", 12));
             del.addEventListener("click", (e) => { e.stopPropagation(); removeTube(i); });
           }
+          // Overlay / Ridge and CDF draw every FCS sample; this tick (shown only in those modes) leaves one out. The active sample always draws.
+          const ovTick = h("input", { type: "checkbox", class: "fcs-tube-ov", title: "Include this FCS sample in the overlay", "aria-label": "Overlay FCS sample " + t.name });
+          ovTick.setAttribute("data-no-remember", "1");
+          ovTick.checked = !t.ovOff || active; ovTick.disabled = active;
+          ovTick.addEventListener("click", (e) => e.stopPropagation());
+          ovTick.addEventListener("change", () => { t.ovOff = !ovTick.checked; redraw(); });
           const pill = h("div", { class: "fcs-tube" + (active ? " is-active" : "") + " role-" + t.role, role: "tab", tabindex: "0", "aria-selected": active ? "true" : "false", title: t.name + " (" + t.ds.count.toLocaleString("en-US") + " events)" },
-            dot, nameEl, role, del);
+            ovTick, dot, nameEl, role, del);
           pill.addEventListener("click", () => { if (!active) { state.active = i; afterTubes(false); } });
           pill.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === pill && !active) { e.preventDefault(); state.active = i; afterTubes(false); } });
           strip.appendChild(pill);
@@ -1118,6 +1125,7 @@
           const hs = [];
           state.tubes.forEach((q, i) => {
             const qx = chanIndex(q.ds, cx.name); if (qx < 0) return;
+            if (q.ovOff && q !== t) return;
             const qm = popMask(q, state.activeGate);
             let hist = G.histogram(columnsOf(q).columns[qx], qm, ax.f, ax.lo, ax.hi, 160, cdf ? "area" : state.norm);
             if (cdf) { let run = 0; const acc = Float64Array.from(hist, (v) => (run += v)); hist = acc.map((v) => v / (run || 1)); }
