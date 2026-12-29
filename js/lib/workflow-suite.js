@@ -45,6 +45,19 @@
     });
     root.appendChild(strip); root.appendChild(lead); root.appendChild(host); root.appendChild(nav);
 
+    // The suite page ends with its own "How it's calculated" card for all steps; a step tool's copy would be a second, identical accordion.
+    const pruneMethod = () => {
+      if (!root.querySelector(":scope > details.method")) return;
+      host.querySelectorAll("details.method").forEach((d) => {
+        const sum = d.querySelector(":scope > summary");
+        if (sum && /^How it.s calculated/i.test(sum.textContent.trim())) d.remove();
+      });
+    };
+    if (typeof MutationObserver !== "undefined") {
+      const mo = new MutationObserver(() => { if (!root.isConnected) { mo.disconnect(); return; } pruneMethod(); });
+      mo.observe(host, { childList: true, subtree: true });
+    }
+
     function go(id) {
       if (!known(id) || id === current) return;
       try { XK.prefs && XK.prefs.set(cfg.prefKey, id); } catch (e) { /* private mode */ }

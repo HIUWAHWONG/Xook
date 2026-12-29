@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.34.1";
+  root.XK.version = "7.34.2";
   root.XK.updates = [
+    {
+      "version": "7.34.2",
+      "date": "2026-12-29",
+      "title": "Desktop layout fixes",
+      "text": "open the compensation controls checklist in a wide dialog, give the qPCR method and FAQ cards the full page width, lay the 96-well plate…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.34.1",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Bench Mode co-pilot",
       "text": "lets a sample step in a Bench Sheet read its concentration from an Active Tube and recalculates the sample and diluent volumes as you…",
       "href": "#/protocol-builder"
-    },
-    {
-      "version": "7.31.0",
-      "date": "2026-12-29",
-      "title": "FCS flow cytometry analyzer",
-      "text": "now reads FCS 3.2 files (mixed integer, float and double channels), shows an Integrity Guard badge whenever it had to repair a file, adds…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer","plasmid-editor"];
+  root.XK.recentTools = ["fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

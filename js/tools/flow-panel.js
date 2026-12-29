@@ -230,14 +230,24 @@
           setTimeout(() => { copy.textContent = "Copy checklist"; }, 1400);
         });
         const WARN_BG = "background:rgba(214,138,0,.18)";
-        check.append(
-          h("strong", { style: "display:block;margin-bottom:.4rem" }, "Compensation controls checklist"),
-          h("div", { class: "table-wrap" }, h("table", null,
+        const essential = cl.rows.filter((r) => r.priority === "Essential").length;
+        const dlg = h("dialog", { class: "fp-dialog", "aria-label": "Compensation controls checklist" });
+        const close = h("button", { type: "button", class: "btn btn-secondary" }, "Close");
+        dlg.append(
+          h("div", { class: "fp-dialog-head" }, h("h2", null, "Compensation controls checklist"), close),
+          h("div", { class: "fp-dialog-body" }, h("div", { class: "table-wrap" }, h("table", null,
             h("thead", null, h("tr", null, ["#", "Tube", "Type", "Use", "Priority", "Note"].map((t) => h("th", null, t)))),
             h("tbody", null, cl.rows.map((r, k) => h("tr", { style: r.priority === "Essential" ? WARN_BG : "" },
               h("td", null, String(k + 1)), h("td", null, r.name), h("td", null, r.type), h("td", null, r.method),
-              h("td", null, r.priority), h("td", null, r.note)))))),
-          h("p", { class: "tally-actions" }, copy));
+              h("td", null, r.priority), h("td", null, r.note))))))),
+          h("div", { class: "fp-dialog-foot" }, copy));
+        // Esc is handled by the dialog itself; a click on the backdrop (the dialog element) closes it too.
+        close.addEventListener("click", () => dlg.close());
+        dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+        const open = h("button", { type: "button", class: "btn btn-secondary fp-check-open", "aria-haspopup": "dialog" },
+          "Compensation controls checklist", h("span", { class: "fp-check-badge" }, String(cl.rows.length)));
+        open.addEventListener("click", () => { if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", ""); });
+        check.append(open, h("span", { class: "fp-check-sum" }, essential + " essential, " + (cl.rows.length - essential) + " other"), dlg);
       }
 
       function buildDyeInfo() {
