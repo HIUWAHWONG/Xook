@@ -3,6 +3,7 @@
 ## 7.33.0 (2026-12-29)
 
 - [Layout and typesetting polish](#/fcs-viewer): Panel &amp; Spillover uses three columns on wide screens and two on tablets with no nested scrolling, the freezer box plate takes the main column with an always-visible position editor, formula rows sit in their own block above one button group, exponents render as real superscripts, the Formula &amp; Citation drawer shows display equations with fractions, units live in one select, and sequence boxes accept files and report ignored characters.
+* Sidebar footer tidied: Lab Key and History sit in two equal columns, Guides, GitHub and Suggest a tool spread evenly on one line, Feedback and the version share one aligned row, and the sidebar no longer shows a horizontal scrollbar.
 
 ## 7.32.0 (2026-12-29)
 
