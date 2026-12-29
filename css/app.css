@@ -1791,10 +1791,10 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .fcs-ws-studio .fcs-sticky { position: static !important; max-height: none; }
 .fcs-ws-studio .fcs-stage { background: transparent; border: 0; padding: 0; }
 .fcs-studio { display: flex; flex-direction: column; gap: 10px; }
-.fcs-studio-head { position: sticky; top: 8px; z-index: 3; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.fcs-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-card); padding: 4px; }
+.fcs-studio-head { position: sticky; top: 8px; z-index: 3; container-type: inline-size; }
+.fcs-zoom { display: flex; align-items: center; gap: 8px; }
 .fcs-zoomlbl { min-width: 44px; text-align: center; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.fcs-studio-head .fig-bar { flex: 1 1 320px; max-width: 560px; background: var(--panel); }
+.fcs-studio-head .fig-bar { background: var(--panel); }
 .fcs-paper { background: #e9ecf1; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; overflow: auto; max-height: calc(100vh - 220px); min-height: 200px; }
 .fcs-paper-inner { background: #fff; margin: 0 auto; box-shadow: 0 1px 6px rgba(0,0,0,.18); padding: 4px; box-sizing: content-box; max-width: none; }
 .fcs-paper-inner svg { display: block; width: 100%; height: auto; max-width: none; }
@@ -1810,7 +1810,6 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 }
 @media (max-width: 640px) {
   .fcs-wsbar .fcs-tab { padding: 9px 10px; font-size: 12.5px; }
-  .fcs-studio-head .fig-bar { flex-basis: 100%; max-width: none; }
   .fcs-studio-head { position: static; }
 }
 .fcs-wrap [hidden], .fcs-opts1 > [hidden] { display: none !important; }
@@ -4463,3 +4462,31 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .pc-hint { display: block; margin-top: 2px; color: var(--muted); }
 @media (max-width: 899px) { .pc-panel { flex-direction: column; } .pc-left { flex-direction: row; align-items: flex-end; max-width: 100%; } }
 @media print { .pc-reset, .pc-pre, .pc-box { display: none; } }
+/* Figure Studio toolbar: one row of three groups (appearance, view, output), wrapping by group on narrow screens. */
+.fig-toolbar { gap: 8px; min-width: 0; }
+.fig-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 8px; min-width: 0; }
+.fig-grp { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fig-grp + .fig-grp { padding-left: 8px; border-left: 1px solid #E2E8F0; }
+.fig-grp-out { margin-left: auto; }
+.fig-toolbar .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; white-space: nowrap; flex-shrink: 0; font-size: 13px; }
+.fig-toolbar .fig-style-toggle .glyph { transition: transform .12s; }
+.fig-toolbar .fig-style-toggle[aria-expanded="true"] .glyph { transform: rotate(90deg); }
+.fig-toolbar .fig-style > summary { display: none; }
+.fig-toolbar .fig-style[open] { margin-top: 2px; }
+.fcs-zoom-strip { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.fcs-zoom-strip .btn { border: 0; border-radius: 0; min-height: 34px; padding: 0 10px; }
+.fcs-zoom-strip .fcs-zoomlbl { min-width: 48px; padding: 0 4px; }
+.fig-split { position: relative; display: inline-flex; flex-shrink: 0; }
+.fig-split > .btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.fig-split-caret { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; padding: 0 8px; }
+.fig-split-caret .glyph { transform: rotate(90deg); }
+.fig-split-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 100%; padding: 4px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.fig-split-menu[hidden] { display: none; }
+.fig-split-menu .btn { width: 100%; justify-content: flex-start; border: 0; }
+@media (max-width: 640px) {
+  .fig-grp, .fig-grp-out { flex-wrap: wrap; margin-left: 0; }
+  .fig-grp + .fig-grp { padding-left: 0; border-left: 0; }
+  .fig-row { row-gap: 8px; }
+}
+/* When the studio column is narrow, Fullscreen and Import keep their icon and tooltip and drop the word. */
+@container (max-width: 940px) { .fcs-zoom > .btn .fig-lbl, .fig-grp-left .fig-lbl { display: none; } }

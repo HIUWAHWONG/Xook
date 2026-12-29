@@ -496,6 +496,9 @@
     chevron: "M6 3.5L10.5 8 6 12.5",
     info: "M8 2a6 6 0 100 12A6 6 0 008 2zM8 7.3v3.6M8 5.2v.1",
     play: "M5 3.2v9.6L12.6 8 5 3.2z",
+    upload: "M8 10.5V3M5 5.5L8 3l3 2.5M3 10.5V13h10v-2.5",
+    expand: "M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3",
+    minus: "M3 8h10",
     layers: "M8 2.5l5.5 2.8L8 8.1 2.5 5.3 8 2.5zM2.5 8.2L8 11l5.5-2.8M2.5 11L8 13.8 13.5 11",
   };
   function glyph(name, size) {
