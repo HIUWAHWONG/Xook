@@ -55,14 +55,49 @@
       const wells = numberField({ label: "Wells / dishes", value: "24", onChange: upd });
       const vol = numberField({ label: "Volume per well", value: "0.5", units: { mL: 1, "µL": 1e-3 }, unit: "mL", onChange: upd });
       const extra = numberField({ label: "Extra", value: "10", units: { "%": 1 }, onChange: upd });
-      root.appendChild(h("h3", { class: "section-title" }, "Seeding"));
+      // Plate format presets: typical adherent seeding densities and working volumes; edit any number after choosing.
+      const PLATES = { "6": { cells: 250000, ml: 2 }, "12": { cells: 120000, ml: 1 }, "24": { cells: 50000, ml: 0.5 }, "96": { cells: 10000, ml: 0.1 } };
+      const fmtSel = XK.ui.selectField({ label: "Plate format preset", value: "24",
+        options: [{ value: "6", label: "6-well plate" }, { value: "12", label: "12-well plate" }, { value: "24", label: "24-well plate" }, { value: "96", label: "96-well plate" }, { value: "custom", label: "Custom" }],
+        hint: "typical adherent density; edit the numbers freely",
+        onChange: () => { const p = PLATES[fmtSel.value()]; if (!p) return; perWell.set(String(p.cells)); vol.set(String(p.ml)); vol.select.value = "mL"; upd(); } });
+      root.appendChild(h("h3", { class: "section-title" }, "Cell Seeding Calculator (6-, 12-, 24- and 96-well plating density)"));
       const resS = layout(root, {
-        inputs: [conc.el, h("div", { class: "row-2" }, perWell.el, wells.el), h("div", { class: "row-2" }, vol.el, extra.el)],
+        inputs: [fmtSel.el, conc.el, h("div", { class: "row-2" }, perWell.el, wells.el), h("div", { class: "row-2" }, vol.el, extra.el)],
         method: "<p><b>Hemocytometer</b>: cells/mL = (cells counted ÷ large squares) × dilution factor &times; 10<sup>4</sup> " +
           "(one large square holds 0.1 µL). Viability = live ÷ (live + dead).</p>" +
           "<p><b>Seeding</b>: total cells = cells per well × wells × (1 + extra %); suspension = total cells ÷ cells per mL; " +
           "medium = total volume − suspension.</p>",
       });
+      // ---- split ratio ----
+      const ratio = numberField({ label: "Split ratio (1 : N)", value: "5", hint: "1:5 means one part cells to five parts final volume", onChange: () => runSplit() });
+      const flaskSel = XK.ui.selectField({ label: "Vessel preset", value: "t75",
+        options: [{ value: "t25", label: "T-25 flask (5 mL)" }, { value: "t75", label: "T-75 flask (12 mL)" }, { value: "t175", label: "T-175 flask (25 mL)" }, { value: "d10", label: "10 cm dish (10 mL)" }, { value: "custom", label: "Custom" }],
+        onChange: () => { const m = { t25: 5, t75: 12, t175: 25, d10: 10 }[flaskSel.value()]; if (m) { newVol.set(String(m)); runSplit(); } } });
+      const newVol = numberField({ label: "Final volume per new vessel", value: "12", units: { mL: 1 }, onChange: () => runSplit() });
+      const newN = numberField({ label: "Number of new vessels", value: "3", onChange: () => runSplit() });
+      root.appendChild(h("h3", { class: "section-title" }, "Cell Culture Split Ratio Calculator (1:2 to 1:20 subculture)"));
+      const resP = layout(root, {
+        inputs: [ratio.el, flaskSel.el, h("div", { class: "row-2" }, newVol.el, newN.el)],
+        method: "<p>A split of 1:N takes one part of the resuspended cells and brings it to N parts with fresh medium. Cells per new vessel: suspension = final volume &divide; N, medium = final volume &minus; suspension. For 1:5 into 12&nbsp;mL, that is 2.4&nbsp;mL of suspension and 9.6&nbsp;mL of medium. Common splits are 1:3 to 1:10 for fast adherent lines; set the ratio from how confluent the flask is and how fast the line grows.</p>",
+      });
+      function runSplit() {
+        compute(resP, () => {
+          const n = ratio.value(), V = newVol.value(), k = newN.value();
+          if ([n, V].some(isNaN) || n < 1) return { empty: "Enter a split ratio of 1 or more and a final volume." };
+          const sus = V / n, med = V - sus, count = isNaN(k) || k < 1 ? 1 : k;
+          return {
+            primary: { label: "Per new vessel", value: U.fmt(sus, 3) + " mL cells + " + U.fmt(med, 3) + " mL medium" },
+            rows: [["Split", "1 : " + U.fmt(n)], ["Total suspension for " + count + " vessel" + (count > 1 ? "s" : ""), U.fmt(sus * count, 3) + " mL"],
+              ["Total fresh medium", U.fmt(med * count, 3) + " mL"]],
+            formula: "Suspension = final volume " + U.fmt(V) + " mL / " + U.fmt(n) + " = " + U.fmt(sus, 4) + " mL; medium = " + U.fmt(V, 4) + " - " + U.fmt(sus, 4) + " = " + U.fmt(med, 4) + " mL",
+            alerts: [XK.benchAlerts.pipette(sus * 1000, "The cell suspension to take")].filter(Boolean),
+            benchNotes: ["Resuspend the cells well before taking the volume; a clumpy suspension makes uneven flasks.",
+              "A split ratio is an estimate: the cells per flask also depend on how confluent the parent flask was.", "Label the new vessel with the line, passage number and date."],
+            closing: true };
+        });
+      }
+      runSplit();
       function runSeed() {
         compute(resS, () => {
           const c = isNaN(conc.value()) ? counted : conc.value();

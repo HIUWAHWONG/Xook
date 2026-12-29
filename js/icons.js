@@ -71,6 +71,7 @@
     "antibiotic-working": '<g transform="rotate(-45 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M12 8v8"/></g>',
     "lb-agar-plates": '<ellipse cx="12" cy="9" rx="8" ry="3.500"/><path d="M4 9v5c0 1.900 3.600 3.500 8 3.500s8-1.600 8-3.500V9"/>',
     "detergent-stock": '<path d="M12 3c3 4 5 6.500 5 9.500a5 5 0 01-10 0C7 9.500 9 7 12 3z"/><path d="M9.500 13.500a2.500 2.500 0 002.500 2.500"/>',
+    "primer-resuspension": '<path d="M9 3h6M10 3v3l-4 5v8a2 2 0 002 2h8a2 2 0 002-2v-8l-4-5V3"/><path d="M8 14h8M12 14v-3"/>',
     antibiotics: '<g transform="rotate(-45 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M12 8v8"/></g>',
     "batch-nucleic-acid-qc": '<path d="M4 20h16M7 20v-6M12 20V9M17 20v-8"/><path d="m14.5 5 1.6 1.6L19.5 3.2"/>',
     "buffer-ph": '<path d="M5 11h14l-1.2 8.3a2 2 0 0 1-2 1.7H8.2a2 2 0 0 1-2-1.7Z"/><path d="m14.8 3.5-3.2 11"/><path d="m13.9 3.3 1.7.5"/>',
