@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.34.4 (2026-12-29)
+
+- [Quick Tour button](#/solution-dilution) is now a primary blue action labelled Quick Tour (30s) with a play icon, and pulses three times for first-time visitors only.
+
 ## 7.34.3 (2026-12-29)
 
 - [FCS QC &amp; Compensation layout](#/fcs-viewer) keeps long sidebar buttons inside the panel, shows the QC views on one scrolling row that follows the Matrix / SSM switch, moves the batch tables and methodology cards into the right-hand column, and hides the column delete icon in data grids until the header is hovered or focused.

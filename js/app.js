@@ -562,6 +562,13 @@
     close.addEventListener("click", () => { WF.dismiss(sessionStorage); bar.remove(); });
     return bar;
   }
+  /** First-visit cue flag: "xook_tour_seen" is set once the Quick Tour is opened; storage failures count as not seen. */
+  function tourSeen(set) {
+    try {
+      if (set) { localStorage.setItem("xook_tour_seen", "1"); return true; }
+      return localStorage.getItem("xook_tour_seen") === "1";
+    } catch (e) { return !!set; }
+  }
   /** "Quick Tour": a 10-step spotlight tour. A dark backdrop cuts out the one element each step is about. */
   function quickTour() {
     const key = XK.onboarding ? XK.onboarding.shortcutLabel(navigator) : "Ctrl+K";
@@ -962,7 +969,7 @@
         // The count is the real length of the manifest, so it can never drift from the tool list.
         h("div", { class: "hero-line" },
           h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools built for daily wet-lab bench productivity."),
-          !q && filter === "all" ? (() => { const b = h("button", { type: "button", class: "hero-tour", title: "A 10-step tour of how to use Xook" }, "Quick Tour"); b.addEventListener("click", quickTour); return b; })() : null,
+          !q && filter === "all" ? (() => { const seen = tourSeen(); const b = h("button", { type: "button", class: "hero-tour" + (seen ? "" : " is-new"), title: "A 10-step tour of how to use Xook" }, [XK.ui.glyph("play", 14), h("span", null, "Quick Tour (30s)")]); b.addEventListener("click", () => { tourSeen(true); b.classList.remove("is-new"); quickTour(); }); return b; })() : null,
           // Only on an unfiltered, unsearched home page.
           !q && filter === "all" ? updateCapsule() : null),
         !q && filter === "all" && XK.labMemoryUI ? XK.labMemoryUI.metaBar() : null),

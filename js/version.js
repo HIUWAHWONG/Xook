@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.34.3";
+  root.XK.version = "7.34.4";
   root.XK.updates = [
+    {
+      "version": "7.34.4",
+      "date": "2026-12-29",
+      "title": "Quick Tour button",
+      "text": "is now a primary blue action labelled Quick Tour (30s) with a play icon, and pulses three times for first-time visitors only.",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.34.3",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Core Workbenches",
       "text": "are now pinned at the top of the sidebar and shown as a six-card home grid (FCS flow cytometry analyzer, Solution & Dilution Suite, Bench…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.31.2",
-      "date": "2026-12-29",
-      "title": "Save Preset",
-      "text": "keeps the inputs of a recurring calculator on this device and reloads or deletes them from a small menu beside Copy for Lab Notebook.",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer"];
+  root.XK.recentTools = ["solution-dilution","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
