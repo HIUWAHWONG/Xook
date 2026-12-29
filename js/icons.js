@@ -9,6 +9,8 @@
     buffers: '<path d="M10 2.5h4v3.2l2.7 3.4a3 3 0 0 1 .6 1.8v8.6a2 2 0 0 1-2 2H8.7a2 2 0 0 1-2-2v-8.6a3 3 0 0 1 .6-1.8L10 5.7Z"/><path d="M7.3 12.8h9.4v4.6H7.3z"/>',
     antibody: '<path d="M12 21v-7.3M12 13.7 7 7.2M12 13.7l5-6.5"/><path d="M5.2 4.8 8.8 9.6M18.8 4.8 15.2 9.6"/><circle cx="12" cy="18" r="1.4" fill="currentColor" stroke="none"/>',
 
+    "protocol-builder": '<rect x="5" y="3.4" width="14" height="17.6" rx="2"/><path d="M9 3.4V2h6v1.4"/><path d="M8.6 9.4l1.2 1.2 2-2.2M13.4 9.8h2.4M8.6 14.6l1.2 1.2 2-2.2M13.4 15h2.4"/>',
+
     // ---------- Cloning & PCR ----------
     oligo: '<path d="M14.6 13.5V4.9a2.6 2.6 0 1 0-5.2 0v8.6a4.4 4.4 0 1 0 5.2 0Z"/><path d="M12 15.4V8.2"/><path d="M16.8 6.4h3.6M16.8 9.6h2.4M16.8 12.8h3.6"/>',
     "pcr-mix": '<path d="M9 2.6h6v4.6l2.1 8.2a5.2 5.2 0 0 1-10.2 0L9 7.2Z"/><path d="M8.2 13.4h7.6"/><path d="M18.5 3.2v3.6M16.7 5h3.6"/>',

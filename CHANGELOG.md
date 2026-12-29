@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.29.0 (2026-12-29)
+
+- [Bench Sheet protocol builder](#/protocol-builder) plans and scales a run: queue results with + Bench Sheet or load one of four starter templates, set the sample count and pipetting overage, get a warning and a working-stock suggestion for any dispense under 1 &micro;L, then print a pocket checklist, run it in Bench Mode, share a handoff link or pass the steps to the Robot Protocol Compiler. It replaces the Bench Mode pill in the top bar.
+
 ## 7.28.1 (2026-12-29)
 
 - [Bench Timer corner pill](#/solution-dilution) keeps a running timer visible as a small clock pill when you minimize it or open Bench Log or Tubes, asks once for browser notification permission so a finished timer can alert you where your device supports it, and the Wet-Lab Quartet now sits inside the top bar on iPad landscape so it never covers the search button.
