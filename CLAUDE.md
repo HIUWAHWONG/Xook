@@ -1,14 +1,53 @@
-# Xook: working rules for Claude Code
+# CLAUDE.md: Xook Engineering, Design & Scientific Integrity Constitution
 
-Xook is a zero-dependency, vanilla JS + SVG static lab calculator site.
+This file is the permanent, authoritative rulebook for every task in this repository. Xook is a zero-dependency, vanilla JS + SVG static lab calculator site. Apply every rule below without being reminded.
 
-## Code rules
+## 1. Core Identity & Scientific Rigor
+
+- **Mission**: Built for the pace, precision, and future of modern bench science: relieving cognitive load during high-throughput wet-lab work while structuring liquid-handling semantics and error-controlled I/O for open laboratory automation.
+- **Zero-PII & 100% browser-local**: All sequences, `.fcs` / `.ab1` files, calculations, presets, and `Bench Sheet` data stay strictly in the user's browser (`localStorage` / memory). Never add accounts, server uploads, or tracking cookies.
+- **Mathematical & unit precision guard**: Never use rough approximations where exact peer-reviewed formulas exist (for example SantaLucia 1998, MIQE, Henderson&ndash;Hasselbalch, Spidlen et al. 2021, Parks et al. 2006, Maecker & Trotter 2006, Nguyen et al. 2013). Always validate unit scaling (`µL`/`mL`, `nM`/`µM`, `rpm`/`× g`) with deterministic unit tests, display explicit methodological boundaries, and retain `For Research Use Only (RUO)` notices. Never fabricate DOIs or citations.
+- **Strict zero-trademark policy**: Never use third-party commercial software or hardware brand names in UI labels, buttons, export headers, or code comments (for example use `Grouped export` instead of graphing software brand names; use `biexponential` instead of "Logicle" in UI controls, keeping "Logicle" strictly verbatim inside the Parks et al. 2006 reference title only). This file is the one exempt file in the repository-wide scan in `tests/fcs-parser.test.js`; do not copy the forbidden names anywhere else.
+
+## 2. Anti-Bloat & Feature Creep Discipline
+
+- **Resist feature creep**: Prioritize depth, speed, and zero-bug reliability in core wet-lab tools over adding sprawling new modules. When a requested addition risks UI clutter or fragile complexity, proactively propose the simplest, highest-leverage implementation first.
+- **No lab gimmicks**: Do not add noisy voice-recognition commands, audio metronomes, or speculative hardware widgets that fail or cause embarrassment in shared wet labs. Keep bench tools silent, tactile, and lag-free.
+- **Single-responsibility UI**: Never add duplicate controls for the same action (for example the floating `Timer` uses a single context-aware close/collapse icon; tool headers use a compact `?` help icon rather than wide tour buttons).
+
+## 3. Obsessive-Grade Minimalist Scientific Aesthetic
+
+- **Visual language**: Model UI restraint after Linear / Claude Settings: warm off-white left sidebar (`#F9F8F6`), pure white main workspace (`#FFFFFF`), `1px solid #E5E7EB` hairline borders, consistent radii (`10px` cards, `6px` inputs/buttons, `999px` pills), and flat architectural elevation (no heavy drop shadows).
+- **Tabular precision**: Enforce `font-variant-numeric: tabular-nums` on all numeric inputs, outputs, timers, and reagent tables.
+- **No input stretching**: Use `align-items: start` on two-column tool grids (`>= 900px`) with `position: sticky; top: 16px;` and `display: flex; flex-direction: column; gap: 12px; height: auto;` inside `.inputs-panel` forms so input fields never stretch vertically. Controls column 360&ndash;400px, results `minmax(0, 1fr)`. Place reminders and 600+ word guides full-width (`grid-column: 1 / -1`) below the workbench. Visualization tools keep the primary canvas above the fold (top under 500px at 1440&times;900) and update live, with no manual Redraw/Calculate click.
+- **Editorial restraint**: Do not clutter prose with boxed inline buttons. Clickable inline durations (`.inline-timer-trigger`) use a clean `1px dotted #9CA3AF` underline with subtle `:active` tap feedback.
+
+## 4. iPad & Multi-Viewport Ergonomics
+
+- **Breakpoints**: Collapse the left sidebar into a drawer below `1080px` (`max-width: 1079px`) so iPad Landscape (`1024px`) gets full width; stack two-column workbenches into 1 column below `900px` (`max-width: 899px`, iPad Portrait & mobile).
+- **Zero overflow & overlap**: All form controls and step cards must use `min-width: 0; max-width: 100%; box-sizing: border-box;` and wrap cleanly at `768px` width. No horizontal overflow and no overlapping top-right buttons at 360&ndash;480px.
+
+## 5. Unified Wet-Lab Workflow (`Bench Sheet` -> `Bench Mode HUD` -> `Bench Log`)
+
+- **Stage 1, `Bench Sheet`**: Plan & scale protocols (`Sample Count N`, `+10% Overage`, `< 1.0 µL` accuracy guardrails, structured automation-ready JSON).
+- **Stage 2, `Bench Mode HUD`**: Full-screen distraction-free execution. Strip sidebar, ads, and guides; spotlight the active step with oversized `28px–36px` volumes, `Screen Awake`, a sun/moon anti-glare theme toggle (monochrome SVG icons, never emoji), tap-to-strike reagent strips with a subtle Web Audio chime, a multi-tube tap counter (`[1]..[N]`), and inline timers auto-converting to `+MM:SS over` overtime.
+- **Stage 3, `Bench Log`**: One-click archive of completed runs and actual adjusted volumes for ELN export.
+
+## 6. Periodic Refactoring, State Hygiene & Verification Gate
+
+- **English-only code & comments**: Keep all code, identifiers, commit messages, and comments strictly in English.
+- **Periodic refactoring & deduplication**: Never layer quick CSS `!important` overrides or duplicate JS helpers on top of legacy code. Whenever modifying `css/app.css`, `js/ui.js`, or `js/lib/`, actively consolidate duplicate selectors, prune dead code and unused listeners, and extract oversized blocks into clean, single-purpose files. Xook is script-global (`XK.*`, lazy libs declared in `scripts/build-pages.mjs` and `js/app.js`, no bundler): use that pattern, not ES `import`/`export`.
+- **State isolation & backward-safe storage**: Clean up `window`/`document` listeners, `WakeLock` sentinels, and active `setInterval` timers on view transitions. Guard all `localStorage` reads with safe JSON parsing and schema defaults so updates never break existing user presets or `Bench Sheet` data.
+- **SEO & cache sync**: Keep `js/tools-manifest.js`, static `600+` word guides, `sitemap.xml`, `llms.txt`, and `sw.js` cache versioning synchronized on every build (`npm run build` does this; never edit generated files by hand).
+- **Mandatory pre-completion checks**: Before finishing any task, run `npm run build`, `npm test` and `npm run smoke`, plus the Playwright layout audit (`tests/layout-audit.mjs`), verifying zero console errors, zero horizontal overflow (`scrollWidth <= innerWidth`), and zero overlapping bounding boxes at `1280x800`, `1024x768`, and `768x1024`. Delete any temporary audit scripts afterward.
+
+## 7. Code rules
 
 - Never use `innerHTML +=`. Build nodes with `XK.ui.h` or `textContent`.
 - Use HTML entities (`&times;`, `&minus;`, `&deg;C`, `&micro;L`, `<sup>`, `<sub>`) instead of raw Unicode superscripts or unescaped `&`.
-- Every code comment is in English.
 - In `tests/edges.mjs`, locate form inputs by label text, never by positional index.
 - `title` and `description` in `seo/*.json` use a plain `&` (the build escapes them with `esc()`); `guide` HTML uses entities.
+- No emoji in UI or icons: use monochrome 14&ndash;16px inline SVGs (`stroke="currentColor"`).
 
 ## Scope & Limitations for model-based tools
 
@@ -54,12 +93,9 @@ Any tool that takes a table of several columns declares a **column schema** and 
 
 The global namespace is `XK` (it was `LK`, from LabKeeper). Browser storage keys use `xk.` and `xk-`; `js/lib/legacy-keys.js` copies old `lk.`/`lk-` keys once so returning visitors keep their data. Never reintroduce `LK`.
 
-## Xook Engineering & UI/UX Non-Negotiable Standards
+## Further UI standards
 
-1. No third-party commercial software trademarks anywhere (code, HTML, comments, tests, UI copy). No emoji in UI or icons: use monochrome 14&ndash;16px inline SVGs (`stroke="currentColor"`). Code comments and commit messages are in English only.
-2. Two-column tools at 1024px and wider: controls 360&ndash;400px on the left, `minmax(0, 1fr)` on the right, `align-items: start` (no stretched empty areas). Visualization tools keep the primary canvas above the fold (top under 500px at 1440&times;900) and update live, with no manual Redraw/Calculate click.
-3. Dense tables: `padding: 6px 10px`, `0.84rem`, `tabular-nums`, `vertical-align: middle`, `white-space: nowrap` on short labels, units and pills. Flex toolbars and breadcrumbs: `min-width: 0`, `overflow: hidden`, `text-overflow: ellipsis`, plus a `title` tooltip on dynamic names; `flex-shrink: 0` on action badges.
-4. Put contextual actions where the user's focus is (local Undo/Redo beside edit actions, inline cell editing, single-vertex drag) with the standard shortcuts Ctrl/Cmd+Z, Ctrl/Cmd+Y and Esc.
-5. Result bars: hand-offs on the left (+ Save Tube, + Log, Send to), publication exports on the right (SVG, 300 DPI PNG, vector PDF, CSV). Keep the toggleable xook.uk credit and the Support Xook pill (`XOOK_SUPPORT_URL`, monochrome heart) intact.
-6. Ctrl/Cmd+K is handled in the `keydown` capture phase with `preventDefault()` and `stopPropagation()`, so the browser never takes it. No horizontal overflow and no overlapping top-right buttons at 360&ndash;480px.
-7. Before merging run `npm run build`, `npm test` and `npm run smoke` (including the layout overlap and viewport checks).
+1. Dense tables: `padding: 6px 10px`, `0.84rem`, `tabular-nums`, `vertical-align: middle`, `white-space: nowrap` on short labels, units and pills. Flex toolbars and breadcrumbs: `min-width: 0`, `overflow: hidden`, `text-overflow: ellipsis`, plus a `title` tooltip on dynamic names; `flex-shrink: 0` on action badges.
+2. Put contextual actions where the user's focus is (local Undo/Redo beside edit actions, inline cell editing, single-vertex drag) with the standard shortcuts Ctrl/Cmd+Z, Ctrl/Cmd+Y and Esc.
+3. Result bars: hand-offs on the left (+ Save Tube, + Log, Send to), publication exports on the right (SVG, 300 DPI PNG, vector PDF, CSV). Keep the toggleable xook.uk credit and the Support Xook pill (`XOOK_SUPPORT_URL`, monochrome heart) intact.
+4. Ctrl/Cmd+K is handled in the `keydown` capture phase with `preventDefault()` and `stopPropagation()`, so the browser never takes it.
