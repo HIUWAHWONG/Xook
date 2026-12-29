@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.30.0";
+  root.XK.version = "7.30.1";
   root.XK.updates = [
+    {
+      "version": "7.30.1",
+      "date": "2026-12-29",
+      "title": "Bench Sheet steps",
+      "text": "now sit in two-tier cards that never overflow on iPad, an empty sheet offers the four starter templates with a one-tap load and start, and…",
+      "href": "#/protocol-builder"
+    },
     {
       "version": "7.30.0",
       "date": "2026-12-29",
@@ -53,13 +60,6 @@
       "title": "Primer Resuspension Calculator",
       "text": "turns the nmol on a tube into the TE or water volume for a 100 µM stock, with working dilutions and oligo concentration from A260; the A280…",
       "href": "#/primer-resuspension"
-    },
-    {
-      "version": "7.25.0",
-      "date": "2026-12-29",
-      "title": "Eight working-solution calculators",
-      "text": "cover complete cell culture medium (with the volume to remove from the bottle first), freezing medium, RIPA lysis buffer, 4% PFA fixative…",
-      "href": "#/complete-media"
     }
   ];
   root.XK.recentTools = ["protocol-builder"];

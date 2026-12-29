@@ -1380,6 +1380,19 @@
   const tubesDock = h("div", { class: "tubes-dock" }, sheetPill, timerPill, tubesBtn, tubesPanel);
   const benchTimerUi = XK.benchTimer.mount(timerPill, tubesDock, { toast });
   XK.benchTimerUi = benchTimerUi;
+  // Durations in steps and bench notes become quiet inline links that start a timer (typography only, no extra buttons).
+  (function inlineTimers() {
+    const SEL = ".steps li, .bench-notes li, .bench-text, .bench-strip .bench-name";
+    let queued = false;
+    const run = () => {
+      queued = false;
+      document.querySelectorAll(SEL).forEach((el) => {
+        XK.benchTimer.linkify(el, (sec, phrase) => { benchTimerUi.begin("", sec); toast("Timer started: " + phrase); });
+      });
+    };
+    new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(run); } }).observe(document.body, { childList: true, subtree: true });
+    run();
+  })();
 
   /** Every unit the tool on screen offers, read off its own fields - no per-tool list to maintain. */
   function unitsOffered() {
