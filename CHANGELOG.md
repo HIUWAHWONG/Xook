@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.31.1 (2026-12-29)
+
+* Quick Tour: the bench step now describes the Bench Sheet, Bench Mode and Timer without voice claims, mentions Bench Sheet scaling and the compiler hand-off, and the reminders step says many recipes and calculators.
+
 ## 7.31.0 (2026-12-29)
 
 - [Bench Mode co-pilot](#/protocol-builder) lets a sample step in a Bench Sheet read its concentration from an Active Tube and recalculates the sample and diluent volumes as you correct the measured value, tracks each tube with a tap array and a Next Tube button, turns a finished countdown into an overtime count-up that is logged, and adds a Quick Calc drawer (C1V1, molarity, rpm and g) that can push results to a tube or the current step. The HUD bar is now minimal, voice input is removed, and the floating Timer has one smart close control.
