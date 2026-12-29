@@ -936,9 +936,9 @@ body.bench-open { overflow: hidden; }
   background: var(--panel); cursor: pointer; outline: none; transition: border-color .15s, opacity .2s, background .15s; }
 .bench-card:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); }
 .bench-step-n { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.bench-text { margin-top: 6px; font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; }
+.bench-text { margin-top: 6px; font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; }
 .bench-card.is-current { border-color: var(--accent); border-width: 2px; padding: 21px 59px 21px 21px; box-shadow: var(--shadow-lift); }
-.bench-card.is-current .bench-text { font-size: 32px; }
+.bench-card.is-current .bench-text { font-size: 26px; }
 .bench-card.is-done { opacity: .4; background: var(--bg); }
 .bench-card.is-done .bench-text { text-decoration: line-through; font-size: 20px; font-weight: 500; }
 .bench-card.is-ready { border-color: var(--ok); }
@@ -3815,11 +3815,11 @@ body.bench-mode .topbar :is(.menu-btn, .palette-trigger, .dock-pill, .tubes-btn,
 .bench-guard-acts { display: inline-flex; gap: 12px; }
 .bench-card.is-upcoming { opacity: .55; }
 .bench-card.is-done { padding-top: 12px; padding-bottom: 12px; }
-.bench-card.is-done .bench-strip, .bench-card.is-done .bench-tags, .bench-card.is-done .bench-timer { display: none; }
+.bench-card.is-done .bench-tags, .bench-card.is-done .bench-timer { display: none; }
 .bench-strip { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 6px; min-height: 54px; }
-.bench-vol { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.bench-card.is-current .bench-vol { font-size: 36px; }
-.bench-name { font-size: 20px; font-weight: 550; }
+.bench-vol { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.bench-card.is-current .bench-vol { font-size: 32px; }
+.bench-name { font-size: 17px; font-weight: 550; }
 .bench-card.is-done .bench-name, .bench-card.is-done .bench-vol { text-decoration: line-through; font-size: 18px; font-weight: 500; }
 .bench-stamp { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--ok); font-variant-numeric: tabular-nums; }
 .bench-notes-list { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
@@ -3852,7 +3852,6 @@ body.bench-mode :focus-visible { outline: 3px solid #2563eb; outline-offset: 3px
   .bench-foot-tools { gap: 4px; }
   .bench-foot-tools .bench-icon { width: 48px; }
   .bench-nav { padding: 0 10px; font-size: 15px; }
-    .bench-awake { font-size: 0; padding: 0; width: 32px; justify-content: center; }
   .bench-exit { padding: 0 12px; }
 }
 @media print { .bench-overlay { display: none !important; } }
@@ -3921,3 +3920,52 @@ body.bench-mode :focus-visible { outline: 3px solid #2563eb; outline-offset: 3px
 .next-step { margin: 10px 0 0; font-size: .86rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .next-step a { color: inherit; border-bottom: 1px dotted #9CA3AF; text-decoration: none; }
 .next-step a:hover { color: var(--text, #0F172A); }
+
+/* Bench Mode on phones: quieter type, compact chips and bar, labelled tools, no washed-out end button. */
+.bench-card { scroll-margin-top: 12px; }
+.bench-card.is-done .bench-strip { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.bench-card.is-done .bench-text, .bench-card.is-done .bench-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bench-foot-tools .bench-icon { flex-direction: column; gap: 2px; }
+.bench-foot-tools .bench-icon small { font-size: 10px; line-height: 1; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.bench-overlay.is-finished .bench-next { display: none; }
+.bench-overlay.is-finished .bench-foot { grid-template-columns: auto minmax(0, 1fr); }
+@media (max-width: 480px) {
+  .bench-cards { padding: 14px 12px 40vh; gap: 8px; }
+  .bench-card, .bench-card.is-current { padding-left: 16px; padding-right: 52px; border-radius: 14px; }
+  .bench-exit-long { display: none; }
+  .bench-awake { font-size: 11px; padding: 0 8px; width: auto; min-height: 28px; }
+  .bench-awake-pre { display: none; }
+  .bench-tags { gap: 8px; margin-top: 10px; }
+  .bench-tag { min-height: 36px; padding: 0 12px; font-size: 13px; }
+  .bench-timer { min-height: 44px; margin-top: 12px; }
+  .bench-foot { padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .bench-foot-tools .bench-icon { width: 48px; height: 48px; }
+  .bench-nav { min-height: 48px; }
+}
+@media (max-width: 480px) {
+  .bench-foot-tools .bench-icon small { font-size: 9px; letter-spacing: .02em; }
+  .bench-foot { gap: 6px; }
+  .bench-nav { padding: 0 8px; font-size: 14px; }
+}
+
+/* Bench Sheet tidy: equal-width action grid, floating primary button, compact step header, auto-height notes. */
+.bs-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.bs-actions .btn { width: 100%; justify-content: center; white-space: nowrap; }
+.bs-actions .bs-wide { grid-column: 1 / -1; }
+.bs-float { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 5; margin-top: 12px; padding: 8px 0 0; background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 40%); }
+.bs-float[hidden] { display: none; }
+.bs-float .bs-start { width: 100%; min-height: 48px; }
+body:has(.bt-mini:not([hidden])) .bs-float { padding-right: 76px; }
+.bs-total:empty::before { content: "\2014"; color: var(--muted); font-weight: 400; }
+.bs-notes-in { width: 100%; min-height: 36px; max-height: 160px; resize: none; overflow-y: auto; box-sizing: border-box; font: inherit; padding: 6px 10px; border: 1px solid var(--field-line); border-radius: 6px; line-height: 1.35; }
+@media (max-width: 640px) {
+  .bs-top { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+  .bs-top > select { width: 100%; flex: none; }
+  .bs-top > input { grid-column: 1 / -1; grid-row: 2; }
+  .bs-ops { margin-left: 0; }
+}
+@media (max-width: 700px) {
+  .topbar .palette-trigger { border-radius: 999px; }
+}
+.bs-notes-in { font-family: inherit; font-size: 14px; }
+.bs-actions .btn { white-space: normal; padding-left: 8px; padding-right: 8px; font-size: 14px; line-height: 1.25; min-height: 40px; }

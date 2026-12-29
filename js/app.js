@@ -1415,7 +1415,7 @@
   XK.benchTimerUi = benchTimerUi;
   // Durations in steps and bench notes become quiet inline links that start a timer (typography only, no extra buttons).
   (function inlineTimers() {
-    const SEL = ".steps li, .bench-notes li, .bench-text, .bench-strip .bench-name";
+    const SEL = ".steps li, .bench-notes li";
     let queued = false;
     const run = () => {
       queued = false;

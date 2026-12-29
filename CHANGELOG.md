@@ -4,6 +4,10 @@
 
 - [Core Workbenches](#/solution-dilution) are now pinned at the top of the sidebar and shown as a six-card home grid ([FCS flow cytometry analyzer](#/fcs-viewer), Solution &amp; Dilution Suite, Bench Sheet, Primer &amp; oligo, qPCR fold change, Western Blot &amp; Gel Suite), and entry calculators such as DNA &amp; RNA quantity, Primer resuspension and Buffer recipes offer a quiet Next step link into the deeper workflow.
 
+## 7.31.3 (2026-12-29)
+
+* Bench Mode on phones: quieter type, no repeated duration in step text, finished steps keep their volume and reagent, the active card scrolls to the top without clipping, shorter Exit button, slimmer chips and bottom bar, labelled Calc and Sound buttons, and the end button hides once the run is finished. The Bench Sheet page gets an equal-width action grid, a floating Start Bench Mode button, a compact step header, auto-height notes and a plain-language footer note.
+
 ## 7.31.2 (2026-12-29)
 
 - [Save Preset](#/solution-dilution) keeps the inputs of a recurring calculator on this device and reloads or deletes them from a small menu beside Copy for Lab Notebook. Quick Tour step 9 now covers scaling, printing and compiling bench protocols.
