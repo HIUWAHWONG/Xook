@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.30.0 (2026-12-29)
+
+- [Bench Mode execution HUD](#/protocol-builder) now runs a Bench Sheet as a full-screen checklist: the current step is spotlighted with large tabular volumes, each step records its completion time with a live &ldquo;done 14m ago&rdquo; badge, one-tap tags (On ice, Extra time, Bubbles noted, Lot verified) and voice notes attach to steps, a bottom thumb bar steps through the run, an exit guard protects running timers, an anti-glare dark theme and Screen Awake badge are built in, and a finished run can be saved to the Bench Log. Voice input uses your browser&#39;s speech service where the browser offers one.
+
 ## 7.29.0 (2026-12-29)
 
 - [Bench Sheet protocol builder](#/protocol-builder) plans and scales a run: queue results with + Bench Sheet or load one of four starter templates, set the sample count and pipetting overage, get a warning and a working-stock suggestion for any dispense under 1 &micro;L, then print a pocket checklist, run it in Bench Mode, share a handoff link or pass the steps to the Robot Protocol Compiler. It replaces the Bench Mode pill in the top bar.
