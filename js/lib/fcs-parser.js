@@ -1,4 +1,5 @@
-/* FCS reader: ISAC Flow Cytometry Standard 2.0, 3.0 and 3.1 (a 3.2 header is read as far as it matches 3.1).
+/* FCS reader: ISAC Flow Cytometry Standard 2.0, 3.0, 3.1 and 3.2, including 3.2 per-channel $PnDATATYPE
+ * (a file may mix integer, float and double channels).
  *
  * A file is a 58-byte ASCII header that gives the byte ranges of the TEXT, DATA and ANALYSIS segments,
  * a TEXT segment of delimiter-separated keyword/value pairs, and the DATA segment of list-mode events.
@@ -13,8 +14,12 @@
  * Only open FCS is read. Multi-dataset files ($NEXTDATA) yield the first dataset, with a warning.
  * No file is ever sent anywhere: the parser takes an ArrayBuffer and returns typed arrays.
  *
- * Reference: Spidlen et al., "Data File Standard for Flow Cytometry, Version FCS 3.1", Cytometry A
- * 77A:97-100 (2010).
+ * Integrity guard: every quirk repaired on the way (a $SPILLOVER whose size disagrees with its values, a missing
+ * $PnN, an unusual TEXT delimiter, a missing $DATATYPE) is listed in the result's `repairs` array, so the
+ * interface can warn the user to check the compensation matrix. Nothing is repaired silently.
+ *
+ * Reference: Spidlen et al. (2021), "Data File Standard for Flow Cytometry, Version FCS 3.2", Cytometry Part A
+ * 99(1):100-102, doi:10.1002/cyto.a.24225.
  */
 (function (root) {
   "use strict";
@@ -144,11 +149,17 @@
    * the detector name, and the bare $PnN otherwise. A missing, empty or whitespace-only $PnS never leaves a
    * trailing separator and the text "undefined" is never produced.
    */
-  function channelTable(params, n) {
+  function channelTable(params, n, repairs) {
     const out = [];
     for (let i = 1; i <= n; i++) {
-      const name = kw(params, "P" + i + "N") || ("P" + i);
       const stainRaw = kw(params, "P" + i + "S");
+      let name = String(kw(params, "P" + i + "N") || "").trim();
+      if (!name) {
+        // A missing $PnN falls back to the stain name, then to a positional name that stays unique.
+        const st = stainRaw == null ? "" : String(stainRaw).trim();
+        name = st && !out.some((c) => c.name === st) ? st : "P" + i;
+        if (repairs) repairs.push("Channel " + i + " has no $P" + i + "N name; it is called " + name + ".");
+      }
       const stain = stainRaw == null ? "" : String(stainRaw).trim();
       const bitsRaw = String(kw(params, "P" + i + "B") || "").trim();
       const range = num(kw(params, "P" + i + "R"));
@@ -175,15 +186,38 @@
    * signal of stain i that is seen in each detector j (the matrix S of the compensation equation below).
    * Returns {names, matrix}, or null when the keyword is absent or malformed.
    */
-  function parseSpillover(params) {
+  function parseSpillover(params, channels, repairs) {
     const raw = kw(params, "SPILLOVER") || kw(params, "SPILL");
     if (!raw) return null;
+    const fix = (m) => { if (repairs) repairs.push(m); };
     const parts = String(raw).split(",").map((s) => s.trim());
-    const n = parseInt(parts[0], 10);
-    if (!(n >= 1) || parts.length !== 1 + n + n * n) return null;
-    const names = parts.slice(1, 1 + n);
-    const vals = parts.slice(1 + n).map(Number);
-    if (vals.some((v) => !isFinite(v))) return null;
+    // A trailing comma writes one empty item that belongs to no value.
+    while (parts.length > 1 && parts[parts.length - 1] === "") { parts.pop(); fix("$SPILLOVER ended with a stray comma; it was ignored."); }
+    const L = parts.length;
+    const declared = parseInt(parts[0], 10);
+    const fluor = (channels || []).filter((c) => !c.isTime && !c.isScatter && !c.synthetic).map((c) => c.name);
+    let n = NaN, hasNames = true;
+    if (declared >= 1 && L === 1 + declared + declared * declared) n = declared;
+    else if (declared >= 1 && L === 1 + declared * declared) { n = declared; hasNames = false; fix("$SPILLOVER has no channel names; the fluorescence channels were assumed in file order."); }
+    else {
+      // The count in front disagrees with the number of values: look for the square matrix that fits.
+      for (let k = 1; k <= 64 && !(n >= 1); k++) if (L === 1 + k + k * k) { n = k; fix("$SPILLOVER says " + (isFinite(declared) ? declared : "?") + " channels but holds a " + k + "\u00d7" + k + " matrix; the matrix size was taken from the values."); }
+      for (let k = 1; k <= 64 && !(n >= 1); k++) if (L === 1 + k * k) { n = k; hasNames = false; fix("$SPILLOVER says " + (isFinite(declared) ? declared : "?") + " channels but holds " + k + "\u00d7" + k + " values without names; names were assumed from the fluorescence channels."); }
+    }
+    if (!(n >= 1)) { fix("$SPILLOVER could not be recovered (its dimensions do not describe a square matrix); no compensation matrix was loaded."); return null; }
+    let names;
+    if (hasNames) names = parts.slice(1, 1 + n);
+    else {
+      if (fluor.length !== n) { fix("$SPILLOVER has " + n + " rows but the file has " + fluor.length + " fluorescence channels; no compensation matrix was loaded."); return null; }
+      names = fluor.slice();
+    }
+    const vals = parts.slice(hasNames ? 1 + n : 1).map(Number);
+    if (vals.length !== n * n || vals.some((v) => !isFinite(v))) { fix("$SPILLOVER holds a value that is not a number; no compensation matrix was loaded."); return null; }
+    if (channels && channels.length) {
+      const have = new Set(channels.map((c) => c.name));
+      const bad = names.filter((nm) => !have.has(nm));
+      if (bad.length) fix("$SPILLOVER names " + bad.join(", ") + " that are not channels of this file; those rows cannot be applied.");
+    }
     const matrix = [];
     for (let r = 0; r < n; r++) matrix.push(vals.slice(r * n, (r + 1) * n));
     return { names, matrix };
@@ -254,9 +288,10 @@
     const fileLen = bytes.length;
     if (fileLen < 58) throw new Error("The file is too short to be an FCS file.");
     const id = decode(bytes, 0, 6);
-    if (!/^FCS[23]\.\d$/.test(id)) throw new Error("This is not an FCS file (the header should start with FCS3.1, FCS3.0 or FCS2.0).");
+    if (!/^FCS[23]\.\d$/.test(id)) throw new Error("This is not an FCS file (the header should start with FCS3.2, FCS3.1, FCS3.0 or FCS2.0).");
     const warnings = [];
-    if (!/^FCS(2\.0|3\.0|3\.1)$/.test(id)) warnings.push("Header says " + id + ": read as FCS 3.1 where the layout matches.");
+    const repairs = [];
+    if (!/^FCS(2\.0|3\.0|3\.1|3\.2)$/.test(id)) warnings.push("Header says " + id + ": read as FCS 3.1 where the layout matches.");
 
     const header = {
       textStart: headerInt(bytes, 10), textEnd: headerInt(bytes, 18),
@@ -273,14 +308,20 @@
     const text = parseText(bytes, header.textStart, textEnd + 1);
     warnings.push.apply(warnings, text.warnings);
     const params = text.params;
+    if (!(text.delimiter > 32 && text.delimiter < 127) || /[0-9A-Za-z]/.test(String.fromCharCode(text.delimiter))) repairs.push("The TEXT delimiter is an unusual character (code " + text.delimiter + "); the keywords were still read, so check the channel names and the compensation matrix.");
 
     const mode = String(kw(params, "MODE") || "L").toUpperCase();
     if (mode !== "L") throw new Error("Only list-mode ($MODE L) files can be read; this file is mode " + mode + ".");
     const par = num(kw(params, "PAR"));
     if (!(par >= 1)) throw new Error("The file does not say how many parameters it holds ($PAR).");
-    const dtype = String(kw(params, "DATATYPE") || "").trim().toUpperCase();
-    if (!/^[FDIA]$/.test(dtype)) throw new Error("Unknown $DATATYPE '" + dtype + "'. Expected F, D, I or A.");
-    const channels = channelTable(params, par);
+    let dtype = String(kw(params, "DATATYPE") || "").trim().toUpperCase();
+    const channels = channelTable(params, par, repairs);
+    if (!/^[FDIA]$/.test(dtype)) {
+      // FCS 3.2 lets every channel carry its own $PnDATATYPE; a file that does can lose $DATATYPE and still be read.
+      const per = channels.map((c) => c.datatype).filter(Boolean);
+      if (per.length === channels.length) { dtype = per[0]; repairs.push("$DATATYPE is missing or invalid; the per-channel $PnDATATYPE values were used."); }
+      else throw new Error("Unknown $DATATYPE '" + dtype + "'. Expected F, D, I or A.");
+    }
     for (const c of channels) if (!c.datatype) c.datatype = dtype;
 
     const nextData = num(kw(params, "NEXTDATA"));
@@ -421,13 +462,13 @@
     if (scaled.length) warnings.push("Converted to linear units: " + scaled.join(", ") + ".");
 
     const timeStep = num(kw(params, "TIMESTEP"));
-    const spill = parseSpillover(params);
+    const spill = parseSpillover(params, channels, repairs);
     return {
       version: id, params, channels, columns, count, spill,
       timeStep: timeStep > 0 ? timeStep : 1,
       name: kw(params, "FIL") || "", cytometer: kw(params, "CYT") || "", date: kw(params, "DATE") || "",
       dataSource: dataSeg.source, delimiter: text.delimiter, byteOrder: kw(params, "BYTEORD") || "",
-      dataType: dtype, warnings,
+      dataType: dtype, warnings, repairs,
     };
   }
 
@@ -436,7 +477,7 @@
 
   /**
    * Concatenate samples into one virtual dataset. items: [{name, ds}]. Only channels (matched by $PnN) that every sample
-   * carries are kept, in the first sample's order, and a synthetic "Sample_Index" channel (1..k, the sample's position in
+   * carries are kept, in the first sample's order, and a synthetic "Sample_ID" channel (1..k, the sample's position in
    * items) is appended. Per-channel values are copied as acquired; no scaling is applied.
    * Returns a dataset shaped like parse() output, with sampleNames and sampleCounts.
    */
@@ -454,7 +495,7 @@
       at += it.ds.count;
     });
     const channels = keep.map((c, j) => Object.assign({}, c, { index: j }));
-    channels.push({ index: channels.length, name: "Sample_Index", stain: "", label: "Sample_Index", bits: 32, range: items.length, log: { decades: 0, offset: 0 }, gain: 1, datatype: "F", isTime: false, isScatter: false, synthetic: true });
+    channels.push({ index: channels.length, name: "Sample_ID", stain: "", label: "Sample_ID", bits: 32, range: items.length, log: { decades: 0, offset: 0 }, gain: 1, datatype: "F", isTime: false, isScatter: false, synthetic: true });
     cols.push(idxCol);
     // The spillover matrix is kept only when every sample carries the same one.
     const sp = first.spill && items.every((it) => it.ds.spill && JSON.stringify(it.ds.spill) === JSON.stringify(first.spill)) ? first.spill : null;

@@ -81,7 +81,7 @@ try {
   await page.getByRole("button", { name: "Sync Gates to All Tubes" }).click();
   await page.waitForTimeout(400);
   const heads = await page.locator(".fcs-table th").allTextContents();
-  ok(["% Parent", "% Total", "Median MFI", "rSD", "Stain Index"].every((c) => heads.includes(c)), "batch table has % Parent, % Total, Median MFI, rSD, Stain Index");
+  ok(["% Parent", "% Root", "Median MFI", "rSD", "Stain Index"].every((c) => heads.includes(c)), "batch table has % Parent, % Root, Median MFI, rSD, Stain Index");
   const rowsTxt = await page.locator(".fcs-table tbody tr td:first-child").allTextContents();
   ok(["Unstained", "Control", "Treated"].every((n) => rowsTxt.some((r) => r.includes(n))), "batch table lists every loaded tube");
 

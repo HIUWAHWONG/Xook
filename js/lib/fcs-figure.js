@@ -120,8 +120,8 @@
   }
 
   // ---------- gate hierarchy -> panels ----------
-  const sameSpec = (a, b) => (!a && !b) || (a && b && a.kind === b.kind && (a.kind !== "asinh" || Math.abs(a.cof - b.cof) < 1e-9));
-  const specKey = (s) => (s ? s.kind + (s.kind === "asinh" ? ":" + s.cof : "") : "-");
+  const sameSpec = (a, b) => (!a && !b) || (a && b && a.kind === b.kind && ((a.kind !== "asinh" && a.kind !== "biex") || Math.abs(a.cof - b.cof) < 1e-9));
+  const specKey = (s) => (s ? s.kind + (s.kind === "asinh" || s.kind === "biex" ? ":" + s.cof : "") : "-");
 
   /**
    * One panel shows one parent population with every gate drawn on it that shares its X, Y and axis scales

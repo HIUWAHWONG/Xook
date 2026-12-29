@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.29.0 (2026-12-29)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) now reads FCS 3.2 files (mixed integer, float and double channels), shows an Integrity Guard badge whenever it had to repair a file, adds an Auto-biexponential axis with a Neg-Width slider (display only; all statistics stay on linear values), % Root next to % Parent with full gate paths and a low-event warning, a Grouped export that pivots samples into condition columns, a Staggered offset slider, and a Methodology, Caveats &amp; References section.
+
 ## 7.28.1 (2026-12-29)
 
 - [Bench Timer corner pill](#/solution-dilution) keeps a running timer visible as a small clock pill when you minimize it or open Bench Log or Tubes, asks once for browser notification permission so a finished timer can alert you where your device supports it, and the Wet-Lab Quartet now sits inside the top bar on iPad landscape so it never covers the search button.

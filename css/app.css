@@ -3744,3 +3744,16 @@ body.bench-mode .topbar :is(.menu-btn, .palette-trigger, .dock-pill, .tubes-btn,
 @media (max-width: 900px) { .bt-mini { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); right: 12px; } }
 @media print { .bt-mini { display: none !important; } }
 .xk-embed .bt-mini { display: none; }
+
+/* FCS Phase 1: gate path under a name, low-event flag, biexponential note, integrity badge */
+.fcs-gpath { font-size: 0.72rem; color: var(--muted); max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.fcs-lowev { margin-left: 4px; padding: 0 6px; border-radius: 999px; font-size: 0.7rem; color: #8a5a00; background: #fff4d6; border: 1px solid #e8cf8f; white-space: nowrap; cursor: help; }
+.fcs-biexnote { flex-basis: 100%; margin: 4px 0 0; }
+.fcs-negauto { padding: 2px 8px; font-size: 0.74rem; min-height: 0; }
+.fcs-integrity { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; margin: 6px 0; padding: 6px 10px; border: 1px solid #e8cf8f; background: #fff8e1; color: #6b4a00; border-radius: 8px; font-size: 0.82rem; min-width: 0; }
+.fcs-integrity b { white-space: nowrap; }
+.fcs-integrity ul { margin: 2px 0 0 16px; padding: 0; flex-basis: 100%; }
+.fcs-refs { margin: 14px 0; }
+.fcs-refs ol { margin: 6px 0 0 18px; padding: 0; font-size: 0.84rem; }
+.fcs-refs li { margin: 3px 0; overflow-wrap: anywhere; }
+.fcs-ruo { font-weight: 600; }

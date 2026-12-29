@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.28.1";
+  root.XK.version = "7.29.0";
   root.XK.updates = [
+    {
+      "version": "7.29.0",
+      "date": "2026-12-29",
+      "title": "FCS flow cytometry analyzer",
+      "text": "now reads FCS 3.2 files (mixed integer, float and double channels), shows an Integrity Guard badge whenever it had to repair a file, adds…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.28.1",
       "date": "2026-12-29",
@@ -53,14 +60,7 @@
       "title": "Quick Tour",
       "text": "grows to six steps (workspace, recipe search, Active Tubes, Bench Log, Favorites, bench conditions), highlights each target exactly through…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.24.0",
-      "date": "2026-12-28",
-      "title": "Spotlight Quick Tour",
-      "text": "is now a four-step walkthrough that dims the page and highlights the workflow cards, search, Favorites bookmark and Transfer Key, and the…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["solution-dilution"];
+  root.XK.recentTools = ["fcs-viewer","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -299,7 +299,7 @@ test("ASCII data, FCS 2.0 and 3.2 headers, and clear errors", () => {
   const d = F.parse(ab(mk("FCS2.0")));
   assert.deepStrictEqual(Array.from(d.columns[1]), [20, 40]);
   const d32 = F.parse(ab(mk("FCS3.2")));
-  assert.ok(d32.warnings.some((w) => /FCS3\.2/.test(w)) && d32.count === 2);
+  assert.ok(d32.version === "FCS3.2" && d32.count === 2 && !d32.warnings.some((w) => /read as FCS 3\.1/.test(w)));
   assert.throws(() => F.parse(new ArrayBuffer(10)), /too short/);
   assert.throws(() => F.parse(new ArrayBuffer(100)), /not an FCS file/);
   const modeC = buildFcs({ channels: chan3, rows: [[1, 2, 3]], extra: { "$MODE": "C" } });
@@ -418,6 +418,8 @@ test("tubeRows fills gMFI and rCV for every gate and the Stain Index for interva
   assert.ok(/Geometric mean MFI,CV%,Robust CV%,rSD,Stain Index/.test(G.batchCSV(rows, "FITC-A").split("\n")[0]));
 });
 
+// The titles of the two published references (Parks et al. 2006, Moore and Parks 2012) are the only allowed occurrences of the transform's name.
+const stripRefTitles = (t) => { const lg = ["Logi", "cle"].join(""); return t.split("A new \"" + lg + "\" display method").join("").split("A new \\\"" + lg + "\\\" display method").join("").split("A new &quot;" + lg + "&quot; display method").join("").split("Update for the " + lg.toLowerCase() + " data scale").join(""); };
 // ---- the site-wide legal guard ----
 // The forbidden words are assembled from fragments so that this file does not contain them.
 const j = (...p) => p.join("");
@@ -442,7 +444,7 @@ test("no third-party software or trademarked algorithm names anywhere in the rep
   for (const f of walk(ROOT)) {
     files++;
     if (/\.html$/.test(f)) html++;
-    const text = fs.readFileSync(f, "utf8");
+    const text = stripRefTitles(fs.readFileSync(f, "utf8"));
     const m = re.exec(text);
     if (m) hits.push(path.relative(ROOT, f) + ": " + text.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\s+/g, " "));
   }
@@ -452,7 +454,7 @@ test("no third-party software or trademarked algorithm names anywhere in the rep
 });
 
 test("the FCS workbench offers only the open transforms and open file formats", () => {
-  assert.deepStrictEqual(G.KINDS, ["linear", "log10", "asinh"]);
+  assert.deepStrictEqual(G.KINDS, ["linear", "log10", "asinh", "biex"]);
   const tool = path.join(ROOT, "js/tools/fcs-viewer.js");
   if (fs.existsSync(tool)) {
     const src = fs.readFileSync(tool, "utf8");
@@ -716,12 +718,12 @@ test("a gating template keeps the hierarchy, channels, geometry and axis setting
   assert.deepStrictEqual(miss.missing, ["FSC-A"]);
 });
 
-test("concatenation appends every event and a Sample_Index channel", () => {
+test("concatenation appends every event and a Sample_ID channel", () => {
   const a = mkDs("A", 400), b = mkDs("B", 300);
   const c = F.concatenate([{ name: "A", ds: a.ds }, { name: "B", ds: b.ds }]);
   assert.strictEqual(c.count, 700);
   const si = c.channels[c.channels.length - 1];
-  assert.strictEqual(si.name, "Sample_Index");
+  assert.strictEqual(si.name, "Sample_ID");
   const col = c.columns[c.columns.length - 1];
   assert.strictEqual(col[0], 1); assert.strictEqual(col[399], 1); assert.strictEqual(col[400], 2); assert.strictEqual(col[699], 2);
   assert.strictEqual(c.columns[0][400], b.ds.columns[0][0]);
@@ -1310,7 +1312,7 @@ test("the new clustering, trajectory and group-test text names its sources and n
   const guide = fs.readFileSync(path.join(ROOT, "guide-flow-cytometry-gating-mfi.html"), "utf8");
   for (const k of ["Traag", "Hastie", "Novo", "Welch", "Mann"]) assert.ok(guide.includes(k), k);
   const re = new RegExp(FORBIDDEN.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "i");
-  assert.ok(!re.test(src + guide));
+  assert.ok(!re.test(stripRefTitles(src + guide)));
 });
 
 // ---------------------------------------------------------------- 5.15.0: Leiden community detection
