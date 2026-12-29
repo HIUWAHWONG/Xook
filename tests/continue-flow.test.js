@@ -24,7 +24,7 @@ test("home shows four shortcuts and the productivity subtitle", () => {
 });
 test("Quick Tour is a ten-step spotlight tour and the ticker no longer repeats the Transfer Key strip", () => {
   const app = fs.readFileSync(root + "/js/app.js", "utf8");
-  for (const t of ["Your browser-local wet-lab bench", "Instant recipes & reagent lookup", "Connect workflows with Active Tubes", "Capture every calculation in Bench Log", "Pin your daily go-to tools", "Built for real bench conditions", "Warm bench reminders", "Parse raw instrument files in-browser", "Publication-ready plots", "One-click ELN copy", "qt-spot", "data-tour-target"]) assert.ok(app.includes(t), t);
+  for (const t of ["Your browser-local wet-lab bench", "Instant recipes & reagent lookup", "Connect workflows with Active Tubes", "Capture every calculation in Bench Log", "Pin your daily go-to tools", "Execute checklists in distraction-free Bench Mode", "Warm bench reminders", "Parse raw instrument files in-browser", "Publication-ready plots", "One-click ELN copy", "qt-spot", "data-tour-target"]) assert.ok(app.includes(t), t);
   const v = fs.readFileSync(root + "/js/version.js", "utf8");
   assert.ok(!/Transfer Key on the home page/.test(v.split("XK.updates")[1] || ""));
 });
