@@ -208,12 +208,40 @@ check("gel-densitometry", "saturated bands", await body(p), /saturated/i);
 await p.close();
 
 p = await open("qpcr");
-await p.fill('input[name="ct-control-target"]', "38.1, 38.4, 38.0");
+const ctField = p.locator(".field").filter({ has: p.locator("label", { hasText: /^Control.*Target Gene Ct/ }) });
+await ctField.locator("input.qpcr-rep").nth(0).fill("38.1");
+await ctField.locator("input.qpcr-rep").nth(1).fill("38.4");
+await ctField.locator("input.qpcr-rep").nth(2).fill("38.0");
 // The result updates live from the Ct fields; a change event commits the edit at once.
-await p.locator('input[name="ct-control-target"]').dispatchEvent("change");
+await ctField.locator("input.qpcr-rep").nth(2).dispatchEvent("change");
 await p.waitForTimeout(500);
 check("qpcr", "Ct beyond the limit of detection", await body(p), /above 35/i);
 check("qpcr", "formula bar present", await body(p), /ddCt = .*fold = 2\^\(-/);
+// Replicate boxes: default three, + adds Rep 4, x removes it, a pasted column fills Rep 1..N.
+{
+  const boxes = () => ctField.locator("input.qpcr-rep");
+  check("qpcr", "three replicate boxes by default", String(await boxes().count()), /^3$/);
+  await ctField.locator("button", { hasText: "+" }).click();
+  check("qpcr", "plus adds Rep 4", String(await boxes().count()), /^4$/);
+  await ctField.locator(".qpcr-rep-del").click();
+  check("qpcr", "x removes the extra replicate", String(await boxes().count()), /^3$/);
+  await boxes().nth(0).evaluate((el) => {
+    const dt = new DataTransfer(); dt.setData("text", "25.1\t25.2\n25.3\n25.4");
+    el.focus(); el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+  });
+  await p.waitForTimeout(400);
+  check("qpcr", "pasted values fill Rep 1..4", String(await boxes().count()) + " " + await p.locator('input[name="ct-control-target"]').inputValue(), /^4 25\.1, 25\.2, 25\.3, 25\.4$/);
+  const geo = await p.evaluate(() => {
+    const card = document.querySelector(".fig-data").getBoundingClientRect();
+    const lefts = [...document.querySelectorAll(".fig-data .field > label, .fig-data .qpcr-reps, .fig-data .list-actions > .btn:not([hidden]), .fig-data .field > select")].filter((e) => e.offsetParent).map((e) => Math.round(e.getBoundingClientRect().left));
+    const pad = [...document.querySelectorAll(".qpcr-rep")].map((e) => parseFloat(getComputedStyle(e).paddingLeft));
+    const h = [...document.querySelectorAll(".qpcr-rep")].map((e) => e.getBoundingClientRect().height);
+    return { same: new Set(lefts).size, pad: Math.min(...pad), h: Math.min(...h), over: document.documentElement.scrollWidth <= innerWidth };
+  });
+  check("qpcr", "labels, rows and buttons share one left edge", String(geo.same), /^1$/);
+  check("qpcr", "replicate inputs have 12px padding and 40px height", geo.pad + " " + geo.h, /^12 4\d/);
+}
+
 await p.close();
 
 // Phone width: nothing in the qPCR card pushes the page wider than the viewport, even with every reference gene shown.
@@ -237,7 +265,7 @@ await p.goto("about:blank");
 await p.goto(`${base}/qpcr-calculator.html#/qpcr?control-target-gene-ct=24.1,24.0,23.9&control-reference-gene-ct=18.1,18.0,17.9&treatment-target-gene-ct=21.1,21.0,20.9&treatment-reference-gene-ct=18.0,18.1,17.9`, { waitUntil: "networkidle" });
 await p.waitForTimeout(600);
 check("qpcr", "URL params auto-calculate", await body(p), /8\.00/);
-check("qpcr", "URL params fill Control Target by label", await p.locator(".field").filter({ has: p.locator("label", { hasText: /^Control.*Target Gene Ct/ }) }).locator("input").inputValue(), /^24\.1,24\.0,23\.9$/);
+check("qpcr", "URL params fill Control Target by label", await p.locator("input[name=\"ct-control-target\"]").inputValue(), /^24\.1,24\.0,23\.9$/);
 await p.close();
 
 // Multi-gene plate analyzer: the example has one outlier well and one Undetermined well.

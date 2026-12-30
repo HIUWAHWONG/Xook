@@ -38,6 +38,16 @@
     return String(str || "").split(/[\s,;]+/).map((s) => parseFloat(s)).filter((v) => !isNaN(v));
   }
 
+  /** Raw number tokens (original text kept, so "24.10" stays "24.10") from pasted comma, tab, space or newline separated Ct values. */
+  function splitValues(str) {
+    return String(str || "").split(/[\s,;]+/).filter((t) => t !== "" && isFinite(parseFloat(t)));
+  }
+
+  /** Lay pasted tokens over a replicate list starting at box `at`; boxes before `at` are kept, the rest are replaced. */
+  function spreadValues(current, at, tokens) {
+    return current.slice(0, Math.max(0, at)).concat(tokens);
+  }
+
   // ---------- amplification efficiency ----------
   /** Efficiency in percent from a standard curve slope (Ct against log10 quantity); NaN for a non-negative slope. */
   function effFromSlope(slope) { return slope < 0 ? (Math.pow(10, -1 / slope) - 1) * 100 : NaN; }
@@ -169,7 +179,7 @@
       sdControl: sd(c.dct), sdTreated: sd(t.dct), nControl: c.dct.length, nTreated: t.dct.length };
   }
 
-  XK.qpcrFold = { SD_MAX, DEV_MAX, EFF_MIN, EFF_MAX, R2_MIN, GENORM_M_MAX, parseList, effFromSlope, pctToE, eToPct, curveQC,
+  XK.qpcrFold = { SD_MAX, DEV_MAX, EFF_MIN, EFF_MAX, R2_MIN, GENORM_M_MAX, parseList, splitValues, spreadValues, effFromSlope, pctToE, eToPct, curveQC,
     qcGroups, geNormM, analyze, geoMean };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.qpcrFold;
 })(typeof globalThis !== "undefined" ? globalThis : this);
