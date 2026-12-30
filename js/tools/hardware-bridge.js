@@ -5,7 +5,7 @@
 
   XK.registerTool({
     id: "hardware-bridge", title: "Hardware bridge console", symbol: "Hb", category: "Proteins, Assays & Plots",
-    needs: ["figui", "hardwarebridge"],
+    needs: ["figui", "hardwarebridge", "codehl"],
     summary: "Send commands to a serial lab device from the browser, hand a protocol to a local robot companion, or rehearse on a virtual device, with a dry-run guard and STOP.",
     keywords: "hardware bridge webserial web serial usb serial arduino syringe pump peristaltic pump shaker balance g-code gcode command sender serial terminal baud 9600 115200 local companion localhost 8765 "
       + "pylabrobot opentrons websocket virtual device simulator emergency stop interlock dry run lab automation closed loop",
@@ -187,7 +187,7 @@
             h("dl", { class: "rows" }, h("dt", null, "Protocol"), h("dd", null, p.title), h("dt", null, "Size"), h("dd", null, p.lines + " lines, fingerprint " + p.sha),
               h("dt", null, "Goes to"), h("dd", null, comp().error || (st.wire === "ws" ? comp().ws : comp().http + "/run"))),
             h("p", { class: "fig-hint" }, "The companion saves this file and does nothing else. Read it before you run it yourself: Xook cannot tell what a Python file will do."),
-            h("pre", { class: "lh-script rc-script", tabindex: "0" }, text.split("\n").slice(0, 25).join("\n") + (p.lines > 25 ? "\n\u2026" : ""))));
+            XK.codeView(text.split("\n").slice(0, 25).join("\n") + (p.lines > 25 ? "\n\u2026" : ""), { class: "rc-script", noCopy: true })));
           refresh(); return;
         }
         const ls = lines(), errs = B.checkLines(ls, { stopCommand: stopIn.value });
@@ -278,7 +278,7 @@
       const snippetCard = h("details", { class: "card method", open: "" }, h("summary", null, "Run a local receiver (" + B.snippetLines(B.HTTP_SNIPPET) + " lines of Python)"),
         h("div", { class: "method-body" },
           h("p", { class: "fig-hint" }, "Save this as xook_receiver.py and run python3 xook_receiver.py. It listens on 127.0.0.1:8765, saves each protocol under ./received and never runs it. Extend the /stop branch to stop your own robot."),
-          h("pre", { class: "lh-script rc-script", tabindex: "0" }, B.HTTP_SNIPPET),
+          XK.codeView(B.HTTP_SNIPPET, { class: "rc-script", noCopy: true }),
           h("p", { class: "tally-actions" }, btn("Copy receiver", async () => { try { await navigator.clipboard.writeText(B.HTTP_SNIPPET); XK.toast("Receiver copied"); } catch (e) { XK.toast("Copy blocked by the browser"); } }),
             btn("Copy WebSocket receiver", async () => { try { await navigator.clipboard.writeText(B.WS_SNIPPET); XK.toast("WebSocket receiver copied (pip install websockets)"); } catch (e) { XK.toast("Copy blocked by the browser"); } }))));
 
