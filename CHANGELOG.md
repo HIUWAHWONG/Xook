@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.40.1 (2026-12-30)
+
+- [qPCR replicate Ct boxes](#/qpcr) replace the comma-separated fields with Rep 1, Rep 2, Rep 3 boxes, a + button for more replicates and smart paste of tab, comma or newline separated Ct columns, with one shared left edge and roomier 40px inputs.
+
 ## 7.40.0 (2026-12-30)
 
 - [Typeset formulas and line-art arrows](#/qpcr) turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show &Delta;Ct and &Delta;&Delta;Ct with subscripts, and replace every typed arrow and accordion triangle with one set of stroke icons.
