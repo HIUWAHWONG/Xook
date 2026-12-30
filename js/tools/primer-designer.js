@@ -57,7 +57,7 @@
         placeholder: "Paste the sequence to amplify. FASTA headers and spaces are ignored.",
         onChange: () => { st.template = seqField.value(); save(); } });
       const seqNote = XK.seq.statusEl();
-      XK.plasmidEdit && XK.plasmidEdit.banner(root, () => ({ name: "pcr_template", seq: XK.seqClean(st.template || "", { alphabet: "ACGT" }).seq, circular: false, features: [] }));
+      XK.plasmidEdit && XK.plasmidEdit.banner(root, () => ({ name: "pcr_template", seq: XK.seqClean(st.template || "", { alphabet: "ACGT" }).seq, circular: false, features: [] }), null, "primer-designer");
 
       const modeSeg = segmented({ label: "", value: st.mode, onChange: (v) => { st.mode = v; save(); },
         options: [{ value: "pcr", label: "Standard PCR" }, { value: "qpcr", label: "qPCR" }] });

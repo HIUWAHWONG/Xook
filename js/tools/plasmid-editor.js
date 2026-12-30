@@ -1075,6 +1075,10 @@
       // ------------------------------------------------------------------ start
       let incoming = null;
       if (banner && banner.payload) incoming = E.fromPayload(banner.payload);
+      // A hand-over from a standalone tool may name the side tab (and clone wizard) that matches it.
+      const focus = banner && banner.payload && banner.payload.focus;
+      if (focus && SIDE.some((x) => x[0] === focus.side)) state.side = focus.side;
+      if (focus && ["ligation", "gibson", "golden", "mutate"].indexOf(focus.wizard) >= 0) state.wizard = focus.wizard;
       if (incoming) {
         if (!incoming.features.length) {
           const r = E.annotate(incoming);

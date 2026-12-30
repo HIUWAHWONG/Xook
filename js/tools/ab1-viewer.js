@@ -20,7 +20,7 @@
       let trace = A.synthetic(SAMPLE_SEQ, { het: SAMPLE_HET, name: "example trace (not a real read)" });
       let start = 0, span = 40, svg = null, threshold = 0.25;
 
-      XK.plasmidEdit && XK.plasmidEdit.banner(root, () => ({ name: (trace.sample || "sanger_read").replace(/[^\w.-]+/g, "_"), seq: trace.bases, circular: false, features: [] }), "Open this read as a linear construct in the Plasmid Editor Workbench, where it can also be aligned to a reference.");
+      XK.plasmidEdit && XK.plasmidEdit.banner(root, () => ({ name: (trace.sample || "sanger_read").replace(/[^\w.-]+/g, "_"), seq: trace.bases, circular: false, features: [] }), "Open this read as a linear construct in the suite, where it can also be aligned to a reference.", "ab1-viewer");
       const stage = h("div", { class: "fig-stage" });
       const readout = h("div", { class: "card" });
       const status = h("p", { class: "hint" });

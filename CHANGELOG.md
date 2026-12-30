@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.40.1 (2026-12-30)
+
+- [Suite launch card and figure polish](#/cloning-sim) replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops Copy Result &amp; Link and Reset from suite page headers so the top bar fits, and redraws the sticky-end, blunt-end, gel, primer, overlap, plasmid and ligation diagrams in one publication-style palette.
+
 ## 7.40.0 (2026-12-30)
 
 - [Typeset formulas and line-art arrows](#/qpcr) turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show &Delta;Ct and &Delta;&Delta;Ct with subscripts, and replace every typed arrow and accordion triangle with one set of stroke icons.

@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.40.0";
+  root.XK.version = "7.40.1";
   root.XK.updates = [
+    {
+      "version": "7.40.1",
+      "date": "2026-12-30",
+      "title": "Suite launch card and figure polish",
+      "text": "replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops…",
+      "href": "#/cloning-sim"
+    },
     {
       "version": "7.40.0",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "Thermal lab label",
       "text": "prints the key numbers of a result on a compact black-and-white 2.25 × 1.25 in or 2.625 × 1 in label from the bench card row.",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.36.0",
-      "date": "2026-12-29",
-      "title": "Bench pipetting checklist & tube view",
-      "text": "turns the recipe tools (PCR master mix, buffer recipes, solution & dilution suite, transfection mix, antibiotic stock) into a tap-to-check…",
-      "href": "#/pcr-mix"
     }
   ];
-  root.XK.recentTools = ["qpcr","solution-dilution"];
+  root.XK.recentTools = ["cloning-sim","qpcr"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

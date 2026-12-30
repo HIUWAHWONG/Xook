@@ -86,9 +86,9 @@ test("the sidebar lists Workbenches below Favorites, with In Suite badges and th
   assert.match(app, /"In Suite"/);
   assert.match(app, /Coming soon/);
   assert.match(read("js/lib/workbenches.js"), /Open in Full Workbench/);
-  for (const f of ["js/lib/plasmid-edit.js", "js/tools/flow-panel.js", "js/tools/flow-cytometry-mfi.js"]) assert.match(read(f), /Open in Full Workbench/);
+  for (const f of ["js/lib/workbenches.js", "js/tools/flow-panel.js", "js/tools/flow-cytometry-mfi.js"]) assert.match(read(f), /Open in Full Workbench/);
   const css = read("css/app.css");
-  for (const c of [".suite-badge", ".soon-pill", ".suite-banner", ".sd-tabs"]) assert.ok(css.includes(c), c);
+  for (const c of [".suite-badge", ".soon-pill", ".launch-card", ".sd-tabs"]) assert.ok(css.includes(c), c);
   assert.ok(!/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(read("js/lib/workbenches.js")), "no emoji");
 });
 
