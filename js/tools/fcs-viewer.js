@@ -4860,6 +4860,8 @@
           h("li", null, "Compensation and spreading: compensation removes the average spillover but not its spreading error, which widens negative populations in the detectors that receive the signal; the Spillover Spreading Matrix shows where that limits a panel (Nguyen et al. 2013). Compensate with single-stain controls acquired at the same settings as the sample."),
           h("li", null, "Concatenation and Boolean gates: pool only samples with the same detector gains and identical transformation parameters; a Boolean gate combines two gates event by event and its % Parent is of all events."),
           h("li", null, "Scope: Xook is a lightweight browser workbench, not a validated or clinical analysis system. Its estimates (gate suggestions, Neg-Width, spillover from single stains) are starting points to review by eye.")),
+        XK.benchCards && XK.benchCards.DATA["fcs-viewer"].validation ? h("h4", { class: "fcs-pop-h" }, "Validation & Precision") : null,
+        XK.benchCards && XK.benchCards.DATA["fcs-viewer"].validation ? h("ul", { class: "fig-hint bcard-validation" }, XK.benchCards.DATA["fcs-viewer"].validation.map((v) => h("li", { html: v }))) : null,
         h("h4", { class: "fcs-pop-h" }, "References"),
         h("ol", null, REFERENCES.map((r) => h("li", null, r[0], h("i", null, r[1]), r[2], h("a", { href: "https://doi.org/" + r[3], target: "_blank", rel: "noopener noreferrer" }, "https://doi.org/" + r[3])))));
       function syncCompBar() { compInput.checked = !!state.comp; compInput.disabled = !state.tubes.length; }

@@ -73,7 +73,7 @@
           const formula = `${c1Text} × ${v1Text} = ${c2Text} × ${v2Text} (1 : ${U.fmt(r.factor)})`;
           const extra = r.v1 > 0 && r.v2 > r.v1 ? XK.guard.dilutionExtras({ takeUl: r.v1 * 1e6, totalUl: r.v2 * 1e6, what: "Stock", open: planOpen,
             onToggle: (o) => { planOpen = o; run(); } }) : null;
-          return { primary: { label, value }, alerts, extra, formula,
+          return { primary: { label, value }, alerts, extra, formula, equation: "C1 x V1 = C2 x V2; diluent = V2 - V1", basis: "Conservation of solute amount (a definition, so there is no paper to cite). Assumes volumes are additive.",
             // The bench card: what to pipette, in the order it is done.
             steps: ["Pipette " + v1Text + " of stock (" + c1Text + ").", "Add " + dilText + " of diluent.",
               "Mix to " + v2Text + " at " + c2Text + ", a 1 : " + U.fmt(r.factor) + " dilution."],

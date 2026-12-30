@@ -171,6 +171,10 @@
       assume: ["Without correction, both primer pairs are assumed to amplify at about 100% efficiency (E = 2).",
         "Replicate i of the target is paired with replicate i of each reference gene.",
         "Reference genes are stable across the conditions compared; Xook reports a stability value but does not validate the panel."],
+      validation: [
+        "Checked in tests/scientific-benchmarks.test.mjs against values worked out by hand in the test file, not read from the tool: &Delta;&Delta;Ct = &minus;3 gives an 8-fold change; a 1.5-cycle shift in both target and reference gives 1.0; the efficiency-corrected ratio equals E<sub>target</sub><sup>&Delta;Ct</sup> / E<sub>ref</sub><sup>&Delta;Ct</sup> for E = 1.9 and 2.0 (relative tolerance 10<sup>&minus;5</sup>); with both efficiencies at 2 it equals the 2<sup>&minus;&Delta;&Delta;Ct</sup> value; E = 10<sup>&minus;1/slope</sup> is exact for a slope of &minus;3.3219 (100%).",
+        "Not claimed: agreement with the p values, error bars or reference-gene stability values of any other program. Those were not compared.",
+      ],
       refs: ["livak", "pfaffl", "rieu2009"],
       faq: [
         ["Why are the error bars asymmetric?", "The spread is computed on &Delta;Ct, which is a log2 quantity, and then transformed back with 2<sup>&minus;x</sup>. A symmetric error in cycles becomes an asymmetric one in fold change."],
@@ -206,6 +210,10 @@
       assume: ["A perfectly matched DNA duplex that melts in a two-state transition.",
         "Defaults are 250 nM oligo and 50 mM Na<sup>+</sup>; there is no Mg<sup>2+</sup>, dNTP, DMSO or formamide correction.",
         "Only A, C, G and T are accepted; ambiguity codes are refused rather than averaged."],
+      validation: [
+        "Checked in tests/scientific-benchmarks.test.mjs: Tm agrees within 0.1 &deg;C with an independent re-implementation of the SantaLucia (1998) parameters, initiation terms, symmetry term and the 0.368 &times; (N &minus; 1) &times; ln[Na<sup>+</sup>] salt term, written separately in the test, for six sequences at 50 and 150 mM Na<sup>+</sup> (250 nM oligo); and within 0.1 &deg;C of a reference table of Tm values committed as tests/tm_reference.json, which the tests describe as computed with Biopython (the repository does not record the script or Biopython version used).",
+        "Not claimed: agreement with any primer-design program or vendor calculator, Mg<sup>2+</sup>/dNTP-corrected values, or oligos with mismatches or modifications.",
+      ],
       refs: ["santalucia"],
       faq: [
         ["How much does the salt concentration move the Tm?", "Noticeably. For AGCGGATAACAATTTCACACAGG the model gives 55.6 &deg;C at 50 mM Na<sup>+</sup> and 61.1 &deg;C at 150 mM, which is why two calculators can disagree by several degrees with identical sequences."],
@@ -223,6 +231,10 @@
       assume: ["Spillover is linear in the detector signal and the single-stain controls are as bright as the stained sample.",
         "The negative population for the Stain Index is the rest of the parent gate, so it depends on how the gate is drawn.",
         "Research use only: this is not a validated clinical analysis."],
+      validation: [
+        "Checked in tests/scientific-benchmarks.test.mjs and tests/fcs-parser.test.js against hand-derived values: the Stain Index equals (median<sub>pos</sub> &minus; median<sub>neg</sub>) / (2 &times; 1.4826 &times; MAD<sub>neg</sub>) on a small dataset (tolerance 10<sup>&minus;6</sup>) and is unchanged by a common rescaling; the spillover inverse satisfies M &times; M<sup>&minus;1</sup> = I to 10<sup>&minus;6</sup> on a 4 &times; 4 matrix and matches the closed 2 &times; 2 inverse to 10<sup>&minus;12</sup>, and a singular matrix is refused.",
+        "The file reader is tested on synthetic FCS 2.0, 3.0, 3.1 and 3.2 files written by the tests (float, double and integer channels, both byte orders, escaped delimiters, $SPILLOVER); values and channel labels round-trip exactly. No files from, and no output of, other cytometry software were compared.",
+      ],
       refs: [{ html: "Maecker, H. T., Frey, T. R., Nomura, L. E. &amp; Trotter, J. Selecting fluorochrome conjugates for maximum sensitivity. <i>Cytometry A</i> 62, 169&ndash;173 (2004)." },
         { html: "Spidlen, J. et al. Data file standard for flow cytometry, version FCS 3.1. <i>Cytometry A</i> 77, 97&ndash;100 (2010)." }, "roederer2001", "nguyen2013"],
       faq: [
@@ -263,7 +275,9 @@
     if (typeof r === "object") return r.html;
     const REFS = XK.methodsCite && XK.methodsCite.REFS;
     const e = REFS && REFS[r];
-    return e ? e.full.replace(/&/g, "&amp;").replace(/</g, "&lt;") : r;
+    if (!e) return r;
+    const t = e.full.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    return e.doi ? t.replace("doi:" + e.doi, '<a href="https://doi.org/' + e.doi + '" target="_blank" rel="noopener noreferrer">doi:' + e.doi + "</a>") : t;
   };
   /** The questions of a tool as [question, answer] in plain text (for the FAQPage markup). */
   function faqFor(id) { return has(id) ? DATA[id].faq.map(([q, a]) => [plain(q), plain(a)]) : []; }
@@ -277,6 +291,7 @@
     const out = ['<div class="bench-static" data-bench-static>', "<h2>Methodology &amp; Reference Formula</h2>", "<ul>" + d.formula.map((f) => "<li>" + f + "</li>").join("") + "</ul>",
       "<p><b>Assumptions.</b> " + d.assume.join(" ") + "</p>",
       d.refs.length ? "<p><b>References.</b> " + d.refs.map((r) => rh(r)).join(" ") + "</p>" : "<p>" + (d.refNote || DEFINITION) + "</p>",
+      ...(d.validation ? ["<p><b>Validation &amp; Precision.</b> " + d.validation.join(" ") + "</p>"] : []),
       "<p>" + verifyLine(d) + "</p>", "<h2>Bench FAQ</h2>"];
     for (const [q, a] of d.faq) out.push("<h3>" + q + "</h3>", "<p>" + a + "</p>");
     out.push("</div>");
@@ -298,6 +313,7 @@
         h("h3", null, "Formula"), h("ul", { class: "bcard-formula" }, d.formula.map((f) => h("li", { html: f }))),
         h("h3", null, "Assumptions"), h("ul", null, d.assume.map((a) => h("li", { html: a }))),
         h("h3", null, d.refs.length ? "References" : "Citation"), refs,
+        d.validation ? h("h3", null, "Validation & Precision") : null, d.validation ? h("ul", { class: "bcard-validation" }, d.validation.map((v) => h("li", { html: v }))) : null,
         h("p", { class: "bcard-verify" }, verifyLine(d))));
     const faq = h("section", { class: "card bcard bcard-faq", "aria-label": "Bench FAQ" }, h("h2", { class: "bcard-title" }, "Bench FAQ"),
       d.faq.map(([q, a]) => h("details", { class: "bcard-q" }, h("summary", { html: q }), h("div", { class: "bcard-a", html: a }))));

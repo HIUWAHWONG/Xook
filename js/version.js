@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.41.1";
+  root.XK.version = "7.42.0";
   root.XK.updates = [
+    {
+      "version": "7.42.0",
+      "date": "2026-12-30",
+      "title": "Formula trace and trust strip",
+      "text": "put the equation, your numbers substituted into it and a DOI link (where a paper exists) in the Result card of the dilution, molarity, PCR…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.41.1",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "qPCR replicate Ct boxes",
       "text": "replace the comma-separated fields with Rep 1, Rep 2, Rep 3 boxes, a + button for more replicates and smart paste of tab, comma or newline…",
       "href": "#/qpcr"
-    },
-    {
-      "version": "7.40.0",
-      "date": "2026-12-30",
-      "title": "Linked sequence track",
-      "text": "now jumps both ways: click a base, Spacer or PAM bar in the cleaned view to select the exact bases in the raw box (FASTA headers and…",
-      "href": "#/crispr"
     }
   ];
-  root.XK.recentTools = ["boxes","qpcr"];
+  root.XK.recentTools = ["solution-dilution","boxes"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

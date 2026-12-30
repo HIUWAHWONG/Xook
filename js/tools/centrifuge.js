@@ -108,7 +108,8 @@
           const cell = (name, x) => h("span", { class: "wb-sumcell" }, [h("span", { class: "wb-sumname" }, name),
             h("b", {}, x ? gt(x) : "\u2013"), h("span", { class: "hint" }, x ? U.fmt(x.r) + " cm" : "add r_min")]);
           const summary = h("span", { class: "wb-summary", role: "group", "aria-label": "Force at each radius" }, [cell("r_max", R.rmax), cell("r_av", R.rav), cell("r_min", R.rmin)]);
-          return { primary: head, rows, formula, alerts, note: summary };
+          return { primary: head, rows, formula, alerts, note: summary, equation: last === "rpm" ? "RCF = 1.118e-5 x r x rpm^2" : "rpm = sqrt(RCF / (1.118e-5 x r))",
+            basis: "Centripetal acceleration over standard gravity, 1.118e-5 = (2π/60)² / 980.665 for r in cm (a physical identity, so no paper is linked)." };
         });
       }
       run();

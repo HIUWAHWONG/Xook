@@ -124,6 +124,7 @@
                 components: r.rows, reactions: n.value(), extraPct: extra.value(), rxnVolume: rxn.value() }) }]) : null),
             // Per reaction, not per master mix: the master mix volume is usually fine while the
             // component that makes it up is not pipettable on its own.
+            equation: "mix per tube = sum of component volumes; master mix = mix per tube x (N + overage)", basis: "Volume bookkeeping (a definition, so there is no paper to cite). The recipe itself comes from your polymerase datasheet.",
             formula: "Mix per tube = " + components.filter((c) => c.perRxn > 0).map((c) => U.fmt(c.perRxn)).join(" + ")
               + " = " + U.fmt(r.mixPerRxn) + " uL; master mix = " + U.fmt(r.mixPerRxn) + " uL x "
               + U.fmt(r.reactionsWithExtra) + " = " + U.fmt(r.mixTotal) + " uL",

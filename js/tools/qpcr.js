@@ -346,7 +346,11 @@
           + "; ddCt = " + fmt(res.meanTreated) + " - " + fmt(res.meanControl) + " = " + fmt(res.ddCt)
           + "; fold = 2^(-" + fmt(res.ddCt) + ") = " + fmt(res.fold) + "x (range " + fmt(res.boundsTreated.low) + "-" + fmt(res.boundsTreated.high) + " from the " + errWord() + " of treated dCt)"
           + (res.test ? "; Welch p = " + fmtP(res.test.p) : "")
-          + (eff ? "; Pfaffl efficiencies E target " + fmt(eff.target, 3) + ", E reference " + eff.refs.map((x) => fmt(x, 3)).join("/") : ""));
+          + (eff ? "; Pfaffl efficiencies E target " + fmt(eff.target, 3) + ", E reference " + eff.refs.map((x) => fmt(x, 3)).join("/") : ""),
+          undefined,
+          { equation: eff ? "dCt = Ct(target) x log2 E(target) - Ct(ref) x log2 E(ref); ddCt = mean dCt(treated) - mean dCt(control); fold = 2^(-ddCt), the Pfaffl ratio written in effective cycles" : "ddCt = mean dCt(treated) - mean dCt(control); fold = 2^(-ddCt)",
+            refs: eff ? ["pfaffl", "bustin2009"] : ["livak", "bustin2009"],
+            basis: "Welch\u2019s t test on dCt; the error bars come from the spread of dCt." });
         if (fEl) readout.appendChild(fEl);
         readout.appendChild(methodsRow.el);
 
