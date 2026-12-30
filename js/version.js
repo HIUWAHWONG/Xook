@@ -13,6 +13,13 @@
       "href": "#/qpcr"
     },
     {
+      "version": "7.40.7",
+      "date": "2026-12-30",
+      "title": "Aligned input panels",
+      "text": "make segmented controls and preset pill rows span the full panel width and keep paired inputs on one line even when a label wraps.",
+      "href": "#/transformation-efficiency"
+    },
+    {
       "version": "7.40.6",
       "date": "2026-12-30",
       "title": "Buffer pH & recipe",
@@ -53,14 +60,7 @@
       "title": "Typeset formulas and line-art arrows",
       "text": "turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show ΔCt and ΔΔCt with subscripts, and replace…",
       "href": "#/qpcr"
-    },
-    {
-      "version": "7.39.1",
-      "date": "2026-12-30",
-      "title": "Phone fit pass",
-      "text": "stops unit selects from swallowing the number field on phones, wraps tab strips instead of cutting labels, shortens the FCS spillover…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["qpcr","buffer-ph"];
+  root.XK.recentTools = ["qpcr","transformation-efficiency"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
