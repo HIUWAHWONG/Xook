@@ -726,17 +726,18 @@
     return { name: String(p.name || "construct").slice(0, 60), seq, circular: p.circular !== false, features: feats, meta: { header: [] } };
   }
   /** A quiet banner that opens the full editor with the tool's current construct. `get` returns {name, seq, circular, features}. */
-  function banner(container, get, note) {
-    const h = XK.ui && XK.ui.h;
+  function banner(container, get, note, toolId) {
+    const h = XK.ui && XK.ui.h, W = XK.workbenches;
     if (!h || !container) return null;
-    const btn = h("button", { type: "button", class: "btn pe-open-btn" }, "Open in Full Workbench \u2192");
-    btn.addEventListener("click", () => {
+    const open = () => {
       let c = null;
       try { c = get(); } catch (e) { c = null; }
-      if (c && c.seq && XK.sendTo) XK.sendTo("plasmid-editor", toPayload(c));
+      const focus = W && W.focusOf ? W.focusOf(toolId) : null;
+      if (c && c.seq && XK.sendTo) XK.sendTo("plasmid-editor", Object.assign(toPayload(c), focus ? { focus } : {}));
       else if (root.location) root.location.hash = "#/plasmid-editor";
-    });
-    const el = h("div", { class: "pe-open-banner" }, [h("span", { class: "pe-open-text" }, note || "Edit, annotate and clone this sequence in one workspace."), btn]);
+    };
+    const el = W && W.launchCard ? W.launchCard(h, toolId, open, note) : null;
+    if (!el) return null;
     container.insertBefore(el, container.firstChild);
     return el;
   }

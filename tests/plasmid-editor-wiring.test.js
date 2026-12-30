@@ -30,7 +30,7 @@ test("each of the six single-purpose tools keeps working and offers the quiet ha
     assert.ok(seo["plasmid-editor"].related.includes(id), "and the workbench links back");
   }
   const lib = read("js/lib/plasmid-edit.js");
-  assert.ok(lib.includes("Open in Full Workbench"));
+  assert.ok(read("js/lib/workbenches.js").includes("Open in Full Workbench"));
   assert.ok(lib.includes('XK.sendTo("plasmid-editor"'), "the hand-over goes through the shared pipe");
 });
 
