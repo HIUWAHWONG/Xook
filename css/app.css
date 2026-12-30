@@ -4527,6 +4527,15 @@ details.card > summary::before, .bcard-q > summary::before, details.fig-style > 
 details.card[open] > summary::before, .tool-body details:not([class])[open] > summary::before, .bcard-q[open] > summary::before, details.fig-style[open] > summary::before, details.fig-appearance[open] > summary::before { transform: none; }
 @media (prefers-reduced-motion: reduce) { details.card > summary::before, .tool-body details:not([class]) > summary::before, .bcard-q > summary::before { transition: none; } }
 
+/* Sequence alignment plot: header row, 13.5px input and HiDPI canvas wrapper. */
+.msa-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; margin-bottom: 6px; }
+.msa-head-label { font-size: 0.84rem; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msa-head .btn { flex-shrink: 0; min-height: 32px; padding: 4px 12px; font-size: 13px; }
+.msa-ta { font: 500 13.5px/1.5 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+.msa-wrap { min-width: 0; max-width: 100%; overflow: hidden; }
+.msa-wrap .tk-cv { display: block; width: 100%; height: auto; }
+
+
 /* ---------- Result card cleanup: header band, step indicators, one action row ---------- */
 /* The checklist boxes are 18x18 circles; `.tool-body button` (min-height 36px, card radius) used to stretch them into ovals. */
 .pc-item .pc-box, .tool-body .pc-item .pc-box, .tool-body button.pc-box { width: 18px; height: 18px; min-width: 18px; min-height: 18px; max-width: 18px; max-height: 18px; flex: 0 0 18px; padding: 0; border-radius: 50%; }
