@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.40.3 (2026-12-30)
+
+- [Suite launch card and figure polish](#/cloning-sim) replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops Copy Result &amp; Link and Reset from suite page headers so the top bar fits, and redraws the sticky-end, blunt-end, gel, primer, overlap, plasmid and ligation diagrams in one publication-style palette.
+
 ## 7.40.2 (2026-12-30)
 
 * Molecular weight: single-row Formula input and hairline preset pills with an active state.
