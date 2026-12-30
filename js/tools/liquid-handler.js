@@ -19,7 +19,7 @@
 
   XK.registerTool({
     id: "liquid-handler", title: "Automated liquid handler simulator", symbol: "Lh", category: "Proteins, Assays & Plots",
-    needs: ["plot", "figui", "grid", "datatable", "liquid-handler"],
+    needs: ["plot", "figui", "grid", "datatable", "liquid-handler", "codehl"],
     summary: "Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist.",
     keywords: "liquid handler simulator opentrons ot-2 flex worklist dead volume tip change dmso pipetting robot "
       + "automation virtual deck dilution plate drug screen protocol python csv hamilton tecan",
@@ -100,16 +100,10 @@
       const ackBox = F.checkbox("Acknowledge solvent warning", false, () => renderExport(sim));
       const ackInput = ackBox.querySelector("input");
       ackBox.hidden = true;
-      const previewPre = h("pre", { class: "lh-script", tabindex: "0", style: "max-height:22em;overflow:auto;font-size:12px;white-space:pre;margin:0" });
-      const copyScriptBtn = h("button", { type: "button", class: "btn" }, "Copy script");
+      const previewPre = XK.codeView("", { class: "lh-preview" });
       const previewNote = h("p", { class: "hint" });
       const previewBox = h("details", { class: "card method" }, h("summary", null, "Preview Opentrons Python script"),
-        h("div", { class: "method-body" }, h("p", { class: "tally-actions" }, copyScriptBtn), previewNote, previewPre));
-      copyScriptBtn.addEventListener("click", async () => {
-        try { exportText("py"); } catch (e) { XK.toast(e.message); return; }
-        try { await navigator.clipboard.writeText(previewPre.textContent); XK.toast("Script copied"); }
-        catch (e) { XK.toast("Copy blocked by the browser: select the script and copy it by hand"); }
-      });
+        h("div", { class: "method-body" }, previewNote, previewPre));
       const pyBtn = h("button", { type: "button", class: "btn" }, "Opentrons Python (.py)");
       const csvBtn = h("button", { type: "button", class: "btn" }, "CSV worklist (.csv)");
       pyBtn.addEventListener("click", () => exportFile("py"));
@@ -285,12 +279,12 @@
         const blockers = L.exportBlockers(res, { acknowledgeRisks: ackInput.checked });
         // Solvent risks only need a tick; any fatal error keeps the exports locked whatever the box says.
         ackBox.hidden = !(res.risks.length && !res.errors.length);
-        pyBtn.disabled = csvBtn.disabled = copyScriptBtn.disabled = blockers.length > 0;
+        pyBtn.disabled = csvBtn.disabled = blockers.length > 0;
         // The preview shows exactly what the .py download would contain, and is empty while the export is locked.
-        if (blockers.length) { previewPre.textContent = ""; previewNote.textContent = "The script appears here once the export is allowed."; }
+        if (blockers.length) { previewPre.setText(""); previewNote.textContent = "The script appears here once the export is allowed."; }
         else {
-          try { previewPre.textContent = exportText("py"); previewNote.textContent = "The same script as the download. Paste it into the Opentrons App or simulator."; }
-          catch (e) { previewPre.textContent = ""; previewNote.textContent = e.message; }
+          try { previewPre.setText(exportText("py")); previewNote.textContent = "The same script as the download. Paste it into the Opentrons App or simulator."; }
+          catch (e) { previewPre.setText(""); previewNote.textContent = e.message; }
         }
         const short = res.sources.some((s) => s.shortfallUl > 0);
         applyBtn.hidden = !short;
