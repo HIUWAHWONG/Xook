@@ -880,10 +880,9 @@ const dil = await sp.locator(".tool-body .field input").all();
 // C1, V1, C2, V2: three of the four are given, which is what the tool asks for.
 await dil[0].fill("123"); await dil[1].fill(""); await dil[2].fill("4.5"); await dil[3].fill("67");
 await sp.waitForTimeout(400);
-await sp.locator(".pill-btn", { hasText: "Share link" }).click();
+await sp.locator(".tool-actions button, .tool-head button", { hasText: "Copy Result & Link" }).first().click();
 await sp.waitForTimeout(400);
 const link = await sp.evaluate(() => navigator.clipboard.readText());
-// Readable keys, not a packed blob: the point is that the recipient can see the recipe in the URL.
 check("share", "keys are the labels", link, /#\/dilution\?.*\bc1=123\b/);
 check("share", "every value travels", link, /c2=4\.5(&|$)[\s\S]*v2=67/);
 if (/[?&]s=/.test(link)) { console.log("  !! share / fell back to the packed form"); bad++; }
