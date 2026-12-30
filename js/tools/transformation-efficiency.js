@@ -19,6 +19,8 @@
       const B = XK.bench;
       const st = { dna: "100", dnaUnit: "0.001", recovery: "1000", plated: "100", dilution: "1", colonies: "250" };
       const upd = () => run();
+      // Realistic bench-top presets in microlitres, applied by the shared chip row (js/lib/bench-ux.js).
+      const withPresets = (f, list) => { f.el.dataset.presetUl = list; return f; };
       const mk = (key, label, units, hint) => {
         const f = numberField({ label, value: st[key], units: units || undefined, hint,
           onChange: () => { st[key] = f.raw(); upd(); } });
@@ -29,8 +31,8 @@
       const dnaUnit = selectField({ label: "", value: st.dnaUnit,
         options: [{ value: "0.001", label: "pg" }, { value: "1", label: "ng" }, { value: "1000", label: "µg" }],
         onChange: () => { st.dnaUnit = dnaUnit.value(); upd(); } });
-      const recovery = mk("recovery", "Recovery volume", { "µL": 1 }, "the whole transformation after outgrowth");
-      const plated = mk("plated", "Volume plated", { "µL": 1 });
+      const recovery = withPresets(mk("recovery", "Recovery volume", { "µL": 1 }, "the whole transformation after outgrowth"), "250,500,1000");
+      const plated = withPresets(mk("plated", "Volume plated", { "µL": 1 }), "50,100,200");
       const dilution = mk("dilution", "Dilution before plating", { "×": 1 }, "1 if you plated it neat");
       const colonies = mk("colonies", "Colonies counted", { CFU: 1 });
 

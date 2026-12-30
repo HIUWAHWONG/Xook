@@ -1,8 +1,16 @@
 # Changelog
 
-## 7.44.0 (2026-12-30)
+## 7.45.0 (2026-12-30)
 
 - [Agarose gel simulator](#/gel-sim) has a brighter dark-gel canvas (labels pass 4.5:1 contrast), a WT / Het / KO genotyping preset, Rapid, Standard and High-Res run pills with 1-minute run-time steps, and a tip when two bands in one lane sit under 2.5 mm apart.
+
+## 7.44.1 (2026-12-30)
+
+- [Transformation efficiency presets](#/transformation-efficiency) now show three realistic pills per volume (250 &micro;L, 500 &micro;L, 1 mL for recovery; 50, 100, 200 &micro;L for plated), no longer clip the unit and sit on one baseline across both columns.
+
+## 7.44.0 (2026-12-30)
+
+- [Codon optimizer for synthesis](#/codon-opt) adds balanced weighted sampling with Re-roll, restriction-site avoidance, a synthesis-readiness badge, a DNA-input check and a Continuous/Triplets view.
 
 ## 7.43.0 (2026-12-30)
 
@@ -11,6 +19,7 @@
 ## 7.42.0 (2026-12-30)
 
 - [Formula trace and trust strip](#/solution-dilution) put the equation, your numbers substituted into it and a DOI link (where a paper exists) in the Result card of the dilution, molarity, PCR mix, qPCR, oligo, buffer pH and centrifuge tools, add a sidebar and home strip for the MIT source, browser-local policy and reference tests, and list in the qPCR, oligo and FCS methodology cards what the tests compare and what they do not.
+* sgRNA finder: the sequence map has a hover and click readout (span, strand, guide and PAM), the map lists the same guides as the table and a click on a Spacer or PAM picks its table row; the input box folds to three lines and no longer syncs its selection with the map.
 
 ## 7.41.1 (2026-12-30)
 
