@@ -65,7 +65,7 @@ test("FAQPage JSON-LD stays in step with the visible questions", () => {
     }
   }
   const need = { "antibody-calculator": "1:1000 dilution", "oligo-calculator": "100 &micro;M stock",
-    "primer-designer-calculator": "IDT or NEB", "codon-opt-calculator": "IDT or NEB" };
+    "primer-designer-calculator": "IDT or NEB", "codon-opt-calculator": "vendor codon optimization" };
   for (const [f, text] of Object.entries(need)) {
     const faq = ldBlocks(read(f + ".html")).find((b) => b["@type"] === "FAQPage");
     assert.ok(faq.mainEntity.some((q) => q.name.includes(text)), f);

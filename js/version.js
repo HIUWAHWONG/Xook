@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.42.0";
+  root.XK.version = "7.43.0";
   root.XK.updates = [
+    {
+      "version": "7.43.0",
+      "date": "2026-12-30",
+      "title": "Codon optimizer for synthesis",
+      "text": "adds balanced weighted sampling with Re-roll, restriction-site avoidance, a synthesis-readiness badge, a DNA-input check and a…",
+      "href": "#/codon-opt"
+    },
     {
       "version": "7.42.0",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "Suite launch card and figure polish",
       "text": "replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops…",
       "href": "#/cloning-sim"
-    },
-    {
-      "version": "7.40.1",
-      "date": "2026-12-30",
-      "title": "qPCR replicate Ct boxes",
-      "text": "replace the comma-separated fields with Rep 1, Rep 2, Rep 3 boxes, a + button for more replicates and smart paste of tab, comma or newline…",
-      "href": "#/qpcr"
     }
   ];
-  root.XK.recentTools = ["solution-dilution","boxes"];
+  root.XK.recentTools = ["codon-opt","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
