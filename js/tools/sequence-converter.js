@@ -39,21 +39,14 @@
       // Compact page chrome: the shared header is tightened for this tool only (see the .sc-page rules in app.css).
       setTimeout(() => { const pg = root.closest && root.closest(".page"); if (pg) pg.classList.add("sc-page"); }, 0);
 
-      // Sequence box with a quick-action bar in the label row.
+      // Sequence box; its header row comes from XK.seq.statusEl.
       const taId = "sc-seq-" + ++uid;
       const ta = h("textarea", { id: taId, class: "tk-ta sc-seq", rows: 4, spellcheck: "false", placeholder: "Paste DNA or RNA, FASTA allowed..." });
       ta.value = demo;
       ta.addEventListener("input", () => run());
-      const badge = h("span", { class: "sc-badge", "aria-live": "polite" });
       const pill = (txt, fn, title) => h("button", { type: "button", class: "sc-pill", title, onclick: fn }, txt);
-      const pasteBtn = pill("Paste", () => {
-        if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then((t) => { ta.value = t; run(); }, () => { ta.focus(); });
-        else ta.focus();
-      }, "Paste from the clipboard");
-      const labelBar = h("div", { class: "sc-labelbar" }, [
-        h("label", { for: taId }, "Sequence (DNA or RNA)"), badge,
-        h("span", { class: "sc-quick" }, [pill("Clear", () => { ta.value = ""; run(); }, "Empty the box"), pasteBtn])
-      ]);
+      // The shared sequence header (label, live count, Clear / Paste / Import file) is added by XK.seq.statusEl below.
+      const labelBar = h("label", { for: taId }, "Sequence (DNA or RNA)");
       const status = XK.seq.statusEl({ preset: "coding" });
 
       // Input-strand selector: three icon cards (real radio inputs, so keyboard and the Share link work).
@@ -182,7 +175,6 @@
         const hdr = (ta.value.match(/^>\s*(\S+)/m) || [])[1];
         fastaName = hdr || "xook";
         if (!c.seq) {
-          badge.textContent = "";
           drawComposition(c, null, mode);
           results.appendChild(h("p", { class: "hint" }, "Paste a DNA or RNA sequence to see the conversions."));
           return;
@@ -190,7 +182,6 @@
         const r = C.convert(c.seq, { alphabet: c.kind, strand: mode });
         const s = r.stats;
         const unit = r.alphabet === "RNA" ? "nt" : "bp";
-        badge.textContent = s.length + " " + unit + " \u00b7 GC " + s.gc.toFixed(1) + "%";
         drawDiagram(c, r, mode);
         drawComposition(c, r, mode);
         const revToggle = h("button", { type: "button", class: "sc-pill sc-toggle", "aria-pressed": String(revMode === "cdna"), title: "Show the first-strand cDNA (reverse complement of the mRNA) instead of the plain reverse", onclick: (e) => { e.stopPropagation(); revMode = revMode === "cdna" ? "rev" : "cdna"; run(); } }, "cDNA 5\u2032\u21923\u2032");

@@ -239,7 +239,6 @@
     const info = h("span", { class: "sq-info", "aria-live": "polite" });
     const annotateBtn = h("button", { type: "button", class: "sq-btn", disabled: "", title: "Drag across bases in the track (or select text in the box), then add a labelled bar" }, "+ Annotate selection");
     const autoBtn = h("button", { type: "button", class: "sq-btn sq-toggle", "aria-pressed": "true", title: "Show or hide automatic tags" }, "Auto-tags");
-    const clearBtn = h("button", { type: "button", class: "sq-btn sq-clear", title: "Empty the box" }, "Clear");
     const seg = h("div", { class: "sq-seg", role: "group", "aria-label": "Grouping" });
     const segBtns = [[0, "Raw"], [3, "3-mer"], [10, "10-mer"]].map(([k, t]) => {
       const b = h("button", { type: "button", class: "sq-seg-btn", "aria-pressed": "false", "data-g": String(k) }, t);
@@ -249,7 +248,7 @@
     });
     if (!preset) autoBtn.hidden = true;
     // Both rows are equal-width grids so their edges line up with the textarea above and the import button below.
-    const foot = h("div", { class: "sq-foot" }, h("div", { class: "sq-foot-l" }, annotateBtn, autoBtn, clearBtn), seg, info);
+    const foot = h("div", { class: "sq-foot" }, h("div", { class: "sq-foot-l" }, annotateBtn, autoBtn), seg, info);
     const box = h("div", { class: "sq no-print", hidden: "" }, scroll, foot, store, probe);
     ta.parentNode.insertBefore(box, (opts.after && opts.after.parentNode === ta.parentNode ? opts.after.nextSibling : ta.nextSibling));
 
@@ -493,13 +492,6 @@
       commit(); render();
     });
     autoBtn.addEventListener("click", () => { state.auto = !state.auto; commit(); render(); });
-    clearBtn.addEventListener("click", () => {
-      ta.value = "";
-      ta.dispatchEvent(new Event("input", { bubbles: true }));
-      ta.dispatchEvent(new Event("change", { bubbles: true }));
-      sel = null;
-      ta.focus();
-    });
     // Raw box -> viewer: the box selection is mapped back to cleaned coordinates, highlighted and revealed.
     ["select", "keyup", "mouseup", "click", "touchend"].forEach((ev) => ta.addEventListener(ev, () => {
       if (dragging) return;
