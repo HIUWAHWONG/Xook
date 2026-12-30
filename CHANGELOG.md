@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.40.3 (2026-12-30)
+
+- [Protein assay &amp; Western loading](#/protein-wb) now shows the full Conc (µg/µL) grid header, Title Case unit headings in the result table, and wrapped summary and equation text so nothing clips at the right edge.
+
 ## 7.40.2 (2026-12-30)
 
 * Molecular weight: single-row Formula input and hairline preset pills with an active state.
