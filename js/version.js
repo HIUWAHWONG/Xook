@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.40.2";
+  root.XK.version = "7.40.3";
   root.XK.updates = [
+    {
+      "version": "7.40.3",
+      "date": "2026-12-30",
+      "title": "Suite launch card and figure polish",
+      "text": "replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops…",
+      "href": "#/cloning-sim"
+    },
     {
       "version": "7.40.1",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "DNA ligation",
       "text": "now draws the vector and insert to scale in bp with the assembled total; the same construct bar appears in Gibson primers and the in-silico…",
       "href": "#/ligation"
-    },
-    {
-      "version": "7.37.0",
-      "date": "2026-12-29",
-      "title": "Solve-for lock",
-      "text": "puts a small target icon beside each variable of the stock dilution, molarity and centrifuge cards, so the unknown is chosen in the same…",
-      "href": "#/centrifuge"
     }
   ];
-  root.XK.recentTools = ["qpcr"];
+  root.XK.recentTools = ["cloning-sim"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -14,6 +14,14 @@
 
   const BLUE = "#2b6cb0", RED = "#d9534f", GREEN = "#2e9e6b", AMBER = "#d98a1f";
   const svg = (w, h, body) => '<svg viewBox="0 0 ' + w + " " + h + '" width="100%" role="presentation" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="10" fill="currentColor">' + body + "</svg>";
+  // Publication-style schematics (cloning figures): one palette, rounded shapes, no overlapping text. Frame comes from .gt-svg / .wb-diagram.
+  const PUB = { blue: "#2563EB", teal: "#0D9488", amber: "#D97706", slate: "#334155", muted: "#64748B", blueTint: "#DBEAFE", amberTint: "#FEF3C7", tealTint: "#CCFBF1", line: "#CBD5E1" };
+  const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
+  const pubSvg = (w, h, label, body) => '<svg viewBox="0 0 ' + w + " " + h + '" width="100%" role="img" aria-label="' + label + '" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" fill="' + PUB.slate + '" style="font-variant-numeric:tabular-nums;max-width:560px">' + body + "</svg>";
+  const pT = (x, y, str, o) => { o = o || {}; return '<text x="' + x + '" y="' + y + '"' + (o.a ? ' text-anchor="' + o.a + '"' : "") + (o.b ? ' font-weight="600"' : "") + (o.c ? ' fill="' + o.c + '"' : "") + (o.s ? ' font-size="' + o.s + '"' : "") + (o.m ? ' font-family="' + MONO + '"' : "") + ">" + str + "</text>"; };
+  /** One strand of base letters: cells of 24 px starting at x0, mono, centred on baseline y. */
+  const letters = (x0, y, str, col) => str.split("").map((c, i) => pT(x0 + 12 + i * 24, y, c, { a: "middle", m: 1, s: 12, c: col || PUB.slate, b: 1 })).join("");
+
   const dots = (cx, cy, rx, ry, n, col, seed) => {
     let out = "", a = seed || 7;
     const rnd = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
@@ -522,37 +530,66 @@
   const visible = (sel) => () => Array.from(document.querySelectorAll(sel)).find((n) => n.offsetParent !== null) || null;
   const openDetails = (sel) => () => { const d = document.querySelector(sel); if (d && d.tagName === "DETAILS") d.open = true; };
 
-  const digestSvg = svg(320, 190,
-    '<text x="6" y="12" font-weight="600">Sticky ends: EcoRI (G^AATTC)</text>' +
-    '<path d="M10 28H100M10 40H100" stroke="currentColor" stroke-width="2"/><path d="M104 28H212M104 40H212" stroke="currentColor" stroke-width="2" transform="translate(8 0)"/>' +
-    '<path d="M100 22V34M110 34V46" stroke="' + RED + '" stroke-width="1.8"/><text x="214" y="36" fill="' + RED + '">4-nt 5&#8242; overhang AATT</text>' +
-    '<text x="6" y="66" font-weight="600">Blunt ends: EcoRV (GAT^ATC)</text>' +
-    '<path d="M10 82H100M10 94H100" stroke="currentColor" stroke-width="2"/><path d="M112 82H212M112 94H212" stroke="currentColor" stroke-width="2"/>' +
-    '<path d="M106 76V100" stroke="' + RED + '" stroke-width="1.8"/><text x="214" y="92" fill="' + RED + '">flat cut, no overhang</text>' +
-    '<text x="6" y="122" font-weight="600">Virtual gel (small fragments run farthest)</text>' +
-    '<rect x="10" y="130" width="300" height="56" fill="none" stroke="currentColor" opacity=".35"/>' +
-    '<rect x="30" y="138" width="22" height="3" fill="' + BLUE + '"/><rect x="30" y="152" width="22" height="3" fill="' + BLUE + '"/><rect x="30" y="168" width="22" height="3" fill="' + BLUE + '"/><text x="22" y="184" font-size="8">ladder</text>' +
-    '<rect x="100" y="146" width="22" height="3" fill="' + GREEN + '"/><rect x="100" y="172" width="22" height="3" fill="' + GREEN + '"/><text x="92" y="184" font-size="8">empty</text>' +
-    '<rect x="170" y="140" width="22" height="3" fill="' + AMBER + '"/><rect x="170" y="160" width="22" height="3" fill="' + AMBER + '"/><text x="162" y="184" font-size="8">clone</text>' +
-    '<text x="214" y="150" font-size="9" opacity=".8">distance follows log(size)</text>');
-  const primerSvg = svg(320, 150,
-    '<path d="M10 50H310M10 62H310" stroke="currentColor" stroke-width="2" opacity=".7"/><text x="10" y="44" font-size="9" opacity=".7">template 5&#8242;&rarr;3&#8242;</text>' +
-    '<path d="M30 30H130L138 36L130 42H30Z" fill="' + BLUE + '" opacity=".85" transform="translate(0 -4)"/><text x="30" y="22" fill="' + BLUE + '">forward primer</text>' +
-    '<path d="M290 82H190L182 76L190 70H290Z" fill="' + RED + '" opacity=".85" transform="translate(0 4)"/><text x="220" y="100" fill="' + RED + '">reverse primer</text>' +
-    '<path d="M30 112H290" stroke="currentColor" opacity=".4"/><text x="110" y="126">amplicon (product size)</text>' +
-    '<rect x="8" y="30" width="28" height="12" fill="' + AMBER + '" opacity=".75" transform="translate(0 -4)"/><text x="6" y="144" fill="' + AMBER + '">5&#8242; tail = homology to the neighbour</text>');
-  const overlapSvg = svg(320, 130,
-    '<rect x="10" y="20" width="110" height="14" fill="' + BLUE + '" opacity=".8"/><text x="14" y="16">vector end (upstream)</text>' +
-    '<rect x="96" y="44" width="150" height="14" fill="' + GREEN + '" opacity=".8"/><text x="100" y="70">insert (PCR product)</text>' +
-    '<rect x="222" y="20" width="88" height="14" fill="' + BLUE + '" opacity=".5"/><text x="226" y="16">vector end (downstream)</text>' +
-    '<rect x="96" y="20" width="24" height="14" fill="' + AMBER + '"/><rect x="222" y="20" width="24" height="14" fill="' + AMBER + '"/>' +
-    '<path d="M96 36V44M120 36V44M222 36V44M246 36V44" stroke="' + AMBER + '"/><text x="10" y="94" fill="' + AMBER + '">Amber = the 15&ndash;40 bp homology the primer 5&#8242; tails add.</text>' +
-    '<text x="10" y="110" opacity=".8">The enzyme mix chews back, anneals the overlaps, fills gaps and seals nicks.</text>');
-  const plasmidSvg = svg(320, 150,
-    '<circle cx="80" cy="76" r="48" fill="none" stroke="#c9ccd1" stroke-width="8"/>' +
-    '<path d="M80 28A48 48 0 0 1 128 76" fill="none" stroke="' + GREEN + '" stroke-width="10"/><path d="M80 20V36M44 42l8 8" stroke="' + RED + '" stroke-width="2"/>' +
-    '<text x="84" y="16" fill="' + RED + '" font-size="9">EcoRI 1</text><text x="132" y="80" fill="' + GREEN + '" font-size="9">feature</text><text x="60" y="80" font-size="9">construct</text>' +
-    '<text x="150" y="40" font-weight="600">Reading the map</text><text x="150" y="58" font-size="9">Ticks inside the ring: base coordinates</text><text x="150" y="72" font-size="9">Red ticks: enzyme cut positions</text><text x="150" y="86" font-size="9">Black ticks: insert junctions (J1, J2)</text><text x="150" y="100" font-size="9">Green outer arc: reading frame (ORF)</text><text x="150" y="114" font-size="9">Linear view: same coordinates, flat</text>');
+  const digestSvg = (() => {
+    const x0 = 196;   // first base of the 6-nt site; every base is a 24 px cell
+    const duplex = (y, topL, botL, hi) =>
+      '<rect x="24" y="' + y + '" width="472" height="18" rx="3" fill="' + PUB.blueTint + '" stroke="' + PUB.blue + '" stroke-width="1"/>' +
+      '<rect x="24" y="' + (y + 26) + '" width="472" height="18" rx="3" fill="' + PUB.blueTint + '" stroke="' + PUB.blue + '" stroke-width="1"/>' +
+      (hi ? '<rect x="' + hi[0] + '" y="' + (y + 1) + '" width="' + hi[1] + '" height="16" rx="2" fill="' + PUB.amberTint + '"/><rect x="' + hi[0] + '" y="' + (y + 27) + '" width="' + hi[1] + '" height="16" rx="2" fill="' + PUB.amberTint + '"/>' : "") +
+      letters(x0, y + 14, topL) + letters(x0, y + 40, botL) +
+      pT(32, y + 14, "5&#8242;", { s: 10, c: PUB.muted }) + pT(32, y + 40, "3&#8242;", { s: 10, c: PUB.muted }) +
+      pT(488, y + 14, "3&#8242;", { s: 10, c: PUB.muted, a: "end" }) + pT(488, y + 40, "5&#8242;", { s: 10, c: PUB.muted, a: "end" });
+    const cut = (x, y1, y2) => '<path d="M' + x + " " + y1 + "V" + y2 + '" stroke="' + PUB.amber + '" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"/>';
+    return pubSvg(520, 348, "Sticky ends left by EcoRI, blunt ends left by EcoRV and a virtual agarose gel",
+      pT(24, 18, "A  Sticky ends: EcoRI (G&#8203;^AATTC)", { b: 1, s: 12 }) +
+      duplex(30, "GAATTC", "CTTAAG", [x0 + 24, 96]) + cut(x0 + 24, 24, 62) + cut(x0 + 120, 62, 98) +
+      '<path d="M' + (x0 + 24) + " 108V114H" + (x0 + 120) + 'V108" fill="none" stroke="' + PUB.amber + '" stroke-width="1.4" stroke-linejoin="round"/>' +
+      pT(x0 + 72, 128, "4-nt 5&#8242; overhang (AATT)", { a: "middle", c: PUB.amber, b: 1 }) +
+      pT(24, 160, "B  Blunt ends: EcoRV (GAT^ATC)", { b: 1, s: 12 }) +
+      duplex(170, "GATATC", "CTATAG") + cut(x0 + 72, 164, 222) +
+      pT(x0 + 72, 238, "flat cut, no overhang", { a: "middle", c: PUB.teal, b: 1 }) +
+      pT(24, 258, "C  Virtual gel (small fragments run farthest)", { b: 1, s: 12 }) +
+      '<rect x="24" y="266" width="472" height="72" rx="8" fill="#F1F5F9" stroke="' + PUB.line + '"/>' +
+      [["ladder", 70, PUB.muted, [278, 292, 306, 318]], ["empty vector", 200, PUB.teal, [286, 312]], ["clone", 330, PUB.blue, [281, 306]]].map((l) =>
+        '<rect x="' + (l[1] - 20) + '" y="269" width="40" height="3" rx="1.5" fill="' + PUB.line + '"/>' +
+        l[3].map((y, i) => '<rect x="' + (l[1] - 16) + '" y="' + y + '" width="32" height="4" rx="2" fill="' + (l[0] === "clone" && i === 0 ? PUB.amber : l[2]) + '"/>').join("") +
+        pT(l[1], 333, l[0], { a: "middle", s: 9.5, c: PUB.muted })).join("") +
+      pT(484, 288, "distance follows log(size)", { a: "end", s: 9.5, c: PUB.muted }));
+  })();
+  const primerSvg = pubSvg(520, 196, "Forward and reverse primers annealed to a template, with the amplicon spanning both 5 prime ends",
+    '<rect x="30" y="64" width="460" height="12" rx="3" fill="' + PUB.line + '"/><rect x="30" y="82" width="460" height="12" rx="3" fill="' + PUB.line + '"/>' +
+    pT(30, 56, "template, 5&#8242;&#8594;3&#8242;", { s: 10, c: PUB.muted }) +
+    '<rect x="50" y="36" width="26" height="12" rx="3" fill="' + PUB.amber + '"/><path d="M80 36H190L202 42L190 48H80Z" fill="' + PUB.blue + '"/>' +
+    pT(50, 28, "forward primer", { c: PUB.blue, b: 1 }) + pT(50, 188, "5&#8242; tail (amber) = homology to the neighbour", { c: PUB.amber, s: 10.5 }) +
+    '<rect x="444" y="110" width="26" height="12" rx="3" fill="' + PUB.amber + '"/><path d="M440 110H330L318 116L330 122H440Z" fill="' + PUB.teal + '"/>' +
+    pT(470, 138, "reverse primer", { c: PUB.teal, b: 1, a: "end" }) +
+    '<path d="M50 160H470M50 154V166M470 154V166" stroke="' + PUB.slate + '" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+    pT(260, 152, "amplicon (product size)", { a: "middle", c: PUB.slate, b: 1 }));
+  const overlapSvg = pubSvg(520, 176, "Vector ends and an insert joined through amber homology overlaps",
+    '<rect x="24" y="44" width="170" height="16" rx="3" fill="' + PUB.blue + '"/><rect x="326" y="44" width="170" height="16" rx="3" fill="' + PUB.blue + '" fill-opacity=".6"/>' +
+    '<rect x="150" y="84" width="220" height="16" rx="3" fill="' + PUB.teal + '"/>' +
+    '<rect x="150" y="44" width="44" height="16" rx="3" fill="' + PUB.amber + '"/><rect x="326" y="44" width="44" height="16" rx="3" fill="' + PUB.amber + '"/>' +
+    '<path d="M150 62V82M194 62V82M326 62V82M370 62V82" stroke="' + PUB.amber + '" stroke-width="1.2" stroke-dasharray="3 3"/>' +
+    pT(24, 36, "vector end (upstream)", { c: PUB.blue, b: 1 }) + pT(496, 36, "vector end (downstream)", { c: PUB.blue, b: 1, a: "end" }) +
+    pT(260, 120, "insert (PCR product)", { c: PUB.teal, b: 1, a: "middle" }) +
+    pT(24, 150, "Amber = the 15&ndash;40 bp homology that the primer 5&#8242; tails add.", { c: PUB.amber, s: 10.5 }) +
+    pT(24, 166, "The enzyme mix chews back, anneals the overlaps, fills gaps and seals nicks.", { c: PUB.muted, s: 10.5 }));
+  const plasmidSvg = (() => {
+    const cx = 120, cy = 116, R = 62, pt = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return f1(cx + (r || R) * Math.cos(a)) + " " + f1(cy + (r || R) * Math.sin(a)); };
+    const arc = (a, b) => "M" + pt(a) + "A" + R + " " + R + " 0 " + (b - a > 180 ? 1 : 0) + " 1 " + pt(b);
+    const tick = (deg) => '<path d="M' + pt(deg, R - 12) + "L" + pt(deg, R + 12) + '" stroke="' + PUB.slate + '" stroke-width="1.6" stroke-linecap="round"/>';
+    return pubSvg(520, 232, "Circular plasmid map with an ORF arc, an enzyme cut tick and insert junction ticks",
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + PUB.line + '" stroke-width="9"/>' +
+      '<path d="' + arc(20, 130) + '" fill="none" stroke="' + PUB.teal + '" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M' + pt(0, R - 12) + "L" + pt(0, R + 16) + '" stroke="' + PUB.amber + '" stroke-width="2" stroke-dasharray="3 2" stroke-linecap="round"/>' + tick(20) + tick(130) +
+      pT(cx + 10, cy - R - 22, "EcoRI 1", { c: PUB.amber, b: 1 }) + pT(cx, cy + 4, "construct", { a: "middle", b: 1 }) +
+      pT(250, 52, "Reading the map", { b: 1, s: 12 }) +
+      '<rect x="250" y="68" width="12" height="4" rx="2" fill="' + PUB.slate + '"/>' + pT(272, 74, "Ticks inside the ring: base coordinates") +
+      '<rect x="250" y="92" width="12" height="4" rx="2" fill="' + PUB.amber + '"/>' + pT(272, 98, "Amber ticks: enzyme cut positions") +
+      '<rect x="250" y="116" width="12" height="4" rx="2" fill="' + PUB.slate + '"/>' + pT(272, 122, "Dark ticks: insert junctions (J1, J2)") +
+      '<rect x="250" y="140" width="12" height="4" rx="2" fill="' + PUB.teal + '"/>' + pT(272, 146, "Teal outer arc: reading frame (ORF)") +
+      '<rect x="250" y="164" width="12" height="4" rx="2" fill="' + PUB.line + '"/>' + pT(272, 170, "Linear view: same coordinates, flat"));
+  })();
 
   const CLONING_MANUAL = [
     { id: "cl-workflow", title: "Cloning rehearsal in five steps",

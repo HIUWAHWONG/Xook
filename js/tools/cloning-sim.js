@@ -99,7 +99,7 @@
         }
         const raw = modeSel.value === "seamless" ? vecLin.value : vecCirc.value;
         return { name: nameIn.value || "vector", seq: XK.seqClean(raw, { alphabet: "ACGT" }).seq, circular: modeSel.value !== "seamless", features: [] };
-      });
+      }, null, "cloning-sim");
 
       function download(name, text, type) {
         const url = URL.createObjectURL(new Blob([text], { type: type || "text/plain" }));
