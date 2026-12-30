@@ -36,7 +36,6 @@
       const rField = textArea({ label: "Reverse primer (optional)", rows: 2, value: st.r,
         onChange: () => { st.r = rField.value(); store.touch(); run(); } });
 
-      [fField, rField].forEach((f) => XK.seqTrack.mountWhenReady(f.el.querySelector("textarea"), { preset: "primer" }));
       root.appendChild(h("div", { class: "tool-grid" },
         h("section", { class: "card inputs" }, h("h2", { class: "card-title" }, "Primers"), fField.el, rField.el,
           h("p", { class: "fig-hint" }, "Written 5'→3', as you would order them.")),

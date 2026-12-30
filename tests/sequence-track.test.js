@@ -97,9 +97,15 @@ test("lanes: overlapping labels get separate lanes, distant ones share", () => {
   assert.deepStrictEqual(items.map((i) => i.lane), [0, 1, 0]);
 });
 
-test("every sequence tool mounts a track; no placeholder or brand text slips in", () => {
+test("suite-only: only the sgRNA finder mounts the track; simple sequence tools stay light", () => {
   const wired = { "js/tools/oligo.js": "primer", "js/tools/restriction.js": "digest", "js/tools/crispr.js": "crispr", "js/tools/codon-opt.js": "coding", "js/tools/sequence-converter.js": "coding" };
   for (const [f, p] of Object.entries(wired)) assert.match(read(f), new RegExp('statusEl\\(\\{[^)]*preset: "' + p + '"'), f);
-  for (const f of ["js/tools/protein-mw.js", "js/tools/dimer.js", "js/tools/cloning-sim.js"]) assert.match(read(f), /seqTrack\.mountWhenReady/, f);
-  assert.match(read("js/lib/seq.js"), /XK\.seqTrack\.mount/);
+  assert.match(read("js/tools/crispr.js"), /statusEl\(\{[^)]*track: true/);
+  const tools = fs.readdirSync(path.join(__dirname, "..", "js/tools"));
+  for (const f of tools) {
+    const src = read("js/tools/" + f);
+    if (f === "crispr.js") continue;
+    assert.ok(!/seqTrack|track: true/.test(src), f + " must not mount the sequence track");
+  }
+  assert.match(read("js/lib/seq.js"), /t\.track === true && XK\.seqTrack/);
 });

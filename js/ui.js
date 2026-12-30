@@ -356,7 +356,7 @@
       r.rows.forEach(([k, v]) => lines.push(k + ": " + (v instanceof Node ? v.textContent : v)));
     }
     if (r.table) {
-      el.appendChild(h("div", { class: "table-wrap" }, h("table", null,
+      el.appendChild(h("div", { class: "table-wrap" + (r.table.titleHead ? " th-title" : "") }, h("table", null,
         h("thead", null, h("tr", null, r.table.head.map((c) => h("th", null, c)))),
         h("tbody", null, r.table.rows.map((row) => h("tr", null, row.map((c) => h("td", null, c))))))));
       // A head or body cell may be an element (a unit that must keep its own case, say), and
