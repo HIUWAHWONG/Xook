@@ -80,8 +80,8 @@
 
       function flash(btn, txt) { const o = btn.dataset.l || btn.textContent; btn.dataset.l = o; btn.textContent = txt; btn.classList.add("ok"); setTimeout(() => { btn.textContent = o; btn.classList.remove("ok"); }, 1200); }
       function copy(text, btn) {
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => flash(btn, "Copied"), () => {});
-        else flash(btn, "Copied");
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => flash(btn, "Copied!"), () => {});
+        else flash(btn, "Copied!");
       }
       function select(key, from) {
         activeKey = key;
@@ -89,14 +89,12 @@
         diagram.querySelectorAll("[data-key]").forEach((el) => el.classList.toggle("sc-on", el.dataset.key === key));
         if (from === "svg") { const el = results.querySelector('.sc-card[data-key="' + key + '"]'); if (el) { if (el.scrollIntoView) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); el.focus({ preventScroll: true }); } }
       }
-      let fastaName = "sequence";
       function card(key, title, dir, text, note, extra, fkey) {
-        const copyBtn = h("button", { type: "button", class: "sc-pill", onclick: (e) => { e.stopPropagation(); copy(text, copyBtn); } }, "Copy");
-        const faBtn = h("button", { type: "button", class: "sc-pill", title: "Copy as FASTA", onclick: (e) => { e.stopPropagation(); copy(C.fasta(fastaName + "_" + (fkey || key), text), faBtn); } }, "FASTA");
+        const copyBtn = h("button", { type: "button", class: "sc-pill", title: "Copy sequence", onclick: (e) => { e.stopPropagation(); copy(text, copyBtn); } }, "Copy");
         const unit = /U/.test(text) && !/T/.test(text) ? "nt" : "bp";
         const protein = key.indexOf("aa") === 0;
         const el = h("div", { class: "sc-card", "data-key": key, tabindex: "-1" }, [
-          h("div", { class: "sc-card-h" }, [h("span", {}, [h("b", {}, title), " ", h("span", { class: "hint" }, dir)]), h("span", { class: "sc-quick" }, (extra ? [extra] : []).concat(text ? [copyBtn, faBtn] : []))]),
+          h("div", { class: "sc-card-h" }, [h("span", {}, [h("b", {}, title), " ", h("span", { class: "hint" }, dir)]), h("span", { class: "sc-quick" }, (extra ? [extra] : []).concat(text ? [copyBtn] : []))]),
           h("div", { class: "tk-out sc-seqout" }, text || "-"),
           h("div", { class: "hint sc-meta" }, (text ? (protein ? text.length + " aa" : text.length + " " + unit + " \u00b7 GC " + (C.stats(C.clean(text).seq).gc || 0).toFixed(1) + "%") + (note ? " \u00b7 " : "") : "") + (note || ""))
         ]);
@@ -153,7 +151,7 @@
         );
         const send = h("button", { type: "button", class: "btn btn-arrow sc-send", disabled: !c || !c.seq, title: "Open the coding strand in the Plasmid Editor Workbench", onclick: () => {
           const seq = C.codingStrand(c.seq, mode);
-          if (XK.sendTo) XK.sendTo("plasmid-editor", { kind: "plasmid-construct", name: (fastaName || "sequence").slice(0, 60), seq, circular: false, features: [] });
+          if (XK.sendTo) XK.sendTo("plasmid-editor", { kind: "plasmid-construct", name: ((ta.value.match(/^>\s*(\S+)/m) || [])[1] || "sequence").slice(0, 60), seq, circular: false, features: [] });
           else location.hash = "#/plasmid-editor";
         } }, "Send to Plasmid Editor");
         wrap.append(send);
@@ -172,8 +170,6 @@
         if (c.removed) alerts.push({ level: "info", text: c.removed + " character" + (c.removed === 1 ? "" : "s") + " that are not nucleotide codes were removed." });
         if (c.headers > 1) alerts.push(c.headers + " FASTA headers were ignored and the records run together: convert one sequence at a time.");
         const a = XK.benchAlerts(alerts); if (a) alertsEl.appendChild(a);
-        const hdr = (ta.value.match(/^>\s*(\S+)/m) || [])[1];
-        fastaName = hdr || "xook";
         if (!c.seq) {
           drawComposition(c, null, mode);
           results.appendChild(h("p", { class: "hint" }, "Paste a DNA or RNA sequence to see the conversions."));

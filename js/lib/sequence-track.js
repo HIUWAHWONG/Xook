@@ -107,23 +107,36 @@
     } else if (preset === "crispr") {
       const cas12 = opts.nuclease === "cas12a";
       const spLen = cas12 ? 23 : 20, pamLen = cas12 ? 4 : 3;
-      const hits = [];
-      for (let i = 0; i + pamLen <= n; i++) {
-        const w = seq.slice(i, i + pamLen);
-        if (!cas12) {
-          if (w[1] === "G" && w[2] === "G" && i >= spLen) hits.push({ i, rev: false, pam: [i, i + 3], sp: [i - 20, i], cut: i - 3 });
-          if (w[0] === "C" && w[1] === "C" && i + 3 + spLen <= n) hits.push({ i, rev: true, pam: [i, i + 3], sp: [i + 3, i + 23], cut: i + 6 });
-        } else {
-          if (w.slice(0, 3) === "TTT" && w[3] !== "T" && i + 4 + spLen <= n) hits.push({ i, rev: false, pam: [i, i + 4], sp: [i + 4, i + 27], cut: -1 });
-          if (w[0] !== "A" && w.slice(1) === "AAA" && i >= spLen) hits.push({ i, rev: true, pam: [i, i + 4], sp: [i - 23, i], cut: -1 });
+      let hits = [];
+      if (Array.isArray(opts.sites)) {
+        // Sites handed in by the tool (its ranked table), so the track and the table list the same guides.
+        const L = spLen + pamLen;
+        opts.sites.forEach((x) => {
+          const i = x.pos - 1, rev = x.strand === "-";
+          if (i < 0 || i + L > n) return;
+          if (!cas12) hits.push(rev ? { i, rev, pam: [i, i + 3], sp: [i + 3, i + 23], cut: i + 6 } : { i, rev, pam: [i + 20, i + 23], sp: [i, i + 20], cut: i + 17 });
+          else hits.push(rev ? { i, rev, pam: [i + 23, i + 27], sp: [i, i + 23], cut: -1 } : { i, rev, pam: [i, i + 4], sp: [i + 4, i + 27], cut: -1 });
+        });
+      } else {
+        for (let i = 0; i + pamLen <= n; i++) {
+          const w = seq.slice(i, i + pamLen);
+          if (!cas12) {
+            if (w[1] === "G" && w[2] === "G" && i >= spLen) hits.push({ i, rev: false, pam: [i, i + 3], sp: [i - 20, i], cut: i - 3 });
+            if (w[0] === "C" && w[1] === "C" && i + 3 + spLen <= n) hits.push({ i, rev: true, pam: [i, i + 3], sp: [i + 3, i + 23], cut: i + 6 });
+          } else {
+            if (w.slice(0, 3) === "TTT" && w[3] !== "T" && i + 4 + spLen <= n) hits.push({ i, rev: false, pam: [i, i + 4], sp: [i + 4, i + 27], cut: -1 });
+            if (w[0] !== "A" && w.slice(1) === "AAA" && i >= spLen) hits.push({ i, rev: true, pam: [i, i + 4], sp: [i - 23, i], cut: -1 });
+          }
         }
+        hits.sort((a, b) => a.pam[0] - b.pam[0]);
       }
-      hits.sort((a, b) => a.pam[0] - b.pam[0]);
       const max = opts.maxGuides || 12;
       hits.slice(0, max).forEach((h) => {
         const sign = h.rev ? " (\u2212)" : "";
-        tags.push(mkTag(h.sp[0], h.sp[1], "Spacer " + spLen + " nt" + sign, "spacer", { title: "Protospacer, " + spLen + " nt next to the PAM" + (h.rev ? " on the reverse strand" : "") }));
-        tags.push(mkTag(h.pam[0], h.pam[1], "PAM " + (cas12 ? "TTTV" : "NGG") + sign, "pam", h.cut >= 0 ? { cuts: [{ b: h.cut, strand: "top" }], title: "PAM; the double-strand break falls 3 nt from the PAM, inside the spacer" } : { title: "PAM" }));
+        // key = 1-based start of the site window on the top strand + strand, the same pair the guide table uses.
+        const site = { sp: h.sp, pam: h.pam, rev: h.rev, pamFirst: cas12, key: (Math.min(h.sp[0], h.pam[0]) + 1) + ":" + (h.rev ? "-" : "+") };
+        tags.push(mkTag(h.sp[0], h.sp[1], "Spacer " + spLen + " nt" + sign, "spacer", { key: site.key, site, title: "Protospacer, " + spLen + " nt next to the PAM" + (h.rev ? " on the reverse strand" : "") }));
+        tags.push(mkTag(h.pam[0], h.pam[1], "PAM " + (cas12 ? "TTTV" : "NGG") + sign, "pam", Object.assign({ key: site.key, site }, h.cut >= 0 ? { cuts: [{ b: h.cut, strand: "top" }], title: "PAM; the double-strand break falls 3 nt from the PAM, inside the spacer" } : { title: "PAM" })));
       });
       if (hits.length > max) note = "Showing " + max + " of " + hits.length + " PAM sites; select a region to inspect others.";
     } else if (preset === "coding") {
@@ -234,6 +247,7 @@
     let sel = null;           // {s, e} half-open, in cleaned-sequence coordinates
     let editing = -1;         // index into state.a being renamed
     let cw = 0, scheduled = false, writing = false, autoNote = "";
+    let curTags = [], activeKey = null, dragging = false;
 
     let fieldName = labelOf(ta).replace(/\s*\(.*$/, "").trim() + " track";
     // Two boxes on one page (Gibson, cloning) must not share a Share-link key.
@@ -243,7 +257,10 @@
     const scroll = h("div", { class: "sq-scroll", role: "group", "aria-label": "Annotated sequence track" });
     const probe = h("span", { class: "sq-probe", "aria-hidden": "true" }, "AAAAAAAAAAAAAAAAAAAA");
     const info = h("span", { class: "sq-info", "aria-live": "polite" });
-    const annotateBtn = h("button", { type: "button", class: "sq-btn", disabled: "", title: "Drag across bases in the track (or select text in the box), then add a labelled bar" }, "+ Annotate selection");
+    // Hover / click readout bar above the track: coordinates, strand and the oriented guide + PAM.
+    const HINT = "Hover or click a base" + (preset === "crispr" ? ", spacer or PAM" : "") + " to read its position.";
+    const read = h("div", { class: "sq-read", role: "status" }, HINT);
+    const annotateBtn = h("button", { type: "button", class: "sq-btn", disabled: "", title: "Drag across bases in the track, then add a labelled bar" }, "+ Annotate selection");
     const autoBtn = h("button", { type: "button", class: "sq-btn sq-toggle", "aria-pressed": "true", title: "Show or hide automatic tags" }, "Auto-tags");
     const seg = h("div", { class: "sq-seg", role: "group", "aria-label": "Grouping" });
     const segBtns = [[0, "Raw"], [3, "3-mer"], [10, "10-mer"]].map(([k, t]) => {
@@ -255,7 +272,7 @@
     if (!preset) autoBtn.hidden = true;
     // Both rows are equal-width grids so their edges line up with the textarea above and the import button below.
     const foot = h("div", { class: "sq-foot" }, h("div", { class: "sq-foot-l" }, annotateBtn, autoBtn), seg, info);
-    const box = h("div", { class: "sq no-print", hidden: "" }, scroll, foot, store, probe);
+    const box = h("div", { class: "sq no-print", hidden: "" }, read, scroll, foot, store, probe);
     ta.parentNode.insertBefore(box, (opts.after && opts.after.parentNode === ta.parentNode ? opts.after.nextSibling : ta.nextSibling));
 
     function commit() {
@@ -276,36 +293,62 @@
       const d = XK.seq && XK.seq.describe ? XK.seq.describe(ta.value, cleanOpts) : { seq: XK.seqClean(ta.value, cleanOpts).seq };
       return d.seq || "";
     }
-    // Cleaned <-> raw coordinates come from the shared XK.seq.rawIndexMap, cached per text value.
-    let mapFor = null, mapVal = null;
-    function rawMap() {
-      const v = ta.value;
-      if (mapVal !== v || !mapFor) { mapFor = XK.seq.rawIndexMap(v, cleanOpts); mapVal = v; }
-      return mapFor;
+    // One-way flow: the box feeds the track; the track never selects, scrolls or edits the box.
+    function currentSelection() { return sel; }
+    const RC = { A: "T", C: "G", G: "C", T: "A", N: "N" };
+    const revComp = (x) => x.split("").reverse().map((c) => RC[c] || "N").join("");
+    // Readout content for a spacer / PAM site: 1-based span, strand, and the guide + PAM written 5' to 3' on its own strand.
+    function siteNodes(site) {
+      const a = Math.min(site.sp[0], site.pam[0]), b = Math.max(site.sp[1], site.pam[1]);
+      const o = (r) => { const x = seq.slice(r[0], r[1]); return site.rev ? revComp(x) : x; };
+      const sp = h("span", { class: "sq-read-sp" }, o(site.sp)), pam = h("b", { class: "sq-read-pam" }, "[" + o(site.pam) + "]");
+      return [h("b", null, (a + 1) + "\u2013" + b + " bp"), " \u00b7 strand " + (site.rev ? "\u2212" : "+") + " \u00b7 ", h("code", null, "5\u2032-", site.pamFirst ? [pam, " ", sp] : [sp, " ", pam], "-3\u2032")];
     }
-    function textareaSelection() {
-      const a = ta.selectionStart, b = ta.selectionEnd;
-      if (a == null || a === b) return null;
-      return rawMap().toClean(a, b);
+    let pinned = null, hoverSet = [], baseEls = [];
+    function setRead(nodes) {
+      read.textContent = "";
+      (nodes || pinned || [HINT]).forEach((n) => read.appendChild(typeof n === "string" ? document.createTextNode(n) : n));
     }
-    // Select the raw bases of a cleaned span in the textarea, scroll to their line and focus the box.
-    function jumpToRaw(c) {
-      const r = c && rawMap().toRaw(c.s, c.e);
-      if (!r) return;
-      try { ta.focus({ preventScroll: true }); } catch (err) { ta.focus(); }
-      ta.setSelectionRange(r.start, r.end);
-      const before = ta.value.slice(0, r.start);
-      const line = before.split("\n").length - 1;
-      const lh = parseFloat(getComputedStyle(ta).lineHeight) || 18;
-      const top = Math.max(0, line * lh - ta.clientHeight / 2);
-      if (ta.scrollTo) ta.scrollTo({ top, behavior: "smooth" }); else ta.scrollTop = top;
-      if (ta.scrollIntoView) ta.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    function tagNodes(t) {
+      return t.site ? siteNodes(t.site) : [h("b", null, (t.s + 1) + "\u2013" + t.e + (protein ? " aa" : " bp")), " \u00b7 " + (t.name || t.label)];
     }
-    function viewerReveal(c) {
-      const el = scroll.querySelector('.sq-b[data-i="' + c.s + '"]');
-      if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    function setHoverRange(s0, e0) {
+      hoverSet.forEach((el) => el.classList.remove("is-hov"));
+      hoverSet = [];
+      for (let i = s0; i < e0; i++) if (baseEls[i]) { baseEls[i].classList.add("is-hov"); hoverSet.push(baseEls[i]); }
     }
-    function currentSelection() { return sel || textareaSelection(); }
+    // Delegated, rAF-throttled hover: one listener on the track, one text node update per frame.
+    let hoverEv = null, hoverRaf = 0;
+    function applyHover() {
+      hoverRaf = 0;
+      const e = hoverEv; hoverEv = null;
+      if (!e) { setHoverRange(0, 0); setRead(null); return; }
+      const link = e.closest(".is-link[data-t]");
+      if (link) {
+        const t = curTags[+link.dataset.t];
+        if (t) { setHoverRange(t.s, t.e); setRead(tagNodes(t)); return; }
+      }
+      const b = e.closest(".sq-b");
+      if (b) {
+        const i = +b.dataset.i;
+        setHoverRange(i, i + 1);
+        const t = curTags.find((x) => x.site && i >= x.site.sp[0] && i < x.site.sp[1]) || curTags.find((x) => x.site && i >= x.site.pam[0] && i < x.site.pam[1]);
+        setRead([h("b", null, (protein ? "Residue " : "Base ") + (i + 1)), " \u00b7 " + seq[i]].concat(t ? [" \u00b7 in "].concat(tagNodes(t)) : []));
+        return;
+      }
+      setHoverRange(0, 0); setRead(null);
+    }
+    function queueHover(e) {
+      hoverEv = e; if (!hoverRaf) hoverRaf = requestAnimationFrame(applyHover);
+    }
+    scroll.addEventListener("mouseover", (e) => { if (!dragging) queueHover(e.target); });
+    scroll.addEventListener("mouseleave", () => queueHover(null));
+    // The active (clicked or table-picked) site: both its Spacer and PAM bars and labels stay highlighted.
+    function activeKeyNow() { return typeof opts.activeKey === "function" ? opts.activeKey() : activeKey; }
+    function applyActive() {
+      const k = activeKeyNow();
+      scroll.querySelectorAll(".is-link[data-key]").forEach((el) => el.classList.toggle("is-active", k != null && el.dataset.key === String(k)));
+    }
     function syncSelectionUi() {
       const c = currentSelection();
       annotateBtn.disabled = !c;
@@ -356,6 +399,8 @@
       const per = rowLength(bodyW, cw, k);
       const shown = Math.min(seq.length, MAX_SHOWN);
       const tags = allTags();
+      tags.forEach((t, i) => { t.ix = i; });
+      curTags = tags; baseEls = []; pinned = pinned && sel ? pinned : null; hoverSet = [];
       const rows = [];
       for (let r = 0; r * per < shown; r++) rows.push({ start: r * per, end: Math.min(shown, (r + 1) * per) });
       scroll.textContent = "";
@@ -374,7 +419,9 @@
         for (let i = row.start; i < row.end; i++) {
           const ch = seq[i], col = i - row.start;
           const cls = "sq-b" + (protein ? "" : /[GC]/.test(ch) ? " is-gc" : /[ATU]/.test(ch) ? " is-at" : "") + (k && col && col % k === 0 ? " sq-g" : "");
-          bases.appendChild(h("span", { class: cls, "data-i": String(i) }, ch));
+          const be = h("span", { class: cls, "data-i": String(i) }, ch);
+          baseEls[i] = be;
+          bases.appendChild(be);
         }
         // Cut carets sit on the boundary before base b (top strand above the bases, bottom strand below).
         const carets = [];
@@ -399,7 +446,7 @@
         segs.forEach((sg) => {
           const t = sg.t, top = sg.lane * 24;
           const color = t.color || null;
-          const bar = h("i", { class: "sq-bar sq-c-" + t.cls + (t.dashed ? " is-dashed" : "") + (t.active ? " is-active" : ""), style: "left:" + sg.bar0 + "px;width:" + (sg.bar1 - sg.bar0) + "px;top:" + top + "px" + (color ? ";--sq-col:" + color : "") });
+          const bar = h("i", { class: "sq-bar sq-c-" + t.cls + (t.dashed ? " is-dashed" : "") + (t.active ? " is-active" : ""), "data-t": String(t.ix), style: "left:" + sg.bar0 + "px;width:" + (sg.bar1 - sg.bar0) + "px;top:" + top + "px" + (color ? ";--sq-col:" + color : "") });
           if (t.custom === undefined) { bar.classList.add("is-link"); bar.dataset.s = String(t.s); bar.dataset.e = String(t.e); if (t.key !== undefined) bar.dataset.key = String(t.key); bar.title = t.title || t.label; }
           laneBox.appendChild(bar);
           if (!sg.first) return;
@@ -423,7 +470,7 @@
               pill = h("span", { class: "sq-pill is-custom", style: "left:" + left + "px;top:" + (top + 6) + "px;--sq-col:" + color }, lab, x);
             }
           } else {
-            pill = h("span", { class: "sq-pill is-link sq-c-" + t.cls + (t.active ? " is-active" : ""), "data-s": String(t.s), "data-e": String(t.e), "data-key": t.key === undefined ? null : String(t.key), style: "left:" + left + "px;top:" + (top + 6) + "px", title: t.title || t.label }, t.label);
+            pill = h("span", { class: "sq-pill is-link sq-c-" + t.cls + (t.active ? " is-active" : ""), "data-s": String(t.s), "data-e": String(t.e), "data-t": String(t.ix), "data-key": t.key === undefined ? null : String(t.key), style: "left:" + left + "px;top:" + (top + 6) + "px", title: t.title || t.label }, t.label);
           }
           laneBox.appendChild(pill);
         });
@@ -439,7 +486,9 @@
       scroll.appendChild(frag);
       if (seq.length > shown) scroll.appendChild(h("div", { class: "sq-note" }, "Showing the first " + shown.toLocaleString("en-US") + " of " + seq.length.toLocaleString("en-US") + (protein ? " residues." : " bases.")));
       if (autoNote) scroll.appendChild(h("div", { class: "sq-note" }, autoNote));
-      syncSelectionUi();
+      syncSelectionUi(); applyActive();
+      if (activeKeyNow() != null && !pinned) { const t = curTags.find((x) => String(x.key) === String(activeKeyNow()) && x.cls === "spacer"); if (t) pinned = tagNodes(t); }
+      setRead(null);
     }
     function schedule() {
       if (scheduled) return;
@@ -448,7 +497,7 @@
     }
 
     // Drag-select on the bases; a tap then a second tap also selects a range, for touch screens.
-    let anchor = -1, dragging = false, tapped = -1;
+    let anchor = -1, tapped = -1;
     const indexAt = (e) => {
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const b = el && el.closest ? el.closest(".sq-b") : null;
@@ -476,20 +525,23 @@
         tapped = -1;
       } else if (sel.e - sel.s === 1) tapped = anchor; else tapped = -1;
       syncSelectionUi();
-      jumpToRaw(sel);
+      pinned = [h("b", null, (sel.s + 1) + (sel.e - sel.s > 1 ? "\u2013" + sel.e : "") + (protein ? " aa" : " bp")), " \u00b7 selected"];
+      setRead(null);
     };
     // A Spacer / PAM / site bar or label selects its exact span.
     scroll.addEventListener("click", (e) => {
       const t = e.target.closest && e.target.closest(".is-link[data-s]");
       if (!t) return;
       sel = { s: +t.dataset.s, e: +t.dataset.e }; tapped = -1;
-      syncSelectionUi();
-      jumpToRaw(sel);
+      const tg = curTags[+t.dataset.t];
+      pinned = tg ? tagNodes(tg) : null;
+      if (t.dataset.key !== undefined) activeKey = t.dataset.key;
+      syncSelectionUi(); applyActive(); setRead(null);
       if (t.dataset.key !== undefined && typeof opts.onPick === "function") opts.onPick(t.dataset.key);
     });
     scroll.addEventListener("pointerup", endDrag);
     scroll.addEventListener("pointercancel", () => { dragging = false; });
-    box.addEventListener("keydown", (e) => { if (e.key === "Escape" && sel) { sel = null; tapped = -1; syncSelectionUi(); } });
+    box.addEventListener("keydown", (e) => { if (e.key === "Escape" && sel) { sel = null; pinned = null; tapped = -1; syncSelectionUi(); setRead(null); } });
 
     annotateBtn.addEventListener("click", () => {
       const c = currentSelection();
@@ -500,15 +552,6 @@
       commit(); render();
     });
     autoBtn.addEventListener("click", () => { state.auto = !state.auto; commit(); render(); });
-    // Raw box -> viewer: the box selection is mapped back to cleaned coordinates, highlighted and revealed.
-    ["select", "keyup", "mouseup", "click", "touchend"].forEach((ev) => ta.addEventListener(ev, () => {
-      if (dragging) return;
-      const c = textareaSelection();
-      if (c && sel && sel.s === c.s && sel.e === c.e) return;
-      sel = null; syncSelectionUi();
-      if (c) viewerReveal(c);
-    }));
-
     // Paste: one FASTA header is dropped on the way in (native undo is kept by using the editing command).
     ta.addEventListener("paste", (e) => {
       const text = e.clipboardData && e.clipboardData.getData("text");
@@ -525,6 +568,7 @@
     const minH = ta.offsetHeight || 0;
     function resize() {
       if (!ta.isConnected || !ta.offsetParent) return;
+      if (ta.classList.contains("seq-compact")) { ta.style.height = ""; return; }
       ta.style.height = "auto";
       const want = Math.min(Math.max(ta.scrollHeight + 2, ta.offsetHeight), 280);
       ta.style.height = Math.max(want, minH) + "px";
@@ -542,7 +586,14 @@
       new ResizeObserver(() => { const w = scroll.clientWidth; if (w && Math.abs(w - lastW) > 1) { lastW = w; schedule(); } }).observe(box);
     }
     ta.dataset.seqTrack = preset || "plain";
-    const ctrl = { refresh: schedule, select(a, b) { sel = { s: a, e: b }; tapped = -1; syncSelectionUi(); jumpToRaw(sel); }, field: store, getState: () => state, autoTags: () => allTags(), setGroup: (k) => { state.g = k; commit(); render(); } };
+    const ctrl = { refresh: schedule, select(a, b) { sel = { s: a, e: b }; tapped = -1; syncSelectionUi(); },
+      // The tool changed its own active site (a table row was picked): mirror it in the track and the readout.
+      markActive() {
+        const k = activeKeyNow();
+        const t = k == null ? null : curTags.find((x) => String(x.key) === String(k) && x.cls === "spacer") || curTags.find((x) => String(x.key) === String(k));
+        sel = t ? { s: t.s, e: t.e } : null; pinned = t ? tagNodes(t) : null; tapped = -1;
+        syncSelectionUi(); applyActive(); setRead(null);
+      }, field: store, getState: () => state, autoTags: () => allTags(), setGroup: (k) => { state.g = k; commit(); render(); } };
     ta._sqTrack = ctrl;
     // Fonts load after the first paint on some devices; measure again once they have.
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { cw = 0; schedule(); });

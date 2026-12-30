@@ -14,7 +14,6 @@
     summary: "Scan DNA for SpCas9 (5'-NGG) or Cas12a (5'-TTTV) guide targets on both strands, with GC%, on-target and mismatch scores and cloning oligos.",
     keywords: "crispr cas9 cas12a sgrna grna pam ngg tttv guide design knockout cloning oligo bbsi bsmbi off-target mismatch",
     render(root) {
-      const T = XK.ui.theme();
       const seqBox = h("textarea", {
         class: "tk-ta cr-seq",
         placeholder: "Paste target exon DNA sequence (FASTA supported)...",
@@ -28,8 +27,24 @@
         h("option", { value: "BbsI" }, "BbsI (e.g. pX330-style vectors)"), h("option", { value: "BsmBI" }, "BsmBI (e.g. lentiviral U6 vectors)"));
       const outDiv = h("div", { class: "cr-results" });
       const oligoDiv = h("div", { class: "cr-oligos" });
-      const seqStatus = XK.seq.statusEl({ preset: "crispr", track: true, autoOptions: () => ({ nuclease: nucSel.value }) });
       let hits = [], sel = 0, seqText = "";
+      const keyOf = (x) => x.pos + ":" + x.strand;
+      const rowEls = new Map();
+      // Track -> table: a Spacer / PAM click on the map picks that guide's row and scrolls it into view.
+      const pick = (key, scroll) => {
+        const i = hits.findIndex((x, n) => n < 25 && keyOf(x) === String(key));
+        if (i < 0) return;
+        sel = i;
+        rowEls.forEach((tr, n) => tr.classList.toggle("is-sel", n === i));
+        const tr = rowEls.get(i);
+        if (tr && scroll) tr.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        drawOligos();
+      };
+      // The map lists the same top-ranked guides as the table (alphabet ACGT keeps both on identical coordinates).
+      const seqStatus = XK.seq.statusEl({ preset: "crispr", track: true, alphabet: "ACGT",
+        autoOptions: () => ({ nuclease: nucSel.value, sites: hits.slice(0, 12) }),
+        activeKey: () => (hits[sel] ? keyOf(hits[sel]) : null),
+        onPick: (key) => pick(key, true) });
 
       function copyBtn(label, text) {
         const b = h("button", { type: "button", class: "btn" }, label);
@@ -42,6 +57,26 @@
       }
       function csvOf(o) {
         return "Name,Sequence_5to3\nsg_" + o.guide.slice(0, 8) + "_F," + o.forward + "\nsg_" + o.guide.slice(0, 8) + "_R," + o.reverse + "\n";
+      }
+      // Compact inline badges: GC% (optimal 40-70) and the Pol III terminator (TTTT) warning.
+      function gcBadge(gc) {
+        const ok = gc >= 40 && gc <= 70;
+        return h("span", { class: "cr-badge " + (ok ? "cr-badge-ok" : "cr-badge-warn"), title: ok ? "GC within the 40-70% optimum" : "GC outside the 40-70% optimum" }, gc.toFixed(0) + "%");
+      }
+      function ttttBadge(spacer) {
+        return /TTTT/.test(spacer) ? h("span", { class: "cr-badge cr-badge-bad", title: "TTTT terminates Pol III (U6) transcription" }, "TTTT") : null;
+      }
+      // Expandable drawer under a table row: forward and reverse annealing oligos with one-click copy.
+      function oligoDrawer(hit) {
+        const o = E.cloningOligos(hit.spacer, enzSel.value);
+        const box = h("div", { class: "cr-drawer" });
+        if (!o) return box;
+        const line = (lbl, seq) => h("div", { class: "cr-oligo-row" }, h("b", null, lbl), h("code", null, "5\u2032-" + seq + "-3\u2032"), copyBtn("Copy", seq));
+        box.append(line("Forward", o.forward), line("Reverse", o.reverse),
+          h("p", { class: "hint" }, "CACC / AAAC overhangs for U6 vectors opened with " + o.enzyme + "; "
+            + (o.addedG ? "a 5\u2032 G (and matching C) was added because the spacer does not start with G." : "the spacer already starts with G.")
+            + " Check your vector for its own overhangs."));
+        return box;
       }
       function drawOligos() {
         oligoDiv.textContent = "";
@@ -70,7 +105,7 @@
         const cleaned = XK.seqClean(seqBox.value, { alphabet: "ACGT" });
         const seq = cleaned.seq;
         const nz = G.NUCLEASES[nucSel.value];
-        outDiv.textContent = ""; oligoDiv.textContent = ""; hits = []; sel = 0; seqText = seq;
+        outDiv.textContent = ""; oligoDiv.textContent = ""; hits = []; sel = 0; seqText = seq; rowEls.clear();
         const cEl = XK.benchAlerts(cleaned.alerts);
         if (cEl) outDiv.appendChild(cEl);
         // Returning silently left the user looking at an empty panel with no idea why.
@@ -108,19 +143,30 @@
             const payload = XK.pipeData.fromGuide({ guide: x.spacer, pam: x.pam, strand: x.strand, pos: x.pos });
             if (payload) XK.sendTo("crispr-edit", payload);
           });
+          const drawerBtn = h("button", { type: "button", class: "btn cr-drawer-btn", "aria-expanded": "false" }, "Cloning Oligos");
+          const drawerRow = h("tr", { class: "cr-drawer-row", hidden: true }, h("td", { colspan: "9" }));
+          drawerBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const open = drawerRow.hidden;
+            drawerRow.hidden = !open; drawerBtn.setAttribute("aria-expanded", String(open));
+            if (open) { drawerRow.firstChild.textContent = ""; drawerRow.firstChild.appendChild(oligoDrawer(x)); }
+          });
           const tr = h("tr", { class: i === 0 ? "cr-row is-sel" : "cr-row", style: "cursor:pointer" },
             h("td", null, String(x.pos)), h("td", null, h("b", null, x.strand)), h("td", null, h("code", null, x.spacer)), h("td", null, h("b", null, x.pam)),
-            h("td", null, x.gc.toFixed(0) + "%"), h("td", null, h("b", null, String(x.score))),
+            h("td", null, gcBadge(x.gc)), h("td", null, h("b", null, String(x.score))),
             h("td", { title: "Other NGG sites in the pasted sequence with 1-4 mismatches" }, x.spec === null ? "n/a" : x.spec.toFixed(0) + (x.similar ? " (" + x.similar + ")" : "")),
-            h("td", { style: "color:" + (x.polyT ? T.bad : T.good) }, x.polyT ? "Poly-T" : "OK"), h("td", null, send));
+            h("td", null, ttttBadge(x.spacer) || h("span", { class: "hint" }, "OK")), h("td", null, h("span", { class: "cr-actions" }, drawerBtn, send)));
           tr.addEventListener("click", () => {
-            sel = i; outDiv.querySelectorAll(".cr-row").forEach((r) => r.classList.remove("is-sel")); tr.classList.add("is-sel"); drawOligos();
+            pick(keyOf(x), false);
+            if (seqBox._sqTrack) seqBox._sqTrack.markActive();
           });
+          rowEls.set(i, tr);
+          tr._drawer = drawerRow;
           return tr;
         });
         outDiv.appendChild(h("div", { style: "overflow-x:auto" }, h("table", { class: "tk-tb" },
-          h("thead", null, h("tr", null, ["Pos", "Strand", "20-nt spacer (5\u2032\u21923\u2032)", "PAM", "GC%", "On-target (rule)", "Specificity (in sequence)", "Note", "Send"].map((t) => h("th", null, t)))),
-          h("tbody", null, rows))));
+          h("thead", null, h("tr", null, ["Pos", "Strand", "20-nt spacer (5\u2032\u21923\u2032)", "PAM", "GC%", "On-target (rule)", "Specificity (in sequence)", "Pol III", "Actions"].map((t) => h("th", null, t)))),
+          h("tbody", null, rows.reduce((a, r) => a.concat([r, r._drawer]), [])))));
         outDiv.appendChild(h("p", { class: "note" }, "Scores are a rule of thumb, not a prediction of cutting. Specificity only searches the sequence pasted here (SpCas9 only; the number of similar sites is in brackets), never a genome: check a genome-wide tool before ordering."));
         drawOligos();
       }

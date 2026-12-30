@@ -21,7 +21,7 @@
     keywords: "gel electrophoresis simulator agarose sds-page ladder 1kb plus 100bp dna ladder pageruler "
       + "precision plus dual color migration bromophenol blue dye front resolution virtual gel bands",
     render(root) {
-      const F = XK.figui, G = XK.gelPhysics;
+      const F = XK.figui, G = XK.gelPhysics, P = G.PALETTE;
 
       const state = {
         mode: "dna",
@@ -38,6 +38,7 @@
 
       const stage = h("div", { class: "gel-stage" });
       const alerts = h("div", { class: "gel-alerts" });
+      const tip = h("div", { class: "gel-tip", role: "status" });
       let svg = null;
 
       // ---- controls ----
@@ -93,7 +94,7 @@
             "aria-label": "Remove lane " + (i + 1) }, "×");
           del.addEventListener("click", () => { state.lanes.splice(i, 1); renderLanes(); draw(); });
           laneBox.appendChild(h("div", { class: "gel-lane-row" },
-            h("span", { class: "gel-lane-n" }, i + 2),           // lane 1 is the ladder
+            h("span", { class: "gel-lane-n", title: lane.name || "" }, i + 2),           // lane 1 is the ladder
             sizes,
             h("div", { class: "input-group has-unit gel-load-group" }, load, h("span", { class: "unit-tag" }, loadUnit)),
             state.lanes.length > 1 ? del : null));
@@ -102,10 +103,49 @@
       }
 
       const voltsSlider = F.slider("Voltage", { min: 20, max: 200, step: 5, value: state.volts,
-        format: (v) => v + " V", onChange: (v) => { state.volts = v; draw(); } });
-      const timeSlider = F.slider("Run time", { min: 5, max: 180, step: 5, value: state.minutes,
+        format: (v) => v + " V", onChange: (v) => { state.volts = v; syncPills(); draw(); } });
+      const timeSlider = F.slider("Run time", { min: 5, max: 180, step: 1, value: state.minutes,
         format: (v) => (v < 60 ? v + " min" : Math.floor(v / 60) + " h " + (v % 60 ? (v % 60) + " min" : "")),
-        onChange: (v) => { state.minutes = v; draw(); } });
+        onChange: (v) => { state.minutes = v; syncPills(); draw(); } });
+
+      // ---- genotyping preset (DNA only): WT, Het and KO reference lanes from two amplicon sizes ----
+      const wtIn = h("input", { type: "text", inputmode: "decimal", value: "250", "aria-label": "WT bp" });
+      const mutIn = h("input", { type: "text", inputmode: "decimal", value: "400", "aria-label": "Mutant bp" });
+      const applyBtn = h("button", { type: "button", class: "btn" }, "Apply");
+      applyBtn.addEventListener("click", () => {
+        const wt = parseFloat(wtIn.value), mut = parseFloat(mutIn.value);
+        if (!(wt > 0) || !(mut > 0)) { wtIn.setAttribute("aria-invalid", String(!(wt > 0))); mutIn.setAttribute("aria-invalid", String(!(mut > 0))); return; }
+        wtIn.removeAttribute("aria-invalid"); mutIn.removeAttribute("aria-invalid");
+        state.lanes = [{ name: "WT", sizes: String(wt), load: "40" },
+          { name: "Het", sizes: wt + ", " + mut, load: "40" },
+          { name: "KO", sizes: String(mut), load: "40" }];
+        renderLanes(); draw();
+      });
+      const genoRow = h("div", { class: "fig-field gel-geno" },
+        h("span", { class: "fig-label" }, "Genotyping preset"),
+        h("div", { class: "gel-geno-row" },
+          h("label", { class: "gel-geno-f" }, h("span", null, "WT bp"), wtIn),
+          h("label", { class: "gel-geno-f" }, h("span", null, "Mutant bp"), mutIn),
+          applyBtn));
+
+      // ---- quick run protocols ----
+      const PROTOCOLS = [{ value: "rapid", label: "Rapid (180V \u00b7 16m)", v: 180, m: 16 },
+        { value: "standard", label: "Standard (120V \u00b7 30m)", v: 120, m: 30 },
+        { value: "highres", label: "High-Res (120V \u00b7 60m)", v: 120, m: 60 }];
+      const syncPills = () => {
+        const hit = PROTOCOLS.find((x) => x.v === state.volts && x.m === state.minutes);
+        protoPills.set(hit ? hit.value : "");
+      };
+      const syncSliders = () => {
+        voltsSlider.set(state.volts);
+        timeSlider.set(state.minutes);
+        syncPills();
+        draw();
+      };
+      const protoPills = XK.ui.pills("Quick run protocol", PROTOCOLS, (val) => {
+        const pr = PROTOCOLS.find((x) => x.value === val);
+        state.volts = pr.v; state.minutes = pr.m; syncSliders();
+      });
 
       // ---- the gel ----
       const W = 520, H = 420, TOP = 46, LEFT = 74, BOTTOM = 26;
@@ -126,7 +166,7 @@
         state.lanes.forEach((lane, i) => {
           const sizes = G.parseSizes(lane.sizes);
           const per = sizes.length ? (parseFloat(lane.load) || 0) / sizes.length : 0;
-          lanes.push({ name: "Lane " + (i + 2),
+          lanes.push({ name: lane.name || "Lane " + (i + 2),
             bands: G.lane(sizes.map((s) => ({ size: s, amount: per })), opts) });
         });
 
@@ -139,9 +179,9 @@
 
         const g = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, xmlns: NS, class: "gel-svg",
           "font-family": "system-ui, -apple-system, sans-serif" });
-        g.appendChild(el("rect", { x: 0, y: 0, width: W, height: H, fill: "#0e1013" }));
+        g.appendChild(el("rect", { x: 0, y: 0, width: W, height: H, fill: P.page }));
         const gelW = W - LEFT - 16, gelH = H - TOP - BOTTOM;
-        g.appendChild(el("rect", { x: LEFT, y: TOP, width: gelW, height: gelH, rx: 4, fill: "#15181c" }));
+        g.appendChild(el("rect", { x: LEFT, y: TOP, width: gelW, height: gelH, rx: 4, fill: P.gel }));
 
         const y = (cm) => TOP + (cm / gelCm) * gelH;
         const laneW = gelW / lanes.length;
@@ -151,12 +191,12 @@
         // something against one.
         for (let cm = 0; cm <= gelCm; cm += 1) {
           g.appendChild(el("line", { x1: LEFT - 6, y1: y(cm), x2: LEFT, y2: y(cm), stroke: "#3a3f45", "stroke-width": 1 }));
-          g.appendChild(el("text", { x: LEFT - 10, y: y(cm) + 3, "font-size": 9, fill: "#6b7177", "text-anchor": "end" }, cm));
+          g.appendChild(el("text", { x: LEFT - 10, y: y(cm) + 3, "font-size": 9.5, fill: P.textMuted, "text-anchor": "end" }, cm));
         }
 
         lanes.forEach((lane, i) => {
           const cx = LEFT + i * laneW + laneW / 2;
-          g.appendChild(el("text", { x: cx, y: 18, "font-size": 11, fill: "#cfd3d8", "text-anchor": "middle" }, lane.name));
+          g.appendChild(el("text", { x: cx, y: 18, "font-size": 11, fill: P.text, "text-anchor": "middle" }, lane.name));
           // The well, drawn where it is: everything is measured from its lower edge.
           g.appendChild(el("rect", { x: cx - bandW / 2, y: TOP - 9, width: bandW, height: 7, rx: 1.5,
             fill: "#0a0c0e", stroke: "#2b3036", "stroke-width": 1 }));
@@ -181,19 +221,19 @@
             if (lab.y - lastLabel < 9) continue;
             lastLabel = lab.y;
             g.appendChild(el("text", { x: LEFT - 22, y: lab.y + 3, "font-size": 9,
-              fill: lab.strong ? "#e6e9ec" : "#8b9197", "text-anchor": "end" }, lab.text));
+              fill: lab.strong ? P.textStrong : P.textMuted, "text-anchor": "end" }, lab.text));
           }
         });
 
         // Bromophenol blue: the thing you actually watch while the gel runs.
         g.appendChild(el("line", { x1: LEFT, y1: y(front), x2: LEFT + gelW, y2: y(front),
           stroke: "#4b7bec", "stroke-width": 2, "stroke-dasharray": "5 4" }));
-        g.appendChild(el("text", { x: LEFT + gelW - 4, y: y(front) - 5, "font-size": 9.5, fill: "#7aa0f0",
+        g.appendChild(el("text", { x: LEFT + gelW - 4, y: y(front) - 5, "font-size": 10, fill: P.dye,
           "text-anchor": "end" }, "bromophenol blue · " + front.toFixed(1) + " cm"));
 
         const win = G.window(mode, opts.percent);
         const pct = state.percent === "gradient" ? G.GRADIENT.label : state.percent + "%";
-        g.appendChild(el("text", { x: LEFT, y: H - 9, "font-size": 9.5, fill: "#6b7177" },
+        g.appendChild(el("text", { x: LEFT, y: H - 9, "font-size": 10, fill: P.textMuted },
           pct + " · " + state.volts + " V · " + state.minutes + " min · resolves "
           + Math.round(win.lo) + "–" + Math.round(win.hi) + " " + unitOf()));
 
@@ -201,18 +241,40 @@
         stage.appendChild(g);
         svg = g;
 
+        updateTip(lanes, opts);
         const found = G.problems(lanes, opts);
         alerts.innerHTML = "";
         const box = XK.benchAlerts(found.map((p) => (p.level === "err" ? { level: "err", text: p.text } : p.text)));
         if (box) alerts.appendChild(box);
       }
 
+      // Warn when two bands of one lane sit under 2.5 mm apart, and name a change that would help.
+      function updateTip(lanes, opts) {
+        tip.innerHTML = "";
+        const pairs = G.closePairs(lanes);
+        if (!pairs.length) return;
+        const rerun = (o) => G.closePairs(lanes.map((l) => l.ladder ? l : { name: l.name,
+          bands: G.lane(l.bands.map((b) => ({ size: b.size, amount: b.amount })), o) }));
+        const list = state.mode === "dna" ? DNA_PERCENTS : PAGE_PERCENTS;
+        const cur = Number(opts.percent);
+        const better = isFinite(cur) ? list.find((p) => p > cur && !rerun(Object.assign({}, opts, { percent: p })).length) : null;
+        const longer = [30, 45, 60, 90, 120, 180].find((m) => m > state.minutes
+          && !rerun(Object.assign({}, opts, { minutes: m })).length && G.frontCm(state.volts, m, state.mode, opts.percent) <= G.GEL_CM[state.mode]);
+        const first = pairs[0];
+        const unit = unitOf();
+        let advice = better ? "Try " + better + "%" + (longer ? " or a longer run (" + longer + " min)." : ".")
+          : longer ? "Try a longer run (about " + longer + " min)."
+            : state.mode === "dna" ? "Try a higher agarose percentage such as 2.0%, or a slightly longer run." : "Try a higher percentage or a longer run.";
+        tip.appendChild(h("span", { class: "gel-tip-badge" }, first.lane + ": " + first.a.size + " and " + first.b.size + " " + unit
+          + " are " + (first.gapCm * 10).toFixed(1) + " mm apart (under 2.5 mm). " + advice
+          + (pairs.length > 1 ? " (" + (pairs.length - 1) + " more pair" + (pairs.length > 2 ? "s" : "") + ")" : "")));
+      }
+
       function rebuild() {
         fillSelects();
         renderLanes();
-        voltsSlider.input.value = String(state.volts);
-        voltsSlider.el.querySelector(".fig-slider-value").textContent = state.volts + " V";
-        draw();
+        genoRow.hidden = state.mode !== "dna";
+        syncSliders();
       }
 
       F.frame(root, {
@@ -220,14 +282,16 @@
           F.field("Gel", modeSel),
           F.field("Percentage", percentSel),
           F.field("Lane 1 ladder", ladderSel),
+          genoRow,
           h("div", { class: "fig-field" }, h("span", { class: "fig-label" }, "Samples"), laneBox,
             h("p", { class: "list-actions list-actions-single" }, addBtn)),
           voltsSlider.el,
           timeSlider.el,
+          protoPills.el,
           h("p", { class: "hint" }, "Sizes are separated by commas. The load is for the whole lane and is "
             + "shared between its bands, which is what sets how bright each one is."),
         ],
-        stage: h("div", null, stage, alerts,
+        stage: h("div", null, stage, tip, alerts,
           F.exportBar(() => svg, "gel")),
       });
 

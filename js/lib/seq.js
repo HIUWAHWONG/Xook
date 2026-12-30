@@ -45,12 +45,15 @@
     let line;
     let gc = null;
     if (!seq.length) line = "No usable " + (protein ? "residues" : "bases") + " found";
-    else if (protein) line = "Clean protein: " + seq.length + " aa";
+    else if (protein) line = "Clean protein: " + seq.length + " aa" + (stripped.length ? " (" + joinList(stripped) + " stripped)" : "");
     else {
       gc = (seq.match(/[GC]/g) || []).length / seq.length * 100;
-      line = "Clean " + kind + ": " + seq.length + (kind === "RNA" ? " nt" : " bp") + " · GC " + gc.toFixed(1) + "%";
+      const size = seq.length + (kind === "RNA" ? " nt" : " bp");
+      // When the input had to be cleaned, lead with what was removed: "FASTA header stripped · 420 bp".
+      line = stripped.length ? joinList(stripped) + " stripped · " + size + " · GC " + gc.toFixed(1) + "%"
+        : "Clean " + kind + ": " + size + " · GC " + gc.toFixed(1) + "%";
     }
-    if (stripped.length) line += " (" + joinList(stripped) + " stripped)";
+    if (stripped.length && !seq.length) line += " (" + joinList(stripped) + " stripped)";
     // Characters that are neither bases nor routine clutter: reported by example so a typo is easy to find.
     let notice = "";
     if (dropped && seq.length) {
@@ -146,11 +149,29 @@
       const rd = navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText() : Promise.reject();
       rd.then((t) => { setText(ta, t); }).catch(() => { ta.focus(); });
     });
-    const right = h("div", { class: "seq-head-r" }, clearB, pasteB, btn, file);
+    // Track tools: once a sequence is parsed the box folds to about three lines; the toggle is quiet and optional.
+    const foldB = h("button", { type: "button", class: "btn seq-act seq-fold", "aria-expanded": "false", hidden: "", title: "Show the whole input box or fold it to three lines" }, "Expand");
+    foldB.addEventListener("click", () => { el._expanded = !el._expanded; fold(el); });
+    el._seqFold = foldB;
+    const right = h("div", { class: "seq-head-r" }, foldB, clearB, pasteB, btn, file);
     head.appendChild(left); head.appendChild(right);
     // The annotated track is a flagship-only widget: only a tool that passes {track: true} (the sgRNA finder) gets it.
     const t = el._trackOpts;
     if (t.track === true && XK.seqTrack) XK.seqTrack.mount(ta, Object.assign({ after: el, protein: !!t.protein }, t));
+    fold(el);
+  }
+  // Compact mode only applies when a valid sequence is parsed and the track below shows it.
+  function fold(el) {
+    const ta = el._seqInput, b = el._seqFold;
+    if (!ta || !b) return;
+    const on = !!(el._hasSeq && ta._sqTrack);
+    const compact = on && !el._expanded;
+    ta.classList.toggle("seq-compact", compact);
+    if (compact) ta.style.height = "";
+    else if (ta._sqTrack) ta.value = ta.value;
+    b.hidden = !on;
+    b.textContent = compact ? "Expand" : "Collapse";
+    b.setAttribute("aria-expanded", String(!compact));
   }
   /** Fill a statusEl() from the raw input text. */
   function update(el, raw, opts) {
@@ -161,6 +182,8 @@
     el.textContent = d.notice || (d.stripped.length ? d.line : "");
     el.classList.toggle("is-warn", !!d.notice);
     const ta = el._seqInput;
+    el._hasSeq = !!d.seq;
+    fold(el);
     if (ta && ta._sqTrack) ta._sqTrack.refresh();
     if (ta && d.stripped.length && d.seq) {
       const clean = XK.ui.h("button", { type: "button", class: "seq-clean", title: "Replace the text with the cleaned sequence" }, "Clean text");

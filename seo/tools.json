@@ -172,19 +172,19 @@
   "title": "PCR Master Mix Calculator – Free Online Lab Tool | Xook"
  },
  "codon-opt": {
-  "method": "<p>Each amino acid is written back as the single codon used most often by the chosen host (<i>E. coli</i> K-12 or human), so the output is a one-codon-per-residue reverse translation rather than a full optimisation.</p><p>Real gene-synthesis pipelines also balance GC content, avoid repeats, hairpins, cryptic splice sites and unwanted restriction sites, and spread codon usage rather than always picking the top codon. Treat this as a fast first draft and check the sequence before ordering.</p>",
+  "method": "<p>In <b>Balanced</b> mode each residue is written back as a synonymous codon drawn at random, weighted by the host's natural codon usage (<i>E. coli</i> K-12 or human). Codons below 10% of that amino acid's usage are never drawn. A fixed seed makes the result reproducible, and Re-roll draws a new variant. In <b>Maximum Frequency</b> mode the single most frequent codon is always used.</p><p>Any selected restriction site (on either strand) and any run of six or more identical bases is removed by swapping a synonymous codon where one exists. The badge flags GC outside 35&ndash;65% or a long homopolymer. Hairpins, cryptic splice sites and mRNA structure are not checked, so review the sequence before ordering.</p>",
   "faq": [
    [
     "Which codon tables are used?",
-    "The most frequent codon per amino acid in <i>E. coli</i> K-12 and in <i>Homo sapiens</i> (also suitable for HEK293 and CHO expression)."
+    "Genome-wide codon usage for <i>E. coli</i> K-12 and <i>Homo sapiens</i> (also suitable for HEK293 and CHO expression), used as sampling weights in Balanced mode and as a most-frequent-codon table in Strict mode."
    ],
    [
     "Does it add a stop codon or cloning sites?",
     "No. Add your own stop codon, Kozak sequence, tags and restriction or Gibson overhangs around the output."
    ],
    [
-    "How does this differ from the IDT or NEB codon optimization tools?",
-    "It is deliberately simpler and entirely local. Your sequence is processed in the browser and never uploaded, there is no login, and it works offline once the page is loaded or installed. It swaps each codon for the most frequent one in the chosen host; it does not do the synthesis-feasibility, repeat or complexity screening that a gene-synthesis vendor&rsquo;s tool ties to its own ordering, so check those before you order a synthetic gene."
+    "How does this differ from vendor codon optimization tools?",
+    "It is deliberately simpler and entirely local. Your sequence is processed in the browser and never uploaded, there is no login, and it works offline once loaded. It does synonymous codon sampling, restriction-site avoidance and a GC and homopolymer check, but not full synthesis-feasibility scoring, so confirm with your synthesis provider."
    ]
   ],
   "related": [

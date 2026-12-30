@@ -526,18 +526,18 @@ Category: Cloning & Sequences
 
 Reverse-translate amino acid sequences using optimal high-frequency codons for E. coli or Human expression.
 
-How it is calculated: Each amino acid is written back as the single codon used most often by the chosen host (E. coli K-12 or human), so the output is a one-codon-per-residue reverse translation rather than a full optimisation. Real gene-synthesis pipelines also balance GC content, avoid repeats, hairpins, cryptic splice sites and unwanted restriction sites, and spread codon usage rather than always picking the top codon. Treat this as a fast first draft and check the sequence before ordering.
+How it is calculated: In Balanced mode each residue is written back as a synonymous codon drawn at random, weighted by the host's natural codon usage (E. coli K-12 or human). Codons below 10% of that amino acid's usage are never drawn. A fixed seed makes the result reproducible, and Re-roll draws a new variant. In Maximum Frequency mode the single most frequent codon is always used. Any selected restriction site (on either strand) and any run of six or more identical bases is removed by swapping a synonymous codon where one exists. The badge flags GC outside 35–65% or a long homopolymer. Hairpins, cryptic splice sites and mRNA structure are not checked, so review the sequence before ordering.
 
 Used for: codon optimization reverse translate e coli human protein expression gene synthesis
 
 Q: Which codon tables are used?
-A: The most frequent codon per amino acid in E. coli K-12 and in Homo sapiens (also suitable for HEK293 and CHO expression).
+A: Genome-wide codon usage for E. coli K-12 and Homo sapiens (also suitable for HEK293 and CHO expression), used as sampling weights in Balanced mode and as a most-frequent-codon table in Strict mode.
 
 Q: Does it add a stop codon or cloning sites?
 A: No. Add your own stop codon, Kozak sequence, tags and restriction or Gibson overhangs around the output.
 
-Q: How does this differ from the IDT or NEB codon optimization tools?
-A: It is deliberately simpler and entirely local. Your sequence is processed in the browser and never uploaded, there is no login, and it works offline once the page is loaded or installed. It swaps each codon for the most frequent one in the chosen host; it does not do the synthesis-feasibility, repeat or complexity screening that a gene-synthesis vendor’s tool ties to its own ordering, so check those before you order a synthetic gene.
+Q: How does this differ from vendor codon optimization tools?
+A: It is deliberately simpler and entirely local. Your sequence is processed in the browser and never uploaded, there is no login, and it works offline once loaded. It does synonymous codon sampling, restriction-site avoidance and a GC and homopolymer check, but not full synthesis-feasibility scoring, so confirm with your synthesis provider.
 
 Optimising a gene for expression: Codon choice is not the only thing that matters Swapping every codon for the host's most frequent one is the blunt approach, and it often works — but where expression actually fails is usually elsewhere. The first 10–15 codons. Strong mRNA secondary structure around the start codon blocks initiation far more effectively than a rare codon downstream. Keep that region AT-rich and unstructured. GC between 30 and 70%. Outside it, most synthesis vendors surcharge or refuse the order, and the fragment is hard to amplify afterwards. Sites you will need later. Optimisation freely creates and destroys restriction sites; check the final sequence with restriction digest before ordering. Runs and repeats. Homopolymers over about 8 bases and direct repeats over about 20 cause synthesis failures and slipped products. When not to optimise at all Rare codons sometimes pause the ribosome deliberately, giving a domain time to fold. A protein that expressed solubly before optimisation and comes out as inclusion bodies after was relying on those pauses. Dropping induction to 16–18 °C is usually a better next move than a second round of optimisation.
 
