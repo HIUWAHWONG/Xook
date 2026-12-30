@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.40.4 (2026-12-30)
+
+- [Aligned input panels](#/transformation-efficiency) make segmented controls and preset pill rows span the full panel width and keep paired inputs on one line even when a label wraps.
+
 ## 7.40.3 (2026-12-30)
 
 - [Suite launch card and figure polish](#/cloning-sim) replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops Copy Result &amp; Link and Reset from suite page headers so the top bar fits, and redraws the sticky-end, blunt-end, gel, primer, overlap, plasmid and ligation diagrams in one publication-style palette.

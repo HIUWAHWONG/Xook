@@ -4057,10 +4057,19 @@ body:has(.bt-mini:not([hidden])) .bs-float { padding-right: 76px; }
 /* Text and number inputs keep a roomy left inset (not inside dense table cells). */
 .tool-body input:is([type=text], [type=number], [type=search], [type=time], [type=date], [type=email], [type=url]):not(td input):not(th input) { padding-left: 12px; }
 
-/* Two-column parameter grids: inputs share one baseline even when one label wraps to two lines. */
-.row-2, .row-3 { align-items: end; }
-.row-2 > .field, .row-3 > .field { display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 0; }
-.row-2 > .field > label, .row-3 > .field > label { margin-top: 0; }
+/* Two-column parameter grids: boxes top-align so a helper caption under one input never pushes its neighbour. */
+.row-2, .row-3 { align-items: start; }
+.row-2 > .field, .row-3 > .field { display: block; margin-bottom: 0; }
+.row-2 > .field > label, .row-3 > .field > label { margin-top: 0; margin-bottom: 6px; line-height: 1.3; }
+/* Paired fields share four subgrid rows (label, input, captions), so both input boxes sit on one line even when a label wraps. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 481px) {
+    .row-2, .row-3 { row-gap: 0; }
+    :is(.row-2, .row-3) > .field { margin-bottom: 12px; }
+    :is(.row-2, .row-3) > .field:not(:has(> :nth-child(5))) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 4; margin-bottom: 12px; align-content: start; }
+    :is(.row-2, .row-3) > .field:not(:has(> :nth-child(5))) > label:first-child { align-self: end; }
+  }
+}
 
 /* Component rows (PCR master mix): the name input takes at least 55% of the row. */
 .component-row { grid-template-columns: minmax(0, 1fr) minmax(96px, 140px) 32px; }
@@ -4611,3 +4620,18 @@ details.card[open] > summary::before, .tool-body details:not([class])[open] > su
   white-space: normal; overflow-wrap: break-word; line-height: 1.3; }
 .mw-preset:hover { border-color: #9CA3AF; }
 .mw-preset.is-active { border-color: #2563EB; background: #EFF6FF; color: #1D4ED8; }
+/* ---------- Input panel alignment: segmented controls and toggle bars span the full panel width ---------- */
+:is(.inputs, .inputs-panel, .fig-side) :is(.segmented, .sd-tabs, .lm-tabs) {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; max-width: 100%; box-sizing: border-box; margin-left: 0; margin-right: 0;
+}
+:is(.inputs, .inputs-panel, .fig-side) .segmented label,
+:is(.inputs, .inputs-panel, .fig-side) .sd-tab {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 36px; box-sizing: border-box; min-width: 0;
+}
+:is(.inputs, .inputs-panel, .fig-side) .segmented label { padding: 6px 8px; }
+/* Every direct block of an input panel shares the same left and right edges. */
+:is(.inputs, .inputs-panel) > :is(.segmented, textarea, .input-group, .row-2, .row-3, .btn-row, .field, .data-bar, details) { width: 100%; max-width: 100%; box-sizing: border-box; margin-left: 0; margin-right: 0; }
+/* Preset pill rows (overage, volume, polymerase preset, unit presets): equal 1fr columns flush with the input edges. */
+:is(.inputs, .inputs-panel, .fig-side, .tool-body) .wb-pills { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: 100%; max-width: 100%; box-sizing: border-box; margin-left: 0; margin-right: 0; }
+:is(.inputs, .inputs-panel, .fig-side, .tool-body) .wb-pills:has(> :nth-child(7)) { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); grid-auto-columns: auto; }
+:is(.inputs, .inputs-panel, .fig-side, .tool-body) .wb-pill { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 36px; padding: 6px 8px; font-size: 13px; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; }
