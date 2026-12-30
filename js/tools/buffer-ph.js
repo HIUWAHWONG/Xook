@@ -39,7 +39,7 @@
       const useT = mk("useT", "Used at", { "°C": 1 }, "cold room, bench, incubator");
 
       const result = layout(root, {
-        inputs: [buffer.el, h("div", { class: "row-2" }, pH.el, volume.el),
+        inputs: [buffer.el, h("div", { class: "stack-fields" }, pH.el, volume.el),
           h("div", { class: "row-2" }, molar.el, molarUnit.el),
           h("div", { class: "row-2" }, prepT.el, useT.el)],
         method:

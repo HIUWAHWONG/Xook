@@ -1020,8 +1020,10 @@
     const body = h("div", { class: "tool-body" });
     const actions = h("div", { class: "tool-actions" },
       favButton(t.id, true),
+      XK.samples && XK.samples.has(t.id) ? actionBtn(ICON.sparkle, "Load Sample", "Fill this tool with a ready-made example so you can see a result right away", () => { renderTool(t, body, XK.samples.linkFor(t.id)); }, "load-sample") : null);
+    // Secondary actions live in a quiet row under the workbench, so the page header stays one clean row.
+    const footActions = h("div", { class: "tool-foot-actions no-print" },
       actionBtn(ICON.link, "Copy Result & Link", "Copy the result and a link that reopens this tool with your current inputs", () => copyLink(t, body), "copy-link"),
-      XK.samples && XK.samples.has(t.id) ? actionBtn(ICON.sparkle, "Load Sample", "Fill this tool with a ready-made example so you can see a result right away", () => { renderTool(t, body, XK.samples.linkFor(t.id)); }, "load-sample") : null,
       t.remember === false ? null : actionBtn(ICON.reset, "Reset", "Restore the default inputs", () => { prefs.del("inputs." + t.id); if (XK.sessionDraft) XK.sessionDraft.clear(t.id); renderTool(t, body, null); toast("Inputs reset"); }),
       actionBtn(ICON.print, "Print", "Print or save as PDF", () => window.print()),
       actionBtn(ICON.embed, "Embed", "Copy an <iframe> snippet that shows this calculator on another page", () => copyEmbed(t)));
@@ -1032,6 +1034,7 @@
       h("header", { class: "tool-head" }, pageArt(t), tile(t), h("div", { class: "tool-head-text" }, h("div", { class: "crumb" }, t.category), h("h1", null, t.title), h("p", { class: "lead" }, t.summary)), actions),
       suiteBanner(t),
       body,
+      footActions,
       nextStep(t),
       XK.benchCards ? XK.benchCards.render(t.id) : null,
       XK.ads && XK.ads.slot("tool"),

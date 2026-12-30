@@ -4558,3 +4558,10 @@ details.card[open] > summary::before, .tool-body details:not([class])[open] > su
 /* Sanger CRISPR analyzer: chart export bar, quality badges and fit caption never clip at the right edge. */
 .ce-metrics, .ce-metrics .note, .fig-checks, .fig-checks > * { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .fig-checks { flex-wrap: wrap; }
+
+/* Buffer pH: stacked full-width fields and a one-row volume preset strip; quiet secondary actions under the workbench. */
+.stack-fields { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.stack-fields > .field { margin-bottom: 0; }
+.stack-fields .preset-chips { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.stack-fields .preset-chip { min-width: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+.tool-foot-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }

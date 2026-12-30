@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.40.1";
+  root.XK.version = "7.40.2";
   root.XK.updates = [
+    {
+      "version": "7.40.2",
+      "date": "2026-12-30",
+      "title": "Buffer pH & recipe",
+      "text": "stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy…",
+      "href": "#/buffer-ph"
+    },
     {
       "version": "7.40.1",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "Solve-for lock",
       "text": "puts a small target icon beside each variable of the stock dilution, molarity and centrifuge cards, so the unknown is chosen in the same…",
       "href": "#/centrifuge"
-    },
-    {
-      "version": "7.37.0",
-      "date": "2026-12-29",
-      "title": "Thermal lab label",
-      "text": "prints the key numbers of a result on a compact black-and-white 2.25 × 1.25 in or 2.625 × 1 in label from the bench card row.",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["qpcr"];
+  root.XK.recentTools = ["buffer-ph","qpcr"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
