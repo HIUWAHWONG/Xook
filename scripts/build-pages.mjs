@@ -9,6 +9,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { createRequire } from "node:module";
 const { parseChangelog, parseRecentTools, versionScript } = createRequire(import.meta.url)("./changelog-updates.js");
+const typeset = createRequire(import.meta.url)("../js/lib/typeset.js");
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const rel = (...p) => path.join(ROOT, ...p);
@@ -1155,6 +1156,11 @@ const assets = ["./", ...Object.keys(out).filter((f) => f.endsWith(".html") && !
   ...coreScripts, ...libFiles.filter((f) => lazyLibFiles.has(f)), ...toolFiles, ...fs.readdirSync(rel("js")).filter((f) => f.startsWith("vendor")).flatMap((d) =>
     fs.statSync(rel("js", d)).isDirectory() ? fs.readdirSync(rel("js", d)).map((f) => `js/${d}/${f}`) : []), "js/app.js"]
   .map(assetUrl);
+// Typed arrows in static page text become the inline line icons (js/lib/typeset.js); the head keeps plain text.
+for (const f of Object.keys(out)) {
+  if (!f.endsWith(".html") || typeof out[f] !== "string") continue;
+  out[f] = out[f].replace(/(<body[^>]*>)([\s\S]*)(<\/body>)/, (m, open, body, close) => open + typeset.arrowsInHtml(body) + close);
+}
 const hash = crypto.createHash("sha256");
 for (const a of assets) {
   if (a === "./") continue;
