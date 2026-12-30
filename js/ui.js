@@ -183,8 +183,34 @@
     return out;
   }
 
-  /** formula: the text; metrics (optional): [{label, num, unit}] to pin as the baseline. Left out, they are read from the formula; [] means no Pin button. */
-  function formulaBar(formula, metrics) {
+  /**
+   * The white-box trace under a result: the symbolic equation, then the same equation with the numbers
+   * plugged in, then where the equation comes from. `refs` are keys of XK.methodsCite.REFS and link to the
+   * DOI recorded there; `basis` is plain text for an equation that is a definition and has no paper to cite.
+   */
+  function traceHead(opts) {
+    if (!opts || (!opts.equation && !(opts.refs && opts.refs.length) && !opts.basis)) return null;
+    return h("div", { class: "formula-trace-head" }, opts.equation ? h("span", { class: "formula-ref-k" }, "Equation") : null, opts.equation ? h("code", { class: "formula-eq", html: XK.typeset ? XK.typeset.html(opts.equation) : null }, XK.typeset ? null : opts.equation) : null);
+  }
+  function traceRef(opts) {
+    if (!opts) return null;
+    const REFS = (XK.methodsCite && XK.methodsCite.REFS) || {};
+    const keys = (opts.refs || []).filter((k) => REFS[k]);
+    if (!keys.length && !opts.basis) return null;
+    const out = h("div", { class: "formula-ref" }, h("span", { class: "formula-ref-k" }, keys.length ? "Reference" : "Basis"));
+    keys.forEach((k, i) => {
+      const r = REFS[k];
+      out.appendChild(document.createTextNode(i ? "; " : " "));
+      if (r.doi) out.appendChild(h("a", { href: "https://doi.org/" + r.doi, target: "_blank", rel: "noopener noreferrer", title: "Open doi:" + r.doi }, r.short));
+      else out.appendChild(document.createTextNode(r.short));
+      if (r.doi) out.appendChild(h("span", { class: "formula-doi" }, " doi:" + r.doi));
+    });
+    if (opts.basis) out.appendChild(document.createTextNode((keys.length ? ". " : " ") + opts.basis));
+    return out;
+  }
+
+  /** formula: the text; metrics (optional): [{label, num, unit}] to pin as the baseline. Left out, they are read from the formula; [] means no Pin button. opts: {equation, refs, basis} for the trace above. */
+  function formulaBar(formula, metrics, opts) {
     if (!formula) return null;
     if (metrics === undefined) metrics = metricsFromFormula(formula);
     const btn = h("button", { type: "button", class: "formula-copy", title: "Copy formula for lab notebook" }, "Copy");
@@ -195,7 +221,10 @@
     });
     // The formula owns a full-width block; the three micro actions sit as one group directly below it.
     const actions = h("div", { class: "formula-actions" });
-    const bar = h("div", { class: "formula-bar" }, h("code", { class: "formula-text", html: XK.typeset ? XK.typeset.html(formula) : null }, XK.typeset ? null : formula), actions);
+    const head = traceHead(opts), refEl = traceRef(opts);
+    const bar = h("div", { class: "formula-bar" + (head || refEl ? " has-trace" : "") }, head,
+      head ? h("span", { class: "formula-ref-k" }, "Substituted") : null,
+      h("code", { class: "formula-text", html: XK.typeset ? XK.typeset.html(formula) : null }, XK.typeset ? null : formula), refEl, actions);
     // "+ Log" exists only inside the shell, which registers XK.logHook; a tool rendered on its own has none.
     if (typeof XK.logHook === "function") {
       const log = h("button", { type: "button", class: "formula-copy formula-log", title: (XK.tubes && XK.tubes.LOG_TIP) || "Record this calculation in your top-right Bench Log" }, "+ Log");
@@ -367,7 +396,7 @@
     }
     if (r.steps) el.appendChild(h("ol", { class: "steps" }, r.steps.map((s) => h("li", null, s))));
     if (r.extra instanceof Node) el.appendChild(r.extra);
-    const fEl = formulaBar(r.formula, resultMetrics(r)); if (fEl) { el.appendChild(fEl); lines.push("Formula: " + r.formula); }
+    const fEl = formulaBar(r.formula, resultMetrics(r), { equation: r.equation, refs: r.refs, basis: r.basis }); if (fEl) { el.appendChild(fEl); lines.push("Formula: " + r.formula); }
     if (r.note) el.appendChild(h("p", { class: "note" }, r.note));
     // Bench Notes & Friendly Reminders: practical advice specific to the reagent (r.benchNotes: string[]).
     const notesEl = benchNotesCard(r.benchNotes); if (notesEl) el.appendChild(notesEl);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.41.0 (2026-12-30)
+
+- [Formula trace and trust strip](#/solution-dilution) put the equation, your numbers substituted into it and a DOI link (where a paper exists) in the Result card of the dilution, molarity, PCR mix, qPCR, oligo, buffer pH and centrifuge tools, add a sidebar and home strip for the MIT source, browser-local policy and reference tests, and list in the qPCR, oligo and FCS methodology cards what the tests compare and what they do not.
+
 ## 7.40.6 (2026-12-30)
 
 - [Buffer pH &amp; recipe](#/buffer-ph) stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy Result &amp; Link, Reset, Print and Embed moved to a quiet row under the workbench).

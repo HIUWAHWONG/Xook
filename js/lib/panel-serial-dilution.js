@@ -77,6 +77,7 @@
             // One tube of the series for the tube view: the diluent that is already in it and the transfer that arrives.
             recipe: { tube: { components: [{ name: "Diluent in each tube", ul: rows[0].diluent * 1e6 }, { name: "Transfer from previous tube", ul: rows[0].transfer * 1e6 }],
               totalUl: vol.base() * 1e6 } },
+            equation: "transfer = V / F; C(n) = C(0) / F^n", basis: "Geometric series of a constant dilution factor F (a definition, so there is no paper to cite).",
             formula: "Transfer = " + U.fmt(vol.base() * 1e3, 4) + " mL / " + U.fmt(fac()) + " = "
               + U.fmt(rows[0].transfer * 1e6, 4) + " uL; tube n = " + U.fmt(stock.value()) + " " + unit + " / "
               + U.fmt(fac()) + "^n; last tube = " + U.fmt(rows[rows.length - 1].conc) + " " + unit,

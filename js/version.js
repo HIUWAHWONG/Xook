@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.40.6";
+  root.XK.version = "7.41.0";
   root.XK.updates = [
+    {
+      "version": "7.41.0",
+      "date": "2026-12-30",
+      "title": "Formula trace and trust strip",
+      "text": "put the equation, your numbers substituted into it and a DOI link (where a paper exists) in the Result card of the dilution, molarity, PCR…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.40.6",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "Phone fit pass",
       "text": "stops unit selects from swallowing the number field on phones, wraps tab strips instead of cutting labels, shortens the FCS spillover…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.39.0",
-      "date": "2026-12-30",
-      "title": "Primer & oligo",
-      "text": "and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5'/3' anchors, GC/AT colouring…",
-      "href": "#/oligo"
     }
   ];
-  root.XK.recentTools = ["buffer-ph","protein-wb"];
+  root.XK.recentTools = ["solution-dilution","buffer-ph"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

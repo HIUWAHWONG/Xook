@@ -56,7 +56,9 @@
           return {
             methods,
             primary: { label: "Tm (nearest-neighbor)", value: tmText },
-            formula,
+            formula, refs: formula ? ["santalucia"] : null,
+            equation: formula ? "Tm = dH x 1000 / (dS + R ln(CT/4)) - 273.15; dS(salt) = dS + 0.368 x (N - 1) x ln[Na+]" : null,
+            basis: formula ? "Two-state model for a perfectly matched DNA duplex; no Mg2+ or dNTP correction." : null,
             alerts,
             links: ok ? [XK.seq.blastLink(s)] : [],
             rows: [["Length", s.length + " nt"], ["GC content", U.fmt(N.gcPercent(s), 3) + " %"],

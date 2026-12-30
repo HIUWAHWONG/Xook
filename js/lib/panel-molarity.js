@@ -58,7 +58,7 @@
             : `${U.fmt(r.mass)} g / (${U.fmt(r.volume)} L × ${U.fmt(v.mw)} g/mol) = ${concText}`;
           // Checklist: weigh the solute, then bring it to volume (shown when both amounts are known).
           const recipe = r.mass > 0 && r.volume > 0 ? { components: [{ name: "Solute (weigh)", text: massText }, { name: "Solvent, to final volume", text: volText }] } : null;
-          return { primary, alerts, formula, recipe,
+          return { primary, alerts, formula, recipe, equation: "mass = M x V x MW", basis: "Definition of molarity (a definition, so there is no paper to cite). Use the formula weight on the label, hydrate included.",
             rows: [["Amount of substance", U.best(r.moles, U.AMOUNT).text],
               ["Mass", massText], ["Volume", volText], ["Concentration", concText]],
             note: chainNote(r.conc, conc.unit(), solveFor === "mass"

@@ -96,6 +96,7 @@
             // The drift and range warnings are the ones that decide whether the buffer works, so they
             // are alerts rather than a footnote.
             alerts: notes.map((t) => (/lost most of its capacity/.test(t) ? { level: "warn", text: t } : t)),
+            equation: "pH = pKa + log10([base] / [acid])", basis: "Henderson–Hasselbalch equation (textbook relation, so no paper is linked). pKa is shifted for temperature; ionic strength is not modelled.",
             formula: "Base fraction = 10^(pH - pKa) / (1 + 10^(pH - pKa)) = 10^(" + r.pH + " - " + r.pKaPrep.toFixed(3) + ") / (1 + ...) = "
               + (r.fracBase * 100).toFixed(1) + "%; " + r.base.name + " " + g(r.base.grams) + " + " + r.acid.name + " " + g(r.acid.grams)
               + " in " + num(st.volume) + " mL at " + (num(st.molar) * parseFloat(st.molarUnit) * 1000).toFixed(1) + " mM total",
