@@ -3033,7 +3033,7 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .tool-body table td .btn, .tool-body table td button, .tool-body table td a.btn { white-space: nowrap; }
 /* A table wider than its card scrolls inside the card, never the page. */
 @media (max-width: 700px) {
-  .tool-body .card table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tool-body .card table:not(.qpcr-grid) { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
 /* Compact export and toolbar rows: one line where it fits, balanced settings grids instead of ragged flex lines. */
 .fig-actions .btn, .fig-actions button, .fig-actions a { padding: 0 11px; min-height: 32px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
@@ -4671,27 +4671,45 @@ details.card[open] > summary::before, .tool-body details:not([class])[open] > su
 .result-card .table-wrap { max-width: 100%; overflow-x: auto; }
 .dt-actions > button:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
 /* qPCR Ct spreadsheet: one hairline grid, wider data column, compact chart */
-.qpcr-grid-wrap { min-width: 0; max-width: 100%; overflow-x: auto; margin-bottom: 10px; border: 1px solid #D1D5DB; border-radius: 8px; }
-.qpcr-grid { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
-.qpcr-grid th, .qpcr-grid td { border: 1px solid #E5E7EB; padding: 0; font-size: .84rem; vertical-align: middle; }
+.qpcr-grid-wrap { min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; margin-bottom: 10px; border: 1px solid #D1D5DB; border-radius: 8px; }
+.qpcr-grid { --qg-name: 112px; --qg-rep: 64px; width: 100%; min-width: calc(var(--qg-name) + 34px + var(--n, 3) * var(--qg-rep)); border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .qpcr-grid { --qg-name: 96px; --qg-rep: 56px; } }
+.qpcr-grid th, .qpcr-grid td { box-sizing: border-box; border: 1px solid #E5E7EB; padding: 0; font-size: .84rem; vertical-align: middle; }
 .qpcr-grid tr > :first-child { border-left: 0; } .qpcr-grid tr > :last-child { border-right: 0; }
 .qpcr-grid thead th { border-top: 0; } .qpcr-grid tbody tr:last-child > * { border-bottom: 0; }
 .qpcr-grid thead th { text-transform: none; letter-spacing: 0; background: #F8FAFC; color: #475569; font-size: 12px; font-weight: 600; padding: 7px 10px; text-align: right; position: relative; white-space: nowrap; }
-.qpcr-grid .qpcr-g-name { width: 27%; text-transform: none; letter-spacing: 0; min-width: 120px; text-align: left; padding: 7px 10px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #F8FAFC; color: #475569; }
+.qpcr-grid .qpcr-g-name { width: var(--qg-name); text-transform: none; letter-spacing: 0; text-align: left; padding: 7px 10px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #F8FAFC; color: #475569; }
 .qpcr-grid tbody .qpcr-g-name { font-size: .84rem; }
 .qpcr-grid .qpcr-g-add { width: 34px; text-align: center; }
+.page .tool-body .qpcr-grid th.qpcr-g-add, .page .tool-body .qpcr-grid td.qpcr-g-add { padding: 0; }
+.page .tool-body .qpcr-grid td:not(.qpcr-g-add) { padding: 0; }
+@media (max-width: 480px) { .page .tool-body .qpcr-grid thead th, .page .tool-body .qpcr-grid .qpcr-g-name { padding-left: 6px; padding-right: 6px; } }
 .qpcr-grid td.qpcr-g-add { background: #fff; }
-.page .tool-body .qpcr-grid td > input.qpcr-cell.qpcr-cell.qpcr-cell { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; height: auto; min-height: 0; margin: 0; padding: 7px 10px; border: 0; border-radius: 0; background: #fff; text-align: right; font-variant-numeric: tabular-nums; }
+.page .tool-body .qpcr-grid td > input.qpcr-cell.qpcr-cell.qpcr-cell { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; height: auto; min-height: 0; margin: 0; padding: 7px 8px; border: 0; border-radius: 0; background: #fff; text-align: right; font-variant-numeric: tabular-nums; }
 .page .tool-body .qpcr-grid td > input.qpcr-cell.qpcr-cell.qpcr-cell:focus { outline: 0; box-shadow: inset 0 0 0 2px #2563EB; }
 .qpcr-col-add, .qpcr-col-del { border: 1px solid #E5E7EB; border-radius: 6px; background: #fff; color: #475569; cursor: pointer; line-height: 1; padding: 0; }
 .qpcr-col-add { width: 24px; height: 24px; font-size: 15px; }
 .qpcr-col-add:disabled { opacity: .4; cursor: default; }
 .qpcr-col-del { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; font-size: 11px; border-radius: 999px; }
-.qpcr-stage > svg { display: block; width: 100%; height: auto; max-height: 260px; }
+.qpcr-stage > svg { display: block; width: 100%; height: auto; max-height: 210px; }
+.qpcr-readout-compact { padding: 12px 14px; }
+.qpcr-trace { margin-top: 8px; }
+.qpcr-trace > summary { cursor: pointer; font-size: .8rem; font-weight: 600; color: #475569; padding: 4px 0; }
+.qpcr-readout-compact .fig-hint { margin: 6px 0 0; font-size: .78rem; line-height: 1.4; }
+.qpcr-readout-compact .formula-bar { margin-top: 8px; padding: 8px 10px; }
+.qpcr-readout-compact .formula-eq, .qpcr-readout-compact .formula-text { font-size: 11.5px; }
 .fig-actions { flex-wrap: wrap; gap: 6px; max-width: 100%; }
 @media (min-width: 900px) {
   .fig-wrap:has(.qpcr-grid-wrap), .page .tool-body:has(> .fig-wrap:not(.fcs-wrap):not(.pm-fig) + details.method):has(.qpcr-grid-wrap) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
 }
+
+/* qPCR result tiles: compact, three per row, fold change spans two. */
+.qpcr-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.qpcr-tiles .tk-box { padding: 7px 10px; min-width: 0; }
+.qpcr-tiles .tk-box:nth-child(4) { grid-column: span 2; }
+.qpcr-tile-v { font-size: .95rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qpcr-tile-k { font-size: .72rem; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 480px) { .qpcr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .qpcr-tiles .tk-box:nth-child(4) { grid-column: 1 / -1; } }
 
 /* ---- 7.41.0: white-box formula trace and trust strip ---- */
 .formula-bar.has-trace { gap: 2px; }

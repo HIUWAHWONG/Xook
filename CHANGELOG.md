@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.46.1 (2026-12-30)
+
+* qPCR fold change: the Ct grid now fits its card (fixed first column, equal replicate columns, no clipped values or stray scrollbar on phones), the result tiles are smaller, and the equation and methods sit in a collapsed fold so the result card matches the input column.
+
 ## 7.46.0 (2026-12-30)
 
 - [Molecular weight calculator](#/molecular-weight) now recognises reagent names (Tris, EDTA, HEPES, SDS, DTT, IPTG, glucose and more) and shows the resolved formula, has a categorised reagent library, a one-click hydrate switch (Anhydrous, &middot;2H<sub>2</sub>O, &middot;6H<sub>2</sub>O, &middot;7H<sub>2</sub>O where they exist), a Purity (%) input, an element composition bar and weighing tips with a Make 10&times; Stock shortcut.
