@@ -4,7 +4,7 @@
  * XK.seq.describe(raw, opts) reads a pasted sequence the way XK.seqClean does and also says what had
  * to be stripped (FASTA header, numbering, whitespace), so a tool can show one compact status line
  * under its input. XK.seq.blastUrl builds the NCBI BLAST query link; XK.seq.gprofilerUrl is the g:GOSt
- * page. statusEl(opts) also mounts the annotated Sequence Track (js/lib/sequence-track.js) under the box. Nothing here is loaded before ui.js has run: XK.seqClean and XK.ui are reached at call time only.
+ * page. statusEl(opts) adds the one header row (label, live count, Clear / Paste / Import file); only {track: true} also mounts the annotated Sequence Track (js/lib/sequence-track.js). Nothing here is loaded before ui.js has run: XK.seqClean and XK.ui are reached at call time only.
  */
 (function (root) {
   "use strict";
@@ -61,6 +61,35 @@
     return { seq, length: seq.length, gc, stripped, kind, line, notice, invalid: clean.invalid };
   }
 
+  /**
+   * Cleaned-to-raw index map. Applies exactly the rules of XK.seqClean (FASTA header lines, digits, whitespace
+   * and hyphens dropped, letters upper-cased, characters outside the alphabet dropped) and returns
+   * {seq, rawIndexMap, toClean, toRaw}. rawIndexMap[i] is the UTF-16 offset in `raw` of cleaned base i (0-based).
+   * toClean(a, b) maps a raw [a, b) selection to the cleaned half-open span {s, e} (null when it holds no base);
+   * toRaw(s, e) maps a cleaned span back to the raw {start, end} offsets (end is exclusive).
+   */
+  function rawIndexMap(raw, opts) {
+    opts = opts || {};
+    const text = String(raw == null ? "" : raw);
+    const alphabet = (opts.alphabet || "ACGTURYSWKMBDHVN").toUpperCase();
+    const map = [], out = [];
+    let lineStart = true, header = false;
+    for (let i = 0; i < text.length;) {
+      const ch = String.fromCodePoint(text.codePointAt(i));
+      const at = i;
+      i += ch.length;
+      if (ch === "\n" || ch === "\r" || ch === "\u2028" || ch === "\u2029") { header = false; lineStart = true; continue; }
+      if (lineStart) { lineStart = false; if (ch === ">" || ch === ";") header = true; }
+      if (header || /[0-9\s-]/.test(ch)) continue;
+      for (const u of ch.toUpperCase()) if (alphabet.includes(u)) { out.push(u); map.push(at); }
+    }
+    // First cleaned index whose raw offset is >= pos.
+    const lower = (pos) => { let lo = 0, hi = map.length; while (lo < hi) { const m = (lo + hi) >> 1; if (map[m] < pos) lo = m + 1; else hi = m; } return lo; };
+    const toClean = (a, b) => { const s = lower(a), e = lower(b); return e > s ? { s, e } : null; };
+    const toRaw = (s, e) => (s >= 0 && e > s && e <= map.length ? { start: map[s], end: map[e - 1] + 1 } : null);
+    return { seq: out.join(""), rawIndexMap: map, toClean, toRaw };
+  }
+
   /** The one-line grey status element a tool places under its sequence input. */
   function statusEl(opts) {
     const el = XK.ui.h("div", { class: "seq-status", role: "status", "aria-live": "polite" });
@@ -94,24 +123,42 @@
     ta.dataset.seqTools = "1"; el._seqTools = true; el._seqInput = ta;
     const h = XK.ui.h;
     const file = h("input", { type: "file", accept: IMPORT_ACCEPT, hidden: "", "data-no-remember": "", "aria-label": "Import sequence file" });
-    const btn = h("button", { type: "button", class: "btn seq-import", title: "Read a sequence from a file; FASTA header lines are dropped" }, "Import file (.fasta, .fa, .txt, .seq)");
+    const btn = h("button", { type: "button", class: "btn seq-import", title: "Read a sequence from a file (.fasta, .fa, .txt, .seq); FASTA header lines are dropped" }, "Import file");
     const read = (f) => { if (f) f.text().then((t) => setText(ta, t)); };
     btn.addEventListener("click", () => file.click());
     file.addEventListener("change", () => { read(file.files[0]); file.value = ""; });
     ["dragenter", "dragover"].forEach((ev) => ta.addEventListener(ev, (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) { e.preventDefault(); ta.classList.add("is-drop"); } }));
     ["dragleave", "drop"].forEach((ev) => ta.addEventListener(ev, () => ta.classList.remove("is-drop")));
     ta.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) { e.preventDefault(); read(f); } });
-    const bar = h("div", { class: "seq-tools no-print" }, btn, file);
-    el.parentNode.insertBefore(bar, el);
-    // The annotated track sits under the status line unless the tool opted out with {track: false}.
+    // Header row: the field label on the left, the import button flush right over the textarea's right edge.
+    const par = ta.parentNode;
+    let label = ta.id ? par.querySelector('label[for="' + ta.id + '"]') : null;
+    if (!label || label.parentNode !== par) label = Array.from(par.children).find((c) => c.tagName === "LABEL" && c.compareDocumentPosition(ta) & 4) || null;
+    const head = h("div", { class: "seq-head no-print" });
+    par.insertBefore(head, label || ta);
+    const count = h("span", { class: "seq-count", "aria-live": "polite" });
+    el._seqCount = count;
+    const left = h("div", { class: "seq-head-l" }, label ? [label, count] : [count]);
+    const clearB = h("button", { type: "button", class: "btn seq-act", title: "Empty the box" }, "Clear");
+    clearB.addEventListener("click", () => { setText(ta, ""); ta.focus(); });
+    const pasteB = h("button", { type: "button", class: "btn seq-act", title: "Replace the box with the clipboard text" }, "Paste");
+    pasteB.addEventListener("click", () => {
+      const rd = navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText() : Promise.reject();
+      rd.then((t) => { setText(ta, t); }).catch(() => { ta.focus(); });
+    });
+    const right = h("div", { class: "seq-head-r" }, clearB, pasteB, btn, file);
+    head.appendChild(left); head.appendChild(right);
+    // The annotated track is a flagship-only widget: only a tool that passes {track: true} (the sgRNA finder) gets it.
     const t = el._trackOpts;
-    if (t.track !== false && XK.seqTrack) XK.seqTrack.mount(ta, Object.assign({ after: el, protein: !!t.protein }, t));
+    if (t.track === true && XK.seqTrack) XK.seqTrack.mount(ta, Object.assign({ after: el, protein: !!t.protein }, t));
   }
   /** Fill a statusEl() from the raw input text. */
   function update(el, raw, opts) {
     const d = describe(raw, opts);
     attach(el);
-    el.textContent = d.notice || d.line;
+    if (el._seqCount) el._seqCount.textContent = d.length ? d.length + (d.kind === "protein" ? " aa" : d.kind === "RNA" ? " nt" : " bp") + (d.gc != null ? " \u00b7 GC " + d.gc.toFixed(1) + "%" : "") : "";
+    // The count lives in the header row; the status line only speaks when the text had to be cleaned.
+    el.textContent = d.notice || (d.stripped.length ? d.line : "");
     el.classList.toggle("is-warn", !!d.notice);
     const ta = el._seqInput;
     if (ta && ta._sqTrack) ta._sqTrack.refresh();
@@ -121,7 +168,7 @@
       el.appendChild(document.createTextNode(" "));
       el.appendChild(clean);
     }
-    el.hidden = !(d.notice || d.line);
+    el.hidden = !(d.notice || d.stripped.length);
     return d;
   }
 
@@ -190,6 +237,6 @@
       h("div", { class: "fig-actions" }, btn));
   }
 
-  XK.seq = { describe, statusEl, update, blastUrl, blastLink, blastButton, diagPanel, gprofilerUrl: GPROFILER, MAX_BLAST_QUERY };
+  XK.seq = { describe, rawIndexMap, statusEl, update, blastUrl, blastLink, blastButton, diagPanel, gprofilerUrl: GPROFILER, MAX_BLAST_QUERY };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.seq;
 })(typeof globalThis !== "undefined" ? globalThis : this);

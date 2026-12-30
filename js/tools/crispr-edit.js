@@ -27,7 +27,10 @@
       const piped = XK.consumePipe("crispr-edit", root);
       const fill = piped && XK.pipeData.crisprEditFill(piped.payload);
 
-      const guideIn = F.textInput(fill ? fill.guide : "", "20 nt spacer, e.g. CCGGCAAGCTGCCCGTGCCC", () => run());
+      // A one-line textarea for the guide spacer.
+      const guideIn = h("textarea", { rows: "1", spellcheck: "false", autocomplete: "off", placeholder: "20 nt spacer, e.g. CCGGCAAGCTGCCCGTGCCC", class: "ce-guide-in" });
+      guideIn.value = fill ? fill.guide : "";
+      guideIn.addEventListener("input", () => run());
       const errorEl = h("p", { class: "fig-error" });
       const names = { wt: h("span", { class: "hint" }, "No file loaded"), sample: h("span", { class: "hint" }, "No file loaded") };
 

@@ -1,5 +1,25 @@
 # Changelog
 
+## 7.40.6 (2026-12-30)
+
+- [Buffer pH &amp; recipe](#/buffer-ph) stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy Result &amp; Link, Reset, Print and Embed moved to a quiet row under the workbench).
+
+## 7.40.5 (2026-12-30)
+
+- [Protein assay &amp; Western loading](#/protein-wb) now shows the full Conc (µg/µL) grid header, Title Case unit headings in the result table, and wrapped summary and equation text so nothing clips at the right edge.
+
+## 7.40.4 (2026-12-30)
+
+* Cloning simulator: the map and gel column now stays in view beside long vector and fragment inputs instead of leaving an empty void.
+
+## 7.40.3 (2026-12-30)
+
+- [Suite launch card and figure polish](#/cloning-sim) replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops Copy Result &amp; Link and Reset from suite page headers so the top bar fits, and redraws the sticky-end, blunt-end, gel, primer, overlap, plasmid and ligation diagrams in one publication-style palette.
+
+## 7.40.2 (2026-12-30)
+
+* Molecular weight: single-row Formula input and hairline preset pills with an active state.
+
 ## 7.40.1 (2026-12-30)
 
 - [qPCR replicate Ct boxes](#/qpcr) replace the comma-separated fields with Rep 1, Rep 2, Rep 3 boxes, a + button for more replicates and smart paste of tab, comma or newline separated Ct columns, with one shared left edge and roomier 40px inputs.
@@ -7,7 +27,9 @@
 
 ## 7.40.0 (2026-12-30)
 
+- [Linked sequence track](#/crispr) now jumps both ways: click a base, Spacer or PAM bar in the cleaned view to select the exact bases in the raw box (FASTA headers and whitespace handled), select in the box to highlight the span below, and the Raw / 3-mer / 10-mer switch and action bar span the full input width.
 - [Typeset formulas and line-art arrows](#/qpcr) turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show &Delta;Ct and &Delta;&Delta;Ct with subscripts, and replace every typed arrow and accordion triangle with one set of stroke icons.
+* Python script previews in the Robot Protocol Compiler, Thermocycler Builder, Liquid Handler and Hardware Bridge are now syntax-highlighted (comments, strings, keywords, numbers) with a Copy code button; Copy and .py downloads still export the exact plain script.
 * Layout: on long inputs (primer designer, oligo) the left column now scrolls naturally while the results column stays pinned in view, so no empty void on the right.
 * Every file picker is now one centered dropzone with a primary blue button (Chromatogram viewer, FCS workbench, Plate reader analyzer, CRISPR edit, Plasmid Editor, blot composer); the browser-default Choose File widget is gone.
 

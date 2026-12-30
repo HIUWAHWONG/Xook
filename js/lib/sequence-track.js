@@ -10,6 +10,10 @@
  * the browser. Custom annotations, the grouping and the auto-tags switch live in one hidden field next to
  * the track, so the Share link, saved presets and the Transfer Key carry them like any other input.
  *
+ * A tool may instead supply its own tags (opts.tags(): [{s, e, label, cls, key, active, cuts, title}]) and turn
+ * the manual annotate / auto-tag controls off (opts.annotate === false). A tag with a key is clickable: it
+ * selects its span and calls opts.onPick(key). ctrl.select(s, e) does the same from outside (table -> track).
+ *
  * Scope: auto-tags are plain string matching on the top strand (and the reverse complement for
  * non-palindromic sites and PAMs). They flag candidates to inspect; they do not check star activity,
  * methylation sensitivity, off-targets or reading-frame context beyond the first start codon.
@@ -221,6 +225,8 @@
     opts = opts || {};
     const h = XK.ui.h;
     const preset = PRESETS.indexOf(opts.preset) >= 0 ? opts.preset : null;
+    const ownTags = typeof opts.tags === "function";
+    const manual = opts.annotate !== false;
     const protein = !!opts.protein;
     const cleanOpts = protein ? { alphabet: "ACDEFGHIKLMNPQRSTVWY*", reportAmbiguous: false } : { alphabet: opts.alphabet || "ACGTURYSWKMBDHVN" };
     let state = blankState(preset);
@@ -239,7 +245,6 @@
     const info = h("span", { class: "sq-info", "aria-live": "polite" });
     const annotateBtn = h("button", { type: "button", class: "sq-btn", disabled: "", title: "Drag across bases in the track (or select text in the box), then add a labelled bar" }, "+ Annotate selection");
     const autoBtn = h("button", { type: "button", class: "sq-btn sq-toggle", "aria-pressed": "true", title: "Show or hide automatic tags" }, "Auto-tags");
-    const clearBtn = h("button", { type: "button", class: "sq-btn sq-clear", title: "Empty the box" }, "Clear");
     const seg = h("div", { class: "sq-seg", role: "group", "aria-label": "Grouping" });
     const segBtns = [[0, "Raw"], [3, "3-mer"], [10, "10-mer"]].map(([k, t]) => {
       const b = h("button", { type: "button", class: "sq-seg-btn", "aria-pressed": "false", "data-g": String(k) }, t);
@@ -248,7 +253,8 @@
       return b;
     });
     if (!preset) autoBtn.hidden = true;
-    const foot = h("div", { class: "sq-foot" }, h("div", { class: "sq-foot-l" }, annotateBtn, autoBtn, clearBtn, info), seg);
+    // Both rows are equal-width grids so their edges line up with the textarea above and the import button below.
+    const foot = h("div", { class: "sq-foot" }, h("div", { class: "sq-foot-l" }, annotateBtn, autoBtn), seg, info);
     const box = h("div", { class: "sq no-print", hidden: "" }, scroll, foot, store, probe);
     ta.parentNode.insertBefore(box, (opts.after && opts.after.parentNode === ta.parentNode ? opts.after.nextSibling : ta.nextSibling));
 
@@ -270,30 +276,49 @@
       const d = XK.seq && XK.seq.describe ? XK.seq.describe(ta.value, cleanOpts) : { seq: XK.seqClean(ta.value, cleanOpts).seq };
       return d.seq || "";
     }
-    // Textarea character offset -> index in the cleaned sequence (what the track counts).
-    function cleanIndex(offset) {
-      const pre = XK.seqClean(ta.value.slice(0, offset), cleanOpts).seq;
-      return pre.length;
+    // Cleaned <-> raw coordinates come from the shared XK.seq.rawIndexMap, cached per text value.
+    let mapFor = null, mapVal = null;
+    function rawMap() {
+      const v = ta.value;
+      if (mapVal !== v || !mapFor) { mapFor = XK.seq.rawIndexMap(v, cleanOpts); mapVal = v; }
+      return mapFor;
     }
     function textareaSelection() {
       const a = ta.selectionStart, b = ta.selectionEnd;
       if (a == null || a === b) return null;
-      const s = cleanIndex(a), e = cleanIndex(b);
-      return e > s ? { s, e } : null;
+      return rawMap().toClean(a, b);
+    }
+    // Select the raw bases of a cleaned span in the textarea, scroll to their line and focus the box.
+    function jumpToRaw(c) {
+      const r = c && rawMap().toRaw(c.s, c.e);
+      if (!r) return;
+      try { ta.focus({ preventScroll: true }); } catch (err) { ta.focus(); }
+      ta.setSelectionRange(r.start, r.end);
+      const before = ta.value.slice(0, r.start);
+      const line = before.split("\n").length - 1;
+      const lh = parseFloat(getComputedStyle(ta).lineHeight) || 18;
+      const top = Math.max(0, line * lh - ta.clientHeight / 2);
+      if (ta.scrollTo) ta.scrollTo({ top, behavior: "smooth" }); else ta.scrollTop = top;
+      if (ta.scrollIntoView) ta.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    function viewerReveal(c) {
+      const el = scroll.querySelector('.sq-b[data-i="' + c.s + '"]');
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
     }
     function currentSelection() { return sel || textareaSelection(); }
     function syncSelectionUi() {
       const c = currentSelection();
       annotateBtn.disabled = !c;
-      info.textContent = c ? (c.s + 1) + "\u2013" + c.e + " \u00b7 " + segmentInfo(seq.slice(c.s, c.e), { protein }) : "";
+      info.textContent = c ? "Selected: " + (c.s + 1) + "\u2013" + c.e + (protein ? " aa" : " bp") + " \u00b7 " + segmentInfo(seq.slice(c.s, c.e), { protein }) : "";
       scroll.querySelectorAll(".sq-b").forEach((el) => {
         const i = +el.dataset.i;
-        el.classList.toggle("is-sel", !!(sel && i >= sel.s && i < sel.e));
+        el.classList.toggle("is-sel", !!(c && i >= c.s && i < c.e));
       });
     }
 
     function allTags() {
       const tags = [];
+      if (ownTags) { autoNote = ""; return opts.tags(seq).slice(); }
       if (preset && state.auto) {
         const r = autoTags(protein ? seq : seq.replace(/U/g, "T"), preset, Object.assign({ protein }, typeof opts.autoOptions === "function" ? opts.autoOptions() : opts.autoOptions));
         autoNote = r.note;
@@ -316,8 +341,8 @@
       box.hidden = !raw.length;
       scroll.hidden = !seq.length;
       seg.hidden = !seq.length;
-      annotateBtn.hidden = !seq.length;
-      autoBtn.hidden = !seq.length || !preset;
+      annotateBtn.hidden = !seq.length || !manual;
+      autoBtn.hidden = !seq.length || !preset || !manual;
       autoBtn.setAttribute("aria-pressed", String(state.auto));
       segBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.g === state.g)));
       if (sel && sel.e > seq.length) sel = null;
@@ -374,7 +399,8 @@
         segs.forEach((sg) => {
           const t = sg.t, top = sg.lane * 24;
           const color = t.color || null;
-          const bar = h("i", { class: "sq-bar sq-c-" + t.cls + (t.dashed ? " is-dashed" : ""), style: "left:" + sg.bar0 + "px;width:" + (sg.bar1 - sg.bar0) + "px;top:" + top + "px" + (color ? ";--sq-col:" + color : "") });
+          const bar = h("i", { class: "sq-bar sq-c-" + t.cls + (t.dashed ? " is-dashed" : "") + (t.active ? " is-active" : ""), style: "left:" + sg.bar0 + "px;width:" + (sg.bar1 - sg.bar0) + "px;top:" + top + "px" + (color ? ";--sq-col:" + color : "") });
+          if (t.custom === undefined) { bar.classList.add("is-link"); bar.dataset.s = String(t.s); bar.dataset.e = String(t.e); if (t.key !== undefined) bar.dataset.key = String(t.key); bar.title = t.title || t.label; }
           laneBox.appendChild(bar);
           if (!sg.first) return;
           const left = Math.max(0, Math.min(sg.x0, bodyW - (t.label.length * 6.4 + 34)));
@@ -397,7 +423,7 @@
               pill = h("span", { class: "sq-pill is-custom", style: "left:" + left + "px;top:" + (top + 6) + "px;--sq-col:" + color }, lab, x);
             }
           } else {
-            pill = h("span", { class: "sq-pill sq-c-" + t.cls, style: "left:" + left + "px;top:" + (top + 6) + "px", title: t.title || t.label }, t.label);
+            pill = h("span", { class: "sq-pill is-link sq-c-" + t.cls + (t.active ? " is-active" : ""), "data-s": String(t.s), "data-e": String(t.e), "data-key": t.key === undefined ? null : String(t.key), style: "left:" + left + "px;top:" + (top + 6) + "px", title: t.title || t.label }, t.label);
           }
           laneBox.appendChild(pill);
         });
@@ -450,7 +476,17 @@
         tapped = -1;
       } else if (sel.e - sel.s === 1) tapped = anchor; else tapped = -1;
       syncSelectionUi();
+      jumpToRaw(sel);
     };
+    // A Spacer / PAM / site bar or label selects its exact span.
+    scroll.addEventListener("click", (e) => {
+      const t = e.target.closest && e.target.closest(".is-link[data-s]");
+      if (!t) return;
+      sel = { s: +t.dataset.s, e: +t.dataset.e }; tapped = -1;
+      syncSelectionUi();
+      jumpToRaw(sel);
+      if (t.dataset.key !== undefined && typeof opts.onPick === "function") opts.onPick(t.dataset.key);
+    });
     scroll.addEventListener("pointerup", endDrag);
     scroll.addEventListener("pointercancel", () => { dragging = false; });
     box.addEventListener("keydown", (e) => { if (e.key === "Escape" && sel) { sel = null; tapped = -1; syncSelectionUi(); } });
@@ -464,14 +500,14 @@
       commit(); render();
     });
     autoBtn.addEventListener("click", () => { state.auto = !state.auto; commit(); render(); });
-    clearBtn.addEventListener("click", () => {
-      ta.value = "";
-      ta.dispatchEvent(new Event("input", { bubbles: true }));
-      ta.dispatchEvent(new Event("change", { bubbles: true }));
-      sel = null;
-      ta.focus();
-    });
-    ["select", "keyup", "mouseup", "touchend"].forEach((ev) => ta.addEventListener(ev, () => { if (!dragging) { sel = null; syncSelectionUi(); } }));
+    // Raw box -> viewer: the box selection is mapped back to cleaned coordinates, highlighted and revealed.
+    ["select", "keyup", "mouseup", "click", "touchend"].forEach((ev) => ta.addEventListener(ev, () => {
+      if (dragging) return;
+      const c = textareaSelection();
+      if (c && sel && sel.s === c.s && sel.e === c.e) return;
+      sel = null; syncSelectionUi();
+      if (c) viewerReveal(c);
+    }));
 
     // Paste: one FASTA header is dropped on the way in (native undo is kept by using the editing command).
     ta.addEventListener("paste", (e) => {
@@ -506,7 +542,7 @@
       new ResizeObserver(() => { const w = scroll.clientWidth; if (w && Math.abs(w - lastW) > 1) { lastW = w; schedule(); } }).observe(box);
     }
     ta.dataset.seqTrack = preset || "plain";
-    const ctrl = { refresh: schedule, field: store, getState: () => state, autoTags: () => allTags(), setGroup: (k) => { state.g = k; commit(); render(); } };
+    const ctrl = { refresh: schedule, select(a, b) { sel = { s: a, e: b }; tapped = -1; syncSelectionUi(); jumpToRaw(sel); }, field: store, getState: () => state, autoTags: () => allTags(), setGroup: (k) => { state.g = k; commit(); render(); } };
     ta._sqTrack = ctrl;
     // Fonts load after the first paint on some devices; measure again once they have.
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { cw = 0; schedule(); });

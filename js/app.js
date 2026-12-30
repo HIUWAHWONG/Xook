@@ -85,7 +85,7 @@
   // served from an old cache. A library missing from it is a tool that cannot open (see sw.js).
   const LIBS = XK.libs || { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
     grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js",
-    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", qpcrfold: "js/lib/qpcr-fold.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsfigure: "js/lib/fcs-figure.js", fcscompose: "js/lib/fcs-compose.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js", workflowsuite: "js/lib/workflow-suite.js", assay: "js/lib/assay-suite.js", panelassay: "js/lib/panel-assay.js", synergy: "js/lib/synergy.js", panelsynergy: "js/lib/panel-synergy.js", labelpdf: "js/lib/label-pdf.js", solcalc: "js/lib/solution-calc.js", constructbar: "js/components/construct-bar.js", equationlock: "js/components/equation-lock.js", labelprint: "js/components/label-print.js", plateheatmap: "js/components/plate-heatmap.js", cellgrid: "js/components/cell-grid.js" };
+    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", qpcrfold: "js/lib/qpcr-fold.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", codehl: "js/lib/code-highlight.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsfigure: "js/lib/fcs-figure.js", fcscompose: "js/lib/fcs-compose.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js", workflowsuite: "js/lib/workflow-suite.js", assay: "js/lib/assay-suite.js", panelassay: "js/lib/panel-assay.js", synergy: "js/lib/synergy.js", panelsynergy: "js/lib/panel-synergy.js", labelpdf: "js/lib/label-pdf.js", solcalc: "js/lib/solution-calc.js", constructbar: "js/components/construct-bar.js", equationlock: "js/components/equation-lock.js", labelprint: "js/components/label-print.js", plateheatmap: "js/components/plate-heatmap.js", cellgrid: "js/components/cell-grid.js" };
   const scripts = {};
   function loadScript(src) {
     if (scripts[src]) return scripts[src];
@@ -986,16 +986,11 @@
       !q && filter === "all" && XK.feedback ? XK.feedback.banner() : null);
   }
 
-  /** "Open in Full Workbench" for a standalone tool that also lives inside a suite (skipped where the tool carries its own hand-over). */
+  /** Launch card for a standalone tool that also lives in a suite (skipped where the tool mounts its own, e.g. the cloning tools and the flow tools). */
   function suiteBanner(t) {
-    const W = XK.workbenches, suite = W && W.suiteOf(t.id);
-    if (!suite || W.hasOwnHandoff(t.id)) return null;
-    return h("div", { class: "suite-banner" }, h("span", { class: "suite-banner-text" }, "Also part of the " + suite.title + "."),
-      (() => {
-        const a = h("a", { class: "btn suite-banner-link", href: "#/" + suite.id }, W.LABEL);
-        a.addEventListener("click", (e) => { if (XK.pipeline && XK.pipeline.continueInWorkbench(t.id)) e.preventDefault(); });
-        return a;
-      })());
+    const W = XK.workbenches;
+    if (!W || W.hasOwnHandoff(t.id)) return null;
+    return W.launchCard(h, t.id, () => { if (!(XK.pipeline && XK.pipeline.continueInWorkbench(t.id))) location.hash = "#/" + W.suiteOf(t.id).id; });
   }
   /** A quiet inline "Next step" link from an entry calculator into a deeper workflow. */
   function nextStep(t) {
@@ -1018,11 +1013,13 @@
   };
   function toolPage(t, link) {
     const body = h("div", { class: "tool-body" });
+    // Suite members keep the header short: the top bar already carries Share, and Restore example lives in the import bar.
+    const inSuitePage = !!(XK.workbenches && XK.workbenches.suiteOf(t.id));
     const actions = h("div", { class: "tool-actions" },
       favButton(t.id, true),
-      actionBtn(ICON.link, "Copy Result & Link", "Copy the result and a link that reopens this tool with your current inputs", () => copyLink(t, body), "copy-link"),
+      inSuitePage ? null : actionBtn(ICON.link, "Copy Result & Link", "Copy the result and a link that reopens this tool with your current inputs", () => copyLink(t, body), "copy-link"),
       XK.samples && XK.samples.has(t.id) ? actionBtn(ICON.sparkle, "Load Sample", "Fill this tool with a ready-made example so you can see a result right away", () => { renderTool(t, body, XK.samples.linkFor(t.id)); }, "load-sample") : null,
-      t.remember === false ? null : actionBtn(ICON.reset, "Reset", "Restore the default inputs", () => { prefs.del("inputs." + t.id); if (XK.sessionDraft) XK.sessionDraft.clear(t.id); renderTool(t, body, null); toast("Inputs reset"); }),
+      t.remember === false || inSuitePage ? null : actionBtn(ICON.reset, "Reset", "Restore the default inputs", () => { prefs.del("inputs." + t.id); if (XK.sessionDraft) XK.sessionDraft.clear(t.id); renderTool(t, body, null); toast("Inputs reset"); }),
       actionBtn(ICON.print, "Print", "Print or save as PDF", () => window.print()),
       actionBtn(ICON.embed, "Embed", "Copy an <iframe> snippet that shows this calculator on another page", () => copyEmbed(t)));
     const related = tools.filter((x) => x.category === t.category && x.id !== t.id).slice(0, 4);
