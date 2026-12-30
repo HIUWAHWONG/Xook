@@ -53,19 +53,9 @@ test("autofill offers newest tubes to blank or default fields by unit, once each
   assert.deepStrictEqual(U.autofillOffers([{ name: "n", value: "abc", unit: "\u00b5L" }, { name: "u", value: "1", unit: "" }], fields), []);
 });
 
-test("the onboarding tip shows once, only with an empty rack", () => {
-  const st = mem();
-  assert.strictEqual(U.ONBOARD_KEY, "xook_tube_onboarding_seen");
-  assert.strictEqual(U.onboardingDue(st, 0), true);
-  assert.strictEqual(U.onboardingDue(st, 2), false);
-  U.markSeen(st);
-  assert.strictEqual(st.getItem(U.ONBOARD_KEY), "true");
-  assert.strictEqual(U.onboardingDue(st, 0), false);
-});
-
 test("shell wires the pill, preview, chips, banner and tip", () => {
   const app = rd("js/app.js"), css = rd("css/app.css");
-  ["tubes-peek", "elnButton", "XK.resultExtras.push", "offerAutofill", "tubeFull", "flyTo", "Copied!", "Got it"].forEach((k) => assert.ok(app.includes(k), k));
-  ["tube-fly", "next-chips", "tube-autofill", "tube-tip", "tubes-peek"].forEach((k) => assert.ok(css.includes("." + k), k));
+  ["tubes-peek", "elnButton", "XK.resultExtras.push", "offerAutofill", "tubeFull", "flyTo", "Copied!"].forEach((k) => assert.ok(app.includes(k), k));
+  ["tube-fly", "next-chips", "tube-autofill", "tubes-peek"].forEach((k) => assert.ok(css.includes("." + k), k));
   assert.ok(!/innerHTML\s*\+=/.test(app));
 });

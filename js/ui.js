@@ -383,7 +383,8 @@
       try { strip = make(r); } catch (e) { strip = null; }
       if (strip) el.appendChild(strip);
     }
-    const actions = h("div", { class: "result-actions" }, copyButton(() => lines.concat(r.steps || []).join("\n")));
+    // Inside the shell the header's Copy Result & Link does the copying, so the card keeps one action row; a tool on its own keeps this button.
+    const actions = h("div", { class: "result-actions" }, XK.resultHooks.length ? null : copyButton(() => lines.concat(r.steps || []).join("\n")));
     // Anything else that acts on a finished result - saving it to the rack, sharing the inputs that
     // produced it - registers a builder here. They belong to the shell, so a tool rendered on its own
     // (or in a test with no shell) simply gets the copy button.
@@ -394,13 +395,13 @@
     }
     // A tool that can state its methods passes r.methods: a function returning the paragraph for the settings in use.
     if (typeof r.methods === "function" && XK.methodsCite) actions.appendChild(XK.methodsCite.button(r.methods));
-    el.appendChild(actions);
+    if (actions.children.length) el.appendChild(actions);
     // A tier-1 error means the numbers are not usable: lock the hand-offs so an invalid value is never saved or copied.
     const blocked = !!(XK.guardrailUI && aEl && aEl.getAttribute("data-blocked") === "1");
     // Rows that continue from a finished result (shell-only, like the hooks above).
     for (const make of XK.resultExtras) {
       let row = null;
-      try { row = make(r); } catch (e) { row = null; }
+      try { row = make(r, el); } catch (e) { row = null; }
       if (row) el.appendChild(row);
     }
     if (blocked) XK.guardrailUI.lock(el, true);

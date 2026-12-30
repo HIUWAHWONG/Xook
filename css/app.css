@@ -3150,15 +3150,9 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .tube-filled { animation: tube-filled 1.6s ease-out; }
 @keyframes tube-filled { 0%, 60% { box-shadow: 0 0 0 2px var(--accent); border-color: var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
 
-.tube-tip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; padding: 6px 10px; font-size: 12px; line-height: 1.45;
-  color: var(--text); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--panel); }
-.tube-tip > span { flex: 1 1 200px; min-width: 0; }
-.tube-tip-x { font: inherit; font-size: 11.5px; min-height: 22px; padding: 0 8px; border: 1px solid var(--field-line); border-radius: var(--r-ctl);
-  background: var(--panel); color: var(--muted); cursor: pointer; }
-.tube-tip-x:hover { color: var(--text); border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .tube-fly { transition: none; } .tube-filled { animation: none; border-color: var(--accent); } }
 @media (max-width: 900px) { .tubes-peek { display: none; } }
-@media print { .tube-autofill, .next-chips, .tube-tip, .tubes-peek { display: none !important; } }
+@media print { .tube-autofill, .next-chips, .tubes-peek { display: none !important; } }
 
 /* Dilution ratio convention toggle, bench sentence and low-volume callout */
 .dil-toggle { margin-top: 0; }
@@ -3617,7 +3611,7 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
   .print-head { display: block; margin: 0 0 10pt; padding-bottom: 6pt; border-bottom: 1pt solid #000; color: #000; }
   .print-head-title { font-size: 16pt; font-weight: 700; margin: 0 0 6pt; }
   .print-head-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6pt 18pt; font-size: 10pt; }
-  .preset-chips, .eln-row, .eln-btn, .preset-ctl, .related, .ad-slot, .site-footer, .support-pill, .star-btn, .bench-closing, .pipe-bar, .draft-bar, .next-chips, .tube-tip { display: none !important; }
+  .preset-chips, .eln-row, .eln-btn, .preset-ctl, .related, .ad-slot, .site-footer, .support-pill, .star-btn, .bench-closing, .pipe-bar, .draft-bar, .next-chips { display: none !important; }
   /* Controls print as plain values, not boxes with arrows. */
   .tool-body input, .tool-body select { border: 0 !important; background: transparent !important; box-shadow: none !important; appearance: none; -webkit-appearance: none; padding: 0 4pt !important; color: #000 !important; }
   .tool-body .field { margin-bottom: 6pt; break-inside: avoid; }
@@ -4539,6 +4533,22 @@ details.card[open] > summary::before, .tool-body details:not([class])[open] > su
 .msa-wrap { min-width: 0; max-width: 100%; overflow: hidden; }
 .msa-wrap .tk-cv { display: block; width: 100%; height: auto; }
 
+
+/* ---------- Result card cleanup: header band, step indicators, one action row ---------- */
+/* The checklist boxes are 18x18 circles; `.tool-body button` (min-height 36px, card radius) used to stretch them into ovals. */
+.pc-item .pc-box, .tool-body .pc-item .pc-box, .tool-body button.pc-box { width: 18px; height: 18px; min-width: 18px; min-height: 18px; max-width: 18px; max-height: 18px; flex: 0 0 18px; padding: 0; border-radius: 50%; }
+.pc-item .pc-box > span { display: inline-flex; line-height: 0; }
+/* On wide screens the floating dock gets an opaque band of its own, so scrolled content never runs under the pills. */
+@media (min-width: 1080px) {
+  .tubes-dock::before { content: ""; position: fixed; top: 0; left: 272px; right: 0; height: 52px; z-index: -1; pointer-events: none;
+    background: var(--mx-canvas, var(--bg)); border-bottom: 1px solid var(--mx-line, var(--line)); }
+  .main { padding-top: 68px; }
+  body.is-home .main { padding-top: 68px; }
+}
+/* Even columns: six buttons wrap as 3 + 3 instead of leaving one orphan on a second line. */
+.eln-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 8px; margin-top: 12px; }
+.eln-row > .pill-btn, .eln-row .preset-ctl > .pill-btn { width: 100%; justify-content: center; }
+.next-chips { margin-top: 10px; }
 /* Unified file dropzone (XK.ui.dropzone): the only way a tool asks for a file. */
 .file-dropzone { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; gap: 8px; padding: 24px 20px; margin-bottom: 10px; min-width: 0; max-width: 100%; box-sizing: border-box;

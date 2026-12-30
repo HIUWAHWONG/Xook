@@ -2012,7 +2012,7 @@ A: Within one family, yes — mg/mL and ng/µL are converted for you. You cannot
 Q: How do I dilute a stock given as 1000× or 10×?
 A: An X stock is a multiple of the working strength, so C_1/C_2 = X. For a 1000× stock add 1/1000 of the final volume; for 10×, 1/10. The tool accepts X as a unit, so you can enter the stock as 1000X and the target as 1X.
 
-Q: What if V_1 is larger than V_2?
+Q: What if the stock volume V1 is larger than the final volume V2?
 A: That means the target concentration is higher than the stock, so you cannot dilute to it. Concentrate the stock, make a new stock, or check the units; a mix-up between mM and µM is the usual reason.
 
 Q: How much should I put in each tube?
