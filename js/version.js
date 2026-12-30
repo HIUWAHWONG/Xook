@@ -15,6 +15,13 @@
     {
       "version": "7.40.0",
       "date": "2026-12-30",
+      "title": "Linked sequence track",
+      "text": "now jumps both ways: click a base, Spacer or PAM bar in the cleaned view to select the exact bases in the raw box (FASTA headers and…",
+      "href": "#/crispr"
+    },
+    {
+      "version": "7.40.0",
+      "date": "2026-12-30",
       "title": "Typeset formulas and line-art arrows",
       "text": "turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show ΔCt and ΔΔCt with subscripts, and replace…",
       "href": "#/qpcr"
@@ -53,14 +60,7 @@
       "title": "Solve-for lock",
       "text": "puts a small target icon beside each variable of the stock dilution, molarity and centrifuge cards, so the unknown is chosen in the same…",
       "href": "#/centrifuge"
-    },
-    {
-      "version": "7.37.0",
-      "date": "2026-12-29",
-      "title": "Thermal lab label",
-      "text": "prints the key numbers of a result on a compact black-and-white 2.25 × 1.25 in or 2.625 × 1 in label from the bench card row.",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["qpcr"];
+  root.XK.recentTools = ["qpcr","crispr"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

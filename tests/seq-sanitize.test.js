@@ -87,3 +87,38 @@ test("Pin baseline reads headline numbers from a hand-written formula line", () 
   const seqLine = XK.metricsFromFormula("Sequence: 24 bp, GC = 5/24 = 54.2%");
   assert.deepStrictEqual([seqLine[0].label, seqLine[0].num, seqLine[0].unit], ["Sequence", 24, "bp"]);
 });
+
+test("rawIndexMap points every cleaned base at its raw offset (multi-line FASTA, numbering, whitespace)", () => {
+  const raw = ">Target_Exon\r\n1 acgt NNac\n\n; comment\n  21 g-tTA\tC\n";
+  const m = S.rawIndexMap(raw);
+  assert.strictEqual(m.seq, XK.seqClean(raw).seq);
+  assert.strictEqual(m.rawIndexMap.length, m.seq.length);
+  m.rawIndexMap.forEach((off, i) => assert.strictEqual(raw[off].toUpperCase(), m.seq[i]));
+  // The header and comment letters are never mapped.
+  assert.ok(m.rawIndexMap[0] > raw.indexOf("\n"));
+  assert.ok(m.rawIndexMap.every((o, i, a) => i === 0 || o > a[i - 1]));
+  const r = m.toRaw(4, 6);
+  assert.strictEqual(raw.slice(r.start, r.end), "NN");
+});
+
+test("rawIndexMap round-trips selections and agrees with seqClean on fuzzed text", () => {
+  const raw = ">Target_Exon\nACGT ACGT\n12 GGTT\n";
+  const m = S.rawIndexMap(raw);
+  const r = m.toRaw(2, 6);
+  assert.strictEqual(raw.slice(r.start, r.end), "GT AC");
+  assert.deepStrictEqual(m.toClean(r.start, r.end), { s: 2, e: 6 });
+  // A selection that covers only the header or whitespace holds no base.
+  assert.strictEqual(m.toClean(0, raw.indexOf("\n") + 1), null);
+  assert.strictEqual(m.toRaw(3, 3), null);
+  const pool = ">;\n\r \t-0123456789ACGTUNacgtxz*\u2028";
+  let seed = 7;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let t = 0; t < 300; t++) {
+    let s = "";
+    for (let i = 0, n = Math.floor(rnd() * 60); i < n; i++) s += pool[Math.floor(rnd() * pool.length)];
+    for (const opts of [undefined, { alphabet: "ACGT" }, { alphabet: "ACDEFGHIKLMNPQRSTVWY*" }]) {
+      const a = S.rawIndexMap(s, opts), b = XK.seqClean(s, opts);
+      assert.strictEqual(a.seq, b.seq, JSON.stringify(s));
+    }
+  }
+});
