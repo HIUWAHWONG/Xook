@@ -13,6 +13,13 @@
       "href": "#/molecular-weight"
     },
     {
+      "version": "7.45.1",
+      "date": "2026-12-30",
+      "title": "Primer & oligo",
+      "text": "and the other tools with a sticky Result card no longer show stray small chevrons over the result buttons: the card now stacks above the…",
+      "href": "#/oligo"
+    },
+    {
       "version": "7.45.0",
       "date": "2026-12-30",
       "title": "Agarose gel simulator",
@@ -53,14 +60,7 @@
       "title": "Freezer box map",
       "text": "wells no longer overlap on phones; volume presets fill one row site-wide.",
       "href": "#/boxes"
-    },
-    {
-      "version": "7.41.0",
-      "date": "2026-12-30",
-      "title": "qPCR Ct spreadsheet grid",
-      "text": "puts every Ct value in one Excel-style table (Rep 1&ndash;3 plus a + column), accepts multi-row TSV/CSV paste from any cell, moves with…",
-      "href": "#/qpcr"
     }
   ];
-  root.XK.recentTools = ["molecular-weight","gel-sim"];
+  root.XK.recentTools = ["molecular-weight","oligo"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
