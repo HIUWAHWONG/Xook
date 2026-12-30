@@ -45,12 +45,15 @@
     let line;
     let gc = null;
     if (!seq.length) line = "No usable " + (protein ? "residues" : "bases") + " found";
-    else if (protein) line = "Clean protein: " + seq.length + " aa";
+    else if (protein) line = "Clean protein: " + seq.length + " aa" + (stripped.length ? " (" + joinList(stripped) + " stripped)" : "");
     else {
       gc = (seq.match(/[GC]/g) || []).length / seq.length * 100;
-      line = "Clean " + kind + ": " + seq.length + (kind === "RNA" ? " nt" : " bp") + " · GC " + gc.toFixed(1) + "%";
+      const size = seq.length + (kind === "RNA" ? " nt" : " bp");
+      // When the input had to be cleaned, lead with what was removed: "FASTA header stripped · 420 bp".
+      line = stripped.length ? joinList(stripped) + " stripped · " + size + " · GC " + gc.toFixed(1) + "%"
+        : "Clean " + kind + ": " + size + " · GC " + gc.toFixed(1) + "%";
     }
-    if (stripped.length) line += " (" + joinList(stripped) + " stripped)";
+    if (stripped.length && !seq.length) line += " (" + joinList(stripped) + " stripped)";
     // Characters that are neither bases nor routine clutter: reported by example so a typo is easy to find.
     let notice = "";
     if (dropped && seq.length) {

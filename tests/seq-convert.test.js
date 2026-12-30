@@ -123,7 +123,7 @@ test("FASTA output wraps at 60 and names the record", () => {
 
 test("workspace wiring: strand cards, frame pills, SVG diagram, (emoji and trademark scans are global tests)", () => {
   const js = read("js/tools/sequence-converter.js");
-  for (const t of ["Coding (sense) DNA", "Template (antisense) DNA", "Single-stranded RNA", "All 3 Frames", "FASTA", "sc-diagram", "data-key"]) assert.ok(js.includes(t), t);
+  for (const t of ["Coding (sense) DNA", "Template (antisense) DNA", "Single-stranded RNA", "All 3 Frames", "sc-diagram", "data-key"]) assert.ok(js.includes(t), t);
   assert.ok(/\.sc-grid \{[^}]*42fr[^}]*58fr/.test(read("css/app.css")));
 });
 

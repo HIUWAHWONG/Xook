@@ -33,7 +33,7 @@
 
       // Pills drive the numeric fields below them; Custom (or an unusual value) shows the field. The ratio pills read vector : insert.
       const RATIOS = ["1", "3", "5", "7"];
-      const ratioPills = valuePills(ratio, RATIOS, "Vector : insert molar ratio", (r) => "1:" + r, upd);
+      const ratioPills = valuePills(ratio, RATIOS, "Vector : insert molar ratio", (r) => "1:" + r + (r === "3" ? " Standard" : ""), upd);
       const volPills = valuePills(total, ["10", "20"], "Total reaction volume", (v) => v + " µL", upd);
       const presets = pills("Quick demo presets", [
         { value: "a", label: "5.4 kb + 1.2 kb, 1:3", title: "Typical sticky-end subcloning" },
@@ -107,6 +107,7 @@
           ]);
           const alerts = [];
           if (!isNaN(ic) && ic > 0) alerts.push(XK.benchAlerts.pipette(insertMass / ic, "The insert volume"));
+          if (!isNaN(ic) && ic > 0 && insertMass / ic < 0.5) alerts.push("< 0.5 \u00b5L: dilute insert 1:10 for accurate pipetting");
           if (!isNaN(vc) && vc > 0) alerts.push(XK.benchAlerts.pipette(vm / vc, "The vector volume"));
           if (insertMass < 5) alerts.push("Only " + U.fmt(insertMass) + " ng of insert: at this scale the pipetting error is "
             + "a large share of what goes in. Scaling the vector up to 100 ng keeps the same ratio with volumes you can measure.");
