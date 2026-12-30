@@ -26,10 +26,9 @@
       const status = h("p", { class: "hint" });
       const errorEl = h("p", { class: "fig-error" });
 
-      const file = h("input", { type: "file", accept: ".ab1,.abi,.fsa", class: "ab1-file" });
-      const drop = h("div", { class: "ab1-drop" },
-        h("b", null, "Drop an .ab1 file here"),
-        h("span", null, "or choose one — it is read in this browser and never sent anywhere"), file);
+
+      const drop = XK.ui.dropzone({ title: "Drop an .ab1 file here", hint: "Read in this browser and never sent anywhere",
+        button: "Select .ab1 file", accept: ".ab1,.abi,.fsa", onFiles: (fs) => readFile(fs[0]) });
 
       const openBuffer = (buf, name) => {
         errorEl.textContent = "";
@@ -48,17 +47,6 @@
         r.onerror = () => { errorEl.textContent = "The browser could not read that file."; };
         r.readAsArrayBuffer(f);
       };
-      file.addEventListener("change", () => { if (file.files && file.files[0]) readFile(file.files[0]); });
-      ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => {
-        e.preventDefault(); drop.classList.add("is-over");
-      }));
-      ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => {
-        e.preventDefault(); drop.classList.remove("is-over");
-      }));
-      drop.addEventListener("drop", (e) => {
-        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (f) readFile(f);
-      });
 
       const spanSel = F.select("40", [{ value: "20", label: "20 bases" }, { value: "40", label: "40 bases" },
         { value: "80", label: "80 bases" }, { value: "0", label: "the whole read" }],
