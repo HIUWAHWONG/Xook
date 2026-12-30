@@ -3,6 +3,7 @@
 ## 7.40.0 (2026-12-30)
 
 - [Typeset formulas and line-art arrows](#/qpcr) turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show &Delta;Ct and &Delta;&Delta;Ct with subscripts, and replace every typed arrow and accordion triangle with one set of stroke icons.
+* Python script previews in the Robot Protocol Compiler, Thermocycler Builder, Liquid Handler and Hardware Bridge are now syntax-highlighted (comments, strings, keywords, numbers) with a Copy code button; Copy and .py downloads still export the exact plain script.
 
 ## 7.39.1 (2026-12-30)
 

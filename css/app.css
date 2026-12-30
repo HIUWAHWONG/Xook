@@ -1520,7 +1520,8 @@ html, body { overflow-x: clip; max-width: 100%; }
 .rc-scrub { width: 100%; margin: 6px 0; }
 .rc-status { margin: 4px 0 0; font-size: 13px; line-height: 1.45; min-height: 38px; }
 .rc-deck-text { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-.rc-script { max-height: 26em; overflow: auto; font-size: 12px; white-space: pre; margin: 8px 0 0; }
+.rc-script { margin: 8px 0 0; }
+.code-view.rc-script .code-pre { max-height: 26em; }
 @media (prefers-reduced-motion: reduce) { .rc-head { transition: none; } }
 
 /* ---------- 4.8.0: instrument-grade refinement (appended; later rules win) ---------- */
@@ -4531,3 +4532,19 @@ details.card > summary::before, .bcard-q > summary::before, details.fig-style > 
   transform: rotate(-90deg); transition: transform .15s ease; }
 details.card[open] > summary::before, .tool-body details:not([class])[open] > summary::before, .bcard-q[open] > summary::before, details.fig-style[open] > summary::before, details.fig-appearance[open] > summary::before { transform: none; }
 @media (prefers-reduced-motion: reduce) { details.card > summary::before, .tool-body details:not([class]) > summary::before, .bcard-q > summary::before { transition: none; } }
+
+/* Syntax-highlighted script viewer (XK.codeView): light slate surface, copy button anchored top-right. */
+.code-view { position: relative; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.code-pre { margin: 0; padding: 14px 16px; box-sizing: border-box; max-width: 100%; max-height: 22em; overflow: auto; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;
+  font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #0F172A; white-space: pre; tab-size: 4; scrollbar-width: thin; scrollbar-color: #CBD5E1 transparent; }
+.code-pre::-webkit-scrollbar { height: 8px; width: 8px; }
+.code-pre::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+.code-pre code { font: inherit; }
+.code-view:has(.code-copy) .code-pre { padding-right: 96px; }
+.code-copy { position: absolute; top: 8px; right: 10px; z-index: 1; padding: 3px 9px; font: 500 12px/1.4 inherit; color: #475569; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.code-copy:hover:not(:disabled) { background: #F1F5F9; color: #0F172A; }
+.code-copy:disabled { opacity: .5; cursor: default; }
+.hl-c { color: #15803D; font-style: italic; }
+.hl-s { color: #B45309; }
+.hl-k { color: #1D4ED8; font-weight: 500; }
+.hl-n { color: #0F766E; font-variant-numeric: tabular-nums; }
