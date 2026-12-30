@@ -1,9 +1,17 @@
 # Changelog
 
-## 7.40.7 (2026-12-30)
+## 7.41.1 (2026-12-30)
 
 - [Freezer box map](#/boxes) wells no longer overlap on phones; volume presets fill one row site-wide.
 * Site-wide layout pass: consolidated layout rules in CLAUDE.md, five new automatic checks in the layout audit, one-row volume presets and a single Share button in the tool header.
+
+## 7.41.0 (2026-12-30)
+
+- [qPCR Ct spreadsheet grid](#/qpcr) puts every Ct value in one Excel-style table (Rep 1&ndash;3 plus a + column), accepts multi-row TSV/CSV paste from any cell, moves with Enter and the arrow keys, and gives the data column more room than the compact chart.
+
+## 7.40.7 (2026-12-30)
+
+- [Aligned input panels](#/transformation-efficiency) make segmented controls and preset pill rows span the full panel width and keep paired inputs on one line even when a label wraps.
 
 ## 7.40.6 (2026-12-30)
 
@@ -28,6 +36,7 @@
 ## 7.40.1 (2026-12-30)
 
 - [qPCR replicate Ct boxes](#/qpcr) replace the comma-separated fields with Rep 1, Rep 2, Rep 3 boxes, a + button for more replicates and smart paste of tab, comma or newline separated Ct columns, with one shared left edge and roomier 40px inputs.
+* The step checklist (0 of N added) now uses square 18&times;18 checkboxes that fill blue with a white check, grey out and strike through done rows, show a &ldquo;Tap steps to check off&rdquo; hint and turn green at all steps added; volume presets sit on one equal-width row.
 
 ## 7.40.0 (2026-12-30)
 

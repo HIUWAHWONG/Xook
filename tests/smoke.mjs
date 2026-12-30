@@ -202,13 +202,13 @@ await page.goto(`${base}/qpcr-calculator.html`, { waitUntil: "networkidle" });
 const ct = page.locator('input[name="ct-control-target"]');
 if (!(await ct.count())) note("qpcr", "the control target Ct field is gone");
 else {
-  // A column copied out of a spreadsheet arrives newline-separated.
+  // A row copied out of a spreadsheet arrives tab-separated and fills the grid from the focused cell.
   // Values that are not the field's own default, into an emptied field, so the check cannot pass
   // by accident.
-  const box = page.locator('.field:has(input[name="ct-control-target"]) input.qpcr-rep').first();
+  const box = page.locator(".qpcr-cell").first();
   await box.evaluate((el) => {
     const dt = new DataTransfer();
-    dt.setData("text", "31.5\n32.25\n33\n");
+    dt.setData("text", "31.5\t32.25\t33\n");
     el.focus();
     el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
   });
