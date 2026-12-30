@@ -1,5 +1,5 @@
 /*
- * Xook - onboarding hints: the one-time in-situ tip, the workflow chain cards and the What's New summary.
+ * Xook - onboarding hints: the workflow chain cards, walkthroughs and the What's New summary.
  *
  * Nothing here talks to a server. The only thing remembered is one boolean in localStorage
  * ("xk.hint.result"): once the tip has been closed, or any of the features it names has been used,
@@ -9,9 +9,6 @@
 (function (root) {
   "use strict";
   const XK = root.XK = root.XK || {};
-
-  const HINT_KEY = "xk.hint.result";
-  const HINT_TEXT = "Tip: Use Copy Result & Link to share this exact state, or pipe results directly to downstream tools.";
 
   /** Three cross-tool hand-offs the home page advertises. `href` is the tool the chain starts in. */
   const CHAINS = [
@@ -43,17 +40,6 @@
   /** Text of the buttons a tool uses to fill itself with its own worked example. */
   const SAMPLE_BUTTON = /^load (worked example|example data|demo)/i;
 
-  const isDone = (store) => { try { return store.getItem(HINT_KEY) === "1"; } catch (e) { return false; } };
-  /** True while the tip should still be offered. */
-  const hintVisible = (store) => !isDone(store);
-  /** Close the tip for good (the x button, or after any of the features was used). */
-  function dismissHint(store) { try { store.setItem(HINT_KEY, "1"); } catch (e) { /* private mode or full: the tip may return */ } }
-
-  /** True for the controls whose use means the person already found the feature. */
-  function isFeatureControl(el) {
-    return !!(el && el.closest && el.closest("[data-hint-feature], .methods-btn, .pipe-send button"));
-  }
-
   /** "⌘K" on Apple platforms, "Ctrl+K" elsewhere. */
   function shortcutLabel(nav) {
     const s = nav ? String(nav.platform || nav.userAgent || "") : "";
@@ -65,6 +51,6 @@
     return (Array.isArray(list) ? list : []).filter((u) => u && u.title && u.href).slice(0, n == null ? 3 : n);
   }
 
-  XK.onboarding = { HINT_KEY, HINT_TEXT, CHAINS, WALKTHROUGHS, SAMPLE_BUTTON, hintVisible, dismissHint, isFeatureControl, shortcutLabel, recentUpdates };
+  XK.onboarding = { CHAINS, WALKTHROUGHS, SAMPLE_BUTTON, shortcutLabel, recentUpdates };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.onboarding;
 })(typeof globalThis !== "undefined" ? globalThis : this);
