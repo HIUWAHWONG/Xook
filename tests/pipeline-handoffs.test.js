@@ -129,7 +129,7 @@ test("the compiler receives the profile and says so", () => {
   const tool = read("js/tools/robot-protocol-compiler.js");
   assert.match(tool, /kind === "thermal-profile"/);
   assert.match(tool, /thermo: tp/);
-  assert.match(tool, /"thermocycler"\]/, "the thermocycler library is loaded with the compiler");
+  assert.match(tool, /"thermocycler", "codehl"\]/, "the thermocycler library is loaded with the compiler");
   assert.match(read("js/tools/thermocycler-builder.js"), /XK\.sendTo\("robot-protocol-compiler", pl\)/);
 });
 

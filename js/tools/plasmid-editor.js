@@ -1015,7 +1015,6 @@
       }
       function sideSanger() {
         const t = cur();
-        const fileEl = h("input", { type: "file", accept: ".ab1,.abi,.fsa", ...noRemember, "aria-label": "Open an .ab1 trace" });
         const out = h("div", { class: "pe-sanger-out" });
         const traceBox = h("div", { class: "pe-tracebox" });
         function show() {
@@ -1048,13 +1047,8 @@
           sanger = { trace, aln, name };
           show();
         }
-        fileEl.addEventListener("change", () => {
-          const f = fileEl.files[0]; if (!f) return;
-          f.arrayBuffer().then((buf) => { try { load(XK.abif.parse(buf), f.name); } catch (e) { out.textContent = ""; out.appendChild(XK.benchAlerts([{ level: "err", text: "Could not read " + f.name + ": " + e.message }])); } });
-        });
-        const drop = h("div", { class: "pe-sdrop" }, [h("b", null, "Drop an .ab1 file here"), " or ", fileEl]);
-        drop.addEventListener("dragover", (e) => { e.preventDefault(); e.stopPropagation(); });
-        drop.addEventListener("drop", (e) => { e.preventDefault(); e.stopPropagation(); const f = e.dataTransfer.files[0]; if (f) f.arrayBuffer().then((buf) => { try { load(XK.abif.parse(buf), f.name); } catch (er) { out.textContent = ""; out.appendChild(XK.benchAlerts([{ level: "err", text: "Could not read " + f.name + ": " + er.message }])); } }); });
+        const drop = XK.ui.dropzone({ title: "Drop an .ab1 file here", button: "Select .ab1 file", accept: ".ab1,.abi,.fsa", label: "Open an .ab1 trace",
+          onFiles: (fs) => { const f = fs[0]; f.arrayBuffer().then((buf) => { try { load(XK.abif.parse(buf), f.name); } catch (e) { out.textContent = ""; out.appendChild(XK.benchAlerts([{ level: "err", text: "Could not read " + f.name + ": " + e.message }])); } }); } });
         const demo = btn("Try a synthetic read", () => {
           const n = t.c.seq.length;
           if (n < 600) { say("The construct is too short for the demo read.", "err"); return; }

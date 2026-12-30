@@ -43,12 +43,9 @@
         { value: "56", label: "Wide" }], () => refresh());
       const spliceStyle = F.select("dash", [{ value: "dash", label: "Dashed line" }, { value: "white", label: "White gap" }],
         () => refresh());
-      const fileIn = h("input", { type: "file", accept: "image/*", multiple: true, class: "blot-file",
-        "aria-label": "Blot images" });
-      fileIn.addEventListener("change", async () => {
-        for (const f of fileIn.files) await addFile(f);
-        fileIn.value = "";
-      });
+      const fileIn = XK.ui.dropzone({ title: "Drop blot images here", hint: "Read in your browser and never uploaded",
+        button: "Select images", accept: "image/*", multiple: true, label: "Blot images",
+        onFiles: async (fs) => { for (const f of fs) await addFile(f); } });
       const demoBtn = h("button", { type: "button", class: "btn btn-primary" }, "Load demo blots");
       demoBtn.addEventListener("click", loadDemo);
       const clearBtn = h("button", { type: "button", class: "btn" }, "Clear all");
@@ -66,7 +63,7 @@
         h("div", { class: "card" },
           h("div", { class: "fig-actions" }, demoBtn, clearBtn),
           h("p", { class: "fig-hint" }, "Images are read in your browser and never uploaded."),
-          F.field("Add blot images", fileIn),
+          fileIn,
           F.field("Lane labels", labelsIn),
           h("p", { class: "fig-hint" }, "Comma separated, left to right. Every strip shares these lanes." + (sentNote ? " " + sentNote : "")),
           F.field("Lane width", laneSize),

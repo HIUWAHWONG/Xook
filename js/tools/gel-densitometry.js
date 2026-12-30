@@ -95,7 +95,7 @@
       });
       const sendRow = h("div", { class: "result-actions" }, statBtn, barBtn);
       const saveRow = h("div", { class: "tube-save-row" });
-      const result = layout(root, { inputs: [] });   // the written method goes below the figure
+      const result = layout(root, { inputs: [] });   // the result card sits in the right column under the figure
 
       F.frame(root, {
         controls: [h("div", { class: "field" }, h("label", null, "Bands"), data.el), sampleBtn, sampleNote,
@@ -106,8 +106,7 @@
             h("div", { class: "fig-opts" }, F.field("Background", lpMethod), F.field("Rolling window (px)", lpWin)),
             h("div", { class: "fig-opts" }, F.field("Sample", lpSample), F.field("Group", lpGroup), F.field("Protein", lpProt)),
             lpOut, lpAdd), loadSel.el, targetBox, ctrlSel.el, figSel.el],
-        stage: [stage, F.exportBar(() => svg, "densitometry", [], { source: () => sourceData() }), sendRow, saveRow],
-        below: result.closest(".card") || result,
+        stage: [stage, F.exportBar(() => svg, "densitometry", [], { source: () => sourceData() }), sendRow, saveRow, result.closest(".card") || result],
       });
       root.appendChild(h("details", { class: "card method gd-how" }, h("summary", null, "How it\u2019s calculated"), XK.tourContent.methodsEl(XK.tourContent.GEL_METHODS)));
 
