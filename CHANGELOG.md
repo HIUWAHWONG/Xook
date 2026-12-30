@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.40.5 (2026-12-30)
+
+- [Buffer pH &amp; recipe](#/buffer-ph) stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy Result &amp; Link, Reset, Print and Embed moved to a quiet row under the workbench).
+
+## 7.40.4 (2026-12-30)
+
+* Cloning simulator: the map and gel column now stays in view beside long vector and fragment inputs instead of leaving an empty void.
+
 ## 7.40.3 (2026-12-30)
 
 - [Suite launch card and figure polish](#/cloning-sim) replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops Copy Result &amp; Link and Reset from suite page headers so the top bar fits, and redraws the sticky-end, blunt-end, gel, primer, overlap, plasmid and ligation diagrams in one publication-style palette.
