@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.42.1 (2026-12-30)
+
+- [Primer &amp; oligo](#/oligo) and the other tools with a sticky Result card no longer show stray small chevrons over the result buttons: the card now stacks above the Methodology and FAQ accordions that scroll beneath it.
+
 ## 7.42.0 (2026-12-30)
 
 - [Formula trace and trust strip](#/solution-dilution) put the equation, your numbers substituted into it and a DOI link (where a paper exists) in the Result card of the dilution, molarity, PCR mix, qPCR, oligo, buffer pH and centrifuge tools, add a sidebar and home strip for the MIT source, browser-local policy and reference tests, and list in the qPCR, oligo and FCS methodology cards what the tests compare and what they do not.
