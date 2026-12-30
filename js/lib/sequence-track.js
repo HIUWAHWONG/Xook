@@ -10,6 +10,10 @@
  * the browser. Custom annotations, the grouping and the auto-tags switch live in one hidden field next to
  * the track, so the Share link, saved presets and the Transfer Key carry them like any other input.
  *
+ * A tool may instead supply its own tags (opts.tags(): [{s, e, label, cls, key, active, cuts, title}]) and turn
+ * the manual annotate / auto-tag controls off (opts.annotate === false). A tag with a key is clickable: it
+ * selects its span and calls opts.onPick(key). ctrl.select(s, e) does the same from outside (table -> track).
+ *
  * Scope: auto-tags are plain string matching on the top strand (and the reverse complement for
  * non-palindromic sites and PAMs). They flag candidates to inspect; they do not check star activity,
  * methylation sensitivity, off-targets or reading-frame context beyond the first start codon.
@@ -221,6 +225,8 @@
     opts = opts || {};
     const h = XK.ui.h;
     const preset = PRESETS.indexOf(opts.preset) >= 0 ? opts.preset : null;
+    const ownTags = typeof opts.tags === "function";
+    const manual = opts.annotate !== false;
     const protein = !!opts.protein;
     const cleanOpts = protein ? { alphabet: "ACDEFGHIKLMNPQRSTVWY*", reportAmbiguous: false } : { alphabet: opts.alphabet || "ACGTURYSWKMBDHVN" };
     let state = blankState(preset);
@@ -313,6 +319,7 @@
 
     function allTags() {
       const tags = [];
+      if (ownTags) { autoNote = ""; return opts.tags(seq).slice(); }
       if (preset && state.auto) {
         const r = autoTags(protein ? seq : seq.replace(/U/g, "T"), preset, Object.assign({ protein }, typeof opts.autoOptions === "function" ? opts.autoOptions() : opts.autoOptions));
         autoNote = r.note;
@@ -335,8 +342,8 @@
       box.hidden = !raw.length;
       scroll.hidden = !seq.length;
       seg.hidden = !seq.length;
-      annotateBtn.hidden = !seq.length;
-      autoBtn.hidden = !seq.length || !preset;
+      annotateBtn.hidden = !seq.length || !manual;
+      autoBtn.hidden = !seq.length || !preset || !manual;
       autoBtn.setAttribute("aria-pressed", String(state.auto));
       segBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.g === state.g)));
       if (sel && sel.e > seq.length) sel = null;
@@ -393,8 +400,8 @@
         segs.forEach((sg) => {
           const t = sg.t, top = sg.lane * 24;
           const color = t.color || null;
-          const bar = h("i", { class: "sq-bar sq-c-" + t.cls + (t.dashed ? " is-dashed" : ""), style: "left:" + sg.bar0 + "px;width:" + (sg.bar1 - sg.bar0) + "px;top:" + top + "px" + (color ? ";--sq-col:" + color : "") });
-          if (t.custom === undefined) { bar.classList.add("is-link"); bar.dataset.s = String(t.s); bar.dataset.e = String(t.e); bar.title = t.title || t.label; }
+          const bar = h("i", { class: "sq-bar sq-c-" + t.cls + (t.dashed ? " is-dashed" : "") + (t.active ? " is-active" : ""), style: "left:" + sg.bar0 + "px;width:" + (sg.bar1 - sg.bar0) + "px;top:" + top + "px" + (color ? ";--sq-col:" + color : "") });
+          if (t.custom === undefined) { bar.classList.add("is-link"); bar.dataset.s = String(t.s); bar.dataset.e = String(t.e); if (t.key !== undefined) bar.dataset.key = String(t.key); bar.title = t.title || t.label; }
           laneBox.appendChild(bar);
           if (!sg.first) return;
           const left = Math.max(0, Math.min(sg.x0, bodyW - (t.label.length * 6.4 + 34)));
@@ -417,7 +424,7 @@
               pill = h("span", { class: "sq-pill is-custom", style: "left:" + left + "px;top:" + (top + 6) + "px;--sq-col:" + color }, lab, x);
             }
           } else {
-            pill = h("span", { class: "sq-pill is-link sq-c-" + t.cls, "data-s": String(t.s), "data-e": String(t.e), style: "left:" + left + "px;top:" + (top + 6) + "px", title: t.title || t.label }, t.label);
+            pill = h("span", { class: "sq-pill is-link sq-c-" + t.cls + (t.active ? " is-active" : ""), "data-s": String(t.s), "data-e": String(t.e), "data-key": t.key === undefined ? null : String(t.key), style: "left:" + left + "px;top:" + (top + 6) + "px", title: t.title || t.label }, t.label);
           }
           laneBox.appendChild(pill);
         });
@@ -479,6 +486,7 @@
       sel = { s: +t.dataset.s, e: +t.dataset.e }; tapped = -1;
       syncSelectionUi();
       jumpToRaw(sel);
+      if (t.dataset.key !== undefined && typeof opts.onPick === "function") opts.onPick(t.dataset.key);
     });
     scroll.addEventListener("pointerup", endDrag);
     scroll.addEventListener("pointercancel", () => { dragging = false; });
@@ -542,7 +550,7 @@
       new ResizeObserver(() => { const w = scroll.clientWidth; if (w && Math.abs(w - lastW) > 1) { lastW = w; schedule(); } }).observe(box);
     }
     ta.dataset.seqTrack = preset || "plain";
-    const ctrl = { refresh: schedule, field: store, getState: () => state, autoTags: () => allTags(), setGroup: (k) => { state.g = k; commit(); render(); } };
+    const ctrl = { refresh: schedule, select(a, b) { sel = { s: a, e: b }; tapped = -1; syncSelectionUi(); jumpToRaw(sel); }, field: store, getState: () => state, autoTags: () => allTags(), setGroup: (k) => { state.g = k; commit(); render(); } };
     ta._sqTrack = ctrl;
     // Fonts load after the first paint on some devices; measure again once they have.
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { cw = 0; schedule(); });
