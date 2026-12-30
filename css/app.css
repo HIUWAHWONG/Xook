@@ -4730,3 +4730,8 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
 .cr-oligo-row { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
 .cr-oligo-row b { flex: 0 0 64px; }
 .cr-oligo-row code { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+/* Short per-field preset rows (3 compact pills) stay on one line and never clip the unit. */
+.preset-chips.preset-chips--short { display: flex; flex-wrap: wrap; gap: 4px; width: auto; }
+.preset-chips--short .preset-chip { width: auto; flex: 0 0 auto; min-height: 26px; padding: 2px 7px; font-size: 11px; white-space: nowrap; }
+@media (pointer: coarse) { .preset-chips--short .preset-chip { min-height: 32px; padding: 4px 9px; font-size: 12px; } }

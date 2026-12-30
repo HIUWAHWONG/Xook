@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.44.0";
+  root.XK.version = "7.44.1";
   root.XK.updates = [
+    {
+      "version": "7.44.1",
+      "date": "2026-12-30",
+      "title": "Transformation efficiency presets",
+      "text": "now show three realistic pills per volume (250 µL, 500 µL, 1 mL for recovery; 50, 100, 200 µL for plated), no longer clip the unit and sit…",
+      "href": "#/transformation-efficiency"
+    },
     {
       "version": "7.44.0",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "Buffer pH & recipe",
       "text": "stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy…",
       "href": "#/buffer-ph"
-    },
-    {
-      "version": "7.40.5",
-      "date": "2026-12-30",
-      "title": "Protein assay & Western loading",
-      "text": "now shows the full Conc (µg/µL) grid header, Title Case unit headings in the result table, and wrapped summary and equation text so nothing…",
-      "href": "#/protein-wb"
     }
   ];
-  root.XK.recentTools = ["codon-opt","crispr","sequence-converter","ligation"];
+  root.XK.recentTools = ["transformation-efficiency","codon-opt"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
