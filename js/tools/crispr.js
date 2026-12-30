@@ -27,8 +27,24 @@
         h("option", { value: "BbsI" }, "BbsI (e.g. pX330-style vectors)"), h("option", { value: "BsmBI" }, "BsmBI (e.g. lentiviral U6 vectors)"));
       const outDiv = h("div", { class: "cr-results" });
       const oligoDiv = h("div", { class: "cr-oligos" });
-      const seqStatus = XK.seq.statusEl({ preset: "crispr", track: true, autoOptions: () => ({ nuclease: nucSel.value }) });
       let hits = [], sel = 0, seqText = "";
+      const keyOf = (x) => x.pos + ":" + x.strand;
+      const rowEls = new Map();
+      // Track -> table: a Spacer / PAM click on the map picks that guide's row and scrolls it into view.
+      const pick = (key, scroll) => {
+        const i = hits.findIndex((x, n) => n < 25 && keyOf(x) === String(key));
+        if (i < 0) return;
+        sel = i;
+        rowEls.forEach((tr, n) => tr.classList.toggle("is-sel", n === i));
+        const tr = rowEls.get(i);
+        if (tr && scroll) tr.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        drawOligos();
+      };
+      // The map lists the same top-ranked guides as the table (alphabet ACGT keeps both on identical coordinates).
+      const seqStatus = XK.seq.statusEl({ preset: "crispr", track: true, alphabet: "ACGT",
+        autoOptions: () => ({ nuclease: nucSel.value, sites: hits.slice(0, 12) }),
+        activeKey: () => (hits[sel] ? keyOf(hits[sel]) : null),
+        onPick: (key) => pick(key, true) });
 
       function copyBtn(label, text) {
         const b = h("button", { type: "button", class: "btn" }, label);
@@ -89,7 +105,7 @@
         const cleaned = XK.seqClean(seqBox.value, { alphabet: "ACGT" });
         const seq = cleaned.seq;
         const nz = G.NUCLEASES[nucSel.value];
-        outDiv.textContent = ""; oligoDiv.textContent = ""; hits = []; sel = 0; seqText = seq;
+        outDiv.textContent = ""; oligoDiv.textContent = ""; hits = []; sel = 0; seqText = seq; rowEls.clear();
         const cEl = XK.benchAlerts(cleaned.alerts);
         if (cEl) outDiv.appendChild(cEl);
         // Returning silently left the user looking at an empty panel with no idea why.
@@ -141,8 +157,10 @@
             h("td", { title: "Other NGG sites in the pasted sequence with 1-4 mismatches" }, x.spec === null ? "n/a" : x.spec.toFixed(0) + (x.similar ? " (" + x.similar + ")" : "")),
             h("td", null, ttttBadge(x.spacer) || h("span", { class: "hint" }, "OK")), h("td", null, h("span", { class: "cr-actions" }, drawerBtn, send)));
           tr.addEventListener("click", () => {
-            sel = i; outDiv.querySelectorAll(".cr-row").forEach((r) => r.classList.remove("is-sel")); tr.classList.add("is-sel"); drawOligos();
+            pick(keyOf(x), false);
+            if (seqBox._sqTrack) seqBox._sqTrack.markActive();
           });
+          rowEls.set(i, tr);
           tr._drawer = drawerRow;
           return tr;
         });
