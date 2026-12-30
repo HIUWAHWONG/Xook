@@ -2386,7 +2386,7 @@
     "An X stock is a multiple of the working strength, so C<sub>1</sub>/C<sub>2</sub> = X. For a 1000&times; stock add 1/1000 of the final volume; for 10&times;, 1/10. The tool accepts X as a unit, so you can enter the stock as 1000X and the target as 1X."
    ],
    [
-    "What if V<sub>1</sub> is larger than V<sub>2</sub>?",
+    "What if the stock volume V1 is larger than the final volume V2?",
     "That means the target concentration is higher than the stock, so you cannot dilute to it. Concentrate the stock, make a new stock, or check the units; a mix-up between mM and &micro;M is the usual reason."
    ],
    [
