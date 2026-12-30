@@ -4146,8 +4146,8 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .dt-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; width: 100%; }
 .dt-actions .btn, .dt-actions .dt-small { justify-content: center; white-space: nowrap; }
 .dt-bar { flex-direction: column; align-items: stretch; }
-.preset-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; }
-.preset-chip { width: 100%; justify-content: center; text-align: center; white-space: nowrap; }
+.preset-chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.preset-chip { width: 100%; min-width: 0; padding-left: 2px; padding-right: 2px; justify-content: center; text-align: center; white-space: nowrap; }
 /* Component rows: a long reagent name keeps the larger share; the volume box stays wide enough for 12.5 and a compact unit tag. */
 .tool-body .component-row { grid-template-columns: minmax(0, 1.5fr) minmax(96px, .5fr) 32px; }
 .component-row .input-group { min-width: 0; }
@@ -4466,26 +4466,29 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .pc-tube-svg { display: block; max-width: 100%; height: auto; }
 .pc-caption { font-size: 11px; line-height: 1.3; }
 .pc-right { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.pc-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.pc-status { color: var(--muted); white-space: nowrap; }
+.pc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.pc-status { color: var(--muted); min-width: 0; }
 .pc-reset { min-height: 0; flex-shrink: 0; font: inherit; font-size: 12px; padding: 2px 10px; border: 1px solid var(--pc-line); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
 .pc-reset:disabled { opacity: .45; cursor: default; }
 .pc-warns { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .pc-warns:empty { display: none; }
 .pc-warn { font-size: 12.5px; line-height: 1.35; padding: 6px 10px; border-radius: 6px; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; }
 .pc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
-.pc-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 4px; border-top: 1px solid var(--pc-line); min-width: 0; cursor: pointer; }
+.pc-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 6px; transition: background-color .15s; border-top: 1px solid var(--pc-line); min-width: 0; cursor: pointer; }
 .pc-item:first-child { border-top: 0; }
 .pc-item .pc-name { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 .pc-swatch { width: 10px; height: 10px; margin-top: 4px; border-radius: 3px; flex: 0 0 auto; border: 1px solid rgba(15, 23, 42, .12); }
 .pc-amt-wrap { flex: 0 1 auto; text-align: right; min-width: 0; }
 .pc-box { box-sizing: border-box; min-width: 0; min-height: 0; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin: 0 8px 0 0; padding: 0; vertical-align: -4px; flex: 0 0 auto;
-  border: 1.5px solid #94A3B8; border-radius: 5px; background: #fff; color: transparent; cursor: pointer; }
-.pc-box[aria-checked="true"] { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
+  border: 1.5px solid #CBD5E1; border-radius: 4px; background: #FFFFFF; color: transparent; cursor: pointer; }
+.pc-box[aria-checked="true"] { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
 .pc-added { display: none; align-items: center; gap: 3px; margin-left: 8px; padding: 0 7px; font-size: 11px; line-height: 18px; border-radius: 999px; background: #DCFCE7; color: #166534; white-space: nowrap; }
 .pc-done .pc-added { display: inline-flex; }
-.pc-row { cursor: pointer; }
-.pc-done { color: var(--muted); }
+.pc-row { cursor: pointer; transition: background-color .15s; }
+.pc-row:hover { background: #F8FAFC; }
+.pc-done, .pc-done .pc-name, .pc-done .pc-amt { color: #64748B; }
+.pc-tap { display: inline-block; margin-left: 8px; white-space: nowrap; font-size: 11.5px; color: var(--muted); }
+.pc-status-done { color: #059669; font-weight: 600; }
 .pc-done .pc-name, .pc-done .pc-amt { text-decoration: line-through; }
 .pc-flag { display: block; white-space: normal; font-size: 11.5px; line-height: 1.35; text-align: left; }
 .pc-flag:empty { display: none; }
@@ -4574,8 +4577,8 @@ details.card[open] > summary::before, .tool-body details:not([class])[open] > su
 
 
 /* ---------- Result card cleanup: header band, step indicators, one action row ---------- */
-/* The checklist boxes are 18x18 circles; `.tool-body button` (min-height 36px, card radius) used to stretch them into ovals. */
-.pc-item .pc-box, .tool-body .pc-item .pc-box, .tool-body button.pc-box { width: 18px; height: 18px; min-width: 18px; min-height: 18px; max-width: 18px; max-height: 18px; flex: 0 0 18px; padding: 0; border-radius: 50%; }
+/* The checklist boxes are 18x18 squares; `.tool-body button` (min-height 36px, card radius) used to stretch them into ovals. */
+.pc-item .pc-box, .tool-body .pc-item .pc-box, .tool-body button.pc-box { width: 18px; height: 18px; min-width: 18px; min-height: 18px; max-width: 18px; max-height: 18px; flex: 0 0 18px; padding: 0; border-radius: 4px; }
 .pc-item .pc-box > span { display: inline-flex; line-height: 0; }
 /* On wide screens the floating dock gets an opaque band of its own, so scrolled content never runs under the pills. */
 @media (min-width: 1080px) {

@@ -23,6 +23,7 @@
 ## 7.40.1 (2026-12-30)
 
 - [qPCR replicate Ct boxes](#/qpcr) replace the comma-separated fields with Rep 1, Rep 2, Rep 3 boxes, a + button for more replicates and smart paste of tab, comma or newline separated Ct columns, with one shared left edge and roomier 40px inputs.
+* The step checklist (0 of N added) now uses square 18&times;18 checkboxes that fill blue with a white check, grey out and strike through done rows, show a &ldquo;Tap steps to check off&rdquo; hint and turn green at all steps added; volume presets sit on one equal-width row.
 
 ## 7.40.0 (2026-12-30)
 

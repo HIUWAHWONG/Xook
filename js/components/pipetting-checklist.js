@@ -310,7 +310,10 @@
           b.flag.appendChild(h("span", { class: "pc-badge" }, "< 1 " + MU + " \u2014 low accuracy"));
         }
       });
-      status.textContent = nDone + " of " + base.comps.length + " added";
+      const allDone = nDone === base.comps.length && nDone > 0;
+      status.textContent = (allDone ? "\u2713 " : "") + nDone + " of " + base.comps.length + " added";
+      status.classList.toggle("pc-status-done", allDone);
+      status.appendChild(h("span", { class: "pc-tap" }, "Tap steps to check off"));
       reset.disabled = nDone === 0;
       // Volumes that change with the pre-dilution show in the diluent line too.
       cur.forEach((c, i) => { if (c.adj && !c.pre) boxes[i].amtSpan.textContent = fmtUl(c.ul) + " (reduced for pre-dilution)"; });
