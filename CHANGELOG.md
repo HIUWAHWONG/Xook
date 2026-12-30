@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.40.2 (2026-12-30)
+
+* Molecular weight: single-row Formula input and hairline preset pills with an active state.
+
 ## 7.40.1 (2026-12-30)
 
 - [qPCR replicate Ct boxes](#/qpcr) replace the comma-separated fields with Rep 1, Rep 2, Rep 3 boxes, a + button for more replicates and smart paste of tab, comma or newline separated Ct columns, with one shared left edge and roomier 40px inputs.
