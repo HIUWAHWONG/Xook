@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.45.1 (2026-12-30)
+
+- [Primer &amp; oligo](#/oligo) and the other tools with a sticky Result card no longer show stray small chevrons over the result buttons: the card now stacks above the Methodology and FAQ accordions that scroll beneath it.
+
 ## 7.45.0 (2026-12-30)
 
 - [Agarose gel simulator](#/gel-sim) has a brighter dark-gel canvas (labels pass 4.5:1 contrast), a WT / Het / KO genotyping preset, Rapid, Standard and High-Res run pills with 1-minute run-time steps, and a tip when two bands in one lane sit under 2.5 mm apart.
