@@ -3073,6 +3073,15 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .qpcr-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
 .qpcr-fields > .field, .qpcr-eff > .field { min-width: 0; margin-bottom: 0; }
 .qpcr-eff { display: grid; gap: 10px; margin-top: 8px; grid-template-columns: minmax(0, 1fr); }
+/* Replicate Ct boxes: one row per group; every label, row, button and select shares the card's left edge. */
+.qpcr-fields > .field, .qpcr-eff > .field, .fig-data:has(.qpcr-reps) > .field, .fig-data:has(.qpcr-reps) > .fig-opts { margin-left: 0; padding-left: 0; }
+.qpcr-reps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.qpcr-rep-cell { position: relative; flex: 1 1 72px; min-width: 64px; max-width: 120px; display: block; }
+.qpcr-rep-cell > .qpcr-rep { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.qpcr-rep-del { position: absolute; top: -7px; right: -5px; width: 18px; height: 18px; padding: 0; line-height: 16px; border: 1px solid var(--border, #E5E7EB); border-radius: 999px; background: #fff; color: var(--muted, #6B7280); font-size: 13px; cursor: pointer; }
+.qpcr-rep-add { flex: 0 0 auto; min-height: 40px; min-width: 40px; padding: 0 12px; }
+.tool-body .fig-data:has(.qpcr-reps) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), .tool-body .fig-data:has(.qpcr-reps) select { padding: 8px 12px; height: auto; min-height: 40px; font-variant-numeric: tabular-nums; box-sizing: border-box; }
+.tool-body .qpcr-eff input, .tool-body .qpcr-fields > .field input { padding: 8px 12px; height: auto; min-height: 40px; }
 .qpcr-badge { display: inline-block; max-width: 100%; margin: 8px 0 0; padding: 3px 10px; border-radius: var(--r-pill); font-size: .78rem; font-weight: 600; border: 1px solid currentColor; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qpcr-badge.ok { color: var(--ok, #1f7a4d); }
 .qpcr-badge.warn { color: var(--warn, #a15c00); }

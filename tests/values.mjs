@@ -83,10 +83,10 @@ const tiles = (page, sel) => page.$$eval(sel, (els) => Object.fromEntries(els.ma
   await page.goto(`${base}/qpcr-calculator.html`, { waitUntil: "networkidle" });
   // Addressed by name rather than by position: a field that moves in the layout should not
   // silently start feeding the wrong number into a figure this test is here to protect.
-  await page.fill('input[name="ct-control-target"]', "25.10, 25.22, 25.18");
-  await page.fill('input[name="ct-control-reference"]', "18.05, 18.11, 18.02");
-  await page.fill('input[name="ct-treated-target"]', "21.30, 21.42, 21.25");
-  await page.fill('input[name="ct-treated-reference"]', "18.10, 18.08, 18.15");
+  await page.locator(\'input[name="ct-control-target"]\').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event("change", { bubbles: true })); }, "25.10, 25.22, 25.18");
+  await page.locator(\'input[name="ct-control-reference"]\').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event("change", { bubbles: true })); }, "18.05, 18.11, 18.02");
+  await page.locator(\'input[name="ct-treated-target"]\').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event("change", { bubbles: true })); }, "21.30, 21.42, 21.25");
+  await page.locator(\'input[name="ct-treated-reference"]\').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event("change", { bubbles: true })); }, "18.10, 18.08, 18.15");
   await page.waitForTimeout(250);
   const t = await tiles(page, ".tk-box");
   near("qPCR control ΔCt", num(t["Control ΔCt"]), 7.1067, 0.005);
