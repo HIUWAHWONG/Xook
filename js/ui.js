@@ -613,11 +613,46 @@
     search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.9-4.9"/>',
     log: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>',
   };
+  /**
+   * Unified file dropzone: a centred panel with a primary button, a native input kept
+   * visually hidden (still keyboard-focusable) and drag-and-drop. onFiles receives a FileList/array.
+   * Returns the element; el.input is the native input and el.setStatus(text) fills the filename line.
+   */
+  function dropzone(opts) {
+    const o = opts || {};
+    const input = h("input", { type: "file", class: "file-dropzone-input", "data-no-remember": "1" });
+    if (o.accept) input.setAttribute("accept", o.accept);
+    if (o.multiple) input.multiple = true;
+    if (o.label) input.setAttribute("aria-label", o.label);
+    const status = h("span", { class: "file-dropzone-status", "aria-live": "polite" });
+    const btn = h("span", { class: "file-dropzone-btn" }, o.button || "Choose file");
+    const parts = [];
+    if (o.title) parts.push(h("b", { class: "file-dropzone-title" }, o.title));
+    if (o.hint) parts.push(h("span", { class: "file-dropzone-hint" }, o.hint));
+    // The label wraps the input so the whole zone is clickable and focus-within shows the ring.
+    const el = h("label", { class: "file-dropzone" + (o.className ? " " + o.className : "") }, ...parts, btn, status, input);
+    const take = (files) => {
+      if (!files || !files.length) return;
+      el.setStatus(files.length > 1 ? files.length + " files selected" : files[0].name);
+      o.onFiles(files);
+    };
+    input.addEventListener("change", () => { const f = Array.from(input.files || []); input.value = ""; take(f); });
+    ["dragenter", "dragover"].forEach((ev) => el.addEventListener(ev, (e) => { e.preventDefault(); el.classList.add("is-over"); }));
+    ["dragleave", "drop"].forEach((ev) => el.addEventListener(ev, (e) => { e.preventDefault(); el.classList.remove("is-over"); }));
+    el.addEventListener("drop", (e) => {
+      e.stopPropagation();
+      const f = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+      take(o.multiple ? f : f.slice(0, 1));
+    });
+    el.input = input;
+    el.setStatus = (t) => { status.textContent = t || ""; };
+    return el;
+  }
   function emptyState(kind, ...children) {
     const svg = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (EMPTY_ICONS[kind] || EMPTY_ICONS.search) + "</svg>";
     return h("div", { class: "empty-state" }, h("span", { class: "empty-ico", "aria-hidden": "true", html: svg }), h("p", { class: "empty-text" }, ...children));
   }
-  XK.ui = { emptyState, theme, h, glyph, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton, benchNotesCard, overageField, BENCH_CLOSING,
+  XK.ui = { emptyState, theme, h, glyph, dropzone, numberField, selectField, segmented, textArea, layout, showResult, compute, copyButton, benchNotesCard, overageField, BENCH_CLOSING,
     formulaBar, metricsFromFormula, benchAlerts, seqClean, pills, valuePills, unitPills, workbench };
   // Also on XK itself: tools reach for these by name, and they are not only part of a result.
   XK.formulaBar = formulaBar;

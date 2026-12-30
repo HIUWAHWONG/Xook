@@ -269,22 +269,13 @@
       }
 
       // ---------- controls ----------
-      const fileIn = h("input", { type: "file", accept: ".fcs,.lmd", multiple: "multiple", class: "fcs-file" });
-      fileIn.setAttribute("data-no-remember", "1");
-      fileIn.addEventListener("change", () => { readFiles(fileIn.files); fileIn.value = ""; });
       const addIn = h("input", { type: "file", accept: ".fcs,.lmd", multiple: "multiple", hidden: "hidden" });
       addIn.setAttribute("data-no-remember", "1");
       addIn.addEventListener("change", () => { readFiles(addIn.files); addIn.value = ""; });
       const addBtn = h("button", { type: "button", class: "btn fcs-add", title: "Open more .fcs files as new FCS samples" }, XK.ui.glyph("plus", 14), h("span", null, "Add"));
       addBtn.addEventListener("click", () => addIn.click());
-      fileIn.hidden = true; fileIn.setAttribute("aria-hidden", "true"); fileIn.tabIndex = -1;
-      const pickBtn = h("button", { type: "button", class: "btn btn-primary fcs-pick" }, "Select .fcs Files");
-      pickBtn.addEventListener("click", () => fileIn.click());
-      const drop = h("div", { class: "ab1-drop fcs-drop" }, h("b", null, "Drop .fcs files here"),
-        h("span", null, "FCS 2.0 / 3.0 / 3.1 \u00b7 Processed locally in your browser (never uploaded)"), pickBtn, fileIn);
-      ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("is-over"); }));
-      ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("is-over"); }));
-      drop.addEventListener("drop", (e) => { if (e.dataTransfer && e.dataTransfer.files) readFiles(e.dataTransfer.files); });
+      const drop = XK.ui.dropzone({ title: "Drop .fcs files here", hint: "FCS 2.0 / 3.0 / 3.1 \u00b7 Processed locally in your browser (never uploaded)",
+        button: "Select .fcs Files", accept: ".fcs,.lmd", multiple: true, label: "Open .fcs files", onFiles: (fs) => readFiles(fs) });
 
       const sel = (value, opts, fn) => { const s = F.select(value, opts, fn); return s; };
       const xSel = sel("", [], () => { state.xName = xSel.value; syncKinds(); redraw(); });
