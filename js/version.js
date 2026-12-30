@@ -3,8 +3,36 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.40.3";
+  root.XK.version = "7.41.0";
   root.XK.updates = [
+    {
+      "version": "7.41.0",
+      "date": "2026-12-30",
+      "title": "qPCR Ct spreadsheet grid",
+      "text": "puts every Ct value in one Excel-style table (Rep 1&ndash;3 plus a + column), accepts multi-row TSV/CSV paste from any cell, moves with…",
+      "href": "#/qpcr"
+    },
+    {
+      "version": "7.40.7",
+      "date": "2026-12-30",
+      "title": "Aligned input panels",
+      "text": "make segmented controls and preset pill rows span the full panel width and keep paired inputs on one line even when a label wraps.",
+      "href": "#/transformation-efficiency"
+    },
+    {
+      "version": "7.40.6",
+      "date": "2026-12-30",
+      "title": "Buffer pH & recipe",
+      "text": "stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy…",
+      "href": "#/buffer-ph"
+    },
+    {
+      "version": "7.40.5",
+      "date": "2026-12-30",
+      "title": "Protein assay & Western loading",
+      "text": "now shows the full Conc (µg/µL) grid header, Title Case unit headings in the result table, and wrapped summary and equation text so nothing…",
+      "href": "#/protein-wb"
+    },
     {
       "version": "7.40.3",
       "date": "2026-12-30",
@@ -32,35 +60,7 @@
       "title": "Typeset formulas and line-art arrows",
       "text": "turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show ΔCt and ΔΔCt with subscripts, and replace…",
       "href": "#/qpcr"
-    },
-    {
-      "version": "7.39.1",
-      "date": "2026-12-30",
-      "title": "Phone fit pass",
-      "text": "stops unit selects from swallowing the number field on phones, wraps tab strips instead of cutting labels, shortens the FCS spillover…",
-      "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.39.0",
-      "date": "2026-12-30",
-      "title": "Primer & oligo",
-      "text": "and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5'/3' anchors, GC/AT colouring…",
-      "href": "#/oligo"
-    },
-    {
-      "version": "7.38.0",
-      "date": "2026-12-29",
-      "title": "Plate reader analyzer",
-      "text": "now shows a clickable plate heatmap (96 or 384 wells) with standard, control and unknown rings; click a well to exclude it and the curve…",
-      "href": "#/plate-reader-analyzer"
-    },
-    {
-      "version": "7.37.0",
-      "date": "2026-12-29",
-      "title": "DNA ligation",
-      "text": "now draws the vector and insert to scale in bp with the assembled total; the same construct bar appears in Gibson primers and the in-silico…",
-      "href": "#/ligation"
     }
   ];
-  root.XK.recentTools = ["cloning-sim"];
+  root.XK.recentTools = ["qpcr","transformation-efficiency"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

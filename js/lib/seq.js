@@ -4,7 +4,7 @@
  * XK.seq.describe(raw, opts) reads a pasted sequence the way XK.seqClean does and also says what had
  * to be stripped (FASTA header, numbering, whitespace), so a tool can show one compact status line
  * under its input. XK.seq.blastUrl builds the NCBI BLAST query link; XK.seq.gprofilerUrl is the g:GOSt
- * page. statusEl(opts) also mounts the annotated Sequence Track (js/lib/sequence-track.js) under the box. Nothing here is loaded before ui.js has run: XK.seqClean and XK.ui are reached at call time only.
+ * page. statusEl(opts) adds the one header row (label, live count, Clear / Paste / Import file); only {track: true} also mounts the annotated Sequence Track (js/lib/sequence-track.js). Nothing here is loaded before ui.js has run: XK.seqClean and XK.ui are reached at call time only.
  */
 (function (root) {
   "use strict";
@@ -136,17 +136,29 @@
     if (!label || label.parentNode !== par) label = Array.from(par.children).find((c) => c.tagName === "LABEL" && c.compareDocumentPosition(ta) & 4) || null;
     const head = h("div", { class: "seq-head no-print" });
     par.insertBefore(head, label || ta);
-    if (label) head.appendChild(label);
-    head.appendChild(btn); head.appendChild(file);
-    // The annotated track sits under the status line unless the tool opted out with {track: false}.
+    const count = h("span", { class: "seq-count", "aria-live": "polite" });
+    el._seqCount = count;
+    const left = h("div", { class: "seq-head-l" }, label ? [label, count] : [count]);
+    const clearB = h("button", { type: "button", class: "btn seq-act", title: "Empty the box" }, "Clear");
+    clearB.addEventListener("click", () => { setText(ta, ""); ta.focus(); });
+    const pasteB = h("button", { type: "button", class: "btn seq-act", title: "Replace the box with the clipboard text" }, "Paste");
+    pasteB.addEventListener("click", () => {
+      const rd = navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText() : Promise.reject();
+      rd.then((t) => { setText(ta, t); }).catch(() => { ta.focus(); });
+    });
+    const right = h("div", { class: "seq-head-r" }, clearB, pasteB, btn, file);
+    head.appendChild(left); head.appendChild(right);
+    // The annotated track is a flagship-only widget: only a tool that passes {track: true} (the sgRNA finder) gets it.
     const t = el._trackOpts;
-    if (t.track !== false && XK.seqTrack) XK.seqTrack.mount(ta, Object.assign({ after: el, protein: !!t.protein }, t));
+    if (t.track === true && XK.seqTrack) XK.seqTrack.mount(ta, Object.assign({ after: el, protein: !!t.protein }, t));
   }
   /** Fill a statusEl() from the raw input text. */
   function update(el, raw, opts) {
     const d = describe(raw, opts);
     attach(el);
-    el.textContent = d.notice || d.line;
+    if (el._seqCount) el._seqCount.textContent = d.length ? d.length + (d.kind === "protein" ? " aa" : d.kind === "RNA" ? " nt" : " bp") + (d.gc != null ? " \u00b7 GC " + d.gc.toFixed(1) + "%" : "") : "";
+    // The count lives in the header row; the status line only speaks when the text had to be cleaned.
+    el.textContent = d.notice || (d.stripped.length ? d.line : "");
     el.classList.toggle("is-warn", !!d.notice);
     const ta = el._seqInput;
     if (ta && ta._sqTrack) ta._sqTrack.refresh();
@@ -156,7 +168,7 @@
       el.appendChild(document.createTextNode(" "));
       el.appendChild(clean);
     }
-    el.hidden = !(d.notice || d.line);
+    el.hidden = !(d.notice || d.stripped.length);
     return d;
   }
 

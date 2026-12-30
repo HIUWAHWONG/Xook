@@ -324,363 +324,363 @@
   "date": "2026-12-29"
  },
  "index.html": {
-  "hash": "8f332ec5d825096e",
+  "hash": "7f6cd92ba00cedb7",
   "date": "2026-12-30"
  },
  "pfa-fixative-calculator.html": {
-  "hash": "ec964d93cb89b1c3",
+  "hash": "bf211c946df5042e",
   "date": "2026-12-30"
  },
  "assay-plate-workbench-calculator.html": {
-  "hash": "aad97a7c91293755",
+  "hash": "494d5b954d6157c1",
   "date": "2026-12-30"
  },
  "acid-base-molarity-calculator.html": {
-  "hash": "ec026da685a8d7e8",
+  "hash": "bdb4b661f92d4ee9",
   "date": "2026-12-30"
  },
  "gel-sim-calculator.html": {
-  "hash": "7709a84ccaf88f45",
+  "hash": "2ed2094d99d235f7",
   "date": "2026-12-30"
  },
  "antibiotics-calculator.html": {
-  "hash": "8bdbca09c4a2941e",
+  "hash": "8fc6b8fd95959d9c",
   "date": "2026-12-30"
  },
  "antibiotic-working-calculator.html": {
-  "hash": "ea498ea42d7d394b",
+  "hash": "a41a3d71bb9835f2",
   "date": "2026-12-30"
  },
  "antibody-calculator.html": {
-  "hash": "ab5cd90269e5f11b",
+  "hash": "289630e1152c0cdc",
   "date": "2026-12-30"
  },
  "liquid-handler-calculator.html": {
-  "hash": "99d520a5f529b05a",
+  "hash": "47f498c60a9e5535",
   "date": "2026-12-30"
  },
  "barplot-calculator.html": {
-  "hash": "60b72f52eec30d01",
+  "hash": "17a81e1c4f014a74",
   "date": "2026-12-30"
  },
  "batch-nucleic-acid-qc-calculator.html": {
-  "hash": "b8747ec0a6189219",
+  "hash": "6d55060fe868201d",
   "date": "2026-12-30"
  },
  "bead-cleanup-simulator-calculator.html": {
-  "hash": "3c4cc20ee271d153",
+  "hash": "ffb434191ea1f033",
   "date": "2026-12-30"
  },
  "protocol-builder-calculator.html": {
-  "hash": "95c6c62b4ff9fecd",
+  "hash": "32db154ab28c7374",
   "date": "2026-12-30"
  },
  "timers-calculator.html": {
-  "hash": "e60c5e002318fdfd",
+  "hash": "032a96d344c780f6",
   "date": "2026-12-30"
  },
  "biochem-sim-calculator.html": {
-  "hash": "18b07a1be636be30",
+  "hash": "b16221b386c6ccf9",
   "date": "2026-12-30"
  },
  "buffer-ph-calculator.html": {
-  "hash": "3bd48c0f0bd35974",
+  "hash": "1eab696e2a247b6a",
   "date": "2026-12-30"
  },
  "buffers-calculator.html": {
-  "hash": "1491b6b16d7f7816",
+  "hash": "498f9e4e354ebde2",
   "date": "2026-12-30"
  },
  "cells-calculator.html": {
-  "hash": "e31ede2217de5b94",
+  "hash": "2a0b53e9e1b71199",
   "date": "2026-12-30"
  },
  "centrifuge-calculator.html": {
-  "hash": "21d10101262595dd",
+  "hash": "5adfcb8999a44c06",
   "date": "2026-12-30"
  },
  "cfu-calculator.html": {
-  "hash": "9e9a8238112b312d",
+  "hash": "52a44f2823bf2586",
   "date": "2026-12-30"
  },
  "ab1-viewer-calculator.html": {
-  "hash": "0c3816e74d763dd7",
+  "hash": "85cf9a7bd279241c",
   "date": "2026-12-30"
  },
  "codon-opt-calculator.html": {
-  "hash": "eb8ca794c47d0fcb",
+  "hash": "d1ae6d9725fc7d05",
   "date": "2026-12-30"
  },
  "complete-media-calculator.html": {
-  "hash": "7a8b3fbe6cfa4b9f",
+  "hash": "5c8ea57ac5adda5c",
   "date": "2026-12-30"
  },
  "crispr-calculator.html": {
-  "hash": "5ae0d6172d89eb6f",
+  "hash": "cb8afbdd8d26e849",
   "date": "2026-12-30"
  },
  "de-analysis-calculator.html": {
-  "hash": "379066ce65df8780",
+  "hash": "f978ccae6df21acc",
   "date": "2026-12-30"
  },
  "detergent-stock-calculator.html": {
-  "hash": "f201205a3c9eb771",
+  "hash": "796b7f9cff8f5711",
   "date": "2026-12-30"
  },
  "sequence-converter-calculator.html": {
-  "hash": "47813fb6834d4f78",
+  "hash": "68a5354aeedc734d",
   "date": "2026-12-30"
  },
  "nucleic-acid-calculator.html": {
-  "hash": "422300b9de3fce58",
+  "hash": "3d88c40ad0cf29a2",
   "date": "2026-12-30"
  },
  "copy-number-calculator.html": {
-  "hash": "947da35f214f4e22",
+  "hash": "5f2912a0b8c11aee",
   "date": "2026-12-30"
  },
  "ligation-calculator.html": {
-  "hash": "dc1fb0e13ff5be5e",
+  "hash": "981bd8f4a08ce632",
   "date": "2026-12-30"
  },
  "doseresponse-calculator.html": {
-  "hash": "246a46c74120d835",
+  "hash": "18f2b551c89100a3",
   "date": "2026-12-30"
  },
  "doubling-calculator.html": {
-  "hash": "33a8621fe0846aa3",
+  "hash": "86db320169689df1",
   "date": "2026-12-30"
  },
  "enrichment-plot-calculator.html": {
-  "hash": "230a92d54576aac5",
+  "hash": "a938694a0018647c",
   "date": "2026-12-30"
  },
  "enzyme-kinetics-calculator.html": {
-  "hash": "907d06660ebc0334",
+  "hash": "d2e0a1a20ccd44f1",
   "date": "2026-12-30"
  },
  "maintenance-calculator.html": {
-  "hash": "72fd1b6156e4857c",
+  "hash": "481f4555a903c5a1",
   "date": "2026-12-30"
  },
  "heatmap-calculator.html": {
-  "hash": "739a64011c8f26c0",
+  "hash": "d52b10dcc11beb2f",
   "date": "2026-12-30"
  },
  "facs-buffer-calculator.html": {
-  "hash": "55ca9dd45f2a6454",
+  "hash": "d1d800c9803f1fbd",
   "date": "2026-12-30"
  },
  "fcs-viewer-calculator.html": {
-  "hash": "29a5169910af09d6",
+  "hash": "e1622e9d2e40ec20",
   "date": "2026-12-30"
  },
  "boxes-calculator.html": {
-  "hash": "6f2b92ea5a585a0a",
+  "hash": "32b891411f524d1e",
   "date": "2026-12-30"
  },
  "freezing-medium-calculator.html": {
-  "hash": "5ee996aaa280d54d",
+  "hash": "dfc26ba56efb9ba5",
   "date": "2026-12-30"
  },
  "gel-densitometry-calculator.html": {
-  "hash": "61933f5a258fa1e5",
+  "hash": "aa82d5b8838ad316",
   "date": "2026-12-30"
  },
  "venn-calculator.html": {
-  "hash": "e17b908944efd007",
+  "hash": "f6d1deadc8880d94",
   "date": "2026-12-30"
  },
  "gibson-calculator.html": {
-  "hash": "cdf339f5bf3c2451",
+  "hash": "f5d849910888e0e4",
   "date": "2026-12-30"
  },
  "hardware-bridge-calculator.html": {
-  "hash": "224716bb9b7deab6",
+  "hash": "692e70767975cd1a",
   "date": "2026-12-30"
  },
  "cloning-sim-calculator.html": {
-  "hash": "a2201fcc6b055bda",
+  "hash": "e7b007c8da5080f5",
   "date": "2026-12-30"
  },
  "survival-analysis-calculator.html": {
-  "hash": "0cdd9c68b9b4c5a1",
+  "hash": "477c1935b4e4b35b",
   "date": "2026-12-30"
  },
  "lb-agar-plates-calculator.html": {
-  "hash": "036a863eda6e6b03",
+  "hash": "301f6d5a49cae33f",
   "date": "2026-12-30"
  },
  "liquid-class-tuner-calculator.html": {
-  "hash": "de05f9e89c51e93c",
+  "hash": "5e63453a7360850e",
   "date": "2026-12-30"
  },
  "flow-cytometry-mfi-calculator.html": {
-  "hash": "56d57adf9a3595af",
+  "hash": "6aeef996e9eb8e19",
   "date": "2026-12-30"
  },
  "molecular-weight-calculator.html": {
-  "hash": "c73e7005809de768",
+  "hash": "0e0fe5b9819c3d80",
   "date": "2026-12-30"
  },
  "qpcr-plate-calculator.html": {
-  "hash": "c50534ddc401be8c",
+  "hash": "23d783f462a4eea2",
   "date": "2026-12-30"
  },
  "figure-assembler-calculator.html": {
-  "hash": "548fdad11f9ed13f",
+  "hash": "104600e7526ec997",
   "date": "2026-12-30"
  },
  "flow-panel-calculator.html": {
-  "hash": "cd458fcc50554af6",
+  "hash": "d9a96e7845244ee1",
   "date": "2026-12-30"
  },
  "pca-calculator.html": {
-  "hash": "92c59ebdecebcf38",
+  "hash": "325bd0a3ad757402",
   "date": "2026-12-30"
  },
  "primer-designer-calculator.html": {
-  "hash": "e9251c3efba0f6a5",
+  "hash": "573d9f1d5b0b17c7",
   "date": "2026-12-30"
  },
  "pcr-mix-calculator.html": {
-  "hash": "08404976bd8f4f07",
+  "hash": "054ebc5ab9ea7f5a",
   "date": "2026-12-30"
  },
  "percent-molarity-calculator.html": {
-  "hash": "bef74c07f2b6c1d3",
+  "hash": "c648e8647ae09282",
   "date": "2026-12-30"
  },
  "plasmid-editor-calculator.html": {
-  "hash": "43975ba7369dcdf0",
+  "hash": "cdc5974b1f0b2b90",
   "date": "2026-12-30"
  },
  "plasmid-map-calculator.html": {
-  "hash": "cdad9d47efdcb15a",
+  "hash": "c6df24ce3f23feba",
   "date": "2026-12-30"
  },
  "plate-calculator.html": {
-  "hash": "056cbc7499f6770e",
+  "hash": "9eff41a90020d293",
   "date": "2026-12-30"
  },
  "plate-map-designer-calculator.html": {
-  "hash": "05c67acb3ca82f9b",
+  "hash": "41ec4061c474c21f",
   "date": "2026-12-30"
  },
  "plate-reader-analyzer-calculator.html": {
-  "hash": "6338d09bdd8a379c",
+  "hash": "d4d0918bf45a1afc",
   "date": "2026-12-30"
  },
  "plate-reader-parser-calculator.html": {
-  "hash": "f4a2633eb510995d",
+  "hash": "9074ef3d5c0bf7be",
   "date": "2026-12-30"
  },
  "oligo-calculator.html": {
-  "hash": "8695838a1f99dda4",
+  "hash": "2ef6cfb207b993ec",
   "date": "2026-12-30"
  },
  "dimer-calculator.html": {
-  "hash": "c7f3b3b106937b74",
+  "hash": "14d9476103749101",
   "date": "2026-12-30"
  },
  "primer-resuspension-calculator.html": {
-  "hash": "8aa05fab86aa3657",
+  "hash": "4f30b16c670f0bcb",
   "date": "2026-12-30"
  },
  "protein-wb-calculator.html": {
-  "hash": "339dab51813ee4e5",
+  "hash": "28653e6c78c7659d",
   "date": "2026-12-30"
  },
  "protein-mw-calculator.html": {
-  "hash": "d6a1b36975557103",
+  "hash": "4bdaf9833c12b316",
   "date": "2026-12-30"
  },
  "qpcr-calculator.html": {
-  "hash": "5d57430c29727d77",
+  "hash": "4353f16d5fdfa7e1",
   "date": "2026-12-30"
  },
  "inventory-calculator.html": {
-  "hash": "a4a0ca23b3dd697f",
+  "hash": "a29cea1235d28639",
   "date": "2026-12-30"
  },
  "restriction-calculator.html": {
-  "hash": "3855e6f007c5e9c1",
+  "hash": "a17ebecb66242652",
   "date": "2026-12-30"
  },
  "ripa-lysis-calculator.html": {
-  "hash": "95d57dcf8ca0cac1",
+  "hash": "bedc4d1751961719",
   "date": "2026-12-30"
  },
  "robot-protocol-compiler-calculator.html": {
-  "hash": "9fd79691b94a4b11",
+  "hash": "24dc7b233ae87536",
   "date": "2026-12-30"
  },
  "roc-auc-calculator.html": {
-  "hash": "64a612fe2a254d40",
+  "hash": "c8a26f32b4d56d0a",
   "date": "2026-12-30"
  },
  "rotor-k-calculator.html": {
-  "hash": "5ac95cf64b3b15f9",
+  "hash": "d92cd33438990930",
   "date": "2026-12-30"
  },
  "power-calculator.html": {
-  "hash": "85da266d7a1a8d61",
+  "hash": "5534019330774cf5",
   "date": "2026-12-30"
  },
  "crispr-edit-calculator.html": {
-  "hash": "49e9f88b21e66444",
+  "hash": "6f62787151490d32",
   "date": "2026-12-30"
  },
  "msa-viewer-calculator.html": {
-  "hash": "9a464f9f31cd5d87",
+  "hash": "185419c78ea384a7",
   "date": "2026-12-30"
  },
  "solution-dilution-calculator.html": {
-  "hash": "1814d4463afbc9cb",
+  "hash": "d77be7ee529b052f",
   "date": "2026-12-30"
  },
  "stdcurve-calculator.html": {
-  "hash": "8349a380d22f06a9",
+  "hash": "4c1b5b128e71ca8c",
   "date": "2026-12-30"
  },
  "stat-test-calculator.html": {
-  "hash": "df315c6d8930714c",
+  "hash": "6107c28c79228f98",
   "date": "2026-12-30"
  },
  "tally-counter-calculator.html": {
-  "hash": "dfec82d01b28a66e",
+  "hash": "58b94d2129ff4ba6",
   "date": "2026-12-30"
  },
  "thermocycler-builder-calculator.html": {
-  "hash": "5bf9b716c4595b19",
+  "hash": "8d31d53a1f0512bb",
   "date": "2026-12-30"
  },
  "transfection-mix-calculator.html": {
-  "hash": "99009f7a26bb2fe2",
+  "hash": "39c9d42fc28273d1",
   "date": "2026-12-30"
  },
  "transformation-efficiency-calculator.html": {
-  "hash": "b927a1c390d92eeb",
+  "hash": "0146c4aa1968ad83",
   "date": "2026-12-30"
  },
  "labels-calculator.html": {
-  "hash": "2aa5014413ac8931",
+  "hash": "2a631c94b9ad0f0a",
   "date": "2026-12-30"
  },
  "upset-plot-calculator.html": {
-  "hash": "741cfdc26db3896a",
+  "hash": "9db744619816b39d",
   "date": "2026-12-30"
  },
  "wb-gel-workbench-calculator.html": {
-  "hash": "e99c279fb89ce567",
+  "hash": "24f572dc8e2419cc",
   "date": "2026-12-30"
  },
  "blot-composer-calculator.html": {
-  "hash": "b08856f1b0aeb422",
+  "hash": "64fc62f3596fead3",
   "date": "2026-12-30"
  },
  "lab-flow-calculator.html": {
-  "hash": "d8c949360fc02ded",
+  "hash": "b514da40eabb3f4d",
   "date": "2026-12-30"
  },
  "about.html": {
