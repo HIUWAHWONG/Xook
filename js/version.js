@@ -6,6 +6,13 @@
   root.XK.version = "7.40.6";
   root.XK.updates = [
     {
+      "version": "7.40.6",
+      "date": "2026-12-30",
+      "title": "Buffer pH & recipe",
+      "text": "stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy…",
+      "href": "#/buffer-ph"
+    },
+    {
       "version": "7.40.5",
       "date": "2026-12-30",
       "title": "Protein assay & Western loading",
@@ -53,14 +60,7 @@
       "title": "Primer & oligo",
       "text": "and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5'/3' anchors, GC/AT colouring…",
       "href": "#/oligo"
-    },
-    {
-      "version": "7.38.0",
-      "date": "2026-12-29",
-      "title": "Plate reader analyzer",
-      "text": "now shows a clickable plate heatmap (96 or 384 wells) with standard, control and unknown rings; click a well to exclude it and the curve…",
-      "href": "#/plate-reader-analyzer"
     }
   ];
-  root.XK.recentTools = ["protein-wb"];
+  root.XK.recentTools = ["buffer-ph","protein-wb"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
