@@ -1,8 +1,12 @@
 # Changelog
 
-## 7.42.1 (2026-12-30)
+## 7.43.1 (2026-12-30)
 
 - [Transformation efficiency presets](#/transformation-efficiency) now show three realistic pills per volume (250 &micro;L, 500 &micro;L, 1 mL for recovery; 50, 100, 200 &micro;L for plated), no longer clip the unit and sit on one baseline across both columns.
+
+## 7.43.0 (2026-12-30)
+
+- [CRISPR sgRNA finder](#/crispr) shows GC% and TTTT badges per guide with an expandable Cloning Oligos drawer, the [DNA / RNA converter](#/sequence-converter) reports stripped FASTA headers and has one Copy button per output, and [DNA ligation](#/ligation) adds a 1:3 Standard ratio pill and a sub-0.5 &micro;L insert warning.
 
 ## 7.42.0 (2026-12-30)
 

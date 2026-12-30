@@ -3,14 +3,21 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.42.1";
+  root.XK.version = "7.43.1";
   root.XK.updates = [
     {
-      "version": "7.42.1",
+      "version": "7.43.1",
       "date": "2026-12-30",
       "title": "Transformation efficiency presets",
       "text": "now show three realistic pills per volume (250 µL, 500 µL, 1 mL for recovery; 50, 100, 200 µL for plated), no longer clip the unit and sit…",
       "href": "#/transformation-efficiency"
+    },
+    {
+      "version": "7.43.0",
+      "date": "2026-12-30",
+      "title": "CRISPR sgRNA finder",
+      "text": "shows GC% and TTTT badges per guide with an expandable Cloning Oligos drawer, the DNA / RNA converter reports stripped FASTA headers and…",
+      "href": "#/crispr"
     },
     {
       "version": "7.42.0",
@@ -53,14 +60,7 @@
       "title": "Protein assay & Western loading",
       "text": "now shows the full Conc (µg/µL) grid header, Title Case unit headings in the result table, and wrapped summary and equation text so nothing…",
       "href": "#/protein-wb"
-    },
-    {
-      "version": "7.40.3",
-      "date": "2026-12-30",
-      "title": "Suite launch card and figure polish",
-      "text": "replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops…",
-      "href": "#/cloning-sim"
     }
   ];
-  root.XK.recentTools = ["transformation-efficiency","solution-dilution"];
+  root.XK.recentTools = ["transformation-efficiency","crispr","sequence-converter","ligation"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
