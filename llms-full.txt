@@ -1239,11 +1239,11 @@ How to calculate MFI and stain index: How to calculate MFI and stain index Media
 URL: https://xook.uk/molecular-weight
 Category: Solutions & Cell Culture
 
-Molecular weight from a chemical formula, hydrates included, and the grams to weigh out.
+Molecular weight from a formula or a reagent name, hydrates and purity included, and the grams to weigh out.
 
 How it is calculated: Standard atomic weights, IUPAC 2021, summed over the formula. Brackets nest to any depth — Ca(NO₃)₂, K₃[Fe(CN)₆] — and the dot separating a salt from its water is understood whether it is typed as ·, •, * or a full stop. Fractional counts work, for the bottles that need them: CaSO₄·0.5H₂O. Hydrates are what this is for. The bottle on the shelf is usually the hydrate and the protocol usually quotes the anhydrous weight. MgCl₂·6H₂O is 203.3 g/mol against 95.2 for MgCl₂ — weigh by the wrong one and the solution is 2.1× out, with nothing to show for it until the experiment fails. Both figures are given whenever a formula carries water, and so is what to weigh from each bottle. Grams = molecular weight × concentration × volume.
 
-Used for: molecular weight molar mass formula weight calculator hydrate anhydrous pentahydrate hexahydrate chemical formula grams to weigh molarity percent composition
+Used for: molecular weight molar mass formula weight calculator hydrate anhydrous pentahydrate hexahydrate chemical formula grams to weigh molarity percent composition reagent library tris edta hepes sds dtt iptg purity
 
 Q: My bottle says pentahydrate. Which weight do I use?
 A: The hydrate's. You are weighing what is in the bottle, water and all, so CuSO₄·5H₂O at 249.7 g/mol is the figure — not 159.6. Using the anhydrous weight gives a solution 56% too dilute. The tool shows both and labels which bottle each belongs to.

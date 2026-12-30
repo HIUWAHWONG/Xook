@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.46.0 (2026-12-30)
+
+- [Molecular weight calculator](#/molecular-weight) now recognises reagent names (Tris, EDTA, HEPES, SDS, DTT, IPTG, glucose and more) and shows the resolved formula, has a categorised reagent library, a one-click hydrate switch (Anhydrous, &middot;2H<sub>2</sub>O, &middot;6H<sub>2</sub>O, &middot;7H<sub>2</sub>O where they exist), a Purity (%) input, an element composition bar and weighing tips with a Make 10&times; Stock shortcut.
+
 ## 7.45.0 (2026-12-30)
 
 - [Agarose gel simulator](#/gel-sim) has a brighter dark-gel canvas (labels pass 4.5:1 contrast), a WT / Het / KO genotyping preset, Rapid, Standard and High-Res run pills with 1-minute run-time steps, and a tip when two bands in one lane sit under 2.5 mm apart.

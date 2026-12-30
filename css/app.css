@@ -4614,14 +4614,34 @@ details.card[open] > summary::before, .tool-body details:not([class])[open] > su
 
 /* Molecular weight: compact single-row formula input and hairline preset pills. */
 .mw-formula textarea { min-height: 42px; height: 42px; padding: 8px 12px; resize: none; overflow: hidden; line-height: 1.4; box-sizing: border-box; }
-.mw-presets { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mw-presets, .mw-hydrates { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mw-hydrates[hidden], .mw-badge[hidden] { display: none; }
 .mw-presets-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #6B7280; }
-.mw-presets-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
-.mw-preset { font: inherit; font-size: 12.5px; text-align: center; padding: 6px 8px; min-width: 0; max-width: 100%; box-sizing: border-box;
-  border: 1px solid #E5E7EB; border-radius: 6px; background: #F9FAFB; color: inherit; cursor: pointer;
-  white-space: normal; overflow-wrap: break-word; line-height: 1.3; }
+.mw-badge { margin-top: -4px; min-width: 0; }
+.mw-badge-text { display: inline-block; max-width: 100%; box-sizing: border-box; padding: 2px 10px; border: 1px solid #E5E7EB; border-radius: 999px; background: #F9FAFB; color: #4B5563; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.mw-tabs .wb-pill, .mw-hydrates .wb-pill { font-size: 12px; line-height: 1.2; padding: 4px; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.mw-hydrates .wb-pill > span { white-space: nowrap; }
+.mw-presets-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; width: 100%; }
+.mw-preset { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: inherit; font-size: 12.5px; padding: 0 10px; min-height: 32px; min-width: 0; max-width: 100%; box-sizing: border-box;
+  border: 1px solid #E5E7EB; border-radius: 6px; background: #F9FAFB; color: inherit; cursor: pointer; white-space: nowrap; text-align: left; }
+.mw-preset-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mw-preset-f { flex-shrink: 0; color: #6B7280; font-size: 12px; }
 .mw-preset:hover { border-color: #9CA3AF; }
 .mw-preset.is-active { border-color: #2563EB; background: #EFF6FF; color: #1D4ED8; }
+.mw-preset.is-active .mw-preset-f { color: #1D4ED8; }
+.mw-preset:focus-visible, .mw-seg:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
+/* Composition bar: one thin stacked bar over the element table; hover or focus links a segment to its row. */
+.mw-comp { display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: 100%; margin-top: 12px; }
+.mw-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: #E5E7EB; gap: 1px; }
+.mw-seg { min-width: 3px; cursor: default; transition: opacity .12s; }
+.mw-bar.has-hl .mw-seg:not(.is-hl) { opacity: .35; }
+.mw-swatch { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 8px; vertical-align: baseline; }
+.mw-comp tr.is-hl td { background: #F3F4F6; }
+.mw-comp .table-wrap { margin: 0; }
+/* Weighing tip under the mass: flat hairline callout, one action at most. */
+.mw-tip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; padding: 10px 12px; border: 1px solid #E5E7EB; border-left: 3px solid #D97706; border-radius: 8px; background: #FFFBEB; color: #374151; font-size: 13px; line-height: 1.45; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.mw-tip p { flex: 1 1 220px; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.mw-tip-btn { flex-shrink: 0; }
 /* ---------- Input panel alignment: segmented controls and toggle bars span the full panel width ---------- */
 :is(.inputs, .inputs-panel, .fig-side) :is(.segmented, .sd-tabs, .lm-tabs) {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; max-width: 100%; box-sizing: border-box; margin-left: 0; margin-right: 0;
@@ -4741,3 +4761,6 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
 .preset-chips.preset-chips--short { display: flex; flex-wrap: wrap; gap: 4px; width: auto; }
 .preset-chips--short .preset-chip { width: auto; flex: 0 0 auto; min-height: 26px; padding: 2px 7px; font-size: 11px; white-space: nowrap; }
 @media (pointer: coarse) { .preset-chips--short .preset-chip { min-height: 32px; padding: 4px 9px; font-size: 12px; } }
+
+/* Molecular weight category tabs: two equal columns so "Detergents & Chelators" never breaks mid-word. */
+:is(.inputs, .inputs-panel, .fig-side, .tool-body) .wb-pills.mw-tabs { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
