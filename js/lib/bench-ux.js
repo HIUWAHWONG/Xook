@@ -98,18 +98,31 @@
     return null;
   }
 
+  /** Label for a microlitre value on a chip: 1000 and up read as mL. */
+  function ulLabel(ul) { return ul >= 1000 && ul % 1000 === 0 ? ul / 1000 + " mL" : ul + " \u00b5L"; }
+  /**
+   * A field can carry its own short list through data-preset-ul="250,500,1000" (microlitres). That list wins over the
+   * generic total-volume chips, which are mL-scale and unrealistic for bench-top amounts.
+   */
+  function customPresets(field, units) {
+    const raw = field.dataset.presetUl;
+    if (!raw || units.indexOf("\u00b5L") < 0) return null;
+    return raw.split(",").map(Number).filter((n) => n > 0).map((ul) => ({ ml: ul / 1000, label: ulLabel(ul), ul }));
+  }
   function addPresets(field) {
     const input = field.querySelector("input");
     const lab = field.querySelector("label");
-    if (!input || !lab || field.dataset.presets || !wantsPresets(lab.textContent)) return false;
+    if (!input || !lab || field.dataset.presets || !(field.dataset.presetUl || wantsPresets(lab.textContent))) return false;
     const sel = field.querySelector("select");
     const tag = field.querySelector(".unit-tag");
     const units = sel ? Array.from(sel.options).map((o) => o.value) : tag ? [tag.textContent.trim()] : [];
     if (!units.length) return false;
     field.dataset.presets = "1";
-    const row = XK.ui.h("div", { class: "preset-chips no-print", role: "group", "aria-label": "Common volumes" });
-    for (const p of PRESETS) {
-      const a = applyPreset(p, units);
+    const custom = customPresets(field, units);
+    const list = custom || PRESETS;
+    const row = XK.ui.h("div", { class: "preset-chips no-print" + (custom ? " preset-chips--short" : ""), role: "group", "aria-label": "Common volumes" });
+    for (const p of list) {
+      const a = custom ? { value: String(p.ul), unit: "\u00b5L" } : applyPreset(p, units);
       if (!a) continue;
       const b = XK.ui.h("button", { type: "button", class: "preset-chip", title: "Set " + p.label }, p.label);
       b.addEventListener("click", () => {
@@ -121,8 +134,9 @@
       row.appendChild(b);
     }
     if (!row.childNodes.length) return false;
-    // After the hint, if any, so the chips sit last in the field.
-    field.appendChild(row);
+    // Directly under the input box (before any hint) so chips of side-by-side fields share one baseline.
+    const group = field.querySelector(".input-group");
+    if (group && group.nextSibling) field.insertBefore(row, group.nextSibling); else field.appendChild(row);
     return true;
   }
   /** Add chips to every matching volume field under `body` that has none yet. */
