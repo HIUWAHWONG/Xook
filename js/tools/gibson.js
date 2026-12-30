@@ -102,13 +102,12 @@
         const dEl = XK.seq.diagPanel([{ name: "Gib_F", seq: fwdPrimer }, { name: "Gib_R", seq: revPrimer }], "gibson-primers.csv");
         dEl.classList.add("gb-diag");
         outBox.appendChild(dEl);
-        // Bench card and consumables list: this tool draws its own markup, so it hands over a plain result.
+        // The bench card result: this tool draws its own markup, so it hands over a plain result.
         if (XK.benchBom) {
           XK.benchBom.setCard(outBox, { rows: [["Forward primer (" + fwdPrimer.length + " nt)", fwdPrimer], ["Reverse primer (" + revPrimer.length + " nt)", revPrimer],
             ["Annealing Tm, forward / reverse", fwdTm.toFixed(1) + " / " + revTm.toFixed(1) + " \u00b0C"]],
           note: "Overlap " + ol + " bp, annealing " + al + " bp. Lowercase bases are the vector overlap; Tm is nearest-neighbour for the annealing region only.",
           alerts });
-          outBox.appendChild(XK.benchBom.row("gibson", "Gibson assembly primers"));
         }
         outBox.appendChild(XK.pipeSendRow([{ target: "cloning-sim", label: "In-silico cloning simulator",
           build: () => XK.pipeData.fromGibson(up, ins, dn, ol) }]));

@@ -408,14 +408,6 @@
     for (const dec of XK.resultDecorators) {
       try { dec(r, el); } catch (e) { /* a decorator never takes the result down with it */ }
     }
-    // One quiet line, shown until it is closed or one of the features it names has been used.
-    const O = XK.onboarding;
-    if (O && typeof localStorage !== "undefined" && O.hintVisible(localStorage)) {
-      const x = h("button", { type: "button", class: "hint-close", "aria-label": "Dismiss tip", title: "Dismiss" }, "\u00d7");
-      const tip = h("p", { class: "result-hint", role: "note" }, h("span", null, O.HINT_TEXT), x);
-      x.addEventListener("click", () => { O.dismissHint(localStorage); tip.remove(); });
-      el.appendChild(tip);
-    }
     // A quiet closing line closes the result card of the solution calculators (r.closing = true or a string).
     if (r.closing) el.appendChild(h("p", { class: "bench-closing" }, typeof r.closing === "string" ? r.closing : BENCH_CLOSING));
   }

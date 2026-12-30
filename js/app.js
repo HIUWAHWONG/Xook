@@ -1729,13 +1729,13 @@
     return wrap;
   }
 
-  /** "Print Label": a one-label vector PDF of the headline result, sized with the same label settings as the Tubes sheet. */
+  /** "Print Label": opens a small dialog with the label size, then prints a thermal label or saves a one-label vector PDF. */
   function printLabelButton(r, t) {
     const head = r.primary || (r.rows && r.rows[0] && { label: r.rows[0][0], value: r.rows[0][1] });
     if (!head || head.value == null || head.value === "") return null;
-    const b = h("button", { type: "button", class: "pill-btn print-label-btn", title: "Download a vector PDF label for this result" }, "Print Label");
-    b.addEventListener("click", async () => {
-      b.disabled = true;
+    const b = h("button", { type: "button", class: "pill-btn print-label-btn", title: "Print or save a label for this result" }, "Print Label");
+    const savePdf = async (btn) => {
+      btn.disabled = true;
       try {
         await loadScript(LIBS.pdfsvg); await loadScript(LIBS.labelpdf);
         const tube = { id: "label", name: String(head.label || t.title), value: String(head.value), unit: "", toolId: t.id, updatedAt: Date.now() };
@@ -1746,7 +1746,39 @@
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         toast("Label saved");
       } catch (e) { toast("Could not build the label"); }
-      b.disabled = false;
+      btn.disabled = false;
+    };
+    const printThermal = async (size) => {
+      const body = document.querySelector(".tool-body");
+      const parts = body && XK.benchBom ? XK.benchBom.collect(body) : [];
+      if (!parts.length) { toast("Nothing to print yet"); return; }
+      try { await loadScript(LIBS.labelprint); } catch (e) { toast("Could not build the label"); return; }
+      if (XK.trackMetric) XK.trackMetric("thermal_label_printed", t.id);
+      XK.labelPrint.print(t.title, parts, size);
+    };
+    b.addEventListener("click", async () => {
+      try { await loadScript(LIBS.labelprint); } catch (e) { /* the dialog still offers the PDF */ }
+      const sizes = (XK.labelPrint && XK.labelPrint.SIZES) || {};
+      const sel = h("select", { id: "pl-size", class: "pl-size" }, Object.keys(sizes).map((k) => h("option", { value: k }, sizes[k].label)));
+      if (XK.labelPrint) sel.value = XK.labelPrint.sizeKey();
+      sel.addEventListener("change", () => { if (XK.labelPrint) XK.labelPrint.setSizeKey(sel.value); });
+      const close = () => { overlay.remove(); document.removeEventListener("keydown", onKey, true); b.focus({ preventScroll: true }); };
+      const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } };
+      const printBtn = h("button", { type: "button", class: "btn" }, "Print");
+      const pdfBtn = h("button", { type: "button", class: "pill-btn" }, "Save PDF");
+      printBtn.addEventListener("click", () => { close(); printThermal(sel.value); });
+      pdfBtn.addEventListener("click", async () => { await savePdf(pdfBtn); close(); });
+      const card = h("div", { class: "pl-card", role: "dialog", "aria-modal": "true", "aria-label": "Print label" },
+        h("h3", { class: "pl-title" }, "Print Label"),
+        h("p", { class: "pl-sub", title: t.title }, String(head.label || t.title) + ": " + String(head.value)),
+        sizes && Object.keys(sizes).length ? h("div", { class: "pl-row" }, h("label", { for: "pl-size" }, "Label size"), sel) : null,
+        h("div", { class: "pl-actions" }, h("button", { type: "button", class: "pill-btn" }, "Cancel"), pdfBtn, XK.labelPrint ? printBtn : null));
+      card.querySelector(".pl-actions .pill-btn").addEventListener("click", close);
+      const overlay = h("div", { class: "pl-overlay no-print" }, card);
+      overlay.addEventListener("mousedown", (e) => { if (e.target === overlay) close(); });
+      document.body.appendChild(overlay);
+      document.addEventListener("keydown", onKey, true);
+      (XK.labelPrint ? printBtn : pdfBtn).focus({ preventScroll: true });
     });
     return b;
   }
@@ -2117,8 +2149,6 @@
   });
   // The method attribution strip under a result (js/lib/method-strip.js decides which tools have one).
   XK.resultStrips.push((r) => (activeTool && XK.methodStrip ? XK.methodStrip.row(activeTool.id, r) : null));
-  // Printable bench card and consumables list, for the recipe tools only (js/lib/bench-bom.js decides which).
-  XK.resultExtras.push((r) => (activeTool && XK.benchBom ? XK.benchBom.row(activeTool.id, activeTool.title, r) : null));
 
   // ---------- static page content (SEO article from the HTML) ----------
   // The article is in the HTML so search engines see it without running scripts.
@@ -2459,10 +2489,6 @@
   const scrim = h("div", { class: "scrim", "aria-hidden": "true" });
   scrim.addEventListener("click", () => document.body.classList.remove("nav-open"));
   const paletteBtn = h("button", { type: "button", class: "palette-trigger", id: "palette-trigger", "data-tour-target": "search", "aria-label": "Search tools, recipes and references", title: "Jump to\u2026 (Ctrl+K)" }, h("span", { class: "palette-icon", "aria-hidden": "true", html: '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.8" cy="6.8" r="4.6"/><path d="M10.3 10.3L14 14"/></svg>' }), h("span", { class: "palette-label" }, "Search"), shortcutBadge());
-  // Using any of the features the result tip names retires the tip for good.
-  document.addEventListener("click", (e) => {
-    if (XK.onboarding && XK.onboarding.isFeatureControl(e.target)) XK.onboarding.dismissHint(localStorage);
-  }, true);
   // A small inline "Copied" pill next to whatever was clicked, for every successful clipboard write (tables, values, scripts).
   (function copiedPill() {
     const cb = navigator.clipboard;

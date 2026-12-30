@@ -3,6 +3,7 @@
 ## 7.39.0 (2026-12-30)
 
 - [Primer &amp; oligo](#/oligo) and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5&#39;/3&#39; anchors, GC/AT colouring, Raw/3-mer/10-mer grouping, drag-to-annotate labels with length and Tm, and optional auto-tags for primer, digest, CRISPR and coding sequences.
+* Result cards now end in one action row (+ Bench Sheet, Copy for Lab Notebook, Print Label, Save Preset). The label size moved into the Print Label dialog, and the second row and the one-time tip bar were removed.
 
 ## 7.38.0 (2026-12-29)
 
