@@ -41,9 +41,6 @@
 
       /** One drop zone for an .ab1 file; onTrace gets the parsed trace. */
       function slot(key, label) {
-        const file = h("input", { type: "file", accept: ".ab1,.abi,.fsa", class: "ab1-file" });
-        const drop = h("div", { class: "ab1-drop" }, h("b", null, "Drop an .ab1 file here"),
-          h("span", null, "or choose one: it is read in this browser and never sent anywhere"), file, names[key]);
         const open = (f) => {
           const r = new FileReader();
           r.onload = () => {
@@ -59,14 +56,9 @@
           r.onerror = () => { errorEl.textContent = "The browser could not read " + f.name + "."; };
           r.readAsArrayBuffer(f);
         };
-        file.addEventListener("change", () => { if (file.files && file.files[0]) open(file.files[0]); });
-        ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("is-over"); }));
-        ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("is-over"); }));
-        drop.addEventListener("drop", (e) => {
-          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-          if (f) open(f);
-        });
-        return F.field(label, drop);
+        const drop = XK.ui.dropzone({ title: "Drop an .ab1 file here", hint: "Read in this browser and never sent anywhere",
+          button: "Select .ab1 file", accept: ".ab1,.abi,.fsa", label, onFiles: (fs) => open(fs[0]) });
+        return F.field(label, h("div", null, drop, names[key]));
       }
       const drops = h("div", { class: "ce-drops" });
 

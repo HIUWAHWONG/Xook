@@ -1299,7 +1299,9 @@
   }
   async function copyLink(t, body) {
     const packed = XK.share.pack(shareValues(body), ((XK.grid && XK.grid.live) || []).map((g) => g.value));
-    const out = XK.share.formatCopy(resultSummary(body), t.id, packed.s);
+    // The readable link (#/dilution?c1=10&v2=50) survives a release that adds fields; the packed one is the fallback for long inputs.
+    const named = valueLink(t, body);
+    const out = XK.share.formatCopy(resultSummary(body), t.id, packed.s, named.length <= 2000 && named.indexOf("?") > -1 ? named : "");
     const note = packed.skipped.length ? " (left out: too large to carry)" : "";
     const msg = out.linkOnly ? "No result yet: link copied" + note : "Copied reproducible result & link" + note;
     try { await navigator.clipboard.writeText(out.text); toast(msg); }
@@ -1405,13 +1407,7 @@
   }
   function valueLink(t, body) {
     const qs = paramsOf(fieldsOf(body)).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
-    return location.href.split("#")[0] + "#/" + t.id + (qs ? "?" + qs : "");
-  }
-  async function copyValueLink(t, body) {
-    const url = valueLink(t, body);
-    if (url.length > 2000) return copyLink(t, body);
-    try { await navigator.clipboard.writeText(url); toast("Link with values copied"); }
-    catch (e) { window.prompt("Copy this link:", url); }
+    return XK.share.ORIGIN + "#/" + t.id + (qs ? "?" + qs : "");
   }
 
   // ---------- Active Tubes ----------
@@ -2050,7 +2046,8 @@
   // The buttons that act on a finished result (js/ui.js calls these, in this order).
   // Bench Mode comes first: at the bench it is the one being aimed at with a gloved hand.
   XK.resultHooks.push((r) => (activeTool ? XK.benchMode.button(r, { toolId: activeTool.id, title: activeTool.title }) : null));
-  XK.resultHooks.push((r) => {
+  /** The "+ Save Tube" button of a result, or null when the result holds no single number. */
+  function saveTubeButton(r) {
     if (!activeTool || !r || !r.primary) return null;
     const raw = r.primary.value instanceof Node ? r.primary.value.textContent : r.primary.value;
     const got = r.save || TUBES.parseValue(raw);
@@ -2064,21 +2061,7 @@
       cueAfterSave("tube", b);
     });
     return b;
-  });
-  // First-time tip, directly under the result's buttons: only while this device never saved a tube and the rack is empty.
-  XK.resultExtras.push((r) => {
-    const ux = XK.tubeUx;
-    if (!activeTool || !r || !r.primary || !ux || !ux.onboardingDue(localStorageOrNull(), TUBES.count())) return null;
-    const raw = r.primary.value instanceof Node ? r.primary.value.textContent : r.primary.value;
-    const got = r.save || TUBES.parseValue(raw);
-    if (!got || !got.value) return null;
-    const x = h("button", { type: "button", class: "tube-tip-x" }, "Got it");
-    const tip = h("div", { class: "tube-tip", role: "note" }, h("span", null, ux.ONBOARD_TEXT), x);
-    x.addEventListener("click", () => { ux.markSeen(localStorageOrNull()); tip.remove(); });
-    // A tool that draws several results shows the tip once.
-    requestAnimationFrame(() => { if (document.querySelector(".tube-tip") !== tip) tip.remove(); });
-    return tip;
-  });
+  }
   /** Save a parsed result number to the rack. Returns the new tube, or null (with a toast) when the rack is full. */
   function saveResult(got) {
     const res = TUBES.add({ value: got.value, unit: got.unit, toolId: activeTool.id });
@@ -2125,17 +2108,10 @@
       },
     });
   });
-  XK.resultHooks.push(() => {
-    if (!activeTool || activeTool.remember === false) return null;
-    const t = activeTool, body = activeBody;
-    const b = h("button", { type: "button", class: "pill-btn", title: "Copy a link that opens this tool with these values" }, "Share link");
-    b.addEventListener("click", () => copyValueLink(t, body));
-    return b;
-  });
   // Bench checklist and tube view for the recipe tools (js/components/pipetting-checklist.js).
   XK.resultDecorators.push((r, el) => { if (XK.pipettingChecklist && activeTool) XK.pipettingChecklist.decorate(r, el, activeTool.id); });
   // "Copy for Lab Notebook": a plain-text summary of the result and the inputs that produced it (js/lib/bench-ux.js).
-  XK.resultExtras.push((r) => {
+  XK.resultExtras.push((r, card) => {
     if (!activeTool || !XK.benchUx || !r || !(r.primary || (r.rows && r.rows.length) || r.table)) return null;
     const t = activeTool, body = activeBody;
     const getInputs = () => Array.from(body.querySelectorAll(".field")).slice(0, 14).map((f) => {
@@ -2145,7 +2121,10 @@
       const v = inp.tagName === "SELECT" ? (inp.selectedOptions[0] ? inp.selectedOptions[0].textContent : "") : inp.value;
       return [lab.textContent.trim(), String(v).trim() + (unit && inp !== unit && String(v).trim() ? " " + (unit.tagName === "SELECT" ? unit.value : unit.textContent.trim()) : "")];
     }).filter(Boolean);
-    return XK.ui.h("div", { class: "eln-row no-print" }, addToSheetButton(r, t), XK.benchUx.elnButton(r, { title: t.title, toolId: t.id, getInputs }), printLabelButton(r, t), presetControls(t, body));
+    // One action row: Bench Sheet (primary), Save Tube, Log (the formula bar's own button, moved here), notebook copy, label, preset.
+    const log = card && card.querySelector(".formula-log");
+    if (log) { log.classList.remove("formula-copy"); log.classList.add("pill-btn"); }
+    return XK.ui.h("div", { class: "eln-row no-print" }, addToSheetButton(r, t), saveTubeButton(r), log, XK.benchUx.elnButton(r, { title: t.title, toolId: t.id, getInputs }), printLabelButton(r, t), presetControls(t, body));
   });
   // The method attribution strip under a result (js/lib/method-strip.js decides which tools have one).
   XK.resultStrips.push((r) => (activeTool && XK.methodStrip ? XK.methodStrip.row(activeTool.id, r) : null));

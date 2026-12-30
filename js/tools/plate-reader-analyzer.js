@@ -56,15 +56,12 @@
       const volIn = F.textInput(st.volume, "10", () => { st.volume = volIn.value; store.touch(); run(); }); volIn.id = volIn.name = "pa-volume"; volIn.inputMode = "decimal";
       const destSel = F.select(st.dest, [{ value: "96", label: "96-well plate" }, { value: "384", label: "384-well plate" }], () => { st.dest = destSel.value; store.touch(); run(); }); destSel.id = destSel.name = "pa-dest";
       const orderSel = F.select(st.byColumn ? "column" : "row", [{ value: "column", label: "Column by column" }, { value: "row", label: "Row by row" }], () => { st.byColumn = orderSel.value === "column"; store.touch(); run(); }); orderSel.id = orderSel.name = "pa-order";
-      const fileIn = h("input", { type: "file", accept: ".csv,.tsv,.txt,text/plain,text/csv", hidden: "hidden" });
-      fileIn.setAttribute("data-no-remember", "1");
-      fileIn.addEventListener("change", () => {
-        const f = fileIn.files && fileIn.files[0];
-        if (!f) return;
-        const rd = new FileReader();
-        rd.onload = () => { readIn.value = String(rd.result || "").slice(0, 200000); st.readings = readIn.value; st.excluded = []; st.example = ""; exSel.value = ""; store.touch(); run(); };
-        rd.readAsText(f); fileIn.value = "";
-      });
+      const fileIn = XK.ui.dropzone({ title: "Drop a plate reader export here", hint: ".csv, .tsv or .txt \u00b7 read in your browser, never uploaded",
+        button: "Select .csv file", accept: ".csv,.tsv,.txt,text/plain,text/csv", label: "Import plate readings", onFiles: (fs) => {
+          const rd = new FileReader();
+          rd.onload = () => { readIn.value = String(rd.result || "").slice(0, 200000); st.readings = readIn.value; st.excluded = []; st.example = ""; exSel.value = ""; store.touch(); run(); };
+          rd.readAsText(fs[0]);
+        } });
 
       const btn = (label, fn, cls, title) => { const b = h("button", { type: "button", class: "btn" + (cls ? " " + cls : ""), title: title || null }, label); b.addEventListener("click", fn); return b; };
       const table2 = (head, rows) => h("div", { class: "table-wrap" }, h("table", null, h("thead", null, h("tr", null, head.map((c) => h("th", null, c)))),
@@ -318,8 +315,8 @@
           h("section", { class: "card fig-data" }, h("h2", { class: "card-title" }, "Plate data"),
             h("div", { class: "fig-opts" }, F.field("Example", exSel)),
             exNote,
+            fileIn,
             h("div", { class: "field" }, h("label", { for: "pa-readings" }, "Plate readings"), readIn),
-            h("p", { class: "tally-actions" }, btn("Open file\u2026", () => fileIn.click(), null, "A .csv, .tsv or .txt export from the plate reader"), fileIn),
             h("div", { class: "field" }, h("label", { for: "pa-map" }, "Well map"), mapIn),
             h("p", { class: "fig-hint" }, "In the map, write B for a blank, a number for a standard of that concentration, Ctrl for a control, and any other name for a sample. Wells with the same name are replicates. Leave unused wells empty. The plate map designer can send its layout here.")),
           h("section", { class: "card fig-data" }, h("h2", { class: "card-title" }, "Curve and QC"),

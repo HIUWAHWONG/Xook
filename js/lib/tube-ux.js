@@ -2,7 +2,7 @@
  * Xook - Active Tubes discoverability helpers.
  *
  * Pure parts (testable without a browser): the electronic lab notebook note, the "next step" chips
- * chosen from what a result measured, the autofill matching rules and the one-time onboarding flag.
+ * chosen from what a result measured, the autofill matching rules.
  * The few DOM parts (the fly-to-tube cue) take their elements as arguments.
  *
  * Storage of the tubes themselves stays in js/lib/tubes.js; nothing here keeps a second copy. This
@@ -12,21 +12,6 @@
   "use strict";
   const XK = (root.XK = root.XK || {});
 
-  const ONBOARD_KEY = "xook_tube_onboarding_seen";
-  const ONBOARD_TEXT = "Running a multi-step experiment? Save this result to a Tube to auto-fill it in your next calculator.";
-
-  // ---------- onboarding flag ----------
-  const mem = {};
-  function seen(store) {
-    try { if (store) return store.getItem(ONBOARD_KEY) === "true"; } catch (e) { /* blocked: use memory */ }
-    return !!mem[ONBOARD_KEY];
-  }
-  function markSeen(store) {
-    mem[ONBOARD_KEY] = true;
-    try { if (store) store.setItem(ONBOARD_KEY, "true"); } catch (e) { /* the tip may return next visit */ }
-  }
-  /** The tip is offered only before it was dismissed or a tube was saved, while the rack is empty. */
-  const onboardingDue = (store, tubeCount) => !seen(store) && tubeCount === 0;
 
   // ---------- what a saved number is ----------
   const norm = (u) => (XK.tubes ? XK.tubes.normUnit(u) : String(u || "").toLowerCase());
@@ -142,6 +127,6 @@
     } catch (e) { finish(); }
   }
 
-  XK.tubeUx = { ONBOARD_KEY, ONBOARD_TEXT, onboardingDue, markSeen, seen, classify, NEXT, chipsFor, elnNote, autofillOffers, flyTo };
+  XK.tubeUx = { classify, NEXT, chipsFor, elnNote, autofillOffers, flyTo };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.tubeUx;
 })(typeof globalThis !== "undefined" ? globalThis : this);

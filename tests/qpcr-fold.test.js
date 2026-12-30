@@ -129,3 +129,15 @@ test("standard curve QC: 90-110 % and R2 at least 0.980", () => {
   assert.strictEqual(Q.curveQC(-3.32, null).complete, false);
   near(Q.eToPct(Q.pctToE(93)), 93, 1e-12);
 });
+
+test("pasted Ct values split on comma, tab and newline and keep their text", () => {
+  assert.deepStrictEqual(Q.splitValues("24.10, 24.25,24.08"), ["24.10", "24.25", "24.08"]);
+  assert.deepStrictEqual(Q.splitValues("31.5\t32.25\n33\r\n"), ["31.5", "32.25", "33"]);
+  assert.deepStrictEqual(Q.splitValues("Ct\n24.1\nUndetermined\n24.3"), ["24.1", "24.3"]);
+  assert.deepStrictEqual(Q.splitValues(""), []);
+});
+
+test("a paste starting at Rep k keeps earlier boxes and replaces the rest", () => {
+  assert.deepStrictEqual(Q.spreadValues(["20", "21", "22"], 0, ["24.1", "24.2", "24.3", "24.4"]), ["24.1", "24.2", "24.3", "24.4"]);
+  assert.deepStrictEqual(Q.spreadValues(["20", "21", "22"], 1, ["30", "31"]), ["20", "30", "31"]);
+});

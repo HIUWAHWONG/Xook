@@ -32,12 +32,48 @@
       const rawSeen = {};
 
       // ---- Ct fields (names and labels are the share-link keys) ----
+      const MIN_REPS = 3;
+      // The text input stays the single source of truth (share link, restore, QC); the boxes only edit it.
       const mk = (name, label, value, extra) => {
-        const input = h("input", { name, value: value || "", inputmode: "decimal", autocomplete: "off" });
-        XK.pasteNumbers(input);
-        input.addEventListener("input", () => schedule());
-        input.addEventListener("change", () => { revealRefs(); run(true); });
-        const field = h("div", Object.assign({ class: "field" }, extra || {}), [h("label", {}, label), input]);
+        const input = h("input", { name, value: value || "", autocomplete: "off", hidden: "" });
+        const row = h("div", { class: "qpcr-reps" });
+        const addBtn = h("button", { type: "button", class: "btn qpcr-rep-add", "data-no-remember": "", title: "Add a replicate", "aria-label": "Add a replicate" }, "+");
+        let vals = [];
+        const commit = () => { input.value = vals.filter((v) => v !== "").join(", "); schedule(); };
+        function render(focusAt) {
+          while (row.firstChild) row.removeChild(row.firstChild);
+          const n = Math.max(MIN_REPS, vals.length);
+          for (let i = 0; i < n; i++) {
+            const box = h("input", { class: "qpcr-rep", type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "Rep " + (i + 1), "aria-label": label + " Rep " + (i + 1), "data-no-remember": "" });
+            box.value = vals[i] || "";
+            box.addEventListener("input", () => { vals[i] = box.value.trim(); commit(); });
+            box.addEventListener("change", () => { revealRefs(); run(true); });
+            // A column or row copied from a spreadsheet or cycler export fills this box and the ones after it.
+            box.addEventListener("paste", (e) => {
+              const tokens = Q.splitValues((e.clipboardData || window.clipboardData).getData("text"));
+              if (tokens.length < 2) return;
+              e.preventDefault();
+              vals = Q.spreadValues(vals.slice(0, n).map((v) => v || ""), i, tokens);
+              commit(); render(); revealRefs(); run(true);
+            });
+            const cell = h("span", { class: "qpcr-rep-cell" }, [box]);
+            if (i >= MIN_REPS) {
+              const del = h("button", { type: "button", class: "qpcr-rep-del", "data-no-remember": "", title: "Remove Rep " + (i + 1), "aria-label": "Remove Rep " + (i + 1), html: "&times;" });
+              del.addEventListener("click", () => { vals.splice(i, 1); commit(); render(); run(true); });
+              cell.appendChild(del);
+            }
+            row.appendChild(cell);
+          }
+          row.appendChild(addBtn);
+          if (focusAt != null) { const b = row.querySelectorAll(".qpcr-rep")[focusAt]; if (b) b.focus(); }
+        }
+        addBtn.addEventListener("click", () => { if (vals.length < MIN_REPS) vals.length = MIN_REPS; vals.push(""); render(vals.length - 1); });
+        // Restores (share link, tests) write the text input; mirror it into the boxes.
+        const fromText = () => { vals = Q.splitValues(input.value); render(); };
+        input.addEventListener("input", fromText);
+        input.addEventListener("change", () => { fromText(); revealRefs(); run(true); });
+        fromText();
+        const field = h("div", Object.assign({ class: "field" }, extra || {}), [h("label", {}, label), row, input]);
         return { input, field };
       };
       const cTarg = mk("ct-control-target", "Control \u2014 Target Gene Ct (replicates)", "24.12, 24.25, 24.08");

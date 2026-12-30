@@ -281,6 +281,9 @@
       }
 
       run();
+      // Long templates make the left column tall: keep the map and readout in view beside it.
+      const figWrap = root.querySelector(".fig-wrap");
+      if (figWrap) figWrap.classList.add("sticky-main");
       if (XK.tourContent) root.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"), XK.tourContent.methodsEl(XK.tourContent.PRIMER_METHODS)));
     },
   });

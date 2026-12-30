@@ -126,7 +126,7 @@ const APP = fs.readFileSync(path.join(ROOT, "js/app.js"), "utf8");
 test("the shell builds named value links, not positional ones", () => {
   assert.match(APP, /function slugKey/, "keys come from labels");
   assert.match(APP, /function applyParams/, "and are read back on the way in");
-  assert.match(APP, /Link with values copied/, "the share button says so");
+  assert.match(APP, /function valueLink/, "the copied link is the readable one");
   // The older packed form still has to be honoured: links are already out there.
   assert.match(APP, /params\.get\("s"\) \? decodeState/);
   // A pasted table must not end up in a URL.
