@@ -3,14 +3,14 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.40.5";
+  root.XK.version = "7.40.6";
   root.XK.updates = [
     {
       "version": "7.40.5",
       "date": "2026-12-30",
-      "title": "Buffer pH & recipe",
-      "text": "stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy…",
-      "href": "#/buffer-ph"
+      "title": "Protein assay & Western loading",
+      "text": "now shows the full Conc (µg/µL) grid header, Title Case unit headings in the result table, and wrapped summary and equation text so nothing…",
+      "href": "#/protein-wb"
     },
     {
       "version": "7.40.3",
@@ -62,5 +62,5 @@
       "href": "#/plate-reader-analyzer"
     }
   ];
-  root.XK.recentTools = ["buffer-ph"];
+  root.XK.recentTools = ["protein-wb"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -181,10 +181,10 @@
 
           const fmt = (v, d) => (isFinite(v) ? v.toFixed(d) : "—");
           const table = {
-            // Units go in a span of their own: uppercasing µ turns it into Greek capital Mu, so a
-            // plain "Sample µL" heading comes out reading "SAMPLE ML".
-            head: ["Sample", unit("Conc", "µg/µL"), unit("Sample", "µL"), unit("Lysis", "µL"),
-              unit(strength + "× dye", "µL"), ""],
+            // Title Case headings with parenthesised units, the same wording as the standards grid on the left.
+            // titleHead keeps the global uppercase th style off, so µ never turns into a capital Mu.
+            titleHead: true,
+            head: ["Sample", "Conc (µg/µL)", "Sample (µL)", "Lysis (µL)", strength + "× Dye (µL)", ""],
             rows: rows.map((r) => [r.name,
               r.conc > 0 ? fmt(r.conc, 3) + (isFinite(r.ci) ? " ± " + fmt(r.ci, 3) : "") : "—",
               fmt(r.vSample, 2), fmt(r.vLysis, 2), fmt(r.vDye, 2),
