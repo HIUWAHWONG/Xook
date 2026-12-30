@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.39.1";
+  root.XK.version = "7.40.0";
   root.XK.updates = [
+    {
+      "version": "7.40.0",
+      "date": "2026-12-30",
+      "title": "Typeset formulas and line-art arrows",
+      "text": "turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show ΔCt and ΔΔCt with subscripts, and replace…",
+      "href": "#/qpcr"
+    },
     {
       "version": "7.39.1",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "Bench pipetting checklist & tube view",
       "text": "turns the recipe tools (PCR master mix, buffer recipes, solution & dilution suite, transfection mix, antibiotic stock) into a tap-to-check…",
       "href": "#/pcr-mix"
-    },
-    {
-      "version": "7.35.1",
-      "date": "2026-12-29",
-      "title": "Compact Quick Tour button",
-      "text": "is now a small badge-sized pill labelled Quick Tour with a 11px play icon, matching the update capsule beside it.",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["solution-dilution","oligo"];
+  root.XK.recentTools = ["qpcr","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

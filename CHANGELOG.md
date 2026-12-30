@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.40.0 (2026-12-30)
+
+- [Typeset formulas and line-art arrows](#/qpcr) turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show &Delta;Ct and &Delta;&Delta;Ct with subscripts, and replace every typed arrow and accordion triangle with one set of stroke icons.
+
 ## 7.39.1 (2026-12-30)
 
 - [Phone fit pass](#/solution-dilution) stops unit selects from swallowing the number field on phones, wraps tab strips instead of cutting labels, shortens the FCS spillover button, keeps Bench Sheet buttons on one line, hides the stray vertical scrollbar on tab bars, and adds phone checks to the layout audit (narrow fields, controls past their card, clipped tab strips at 375, 390 and 430 px).

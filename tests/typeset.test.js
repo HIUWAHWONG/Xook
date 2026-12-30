@@ -28,3 +28,10 @@ test("the drawer turns one top-level division into a stacked fraction and splits
   assert.strictEqual(rows.length, 2);
   assert.strictEqual(rows[1].text, "final");
 });
+
+test("typeset: parenthesised exponents, delta Ct names and arrows", () => {
+  assert.equal(T.html("2^(- -2.88)"), "2<sup>\u2212(\u22122.88)</sup>");
+  assert.equal(T.html("dCt_control ddCt"), "\u0394Ct<sub>control</sub> \u0394\u0394Ct");
+  assert.ok(/<svg class="xk-arrow"/.test(T.html("5\u2032 \u2192 3\u2032")));
+  assert.ok(!/\u2192/.test(T.arrowsInHtml("<p>a &rarr; b</p><pre>&rarr;</pre>").split("<pre>")[0]));
+});
