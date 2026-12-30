@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.40.7 (2026-12-30)
+
+- [Aligned input panels](#/transformation-efficiency) make segmented controls and preset pill rows span the full panel width and keep paired inputs on one line even when a label wraps.
+
 ## 7.40.6 (2026-12-30)
 
 - [Buffer pH &amp; recipe](#/buffer-ph) stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy Result &amp; Link, Reset, Print and Embed moved to a quiet row under the workbench).

@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.40.6";
+  root.XK.version = "7.40.7";
   root.XK.updates = [
+    {
+      "version": "7.40.7",
+      "date": "2026-12-30",
+      "title": "Aligned input panels",
+      "text": "make segmented controls and preset pill rows span the full panel width and keep paired inputs on one line even when a label wraps.",
+      "href": "#/transformation-efficiency"
+    },
     {
       "version": "7.40.6",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "Phone fit pass",
       "text": "stops unit selects from swallowing the number field on phones, wraps tab strips instead of cutting labels, shortens the FCS spillover…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.39.0",
-      "date": "2026-12-30",
-      "title": "Primer & oligo",
-      "text": "and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5'/3' anchors, GC/AT colouring…",
-      "href": "#/oligo"
     }
   ];
-  root.XK.recentTools = ["buffer-ph","protein-wb"];
+  root.XK.recentTools = ["transformation-efficiency","buffer-ph"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
