@@ -25,7 +25,7 @@ Xook has 89 free browser-based calculators and tools, 16 methodology guides, 42 
 - [Freezer box map](https://xook.uk/boxes): Map what is in every position of your freezer and nitrogen boxes, and find a vial fast.
 - [Freezing medium calculator](https://xook.uk/freezing-medium): Volumes of FBS, DMSO and medium to freeze a set number of cryovials, with the extra volume built in.
 - [LB agar plates calculator](https://xook.uk/lb-agar-plates): Tryptone, yeast extract, NaCl and agar for a number of 10 cm or 6 cm plates, plus the antibiotic to add after cooling.
-- [Molecular weight](https://xook.uk/molecular-weight): Molecular weight from a chemical formula, hydrates included, and the grams to weigh out.
+- [Molecular weight](https://xook.uk/molecular-weight): Molecular weight from a formula or a reagent name, hydrates and purity included, and the grams to weigh out.
 - [Percent ↔ molarity](https://xook.uk/percent-molarity): Convert between % w/v, % w/w and % v/v and molar concentration, then work out the dilution.
 - [Plate layout](https://xook.uk/plate): Design a 96- or 384-well plate by dragging, then export CSV for your instrument.
 - [Reagent inventory](https://xook.uk/inventory): Track reagents and supplies with locations, and see what is low or expiring.

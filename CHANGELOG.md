@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.46.0 (2026-12-30)
+
+- [Molecular weight calculator](#/molecular-weight) now recognises reagent names (Tris, EDTA, HEPES, SDS, DTT, IPTG, glucose and more) and shows the resolved formula, has a categorised reagent library, a one-click hydrate switch (Anhydrous, &middot;2H<sub>2</sub>O, &middot;6H<sub>2</sub>O, &middot;7H<sub>2</sub>O where they exist), a Purity (%) input, an element composition bar and weighing tips with a Make 10&times; Stock shortcut.
+
 ## 7.45.1 (2026-12-30)
 
 - [Primer &amp; oligo](#/oligo) and the other tools with a sticky Result card no longer show stray small chevrons over the result buttons: the card now stacks above the Methodology and FAQ accordions that scroll beneath it.

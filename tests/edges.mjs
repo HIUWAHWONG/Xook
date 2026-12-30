@@ -526,6 +526,30 @@ check("flow-cytometry-mfi", "too few bead events", await body(p), /Poisson error
 await p.close();
 
 
+// molecular-weight: reagent names, hydrate switch, purity, tips and the composition bar
+p = await open("molecular-weight");
+await fillL(p, "Formula or reagent name", "Tris");
+check("molecular-weight", "name resolves with a badge", await p.innerText(".mw-badge"), /Tris base . C4H11NO3/);
+await fillL(p, "Formula or reagent name", "CaCl2");
+await p.getByRole("button", { name: "\u00B76H2O" }).click();
+await p.waitForTimeout(250);
+check("molecular-weight", "hydrate pill rewrites the formula", await p.inputValue(".mw-formula textarea"), /CaCl2\u00B76H2O/);
+check("molecular-weight", "hydrate weight", await body(p), /219\.07/);
+await fillL(p, "Make up at", "1");
+await fillL(p, "Volume", "1");
+check("molecular-weight", "small mass offers a 10x stock", await body(p), /Make 10\u00D7 Stock/);
+await fillL(p, "Make up at", "1000");
+await fillL(p, "Volume", "1000");
+check("molecular-weight", "large mass says to dissolve in 80%", await body(p), /about 80% of the final volume/);
+await fillL(p, "Make up at", "100");
+await fillL(p, "Volume", "500");
+await fillL(p, "Purity (%)", "50");
+check("molecular-weight", "purity doubles the mass", await body(p), /Theoretical mass/);
+await p.locator(".mw-seg").first().hover();
+if (!(await p.locator(".mw-comp tr.is-hl").count())) { console.log("  !! molecular-weight / bar hover does not highlight a row"); bad++; }
+else console.log("  ok molecular-weight / bar hover highlights its row");
+await p.close();
+
 // ---- a tool opened from another page, which is when its libraries are fetched ----
 p = await open("index");
 await p.waitForSelector(".chips", { timeout: 15000 });

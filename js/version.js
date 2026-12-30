@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.45.1";
+  root.XK.version = "7.46.0";
   root.XK.updates = [
+    {
+      "version": "7.46.0",
+      "date": "2026-12-30",
+      "title": "Molecular weight calculator",
+      "text": "now recognises reagent names (Tris, EDTA, HEPES, SDS, DTT, IPTG, glucose and more) and shows the resolved formula, has a categorised…",
+      "href": "#/molecular-weight"
+    },
     {
       "version": "7.45.1",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "Freezer box map",
       "text": "wells no longer overlap on phones; volume presets fill one row site-wide.",
       "href": "#/boxes"
-    },
-    {
-      "version": "7.41.0",
-      "date": "2026-12-30",
-      "title": "qPCR Ct spreadsheet grid",
-      "text": "puts every Ct value in one Excel-style table (Rep 1&ndash;3 plus a + column), accepts multi-row TSV/CSV paste from any cell, moves with…",
-      "href": "#/qpcr"
     }
   ];
-  root.XK.recentTools = ["oligo","gel-sim"];
+  root.XK.recentTools = ["molecular-weight","oligo"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
