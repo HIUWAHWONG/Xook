@@ -521,7 +521,7 @@
         const unst = state.tubes.find((t) => t.role === "unstained");
         const out = [h("h3", null, "Compensation"), compViewBar(), spillBadge(), compBox, F.field("Matrix source", compSrc)];
         out.push(h("p", { class: "fig-hint" }, "Tag FCS samples as Single-stain control (and one as Unstained control) in the FCS sample panel, then compute a matrix. E_comp = E_raw \u00d7 S\u207b\u00b9 is applied to the linear values."));
-        const compute = btn("Compute spillover from " + singles.length + " single-stain FCS sample" + (singles.length === 1 ? "" : "s"), () => {
+        const compute = btn("Compute Spillover (" + singles.length + " control" + (singles.length === 1 ? "" : "s") + ")", () => {
           errorEl.textContent = "";
           try {
             const chans = state.tubes[0].ds.channels;
@@ -2980,7 +2980,7 @@
         const out = [];
         const singles = state.tubes.filter((q) => q.role === "single" && q.stain >= 0), unst = state.tubes.find((q) => q.role === "unstained");
         out.push(h("p", { class: "fig-hint" }, "SSM(C\u2192P) = \u221a(\u03c3\u00b2pos,P \u2212 \u03c3\u00b2neg,P) / \u221a(MFIpos,C \u2212 MFIneg,C) from single-stain controls (Nguyen et al. 2013). \u03c3 is the robust spread (84th minus 50th percentile) of the compensated linear values; row = stain C, column = detector P."));
-        const go = btn("Compute SSM from " + singles.length + " single-stain FCS sample" + (singles.length === 1 ? "" : "s"), () => {
+        const go = btn("Compute SSM (" + singles.length + " control" + (singles.length === 1 ? "" : "s") + ")", () => {
           errorEl.textContent = "";
           try {
             if (singles.length < 2) throw new Error("Tag at least two FCS samples as Single-Stain controls and choose each stained channel.");

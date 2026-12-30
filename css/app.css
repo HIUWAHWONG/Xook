@@ -248,7 +248,7 @@ textarea { height: auto; padding: 10px 12px; resize: vertical; font-family: "SF 
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .input-group { display: flex; }
 .input-group.has-unit input { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.input-group select, .unit-tag { width: auto; min-width: 74px; flex: none; border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0;
+.input-group select, .unit-tag { width: auto; min-width: 92px; max-width: 50%; flex: none; border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0;
   background: var(--bg); color: var(--muted); font-size: 14px; padding: 0 8px; }
 .unit-tag { display: grid; place-items: center; height: 38px; border: 1px solid var(--field-line); border-radius: 0 10px 10px 0; min-width: 44px; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -2768,7 +2768,7 @@ body:has(.pe-root) .page.tool { max-width: min(1500px, 100%); }
   .pe-grid { grid-template-columns: minmax(0, 1fr); }
   .pe-digest-grid { grid-template-columns: minmax(0, 1fr); }
   .pe-editrow { margin-left: 0; width: 100%; }
-  .pe-insert { flex: 1; min-width: 0; }
+  .pe-insert { flex: 1 1 130px; min-width: 120px; }
 }
 @media (max-width: 560px) {
   .pe-row2 { grid-template-columns: minmax(0, 1fr); }
@@ -3015,7 +3015,14 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .ws-table th, .ws-table td { padding: 6px 10px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .ws-table th { color: var(--muted); font-weight: 600; }
 .ws-note { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
-@media (max-width: 560px) { .ws-step { padding: 6px 10px 6px 6px; } .ws-label { max-width: 11ch; overflow: hidden; text-overflow: ellipsis; } }
+/* Phones: mode tabs and step strips wrap onto a second row instead of scrolling sideways with a label cut off. */
+@media (max-width: 560px) {
+  .ws-steps, .sd-tabs { flex-wrap: wrap; width: 100%; overflow: visible; box-sizing: border-box; }
+  .ws-steps li { flex: 1 1 calc(50% - 4px); min-width: 0; }
+  .ws-step { padding: 6px 10px 6px 6px; width: 100%; box-sizing: border-box; }
+  .ws-label { white-space: normal; line-height: 1.25; text-align: left; }
+  .sd-tab { flex: 1 1 auto; text-align: center; white-space: normal; line-height: 1.25; }
+}
 .ws-table th { text-transform: none; }
 .ws-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 0 0 12px; min-width: 0; }
 .ws-sub { margin: 14px 0 6px; font-size: 14px; }
@@ -3077,7 +3084,8 @@ body:has(.pm-root) .page.tool { max-width: min(1500px, 100%); }
 .qpcr-chip.on { background: rgba(200, 50, 50, .14); }
 /* Inputs never carry their intrinsic width past the card on a phone; wide Ct grids stack in one column. */
 @media (max-width: 640px) {
-  .tool-body input, .tool-body select, .tool-body textarea, .fig-side input, .fig-side select, .fig-side textarea {
+  /* A unit select joined to a number input keeps its own width (.input-group select); the number takes the rest of the row. */
+  .tool-body input, .tool-body select:not(.input-group > select), .tool-body textarea, .fig-side input, .fig-side select:not(.input-group > select), .fig-side textarea {
     min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box;
   }
   .tool-body input[type="checkbox"], .tool-body input[type="radio"], .fig-side input[type="checkbox"], .fig-side input[type="radio"] { width: auto; }
@@ -3584,8 +3592,6 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
 
 /* ---------- 7.24: mobile form-control overflow guard (<= 640px) ---------- */
 @media (max-width: 640px) {
-  .tool-body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
-  .tool-body select, .tool-body textarea { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; }
   .tool-body .field, .tool-body .row-inline > * { min-width: 0; }
   .row-2, .row-3, .qpcr-fields, .qpcr-eff { grid-template-columns: minmax(0, 1fr); }
 }
@@ -3829,7 +3835,6 @@ body.bench-mode .topbar :is(.menu-btn, .palette-trigger, .dock-pill, .tubes-btn,
 .bs-top > .bs-check, .bs-top > .bs-ops, .bs-top > .bs-num { width: auto; }
 .bs-step input, .bs-step select { font-size: 0.84rem; padding: 6px 8px; }
 .bs-total { display: block; min-height: 32px; line-height: 32px; white-space: nowrap; font-size: 0.9rem; font-weight: 600; }
-.bs-actions { flex-wrap: wrap; gap: 8px; }
 .bs-side { min-width: 0; }
 .bs-op, .bs-check { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: var(--r-ctl); min-width: 26px; height: 30px; padding: 0; cursor: pointer; }
 .bs-check { font-size: 18px; line-height: 1; color: var(--text); }
@@ -3840,7 +3845,6 @@ body.bench-mode .topbar :is(.menu-btn, .palette-trigger, .dock-pill, .tubes-btn,
 .bs-count { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 .bs-guards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .bs-guard { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.bs-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .pocket-sheet { display: none; }
 @media (max-width: 899px) { .bs-grid { grid-template-columns: minmax(0, 1fr); } }
 @media print {
@@ -4006,9 +4010,6 @@ body.bench-mode :focus-visible { outline: 3px solid #2563eb; outline-offset: 3px
 }
 
 /* Bench Sheet tidy: equal-width action grid, floating primary button, compact step header, auto-height notes. */
-.bs-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.bs-actions .btn { width: 100%; justify-content: center; white-space: nowrap; }
-.bs-actions .bs-wide { grid-column: 1 / -1; }
 .bs-float { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 5; margin-top: 12px; padding: 8px 0 0; background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 40%); }
 .bs-float[hidden] { display: none; }
 .bs-float .bs-start { width: 100%; min-height: 48px; }
@@ -4025,7 +4026,6 @@ body:has(.bt-mini:not([hidden])) .bs-float { padding-right: 76px; }
   .topbar .palette-trigger { border-radius: 999px; }
 }
 .bs-notes-in { font-family: inherit; font-size: 14px; }
-.bs-actions .btn { white-space: normal; padding-left: 8px; padding-right: 8px; font-size: 14px; line-height: 1.25; min-height: 40px; }
 
 /* ======================================================================
    7.33 layout and control polish: three-viewport grids, four-level buttons, form rhythm
@@ -4116,7 +4116,7 @@ details > summary { white-space: normal; overflow: visible; text-overflow: clip;
 .fig-opts:not(.list-actions) > .field, .tk-r > .field { display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 0; min-width: 0; }
 .wb-diagram .wbd-unit { font-weight: 400; font-size: 10.5px; fill: var(--muted); }
 /* Button groups in forms share the row: every button grows equally, so no row ends with a gap. */
-.tool-body .tally-actions > .btn:not(:only-child), .tool-body .tally-actions > button:not(:only-child) { flex: 1 1 auto; white-space: nowrap; }
+.tool-body .tally-actions > .btn:not(:only-child), .tool-body .tally-actions > button:not(:only-child) { flex: 1 1 auto; white-space: normal; line-height: 1.3; }
 .tool-body .tally-actions > .btn-primary:first-child:not(:only-child) { flex: 1 1 100%; }
 /* On phones a row of buttons wraps instead of squeezing: labels may break onto two lines, never run past the card. */
 @media (max-width: 560px) {
@@ -4286,8 +4286,35 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .fcs-wrap > .fig-side { min-width: 0; overflow-x: clip; }
 .fcs-wrap .fig-side .btn, .fcs-wrap .fig-side button.btn { max-width: 100%; box-sizing: border-box; white-space: normal; line-height: 1.3; padding: 8px 12px; }
 .fcs-wrap .fig-side .btn-primary { width: 100%; justify-content: center; text-align: center; }
+/* A disabled primary button keeps a readable label instead of a faded one. */
+.fcs-wrap .fig-side .btn-primary:disabled { opacity: 1; background: #E5E7EB; border-color: #E5E7EB; color: #4B5563; cursor: not-allowed; }
 .fcs-wrap .fig-main > .bench-cards { margin-top: 0; }
 .pipe-back { max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+
+/* Bench Sheet action rows: buttons size to their labels and share the row, so "Copy for Lab Notebook" stays on one line next to short ones. Below 420px they may wrap. */
+.bs-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bs-actions .btn { flex: 1 1 auto; width: auto; justify-content: center; white-space: nowrap; height: 36px; min-height: 36px; padding: 0 14px; font-size: 14px; line-height: 1.25; }
+.bs-actions .bs-wide { flex: 1 1 100%; }
+@media (max-width: 419px) { .bs-actions .btn { white-space: normal; height: auto; padding: 8px 12px; } }
+
+/* Phone fixes from the 7.34.5 audit: list names, lane loads and channel names keep room for their text. */
+.venn-head { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .4rem; }
+.venn-head > input { flex: 1 1 110px; min-width: 0; }
+@media (max-width: 560px) {
+  .gel-lane-row { grid-template-columns: 16px minmax(0, 1fr) 112px auto; }
+  .fp-row input[type="text"] { padding-left: 6px; }
+}
+
+/* Horizontal tab bars: they scroll sideways by touch or trackpad but never show a scrollbar or a vertical one from the active underline. */
+.fcs-wsbar, .box-tabs, .pe-tabs, .sd-tabs, .ws-steps, .fcs-qcviews, [role="tablist"], .wizard-steps, .suite-steps, .step-tabs, .mode-tabs { overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none; }
+.fcs-wsbar::-webkit-scrollbar, .box-tabs::-webkit-scrollbar, .pe-tabs::-webkit-scrollbar, .sd-tabs::-webkit-scrollbar, .ws-steps::-webkit-scrollbar, .fcs-qcviews::-webkit-scrollbar,
+[role="tablist"]::-webkit-scrollbar, .wizard-steps::-webkit-scrollbar, .suite-steps::-webkit-scrollbar, .step-tabs::-webkit-scrollbar, .mode-tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 560px) { .ws-steps, .sd-tabs { overflow: visible; } }
+
+/* Joined number + unit select: explicit rules (no reliance on :not() chains) so every engine, including iOS Safari, gives the number the free width and the select its own. */
+.tool-body .input-group > input { flex: 1 1 0; min-width: 0; width: auto; }
+.tool-body .input-group > select { flex: 0 0 auto; width: auto; min-width: 92px; max-width: 50%; }
+
 
 /* ---- Sequence Track (js/lib/sequence-track.js): annotated viewer under a sequence textarea ---- */
 .sq { --sq-surface: #F8FAFC; --sq-ink: #1E293B; --sq-gc: #1E40AF; --sq-at: #92400E; --sq-tick: #94A3B8; --sq-line: #E5E7EB; --sq-teal: #0F766E;
