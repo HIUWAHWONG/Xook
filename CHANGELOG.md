@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.44.0 (2026-12-30)
+
+- [Agarose gel simulator](#/gel-sim) has a brighter dark-gel canvas (labels pass 4.5:1 contrast), a WT / Het / KO genotyping preset, Rapid, Standard and High-Res run pills with 1-minute run-time steps, and a tip when two bands in one lane sit under 2.5 mm apart.
+
 ## 7.43.0 (2026-12-30)
 
 - [CRISPR sgRNA finder](#/crispr) shows GC% and TTTT badges per guide with an expandable Cloning Oligos drawer, the [DNA / RNA converter](#/sequence-converter) reports stripped FASTA headers and has one Copy button per output, and [DNA ligation](#/ligation) adds a 1:3 Standard ratio pill and a sub-0.5 &micro;L insert warning.

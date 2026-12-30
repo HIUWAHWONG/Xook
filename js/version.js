@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.43.0";
+  root.XK.version = "7.44.0";
   root.XK.updates = [
+    {
+      "version": "7.44.0",
+      "date": "2026-12-30",
+      "title": "Agarose gel simulator",
+      "text": "has a brighter dark-gel canvas (labels pass 4.5:1 contrast), a WT / Het / KO genotyping preset, Rapid, Standard and High-Res run pills with…",
+      "href": "#/gel-sim"
+    },
     {
       "version": "7.43.0",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "Protein assay & Western loading",
       "text": "now shows the full Conc (µg/µL) grid header, Title Case unit headings in the result table, and wrapped summary and equation text so nothing…",
       "href": "#/protein-wb"
-    },
-    {
-      "version": "7.40.3",
-      "date": "2026-12-30",
-      "title": "Suite launch card and figure polish",
-      "text": "replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops…",
-      "href": "#/cloning-sim"
     }
   ];
-  root.XK.recentTools = ["crispr","sequence-converter","ligation","solution-dilution"];
+  root.XK.recentTools = ["gel-sim","crispr","sequence-converter","ligation"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -4710,3 +4710,10 @@ details.card[open] > summary::before, .tool-body details:not([class])[open] > su
 .cr-oligo-row { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
 .cr-oligo-row b { flex: 0 0 64px; }
 .cr-oligo-row code { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+/* Gel simulator: genotyping preset row and the band-separation tip */
+.gel-geno-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.gel-geno-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 0.8rem; color: #64748b; }
+.gel-geno-f input { width: 100%; min-width: 0; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+.gel-tip:not(:empty) { margin-top: 10px; }
+.gel-tip-badge { display: inline-block; max-width: 100%; box-sizing: border-box; padding: 6px 12px; border: 1px solid #FDE68A; border-radius: 999px; background: #FFFBEB; color: #92400E; font-size: 0.8rem; line-height: 1.4; }

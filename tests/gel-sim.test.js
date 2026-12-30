@@ -194,3 +194,37 @@ test("a damaged or hostile link is refused rather than half-applied", () => {
   assert.strictEqual(back.nodes.length, 1);
   assert.strictEqual(back.edges.length, 0, "the dangling wire is dropped");
 });
+
+// ---- 7.44: contrast, close-pair tip ----
+const lum = (hex) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+test("every gel text colour clears 4.5:1 on the dark gel", () => {
+  const P = G.PALETTE;
+  for (const key of ["text", "textStrong", "textMuted", "dye"]) {
+    for (const bg of [P.page, P.gel]) assert.ok(ratio(P[key], bg) >= 4.5, `${key} on ${bg}: ${ratio(P[key], bg).toFixed(2)}`);
+  }
+  const src = fs.readFileSync(path.join(ROOT, "js/tools/gel-sim.js"), "utf8");
+  assert.ok(!/#6b7177|#8b9197|#7aa0f0/.test(src), "old low-contrast greys must be gone");
+});
+
+test("closePairs flags a lane whose bands are under 2.5 mm apart and says nothing for a clear pair", () => {
+  const o = { mode: "dna", percent: 1, volts: 100, minutes: 45 };
+  const mk = (sizes) => [{ name: "L", bands: G.lane(sizes, o) }];
+  assert.strictEqual(G.closePairs(mk([2000, 2100])).length, 1);
+  assert.strictEqual(G.closePairs(mk([250, 400])).length, 1, "250/400 bp on 1% is 2.4 mm apart");
+  const o2 = { mode: "dna", percent: 2, volts: 120, minutes: 30 };
+  assert.strictEqual(G.closePairs([{ name: "L", bands: G.lane([250, 400], o2) }]).length, 0);
+  assert.strictEqual(G.closePairs([{ name: "Ladder", ladder: true, bands: G.lane([2000, 2100], o) }]).length, 0);
+  // a higher percentage can only separate (or not) - gap never negative
+  assert.ok(G.closePairs(mk([2000, 2100]), 100).length === 1);
+});
+
+test("rapid protocol puts the dye front on the gel", () => {
+  const f = G.frontCm(180, 16, "dna", 1);
+  assert.ok(f > 2 && f < G.GEL_CM.dna);
+});
