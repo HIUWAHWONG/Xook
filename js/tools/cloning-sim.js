@@ -414,6 +414,9 @@
         h("div", { class: "fig-actions" }, fastaBtn, copyBtn),
         methodsRow.el);
       F.frame(root, { controls: side, stage });
+      // Long fragment inputs make the left column tall: keep the map and gel in view beside it.
+      const figWrap = root.querySelector(".fig-wrap");
+      if (figWrap) figWrap.classList.add("sticky-main");
       root.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"),
         h("div", { class: "method-body", html:
           "<p><b>Seamless assembly.</b> Fragments are joined where the end of one exactly matches the start of the next over 12&ndash;80 bp (the longest exact match wins), "
