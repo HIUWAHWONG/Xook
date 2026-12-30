@@ -3,14 +3,21 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.40.3";
+  root.XK.version = "7.40.4";
   root.XK.updates = [
     {
-      "version": "7.40.3",
+      "version": "7.40.4",
       "date": "2026-12-30",
       "title": "Freezer box map",
       "text": "wells no longer overlap on phones; volume presets fill one row site-wide.",
       "href": "#/boxes"
+    },
+    {
+      "version": "7.40.3",
+      "date": "2026-12-30",
+      "title": "Suite launch card and figure polish",
+      "text": "replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops…",
+      "href": "#/cloning-sim"
     },
     {
       "version": "7.40.1",
@@ -53,14 +60,7 @@
       "title": "Plate reader analyzer",
       "text": "now shows a clickable plate heatmap (96 or 384 wells) with standard, control and unknown rings; click a well to exclude it and the curve…",
       "href": "#/plate-reader-analyzer"
-    },
-    {
-      "version": "7.37.0",
-      "date": "2026-12-29",
-      "title": "DNA ligation",
-      "text": "now draws the vector and insert to scale in bp with the assembled total; the same construct bar appears in Gibson primers and the in-silico…",
-      "href": "#/ligation"
     }
   ];
-  root.XK.recentTools = ["boxes"];
+  root.XK.recentTools = ["boxes","cloning-sim"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

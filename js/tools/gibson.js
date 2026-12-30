@@ -31,7 +31,7 @@
         const up = cl(vecUp.value), ins = cl(insBox.value), dn = cl(vecDn.value);
         return { name: "gibson_design", seq: up + ins + dn, circular: false,
           features: ins ? [{ type: "misc_feature", label: "Insert", start: up.length, end: up.length + ins.length, strand: 1, color: "#1f9d63" }] : [] };
-      });
+      }, null, "gibson");
       const ovLen = h("input", { type: "number", value: "20", min: "15", max: "40" });
       const annealLen = h("input", { type: "number", value: "20", min: "15", max: "35" });
       const outBox = h("div", { class: "tk-res gb-out" });

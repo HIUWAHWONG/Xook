@@ -22,6 +22,7 @@ const IGNORE = /googlesyndication|adtrafficquality|doubleclick|adsbygoogle|\/api
 
 // Deliberate exceptions: "<tool-id>|<category>" -> reason. Nothing is allow-listed without a reason.
 export const ALLOW = {
+  "cloning-sim|fold": "The assembled map is an output: it sits under the vector and fragment inputs, which have to come first. Methodology figures (.gt-svg) are not counted as the canvas.",
   "gel-densitometry|wrap": "Status line of inline facts (fold change, tube chips); a short second line is natural for prose-like rows.",
   "plasmid-editor|wrap": "Dense editor toolbar with grouped selects and buttons; wraps into two clean rows at 1440px.",
   "plate-reader-analyzer|wrap": "Hand-over buttons with long destination names; second row holds the lone secondary action.",
@@ -134,7 +135,7 @@ function inPage(opts) {
   // 3. primary canvas/svg above the fold (desktop)
   if (desktop && window.innerHeight <= 900) {
     const big = [...root.querySelectorAll("canvas, svg")].filter((el) => {
-      if (!vis(el) || el.closest("button, .icon, .glyph, [aria-hidden=true], .tool-head, .tour, .manual, details:not([open])")) return false;
+      if (!vis(el) || el.closest("button, .icon, .glyph, [aria-hidden=true], .tool-head, .tour, .manual, .gt-svg, details:not([open])")) return false;
       const r = el.getBoundingClientRect();
       return r.width >= 300 && r.height >= 200;
     });

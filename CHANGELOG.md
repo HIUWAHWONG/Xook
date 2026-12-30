@@ -1,9 +1,13 @@
 # Changelog
 
-## 7.40.3 (2026-12-30)
+## 7.40.4 (2026-12-30)
 
 - [Freezer box map](#/boxes) wells no longer overlap on phones; volume presets fill one row site-wide.
-* Site-wide layout pass: consolidated layout rules in CLAUDE.md, five new automatic checks in the layout audit, one-row volume presets, a single Share button in the tool header, and non-overlapping freezer-box wells on phones.
+* Site-wide layout pass: consolidated layout rules in CLAUDE.md, five new automatic checks in the layout audit, one-row volume presets and a single Share button in the tool header.
+
+## 7.40.3 (2026-12-30)
+
+- [Suite launch card and figure polish](#/cloning-sim) replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops Copy Result &amp; Link and Reset from suite page headers so the top bar fits, and redraws the sticky-end, blunt-end, gel, primer, overlap, plasmid and ligation diagrams in one publication-style palette.
 
 ## 7.40.2 (2026-12-30)
 

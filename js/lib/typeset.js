@@ -110,7 +110,7 @@
     node.parentNode.replaceChild(tpl.content, node);
   }
 
-  const ARROW_HOST = "button, .btn, a.chain-link, a.wf-next, a.news-all, a.feature-go, a.walk-go, .pe-open-btn, .pipe-send-label";
+  const ARROW_HOST = "button, .btn, a.chain-link, a.wf-next, a.news-all, a.feature-go, a.walk-go, .launch-card-cta, .pipe-send-label";
   function arrowize(el) {
     if (!el || el.nodeType !== 1 || el.dataset.arrowed || el.querySelector("svg, img") || !el.matches(ARROW_HOST)) return;
     const first = el.firstChild, last = el.lastChild;
