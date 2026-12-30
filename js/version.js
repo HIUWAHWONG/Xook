@@ -3,14 +3,14 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.40.2";
+  root.XK.version = "7.40.3";
   root.XK.updates = [
     {
-      "version": "7.40.2",
+      "version": "7.40.3",
       "date": "2026-12-30",
-      "title": "Buffer pH & recipe",
-      "text": "stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy…",
-      "href": "#/buffer-ph"
+      "title": "Suite launch card and figure polish",
+      "text": "replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops…",
+      "href": "#/cloning-sim"
     },
     {
       "version": "7.40.1",
@@ -62,5 +62,5 @@
       "href": "#/ligation"
     }
   ];
-  root.XK.recentTools = ["buffer-ph","qpcr"];
+  root.XK.recentTools = ["cloning-sim"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

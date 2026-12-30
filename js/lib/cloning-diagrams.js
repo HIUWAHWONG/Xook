@@ -50,7 +50,7 @@
    */
   function ligation(o) {
     if (!(o.vecLen > 0) || !(o.insLen > 0) || !(o.ratio > 0)) return BD().empty("Enter the vector, the insert and the ratio to draw the ligation.");
-    const W = 600, H = 210, n = Math.max(1, Math.min(8, Math.round(o.ratio))), more = Math.round(o.ratio) > 8;
+    const W = 600, H = 222, n = Math.max(1, Math.min(8, Math.round(o.ratio))), more = Math.round(o.ratio) > 8;
     let s = '<svg viewBox="0 0 ' + W + " " + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic of one linear vector and ' + n + ' insert fragments ligated into a circular plasmid">' + BD().arrowDefs;
     // Left: the linear vector, with its length and amount.
     const vx = 14, vw = 190, vy = 54;
@@ -59,7 +59,7 @@
     s += text(vx + vw / 2, vy + 34, fmol(o.vecNg, o.vecLen) >= 0 ? fmt(o.vecFmol) + " fmol (" + fmt(o.vecNg) + " ng)" : "", "wbd-s", "middle");
     // Inserts: widths follow the length ratio, clamped so a tiny insert stays visible, stacked in rows of up to 4.
     const iw = Math.max(18, Math.min(vw / 2, vw * o.insLen / o.vecLen)), gap = 8, perRow = Math.max(1, Math.min(4, Math.floor((vw + gap) / (iw + gap))));
-    const iy0 = 112;
+    const iy0 = 126;
     for (let i = 0; i < n; i++) {
       const row = Math.floor(i / perRow), col = i % perRow;
       s += '<rect x="' + n1(vx + col * (iw + gap)) + '" y="' + (iy0 + row * 22) + '" width="' + n1(iw) + '" height="14" rx="3" class="' + insCol + '"/>';
@@ -67,7 +67,7 @@
     const rows = Math.ceil(n / perRow);
     s += text(vx + vw / 2, iy0 - 8, (more ? "~" : "") + Math.round(o.ratio) + " x insert " + group(o.insLen) + " bp" + (more ? " (showing 8)" : ""), "wbd-t wbd-b", "middle");
     s += text(vx + vw / 2, iy0 + rows * 22 + 12, fmt(o.insFmol) + " fmol each (" + fmt(o.insNg) + " ng total)", "wbd-s", "middle");
-    s += text(vx + vw / 2 + 98, vy + 12, "+", "wbd-t wbd-b", "middle");
+    s += text(vx + vw / 2, iy0 - 24, "+", "wbd-t wbd-b", "middle");
     // Arrow and ligase label.
     s += '<path d="M236 100H340" class="wbd-arrow" marker-end="url(#wbd-ah)"/>' + text(288, 90, "T4 DNA ligase", "wbd-s", "middle") + text(288, 118, "vector : insert = 1 : " + fmt(o.ratio), "wbd-note", "middle");
     // Right: the circular product, arcs proportional to the two lengths (one insert per plasmid).

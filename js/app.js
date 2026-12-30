@@ -986,16 +986,11 @@
       !q && filter === "all" && XK.feedback ? XK.feedback.banner() : null);
   }
 
-  /** "Open in Full Workbench" for a standalone tool that also lives inside a suite (skipped where the tool carries its own hand-over). */
+  /** Launch card for a standalone tool that also lives in a suite (skipped where the tool mounts its own, e.g. the cloning tools and the flow tools). */
   function suiteBanner(t) {
-    const W = XK.workbenches, suite = W && W.suiteOf(t.id);
-    if (!suite || W.hasOwnHandoff(t.id)) return null;
-    return h("div", { class: "suite-banner" }, h("span", { class: "suite-banner-text" }, "Also part of the " + suite.title + "."),
-      (() => {
-        const a = h("a", { class: "btn suite-banner-link", href: "#/" + suite.id }, W.LABEL);
-        a.addEventListener("click", (e) => { if (XK.pipeline && XK.pipeline.continueInWorkbench(t.id)) e.preventDefault(); });
-        return a;
-      })());
+    const W = XK.workbenches;
+    if (!W || W.hasOwnHandoff(t.id)) return null;
+    return W.launchCard(h, t.id, () => { if (!(XK.pipeline && XK.pipeline.continueInWorkbench(t.id))) location.hash = "#/" + W.suiteOf(t.id).id; });
   }
   /** A quiet inline "Next step" link from an entry calculator into a deeper workflow. */
   function nextStep(t) {
@@ -1018,13 +1013,13 @@
   };
   function toolPage(t, link) {
     const body = h("div", { class: "tool-body" });
+    // Suite members keep the header short: the top bar already carries Share, and Restore example lives in the import bar.
+    const inSuitePage = !!(XK.workbenches && XK.workbenches.suiteOf(t.id));
     const actions = h("div", { class: "tool-actions" },
       favButton(t.id, true),
-      XK.samples && XK.samples.has(t.id) ? actionBtn(ICON.sparkle, "Load Sample", "Fill this tool with a ready-made example so you can see a result right away", () => { renderTool(t, body, XK.samples.linkFor(t.id)); }, "load-sample") : null);
-    // Secondary actions live in a quiet row under the workbench, so the page header stays one clean row.
-    const footActions = h("div", { class: "tool-foot-actions no-print" },
-      actionBtn(ICON.link, "Copy Result & Link", "Copy the result and a link that reopens this tool with your current inputs", () => copyLink(t, body), "copy-link"),
-      t.remember === false ? null : actionBtn(ICON.reset, "Reset", "Restore the default inputs", () => { prefs.del("inputs." + t.id); if (XK.sessionDraft) XK.sessionDraft.clear(t.id); renderTool(t, body, null); toast("Inputs reset"); }),
+      inSuitePage ? null : actionBtn(ICON.link, "Copy Result & Link", "Copy the result and a link that reopens this tool with your current inputs", () => copyLink(t, body), "copy-link"),
+      XK.samples && XK.samples.has(t.id) ? actionBtn(ICON.sparkle, "Load Sample", "Fill this tool with a ready-made example so you can see a result right away", () => { renderTool(t, body, XK.samples.linkFor(t.id)); }, "load-sample") : null,
+      t.remember === false || inSuitePage ? null : actionBtn(ICON.reset, "Reset", "Restore the default inputs", () => { prefs.del("inputs." + t.id); if (XK.sessionDraft) XK.sessionDraft.clear(t.id); renderTool(t, body, null); toast("Inputs reset"); }),
       actionBtn(ICON.print, "Print", "Print or save as PDF", () => window.print()),
       actionBtn(ICON.embed, "Embed", "Copy an <iframe> snippet that shows this calculator on another page", () => copyEmbed(t)));
     const related = tools.filter((x) => x.category === t.category && x.id !== t.id).slice(0, 4);
@@ -1034,7 +1029,6 @@
       h("header", { class: "tool-head" }, pageArt(t), tile(t), h("div", { class: "tool-head-text" }, h("div", { class: "crumb" }, t.category), h("h1", null, t.title), h("p", { class: "lead" }, t.summary)), actions),
       suiteBanner(t),
       body,
-      footActions,
       nextStep(t),
       XK.benchCards ? XK.benchCards.render(t.id) : null,
       XK.ads && XK.ads.slot("tool"),
