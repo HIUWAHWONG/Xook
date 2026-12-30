@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.41.0";
+  root.XK.version = "7.41.1";
   root.XK.updates = [
+    {
+      "version": "7.41.1",
+      "date": "2026-12-30",
+      "title": "Freezer box map",
+      "text": "wells no longer overlap on phones; volume presets fill one row site-wide.",
+      "href": "#/boxes"
+    },
     {
       "version": "7.41.0",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "Linked sequence track",
       "text": "now jumps both ways: click a base, Spacer or PAM bar in the cleaned view to select the exact bases in the raw box (FASTA headers and…",
       "href": "#/crispr"
-    },
-    {
-      "version": "7.40.0",
-      "date": "2026-12-30",
-      "title": "Typeset formulas and line-art arrows",
-      "text": "turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show ΔCt and ΔΔCt with subscripts, and replace…",
-      "href": "#/qpcr"
     }
   ];
-  root.XK.recentTools = ["qpcr","transformation-efficiency"];
+  root.XK.recentTools = ["boxes","qpcr"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.41.1 (2026-12-30)
+
+- [Freezer box map](#/boxes) wells no longer overlap on phones; volume presets fill one row site-wide.
+* Site-wide layout pass: consolidated layout rules in CLAUDE.md, five new automatic checks in the layout audit, one-row volume presets and a single Share button in the tool header.
+
 ## 7.41.0 (2026-12-30)
 
 - [qPCR Ct spreadsheet grid](#/qpcr) puts every Ct value in one Excel-style table (Rep 1&ndash;3 plus a + column), accepts multi-row TSV/CSV paste from any cell, moves with Enter and the arrow keys, and gives the data column more room than the compact chart.
