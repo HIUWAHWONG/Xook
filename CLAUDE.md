@@ -13,6 +13,7 @@ This file is the permanent, authoritative rulebook for every task in this reposi
 
 - **Resist feature creep**: Prioritize depth, speed, and zero-bug reliability in core wet-lab tools over adding sprawling new modules. When a requested addition risks UI clutter or fragile complexity, proactively propose the simplest, highest-leverage implementation first.
 - **No lab gimmicks**: Do not add noisy voice-recognition commands, audio metronomes, or speculative hardware widgets that fail or cause embarrassment in shared wet labs. Keep bench tools silent, tactile, and lag-free.
+- **Suite-only heavy widgets**: Heavy multi-row interactive viewers and annotators (sequence rulers, `+ Annotate selection` / `Auto-tags` toolbars, `Raw | 3-mer | 10-mer` switchers) belong exclusively in flagship multi-step suites (`Plasmid & Cloning Suite`, the FCS flow cytometry analyzer, `Bench Mode`), never in lightweight single-purpose calculators. The one exception is the compact sgRNA track in the CRISPR sgRNA finder (`XK.seq.statusEl({ track: true })`). Simple sequence inputs get one header row only: title and live count on the left, `Clear`, `Paste` and `Import file` on the right.
 - **Single-responsibility UI**: Never add duplicate controls for the same action (for example the floating `Timer` uses a single context-aware close/collapse icon; tool headers use a compact `?` help icon rather than wide tour buttons).
 
 ## 3. Obsessive-Grade Minimalist Scientific Aesthetic

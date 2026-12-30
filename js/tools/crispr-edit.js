@@ -27,11 +27,10 @@
       const piped = XK.consumePipe("crispr-edit", root);
       const fill = piped && XK.pipeData.crisprEditFill(piped.payload);
 
-      // A one-line textarea (not an input) so the shared sequence track can mount under it.
+      // A one-line textarea for the guide spacer.
       const guideIn = h("textarea", { rows: "1", spellcheck: "false", autocomplete: "off", placeholder: "20 nt spacer, e.g. CCGGCAAGCTGCCCGTGCCC", class: "ce-guide-in" });
       guideIn.value = fill ? fill.guide : "";
       guideIn.addEventListener("input", () => run());
-      if (XK.seqTrack) XK.seqTrack.mountWhenReady(guideIn, {});
       const errorEl = h("p", { class: "fig-error" });
       const names = { wt: h("span", { class: "hint" }, "No file loaded"), sample: h("span", { class: "hint" }, "No file loaded") };
 

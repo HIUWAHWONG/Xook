@@ -692,7 +692,7 @@ body.static { background: var(--bg); }
 .sheet th.col:hover .sheet-x, .sheet th.col .sheet-x:focus-visible { opacity: 1; pointer-events: auto; }
 .sheet th.col .sheet-x:hover { background: rgba(239, 68, 68, .12); color: #EF4444; }
 @media (hover: none) { .sheet th.col:focus-within .sheet-x { opacity: 1; pointer-events: auto; } }
-.tool-body .sheet thead th.col input.sheet-h { padding-right: 26px; }
+.tool-body .sheet thead th.col input.sheet-h { padding: 0 22px 0 10px; border: 0; border-radius: 0; text-overflow: clip; }
 .sheet-note { font-size: 12.5px; color: var(--muted); margin: 0; padding: 7px 10px; border-top: 1px solid var(--line);
   background: var(--hover); }
 .sheet-note[hidden] { display: none; }
@@ -2265,9 +2265,7 @@ ol.gt-steps li strong::after { content: ":"; }
 .wb-page .back { margin-bottom: 6px; }
 .sc-grid { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); gap: 14px; align-items: stretch; }
 .sc-input, .sc-out { padding: 14px 16px 16px; min-width: 0; }
-.sc-labelbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 6px; }
-.sc-labelbar label { font-size: 13px; font-weight: 600; }
-.sc-badge { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sc-input .seq-head label { font-size: 13px; font-weight: 600; }
 .sc-quick { display: inline-flex; gap: 4px; margin-left: auto; }
 .sc-pill { font: inherit; font-size: 11.5px; line-height: 1.2; padding: 3px 9px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
 .sc-pill:hover { border-color: var(--accent); color: var(--accent); }
@@ -4120,7 +4118,11 @@ details > summary { white-space: normal; overflow: visible; text-overflow: clip;
 @media (max-width: 899px) { .tool-body, .fcs-wrap { padding-bottom: 72px; } }
 /* Sequence inputs: file import button, drop highlight and the cleaning notice. */
 .seq-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; width: 100%; box-sizing: border-box; min-width: 0; margin-bottom: 6px; }
-.seq-head > label { margin: 0; min-width: 0; }
+.seq-head > label, .seq-head-l > label { margin: 0; min-width: 0; }
+.seq-head-l { display: flex; align-items: baseline; gap: 4px 10px; min-width: 0; flex-wrap: wrap; }
+.seq-head-r { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.seq-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.seq-head .seq-act { min-height: 0; padding: 4px 10px; font-size: 12.5px; border: 1px solid #D1D5DB; border-radius: 6px; background: #FFFFFF; white-space: nowrap; }
 .seq-head .seq-import { flex: 0 0 auto; margin-left: auto; min-height: 0; padding: 4px 10px; font-size: 12.5px; border: 1px solid #D1D5DB; border-radius: 6px; background: #FFFFFF; white-space: nowrap; }
 textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .seq-status.is-warn { color: var(--ink-orange, #9a5b00); }
@@ -4141,7 +4143,6 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .sheet thead th { min-width: 116px; }
 .sheet td { min-width: 96px; }
 .sheet th.corner, .sheet th.rownum { min-width: 34px; }
-.sheet-h { padding-left: 12px; text-overflow: ellipsis; }
 .dt-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; width: 100%; }
 .dt-actions .btn, .dt-actions .dt-small { justify-content: center; white-space: nowrap; }
 .dt-bar { flex-direction: column; align-items: stretch; }
@@ -4343,6 +4344,8 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .sq-bar.sq-c-end { --sq-col: #64748B; }
 .sq-bar.sq-c-spacer { --sq-col: #6366A8; }
 .sq-bar.sq-c-pam { --sq-col: #B4536B; }
+.sq-bar.sq-c-guide { --sq-col: #2563EB; }
+.sq-bar.is-active { height: 4px; opacity: 1; }
 .sq-bar.sq-c-start { --sq-col: #15803D; }
 .sq-bar.sq-c-stop { --sq-col: #B91C1C; }
 .sq-pill { position: absolute; display: inline-flex; align-items: center; gap: 2px; max-width: 100%; box-sizing: border-box; height: 16px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--sq-line); background: #fff; color: var(--sq-teal);
@@ -4351,6 +4354,8 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .sq-pill.sq-c-end { color: #64748B; }
 .sq-pill.sq-c-spacer { color: #6366A8; }
 .sq-pill.sq-c-pam { color: #B4536B; }
+.sq-pill.sq-c-guide { color: #2563EB; border-color: #BFDBFE; font-weight: 600; }
+.sq-pill.sq-c-guide.is-active { background: #2563EB; border-color: #2563EB; color: #fff; }
 .sq-pill.sq-c-start { color: #15803D; }
 .sq-pill.sq-c-stop { color: #B91C1C; }
 .sq-pill.is-custom { color: var(--sq-col); border-color: var(--sq-col); padding-right: 2px; }
@@ -4370,7 +4375,6 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .sq-btn:hover:not(:disabled) { border-color: var(--accent); }
 .sq-btn:disabled { opacity: .45; cursor: default; }
 .sq-toggle[aria-pressed="true"] { background: var(--sq-ink); color: var(--sq-surface); border-color: var(--sq-ink); }
-.sq-clear { color: var(--muted); }
 .sq-seg[hidden] { display: none; }
 .sq-info:empty { display: none; }
 .sq-info { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -4620,3 +4624,10 @@ details.card[open] > summary::before, .tool-body details:not([class])[open] > su
 .bx { overflow: hidden; padding: 0; width: 100%; min-height: 0; }
 @media (max-width: 480px) { .bx-name { display: none; } }
 @media (min-width: 481px) { .chips.rotor-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; border-bottom: 0; } .rotor-chips .chip { text-align: center; white-space: nowrap; } }
+/* Western blot loading tables: whole column headings, Title Case results, nothing clipped at the right card edge. */
+.sheet thead th.col { min-width: 128px; }
+.th-title th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+.result-card :is(.rows dd, .rows dt, .formula-text, .formula-bar code) { white-space: normal; overflow-wrap: anywhere; max-width: 100%; min-width: 0; }
+.result-card .formula-bar { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.result-card .table-wrap { max-width: 100%; overflow-x: auto; }
+.dt-actions > button:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
