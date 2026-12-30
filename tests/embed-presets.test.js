@@ -56,10 +56,9 @@ test("bad, empty and oversized presets are refused", () => {
   assert.strictEqual(E.withoutParam("?preset=abc", "preset"), "");
 });
 
-test("the app wires embed output, the Embed button and the preset banner", () => {
+test("the app wires embed output, embed output and the preset banner", () => {
   const app = read("js/app.js");
   assert.ok(/XK\.embed\.emit\(/.test(app));
-  assert.ok(app.includes('"Embed"'));
   assert.ok(app.includes("Loaded shared lab preset \\u2014 inputs are ready to run."));
   assert.ok(read("js/lib/lab-memory-ui.js").includes("Copy Team Preset Link"));
 });

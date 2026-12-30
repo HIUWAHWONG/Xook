@@ -4607,3 +4607,10 @@ details.card[open] > summary::before, .tool-body details:not([class])[open] > su
   white-space: normal; overflow-wrap: break-word; line-height: 1.3; }
 .mw-preset:hover { border-color: #9CA3AF; }
 .mw-preset.is-active { border-color: #2563EB; background: #EFF6FF; color: #1D4ED8; }
+
+/* Consolidated rules: preset chips fill one flush row; freezer-box wells never overlap on phones. */
+.preset-chips { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.preset-chip { min-width: 0; padding-inline: 4px; }
+.bx { overflow: hidden; padding: 0; width: 100%; min-height: 0; }
+@media (max-width: 480px) { .bx-name { display: none; } }
+@media (min-width: 481px) { .chips.rotor-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; border-bottom: 0; } .rotor-chips .chip { text-align: center; white-space: nowrap; } }

@@ -341,7 +341,7 @@
       el.appendChild(box || h("p", { class: "error", role: "alert" }, r.error));
       return;
     }
-    XK.lastResult = { r, el };   // read by the header "Copy Result & Link" button
+    XK.lastResult = { r, el };   // read by the header "Share" button
     if (XK.onResult) XK.onResult(r, el);   // Lab Memory: settled calculations join the history
     // Guardrails take the fixed slot at the top of the result, so a warning never moves the inputs under the cursor.
     const aEl = benchAlerts(r.alerts); if (aEl) el.appendChild(aEl);
@@ -383,7 +383,7 @@
       try { strip = make(r); } catch (e) { strip = null; }
       if (strip) el.appendChild(strip);
     }
-    // Inside the shell the header's Copy Result & Link does the copying, so the card keeps one action row; a tool on its own keeps this button.
+    // Inside the shell the header's Share button does the copying, so the card keeps one action row; a tool on its own keeps this button.
     const actions = h("div", { class: "result-actions" }, XK.resultHooks.length ? null : copyButton(() => lines.concat(r.steps || []).join("\n")));
     // Anything else that acts on a finished result - saving it to the rack, sharing the inputs that
     // produced it - registers a builder here. They belong to the shell, so a tool rendered on its own

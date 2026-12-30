@@ -40,6 +40,11 @@ export const CATEGORIES = {
   narrowfield: "Phone: a text or number field squeezed below a usable width",
   pastcard: "Phone: a control runs past the edge of its card",
   tabclip: "Phone: a tab strip cuts off its labels instead of wrapping",
+  pairbase: "Paired inputs sit on different baselines",
+  chiprow: "Preset chip row wraps or leaves a lone chip",
+  legacyhead: "Legacy header buttons (Copy Result & Link, Reset, Print, Embed)",
+  checkbox: "Step checklist box is not a fixed square",
+  cardedge: "Result text touches or crosses its card edge",
 };
 
 /** Runs inside the page. Returns [{cat, detail}]. */
@@ -217,6 +222,68 @@ function inPage(opts) {
       if ((o === "auto" || o === "scroll") && st.scrollWidth > st.clientWidth + 2) add("tabclip", `${desc(st)} scrolls sideways (${st.scrollWidth} > ${st.clientWidth})`);
     }
   }
+  // 8. consolidated rules (see CLAUDE.md "Consolidated layout & component rules")
+  const fieldSel = "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), select, textarea";
+  // 8a. paired inputs: fields whose wrappers share a row must put their boxes on one line (tolerance 1px)
+  const pairSeen = new Set();
+  for (const el of root.querySelectorAll(".inputs-panel *, .inputs *, form *")) {
+    const kids = [...el.children].filter(vis);
+    if (kids.length < 2 || kids.length > 4) continue;
+    const d = getComputedStyle(el).display;
+    if (d !== "grid" && d !== "flex") continue;
+    const boxes = kids.map((k) => (k.matches(fieldSel) ? k : k.querySelector(fieldSel))).map((f, i) => (f && vis(f) ? { f, k: kids[i] } : null));
+    if (boxes.some((b) => !b)) continue;
+    const tops = boxes.map((b) => b.k.getBoundingClientRect().top);
+    if (Math.max(...tops) - Math.min(...tops) > 4) continue; // wrapped onto separate rows
+    const ft = boxes.map((b) => b.f.getBoundingClientRect().top);
+    if (Math.max(...ft) - Math.min(...ft) > 1.5) {
+      const key = boxes.map((b) => desc(b.f)).join("|");
+      if (!pairSeen.has(key)) { pairSeen.add(key); add("pairbase", `inputs differ by ${(Math.max(...ft) - Math.min(...ft)).toFixed(1)}px: ${boxes.map((b) => desc(b.f)).join(" / ")}`); }
+    }
+  }
+  // 8b. preset chips: 4+ short buttons in one container must share a single row and fill it
+  for (const el of root.querySelectorAll("*")) {
+    const kids = [...el.children].filter(vis);
+    if (kids.length < 4 || kids.length > 8) continue;
+    if (!kids.every((k) => k.tagName === "BUTTON" && (k.textContent || "").trim().length <= 12)) continue;
+    const tops = new Set(kids.map((k) => Math.round(k.getBoundingClientRect().top / 4)));
+    if (tops.size > 1 && W >= 768) {
+      const perRow = [...tops].map((t) => kids.filter((k) => Math.round(k.getBoundingClientRect().top / 4) === t).length);
+      if (Math.min(...perRow) === 1) add("chiprow", `${desc(el)}: ${kids.length} chips in ${tops.size} rows, one row holds a lone chip`);
+    } else if (tops.size === 1) {
+      const r = el.getBoundingClientRect(), last = kids[kids.length - 1].getBoundingClientRect(), first = kids[0].getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      if (cs.display === "grid" && r.width > 200 && (r.right - last.right > 12 || first.left - r.left > 12) && !/center|space/.test(cs.justifyContent)) add("chiprow", `${desc(el)}: chips leave ${Math.round(r.right - last.right)}px unused at the right`);
+    }
+  }
+  // 8c. legacy header buttons
+  for (const b of document.querySelectorAll(".topbar button, .tool-head button, .tool-head a.btn, .topbar a.btn")) {
+    if (vis(b) && /^(Copy Result\s*(&|and)\s*Link|Reset|Print|Embed)$/i.test((b.textContent || "").trim().replace(/\s+/g, " "))) add("legacyhead", `${desc(b)} still in the header`);
+  }
+  // 8d. checklist boxes: fixed square, at least 14px and no more than 22px
+  for (const el of root.querySelectorAll("[class*=check] [class*=box], [class*=step] [class*=box], .step-box, .chk, [class*=checklist] [class*=mark]")) {
+    if (!vis(el) || el.closest("table")) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 24 || r.height > 24 || Math.abs(r.width - r.height) > 1 || r.width < 14) add("checkbox", `${desc(el)} is ${Math.round(r.width)}x${Math.round(r.height)}px`);
+  }
+  // 8e. text inside a result card must keep a gutter from the card's right border
+  for (const card of root.querySelectorAll(".results-panel, .result-card")) {
+    if (!vis(card)) continue;
+    const cr = card.getBoundingClientRect();
+    if (cr.width < 200) continue;
+    for (const el of card.querySelectorAll("td, dd, output, .val, .value, [class*=value], span, strong, b")) {
+      if (!vis(el) || el.children.length || el.closest("svg, canvas, table.dt, .dt-wrap, pre, .scroll-x, .table-scroll, [data-scroll], button, a")) continue;
+      const t = (el.textContent || "").trim();
+      if (!t || t.length > 40) continue;
+      const r = el.getBoundingClientRect();
+      let scrolls = false;
+      for (let p = el.parentElement; p && p !== card; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === "auto" || o === "scroll") { scrolls = true; break; } }
+      if (scrolls) continue;
+      // Crossing the border is always a fault; touching it is one for loose values, while a full-width table cell may end flush.
+      const gap = cr.right - r.right;
+      if (gap < -1 || (gap < 6 && !el.closest("td, th"))) { add("cardedge", `${desc(el)} ends ${Math.round(gap)}px from its card edge`); break; }
+    }
+  }
   return out;
 }
 
@@ -229,6 +296,8 @@ export const VIEWPORTS = [
   { name: "phone-390", width: 390, height: 844 },
   { name: "phone-430", width: 430, height: 932 },
 ];
+/** Consolidated-rule checks run at every viewport. */
+const RULE_CATS = ["pairbase", "chiprow", "legacyhead", "checkbox", "cardedge"];
 const PHONE_CATS = ["overlap", "hscroll", "cell", "narrowfield", "pastcard", "tabclip"];
 /** Tab-like controls that swap the visible panel; each one is opened in turn on phones so the states behind tabs are audited too. */
 const TAB_SELECTOR = ".tool-body [role=tab], .sd-tab, .ws-step, .fcs-mode, .fcs-tab";
@@ -261,7 +330,7 @@ export async function runAudit({ chromium, executablePath, pages, only, log = ()
           await p.goto(`${base}/${id}-calculator.html`, { waitUntil: "load", timeout: 20000 });
           await p.waitForTimeout(450);
           const found = await p.evaluate(inPage, {});
-          const keep = (f) => (vp.width < 480 ? PHONE_CATS.includes(f.cat) : vp.width >= 1440 || ["overlap", "hscroll", "cell"].includes(f.cat));
+          const keep = (f) => (RULE_CATS.includes(f.cat) || (vp.width < 480 ? PHONE_CATS.includes(f.cat) : vp.width >= 1440 || ["overlap", "hscroll", "cell"].includes(f.cat)));
           for (const f of found) if (keep(f)) results.push({ id, vp: vp.name, ...f });
           if (vp.width < 480) {
             const labels = await p.evaluate((sel) => [...document.querySelectorAll(sel)].filter((b) => b.offsetParent && b.getAttribute("aria-selected") !== "true" && !/(^|\s)(is-active|is-on)(\s|$)/.test(b.className)).map((b) => (b.textContent || "").trim()).filter(Boolean).slice(0, 8), TAB_SELECTOR);

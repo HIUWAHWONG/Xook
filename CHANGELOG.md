@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.40.3 (2026-12-30)
+
+- [Freezer box map](#/boxes) wells no longer overlap on phones; volume presets fill one row site-wide.
+* Site-wide layout pass: consolidated layout rules in CLAUDE.md, five new automatic checks in the layout audit, one-row volume presets, a single Share button in the tool header, and non-overlapping freezer-box wells on phones.
+
 ## 7.40.2 (2026-12-30)
 
 * Molecular weight: single-row Formula input and hairline preset pills with an active state.
