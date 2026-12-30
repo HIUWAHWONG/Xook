@@ -30,14 +30,23 @@
       const st = { formula: "CuSO4·5H2O", molar: "100", molarUnit: "0.001", volume: "500" };
       const upd = () => run();
 
-      const formula = textArea({ label: "Formula", value: st.formula, rows: 2,
+      const formula = textArea({ label: "Formula", value: st.formula, rows: 1,
         placeholder: "CuSO4·5H2O, Ca(NO3)2, K3[Fe(CN)6] …",
         onChange: () => { st.formula = formula.value(); upd(); } });
-      const chips = h("div", { class: "chips" }, COMMON.map(([f, name]) => {
-        const c = h("button", { type: "button", class: "chip", title: name || f }, f);
+      formula.el.classList.add("mw-formula");
+      // Preset pills: hairline-bordered, highlighted while the input matches the preset.
+      const pills = COMMON.map(([f, name]) => {
+        const c = h("button", { type: "button", class: "mw-preset", title: name || f }, f.replace(/·/g, "·\u200B"));
         c.addEventListener("click", () => { st.formula = f; formula.input.value = f; upd(); });
-        return c;
-      }));
+        return [f, c];
+      });
+      const syncPills = () => {
+        const cur = String(st.formula).trim();
+        for (const [f, c] of pills) { const on = f === cur; c.classList.toggle("is-active", on); c.setAttribute("aria-pressed", on ? "true" : "false"); }
+      };
+      const chips = h("div", { class: "mw-presets" },
+        h("span", { class: "mw-presets-label" }, "Common formulas"),
+        h("div", { class: "mw-presets-grid" }, pills.map((p) => p[1])));
       const mk = (key, label, units) => {
         const f = numberField({ label, value: st[key], units: units || undefined,
           onChange: () => { st[key] = f.raw(); upd(); } });
@@ -63,6 +72,7 @@
       });
 
       function run() {
+        syncPills();
         compute(result, () => {
           const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : NaN; };
           if (!String(st.formula).trim()) return { empty: "Enter a chemical formula." };
