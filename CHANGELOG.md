@@ -1,8 +1,12 @@
 # Changelog
 
-## 7.40.4 (2026-12-30)
+## 7.40.5 (2026-12-30)
 
 - [Protein assay &amp; Western loading](#/protein-wb) now shows the full Conc (µg/µL) grid header, Title Case unit headings in the result table, and wrapped summary and equation text so nothing clips at the right edge.
+
+## 7.40.4 (2026-12-30)
+
+* Cloning simulator: the map and gel column now stays in view beside long vector and fragment inputs instead of leaving an empty void.
 
 ## 7.40.3 (2026-12-30)
 

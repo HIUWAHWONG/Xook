@@ -3,10 +3,10 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.40.4";
+  root.XK.version = "7.40.5";
   root.XK.updates = [
     {
-      "version": "7.40.4",
+      "version": "7.40.5",
       "date": "2026-12-30",
       "title": "Protein assay & Western loading",
       "text": "now shows the full Conc (µg/µL) grid header, Title Case unit headings in the result table, and wrapped summary and equation text so nothing…",
@@ -62,5 +62,5 @@
       "href": "#/plate-reader-analyzer"
     }
   ];
-  root.XK.recentTools = ["protein-wb","cloning-sim"];
+  root.XK.recentTools = ["protein-wb"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
