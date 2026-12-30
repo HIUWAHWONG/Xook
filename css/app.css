@@ -2387,8 +2387,8 @@ button.sc-chip:hover, button.sc-chip:focus-visible, button.sc-chip.sc-on { borde
 .wb-rowlabel { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .wb-unit .input-group select { min-width: 104px; }
 .wb-unit .input-group.has-unit input { border-radius: inherit; }
-.wb-diagram { margin: 0 0 8px; max-width: 560px; box-sizing: border-box; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px 16px; background: #F8FAFC; overflow-x: auto; }
-.wb-diagram svg { display: block; width: 100%; height: auto; max-height: 250px; color: #334155; min-width: 300px; }
+.wb-diagram { margin: 0 0 8px; max-width: 560px; box-sizing: border-box; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px 16px; background: #F8FAFC; overflow: visible; flex: 0 0 auto; height: auto; min-width: 0; }
+.wb-diagram svg { display: block; width: 100%; height: auto; color: #334155; min-width: 0; overflow: visible; }
 .wb-diagram .wbd-t { font: 11.5px system-ui, sans-serif; fill: #334155; font-variant-numeric: tabular-nums; }
 .wb-diagram .wbd-s { font: 10.5px system-ui, sans-serif; fill: #2563EB; font-weight: 600; font-variant-numeric: tabular-nums; }
 .wb-diagram .wbd-b { font-weight: 700; }
@@ -2463,7 +2463,6 @@ button.sc-chip:hover, button.sc-chip:focus-visible, button.sc-chip.sc-on { borde
 .wb-diagram .wbd-l3 { fill: #2e9e6b; opacity: .5; }
 .wb-diagram .wbd-l4 { fill: #8e5bd0; opacity: .45; }
 .wb-diagram .wbd-l5 { fill: var(--accent); opacity: .85; }
-.wb-diagram svg { max-height: 270px; }
 
 /* ---------- minimalist home (appended; later rules win) ----------
    Three colours do the work: white, deep slate and one electric blue. Category colours are gone from the
