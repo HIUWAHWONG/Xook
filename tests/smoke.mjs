@@ -205,8 +205,8 @@ else {
   // A column copied out of a spreadsheet arrives newline-separated.
   // Values that are not the field's own default, into an emptied field, so the check cannot pass
   // by accident.
-  await ct.evaluate((el) => {
-    el.value = "";
+  const box = page.locator('.field:has(input[name="ct-control-target"]) input.qpcr-rep').first();
+  await box.evaluate((el) => {
     const dt = new DataTransfer();
     dt.setData("text", "31.5\n32.25\n33\n");
     el.focus();

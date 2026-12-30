@@ -93,6 +93,10 @@ Any tool that takes a table of several columns declares a **column schema** and 
 
 The global namespace is `XK` (it was `LK`, from LabKeeper). Browser storage keys use `xk.` and `xk-`; `js/lib/legacy-keys.js` copies old `lk.`/`lk-` keys once so returning visitors keep their data. Never reintroduce `LK`.
 
+## File inputs: XK.ui.dropzone only
+
+Never ship an unstyled native `<input type="file">` (the browser-default `Choose File | No file chosen` widget). Every file entry point uses `XK.ui.dropzone` (`js/ui.js`, CSS `.file-dropzone` at the end of `css/app.css`): a centered dashed panel (`1.5px dashed #CBD5E1`, `10px` radius, hover and dragover `#EFF6FF` / `#2563EB`) with a primary blue button (`#2563EB`, white text, `6px` radius, `8px 16px`, e.g. `Select .ab1 file`) and a filename status line. The native input stays visually hidden but focusable (`:focus-within` ring), drag-and-drop works, and `tests/file-dropzone.test.js` fails on any visible native file input. A compact secondary `.btn` that triggers a hidden input is allowed only inside toolbars where a full dropzone would clutter the layout.
+
 ## Further UI standards
 
 1. Dense tables: `padding: 6px 10px`, `0.84rem`, `tabular-nums`, `vertical-align: middle`, `white-space: nowrap` on short labels, units and pills. Flex toolbars and breadcrumbs: `min-width: 0`, `overflow: hidden`, `text-overflow: ellipsis`, plus a `title` tooltip on dynamic names; `flex-shrink: 0` on action badges.

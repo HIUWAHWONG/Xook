@@ -143,8 +143,9 @@
    * The text for an electronic lab notebook or a message: two lines, Result and Reproduce.
    * With no summary only the link is returned, and `linkOnly` says so.
    */
-  function formatCopy(summary, toolId, packedS) {
-    const url = ORIGIN + "#/" + toolId + (packedS ? "?s=" + packedS : "");
+  function formatCopy(summary, toolId, packedS, namedUrl) {
+    // namedUrl: the readable #/tool?key=value form, preferred by the shell whenever it is short enough to carry.
+    const url = namedUrl || (ORIGIN + "#/" + toolId + (packedS ? "?s=" + packedS : ""));
     const line = squash(summary);
     return line ? { text: "Result: " + line + "\nReproduce: " + url, linkOnly: false, url }
                 : { text: url, linkOnly: true, url };
