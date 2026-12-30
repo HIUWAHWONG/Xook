@@ -42,6 +42,11 @@
   const GEL_CM = { dna: 8, protein: 7.5 };
   // Two bands closer together than this are one band to the eye.
   const RESOLVE_CM = 0.15;
+  // Two bands in one lane closer than this (2.5 mm) are too close to call clearly by eye.
+  const MIN_SEPARATION_CM = 0.25;
+  // Colours of the dark gel picture. Every text colour clears 4.5:1 against both backgrounds (WCAG AA).
+  const PALETTE = { page: "#0e1013", gel: "#15181c", text: "#cfd3d8", textStrong: "#e6e9ec",
+    textMuted: "#aeb4ba", dye: "#9db8f5" };
   // Per band, in a standard well. Past this a band smears into the lanes beside and below it.
   const OVERLOAD = { dna: 100, protein: 3 };          // ng of DNA, µg of protein
 
@@ -179,6 +184,26 @@
   }
 
   /**
+   * Pairs of bands in one loaded lane that sit closer than minCm (default 2.5 mm) on the gel.
+   *
+   * Ladder lanes are skipped (they compress at the ends by design). Bands off the gel are ignored.
+   * Returns { lane, a, b, gapCm } with a the smaller fragment (further down the gel).
+   */
+  function closePairs(lanes, minCm) {
+    const limit = minCm === undefined ? MIN_SEPARATION_CM : minCm;
+    const out = [];
+    for (const l of lanes || []) {
+      if (l.ladder) continue;
+      const on = (l.bands || []).filter((b) => isFinite(b.cm) && b.onGel).slice().sort((x, y) => x.cm - y.cm);
+      for (let i = 1; i < on.length; i++) {
+        const gapCm = on[i].cm - on[i - 1].cm;
+        if (gapCm < limit) out.push({ lane: l.name, a: on[i], b: on[i - 1], gapCm });
+      }
+    }
+    return out;
+  }
+
+  /**
    * Commercial ladders, by the sizes and reference bands their suppliers publish.
    *
    * Prestained protein ladders are coloured, and the colours are how a gel is read at a glance, so
@@ -210,5 +235,6 @@
   }
 
   XK.gelPhysics = { AGAROSE, PAGE, GRADIENT, GEL_CM, RESOLVE_CM, OVERLOAD,
+    MIN_SEPARATION_CM, PALETTE, closePairs,
     window: window_, rf, frontCm, lane, problems, LADDERS, parseSizes };
 })(typeof globalThis !== "undefined" ? globalThis : this);

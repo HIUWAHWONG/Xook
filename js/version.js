@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.44.1";
+  root.XK.version = "7.45.0";
   root.XK.updates = [
+    {
+      "version": "7.45.0",
+      "date": "2026-12-30",
+      "title": "Agarose gel simulator",
+      "text": "has a brighter dark-gel canvas (labels pass 4.5:1 contrast), a WT / Het / KO genotyping preset, Rapid, Standard and High-Res run pills with…",
+      "href": "#/gel-sim"
+    },
     {
       "version": "7.44.1",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "Aligned input panels",
       "text": "make segmented controls and preset pill rows span the full panel width and keep paired inputs on one line even when a label wraps.",
       "href": "#/transformation-efficiency"
-    },
-    {
-      "version": "7.40.6",
-      "date": "2026-12-30",
-      "title": "Buffer pH & recipe",
-      "text": "stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy…",
-      "href": "#/buffer-ph"
     }
   ];
-  root.XK.recentTools = ["transformation-efficiency","codon-opt"];
+  root.XK.recentTools = ["gel-sim","transformation-efficiency"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

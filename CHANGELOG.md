@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.45.0 (2026-12-30)
+
+- [Agarose gel simulator](#/gel-sim) has a brighter dark-gel canvas (labels pass 4.5:1 contrast), a WT / Het / KO genotyping preset, Rapid, Standard and High-Res run pills with 1-minute run-time steps, and a tip when two bands in one lane sit under 2.5 mm apart.
+
 ## 7.44.1 (2026-12-30)
 
 - [Transformation efficiency presets](#/transformation-efficiency) now show three realistic pills per volume (250 &micro;L, 500 &micro;L, 1 mL for recovery; 50, 100, 200 &micro;L for plated), no longer clip the unit and sit on one baseline across both columns.
