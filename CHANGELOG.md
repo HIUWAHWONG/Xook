@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.40.6 (2026-12-30)
+
+- [Buffer pH &amp; recipe](#/buffer-ph) stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy Result &amp; Link, Reset, Print and Embed moved to a quiet row under the workbench).
+
 ## 7.40.5 (2026-12-30)
 
 - [Protein assay &amp; Western loading](#/protein-wb) now shows the full Conc (µg/µL) grid header, Title Case unit headings in the result table, and wrapped summary and equation text so nothing clips at the right edge.

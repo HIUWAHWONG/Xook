@@ -28,28 +28,8 @@
         h("option", { value: "BbsI" }, "BbsI (e.g. pX330-style vectors)"), h("option", { value: "BsmBI" }, "BsmBI (e.g. lentiviral U6 vectors)"));
       const outDiv = h("div", { class: "cr-results" });
       const oligoDiv = h("div", { class: "cr-oligos" });
-            let hits = [], sel = 0, hover = -1, seqText = "";
-      // Sequence map: badges only for the top 3 ranked guides, the selected row and the hovered row.
-      function guideTags() {
-        const idx = [0, 1, 2, sel, hover].filter((i, k, a) => i >= 0 && i < hits.length && a.indexOf(i) === k);
-        return idx.map((i) => {
-          const x = hits[i], len = x.spacer.length + x.pam.length, s0 = x.pos - 1;
-          const cut = x.nuclease === "cas12a" ? null : (x.strand === "-" ? s0 + 6 : s0 + 17);
-          return { s: s0, e: s0 + len, label: "#" + (i + 1), cls: "guide", key: i, active: i === sel || i === hover,
-            cuts: cut === null ? undefined : [{ b: cut, strand: "top" }],
-            title: "Guide #" + (i + 1) + ": " + x.spacer + " + PAM " + x.pam + " (" + x.strand + " strand), score " + x.score };
-        });
-      }
-      const seqStatus = XK.seq.statusEl({ preset: "crispr", alphabet: "ACGT", annotate: false, tags: guideTags, onPick: (k) => pickRow(+k, false) });
-      const refreshTrack = () => { if (seqBox._sqTrack) seqBox._sqTrack.refresh(); };
-      function pickRow(i, fromTable) {
-        if (!hits[i]) return;
-        sel = i;
-        outDiv.querySelectorAll(".cr-row").forEach((r, k) => r.classList.toggle("is-sel", k === i));
-        drawOligos(); refreshTrack();
-        const x = hits[i], tr = seqBox._sqTrack;
-        if (fromTable && tr) tr.select(x.pos - 1, x.pos - 1 + x.spacer.length + x.pam.length);
-      }
+      const seqStatus = XK.seq.statusEl({ preset: "crispr", track: true, autoOptions: () => ({ nuclease: nucSel.value }) });
+      let hits = [], sel = 0, seqText = "";
 
       function copyBtn(label, text) {
         const b = h("button", { type: "button", class: "btn" }, label);
@@ -90,7 +70,7 @@
         const cleaned = XK.seqClean(seqBox.value, { alphabet: "ACGT" });
         const seq = cleaned.seq;
         const nz = G.NUCLEASES[nucSel.value];
-        outDiv.textContent = ""; oligoDiv.textContent = ""; hits = []; sel = 0; hover = -1; seqText = seq;
+        outDiv.textContent = ""; oligoDiv.textContent = ""; hits = []; sel = 0; seqText = seq;
         const cEl = XK.benchAlerts(cleaned.alerts);
         if (cEl) outDiv.appendChild(cEl);
         // Returning silently left the user looking at an empty panel with no idea why.
@@ -133,9 +113,9 @@
             h("td", null, x.gc.toFixed(0) + "%"), h("td", null, h("b", null, String(x.score))),
             h("td", { title: "Other NGG sites in the pasted sequence with 1-4 mismatches" }, x.spec === null ? "n/a" : x.spec.toFixed(0) + (x.similar ? " (" + x.similar + ")" : "")),
             h("td", { style: "color:" + (x.polyT ? T.bad : T.good) }, x.polyT ? "Poly-T" : "OK"), h("td", null, send));
-          tr.addEventListener("click", () => pickRow(i, true));
-          tr.addEventListener("mouseenter", () => { hover = i; refreshTrack(); });
-          tr.addEventListener("mouseleave", () => { hover = -1; refreshTrack(); });
+          tr.addEventListener("click", () => {
+            sel = i; outDiv.querySelectorAll(".cr-row").forEach((r) => r.classList.remove("is-sel")); tr.classList.add("is-sel"); drawOligos();
+          });
           return tr;
         });
         outDiv.appendChild(h("div", { style: "overflow-x:auto" }, h("table", { class: "tk-tb" },
@@ -143,7 +123,6 @@
           h("tbody", null, rows))));
         outDiv.appendChild(h("p", { class: "note" }, "Scores are a rule of thumb, not a prediction of cutting. Specificity only searches the sequence pasted here (SpCas9 only; the number of similar sites is in brackets), never a genome: check a genome-wide tool before ordering."));
         drawOligos();
-        refreshTrack();
       }
 
       const how = h("details", { class: "card cr-how" }, h("summary", null, "How it\u2019s calculated"), XK.tourContent.methodsEl(XK.tourContent.CRISPR_METHODS));
