@@ -4698,3 +4698,15 @@ details.card[open] > summary::before, .tool-body details:not([class])[open] > su
 .trust-strip.is-compact .trust-item { font-size: 11.5px; line-height: 1.35; }
 .trust-strip.is-compact .trust-line { white-space: normal; }
 @media (max-width: 899px) { .trust-strip:not(.is-compact) { grid-template-columns: minmax(0, 1fr); } }
+
+/* CRISPR guide badges and inline cloning-oligo drawer */
+.cr-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; border: 1px solid transparent; }
+.cr-badge-ok { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+.cr-badge-warn { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+.cr-badge-bad { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+.cr-actions { display: inline-flex; gap: 6px; flex-wrap: nowrap; }
+.cr-drawer-row > td { background: #F8FAFC; padding: 8px 10px; }
+.cr-drawer { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cr-oligo-row { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.cr-oligo-row b { flex: 0 0 64px; }
+.cr-oligo-row code { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }

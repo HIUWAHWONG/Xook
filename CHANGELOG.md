@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.43.0 (2026-12-30)
+
+- [CRISPR sgRNA finder](#/crispr) shows GC% and TTTT badges per guide with an expandable Cloning Oligos drawer, the [DNA / RNA converter](#/sequence-converter) reports stripped FASTA headers and has one Copy button per output, and [DNA ligation](#/ligation) adds a 1:3 Standard ratio pill and a sub-0.5 &micro;L insert warning.
+
 ## 7.42.0 (2026-12-30)
 
 - [Formula trace and trust strip](#/solution-dilution) put the equation, your numbers substituted into it and a DOI link (where a paper exists) in the Result card of the dilution, molarity, PCR mix, qPCR, oligo, buffer pH and centrifuge tools, add a sidebar and home strip for the MIT source, browser-local policy and reference tests, and list in the qPCR, oligo and FCS methodology cards what the tests compare and what they do not.
