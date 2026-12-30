@@ -857,13 +857,6 @@ button, a, .chip, .tool-card, summary, label { touch-action: manipulation; }
 .tally-a b { color: var(--accent); }
 .tally-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0; }
 
-/* The .ab1 drop target: a file picker that also accepts a drag, without a modal. */
-.ab1-drop { display: flex; flex-direction: column; gap: 4px; padding: 14px; margin-bottom: 10px;
-  border: 1px dashed var(--line); border-radius: 12px; background: var(--hover); font-size: 12px; }
-.ab1-drop b { font-size: 13px; }
-.ab1-drop span { color: var(--muted); }
-.ab1-drop.is-over { border-color: var(--accent); border-style: solid; }
-.ab1-file { font: inherit; font-size: 12px; margin-top: 6px; }
 .ab1-seq { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.6;
   margin: 0; white-space: pre-wrap; word-break: break-all; color: var(--text); }
 /* ---------- Bench alerts & ELN formula bar ---------- */
@@ -1614,7 +1607,7 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .fcs-add { align-self: center; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
 .fcs-is-empty .fcs-loaded-only, .fcs-is-empty .fig-side { display: none !important; }
 .fcs-is-empty .fig-wrap { grid-template-columns: minmax(0, 1fr); }
-.fcs-empty .fcs-drop { max-width: 520px; margin: 0 auto 14px; }
+.fcs-empty .file-dropzone { max-width: 520px; margin: 0 auto 14px; }
 .fcs-demos-wrap { margin: 14px 0 0; }
 .fcs-demos-lead { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; }
 .fcs-demos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
@@ -2126,9 +2119,7 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .fcs-plothead { padding: 4px 8px; background: var(--panel, #fff); border: 1px solid var(--line, #d5d9e0); border-radius: 8px; flex-wrap: nowrap; }
 .fcs-is-empty .fcs-axis, .fcs-is-empty .fcs-swapcorner { display: none !important; }
 .fcs-empty { text-align: center; }
-.fcs-empty .fcs-drop { align-items: center; text-align: center; gap: 8px; padding: 26px 18px; }
-.fcs-empty .fcs-drop b { font-size: 18px; }
-.fcs-empty .fcs-drop .fcs-pick { margin-top: 6px; padding: 8px 22px; font-size: 14px; }
+.fcs-empty .file-dropzone .file-dropzone-title { font-size: 18px; }
 @media (max-width: 760px) {
   .fcs-tbg-history { margin-left: 0; }
   .fcs-plothead { flex-wrap: wrap; }
@@ -2755,7 +2746,6 @@ body:has(.pe-root) .page.tool { max-width: min(1500px, 100%); }
 .pe-check { font-size: 13px; display: flex; gap: 6px; align-items: center; }
 .pe-h3 { font-size: 13px; margin: 14px 0 6px; }
 .pe-primers { min-height: 80px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; margin-bottom: 6px; }
-.pe-sdrop { border: 1px dashed var(--field-line); border-radius: var(--r-card); padding: 12px; margin-bottom: 8px; font-size: 13px; }
 .pe-trace { width: 100%; max-width: 560px; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; }
 .pe-file { display: none; }
 .pe-drop { display: none; font-size: 12px; color: var(--muted); }
@@ -4531,3 +4521,22 @@ details.card > summary::before, .bcard-q > summary::before, details.fig-style > 
   transform: rotate(-90deg); transition: transform .15s ease; }
 details.card[open] > summary::before, .tool-body details:not([class])[open] > summary::before, .bcard-q[open] > summary::before, details.fig-style[open] > summary::before, details.fig-appearance[open] > summary::before { transform: none; }
 @media (prefers-reduced-motion: reduce) { details.card > summary::before, .tool-body details:not([class]) > summary::before, .bcard-q > summary::before { transition: none; } }
+
+/* Unified file dropzone (XK.ui.dropzone): the only way a tool asks for a file. */
+.file-dropzone { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 8px; padding: 24px 20px; margin-bottom: 10px; min-width: 0; max-width: 100%; box-sizing: border-box;
+  border: 1.5px dashed #CBD5E1; border-radius: 10px; background: #F8FAFC; cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s; }
+.file-dropzone:hover, .file-dropzone.is-over { border-color: #2563EB; background: #EFF6FF; }
+.file-dropzone:focus-within { outline: 2px solid #2563EB; outline-offset: 2px; }
+.file-dropzone-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+.file-dropzone-title { font-size: 14px; }
+.file-dropzone-hint { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.file-dropzone-btn { display: inline-block; background: #2563EB; color: #FFFFFF; border-radius: 6px; padding: 8px 16px; font-weight: 500; font-size: 14px; }
+.file-dropzone:hover .file-dropzone-btn { background: #1D4ED8; }
+.file-dropzone-status { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text); overflow-wrap: anywhere; }
+.file-dropzone-status:empty { display: none; }
+
+/* Sanger CRISPR analyzer: chart export bar, quality badges and fit caption never clip at the right edge. */
+.ce-metrics, .ce-metrics .note, .fig-checks, .fig-checks > * { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.fig-checks { flex-wrap: wrap; }
