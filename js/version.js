@@ -3,7 +3,7 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.40.5";
+  root.XK.version = "7.40.6";
   root.XK.updates = [
     {
       "version": "7.40.5",
