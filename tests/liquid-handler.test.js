@@ -378,7 +378,7 @@ test("the tool is registered, lazy-loads its library and has an icon, SEO text a
   assert.match(tool, /id: "liquid-handler"/);
   assert.match(tool, /title: "Automated liquid handler simulator"/);
   assert.match(tool, /category: "Proteins, Assays & Plots"/);
-  assert.match(tool, /needs: \["plot", "figui", "grid", "datatable", "liquid-handler"\]/);
+  assert.match(tool, /needs: \["plot", "figui", "grid", "datatable", "liquid-handler", "codehl"\]/);
   assert.match(read("scripts/build-pages.mjs"), /"liquid-handler": "js\/lib\/liquid-handler\.js"/);
   assert.match(read("js/app.js"), /"liquid-handler": "js\/lib\/liquid-handler\.js"/);
   assert.match(read("js/icons.js"), /I\["liquid-handler"\]/);

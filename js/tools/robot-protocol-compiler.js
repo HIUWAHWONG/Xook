@@ -15,7 +15,7 @@
 
   XK.registerTool({
     id: "robot-protocol-compiler", title: "Robot protocol compiler", symbol: "Rb", category: "Proteins, Assays & Plots",
-    needs: ["plot", "figui", "grid", "datatable", "robot", "beadcleanup", "thermocycler"],
+    needs: ["plot", "figui", "grid", "datatable", "robot", "beadcleanup", "thermocycler", "codehl"],
     summary: "Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.",
     keywords: "opentrons ot-2 flex pylabrobot python protocol api deck layout worklist compiler robot automation liquid handler dry run tip rack "
       + "tube rack reservoir magnetic module heater shaker plate map bead cleanup serial dilution master mix cherry pick apiLevel 2.16",
@@ -381,10 +381,7 @@
         const g = R.generate(res, fmtId, { comments: st.comments !== false, title: protoTitle || "Xook robot protocol", thermo: tp });
         const tcRow = tp ? h("p", { class: "fig-hint rc-thermo" }, "Thermocycler Module step: lid " + tp.lid + " \u00b0C, " + tp.stages.length + " stage" + (tp.stages.length === 1 ? "" : "s") + ", run time " + XK.thermo.hms(XK.thermo.timeline(tp).totalSec) + ". The module covers " + (st.deck === "flex" ? "slots A1 and B1" : "slots 7, 8, 10 and 11") + ", so Auto-layout keeps them free. ",
           btn("Remove thermocycler step", () => { st.thermo = null; store.touch(); renderScript(); }, "btn-ghost", "Leave the thermal profile out of the script")) : null;
-        const pre = h("pre", { class: "lh-script rc-script", tabindex: "0" });
-        const copy = btn("Copy script", async () => {
-          try { await navigator.clipboard.writeText(pre.textContent); XK.toast("Script copied"); } catch (e) { XK.toast("Copy blocked by the browser: select the script and copy it by hand"); }
-        });
+        const pre = XK.codeView("", { class: "rc-script" });
         const dl = btn("Download .py", () => XK.data.download(fmtId === "pylabrobot" ? "xook-pylabrobot-protocol.py" : "xook-opentrons-protocol.py", g.text, "text/x-python;charset=utf-8"));
         const wl = btn("Worklist (.csv)", () => XK.data.download("xook-robot-worklist.csv", R.rowsToCsv(R.parseWorklistText(table.value).rows), "text/csv;charset=utf-8"));
         const bridge = btn("Send to Hardware Bridge", () => XK.sendTo("hardware-bridge", { kind: "robot-script", language: "python", format: fmtId,
@@ -392,11 +389,11 @@
           totalUl: res && res.summary ? res.summary.totalUl : null, units: { totalUl: { dim: "volume", unit: "\u00b5L" } } }), "btn-primary btn-arrow",
           "Open the Hardware Bridge with this script, ready for a dry-run preview and a send to a local companion");
         const wj = btn("Worklist (.json)", () => XK.data.download("xook-robot-worklist.json", R.worklistJson(R.parseWorklistText(table.value).rows, st.deckText, { version: XK.version, deck: st.deck }), "application/json;charset=utf-8"));
-        if (g.error) { pre.textContent = g.error; copy.disabled = dl.disabled = bridge.disabled = true; } else pre.textContent = g.text;
+        if (g.error) { pre.setText(g.error); dl.disabled = bridge.disabled = true; pre.querySelector(".code-copy").disabled = true; } else pre.setText(g.text);
         const lines = g.text ? g.text.split("\n").length - 1 : 0;
         scriptHost.appendChild(h("section", { class: "card" }, h("h2", { class: "card-title" }, "Script"),
           h("div", { class: "fig-opts" }, F.field("Format", fmtSel), commentsBox), tcRow,
-          h("p", { class: "tally-actions" }, copy, dl, wl, wj, bridge),
+          h("p", { class: "tally-actions" }, dl, wl, wj, bridge),
           h("p", { class: "hint" }, g.error ? g.error : (fmtId === "pylabrobot"
             ? lines + " lines. Replace OT_ROBOT_IP with your robot's address; the script is written for PyLabRobot 0.2 and an OT-2. Magnet and pause steps wait for you to press Enter."
             : lines + " lines for " + R.DECKS[st.deck].robotType + ", apiLevel " + R.API_LEVEL + ". Check it with opentrons_simulate before the robot runs it.")),

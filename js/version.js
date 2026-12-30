@@ -22,6 +22,13 @@
     {
       "version": "7.40.0",
       "date": "2026-12-30",
+      "title": "Linked sequence track",
+      "text": "now jumps both ways: click a base, Spacer or PAM bar in the cleaned view to select the exact bases in the raw box (FASTA headers and…",
+      "href": "#/crispr"
+    },
+    {
+      "version": "7.40.0",
+      "date": "2026-12-30",
       "title": "Typeset formulas and line-art arrows",
       "text": "turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show ΔCt and ΔΔCt with subscripts, and replace…",
       "href": "#/qpcr"
@@ -53,13 +60,6 @@
       "title": "DNA ligation",
       "text": "now draws the vector and insert to scale in bp with the assembled total; the same construct bar appears in Gibson primers and the in-silico…",
       "href": "#/ligation"
-    },
-    {
-      "version": "7.37.0",
-      "date": "2026-12-29",
-      "title": "Solve-for lock",
-      "text": "puts a small target icon beside each variable of the stock dilution, molarity and centrifuge cards, so the unknown is chosen in the same…",
-      "href": "#/centrifuge"
     }
   ];
   root.XK.recentTools = ["buffer-ph","qpcr"];

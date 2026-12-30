@@ -356,7 +356,7 @@
   "date": "2026-12-30"
  },
  "liquid-handler-calculator.html": {
-  "hash": "abf04bb014244c4f",
+  "hash": "b90f919b7ea94f7b",
   "date": "2026-12-30"
  },
  "barplot-calculator.html": {
@@ -496,7 +496,7 @@
   "date": "2026-12-30"
  },
  "hardware-bridge-calculator.html": {
-  "hash": "fc19494c19665a50",
+  "hash": "b95a8a8d80047f17",
   "date": "2026-12-30"
  },
  "cloning-sim-calculator.html": {
@@ -612,7 +612,7 @@
   "date": "2026-12-30"
  },
  "robot-protocol-compiler-calculator.html": {
-  "hash": "2c982465b5d9ed2e",
+  "hash": "ea5cffdac64bb394",
   "date": "2026-12-30"
  },
  "roc-auc-calculator.html": {
@@ -652,7 +652,7 @@
   "date": "2026-12-30"
  },
  "thermocycler-builder-calculator.html": {
-  "hash": "f289b00b3748c2aa",
+  "hash": "2b2d9c5534230fa6",
   "date": "2026-12-30"
  },
  "transfection-mix-calculator.html": {

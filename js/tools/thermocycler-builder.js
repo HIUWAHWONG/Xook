@@ -13,7 +13,7 @@
 
   XK.registerTool({
     id: "thermocycler-builder", title: "Thermocycler profile builder", symbol: "Tc", category: "Cloning & Sequences",
-    needs: ["figui", "thermocycler"],
+    needs: ["figui", "thermocycler", "codehl"],
     summary: "Design a PCR, touchdown, qPCR, Gibson or digest profile, see the temperature curve and exact run time, and export Opentrons or PyLabRobot code.",
     keywords: "thermocycler pcr program touchdown pcr qpcr cycling annealing temperature ta extension time ramp rate heated lid gibson assembly restriction digest heat inactivation "
       + "run time hh:mm:ss opentrons thermocycler module gen2 execute_profile set_lid_temperature pylabrobot incubator profile simulator",
@@ -175,19 +175,19 @@
       commentsBox.querySelector("input").id = commentsBox.querySelector("input").name = "tc-comments";
       function renderExport() {
         const g = script(), pyl = st.format === "pylabrobot";
-        const pre = h("pre", { class: "lh-script rc-script", tabindex: "0" }, g.error || g.text);
-        const copy = btn("Copy script", async () => { try { await navigator.clipboard.writeText(g.text); XK.toast("Script copied"); } catch (e) { XK.toast("Copy blocked by the browser: select the script and copy it by hand"); } });
+        const pre = XK.codeView(g.error || g.text, { class: "rc-script" });
+        if (g.error) pre.querySelector(".code-copy").disabled = true;
         const dl = btn("Download .py", () => XK.data.download(pyl ? "xook-thermocycler-pylabrobot.py" : "xook-thermocycler-opentrons.py", g.text, "text/x-python;charset=utf-8"));
         const js = btn("Profile (.json)", () => XK.data.download("xook-thermal-profile.json", T.toJson(P(), { version: XK.version }), "application/json;charset=utf-8"));
         const bridge = btn("Send to Hardware Bridge", () => XK.sendTo("hardware-bridge", { kind: "robot-script", language: "python", format: st.format, title: P().name || "Thermal profile", filename: pyl ? "xook-thermocycler-pylabrobot.py" : "xook-thermocycler-opentrons.py", text: g.text,
           durationS: (() => { try { return T.timeline(P()).totalSec; } catch (e) { return null; } })(), units: { durationS: { dim: "time", unit: "s" } } }), "btn-primary btn-arrow", "Open the Hardware Bridge with this script");
         const rc = btn("Send to Robot Protocol Compiler", () => { const pl = T.toPipe(P()); if (pl) XK.sendTo("robot-protocol-compiler", pl); else XK.toast("Fix the profile errors first"); }, "btn-arrow",
           "Add this thermal profile to a robot protocol as a Thermocycler Module step");
-        if (g.error) copy.disabled = dl.disabled = bridge.disabled = rc.disabled = true;
+        if (g.error) dl.disabled = bridge.disabled = rc.disabled = true;
         const lines = g.text ? g.text.split("\n").length - 1 : 0;
         exportHost.appendChild(h("section", { class: "card" }, h("h2", { class: "card-title" }, "Robot and instrument export"),
           h("div", { class: "fig-opts" }, F.field("Format", fmtSel), pyl ? null : F.field("Robot", robotSel)), commentsBox,
-          h("p", { class: "tally-actions" }, copy, dl, js, bridge, rc),
+          h("p", { class: "tally-actions" }, dl, js, bridge, rc),
           h("p", { class: "hint" }, g.error ? g.error : pyl
             ? lines + " lines. Runs in dry-run mode until you set DRY_RUN = False and fill in the robot's IP and the module id. Written for PyLabRobot 0.2 and an Opentrons Thermocycler Gen2."
             : lines + " lines for the Thermocycler Module Gen2 on an " + (st.robot === "flex" ? "Opentrons Flex" : "OT-2") + ", apiLevel " + T.API_LEVEL + ". It pauses for you to load the plate. Check it with opentrons_simulate before the robot runs it."),
