@@ -27,9 +27,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=ebc421a61e">
+  <link rel="stylesheet" href="css/app.css?v=3034e3a187">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"FCS flow cytometry analyzer (Xook)","url":"https://xook.uk/fcs-viewer-calculator","inLanguage":"en","keywords":"fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index","description":"Open .fcs files in your browser: multi-tube gating, compensation from $SPILLOVER or single stains, asinh scaling, FMO overlay and batch counts, % parent and MFI. Nothing is uploaded.","softwareVersion":"7.43.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.","Flow & Single-Cell","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Flow & Single-Cell","item":"https://xook.uk/#cat-flow-single-cell"},{"@type":"ListItem","position":3,"name":"FCS flow cytometry analyzer","item":"https://xook.uk/fcs-viewer-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which file formats does it open and export?","acceptedAnswer":{"@type":"Answer","text":"It opens FCS 2.0, 3.0, 3.1 and 3.2 files (.fcs). It exports open formats only: .csv for the batch table and source data, .json for gating templates and compensation matrices, and .svg or .png for figures. Proprietary workspace formats are not read or written."}},{"@type":"Question","name":"Is my data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The file is read with the browser&rsquo;s own file API and every calculation runs on your computer. Closing the tab discards the data."}},{"@type":"Question","name":"How large a file can it handle?","acceptedAnswer":{"@type":"Answer","text":"Files with 100,000 events or more load in a moment because the events are held in typed arrays. The ceiling is your browser&rsquo;s memory rather than a fixed limit. Offsets above 99,999,999 bytes are resolved from the TEXT segment."}},{"@type":"Question","name":"Why does the plot show fewer events than the table counts?","acceptedAnswer":{"@type":"Answer","text":"Drawing every event of a large file would be slow and would not make the picture clearer, so the plot shows an even subsample of up to 25,000 events. The table never uses the subsample: counts, percentages and MFI come from all events."}},{"@type":"Question","name":"What is the asinh cofactor?","acceptedAnswer":{"@type":"Answer","text":"asinh(x / cofactor) is linear close to zero and logarithmic for large values, so negative and near-zero events stay visible after compensation. A cofactor of 150 is a common starting point for conventional fluorescence, and mass cytometry data are often drawn with a cofactor near 5. Raise it to flatten the region around zero; lower it to spread the dim events."}},{"@type":"Question","name":"How do I use the FMO control?","acceptedAnswer":{"@type":"Answer","text":"Tag the fluorescence-minus-one tube as FMO / isotype control. On a sample plot the tool draws a dashed line at the 99th percentile of the FMO tube, inside the same gate path, plus a faint reference contour. It is a guide for placing the positive gate, not a gate in itself."}},{"@type":"Question","name":"How is the single-stain spillover matrix estimated?","acceptedAnswer":{"@type":"Answer","text":"Each single-stain tube is split into positive and negative events on its own channel, using the 99.5th percentile of the unstained tube when one is tagged and an automatic split otherwise. The difference of medians in every channel, divided by the difference in the stained channel, fills one row of the matrix. It is an estimate: it assumes linear detectors and a clear positive population, and it should be compared with the matrix stored by the instrument."}},{"@type":"Question","name":"Can I send the results to a figure?","acceptedAnswer":{"@type":"Answer","text":"Yes. Send Gate Stats to Barplot opens the bar plot with one bar per sample and gate, with the unit (% of parent or % of total) declared. The plot itself exports as SVG or PNG with the Nature, Cell and Science presets, plus a source data CSV."}},{"@type":"Question","name":"Is this suitable for clinical reporting?","acceptedAnswer":{"@type":"Answer","text":"No. It is a lightweight workbench for checking files, drawing gates and reporting a handful of tubes. It has not been validated as a clinical or regulated analysis system."}},{"@type":"Question","name":"Can it fit a cell cycle histogram or CFSE dilution?","acceptedAnswer":{"@type":"Answer","text":"Yes. The Fit tab deconvolves a linear DNA-dye histogram into Sub-G1, G0/G1, S and G2/M with the G2/G1 ratio and G1 CV, and fits CFSE or cell tracker dilution as halving-intensity peaks for generations 0 to 8 with the Division Index, Proliferation Index and % Divided. Both are model estimates: gate singlets first, and use an undivided control for proliferation."}},{"@type":"Question","name":"What are the backgate overlay and Boolean gates for?","acceptedAnswer":{"@type":"Answer","text":"The backgate overlay draws a downstream gate&#39;s events on the parent scatter plot so you can see whether an early gate clipped them. Boolean gates combine two gates with AND, OR or AND NOT, are evaluated on every tube and appear in the batch statistics table."}},{"@type":"Question","name":"What does the FCS Integrity Guard do?","acceptedAnswer":{"@type":"Answer","text":"When a file has a $SPILLOVER whose size does not match its values, a missing channel name, an unusual TEXT delimiter or a missing $DATATYPE, the reader repairs what it can and shows a warning badge that lists each repair. Check the compensation matrix whenever the badge appears; a matrix that could not be recovered is dropped rather than guessed."}},{"@type":"Question","name":"What is the Neg-Width slider on a biexponential axis?","acceptedAnswer":{"@type":"Answer","text":"The biexponential axis is linear through zero and logarithmic above it. Neg-Width W sets how many decades the negative range occupies, and Auto estimates it from the 5th percentile of the channel&rsquo;s negative events. It changes only how events are drawn; gMFI, median, CV and Stain Index are always computed on the linear compensated or unmixed intensities."}},{"@type":"Question","name":"What is the difference between % Parent and % Root?","acceptedAnswer":{"@type":"Answer","text":"% Parent divides by the parent gate and % Root by every acquired event of the sample. The gating path under each gate name (for example CD4+ / Live / Singlets) shows which populations sit in between, and a parent with fewer than 100 events is flagged because its percentage then carries a large Poisson error."}},{"@type":"Question","name":"How can I confirm that my .fcs file never leaves the browser?","acceptedAnswer":{"@type":"Answer","text":"Open the browser’s developer tools on the Network tab before you load the file: parsing, gating and plotting make no request that carries it. Once installed as an app the page also works offline."}},{"@type":"Question","name":"Why is a Stain Index blank?","acceptedAnswer":{"@type":"Answer","text":"It needs events both inside and outside the gate, and a non-zero spread outside. A gate that holds every event, or a perfectly constant negative, leaves nothing to divide by."}},{"@type":"Question","name":"Why does the Stain Index use medians rather than means?","acceptedAnswer":{"@type":"Answer","text":"Medians and the MAD-based rSD barely move for a few outlier events or a tail, so the index describes the bulk of the two populations instead of being pulled by debris."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"FCS flow cytometry analyzer (Xook)","url":"https://xook.uk/fcs-viewer-calculator","inLanguage":"en","keywords":"fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index","description":"Open .fcs files in your browser: multi-tube gating, compensation from $SPILLOVER or single stains, asinh scaling, FMO overlay and batch counts, % parent and MFI. Nothing is uploaded.","softwareVersion":"7.44.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.","Flow & Single-Cell","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Flow & Single-Cell","item":"https://xook.uk/#cat-flow-single-cell"},{"@type":"ListItem","position":3,"name":"FCS flow cytometry analyzer","item":"https://xook.uk/fcs-viewer-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which file formats does it open and export?","acceptedAnswer":{"@type":"Answer","text":"It opens FCS 2.0, 3.0, 3.1 and 3.2 files (.fcs). It exports open formats only: .csv for the batch table and source data, .json for gating templates and compensation matrices, and .svg or .png for figures. Proprietary workspace formats are not read or written."}},{"@type":"Question","name":"Is my data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The file is read with the browser&rsquo;s own file API and every calculation runs on your computer. Closing the tab discards the data."}},{"@type":"Question","name":"How large a file can it handle?","acceptedAnswer":{"@type":"Answer","text":"Files with 100,000 events or more load in a moment because the events are held in typed arrays. The ceiling is your browser&rsquo;s memory rather than a fixed limit. Offsets above 99,999,999 bytes are resolved from the TEXT segment."}},{"@type":"Question","name":"Why does the plot show fewer events than the table counts?","acceptedAnswer":{"@type":"Answer","text":"Drawing every event of a large file would be slow and would not make the picture clearer, so the plot shows an even subsample of up to 25,000 events. The table never uses the subsample: counts, percentages and MFI come from all events."}},{"@type":"Question","name":"What is the asinh cofactor?","acceptedAnswer":{"@type":"Answer","text":"asinh(x / cofactor) is linear close to zero and logarithmic for large values, so negative and near-zero events stay visible after compensation. A cofactor of 150 is a common starting point for conventional fluorescence, and mass cytometry data are often drawn with a cofactor near 5. Raise it to flatten the region around zero; lower it to spread the dim events."}},{"@type":"Question","name":"How do I use the FMO control?","acceptedAnswer":{"@type":"Answer","text":"Tag the fluorescence-minus-one tube as FMO / isotype control. On a sample plot the tool draws a dashed line at the 99th percentile of the FMO tube, inside the same gate path, plus a faint reference contour. It is a guide for placing the positive gate, not a gate in itself."}},{"@type":"Question","name":"How is the single-stain spillover matrix estimated?","acceptedAnswer":{"@type":"Answer","text":"Each single-stain tube is split into positive and negative events on its own channel, using the 99.5th percentile of the unstained tube when one is tagged and an automatic split otherwise. The difference of medians in every channel, divided by the difference in the stained channel, fills one row of the matrix. It is an estimate: it assumes linear detectors and a clear positive population, and it should be compared with the matrix stored by the instrument."}},{"@type":"Question","name":"Can I send the results to a figure?","acceptedAnswer":{"@type":"Answer","text":"Yes. Send Gate Stats to Barplot opens the bar plot with one bar per sample and gate, with the unit (% of parent or % of total) declared. The plot itself exports as SVG or PNG with the Nature, Cell and Science presets, plus a source data CSV."}},{"@type":"Question","name":"Is this suitable for clinical reporting?","acceptedAnswer":{"@type":"Answer","text":"No. It is a lightweight workbench for checking files, drawing gates and reporting a handful of tubes. It has not been validated as a clinical or regulated analysis system."}},{"@type":"Question","name":"Can it fit a cell cycle histogram or CFSE dilution?","acceptedAnswer":{"@type":"Answer","text":"Yes. The Fit tab deconvolves a linear DNA-dye histogram into Sub-G1, G0/G1, S and G2/M with the G2/G1 ratio and G1 CV, and fits CFSE or cell tracker dilution as halving-intensity peaks for generations 0 to 8 with the Division Index, Proliferation Index and % Divided. Both are model estimates: gate singlets first, and use an undivided control for proliferation."}},{"@type":"Question","name":"What are the backgate overlay and Boolean gates for?","acceptedAnswer":{"@type":"Answer","text":"The backgate overlay draws a downstream gate&#39;s events on the parent scatter plot so you can see whether an early gate clipped them. Boolean gates combine two gates with AND, OR or AND NOT, are evaluated on every tube and appear in the batch statistics table."}},{"@type":"Question","name":"What does the FCS Integrity Guard do?","acceptedAnswer":{"@type":"Answer","text":"When a file has a $SPILLOVER whose size does not match its values, a missing channel name, an unusual TEXT delimiter or a missing $DATATYPE, the reader repairs what it can and shows a warning badge that lists each repair. Check the compensation matrix whenever the badge appears; a matrix that could not be recovered is dropped rather than guessed."}},{"@type":"Question","name":"What is the Neg-Width slider on a biexponential axis?","acceptedAnswer":{"@type":"Answer","text":"The biexponential axis is linear through zero and logarithmic above it. Neg-Width W sets how many decades the negative range occupies, and Auto estimates it from the 5th percentile of the channel&rsquo;s negative events. It changes only how events are drawn; gMFI, median, CV and Stain Index are always computed on the linear compensated or unmixed intensities."}},{"@type":"Question","name":"What is the difference between % Parent and % Root?","acceptedAnswer":{"@type":"Answer","text":"% Parent divides by the parent gate and % Root by every acquired event of the sample. The gating path under each gate name (for example CD4+ / Live / Singlets) shows which populations sit in between, and a parent with fewer than 100 events is flagged because its percentage then carries a large Poisson error."}},{"@type":"Question","name":"How can I confirm that my .fcs file never leaves the browser?","acceptedAnswer":{"@type":"Answer","text":"Open the browser’s developer tools on the Network tab before you load the file: parsing, gating and plotting make no request that carries it. Once installed as an app the page also works offline."}},{"@type":"Question","name":"Why is a Stain Index blank?","acceptedAnswer":{"@type":"Answer","text":"It needs events both inside and outside the gate, and a non-zero spread outside. A gate that holds every event, or a perfectly constant negative, leaves nothing to divide by."}},{"@type":"Question","name":"Why does the Stain Index use medians rather than means?","acceptedAnswer":{"@type":"Answer","text":"Medians and the MAD-based rSD barely move for a few outlier events or a tail, so the index describes the bulk of the two populations instead of being pulled by debris."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/fcs-viewer");</script>
 </head>
@@ -124,83 +124,83 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=ebc421a61e"></script>
-  <script src="js/lib/units.js?v=ebc421a61e"></script>
-  <script src="js/lib/legacy-keys.js?v=ebc421a61e"></script>
-  <script src="js/lib/bench-bom.js?v=ebc421a61e"></script>
-  <script src="js/lib/bench-cards.js?v=ebc421a61e"></script>
-  <script src="js/lib/bench-log.js?v=ebc421a61e"></script>
-  <script src="js/lib/bench-mode.js?v=ebc421a61e"></script>
-  <script src="js/lib/bench-sheet.js?v=ebc421a61e"></script>
-  <script src="js/lib/bench-timer.js?v=ebc421a61e"></script>
-  <script src="js/lib/bench-ux.js?v=ebc421a61e"></script>
-  <script src="js/lib/bench.js?v=ebc421a61e"></script>
-  <script src="js/lib/command-palette.js?v=ebc421a61e"></script>
-  <script src="js/lib/continue-flow.js?v=ebc421a61e"></script>
-  <script src="js/lib/demo-profile.js?v=ebc421a61e"></script>
-  <script src="js/lib/embed.js?v=ebc421a61e"></script>
-  <script src="js/lib/feedback.js?v=ebc421a61e"></script>
-  <script src="js/lib/figure-standard.js?v=ebc421a61e"></script>
-  <script src="js/lib/guardrail-ui.js?v=ebc421a61e"></script>
-  <script src="js/lib/guardrails.js?v=ebc421a61e"></script>
-  <script src="js/lib/guided-tour.js?v=ebc421a61e"></script>
-  <script src="js/lib/lab-auth-ui.js?v=ebc421a61e"></script>
-  <script src="js/lib/lab-auth.js?v=ebc421a61e"></script>
-  <script src="js/lib/lab-memory-ui.js?v=ebc421a61e"></script>
-  <script src="js/lib/lab-memory.js?v=ebc421a61e"></script>
-  <script src="js/lib/labdata.js?v=ebc421a61e"></script>
-  <script src="js/lib/method-strip.js?v=ebc421a61e"></script>
-  <script src="js/lib/methods-cite.js?v=ebc421a61e"></script>
-  <script src="js/lib/nucleic.js?v=ebc421a61e"></script>
-  <script src="js/lib/onboarding.js?v=ebc421a61e"></script>
-  <script src="js/lib/pipe-payloads.js?v=ebc421a61e"></script>
-  <script src="js/lib/pipe-units.js?v=ebc421a61e"></script>
-  <script src="js/lib/pipe.js?v=ebc421a61e"></script>
-  <script src="js/lib/plate.js?v=ebc421a61e"></script>
-  <script src="js/lib/qr.js?v=ebc421a61e"></script>
-  <script src="js/lib/quick-calc.js?v=ebc421a61e"></script>
-  <script src="js/lib/quick-guide.js?v=ebc421a61e"></script>
-  <script src="js/lib/samples.js?v=ebc421a61e"></script>
-  <script src="js/lib/seq.js?v=ebc421a61e"></script>
-  <script src="js/lib/sequence-track.js?v=ebc421a61e"></script>
-  <script src="js/lib/session-draft.js?v=ebc421a61e"></script>
-  <script src="js/lib/share.js?v=ebc421a61e"></script>
-  <script src="js/lib/site-config.js?v=ebc421a61e"></script>
-  <script src="js/lib/solutions.js?v=ebc421a61e"></script>
-  <script src="js/lib/star-counts.js?v=ebc421a61e"></script>
-  <script src="js/lib/telemetry.js?v=ebc421a61e"></script>
-  <script src="js/lib/testimonials.js?v=ebc421a61e"></script>
-  <script src="js/lib/tour-content.js?v=ebc421a61e"></script>
-  <script src="js/lib/trust-strip.js?v=ebc421a61e"></script>
-  <script src="js/lib/tube-ux.js?v=ebc421a61e"></script>
-  <script src="js/lib/tubes.js?v=ebc421a61e"></script>
-  <script src="js/lib/typeset.js?v=ebc421a61e"></script>
-  <script src="js/lib/workbenches.js?v=ebc421a61e"></script>
-  <script src="js/lib/workflows.js?v=ebc421a61e"></script>
-  <script src="js/lib/xook-pipeline.js?v=ebc421a61e"></script>
-  <script src="js/components/pipetting-checklist.js?v=ebc421a61e"></script>
-  <script src="js/ui.js?v=ebc421a61e"></script>
-  <script src="js/icons.js?v=ebc421a61e"></script>
-  <script src="js/ads.js?v=ebc421a61e"></script>
-  <script src="js/store.js?v=ebc421a61e"></script>
-  <script src="js/tools-manifest.js?v=ebc421a61e"></script>
+  <script src="js/version.js?v=3034e3a187"></script>
+  <script src="js/lib/units.js?v=3034e3a187"></script>
+  <script src="js/lib/legacy-keys.js?v=3034e3a187"></script>
+  <script src="js/lib/bench-bom.js?v=3034e3a187"></script>
+  <script src="js/lib/bench-cards.js?v=3034e3a187"></script>
+  <script src="js/lib/bench-log.js?v=3034e3a187"></script>
+  <script src="js/lib/bench-mode.js?v=3034e3a187"></script>
+  <script src="js/lib/bench-sheet.js?v=3034e3a187"></script>
+  <script src="js/lib/bench-timer.js?v=3034e3a187"></script>
+  <script src="js/lib/bench-ux.js?v=3034e3a187"></script>
+  <script src="js/lib/bench.js?v=3034e3a187"></script>
+  <script src="js/lib/command-palette.js?v=3034e3a187"></script>
+  <script src="js/lib/continue-flow.js?v=3034e3a187"></script>
+  <script src="js/lib/demo-profile.js?v=3034e3a187"></script>
+  <script src="js/lib/embed.js?v=3034e3a187"></script>
+  <script src="js/lib/feedback.js?v=3034e3a187"></script>
+  <script src="js/lib/figure-standard.js?v=3034e3a187"></script>
+  <script src="js/lib/guardrail-ui.js?v=3034e3a187"></script>
+  <script src="js/lib/guardrails.js?v=3034e3a187"></script>
+  <script src="js/lib/guided-tour.js?v=3034e3a187"></script>
+  <script src="js/lib/lab-auth-ui.js?v=3034e3a187"></script>
+  <script src="js/lib/lab-auth.js?v=3034e3a187"></script>
+  <script src="js/lib/lab-memory-ui.js?v=3034e3a187"></script>
+  <script src="js/lib/lab-memory.js?v=3034e3a187"></script>
+  <script src="js/lib/labdata.js?v=3034e3a187"></script>
+  <script src="js/lib/method-strip.js?v=3034e3a187"></script>
+  <script src="js/lib/methods-cite.js?v=3034e3a187"></script>
+  <script src="js/lib/nucleic.js?v=3034e3a187"></script>
+  <script src="js/lib/onboarding.js?v=3034e3a187"></script>
+  <script src="js/lib/pipe-payloads.js?v=3034e3a187"></script>
+  <script src="js/lib/pipe-units.js?v=3034e3a187"></script>
+  <script src="js/lib/pipe.js?v=3034e3a187"></script>
+  <script src="js/lib/plate.js?v=3034e3a187"></script>
+  <script src="js/lib/qr.js?v=3034e3a187"></script>
+  <script src="js/lib/quick-calc.js?v=3034e3a187"></script>
+  <script src="js/lib/quick-guide.js?v=3034e3a187"></script>
+  <script src="js/lib/samples.js?v=3034e3a187"></script>
+  <script src="js/lib/seq.js?v=3034e3a187"></script>
+  <script src="js/lib/sequence-track.js?v=3034e3a187"></script>
+  <script src="js/lib/session-draft.js?v=3034e3a187"></script>
+  <script src="js/lib/share.js?v=3034e3a187"></script>
+  <script src="js/lib/site-config.js?v=3034e3a187"></script>
+  <script src="js/lib/solutions.js?v=3034e3a187"></script>
+  <script src="js/lib/star-counts.js?v=3034e3a187"></script>
+  <script src="js/lib/telemetry.js?v=3034e3a187"></script>
+  <script src="js/lib/testimonials.js?v=3034e3a187"></script>
+  <script src="js/lib/tour-content.js?v=3034e3a187"></script>
+  <script src="js/lib/trust-strip.js?v=3034e3a187"></script>
+  <script src="js/lib/tube-ux.js?v=3034e3a187"></script>
+  <script src="js/lib/tubes.js?v=3034e3a187"></script>
+  <script src="js/lib/typeset.js?v=3034e3a187"></script>
+  <script src="js/lib/workbenches.js?v=3034e3a187"></script>
+  <script src="js/lib/workflows.js?v=3034e3a187"></script>
+  <script src="js/lib/xook-pipeline.js?v=3034e3a187"></script>
+  <script src="js/components/pipetting-checklist.js?v=3034e3a187"></script>
+  <script src="js/ui.js?v=3034e3a187"></script>
+  <script src="js/icons.js?v=3034e3a187"></script>
+  <script src="js/ads.js?v=3034e3a187"></script>
+  <script src="js/store.js?v=3034e3a187"></script>
+  <script src="js/tools-manifest.js?v=3034e3a187"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/plot.js?v=ebc421a61e"></script>
-  <script src="js/lib/stats.js?v=ebc421a61e"></script>
-  <script src="js/lib/biostats.js?v=ebc421a61e"></script>
-  <script src="js/lib/figui.js?v=ebc421a61e"></script>
-  <script src="js/lib/grid.js?v=ebc421a61e"></script>
-  <script src="js/lib/fcs-parser.js?v=ebc421a61e"></script>
-  <script src="js/lib/fcs-gate.js?v=ebc421a61e"></script>
-  <script src="js/lib/fcs-fit.js?v=ebc421a61e"></script>
-  <script src="js/lib/fcs-cluster.js?v=ebc421a61e"></script>
-  <script src="js/lib/fcs-figure.js?v=ebc421a61e"></script>
-  <script src="js/lib/fcs-compose.js?v=ebc421a61e"></script>
-  <script src="js/lib/flowpanel.js?v=ebc421a61e"></script>
-  <script src="js/lib/fcs-suite.js?v=ebc421a61e"></script>
-  <script src="js/tools/fcs-viewer.js?v=ebc421a61e"></script>
+  <script src="js/lib/plot.js?v=3034e3a187"></script>
+  <script src="js/lib/stats.js?v=3034e3a187"></script>
+  <script src="js/lib/biostats.js?v=3034e3a187"></script>
+  <script src="js/lib/figui.js?v=3034e3a187"></script>
+  <script src="js/lib/grid.js?v=3034e3a187"></script>
+  <script src="js/lib/fcs-parser.js?v=3034e3a187"></script>
+  <script src="js/lib/fcs-gate.js?v=3034e3a187"></script>
+  <script src="js/lib/fcs-fit.js?v=3034e3a187"></script>
+  <script src="js/lib/fcs-cluster.js?v=3034e3a187"></script>
+  <script src="js/lib/fcs-figure.js?v=3034e3a187"></script>
+  <script src="js/lib/fcs-compose.js?v=3034e3a187"></script>
+  <script src="js/lib/flowpanel.js?v=3034e3a187"></script>
+  <script src="js/lib/fcs-suite.js?v=3034e3a187"></script>
+  <script src="js/tools/fcs-viewer.js?v=3034e3a187"></script>
 
-  <script src="js/app.js?v=ebc421a61e"></script>
+  <script src="js/app.js?v=3034e3a187"></script>
 </body>
 </html>
