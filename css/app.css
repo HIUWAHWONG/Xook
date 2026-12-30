@@ -4123,8 +4123,9 @@ details > summary { white-space: normal; overflow: visible; text-overflow: clip;
 /* The floating "Edit inputs / View result" pill never covers the last lines of the page. */
 @media (max-width: 899px) { .tool-body, .fcs-wrap { padding-bottom: 72px; } }
 /* Sequence inputs: file import button, drop highlight and the cleaning notice. */
-.seq-tools { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; }
-.seq-tools .seq-import { min-height: 32px; padding: 4px 12px; font-size: 13px; }
+.seq-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; width: 100%; box-sizing: border-box; min-width: 0; margin-bottom: 6px; }
+.seq-head > label { margin: 0; min-width: 0; }
+.seq-head .seq-import { flex: 0 0 auto; margin-left: auto; min-height: 0; padding: 4px 10px; font-size: 12.5px; border: 1px solid #D1D5DB; border-radius: 6px; background: #FFFFFF; white-space: nowrap; }
 textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .seq-status.is-warn { color: var(--ink-orange, #9a5b00); }
 .seq-clean { margin-left: 6px; padding: 1px 9px; min-height: 22px; font: inherit; font-size: 12px; font-weight: 500; border: 1px solid var(--field-line); border-radius: var(--r-pill); background: var(--panel); color: var(--accent); cursor: pointer; }
@@ -4316,13 +4317,13 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 
 /* ---- Sequence Track (js/lib/sequence-track.js): annotated viewer under a sequence textarea ---- */
 .sq { --sq-surface: #F8FAFC; --sq-ink: #1E293B; --sq-gc: #1E40AF; --sq-at: #92400E; --sq-tick: #94A3B8; --sq-line: #E5E7EB; --sq-teal: #0F766E;
-  margin: 8px 0 0; min-width: 0; max-width: 100%; box-sizing: border-box; border: 1px solid var(--sq-line); border-radius: 10px; background: var(--sq-surface); color: var(--sq-ink); }
+  margin: 8px 0 0; min-width: 0; max-width: 100%; box-sizing: border-box; color: var(--sq-ink); }
 .sq[hidden], .sq [hidden] { display: none; }
 @media (prefers-color-scheme: dark) {
   .sq { --sq-surface: var(--field); --sq-ink: var(--text); --sq-gc: #7AA2FF; --sq-at: #E0A458; --sq-tick: #7a7b84; --sq-line: var(--line); --sq-teal: #4FC3B5; }
 }
 .sq-probe { position: absolute; visibility: hidden; pointer-events: none; white-space: pre; font: 13px/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
-.sq-scroll { padding: 10px 6px 4px; min-width: 0; overflow: hidden; touch-action: pan-y; }
+.sq-scroll { padding: 10px 6px 4px; min-width: 0; box-sizing: border-box; border: 1px solid var(--sq-line); border-radius: 10px; background: var(--sq-surface); overflow: hidden; touch-action: pan-y; }
 .sq-row { display: flex; align-items: flex-start; min-width: 0; margin-bottom: 8px; }
 .sq-gut { flex: 0 0 36px; display: flex; justify-content: flex-end; padding-right: 6px; box-sizing: border-box; padding-top: 16px; }
 .sq-body { position: relative; flex: 0 0 auto; min-width: 0; }
@@ -4330,7 +4331,9 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .sq-tick { position: absolute; top: 0; transform: translateX(-100%); white-space: nowrap; }
 .sq-baseline { position: relative; height: 20px; white-space: nowrap; user-select: none; -webkit-user-select: none; cursor: crosshair; }
 .sq-bases { display: block; font: 600 13px/20px "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0; }
-.sq-b { display: inline-block; width: var(--sq-cw, 8px); text-align: center; color: var(--sq-ink); border-radius: 2px; }
+.sq-b { display: inline-block; width: var(--sq-cw, 8px); text-align: center; color: var(--sq-ink); border-radius: 2px; cursor: pointer; }
+.sq-bar.is-link, .sq-pill.is-link { cursor: pointer; }
+.sq-bar.is-link::after { content: ""; position: absolute; inset: -8px 0; }
 .sq-b.is-gc { color: var(--sq-gc); }
 .sq-b.is-at { color: var(--sq-at); }
 .sq-b.sq-g { margin-left: var(--sq-cw, 8px); }
@@ -4363,18 +4366,21 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .sq-cut-top { top: -1px; border-top: 6px solid var(--sq-teal); }
 .sq-cut-bottom { bottom: -1px; border-bottom: 6px solid var(--sq-teal); }
 .sq-note { margin: 2px 6px 6px 36px; font-size: 12px; color: var(--muted); }
-.sq-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; padding: 6px 8px 8px; border-top: 1px solid var(--sq-line); min-width: 0; }
-.sq-foot-l { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.sq-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; width: 100%; box-sizing: border-box; padding: 8px 0 0; min-width: 0; }
+.sq-foot-l { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; width: 100%; min-width: 0; }
+.sq-foot-l .sq-btn { width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .sq-btn { appearance: none; min-height: 26px; padding: 2px 10px; border: 1px solid var(--sq-line); border-radius: 999px; background: #fff; color: var(--sq-ink); font: 500 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; white-space: nowrap; }
 @media (prefers-color-scheme: dark) { .sq-btn { background: var(--panel); } }
 .sq-btn:hover:not(:disabled) { border-color: var(--accent); }
 .sq-btn:disabled { opacity: .45; cursor: default; }
 .sq-toggle[aria-pressed="true"] { background: var(--sq-ink); color: var(--sq-surface); border-color: var(--sq-ink); }
 .sq-clear { color: var(--muted); }
+.sq-seg[hidden] { display: none; }
+.sq-info:empty { display: none; }
 .sq-info { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.sq-seg { display: inline-flex; border: 1px solid var(--sq-line); border-radius: 999px; overflow: hidden; background: #fff; flex-shrink: 0; }
+.sq-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; box-sizing: border-box; border: 1px solid var(--sq-line); border-radius: 999px; overflow: hidden; background: #fff; }
 @media (prefers-color-scheme: dark) { .sq-seg { background: var(--panel); } }
-.sq-seg-btn { appearance: none; border: 0; background: none; min-height: 26px; padding: 2px 10px; font: 500 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.sq-seg-btn { appearance: none; border: 0; background: none; min-height: 36px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 2px 10px; font: 500 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .sq-seg-btn[aria-pressed="true"] { background: var(--sq-ink); color: var(--sq-surface); }
 @media (max-width: 480px) { .sq-scroll { padding-left: 2px; padding-right: 2px; } .sq-info { white-space: normal; } }
 @media print { .sq { display: none; } }
@@ -4530,6 +4536,8 @@ details.card > summary::before, .bcard-q > summary::before, details.fig-style > 
 details.card[open] > summary::before, .tool-body details:not([class])[open] > summary::before, .bcard-q[open] > summary::before, details.fig-style[open] > summary::before, details.fig-appearance[open] > summary::before { transform: none; }
 @media (prefers-reduced-motion: reduce) { details.card > summary::before, .tool-body details:not([class]) > summary::before, .bcard-q > summary::before { transition: none; } }
 
+/* Sanger analyzer sgRNA target: full-width monospace one-liner that carries the shared sequence track. */
+.ce-guide-field textarea.ce-guide-in { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; padding: 8px 12px; resize: none; font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
 /* Sequence alignment plot: header row, 13.5px input and HiDPI canvas wrapper. */
 .msa-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; margin-bottom: 6px; }
 .msa-head-label { font-size: 0.84rem; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

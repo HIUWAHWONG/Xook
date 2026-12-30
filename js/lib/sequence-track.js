@@ -248,7 +248,8 @@
       return b;
     });
     if (!preset) autoBtn.hidden = true;
-    const foot = h("div", { class: "sq-foot" }, h("div", { class: "sq-foot-l" }, annotateBtn, autoBtn, clearBtn, info), seg);
+    // Both rows are equal-width grids so their edges line up with the textarea above and the import button below.
+    const foot = h("div", { class: "sq-foot" }, h("div", { class: "sq-foot-l" }, annotateBtn, autoBtn, clearBtn), seg, info);
     const box = h("div", { class: "sq no-print", hidden: "" }, scroll, foot, store, probe);
     ta.parentNode.insertBefore(box, (opts.after && opts.after.parentNode === ta.parentNode ? opts.after.nextSibling : ta.nextSibling));
 
@@ -270,25 +271,43 @@
       const d = XK.seq && XK.seq.describe ? XK.seq.describe(ta.value, cleanOpts) : { seq: XK.seqClean(ta.value, cleanOpts).seq };
       return d.seq || "";
     }
-    // Textarea character offset -> index in the cleaned sequence (what the track counts).
-    function cleanIndex(offset) {
-      const pre = XK.seqClean(ta.value.slice(0, offset), cleanOpts).seq;
-      return pre.length;
+    // Cleaned <-> raw coordinates come from the shared XK.seq.rawIndexMap, cached per text value.
+    let mapFor = null, mapVal = null;
+    function rawMap() {
+      const v = ta.value;
+      if (mapVal !== v || !mapFor) { mapFor = XK.seq.rawIndexMap(v, cleanOpts); mapVal = v; }
+      return mapFor;
     }
     function textareaSelection() {
       const a = ta.selectionStart, b = ta.selectionEnd;
       if (a == null || a === b) return null;
-      const s = cleanIndex(a), e = cleanIndex(b);
-      return e > s ? { s, e } : null;
+      return rawMap().toClean(a, b);
+    }
+    // Select the raw bases of a cleaned span in the textarea, scroll to their line and focus the box.
+    function jumpToRaw(c) {
+      const r = c && rawMap().toRaw(c.s, c.e);
+      if (!r) return;
+      try { ta.focus({ preventScroll: true }); } catch (err) { ta.focus(); }
+      ta.setSelectionRange(r.start, r.end);
+      const before = ta.value.slice(0, r.start);
+      const line = before.split("\n").length - 1;
+      const lh = parseFloat(getComputedStyle(ta).lineHeight) || 18;
+      const top = Math.max(0, line * lh - ta.clientHeight / 2);
+      if (ta.scrollTo) ta.scrollTo({ top, behavior: "smooth" }); else ta.scrollTop = top;
+      if (ta.scrollIntoView) ta.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    function viewerReveal(c) {
+      const el = scroll.querySelector('.sq-b[data-i="' + c.s + '"]');
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
     }
     function currentSelection() { return sel || textareaSelection(); }
     function syncSelectionUi() {
       const c = currentSelection();
       annotateBtn.disabled = !c;
-      info.textContent = c ? (c.s + 1) + "\u2013" + c.e + " \u00b7 " + segmentInfo(seq.slice(c.s, c.e), { protein }) : "";
+      info.textContent = c ? "Selected: " + (c.s + 1) + "\u2013" + c.e + (protein ? " aa" : " bp") + " \u00b7 " + segmentInfo(seq.slice(c.s, c.e), { protein }) : "";
       scroll.querySelectorAll(".sq-b").forEach((el) => {
         const i = +el.dataset.i;
-        el.classList.toggle("is-sel", !!(sel && i >= sel.s && i < sel.e));
+        el.classList.toggle("is-sel", !!(c && i >= c.s && i < c.e));
       });
     }
 
@@ -375,6 +394,7 @@
           const t = sg.t, top = sg.lane * 24;
           const color = t.color || null;
           const bar = h("i", { class: "sq-bar sq-c-" + t.cls + (t.dashed ? " is-dashed" : ""), style: "left:" + sg.bar0 + "px;width:" + (sg.bar1 - sg.bar0) + "px;top:" + top + "px" + (color ? ";--sq-col:" + color : "") });
+          if (t.custom === undefined) { bar.classList.add("is-link"); bar.dataset.s = String(t.s); bar.dataset.e = String(t.e); bar.title = t.title || t.label; }
           laneBox.appendChild(bar);
           if (!sg.first) return;
           const left = Math.max(0, Math.min(sg.x0, bodyW - (t.label.length * 6.4 + 34)));
@@ -397,7 +417,7 @@
               pill = h("span", { class: "sq-pill is-custom", style: "left:" + left + "px;top:" + (top + 6) + "px;--sq-col:" + color }, lab, x);
             }
           } else {
-            pill = h("span", { class: "sq-pill sq-c-" + t.cls, style: "left:" + left + "px;top:" + (top + 6) + "px", title: t.title || t.label }, t.label);
+            pill = h("span", { class: "sq-pill is-link sq-c-" + t.cls, "data-s": String(t.s), "data-e": String(t.e), style: "left:" + left + "px;top:" + (top + 6) + "px", title: t.title || t.label }, t.label);
           }
           laneBox.appendChild(pill);
         });
@@ -450,7 +470,16 @@
         tapped = -1;
       } else if (sel.e - sel.s === 1) tapped = anchor; else tapped = -1;
       syncSelectionUi();
+      jumpToRaw(sel);
     };
+    // A Spacer / PAM / site bar or label selects its exact span.
+    scroll.addEventListener("click", (e) => {
+      const t = e.target.closest && e.target.closest(".is-link[data-s]");
+      if (!t) return;
+      sel = { s: +t.dataset.s, e: +t.dataset.e }; tapped = -1;
+      syncSelectionUi();
+      jumpToRaw(sel);
+    });
     scroll.addEventListener("pointerup", endDrag);
     scroll.addEventListener("pointercancel", () => { dragging = false; });
     box.addEventListener("keydown", (e) => { if (e.key === "Escape" && sel) { sel = null; tapped = -1; syncSelectionUi(); } });
@@ -471,7 +500,14 @@
       sel = null;
       ta.focus();
     });
-    ["select", "keyup", "mouseup", "touchend"].forEach((ev) => ta.addEventListener(ev, () => { if (!dragging) { sel = null; syncSelectionUi(); } }));
+    // Raw box -> viewer: the box selection is mapped back to cleaned coordinates, highlighted and revealed.
+    ["select", "keyup", "mouseup", "click", "touchend"].forEach((ev) => ta.addEventListener(ev, () => {
+      if (dragging) return;
+      const c = textareaSelection();
+      if (c && sel && sel.s === c.s && sel.e === c.e) return;
+      sel = null; syncSelectionUi();
+      if (c) viewerReveal(c);
+    }));
 
     // Paste: one FASTA header is dropped on the way in (native undo is kept by using the editing command).
     ta.addEventListener("paste", (e) => {
