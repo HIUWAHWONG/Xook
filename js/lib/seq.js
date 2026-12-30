@@ -146,11 +146,29 @@
       const rd = navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText() : Promise.reject();
       rd.then((t) => { setText(ta, t); }).catch(() => { ta.focus(); });
     });
-    const right = h("div", { class: "seq-head-r" }, clearB, pasteB, btn, file);
+    // Track tools: once a sequence is parsed the box folds to about three lines; the toggle is quiet and optional.
+    const foldB = h("button", { type: "button", class: "btn seq-act seq-fold", "aria-expanded": "false", hidden: "", title: "Show the whole input box or fold it to three lines" }, "Expand");
+    foldB.addEventListener("click", () => { el._expanded = !el._expanded; fold(el); });
+    el._seqFold = foldB;
+    const right = h("div", { class: "seq-head-r" }, foldB, clearB, pasteB, btn, file);
     head.appendChild(left); head.appendChild(right);
     // The annotated track is a flagship-only widget: only a tool that passes {track: true} (the sgRNA finder) gets it.
     const t = el._trackOpts;
     if (t.track === true && XK.seqTrack) XK.seqTrack.mount(ta, Object.assign({ after: el, protein: !!t.protein }, t));
+    fold(el);
+  }
+  // Compact mode only applies when a valid sequence is parsed and the track below shows it.
+  function fold(el) {
+    const ta = el._seqInput, b = el._seqFold;
+    if (!ta || !b) return;
+    const on = !!(el._hasSeq && ta._sqTrack);
+    const compact = on && !el._expanded;
+    ta.classList.toggle("seq-compact", compact);
+    if (compact) ta.style.height = "";
+    else if (ta._sqTrack) ta.value = ta.value;
+    b.hidden = !on;
+    b.textContent = compact ? "Expand" : "Collapse";
+    b.setAttribute("aria-expanded", String(!compact));
   }
   /** Fill a statusEl() from the raw input text. */
   function update(el, raw, opts) {
@@ -161,6 +179,8 @@
     el.textContent = d.notice || (d.stripped.length ? d.line : "");
     el.classList.toggle("is-warn", !!d.notice);
     const ta = el._seqInput;
+    el._hasSeq = !!d.seq;
+    fold(el);
     if (ta && ta._sqTrack) ta._sqTrack.refresh();
     if (ta && d.stripped.length && d.seq) {
       const clean = XK.ui.h("button", { type: "button", class: "seq-clean", title: "Replace the text with the cleaned sequence" }, "Clean text");
