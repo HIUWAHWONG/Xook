@@ -692,7 +692,7 @@ body.static { background: var(--bg); }
 .sheet th.col:hover .sheet-x, .sheet th.col .sheet-x:focus-visible { opacity: 1; pointer-events: auto; }
 .sheet th.col .sheet-x:hover { background: rgba(239, 68, 68, .12); color: #EF4444; }
 @media (hover: none) { .sheet th.col:focus-within .sheet-x { opacity: 1; pointer-events: auto; } }
-.tool-body .sheet thead th.col input.sheet-h { padding-right: 26px; }
+.tool-body .sheet thead th.col input.sheet-h { padding: 0 22px 0 10px; border: 0; border-radius: 0; text-overflow: clip; }
 .sheet-note { font-size: 12.5px; color: var(--muted); margin: 0; padding: 7px 10px; border-top: 1px solid var(--line);
   background: var(--hover); }
 .sheet-note[hidden] { display: none; }
@@ -4143,7 +4143,6 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .sheet thead th { min-width: 116px; }
 .sheet td { min-width: 96px; }
 .sheet th.corner, .sheet th.rownum { min-width: 34px; }
-.sheet-h { padding-left: 12px; text-overflow: ellipsis; }
 .dt-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; width: 100%; }
 .dt-actions .btn, .dt-actions .dt-small { justify-content: center; white-space: nowrap; }
 .dt-bar { flex-direction: column; align-items: stretch; }
@@ -4614,3 +4613,11 @@ details.card[open] > summary::before, .tool-body details:not([class])[open] > su
   white-space: normal; overflow-wrap: break-word; line-height: 1.3; }
 .mw-preset:hover { border-color: #9CA3AF; }
 .mw-preset.is-active { border-color: #2563EB; background: #EFF6FF; color: #1D4ED8; }
+
+/* Western blot loading tables: whole column headings, Title Case results, nothing clipped at the right card edge. */
+.sheet thead th.col { min-width: 128px; }
+.th-title th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+.result-card :is(.rows dd, .rows dt, .formula-text, .formula-bar code) { white-space: normal; overflow-wrap: anywhere; max-width: 100%; min-width: 0; }
+.result-card .formula-bar { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.result-card .table-wrap { max-width: 100%; overflow-x: auto; }
+.dt-actions > button:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
