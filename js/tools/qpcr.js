@@ -25,7 +25,7 @@
       const st = store.data;
       const methodsRow = XK.methodsCite.row("qpcr");
       const stage = h("div", { class: "fig-stage qpcr-stage" });
-      const readout = h("div", { class: "card" });
+      const readout = h("div", { class: "card qpcr-readout-compact" });
       const errorEl = h("p", { class: "fig-error" });
       let source = null, last = null;
       const excluded = new Set();
@@ -118,7 +118,7 @@
           tr.appendChild(h("td", { class: "qpcr-g-add" }));
           body.appendChild(tr);
         });
-        gridWrap.appendChild(h("table", { class: "qpcr-grid" }, [h("thead", {}, [head]), body]));
+        gridWrap.appendChild(h("table", { class: "qpcr-grid", style: "--n:" + nCols }, [h("thead", {}, [head]), body]));
         rowsAll.forEach((r) => gridWrap.appendChild(r.input));
       }
       const addRef = h("button", { type: "button", class: "btn", "data-no-remember": "" }, "+ Add Reference Gene");
@@ -308,8 +308,8 @@
         const boxes = [["Control \u0394Ct", fmt(res.meanControl)], ["Treatment \u0394Ct", fmt(res.meanTreated)], ["\u0394\u0394Ct", fmt(res.ddCt)],
           ["Relative Fold Change", fmt(res.fold) + "\u00d7 (" + fmt(res.boundsTreated.low) + "\u2013" + fmt(res.boundsTreated.high) + ")"],
           ["Welch's t test, p", res.test ? fmtP(res.test.p) + " " + res.test.stars : "n/a"]];
-        const grid = h("div", { class: "tk-grid" });
-        boxes.forEach(([k, val]) => grid.appendChild(h("div", { class: "tk-box" }, [h("div", { style: "font-size:1.1rem;font-weight:700" }, val), h("div", { style: "font-size:.76rem;opacity:.75" }, k)])));
+        const grid = h("div", { class: "tk-grid qpcr-tiles" });
+        boxes.forEach(([k, val]) => grid.appendChild(h("div", { class: "tk-box" }, [h("div", { class: "qpcr-tile-v" }, val), h("div", { class: "qpcr-tile-k" }, k)])));
         readout.appendChild(grid);
         readout.appendChild(h("p", { class: "fig-hint" }, "Range: " + errWord() + " of the treated \u0394Ct, transformed back (asymmetric). Control is the calibrator (1.0); its bar shows its own spread."
           + (res.test ? " Welch's t test on \u0394Ct: t(" + res.test.df.toFixed(1) + ") = " + res.test.t.toFixed(2) + ", n = " + res.nControl + " vs " + res.nTreated + "." : "")));
@@ -351,8 +351,10 @@
           { equation: eff ? "dCt = Ct(target) x log2 E(target) - Ct(ref) x log2 E(ref); ddCt = mean dCt(treated) - mean dCt(control); fold = 2^(-ddCt), the Pfaffl ratio written in effective cycles" : "ddCt = mean dCt(treated) - mean dCt(control); fold = 2^(-ddCt)",
             refs: eff ? ["pfaffl", "bustin2009"] : ["livak", "bustin2009"],
             basis: "Welch\u2019s t test on dCt; the error bars come from the spread of dCt." });
-        if (fEl) readout.appendChild(fEl);
-        readout.appendChild(methodsRow.el);
+        const trace = h("details", { class: "qpcr-trace" }, [h("summary", {}, "Equation, reference & methods")]);
+        if (fEl) trace.appendChild(fEl);
+        trace.appendChild(methodsRow.el);
+        readout.appendChild(trace);
 
         // ---- exports: only what was computed above ----
         const rows = [];

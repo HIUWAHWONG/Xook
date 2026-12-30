@@ -3,7 +3,7 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.46.0";
+  root.XK.version = "7.46.1";
   root.XK.updates = [
     {
       "version": "7.46.0",
@@ -62,5 +62,5 @@
       "href": "#/boxes"
     }
   ];
-  root.XK.recentTools = ["molecular-weight","oligo"];
+  root.XK.recentTools = ["molecular-weight"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
