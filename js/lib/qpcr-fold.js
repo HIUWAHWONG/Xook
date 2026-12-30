@@ -48,6 +48,38 @@
     return current.slice(0, Math.max(0, at)).concat(tokens);
   }
 
+  /**
+   * Parse a pasted block (tab, comma or semicolon separated; one line per row) into rows of cell strings.
+   * Cells that are not numbers become "" (an undetermined well stays empty); rows without any number
+   * (a header line) are dropped. A single line without tabs is split on commas, semicolons and spaces.
+   */
+  function parseMatrix(text) {
+    const lines = String(text || "").replace(/\r/g, "").split("\n").filter((l) => l.trim() !== "");
+    const tabbed = lines.some((l) => l.indexOf("\t") >= 0);
+    const rows = lines.map((l) => (tabbed ? l.split("\t") : /[,;]/.test(l) ? l.split(/[,;]/) : l.trim().split(/\s+/))
+      .map((t) => { const x = t.trim(); return x !== "" && isFinite(Number(x)) ? x : ""; }));
+    return rows.filter((r) => r.some((t) => t !== ""));
+  }
+
+  /**
+   * Lay a pasted matrix over `data` (rows of cell strings) from cell (row, col). Rows past the last row are
+   * dropped, columns grow up to `maxCols`. Empty pasted cells leave the existing value in place.
+   */
+  function applyMatrix(data, row, col, matrix, maxCols) {
+    const out = data.map((r) => r.slice());
+    matrix.forEach((mr, i) => {
+      const r = row + i;
+      if (r >= out.length) return;
+      mr.forEach((v, j) => {
+        const c = col + j;
+        if (c >= (maxCols || 12)) return;
+        while (out[r].length <= c) out[r].push("");
+        if (v !== "") out[r][c] = v;
+      });
+    });
+    return out;
+  }
+
   // ---------- amplification efficiency ----------
   /** Efficiency in percent from a standard curve slope (Ct against log10 quantity); NaN for a non-negative slope. */
   function effFromSlope(slope) { return slope < 0 ? (Math.pow(10, -1 / slope) - 1) * 100 : NaN; }
@@ -179,7 +211,7 @@
       sdControl: sd(c.dct), sdTreated: sd(t.dct), nControl: c.dct.length, nTreated: t.dct.length };
   }
 
-  XK.qpcrFold = { SD_MAX, DEV_MAX, EFF_MIN, EFF_MAX, R2_MIN, GENORM_M_MAX, parseList, splitValues, spreadValues, effFromSlope, pctToE, eToPct, curveQC,
+  XK.qpcrFold = { SD_MAX, DEV_MAX, EFF_MIN, EFF_MAX, R2_MIN, GENORM_M_MAX, parseList, splitValues, spreadValues, parseMatrix, applyMatrix, effFromSlope, pctToE, eToPct, curveQC,
     qcGroups, geNormM, analyze, geoMean };
   if (typeof module !== "undefined" && module.exports) module.exports = XK.qpcrFold;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.40.7";
+  root.XK.version = "7.41.0";
   root.XK.updates = [
+    {
+      "version": "7.41.0",
+      "date": "2026-12-30",
+      "title": "qPCR Ct spreadsheet grid",
+      "text": "puts every Ct value in one Excel-style table (Rep 1&ndash;3 plus a + column), accepts multi-row TSV/CSV paste from any cell, moves with…",
+      "href": "#/qpcr"
+    },
     {
       "version": "7.40.7",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "Typeset formulas and line-art arrows",
       "text": "turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show ΔCt and ΔΔCt with subscripts, and replace…",
       "href": "#/qpcr"
-    },
-    {
-      "version": "7.39.1",
-      "date": "2026-12-30",
-      "title": "Phone fit pass",
-      "text": "stops unit selects from swallowing the number field on phones, wraps tab strips instead of cutting labels, shortens the FCS spillover…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["transformation-efficiency","buffer-ph"];
+  root.XK.recentTools = ["qpcr","transformation-efficiency"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

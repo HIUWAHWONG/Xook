@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.41.0 (2026-12-30)
+
+- [qPCR Ct spreadsheet grid](#/qpcr) puts every Ct value in one Excel-style table (Rep 1&ndash;3 plus a + column), accepts multi-row TSV/CSV paste from any cell, moves with Enter and the arrow keys, and gives the data column more room than the compact chart.
+
 ## 7.40.7 (2026-12-30)
 
 - [Aligned input panels](#/transformation-efficiency) make segmented controls and preset pill rows span the full panel width and keep paired inputs on one line even when a label wraps.
