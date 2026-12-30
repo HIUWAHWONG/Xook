@@ -212,7 +212,7 @@ code, .seq, kbd { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospa
 .result > .btn-copy { margin-top: auto; align-self: flex-start; padding-top: 7px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px 20px; }
 .card-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; }
-.result-card { position: sticky; top: 20px; }
+.result-card { position: sticky; top: 20px; padding-bottom: 16px; }
 .method { margin-top: 16px; padding: 0; }
 .method summary { cursor: pointer; padding: 14px 20px; font-weight: 600; font-size: 14px; list-style-position: inside; }
 .method-body { padding: 0 20px 14px; color: var(--muted); font-size: 14px; }
@@ -1243,9 +1243,6 @@ body.bench-open { overflow: hidden; }
 @media print { .palette-overlay { display: none; } }
 
 /* Onboarding: the one-time result tip, the faint shortcut badge, workflow chain cards and the What's New summary. */
-.result-hint { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 0; font-size: 12px; color: var(--muted); }
-.hint-close { flex: none; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 16px; line-height: 1; cursor: pointer; padding: 0 4px; }
-.hint-close:hover { color: var(--text); }
 .palette-icon { display: none; }
 /* Narrow screens: the fixed Tubes/Log dock sits over the right end of the top bar, so reserve room for it and shrink the search trigger to an icon. */
 @media (max-width: 900px) {
@@ -1270,7 +1267,7 @@ body.bench-open { overflow: hidden; }
 .news-item:hover { background: var(--hover); }
 .news-item span { color: var(--muted); }
 .news-all { padding: 6px 10px; font-size: 12px; color: var(--accent); text-decoration: none; }
-@media print { .result-hint, .news-pop { display: none; } }
+@media print { .news-pop { display: none; } }
 
 /* One faint line above a figure, only when the input had to be cleaned. */
 .clean-note { margin: 0 0 6px; font-size: .74rem; color: var(--muted, #6e6e73); opacity: .85; }
@@ -1319,7 +1316,7 @@ body.bench-open { overflow: hidden; }
   html, body { background: #fff !important; color: #000; }
   body { font-size: 11pt; }
   /* Navigation and controls stay on screen; the sheet keeps the title, formula, tables and figures. */
-  .sidebar, .topbar, .update-capsule, .palette-overlay, .news-pop, .result-hint, .result-links, .result-actions,
+  .sidebar, .topbar, .update-capsule, .palette-overlay, .news-pop, .result-links, .result-actions,
   .formula-copy, .formula-pin, .baseline-diff[hidden], .seq-status, .tk-r button, .crumb, .site-footer, .log-panel,
   .tubes-btn, .install-btn, .menu-btn, .tool-actions { display: none !important; }
   .main { margin: 0 !important; padding: 0 !important; max-width: none !important; width: auto !important; }
@@ -3307,11 +3304,6 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
 .empty-state b { color: var(--text); font-weight: 600; }
 
 /* ---------- Bench Card and Consumables List (js/lib/bench-bom.js) ---------- */
-/* Own row under the result's actions, so the toolbar above keeps its even wrap. */
-.bb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.bb-actions .btn-copy { margin-top: 0; }
-.bb-ghost { background: transparent; box-shadow: none; color: var(--muted); border-color: var(--line); font-size: 13px; padding: 6px 10px; }
-.bb-ghost:hover { color: var(--accent); }
 .bb-ico { display: inline-flex; line-height: 0; flex-shrink: 0; }
 .bb-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 18, 28, .42); }
 .bb-card { width: min(920px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--panel); color: var(--text); border: 1px solid var(--line);
@@ -3768,7 +3760,17 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
 .gt-help-item:hover, .gt-help-item[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); }
 @media (max-width: 720px) { .gt-btn.gt-help { width: 34px; } }
 /* Result actions: Notebook copy and Print Label sit together under the result. */
-.eln-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.eln-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.eln-row > * { min-width: 0; max-width: 100%; }
+/* Print Label dialog: label size and the two outputs. */
+.pl-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 18, 28, .42); }
+.pl-card { width: min(360px, 100%); box-sizing: border-box; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.pl-title { margin: 0; font-size: 1rem; }
+.pl-sub { margin: 0; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+.pl-size { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); min-width: 0; }
+.pl-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+@media print { .pl-overlay { display: none; } }
 /* Glove-friendly Bench Mode: bigger targets and numbers, wider gaps between volume chips. */
 body.bench-mode :is(.btn, .pill-btn, .action, .preset-chip, .bt-preset, .bt-act, .bt-start, .gt-help-item, .fav-btn, .unit-btn, .tubes-btn, .log-btn, .dock-pill) { min-height: 48px; }
 body.bench-mode .tool-body :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea) { min-height: 48px; font-size: 20px; }
@@ -4437,8 +4439,6 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .field.is-solved input { background: #F8FAFC; color: #64748B; }
 .construct-bar { margin: 12px 0 0; padding: 10px 12px; background: #fff; border: 1px solid #E5E7EB; border-radius: 10px; min-width: 0; max-width: 100%; box-sizing: border-box; font-variant-numeric: tabular-nums; }
 .construct-bar svg { display: block; max-width: 100%; height: auto; }
-.bb-label { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
-.bb-label-size { font: inherit; font-size: 12.5px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: #1E293B; min-width: 0; }
 .thermal-label { display: none; }
 @media print {
   body.label-printing > *:not(.thermal-label) { display: none !important; }
