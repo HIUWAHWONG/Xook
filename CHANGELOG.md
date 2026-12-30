@@ -1,8 +1,12 @@
 # Changelog
 
-## 7.43.1 (2026-12-30)
+## 7.44.1 (2026-12-30)
 
 - [Transformation efficiency presets](#/transformation-efficiency) now show three realistic pills per volume (250 &micro;L, 500 &micro;L, 1 mL for recovery; 50, 100, 200 &micro;L for plated), no longer clip the unit and sit on one baseline across both columns.
+
+## 7.44.0 (2026-12-30)
+
+- [Codon optimizer for synthesis](#/codon-opt) adds balanced weighted sampling with Re-roll, restriction-site avoidance, a synthesis-readiness badge, a DNA-input check and a Continuous/Triplets view.
 
 ## 7.43.0 (2026-12-30)
 
