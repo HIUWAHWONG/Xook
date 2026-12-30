@@ -133,7 +133,7 @@
     const mouth = { x: tx + ux * 16, y: ty + uy * 16 };
     const ang = Math.atan2(ux, -uy) * 180 / Math.PI; // tilt of the tube axis from vertical (negative = leaning towards the axis)
     const tw = 24, tl = len + 16;
-    let s = '<svg viewBox="0 0 ' + W + ' 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic cross-section of a fixed-angle rotor showing the radii r max, r average and r min">';
+    let s = '<svg viewBox="0 0 ' + W + ' 238" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic cross-section of a fixed-angle rotor showing the radii r max, r average and r min">';
     // Spindle axis, then the angled tube drawn in its own rotated frame.
     s += '<line x1="' + x0 + '" y1="14" x2="' + x0 + '" y2="' + (byTube + 20) + '" class="wbd-axis"/>';
     s += text(x0 + 4, 26, "axis of rotation", "wbd-note");
@@ -155,7 +155,7 @@
     if (L.callout) {
       s += '<rect x="' + (W - 180) + '" y="10" width="172" height="40" rx="8" class="wbd-callout"/>' + text(W - 94, 27, L.callout, "wbd-t wbd-b", "middle") + text(W - 94, 43, L.callout2 || "", "wbd-note", "middle");
     }
-    s += text(W - 6, 244, "Schematic, not to scale: horizontal positions follow the radii; tube shape and tilt are illustrative.", "wbd-note", "end");
+    s += text(W - 6, 232, "Schematic, not to scale: horizontal positions follow the radii; tube shape and tilt are illustrative.", "wbd-note", "end");
     return s + "</svg>";
   }
 
