@@ -336,7 +336,7 @@
         const k = compile();
         return { name: k.c.name, seq: k.hasSeq ? st.seq : "N".repeat(k.total), circular: k.circular,
           features: k.c.features.map((f) => ({ type: "misc_feature", label: f.label, start: f.start, end: f.end, strand: f.strand, color: f.color })) };
-      }, "Features carry across. Without an imported sequence the editor opens with placeholder N bases of the same length, so paste the real sequence there.");
+      }, "Features carry across. Without an imported sequence the editor opens with placeholder N bases of the same length, so paste the real sequence there.", "plasmid-map");
 
       loadFeatures(featBox.value);
       draw();
