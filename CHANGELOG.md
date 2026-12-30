@@ -7,6 +7,7 @@
 ## 7.40.0 (2026-12-30)
 
 - [Typeset formulas and line-art arrows](#/qpcr) turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show &Delta;Ct and &Delta;&Delta;Ct with subscripts, and replace every typed arrow and accordion triangle with one set of stroke icons.
+* Layout: on long inputs (primer designer, oligo) the left column now scrolls naturally while the results column stays pinned in view, so no empty void on the right.
 * Every file picker is now one centered dropzone with a primary blue button (Chromatogram viewer, FCS workbench, Plate reader analyzer, CRISPR edit, Plasmid Editor, blot composer); the browser-default Choose File widget is gone.
 
 ## 7.39.1 (2026-12-30)
