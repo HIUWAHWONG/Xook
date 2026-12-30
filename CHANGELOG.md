@@ -2,6 +2,7 @@
 
 ## 7.40.0 (2026-12-30)
 
+- [Linked sequence track](#/crispr) now jumps both ways: click a base, Spacer or PAM bar in the cleaned view to select the exact bases in the raw box (FASTA headers and whitespace handled), select in the box to highlight the span below, and the Raw / 3-mer / 10-mer switch and action bar span the full input width.
 - [Typeset formulas and line-art arrows](#/qpcr) turn caret exponents such as 2^(- -2.88) into proper superscripts with true minus signs, show &Delta;Ct and &Delta;&Delta;Ct with subscripts, and replace every typed arrow and accordion triangle with one set of stroke icons.
 
 ## 7.39.1 (2026-12-30)
