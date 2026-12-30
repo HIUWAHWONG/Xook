@@ -1,8 +1,12 @@
 # Changelog
 
-## 7.43.0 (2026-12-30)
+## 7.44.0 (2026-12-30)
 
 - [Codon optimizer for synthesis](#/codon-opt) adds balanced weighted sampling with Re-roll, restriction-site avoidance, a synthesis-readiness badge, a DNA-input check and a Continuous/Triplets view.
+
+## 7.43.0 (2026-12-30)
+
+- [CRISPR sgRNA finder](#/crispr) shows GC% and TTTT badges per guide with an expandable Cloning Oligos drawer, the [DNA / RNA converter](#/sequence-converter) reports stripped FASTA headers and has one Copy button per output, and [DNA ligation](#/ligation) adds a 1:3 Standard ratio pill and a sub-0.5 &micro;L insert warning.
 
 ## 7.42.0 (2026-12-30)
 

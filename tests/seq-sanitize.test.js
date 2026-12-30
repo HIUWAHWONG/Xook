@@ -27,13 +27,13 @@ test("a FASTA header, numbering and mixed whitespace are stripped and reported",
   assert.strictEqual(d.seq, "ATGGTGAGCAAGGGCGAGGAGCTGTTCACC");
   assert.strictEqual(d.length, 30);
   assert.deepStrictEqual(d.stripped, ["FASTA header", "numbering", "whitespace"]);
-  assert.match(d.line, /^Clean DNA: 30 bp · GC 60\.0% \(FASTA header, numbering & whitespace stripped\)$/);
+  assert.match(d.line, /^FASTA header, numbering & whitespace stripped · 30 bp · GC 60\.0%$/);
 });
 
 test("the status line matches the example form, and says nothing when nothing was stripped", () => {
   const dna = "ATGCGTACGTTAGCATGCATGCAT"; // 24 nt
   const d = S.describe(">x\n" + dna, { alphabet: "ACGT" });
-  assert.match(d.line, /^Clean DNA: 24 bp · GC \d+\.\d% \(FASTA header stripped\)$/);
+  assert.match(d.line, /^FASTA header stripped · 24 bp · GC \d+\.\d%$/);
   assert.strictEqual(S.describe(dna).line, "Clean DNA: 24 bp · GC " + d.gc.toFixed(1) + "%");
   assert.strictEqual(S.describe("").line, "");
   assert.strictEqual(S.describe("  \n").line, "");
