@@ -38,7 +38,7 @@
         return f;
       };
 
-      const chips = h("div", { class: "chips" }, ROTORS.map((r) => {
+      const chips = h("div", { class: "chips rotor-chips" }, ROTORS.map((r) => {
         const c = h("button", { type: "button", class: "chip" }, r.name.split(" (")[0]);
         c.addEventListener("click", () => {
           st.bMax = String(r.rMax); st.bMin = String(r.rMin); st.bRpmMax = String(r.rpmMax); st.bRpm = String(r.rpmMax);

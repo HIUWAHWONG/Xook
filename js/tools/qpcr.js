@@ -24,75 +24,110 @@
       const store = XK.store("qpcr", { look: { yLabel: "Relative expression (fold change)", palette: "bright", legend: false }, error: "sd" });
       const st = store.data;
       const methodsRow = XK.methodsCite.row("qpcr");
-      const stage = h("div", { class: "fig-stage" });
+      const stage = h("div", { class: "fig-stage qpcr-stage" });
       const readout = h("div", { class: "card" });
       const errorEl = h("p", { class: "fig-error" });
       let source = null, last = null;
       const excluded = new Set();
       const rawSeen = {};
 
-      // ---- Ct fields (names and labels are the share-link keys) ----
-      const MIN_REPS = 3;
-      // The text input stays the single source of truth (share link, restore, QC); the boxes only edit it.
-      const mk = (name, label, value, extra) => {
-        const input = h("input", { name, value: value || "", autocomplete: "off", hidden: "" });
-        const row = h("div", { class: "qpcr-reps" });
-        const addBtn = h("button", { type: "button", class: "btn qpcr-rep-add", "data-no-remember": "", title: "Add a replicate", "aria-label": "Add a replicate" }, "+");
-        let vals = [];
-        const commit = () => { input.value = vals.filter((v) => v !== "").join(", "); schedule(); };
-        function render(focusAt) {
-          while (row.firstChild) row.removeChild(row.firstChild);
-          const n = Math.max(MIN_REPS, vals.length);
-          for (let i = 0; i < n; i++) {
-            const box = h("input", { class: "qpcr-rep", type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "Rep " + (i + 1), "aria-label": label + " Rep " + (i + 1), "data-no-remember": "" });
-            box.value = vals[i] || "";
-            box.addEventListener("input", () => { vals[i] = box.value.trim(); commit(); });
-            box.addEventListener("change", () => { revealRefs(); run(true); });
-            // A column or row copied from a spreadsheet or cycler export fills this box and the ones after it.
-            box.addEventListener("paste", (e) => {
-              const tokens = Q.splitValues((e.clipboardData || window.clipboardData).getData("text"));
-              if (tokens.length < 2) return;
-              e.preventDefault();
-              vals = Q.spreadValues(vals.slice(0, n).map((v) => v || ""), i, tokens);
-              commit(); render(); revealRefs(); run(true);
-            });
-            const cell = h("span", { class: "qpcr-rep-cell" }, [box]);
-            if (i >= MIN_REPS) {
-              const del = h("button", { type: "button", class: "qpcr-rep-del", "data-no-remember": "", title: "Remove Rep " + (i + 1), "aria-label": "Remove Rep " + (i + 1), html: "&times;" });
-              del.addEventListener("click", () => { vals.splice(i, 1); commit(); render(); run(true); });
-              cell.appendChild(del);
-            }
-            row.appendChild(cell);
-          }
-          row.appendChild(addBtn);
-          if (focusAt != null) { const b = row.querySelectorAll(".qpcr-rep")[focusAt]; if (b) b.focus(); }
-        }
-        addBtn.addEventListener("click", () => { if (vals.length < MIN_REPS) vals.length = MIN_REPS; vals.push(""); render(vals.length - 1); });
-        // Restores (share link, tests) write the text input; mirror it into the boxes.
-        const fromText = () => { vals = Q.splitValues(input.value); render(); };
+      // ---- Ct grid (one spreadsheet table; the hidden text inputs stay the share-link keys) ----
+      const MIN_REPS = 3, MAX_REPS = 12;
+      let nCols = MIN_REPS;
+      const gridWrap = h("div", { class: "qpcr-grid-wrap" });
+      const rowsAll = [];
+      // The hidden text input is the single source of truth (share link, restore, QC); the cells only edit it.
+      const mk = (name, label, value, group, gene) => {
+        const input = h("input", { name, value: value || "", autocomplete: "off", hidden: "", "aria-label": label });
+        const r = { input, label, group, gene, vals: [], cells: [], ref: gene !== "Target" };
+        const commit = () => { input.value = r.vals.filter((v) => v !== "").join(", "); schedule(); };
+        const fromText = () => { r.vals = Q.splitValues(input.value); nCols = Math.max(nCols, Math.min(MAX_REPS, r.vals.length)); render(); };
+        r.commit = commit;
         input.addEventListener("input", fromText);
         input.addEventListener("change", () => { fromText(); revealRefs(); run(true); });
-        fromText();
-        const field = h("div", Object.assign({ class: "field" }, extra || {}), [h("label", {}, label), row, input]);
-        return { input, field };
+        r.vals = Q.splitValues(input.value);
+        nCols = Math.max(nCols, Math.min(MAX_REPS, r.vals.length));
+        rowsAll.push(r);
+        return r;
       };
-      const cTarg = mk("ct-control-target", "Control \u2014 Target Gene Ct (replicates)", "24.12, 24.25, 24.08");
-      const cRef = [mk("ct-control-reference", "Control \u2014 Reference Gene Ct", "18.05, 18.12, 18.01"),
-        mk("ct-control-reference-2", "Control \u2014 Reference 2 Gene Ct", "", { hidden: "" }),
-        mk("ct-control-reference-3", "Control \u2014 Reference 3 Gene Ct", "", { hidden: "" })];
-      const tTarg = mk("ct-treated-target", "Treatment \u2014 Target Gene Ct (replicates)", "21.30, 21.42, 21.25");
-      const tRef = [mk("ct-treated-reference", "Treatment \u2014 Reference Gene Ct", "18.10, 18.08, 18.15"),
-        mk("ct-treated-reference-2", "Treatment \u2014 Reference 2 Gene Ct", "", { hidden: "" }),
-        mk("ct-treated-reference-3", "Treatment \u2014 Reference 3 Gene Ct", "", { hidden: "" })];
+      const cTarg = mk("ct-control-target", "Control \u2014 Target Gene Ct (replicates)", "24.12, 24.25, 24.08", "Control", "Target");
+      const tTarg = mk("ct-treated-target", "Treatment \u2014 Target Gene Ct (replicates)", "21.30, 21.42, 21.25", "Treatment", "Target");
+      const cRef = [mk("ct-control-reference", "Control \u2014 Reference Gene Ct", "18.05, 18.12, 18.01", "Control", "Ref 1"),
+        mk("ct-control-reference-2", "Control \u2014 Reference 2 Gene Ct", "", "Control", "Ref 2"),
+        mk("ct-control-reference-3", "Control \u2014 Reference 3 Gene Ct", "", "Control", "Ref 3")];
+      const tRef = [mk("ct-treated-reference", "Treatment \u2014 Reference Gene Ct", "18.10, 18.08, 18.15", "Treatment", "Ref 1"),
+        mk("ct-treated-reference-2", "Treatment \u2014 Reference 2 Gene Ct", "", "Treatment", "Ref 2"),
+        mk("ct-treated-reference-3", "Treatment \u2014 Reference 3 Gene Ct", "", "Treatment", "Ref 3")];
       let nRefs = 1;
+      // Visible rows in sheet order: Control/Treatment target, reference 1, then each extra reference pair.
+      const visibleRows = () => {
+        const out = [cTarg, cRef[0], tTarg, tRef[0]];
+        for (let j = 1; j < nRefs; j++) out.push(cRef[j], tRef[j]);
+        return out;
+      };
+      function focusCell(ri, ci) {
+        const r = visibleRows()[ri];
+        if (r && r.cells[ci]) { r.cells[ci].focus(); r.cells[ci].select(); }
+      }
+      function render() {
+        const rows = visibleRows();
+        while (gridWrap.firstChild) gridWrap.removeChild(gridWrap.firstChild);
+        const head = h("tr", {}, [h("th", { class: "qpcr-g-name", scope: "col" }, "Group / Gene")]);
+        for (let c = 0; c < nCols; c++) {
+          const th = h("th", { scope: "col", class: "qpcr-g-col" }, [h("span", {}, "Rep " + (c + 1))]);
+          if (c >= MIN_REPS) {
+            const del = h("button", { type: "button", class: "qpcr-col-del", "data-no-remember": "", title: "Remove Rep " + (c + 1), "aria-label": "Remove Rep " + (c + 1), html: "&times;" });
+            del.addEventListener("click", () => { rowsAll.forEach((r) => { r.vals.splice(c, 1); r.commit(); }); nCols = Math.max(MIN_REPS, nCols - 1); render(); run(true); });
+            th.appendChild(del);
+          }
+          head.appendChild(th);
+        }
+        const add = h("button", { type: "button", class: "qpcr-col-add", "data-no-remember": "", title: "Add a replicate column", "aria-label": "Add a replicate column" }, "+");
+        add.disabled = nCols >= MAX_REPS;
+        add.addEventListener("click", () => { nCols = Math.min(MAX_REPS, nCols + 1); render(); focusCell(0, nCols - 1); });
+        head.appendChild(h("th", { class: "qpcr-g-add" }, [add]));
+        const body = h("tbody");
+        rows.forEach((r, ri) => {
+          r.cells = [];
+          const tr = h("tr", {}, [h("th", { scope: "row", class: "qpcr-g-name", title: r.group + " \u00b7 " + r.gene }, r.group + " \u00b7 " + r.gene)]);
+          for (let c = 0; c < nCols; c++) {
+            const cell = h("input", { class: "qpcr-cell", type: "text", inputmode: "decimal", autocomplete: "off", "aria-label": r.label + " Rep " + (c + 1), "data-no-remember": "" });
+            cell.value = r.vals[c] || "";
+            cell.addEventListener("input", () => { r.vals[c] = cell.value.trim(); r.commit(); });
+            cell.addEventListener("change", () => { revealRefs(); run(true); });
+            cell.addEventListener("focus", () => cell.select());
+            cell.addEventListener("keydown", (e) => {
+              if (e.key === "Enter" || e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); focusCell(Math.min(rows.length - 1, ri + 1), c); }
+              else if (e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); focusCell(Math.max(0, ri - 1), c); }
+            });
+            // A block copied from a spreadsheet or cycler export fills the grid from this cell.
+            cell.addEventListener("paste", (e) => {
+              const text = (e.clipboardData || window.clipboardData).getData("text");
+              const m = Q.parseMatrix(text);
+              if (!m.length || (m.length === 1 && m[0].length < 2)) return;
+              e.preventDefault();
+              const cur = rows.map((x) => { const a = x.vals.slice(0, MAX_REPS); while (a.length < nCols) a.push(""); return a; });
+              const out = Q.applyMatrix(cur, ri, c, m, MAX_REPS);
+              rows.forEach((x, k) => { x.vals = out[k]; x.commit(); });
+              nCols = Math.max(nCols, Math.min(MAX_REPS, Math.max.apply(null, out.map((a) => a.length))));
+              revealRefs(); render(); run(true);
+            });
+            r.cells.push(cell);
+            tr.appendChild(h("td", {}, [cell]));
+          }
+          tr.appendChild(h("td", { class: "qpcr-g-add" }));
+          body.appendChild(tr);
+        });
+        gridWrap.appendChild(h("table", { class: "qpcr-grid" }, [h("thead", {}, [head]), body]));
+        rowsAll.forEach((r) => gridWrap.appendChild(r.input));
+      }
       const addRef = h("button", { type: "button", class: "btn", "data-no-remember": "" }, "+ Add Reference Gene");
       const dropRef = h("button", { type: "button", class: "btn", "data-no-remember": "", hidden: "" }, "Remove last reference");
 
       function setRefs(n) {
         nRefs = Math.max(1, Math.min(3, n));
-        for (let j = 1; j < 3; j++) { cRef[j].field.hidden = tRef[j].field.hidden = j >= nRefs; }
         addRef.hidden = nRefs >= 3; dropRef.hidden = nRefs <= 1;
-        syncEffRows();
+        render(); syncEffRows();
       }
       // A shared link fills the hidden reference fields, which then have to be shown.
       function revealRefs() {
@@ -102,7 +137,7 @@
       }
       addRef.addEventListener("click", () => { setRefs(nRefs + 1); run(true); });
       dropRef.addEventListener("click", () => {
-        const j = nRefs - 1; cRef[j].input.value = ""; tRef[j].input.value = "";
+        const j = nRefs - 1; cRef[j].input.value = ""; tRef[j].input.value = ""; cRef[j].vals = []; tRef[j].vals = [];
         ["c", "t"].forEach((g) => REF_KEYS[j].forEach((k) => { for (const x of [...excluded]) if (x.indexOf(k + ":") === 0) excluded.delete(x); }));
         setRefs(nRefs - 1); run(true);
       });
@@ -356,7 +391,7 @@
         controls: [
           h("section", { class: "card fig-data" }, [
             h("strong", { style: "display:block;margin-bottom:.6rem", html: "1. Relative Gene Expression (2<sup>&minus;&Delta;&Delta;Ct</sup> / Pfaffl)" }),
-            h("div", { class: "qpcr-fields" }, [cTarg.field, cRef[0].field, cRef[1].field, cRef[2].field, tTarg.field, tRef[0].field, tRef[1].field, tRef[2].field]),
+            gridWrap,
             h("div", { class: "fig-opts list-actions" }, [addRef, dropRef]),
             h("div", { class: "field" }, [h("label", {}, "Error bars"), errSel]),
             h("div", { class: "fig-opts" }, [effCheck]),

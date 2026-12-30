@@ -141,3 +141,24 @@ test("a paste starting at Rep k keeps earlier boxes and replaces the rest", () =
   assert.deepStrictEqual(Q.spreadValues(["20", "21", "22"], 0, ["24.1", "24.2", "24.3", "24.4"]), ["24.1", "24.2", "24.3", "24.4"]);
   assert.deepStrictEqual(Q.spreadValues(["20", "21", "22"], 1, ["30", "31"]), ["20", "30", "31"]);
 });
+
+test("an Excel block parses to rows; header lines and text cells are not numbers", () => {
+  assert.deepStrictEqual(Q.parseMatrix("Rep 1\tRep 2\tRep 3\n24.1\t24.2\t24.3\n18.0\t18.1\t18.2\r\n"), [["24.1", "24.2", "24.3"], ["18.0", "18.1", "18.2"]]);
+  assert.deepStrictEqual(Q.parseMatrix("24.1\tUndetermined\t24.3"), [["24.1", "", "24.3"]]);
+  assert.deepStrictEqual(Q.parseMatrix("24.1, 24.2, 24.3"), [["24.1", "24.2", "24.3"]]);
+  assert.deepStrictEqual(Q.parseMatrix(""), []);
+});
+
+test("a multi-row x multi-column paste lands from the focused cell and grows columns", () => {
+  const grid = [["1", "2", "3"], ["", "", ""], ["", "", ""], ["", "", ""]];
+  const out = Q.applyMatrix(grid, 1, 2, [["10", "11", "12"], ["20", "21", "22"]], 12);
+  assert.deepStrictEqual(out[0], ["1", "2", "3"]);
+  assert.deepStrictEqual(out[1], ["", "", "10", "11", "12"]);
+  assert.deepStrictEqual(out[2].slice(2), ["20", "21", "22"]);
+  assert.deepStrictEqual(out[3], ["", "", ""]);
+  // Rows past the end are dropped and the column cap holds.
+  const cap = Q.applyMatrix([["", ""]], 0, 0, [["1", "2", "3", "4"], ["5"]], 3);
+  assert.deepStrictEqual(cap, [["1", "2", "3"]]);
+  // Empty pasted cells keep the existing value.
+  assert.deepStrictEqual(Q.applyMatrix([["9", "9"]], 0, 0, [["", "5"]], 12), [["9", "5"]]);
+});
