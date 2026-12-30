@@ -4698,3 +4698,8 @@ details.card[open] > summary::before, .tool-body details:not([class])[open] > su
 .trust-strip.is-compact .trust-item { font-size: 11.5px; line-height: 1.35; }
 .trust-strip.is-compact .trust-line { white-space: normal; }
 @media (max-width: 899px) { .trust-strip:not(.is-compact) { grid-template-columns: minmax(0, 1fr); } }
+
+/* Short per-field preset rows (3 compact pills) stay on one line and never clip the unit. */
+.preset-chips.preset-chips--short { display: flex; flex-wrap: wrap; gap: 4px; width: auto; }
+.preset-chips--short .preset-chip { width: auto; flex: 0 0 auto; min-height: 26px; padding: 2px 7px; font-size: 11px; white-space: nowrap; }
+@media (pointer: coarse) { .preset-chips--short .preset-chip { min-height: 32px; padding: 4px 9px; font-size: 12px; } }

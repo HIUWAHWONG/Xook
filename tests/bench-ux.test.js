@@ -50,3 +50,9 @@ test("wiring: button, chips, keyboard and print rules are present", () => {
   assert.match(css, /@media print[\s\S]*\.print-head \{ display: block/);
   assert.match(css, /\.preset-chips[\s\S]*display: none !important/);
 });
+
+test("a field with its own microlitre list gets short labels and values", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "js/tools/transformation-efficiency.js"), "utf8");
+  assert.match(src, /"250,500,1000"/);
+  assert.match(src, /"50,100,200"/);
+});
