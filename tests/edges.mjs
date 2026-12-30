@@ -208,38 +208,34 @@ check("gel-densitometry", "saturated bands", await body(p), /saturated/i);
 await p.close();
 
 p = await open("qpcr");
-const ctField = p.locator(".field").filter({ has: p.locator("label", { hasText: /^Control.*Target Gene Ct/ }) });
-await ctField.locator("input.qpcr-rep").nth(0).fill("38.1");
-await ctField.locator("input.qpcr-rep").nth(1).fill("38.4");
-await ctField.locator("input.qpcr-rep").nth(2).fill("38.0");
-// The result updates live from the Ct fields; a change event commits the edit at once.
-await ctField.locator("input.qpcr-rep").nth(2).dispatchEvent("change");
+const cell = (label, n) => p.getByLabel(label + " Rep " + n, { exact: true });
+const CT = "Control \u2014 Target Gene Ct (replicates)";
+await cell(CT, 1).fill("38.1");
+await cell(CT, 2).fill("38.4");
+await cell(CT, 3).fill("38.0");
+// The result updates live from the Ct grid; a change event commits the edit at once.
+await cell(CT, 3).dispatchEvent("change");
 await p.waitForTimeout(500);
 check("qpcr", "Ct beyond the limit of detection", await body(p), /above 35/i);
-check("qpcr", "formula bar present", await body(p), /ddCt = .*fold = 2\^\(-/);
-// Replicate boxes: default three, + adds Rep 4, x removes it, a pasted column fills Rep 1..N.
+check("qpcr", "formula bar present", await body(p), /\u0394\u0394Ct = .*fold = 2/);
+// One Excel-style grid: three Rep columns by default, + adds Rep 4, x removes it, a pasted block fills rows and columns.
 {
-  const boxes = () => ctField.locator("input.qpcr-rep");
-  check("qpcr", "three replicate boxes by default", String(await boxes().count()), /^3$/);
-  await ctField.locator("button", { hasText: "+" }).click();
-  check("qpcr", "plus adds Rep 4", String(await boxes().count()), /^4$/);
-  await ctField.locator(".qpcr-rep-del").click();
-  check("qpcr", "x removes the extra replicate", String(await boxes().count()), /^3$/);
-  await boxes().nth(0).evaluate((el) => {
-    const dt = new DataTransfer(); dt.setData("text", "25.1\t25.2\n25.3\n25.4");
+  const cols = () => p.locator(".qpcr-grid thead th.qpcr-g-col");
+  check("qpcr", "three replicate columns by default", String(await cols().count()), /^3$/);
+  await p.locator(".qpcr-col-add").click();
+  check("qpcr", "plus adds Rep 4", String(await cols().count()), /^4$/);
+  await p.locator(".qpcr-col-del").click();
+  check("qpcr", "x removes the extra replicate", String(await cols().count()), /^3$/);
+  await cell(CT, 1).evaluate((el) => {
+    const dt = new DataTransfer(); dt.setData("text", "25.1\t25.2\t25.3\t25.4\n18.1\t18.2\t18.3\t18.4");
     el.focus(); el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
   });
   await p.waitForTimeout(400);
-  check("qpcr", "pasted values fill Rep 1..4", String(await boxes().count()) + " " + await p.locator('input[name="ct-control-target"]').inputValue(), /^4 25\.1, 25\.2, 25\.3, 25\.4$/);
-  const geo = await p.evaluate(() => {
-    const card = document.querySelector(".fig-data").getBoundingClientRect();
-    const lefts = [...document.querySelectorAll(".fig-data .field > label, .fig-data .qpcr-reps, .fig-data .list-actions > .btn:not([hidden]), .fig-data .field > select")].filter((e) => e.offsetParent).map((e) => Math.round(e.getBoundingClientRect().left));
-    const pad = [...document.querySelectorAll(".qpcr-rep")].map((e) => parseFloat(getComputedStyle(e).paddingLeft));
-    const h = [...document.querySelectorAll(".qpcr-rep")].map((e) => e.getBoundingClientRect().height);
-    return { same: new Set(lefts).size, pad: Math.min(...pad), h: Math.min(...h), over: document.documentElement.scrollWidth <= innerWidth };
-  });
-  check("qpcr", "labels, rows and buttons share one left edge", String(geo.same), /^1$/);
-  check("qpcr", "replicate inputs have 12px padding and 40px height", geo.pad + " " + geo.h, /^12 4\d/);
+  check("qpcr", "pasted block fills two rows and four columns", String(await cols().count()) + " " + await p.locator('input[name="ct-control-target"]').inputValue() + " | " + await p.locator('input[name="ct-control-reference"]').inputValue(), /^4 25\.1, 25\.2, 25\.3, 25\.4 \| 18\.1, 18\.2, 18\.3, 18\.4$/);
+  await cell(CT, 1).focus(); await p.keyboard.press("Enter");
+  check("qpcr", "Enter moves down a row", await p.evaluate(() => document.activeElement.getAttribute("aria-label")), /Reference Gene Ct Rep 1$/);
+  const geo = await p.evaluate(() => ({ over: document.documentElement.scrollWidth <= innerWidth, tab: getComputedStyle(document.querySelector(".qpcr-cell")).fontVariantNumeric }));
+  check("qpcr", "no horizontal overflow, tabular numerals", String(geo.over) + " " + geo.tab, /^true .*tabular-nums/);
 }
 
 await p.close();
