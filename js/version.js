@@ -13,6 +13,27 @@
       "href": "#/qpcr"
     },
     {
+      "version": "7.40.6",
+      "date": "2026-12-30",
+      "title": "Buffer pH & recipe",
+      "text": "stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy…",
+      "href": "#/buffer-ph"
+    },
+    {
+      "version": "7.40.5",
+      "date": "2026-12-30",
+      "title": "Protein assay & Western loading",
+      "text": "now shows the full Conc (µg/µL) grid header, Title Case unit headings in the result table, and wrapped summary and equation text so nothing…",
+      "href": "#/protein-wb"
+    },
+    {
+      "version": "7.40.3",
+      "date": "2026-12-30",
+      "title": "Suite launch card and figure polish",
+      "text": "replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops…",
+      "href": "#/cloning-sim"
+    },
+    {
       "version": "7.40.1",
       "date": "2026-12-30",
       "title": "qPCR replicate Ct boxes",
@@ -39,28 +60,7 @@
       "title": "Phone fit pass",
       "text": "stops unit selects from swallowing the number field on phones, wraps tab strips instead of cutting labels, shortens the FCS spillover…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.39.0",
-      "date": "2026-12-30",
-      "title": "Primer & oligo",
-      "text": "and the other sequence tools now show an annotated Sequence Track under the box: coordinate ruler, 5'/3' anchors, GC/AT colouring…",
-      "href": "#/oligo"
-    },
-    {
-      "version": "7.38.0",
-      "date": "2026-12-29",
-      "title": "Plate reader analyzer",
-      "text": "now shows a clickable plate heatmap (96 or 384 wells) with standard, control and unknown rings; click a well to exclude it and the curve…",
-      "href": "#/plate-reader-analyzer"
-    },
-    {
-      "version": "7.37.0",
-      "date": "2026-12-29",
-      "title": "DNA ligation",
-      "text": "now draws the vector and insert to scale in bp with the assembled total; the same construct bar appears in Gibson primers and the in-silico…",
-      "href": "#/ligation"
     }
   ];
-  root.XK.recentTools = ["qpcr"];
+  root.XK.recentTools = ["qpcr","buffer-ph"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -4,6 +4,22 @@
 
 - [qPCR Ct spreadsheet grid](#/qpcr) puts every Ct value in one Excel-style table (Rep 1&ndash;3 plus a + column), accepts multi-row TSV/CSV paste from any cell, moves with Enter and the arrow keys, and gives the data column more room than the compact chart.
 
+## 7.40.6 (2026-12-30)
+
+- [Buffer pH &amp; recipe](#/buffer-ph) stacks Target pH and Volume as full-width rows with a one-line volume preset strip, and the page header now keeps only Favorite (Copy Result &amp; Link, Reset, Print and Embed moved to a quiet row under the workbench).
+
+## 7.40.5 (2026-12-30)
+
+- [Protein assay &amp; Western loading](#/protein-wb) now shows the full Conc (µg/µL) grid header, Title Case unit headings in the result table, and wrapped summary and equation text so nothing clips at the right edge.
+
+## 7.40.4 (2026-12-30)
+
+* Cloning simulator: the map and gel column now stays in view beside long vector and fragment inputs instead of leaving an empty void.
+
+## 7.40.3 (2026-12-30)
+
+- [Suite launch card and figure polish](#/cloning-sim) replaces the narrow gray strip on suite sub-pages with a prominent Open in Full Workbench card that opens the matching suite tab, drops Copy Result &amp; Link and Reset from suite page headers so the top bar fits, and redraws the sticky-end, blunt-end, gel, primer, overlap, plasmid and ligation diagrams in one publication-style palette.
+
 ## 7.40.2 (2026-12-30)
 
 * Molecular weight: single-row Formula input and hairline preset pills with an active state.
@@ -11,6 +27,7 @@
 ## 7.40.1 (2026-12-30)
 
 - [qPCR replicate Ct boxes](#/qpcr) replace the comma-separated fields with Rep 1, Rep 2, Rep 3 boxes, a + button for more replicates and smart paste of tab, comma or newline separated Ct columns, with one shared left edge and roomier 40px inputs.
+* The step checklist (0 of N added) now uses square 18&times;18 checkboxes that fill blue with a white check, grey out and strike through done rows, show a &ldquo;Tap steps to check off&rdquo; hint and turn green at all steps added; volume presets sit on one equal-width row.
 
 ## 7.40.0 (2026-12-30)
 
