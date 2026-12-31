@@ -44,28 +44,29 @@
         F.checkbox("Show 95% bands", st.bands, upd("bands")), F.checkbox("Censor ticks", st.ticks, upd("ticks")),
         F.checkbox("Number at risk table", st.risk, upd("risk")), F.checkbox("Log-rank P on figure", st.showP, upd("showP")));
 
-      const sampleBtn = (key) => {
-        const b = h("button", { type: "button", class: "btn" }, key === "xenograft" ? "Sample: mouse xenograft" : "Sample: cohort PFS");
-        b.addEventListener("click", () => {
-          const s = S.SAMPLES[key];
-          st.data = s.data; st.unit = s.unit; st.sample = key; st.ref = ""; unitIn.value = s.unit;
-          dataField.value = s.data; store.touch(); draw();
-        });
-        return b;
+      const loadSample = (key) => {
+        const s = S.SAMPLES[key];
+        st.data = s.data; st.unit = s.unit; st.sample = key; st.ref = ""; unitIn.value = s.unit;
+        dataField.value = s.data; store.touch(); draw();
       };
+      const pfsBtn = h("button", { type: "button", class: "btn" }, "Sample: cohort PFS");
+      pfsBtn.addEventListener("click", () => loadSample("pfs"));
       const look = F.appearance(st.look, (v) => { st.look = v; store.touch(); draw(); }, { yLabel: "Survival probability", xLabel: "" });
 
       F.frame(root, {
         controls: [
           h("section", { class: "card fig-data" },
             h("div", { class: "field" }, h("label", null, "Data"), dataField.el),
-            h("div", { class: "result-actions" }, sampleBtn("xenograft"), sampleBtn("pfs")),
-            h("p", { class: "fig-hint" }, "One row per subject: the time to the event or to the last follow-up, a status of 1 (event) or 0 (censored), and the group. The two samples are simulated."),
+            h("div", { class: "result-actions" }, pfsBtn),
+            h("p", { class: "fig-hint" }, "One row per subject: the time to the event or to the last follow-up, a status of 1 (event) or 0 (censored), and the group. Both samples are simulated."),
             h("div", { class: "fig-opts" }, F.field("Time unit", unitIn), F.field("Confidence band", ciSel), F.field("Reference group (hazard ratio)", refSel), F.field("Report survival at time", atIn)),
             checks),
           look.el,
         ],
         stage: [stage, F.exportBar(() => stage.firstChild, "kaplan-meier", [], { source: () => source }), errorEl, readout],
+        sample: { id: "survival-analysis", load: () => loadSample("xenograft"),
+          clear: () => { st.data = ""; st.sample = ""; st.ref = ""; dataField.value = ""; store.touch(); draw(); },
+          tip: "Steps drop at events, ticks mark censored subjects; log-rank P compares whole curves. Export SVG or PNG." },
       });
 
       // ---------- helpers ----------

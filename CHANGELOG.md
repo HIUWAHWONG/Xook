@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.47.0 (2026-12-31)
+
+- [Standard curve](#/stdcurve), [qPCR plate analyzer](#/qpcr-plate), [FCS flow analyzer](#/fcs-viewer), [Enzyme kinetics](#/enzyme-kinetics), [Dose-response](#/doseresponse) and the other analysis and parser tools now share one &ldquo;Try Sample Data&rdquo; bar with a Clear button and a one-line tip on reading and exporting the result.
+
 ## 7.46.1 (2026-12-30)
 
 * The header Support pill now opens a small menu with Support Xook (Ko-fi) and Leave a review (the feedback form) instead of jumping straight to the donation page.

@@ -41,6 +41,8 @@ test("the dosing link fills fields the serial dilution tool really has", () => {
 test("a ?try=1 link finds a sample button in each tool it targets", () => {
   for (const id of ["qpcr-plate", "crispr-edit", "de-analysis", "liquid-handler"]) {
     const labels = [...read("js/tools/" + id + ".js").matchAll(/"(Load [^"]+)"/g)].map((m) => m[1]);
+    // The shared sample bar (XK.sampleLoader) renders the "Try Sample Data" button for tools that mount it.
+    if (/(?:sample: \{|sampleLoader\.bar\(\{)\s*id: "/.test(read("js/tools/" + id + ".js"))) labels.push("Try Sample Data");
     assert.ok(labels.some((l) => O.SAMPLE_BUTTON.test(l)), id + " has no Load example/demo button");
   }
   assert.ok(!O.SAMPLE_BUTTON.test("Clear"));

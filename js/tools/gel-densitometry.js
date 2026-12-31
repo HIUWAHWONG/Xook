@@ -31,8 +31,7 @@
       const excluded = new Set();
       let proteinKey = "";
 
-      const sampleBtn = h("button", { type: "button", class: "btn" }, "Load sample blot (simulated)");
-      sampleBtn.addEventListener("click", () => { data.value = G.SAMPLE_TEXT; excluded.clear(); loadSel.select.value = ""; ctrlSel.select.value = ""; run(); });
+      const setBands = (text) => { data.value = text; excluded.clear(); loadSel.select.value = ""; ctrlSel.select.value = ""; run(); };
       const sampleNote = h("p", { class: "fig-hint" }, "The sample is simulated: three lanes each of Control, Drug A and Drug B, with p-AKT, Total AKT and GAPDH bands. It is for trying the workflow, not a measurement.");
 
       const stage = h("div", { class: "fig-stage" });
@@ -98,7 +97,7 @@
       const result = layout(root, { inputs: [] });   // the result card sits in the right column under the figure
 
       F.frame(root, {
-        controls: [h("div", { class: "field" }, h("label", null, "Bands"), data.el), sampleBtn, sampleNote,
+        controls: [h("div", { class: "field" }, h("label", null, "Bands"), data.el), sampleNote,
           h("details", { class: "card gd-profile" }, h("summary", null, "Measure a band from a lane profile (optional)"),
             h("p", { class: "fig-hint" }, "Export a lane profile (intensity along the lane) from your imaging software, paste it, set the band window, and pick a background model. The band is added to the table as intensity and background."),
             lpText, lpLoad,
@@ -107,6 +106,8 @@
             h("div", { class: "fig-opts" }, F.field("Sample", lpSample), F.field("Group", lpGroup), F.field("Protein", lpProt)),
             lpOut, lpAdd), loadSel.el, targetBox, ctrlSel.el, figSel.el],
         stage: [stage, F.exportBar(() => svg, "densitometry", [], { source: () => sourceData() }), sendRow, saveRow, result.closest(".card") || result],
+        sample: { id: "gel-densitometry", load: () => setBands(G.SAMPLE_TEXT), clear: () => setBands(""),
+          tip: "Bands are background-subtracted, divided by the loading control, then set against the control group. Export or send to Stat Test." }
       });
       root.appendChild(h("details", { class: "card method gd-how" }, h("summary", null, "How it\u2019s calculated"), XK.tourContent.methodsEl(XK.tourContent.GEL_METHODS)));
 

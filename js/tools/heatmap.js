@@ -74,7 +74,7 @@
       function draw() {
         err.textContent = "";
         const raw = box.value.trim();
-        if (!raw) { err.textContent = "Upload a matrix or click Load Demo Data first."; return; }
+        if (!raw) { err.textContent = "Upload a matrix or click Try Sample Data first."; return; }
         const parsed = XK.dataTable.parse(raw);
         if (parsed.length < 2) { note.set(""); err.textContent = "Matrix needs header + at least 1 gene row."; return; }
         // Drop NA rows, all-zero rows and repeated gene names before any log or z-score is taken.
@@ -177,9 +177,6 @@
 
       root.append(h("div", { class: "tk-w" }, [
         h("div", { class: "card" }, [
-          h("div", { class: "tk-r" }, [
-            h("button", { class: "btn", type: "button", onclick: () => { box.value = demoHeatmapCSV(); draw(); } }, "Load Demo Matrix")
-          ]),
           box.el,
           h("div", { class: "tk-r", style: "margin-top:.75rem" }, [
             h("div", { class: "field" }, [h("label", {}, "Scaling"), scaleSel]),
@@ -188,6 +185,9 @@
           ]),
           err
         ]),
+        XK.sampleLoader.bar({ id: "heatmap", load: () => { box.value = demoHeatmapCSV(); draw(); },
+          clear: () => { box.value = ""; err.textContent = ""; outCard.style.display = "none"; },
+          tip: "Z-score compares genes row by row; none keeps raw values. Rows are clustered by similarity. Export SVG or PNG." }),
         outCard
       ]));
       if (matrix) draw();

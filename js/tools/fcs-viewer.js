@@ -4823,13 +4823,17 @@
         h("div", { class: "fcs-tbgroup fcs-tbg-view", role: "group", "aria-label": "Axes and cutoff" }, modeSel, yAxisCtl, swapBtn, xAxisCtl, thrQuick, anomalyEl));
       // ---------- samples header card: roles, counts, add / clear ----------
       let clearArmed = 0;
+      /** Remove every sample and gate (shared by the Clear button after its confirmation and the sample bar). */
+      function resetWorkspace() {
+        state.fit.mode = "off"; fitModeSel.value = "off";
+        state.tubes = []; state.active = -1; state.gates = []; state.activeGate = null; state.selGate = null; state.nextId = 1; state.gateSeq = 0; state.overlay = ""; state.tab = "plot";
+        cache.clear(); invalidate(); histReset(); applyTab(); refreshAll();
+      }
       const clearBtn = btn("Clear", () => {
         if (!state.tubes.length) return;
         if (!clearArmed) { clearArmed = setTimeout(() => { clearArmed = 0; clearBtn.textContent = "Clear"; }, 3500); clearBtn.textContent = "Sure?"; return; }
         clearTimeout(clearArmed); clearArmed = 0; clearBtn.textContent = "Clear";
-        state.fit.mode = "off"; fitModeSel.value = "off";
-        state.tubes = []; state.active = -1; state.gates = []; state.activeGate = null; state.selGate = null; state.nextId = 1; state.gateSeq = 0; state.overlay = ""; state.tab = "plot";
-        cache.clear(); invalidate(); histReset(); applyTab(); refreshAll();
+        resetWorkspace();
       }, "fcs-clearbtn", "Remove every FCS sample and gate from this workspace");
       // ---------- inline compensation pill: "N-ch Spillover" label plus the Apply Compensation switch, inside the sample strip ----------
       const compInput = h("input", { type: "checkbox", role: "switch", class: "fcs-switch-in", "aria-label": "Apply compensation" });
@@ -4937,6 +4941,8 @@
         // The batch tables, exports and the methodology accordions sit in the right column under the plot, so a tall left panel never leaves a gap beside them.
         stage: [integrityEl, stripWrap, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox,
           h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, supportStrip(false), fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how, refsBox)],
+        sample: { id: "fcs-viewer", load: () => loadDemo("quick"), clear: resetWorkspace,
+          tip: "Set the negative width on biexponential axes so populations near zero stay visible. Export plots, grouped CSV or Methods." },
       });
       wrap.classList.add("fcs-wrap");
       root.appendChild(suiteBox);

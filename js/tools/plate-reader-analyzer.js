@@ -328,6 +328,11 @@
             h("div", { class: "fig-opts" }, F.field("Destination fill order", orderSel))),
         ],
         stage: [stage, alertHost, qcHost, plateHost, stdHost, sampleHost, pickHost, formulaHost, methodsRow.el],
+        sample: {
+          id: "plate-reader-analyzer",
+          load: () => { exSel.value = "bca"; loadDemo("bca"); },
+          clear: () => { readIn.value = st.readings = ""; mapIn.value = st.map = ""; st.example = ""; exSel.value = ""; exNote.textContent = ""; st.excluded = []; store.touch(); run(); },
+          tip: "Blank-subtracted signal is read off the standard curve; flagged replicates exceed the CV limit. Export or pick wells." },
       });
       root.appendChild(h("details", { class: "card method" }, h("summary", null, "How it's calculated"),
         h("div", { class: "method-body", html:

@@ -4795,3 +4795,14 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
 .support-menu .sm-txt small { font-size: 12px; color: #64748B; }
 @media (prefers-color-scheme: dark) { .support-menu { background: #0F1F38; border-color: #1D4ED8; } .support-menu .sm-item { color: #DBEAFE; } .support-menu .sm-item:hover, .support-menu .sm-item:focus-visible { background: #172A4A; } .support-menu .sm-txt small { color: #93C5FD; } }
 @media print { .support-menu { display: none !important; } }
+
+/* Shared sample-data bar (js/lib/sample-loader.js): top of the result panel, hairline, flat. */
+.sample-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.sample-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: 0 1 240px; min-width: 0; }
+.sample-actions .btn { min-height: 36px; justify-content: center; text-align: center; }
+.sample-actions .btn:only-child { grid-column: 1 / -1; }
+.sample-tip { flex: 1 1 280px; display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 6px 10px; background: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 6px; color: #475569; font-size: 0.8rem; line-height: 1.35; min-width: 0; }
+.sample-tip > .glyph { flex-shrink: 0; margin-top: 2px; color: #64748B; }
+.sample-tip-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.sample-tip-close { flex-shrink: 0; border: 0; background: transparent; color: #94A3B8; cursor: pointer; padding: 2px; border-radius: 4px; line-height: 0; }
+.sample-tip-close:hover { color: #334155; background: #E5E7EB; }

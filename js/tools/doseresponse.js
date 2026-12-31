@@ -63,6 +63,9 @@
           look.el,
         ],
         stage: [stage, F.exportBar(() => stage.firstChild, "dose-response", [], { source: () => source }), errorEl, readout],
+        sample: { id: "doseresponse", load: () => { dataField.value = st.data = DEFAULT; store.touch(); draw(); },
+          clear: () => { dataField.value = st.data = ""; store.touch(); draw(); },
+          tip: "IC50 or EC50 is the curve midpoint with a 95% CI; doses must bracket it. Export SVG or PNG, or copy Methods." },
       });
 
       // Absolute IC50: the dose where the fitted curve crosses 50 on the response scale (50% of the control window), read off the fit.
