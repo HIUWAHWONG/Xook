@@ -99,7 +99,7 @@ test(".xookflow round trip: typed arrays, NaN, events, overrides and sample labe
   assert.ok(back.cluster.res.cluster instanceof Int32Array); assert.deepStrictEqual(Array.from(back.cluster.res.cluster), [0, 1, 2]);
   assert.ok(Number.isNaN(back.cluster.res.summary.medians[0][0])); assert.strictEqual(back.cluster.res.summary.medians[0][2], Infinity);
   const s = back.session;
-  assert.deepStrictEqual(s.samples[0], { name: "Sample B", role: "sample", stain: null, group: "Treated", batch: "B2", ref: true });
+  assert.deepStrictEqual(s.samples[0], { name: "Sample B", role: "sample", stain: null, group: "Treated", batch: "B2", ref: true, tags: {}, vc: false });
   assert.deepStrictEqual(s.gates[0].ovr["Sample B"].rect, { x0: 5, x1: 55, y0: 0, y1: 100 });
   assert.deepStrictEqual(s.align, { enabled: true, method: "spline", nq: 51 });
   assert.ok(bytes.length < 1000 * 4 * 1.4 + 2000, "gzip keeps the archive near the raw size or below");

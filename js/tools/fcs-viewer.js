@@ -38,7 +38,7 @@
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Flow & Single-Cell",
-    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
+    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
@@ -52,7 +52,7 @@
         tab: "plot", selGate: null, ptSize: 2, showLabels: true,
         fit: { mode: "off", chan: "", g1: "", gens: 8, p0Tube: "auto", p0: "", af: "" },
         align: { enabled: false, method: "linear", nq: 101, model: null, key: 0, note: "" },
-        negW: {}, overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: true, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "leiden", resolution: 0.5, traj: { root: 0, off: {}, marks: null } },
+        negW: {}, overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: true, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { scope: "active", vcap: 5000, seed: 42, chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "leiden", resolution: 0.5, traj: { root: 0, off: {}, marks: null } },
       };
       let svgEl = null, lastRows = [], statsStamp = 0;
       const cache = new Map();   // tube id -> {key, columns}
@@ -3021,7 +3021,7 @@
         const mean = sum / count, sd = Math.sqrt(Math.max(0, sum2 / count - mean * mean));
         return nonpos / count > 0.95 || sd < 0.02;
       }
-      const clScope = sel("active", [{ value: "active", label: "Active FCS sample only" }, { value: "all", label: "All FCS samples, pooled" }], () => {});
+      const clScope = sel("active", [{ value: "active", label: "Active FCS sample only" }, { value: "all", label: "All FCS samples, pooled" }, { value: "virtual", label: "Virtual concatenation (samples ticked below)" }], () => { state.cl.scope = clScope.value; renderVirtual(); });
       const clCap = sel("10000", [5000, 10000, 15000, 20000].map((n) => ({ value: String(n), label: n.toLocaleString("en-US") + " events" })), () => { state.cl.cap = Number(clCap.value); });
       clCap.value = "10000";
       const clK = sel("10", Array.from({ length: 15 }, (_, i) => ({ value: String(i + 6), label: String(i + 6) })), () => { state.cl.k = Number(clK.value); });
@@ -3039,6 +3039,7 @@
       function fillCluster() {
         const t = activeTube();
         clChanBox.textContent = "";
+        renderVirtual();
         if (!t) return;
         const chs = t.ds.channels.filter((c) => !c.isScatter && !c.isTime && !c.synthetic);
         const flat = [], colsAll = columnsOf(t).columns;
@@ -3057,6 +3058,14 @@
         if (flat.length) state.cl.flatNote = "Unticked automatically (flat signal: over 95% of events at or below zero, or almost no spread): " + flat.join(", ") + ". Tick them to include.";
         clFlatEl.textContent = state.cl.flatNote || "";
       }
+      /** Event indices of one sample inside the active gating population. */
+      function popEvents(q) { const mk = popMask(q, state.activeGate), idx = []; for (let e = 0; e < q.ds.count; e++) if (!mk || mk[e]) idx.push(e); return idx; }
+      /** Row-major asinh matrix (rows x names) for the given event indices of one sample, in the clustering transform. */
+      function matrixFor(q, names, rows) {
+        const d = names.length, out = new Float32Array(rows.length * d), cols = columnsOf(q).columns;
+        names.forEach((nm, j) => { const f = G.transformFn("asinh", cofOf(chanOf(nm))), col = cols[chanIndex(q.ds, nm)]; for (let i = 0; i < rows.length; i++) out[i * d + j] = f(col[rows[i]]); });
+        return out;
+      }
       function runCluster() {
         errorEl.textContent = "";
         const CL = XK.fcsCluster, c = state.cl, t0 = activeTube();
@@ -3064,26 +3073,32 @@
         if (c.busy) return;
         const names = t0.ds.channels.filter((ch) => !ch.isScatter && !ch.isTime && !ch.synthetic && c.chans[ch.name]).map((ch) => ch.name);
         if (names.length < 2) { errorEl.textContent = "Tick at least two fluorescence channels."; return; }
-        const used = (clScope.value === "all" ? state.tubes : [t0]).filter((q) => names.every((n) => chanIndex(q.ds, n) >= 0));
-        const per = used.map((q) => { const m = popMask(q, state.activeGate), idx = []; for (let e = 0; e < q.ds.count; e++) if (!m || m[e]) idx.push(e); return idx; });
+        const virt = clScope.value === "virtual";
+        const pool = virt ? state.tubes.filter((q) => q.vc) : clScope.value === "all" ? state.tubes : [t0];
+        if (virt && pool.length < 2) { errorEl.textContent = "Tick at least two FCS samples in the virtual concatenation table."; return; }
+        const used = pool.filter((q) => names.every((n) => chanIndex(q.ds, n) >= 0));
+        const per = used.map((q) => popEvents(q));
         const total = per.reduce((a, r) => a + r.length, 0);
         if (total < 50) { errorEl.textContent = "Fewer than 50 events in the selected population."; return; }
         const rows = [], sampleOf = [];
-        per.forEach((idx, si) => {
-          const quota = Math.max(1, Math.min(idx.length, Math.round(c.cap * idx.length / total)));
-          CL.subsample(idx.length, quota).forEach((k) => { rows.push(idx[k]); sampleOf.push(si); });
-        });
-        const n = rows.length, d = names.length, m = new Float32Array(n * d);
-        names.forEach((nm, j) => {
-          const cof = cofOf(chanOf(nm)), f = G.transformFn("asinh", cof);
-          used.forEach((q, si) => {
-            const col = columnsOf(q).columns[chanIndex(q.ds, nm)];
-            for (let i = 0; i < n; i++) if (sampleOf[i] === si) m[i * d + j] = f(col[rows[i]]);
+        if (virt) {
+          // Equal cap per sample from a seeded draw; the event buffers stay where they are.
+          XK.fcsVirtual.stratifiedSample(per, c.vcap, c.seed).forEach((pick, si) => { pick.forEach((e) => { rows.push(e); sampleOf.push(si); }); });
+        } else {
+          per.forEach((idx, si) => {
+            const quota = Math.max(1, Math.min(idx.length, Math.round(c.cap * idx.length / total)));
+            CL.subsample(idx.length, quota).forEach((k) => { rows.push(idx[k]); sampleOf.push(si); });
           });
+        }
+        const n = rows.length, d = names.length, m = new Float32Array(n * d);
+        used.forEach((q, si) => {
+          const part = []; for (let i = 0; i < n; i++) if (sampleOf[i] === si) part.push(rows[i]);
+          const sub = matrixFor(q, names, part);
+          let at = 0; for (let i = 0; i < n; i++) if (sampleOf[i] === si) { for (let j = 0; j < d; j++) m[i * d + j] = sub[at * d + j]; at++; }
         });
         const mat = { m, n, d }, kk = c.k, knn = c.method !== "som";
         c.busy = true; runBtn.disabled = true; stopBtn.hidden = false;
-        const info = { names, short: names.map((nm) => { const ch = chanOf(nm); return (ch && (ch.stain || ch.name)) || nm; }), tubes: used.map((q) => q.name), n, total, k: kk, method: c.method, resolution: c.resolution, comp: state.comp && used.every((q) => columnsOf(q).applied), gateId: state.activeGate, pop: state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "all events", cof: names.map((nm) => cofOf(chanOf(nm))) };
+        const info = { names, short: names.map((nm) => { const ch = chanOf(nm); return (ch && (ch.stain || ch.name)) || nm; }), tubes: used.map((q) => q.name), n, total, k: kk, method: c.method, resolution: c.resolution, comp: state.comp && used.every((q) => columnsOf(q).applied), gateId: state.activeGate, pop: state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "all events", cof: names.map((nm) => cofOf(chanOf(nm))), virtual: virt ? { cap: c.vcap, seed: c.seed, members: used.map((q) => q.name), tags: used.map((q) => Object.assign({}, q.tags || {}, q.group ? { Group: q.group } : {})) } : null };
         const runUmap = (from, span) => {
           const um = CL.umapJob(mat, { neighbors: 15, minDist: 0.1, seed: 42 });
           clJob = um;
@@ -3204,10 +3219,78 @@
         h("div", { class: "fcs-opts1" }, F.field("Root (start) cluster", trRoot)), h("p", { class: "fig-hint" }, "Clusters on the path"), trBoxes,
         h("p", { class: "tally-actions" }, trBtn, trClear),
         h("p", { class: "fig-hint" }, "Scope: one unbranched curve through the clusters ticked above, fitted on the 2D UMAP (not on the original markers), so the order follows the embedding and changes with it. Untick clusters that belong to another lineage. Pseudotime is an ordering, not elapsed time."));
+      // ---------- virtual concatenation: sample table with condition tags, per-sample cap and seed ----------
+      const clCap2 = sel("5000", [1000, 2000, 5000, 10000, 20000].map((n) => ({ value: String(n), label: n.toLocaleString("en-US") + " events per sample" })), () => { state.cl.vcap = Number(clCap2.value); });
+      clCap2.value = String(state.cl.vcap);
+      const clSeed = h("input", { type: "number", min: "0", step: "1", value: String(state.cl.seed), inputmode: "numeric" });
+      clSeed.setAttribute("data-no-remember", "1");
+      clSeed.addEventListener("change", () => { const v = Math.round(Number(clSeed.value)); state.cl.seed = isFinite(v) ? Math.abs(v) % 4294967296 : 42; clSeed.value = String(state.cl.seed); });
+      const vcHost = h("div", { class: "fcs-vc" });
+      const TAG_COLS = ["Group", "Timepoint", "Donor"];
+      function renderVirtual() {
+        vcHost.textContent = "";
+        vcHost.hidden = state.cl.scope !== "virtual" || !state.tubes.length;
+        if (vcHost.hidden) return;
+        const tagIn = (q, key) => {
+          const inp = h("input", { type: "text", maxlength: "60", value: key === "Group" ? (q.group || "") : ((q.tags || {})[key] || ""), "aria-label": key + " of " + q.name, placeholder: key === "Group" ? XK.pipeData.groupNameOf(q.name) : "" });
+          inp.setAttribute("data-no-remember", "1");
+          inp.addEventListener("change", () => { const v = inp.value.trim(); if (key === "Group") q.group = v; else { q.tags = q.tags || {}; if (v) q.tags[key] = v; else delete q.tags[key]; } });
+          return inp;
+        };
+        const rows = state.tubes.map((q) => {
+          const cb = h("input", { type: "checkbox", "aria-label": "Include " + q.name });
+          cb.setAttribute("data-no-remember", "1"); cb.checked = !!q.vc;
+          cb.addEventListener("change", () => { q.vc = cb.checked; });
+          return h("tr", null, h("td", null, cb), h("td", { title: q.name, class: "fcs-vc-name" }, q.name), h("td", { style: "text-align:right" }, q.ds.count.toLocaleString("en-US")), TAG_COLS.map((k) => h("td", null, tagIn(q, k))));
+        });
+        vcHost.append(h("p", { class: "fig-hint" }, "Tick the samples to pool and tag each with its condition. The pooled view only references each sample's events; nothing is copied. Each ticked sample contributes at most the cap below, drawn without replacement from a seeded generator, so the same seed gives the same cells."),
+          h("div", { class: "table-wrap" }, h("table", { class: "fcs-matrix" }, h("thead", null, h("tr", null, h("th", null, ""), h("th", null, "Sample"), h("th", null, "Events"), TAG_COLS.map((k) => h("th", null, k)))), h("tbody", null, rows))),
+          h("div", { class: "fcs-opts1" }, F.field("Event cap per sample", clCap2), F.field("Random seed", clSeed)),
+          h("p", { class: "fig-hint" }, "A sample with fewer events than the cap keeps all of them. After clustering, Project to all events carries cluster IDs and UMAP positions back to every event."));
+      }
+
+      // ---------- k-NN projection of the downsampled result onto every event of the pooled samples ----------
+      const projBtn = btn("Project to all events", () => projectAll(), "", "Assign every event of the clustered samples to a cluster and a UMAP position from its nearest neighbours in the downsampled subset (compensated asinh space)");
+      const projProg = h("p", { class: "fig-hint", "aria-live": "polite" });
+      let projBusy = false;
+      async function projectAll() {
+        const r = state.cl.res, CL = XK.fcsCluster, V = XK.fcsVirtual;
+        if (!r || projBusy) return;
+        const members = r.info.tubes.map((nm) => state.tubes.find((q) => q.name === nm));
+        if (members.some((q) => !q)) { errorEl.textContent = "Load every clustered sample before projecting."; return; }
+        errorEl.textContent = ""; projBusy = true; projBtn.disabled = true;
+        const out = [], K = 5;
+        try {
+          for (let si = 0; si < members.length; si++) {
+            const q = members[si], ev = popEvents(q), query = { m: matrixFor(q, r.info.names, ev), n: ev.length, d: r.info.names.length };
+            const res = await CL.run(V.projectJob(r.mat, r.cluster, r.embedding, query, { k: K }), (p) => { projProg.textContent = "Projecting " + q.name + " (" + Math.round(p * 100) + "%)"; });
+            out.push({ name: q.name, events: Int32Array.from(ev), cluster: res.cluster, embedding: res.embedding, confidence: res.confidence });
+          }
+          r.proj = { k: K, tubes: out };
+          projProg.textContent = "Projected " + out.reduce((a, o) => a + o.events.length, 0).toLocaleString("en-US") + " events.";
+        } catch (e) { projProg.textContent = ""; errorEl.textContent = "Projection failed: " + e.message; }
+        projBusy = false; projBtn.disabled = false; renderCluster();
+      }
+      function projectionCard(r) {
+        const card = h("div", { class: "card fcs-proj-card" }, h("h3", null, "Cluster membership of all events"));
+        if (!r.proj) { card.append(h("p", { class: "fig-hint" }, "The clusters were found on " + r.info.n.toLocaleString("en-US") + " of " + r.info.total.toLocaleString("en-US") + " events. Project to all events places the rest by their nearest neighbours.")); return card; }
+        const names = r.proj.tubes.map((o) => o.name), K = r.kUsed;
+        const cnt = r.proj.tubes.map((o) => { const a = new Array(K).fill(0); for (let i = 0; i < o.cluster.length; i++) a[o.cluster[i]]++; return a; });
+        const head = h("tr", null, h("th", null, "Cluster"), names.map((nm) => h("th", { title: nm }, nm)));
+        const body = []; for (let c = 0; c < K; c++) body.push(h("tr", null, h("td", null, "C" + (c + 1)), cnt.map((a, si) => h("td", { style: "text-align:right;font-variant-numeric:tabular-nums" }, a[c].toLocaleString("en-US") + " (" + (100 * a[c] / Math.max(1, r.proj.tubes[si].events.length)).toFixed(1) + "%)"))));
+        card.append(h("div", { class: "table-wrap" }, h("table", { class: "fcs-matrix" }, h("thead", null, head), h("tbody", null, body))),
+          h("p", { class: "fig-hint" }, "Scope: each event takes the majority cluster of its " + r.proj.k + " nearest neighbours among the clustered subset (Euclidean distance in the same compensated asinh space). Events far from every clustered event are still assigned; this is a label transfer, not a re-clustering."),
+          h("p", { class: "tally-actions" }, btn("Download CSV", () => {
+            const lines = ["sample,event_index,cluster,umap1,umap2,neighbour_agreement"];
+            r.proj.tubes.forEach((o) => { for (let i = 0; i < o.events.length; i++) lines.push([JSON.stringify(o.name), o.events[i], "C" + (o.cluster[i] + 1), o.embedding[2 * i].toFixed(4), o.embedding[2 * i + 1].toFixed(4), o.confidence[i].toFixed(2)].join(",")); });
+            XK.data.download("fcs-projected-events.csv", lines.join("\n"), "text/csv;charset=utf-8");
+          }, "", "Every projected event with its cluster and UMAP coordinates")));
+        return card;
+      }
       const clPane = h("div", null, h("h3", null, "Dimensionality & Clustering"),
         h("p", { class: "fig-hint" }, "SOM metaclustering or kNN community detection, plus a 2D UMAP of asinh-transformed fluorescence channels, for the population selected in the gating path."),
-        F.field("Events from", clScope), F.field("Event cap (even subsample)", clCap), F.field("Clustering method", clMethod), clKField, clResField, h("p", { class: "fig-hint" }, "Channels"), clChanBox, clFlatEl,
-        h("p", { class: "tally-actions" }, runBtn, stopBtn), clProg, F.field("Colour UMAP by", clColour), hullBox, trBox,
+        F.field("Events from", clScope), vcHost, F.field("Event cap (even subsample)", clCap), F.field("Clustering method", clMethod), clKField, clResField, h("p", { class: "fig-hint" }, "Channels"), clChanBox, clFlatEl,
+        h("p", { class: "tally-actions" }, runBtn, stopBtn, projBtn), clProg, projProg, F.field("Colour UMAP by", clColour), hullBox, trBox,
         h("details", { class: "fig-hint fcs-scope", open: window.innerWidth >= 640 ? "open" : null }, h("summary", null, XK.ui.glyph("info", 14), h("span", null, "Scope and limits")),
           h("span", { class: "fcs-scope-text" }, "Scope: a 10 \u00d7 10 SOM with Ward metaclustering, or Leiden or Louvain communities of a shared-neighbour kNN graph (15 neighbours; our own implementations of both algorithms, so no fixed k is needed but the resolution setting still decides how finely it splits), and a UMAP of an even subsample (default 10,000 events), computed in this browser. Phenotype labels call a marker + or \u2212 from the cluster median against an Otsu threshold and leave out markers without two separated populations. UMAP shows neighbourhood structure only: distances between islands and island sizes are not quantitative, and the layout changes with the subsample. Clusters depend on k and the channels chosen, so treat them as a screening step, not a final phenotype call. Use it on compensated data.")));
       function clusterSvg() {
@@ -3412,6 +3495,7 @@
         const CL = XK.fcsCluster, sc = CL.scaleColumns(r.summary.medians), tpt = r.traj ? clusterPseudotime(r) : null;
         clHost.appendChild(clusterHeatCard(r));
         clHost.appendChild(abundanceCard(r));
+        clHost.appendChild(projectionCard(r));
         clHost.appendChild(h("h3", null, "Cluster \u00d7 marker median expression"));
         clHost.appendChild(h("p", { class: "fig-hint" }, "Median asinh-transformed value per " + (r.info.method !== "som" ? "community" : "SOM metacluster") + ", shaded per marker from lowest (light) to highest (dark) cluster. Channels: " + r.info.names.join(", ") + "."));
         const cell = (v, raw) => h("td", { style: "font-variant-numeric:tabular-nums;text-align:right;background:hsl(215,70%," + Math.round(96 - 56 * v) + "%);color:" + (v > 0.55 ? "#fff" : "#111") }, isFinite(raw) ? (+raw.toFixed(2)).toString() : "\u2013");
@@ -4549,7 +4633,8 @@
         });
         return {
           meta: { software: "Xook " + (XK.version || ""), note: "Settings only; no events are stored. Load the same .fcs files, then load this session." },
-          samples: state.tubes.map((q) => ({ name: q.name, role: q.role, stain: q.stain >= 0 && q.ds.channels[q.stain] ? q.ds.channels[q.stain].name : null, group: q.group || "", batch: q.batch || "", ref: !!q.ref })),
+          samples: state.tubes.map((q) => ({ name: q.name, role: q.role, stain: q.stain >= 0 && q.ds.channels[q.stain] ? q.ds.channels[q.stain].name : null, group: q.group || "", batch: q.batch || "", ref: !!q.ref, tags: Object.assign({}, q.tags || {}), vc: !!q.vc })),
+          virtual: { on: state.cl.scope === "virtual", cap: state.cl.vcap, seed: state.cl.seed },
           align: { enabled: state.align.enabled, method: state.align.method, nq: state.align.nq },
           gates, activeGate: state.activeGate,
           axes: { kind: state.kind, cof: state.cof, globalCof: state.globalCof },
@@ -4572,8 +4657,9 @@
         se.samples.forEach((sm) => {
           const q = state.tubes.find((o) => o.name === sm.name);
           if (!q) return;
-          matched++; q.role = sm.role; q.stain = sm.stain ? chanIndex(q.ds, sm.stain) : -1; q.group = sm.group || ""; q.batch = sm.batch || ""; q.ref = !!sm.ref;
+          matched++; q.role = sm.role; q.stain = sm.stain ? chanIndex(q.ds, sm.stain) : -1; q.group = sm.group || ""; q.batch = sm.batch || ""; q.ref = !!sm.ref; q.tags = Object.assign({}, sm.tags || {}); q.vc = !!sm.vc;
         });
+        if (se.virtual) { state.cl.vcap = se.virtual.cap; state.cl.seed = se.virtual.seed; if (se.virtual.on) state.cl.scope = "virtual"; clScope.value = state.cl.scope; clCap2.value = String(state.cl.vcap); clSeed.value = String(state.cl.seed); renderVirtual(); }
         if (se.samples.length && matched < se.samples.length) notes.push((se.samples.length - matched) + " saved sample" + (se.samples.length - matched === 1 ? "" : "s") + " not loaded (" + se.samples.filter((sm) => !state.tubes.some((o) => o.name === sm.name)).map((sm) => sm.name).join(", ") + ")");
         const m = t0 ? G.mapTemplate(se.gates, t0.ds.channels) : { gates: se.gates, missing: [], renamed: 0 };
         const idOf = new Map(state.tubes.map((q) => [q.name, q.id]));
@@ -4621,7 +4707,7 @@
         r.readAsText(f); sesFile.value = "";
       });
       // ---------- .xookflow: the whole analysis in one gzip-compressed JSON file ----------
-      const CL_KEYS = ["method", "resolution", "k", "cap", "colour", "chans", "heatMode", "heatPal", "daRef"];
+      const CL_KEYS = ["scope", "vcap", "seed", "method", "resolution", "k", "cap", "colour", "chans", "heatMode", "heatPal", "daRef"];
       const evBox = F.checkbox("Include the events (larger file)", true, () => {});
       evBox.querySelector("input").setAttribute("data-no-remember", "1");
       async function saveFlow() {
@@ -4634,6 +4720,7 @@
           else events = state.tubes.map((q) => ({ name: q.name, role: q.role, ds: q.ds }));
         }
         const cl = state.cl, res = cl.res ? Object.assign({}, cl.res) : null;
+        if (res) delete res.proj;
         const clusterOut = { settings: {}, res };
         CL_KEYS.forEach((k) => { if (cl[k] !== undefined) clusterOut.settings[k] = cl[k]; });
         statusEl.textContent = "Packing the session\u2026";
@@ -4663,7 +4750,7 @@
         applySession(fl.session);
         const c = state.cl;
         if (fl.cluster && fl.cluster.settings) CL_KEYS.forEach((k) => { if (fl.cluster.settings[k] !== undefined) c[k] = fl.cluster.settings[k]; });
-        clMethod.value = c.method; clRes.value = String(c.resolution); clK.value = String(c.k); clCap.value = String(c.cap); syncMethod(); fillCluster();
+        clMethod.value = c.method; clRes.value = String(c.resolution); clK.value = String(c.k); clCap.value = String(c.cap); clScope.value = c.scope || "active"; clCap2.value = String(c.vcap || 5000); clSeed.value = String(c.seed == null ? 42 : c.seed); syncMethod(); fillCluster();
         if (fl.cluster && fl.cluster.res) {
           if (clusterOk(fl.cluster.res) && fl.cluster.res.info.tubes.every((nm) => state.tubes.some((q) => q.name === nm))) {
             c.res = fl.cluster.res; setColourOptions(); clColour.value = c.colour; fillHull(); fillTraj(); notes.push("clustering result restored");
@@ -4738,6 +4825,14 @@
         h("div", { class: "fcs-vgroup", role: "group", "aria-label": "View enhancements" }, marginBtn), vsep(),
         h("div", { class: "fcs-vgroup fcs-vgroup-r", role: "group", "aria-label": "History and view" }, undoBtn, redoBtn, resetMenu, axesMenu, hintTip));
       const plotHead = h("div", { class: "fcs-plotbar fcs-loaded-only" }, gateBar, viewBar);
+      // Pin Plot: off by default so the plot scrolls with the page; on keeps it docked while the tables below scroll.
+      const plotStick = h("div", { class: "fcs-sticky" });
+      const pinBtn = h("button", { type: "button", class: "btn fcs-pinplot", "aria-pressed": "false", title: "Pin Plot: keep the plot in view while scrolling (off by default)" });
+      const pinIc = sv("svg", { viewBox: "0 0 16 16", width: 14, height: 14, fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" });
+      pinIc.appendChild(sv("path", { d: "M6 2h4l-.5 4 2 2.5H4.5L6.5 6zM8 8.5V14" }));
+      pinBtn.appendChild(pinIc); pinBtn.appendChild(document.createTextNode(" Pin Plot"));
+      pinBtn.addEventListener("click", () => { const on = !plotStick.classList.contains("is-pinned"); plotStick.classList.toggle("is-pinned", on); pinBtn.classList.toggle("is-on", on); pinBtn.setAttribute("aria-pressed", String(on)); });
+      viewBar.lastChild.appendChild(pinBtn);
       // ---------- unified axis pills: [ Y | channel | scale ] swap [ X | channel | scale ] ----------
       const axisField = (tag, chan, kind) => h("div", { class: "fcs-axis fcs-axis-" + tag.toLowerCase() }, h("span", { class: "fcs-axis-tag" }, tag), chan, kind);
       xSel.setAttribute("aria-label", "X channel"); ySel.setAttribute("aria-label", "Y channel"); xKind.setAttribute("aria-label", "X scale"); yKind.setAttribute("aria-label", "Y scale");
@@ -4935,7 +5030,7 @@
       const wrap = F.frame(analyzeBox, {
         controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, previewCard, panes.models, panes.fit, panes.cluster, panes.studio, quickActions, supportStrip(true))],
         // The batch tables, exports and the methodology accordions sit in the right column under the plot, so a tall left panel never leaves a gap beside them.
-        stage: [integrityEl, stripWrap, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox,
+        stage: [integrityEl, stripWrap, errorEl, (plotStick.append(plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), plotStick), sparkHost, qcHost, helpBox,
           h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, supportStrip(false), fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how, refsBox)],
       });
       wrap.classList.add("fcs-wrap");
