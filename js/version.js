@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.49.0";
+  root.XK.version = "7.50.0";
   root.XK.updates = [
+    {
+      "version": "7.50.0",
+      "date": "2026-12-31",
+      "title": "FCS flow cytometry analyzer",
+      "text": "now runs UMAP, SOM, community detection and projection in a background worker with a compact progress pill (task, percent, elapsed time…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.49.0",
       "date": "2026-12-31",
@@ -53,14 +60,7 @@
       "title": "Agarose gel simulator",
       "text": "has a brighter dark-gel canvas (labels pass 4.5:1 contrast), a WT / Het / KO genotyping preset, Rapid, Standard and High-Res run pills with…",
       "href": "#/gel-sim"
-    },
-    {
-      "version": "7.44.1",
-      "date": "2026-12-30",
-      "title": "Transformation efficiency presets",
-      "text": "now show three realistic pills per volume (250 µL, 500 µL, 1 mL for recovery; 50, 100, 200 µL for plated), no longer clip the unit and sit…",
-      "href": "#/transformation-efficiency"
     }
   ];
-  root.XK.recentTools = ["stdcurve","qpcr-plate","fcs-viewer","enzyme-kinetics","doseresponse","solution-dilution"];
+  root.XK.recentTools = ["fcs-viewer","stdcurve","qpcr-plate","enzyme-kinetics","doseresponse"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

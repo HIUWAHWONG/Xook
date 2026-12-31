@@ -38,7 +38,7 @@
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Flow & Single-Cell",
-    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
+    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "taskqueue", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
@@ -3035,7 +3035,7 @@
       const clProg = h("p", { class: "hint", role: "status" });
       const clHost = h("div", { class: "card fcs-cl-res" });
       clHost.hidden = true;
-      let clJob = null;
+      let clHandle = null;
       function fillCluster() {
         const t = activeTube();
         clChanBox.textContent = "";
@@ -3077,65 +3077,70 @@
         const pool = virt ? state.tubes.filter((q) => q.vc) : clScope.value === "all" ? state.tubes : [t0];
         if (virt && pool.length < 2) { errorEl.textContent = "Tick at least two FCS samples in the virtual concatenation table."; return; }
         const used = pool.filter((q) => names.every((n) => chanIndex(q.ds, n) >= 0));
-        const per = used.map((q) => popEvents(q));
-        const total = per.reduce((a, r) => a + r.length, 0);
-        if (total < 50) { errorEl.textContent = "Fewer than 50 events in the selected population."; return; }
-        const rows = [], sampleOf = [];
-        if (virt) {
-          // Equal cap per sample from a seeded draw; the event buffers stay where they are.
-          XK.fcsVirtual.stratifiedSample(per, c.vcap, c.seed).forEach((pick, si) => { pick.forEach((e) => { rows.push(e); sampleOf.push(si); }); });
-        } else {
-          per.forEach((idx, si) => {
-            const quota = Math.max(1, Math.min(idx.length, Math.round(c.cap * idx.length / total)));
-            CL.subsample(idx.length, quota).forEach((k) => { rows.push(idx[k]); sampleOf.push(si); });
-          });
-        }
-        const n = rows.length, d = names.length, m = new Float32Array(n * d);
-        used.forEach((q, si) => {
-          const part = []; for (let i = 0; i < n; i++) if (sampleOf[i] === si) part.push(rows[i]);
-          const sub = matrixFor(q, names, part);
-          let at = 0; for (let i = 0; i < n; i++) if (sampleOf[i] === si) { for (let j = 0; j < d; j++) m[i * d + j] = sub[at * d + j]; at++; }
-        });
-        const mat = { m, n, d }, kk = c.k, knn = c.method !== "som";
-        c.busy = true; runBtn.disabled = true; stopBtn.hidden = false;
-        const info = { names, short: names.map((nm) => { const ch = chanOf(nm); return (ch && (ch.stain || ch.name)) || nm; }), tubes: used.map((q) => q.name), n, total, k: kk, method: c.method, resolution: c.resolution, comp: state.comp && used.every((q) => columnsOf(q).applied), gateId: state.activeGate, pop: state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "all events", cof: names.map((nm) => cofOf(chanOf(nm))), virtual: virt ? { cap: c.vcap, seed: c.seed, members: used.map((q) => q.name), tags: used.map((q) => Object.assign({}, q.tags || {}, q.group ? { Group: q.group } : {})) } : null };
-        const runUmap = (from, span) => {
-          const um = CL.umapJob(mat, { neighbors: 15, minDist: 0.1, seed: 42 });
-          clJob = um;
-          return CL.run(um, (p, l) => { clProg.textContent = l + " (" + Math.round((from + p * span) * 100) + "%)"; });
-        };
-        let chain;
-        if (knn) {
-          chain = runUmap(0, 0.9).then((u) => new Promise((resolve) => {
-            clProg.textContent = "Finding communities (92%)";
-            setTimeout(() => {
-              const cc = CL.communityCluster(u.knnIdx, n, u.neighbors, { resolution: c.resolution, seed: 7, method: c.method === "leiden" ? "leiden" : "louvain" });
-              resolve({ cluster: cc.cluster, kUsed: cc.k, u, extra: { modularity: cc.modularity } });
-            }, 0);
-          }));
-        } else {
-          const so = CL.somJob(mat, { xdim: 10, ydim: 10, rlen: 10, seed: 1 });
-          clJob = so;
-          chain = CL.run(so, (p, l) => { clProg.textContent = l + " (" + Math.round(p * 50) + "%)"; })
-            .then((som) => {
-              const nodeCl = CL.metacluster(som, kk), cluster = new Int32Array(n);
-              for (let i = 0; i < n; i++) cluster[i] = nodeCl[som.assign[i]];
-              return runUmap(0.5, 0.5).then((u) => ({ cluster, kUsed: Math.max.apply(null, Array.from(cluster)) + 1, u, extra: {} }));
+        // Upstream steps (population, sampling, asinh matrix, UMAP) are cached under a key made of everything they depend on, so
+        // changing only the clustering method, resolution or colouring reuses them.
+        const mkey = JSON.stringify([names, names.map((nm) => cofOf(chanOf(nm))), used.map((q) => [q.name, q.ds.count]), virt ? [c.vcap, c.seed] : [clScope.value, c.cap], state.activeGate, state.gates, state.comp, state.compSource, state.custom, state.unmix.enabled, state.unmixKey, state.align.enabled, state.align.key]);
+        let prep = c.cache && c.cache.key === mkey ? c.cache : null, reused = !!prep;
+        if (!prep) {
+          const per = used.map((q) => popEvents(q));
+          const total = per.reduce((a, r) => a + r.length, 0);
+          if (total < 50) { errorEl.textContent = "Fewer than 50 events in the selected population."; return; }
+          const rows = [], sampleOf = [];
+          if (virt) {
+            // Equal cap per sample from a seeded draw; the event buffers stay where they are.
+            XK.fcsVirtual.stratifiedSample(per, c.vcap, c.seed).forEach((pick, si) => { pick.forEach((e) => { rows.push(e); sampleOf.push(si); }); });
+          } else {
+            per.forEach((idx, si) => {
+              const quota = Math.max(1, Math.min(idx.length, Math.round(c.cap * idx.length / total)));
+              CL.subsample(idx.length, quota).forEach((k) => { rows.push(idx[k]); sampleOf.push(si); });
             });
+          }
+          const n = rows.length, d = names.length, m = new Float32Array(n * d);
+          used.forEach((q, si) => {
+            const part = []; for (let i = 0; i < n; i++) if (sampleOf[i] === si) part.push(rows[i]);
+            const sub = matrixFor(q, names, part);
+            let at = 0; for (let i = 0; i < n; i++) if (sampleOf[i] === si) { for (let j = 0; j < d; j++) m[i * d + j] = sub[at * d + j]; at++; }
+          });
+          prep = c.cache = { key: mkey, mat: { m, n, d }, rows, sampleOf, total, comp: state.comp && used.every((q) => columnsOf(q).applied), som: null, umap: null };
         }
-        chain
-          .then(({ cluster, kUsed, u, extra }) => {
-            const summary = CL.summarize(mat, cluster, kUsed, Int32Array.from(sampleOf), used.length);
-            const thr = CL.markerThresholds(mat), pheno = CL.phenotypeLabels(summary.medians, thr, info.short);
-            c.res = Object.assign({ info, mat, cluster, kUsed, summary, thr, pheno, embedding: u.embedding, sampleOf: Int32Array.from(sampleOf), rows, traj: null }, extra);
-            clProg.textContent = "Done: " + n.toLocaleString("en-US") + " events, " + kUsed + " clusters.";
-            setColourOptions();
-            clColour.value = c.colour;
-            fillHull();
-            fillTraj();
-          })
+        const { mat, rows, sampleOf, total } = prep, n = mat.n, kk = c.k, knn = c.method !== "som";
+        c.busy = true; runBtn.disabled = true; stopBtn.hidden = false;
+        const info = { names, short: names.map((nm) => { const ch = chanOf(nm); return (ch && (ch.stain || ch.name)) || nm; }), tubes: used.map((q) => q.name), n, total, k: kk, method: c.method, resolution: c.resolution, comp: prep.comp, gateId: state.activeGate, pop: state.activeGate ? (state.gates.find((q) => q.id === state.activeGate) || {}).name : "all events", cof: names.map((nm) => cofOf(chanOf(nm))), virtual: virt ? { cap: c.vcap, seed: c.seed, members: used.map((q) => q.name), tags: used.map((q) => Object.assign({}, q.tags || {}, q.group ? { Group: q.group } : {})) } : null };
+        // One queued task in the background worker (or the main-thread runner when no worker can start).
+        const task = (name, type, payload, main) => { clHandle = XK.tasks.submit({ name, type, payload, main, onProgress: (p, l) => { clProg.textContent = (l || name) + " (" + Math.round(p * 100) + "%)"; } }); return clHandle.promise; };
+        const slice = (job) => (onP, isC) => CL.run(job, (p, l) => { if (isC()) job.cancelled = true; onP(p, l); });
+        const getUmap = () => {
+          if (prep.umap) return Promise.resolve(prep.umap);
+          const opts = { neighbors: 15, minDist: 0.1, seed: 42 };
+          return task("UMAP", "umap", { mat, opts }, slice(CL.umapJob(mat, opts))).then((u) => (prep.umap = u));
+        };
+        (async () => {
+          let cluster, kUsed, extra = {}, u;
+          if (knn) {
+            u = await getUmap();
+            const opts = { resolution: c.resolution, seed: 7, method: c.method === "leiden" ? "leiden" : "louvain" };
+            const cc = await task("Communities", "communities", { knnIdx: u.knnIdx, n, k: u.neighbors, opts }, () => Promise.resolve(CL.communityCluster(u.knnIdx, n, u.neighbors, opts)));
+            cluster = cc.cluster; kUsed = cc.k; extra = { modularity: cc.modularity };
+          } else {
+            const somOpts = { xdim: 10, ydim: 10, rlen: 10, seed: 1 };
+            const som = prep.som || (prep.som = await task("SOM", "som", { mat, opts: somOpts }, slice(CL.somJob(mat, somOpts))));
+            const nodeCl = CL.metacluster(som, kk);
+            cluster = new Int32Array(n);
+            for (let i = 0; i < n; i++) cluster[i] = nodeCl[som.assign[i]];
+            kUsed = Math.max.apply(null, Array.from(cluster)) + 1;
+            u = await getUmap();
+          }
+          const summary = CL.summarize(mat, cluster, kUsed, Int32Array.from(sampleOf), used.length);
+          const thr = CL.markerThresholds(mat), pheno = CL.phenotypeLabels(summary.medians, thr, info.short);
+          c.res = Object.assign({ info, mat, cluster, kUsed, summary, thr, pheno, embedding: u.embedding, sampleOf: Int32Array.from(sampleOf), rows, traj: null }, extra);
+          clProg.textContent = "Done: " + n.toLocaleString("en-US") + " events, " + kUsed + " clusters." + (reused ? " (upstream steps reused)" : "");
+          setColourOptions();
+          clColour.value = c.colour;
+          fillHull();
+          fillTraj();
+        })()
           .catch((e) => { clProg.textContent = ""; if (!/Cancelled/.test(e.message)) errorEl.textContent = "Clustering failed: " + e.message; })
-          .then(() => { c.busy = false; runBtn.disabled = false; stopBtn.hidden = true; clJob = null; draw(); renderCluster(); });
+          .then(() => { c.busy = false; runBtn.disabled = false; stopBtn.hidden = true; clHandle = null; draw(); renderCluster(); });
       }
       function setColourOptions() {
         const r = state.cl.res, c = state.cl;
@@ -3147,7 +3152,7 @@
       }
       const runBtn = btn("Run SOM + UMAP", () => runCluster(), "btn-primary", "Cluster the events (a 10 \u00d7 10 self-organizing map, or communities of the kNN graph), then embed them in 2D with UMAP; runs in short slices so the page stays usable");
       syncMethod();
-      const stopBtn = btn("Cancel", () => { if (clJob) clJob.cancelled = true; });
+      const stopBtn = btn("Cancel", () => { if (clHandle) clHandle.cancel(); });
       stopBtn.hidden = true;
       const hullCl = sel("0", [{ value: "0", label: "C1" }], () => {});
       const hullX = sel("", [], () => {}), hullY = sel("", [], () => {});
@@ -3252,7 +3257,7 @@
       // ---------- k-NN projection of the downsampled result onto every event of the pooled samples ----------
       const projBtn = btn("Project to all events", () => projectAll(), "", "Assign every event of the clustered samples to a cluster and a UMAP position from its nearest neighbours in the downsampled subset (compensated asinh space)");
       const projProg = h("p", { class: "fig-hint", "aria-live": "polite" });
-      let projBusy = false;
+      let projBusy = false, projHandle = null;
       async function projectAll() {
         const r = state.cl.res, CL = XK.fcsCluster, V = XK.fcsVirtual;
         if (!r || projBusy) return;
@@ -3263,12 +3268,15 @@
         try {
           for (let si = 0; si < members.length; si++) {
             const q = members[si], ev = popEvents(q), query = { m: matrixFor(q, r.info.names, ev), n: ev.length, d: r.info.names.length };
-            const res = await CL.run(V.projectJob(r.mat, r.cluster, r.embedding, query, { k: K }), (p) => { projProg.textContent = "Projecting " + q.name + " (" + Math.round(p * 100) + "%)"; });
+            const popts = { k: K };
+            projHandle = XK.tasks.submit({ name: "Projecting " + q.name, type: "project", payload: { ref: r.mat, cluster: r.cluster, embedding: r.embedding, query, opts: popts }, onProgress: (p) => { projProg.textContent = "Projecting " + q.name + " (" + Math.round(p * 100) + "%)"; },
+              main: (onP, isC) => { const job = V.projectJob(r.mat, r.cluster, r.embedding, query, popts); return CL.run(job, (p, l) => { if (isC()) job.cancelled = true; onP(p, l); }); } });
+            const res = await projHandle.promise;
             out.push({ name: q.name, events: Int32Array.from(ev), cluster: res.cluster, embedding: res.embedding, confidence: res.confidence });
           }
           r.proj = { k: K, tubes: out };
           projProg.textContent = "Projected " + out.reduce((a, o) => a + o.events.length, 0).toLocaleString("en-US") + " events.";
-        } catch (e) { projProg.textContent = ""; errorEl.textContent = "Projection failed: " + e.message; }
+        } catch (e) { projProg.textContent = ""; if (!/Cancelled/.test(e.message)) errorEl.textContent = "Projection failed: " + e.message; }
         projBusy = false; projBtn.disabled = false; renderCluster();
       }
       function projectionCard(r) {
@@ -5030,6 +5038,7 @@
       const analyzeBox = h("div", { class: "fcs-analyze" });
       root.appendChild(modeBar);
       root.appendChild(analyzeBox);
+      analyzeBox.appendChild(XK.tasks.pillEl());
       analyzeBox.appendChild(tabBar);
       const wrap = F.frame(analyzeBox, {
         controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, previewCard, panes.models, panes.fit, panes.cluster, panes.studio, quickActions, supportStrip(true))],
