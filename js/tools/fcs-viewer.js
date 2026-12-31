@@ -38,7 +38,7 @@
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Flow & Single-Cell",
-    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "taskqueue", "fcsexplorer", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
+    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "taskqueue", "fcsexplorer", "fcscompare", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
@@ -3465,7 +3465,7 @@
         const gOf = (nm, i) => (tubes[i] && tubes[i].group) || PD.groupNameOf(nm);
         const body = h("div", { class: "fcs-da-body" });
         const inputs = h("div", { class: "fcs-da-groups" }, r.info.tubes.map((nm, i) => {
-          const inp = F.textInput((tubes[i] && tubes[i].group) || "", gOf(nm, i), () => { if (tubes[i]) tubes[i].group = inp.value.trim(); build(); });
+          const inp = F.textInput((tubes[i] && tubes[i].group) || "", gOf(nm, i), () => { if (tubes[i]) tubes[i].group = inp.value.trim(); build(); if (state.cl.cmpRefresh) state.cl.cmpRefresh(); });
           inp.setAttribute("aria-label", "Group of " + nm);
           return h("label", { class: "fcs-da-g" }, h("span", null, nm), inp);
         }));
@@ -3503,6 +3503,8 @@
         onSelect: () => { draw(); renderCluster(); },
         onChange: () => { const r = state.cl.res; if (state.cl.colour === "pseudotime" && !r.traj) state.cl.colour = "cluster"; setColourOptions(); clColour.value = state.cl.colour; fillHull(); fillTraj(); draw(); renderCluster(); },
         onError: (m) => { errorEl.textContent = m; },
+        runKnn: (mat, k) => XK.tasks.submit({ name: "Neighbours", type: "knn", payload: { mat, k },
+          main: (onP, isC) => { const job = XK.fcsVirtual.knnJob(mat, k); return XK.fcsCluster.run(job, (p, l) => { if (isC()) job.cancelled = true; onP(p, l); }); } }).promise,
       };
       function renderCluster() {
         clHost.textContent = "";
@@ -3511,6 +3513,7 @@
         if (!on) return;
         const CL = XK.fcsCluster, sc = CL.scaleColumns(r.summary.medians), tpt = r.traj ? clusterPseudotime(r) : null;
         XK.fcsExplorer.mount(clHost, explorerCtx).refresh();
+        XK.fcsCompare.mount(clHost, explorerCtx).refresh();
         clHost.appendChild(clusterHeatCard(r));
         clHost.appendChild(abundanceCard(r));
         clHost.appendChild(projectionCard(r));

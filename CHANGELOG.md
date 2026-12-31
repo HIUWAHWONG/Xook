@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.52.0 (2026-12-31)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) can now compare conditions in a shared embedding: a local neighbourhood abundance overlay, a volcano plot of cluster frequency or marker intensity with Welch or Mann-Whitney tests across replicates, Benjamini-Hochberg FDR and draggable thresholds, split violin and box plots with per-sample medians, and SVG and CSV export.
+
 ## 7.51.0 (2026-12-31)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) gains a Cluster Explorer: linked embedding, cluster-by-marker heatmap (consensus or per-parameter scale, hierarchical rows), marker profile with IQR ribbons and abundance by sample or group, click or lasso brushing, Boolean-OR cluster merging, custom names and marker enrichment (MEM) labels such as CD8+7 CD45RA+5.
