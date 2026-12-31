@@ -974,10 +974,12 @@
   }
 
   /** The standard two-column frame: controls on the left, figure on the right. */
-  function frame(root, { controls, stage, below }) {
+  function frame(root, { controls, stage, below, sample }) {
+    // `sample` ({ id, load, clear, tip }) adds the shared "Try Sample Data" bar above the figure (js/lib/sample-loader.js).
+    const sampleBar = sample && XK.sampleLoader ? XK.sampleLoader.bar(sample) : null;
     const wrap = h("div", { class: "fig-wrap" },
       h("div", { class: "fig-side" }, controls),
-      h("div", { class: "fig-main" }, stage));
+      h("div", { class: "fig-main" }, sampleBar, stage));
     root.appendChild(wrap);
     if (below) root.appendChild(below);
     attachJumpPill(wrap);

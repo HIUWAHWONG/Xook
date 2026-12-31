@@ -1,8 +1,12 @@
 # Changelog
 
-## 7.49.0 (2026-12-31)
+## 7.50.0 (2026-12-31)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) now runs UMAP, SOM, community detection and projection in a background worker with a compact progress pill (task, percent, elapsed time, Cancel), and reuses the sampled matrix and UMAP when you change only the clustering method or resolution.
+
+## 7.49.0 (2026-12-31)
+
+- [Standard curve](#/stdcurve), [qPCR plate analyzer](#/qpcr-plate), [FCS flow analyzer](#/fcs-viewer), [Enzyme kinetics](#/enzyme-kinetics), [Dose-response](#/doseresponse) and the other analysis and parser tools now share one &ldquo;Try Sample Data&rdquo; bar with a Clear button and a one-line tip on reading and exporting the result.
 
 ## 7.48.0 (2026-12-31)
 

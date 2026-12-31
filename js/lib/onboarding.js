@@ -38,7 +38,7 @@
       href: "#/crispr-edit?try=1" },
   ];
   /** Text of the buttons a tool uses to fill itself with its own worked example. */
-  const SAMPLE_BUTTON = /^load (worked example|example data|demo)/i;
+  const SAMPLE_BUTTON = /^(load (worked example|example data|demo)|try sample data)/i;
 
   /** "⌘K" on Apple platforms, "Ctrl+K" elsewhere. */
   function shortcutLabel(nav) {
