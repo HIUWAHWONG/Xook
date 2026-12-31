@@ -2481,8 +2481,51 @@
   })();
   // One delegated listener serves every element carrying the palette-trigger class.
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".palette-trigger")) palette.open(); });
-  const supportPill = h("a", { class: "support-pill", href: (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook", target: "_blank", rel: "noopener noreferrer", title: "Support Xook on Ko-fi" },
+  // The header Support pill opens a small menu (donate link or the feedback modal) instead of leaving the page at once.
+  const supportUrl = (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook";
+  const supportPill = h("button", { type: "button", class: "support-pill", "aria-haspopup": "menu", "aria-expanded": "false", title: "Support Xook" },
       h("span", { class: "sp-icon", "aria-hidden": "true", html: XK.site.supportIcon }), h("span", null, "Support", h("span", { class: "sp-long" }, " Xook")));
+  let supportMenu = null;
+  function closeSupportMenu(refocus) {
+    if (!supportMenu) return;
+    supportMenu.remove(); supportMenu = null;
+    supportPill.setAttribute("aria-expanded", "false");
+    document.removeEventListener("keydown", onSupportKey, true);
+    document.removeEventListener("pointerdown", onSupportOutside, true);
+    window.removeEventListener("resize", closeSupportMenu);
+    if (refocus) supportPill.focus();
+  }
+  function onSupportKey(e) {
+    if (e.key === "Escape") { e.stopPropagation(); closeSupportMenu(true); return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const items = Array.from(supportMenu.querySelectorAll("[role=menuitem]"));
+      const i = items.indexOf(document.activeElement);
+      e.preventDefault();
+      items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
+    }
+  }
+  function onSupportOutside(e) { if (supportMenu && !supportMenu.contains(e.target) && !supportPill.contains(e.target)) closeSupportMenu(false); }
+  function menuIcon(d) { return h("span", { class: "sm-ico", "aria-hidden": "true", html: '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>' }); }
+  function openSupportMenu() {
+    const donate = h("a", { class: "sm-item", role: "menuitem", href: supportUrl, target: "_blank", rel: "noopener noreferrer", onclick: () => closeSupportMenu(false) },
+      menuIcon('<path d="M8 13.6S2.4 10.3 2.4 6.2a2.9 2.9 0 0 1 5.6-1 2.9 2.9 0 0 1 5.6 1c0 4.1-5.6 7.4-5.6 7.4z"/>'),
+      h("span", { class: "sm-txt" }, h("strong", null, "Support Xook"), h("small", null, "Chip in on Ko-fi")));
+    const review = h("button", { type: "button", class: "sm-item", role: "menuitem",
+      onclick: () => { closeSupportMenu(false); if (XK.feedback) XK.feedback.open(); } },
+      menuIcon('<path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.2L8 11.4l-3.8 2.1.7-4.2-3.1-3 4.3-.6z"/>'),
+      h("span", { class: "sm-txt" }, h("strong", null, "Leave a review"), h("small", null, "Tell us what works or what to fix")));
+    supportMenu = h("div", { class: "support-menu", role: "menu", "aria-label": "Support Xook" }, donate, review);
+    document.body.appendChild(supportMenu);
+    const r = supportPill.getBoundingClientRect(), w = supportMenu.offsetWidth;
+    supportMenu.style.top = Math.round(r.bottom + 8) + "px";
+    supportMenu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + "px";
+    supportPill.setAttribute("aria-expanded", "true");
+    document.addEventListener("keydown", onSupportKey, true);
+    document.addEventListener("pointerdown", onSupportOutside, true);
+    window.addEventListener("resize", closeSupportMenu);
+    donate.focus();
+  }
+  supportPill.addEventListener("click", () => { if (supportMenu) closeSupportMenu(false); else openSupportMenu(); });
   const topbar = h("header", { class: "topbar" }, menuBtn, h("a", { class: "brand-name", href: "#/" }, "Xook"), paletteBtn);
 
   // Brand and All tools links always land on the home page: clear the search, close the drawer, and
