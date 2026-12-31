@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.46.2";
+  root.XK.version = "7.47.0";
   root.XK.updates = [
+    {
+      "version": "7.47.0",
+      "date": "2026-12-31",
+      "title": "FCS flow cytometry analyzer",
+      "text": "can now pool several samples as a virtual concatenation with Group, Timepoint and Donor tags, draw a seeded per-sample event cap for UMAP…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.46.2",
       "date": "2026-12-31",
@@ -53,13 +60,6 @@
       "title": "CRISPR sgRNA finder",
       "text": "shows GC% and TTTT badges per guide with an expandable Cloning Oligos drawer, the DNA / RNA converter reports stripped FASTA headers and…",
       "href": "#/crispr"
-    },
-    {
-      "version": "7.42.0",
-      "date": "2026-12-30",
-      "title": "Formula trace and trust strip",
-      "text": "put the equation, your numbers substituted into it and a DOI link (where a paper exists) in the Result card of the dilution, molarity, PCR…",
-      "href": "#/solution-dilution"
     }
   ];
   root.XK.recentTools = ["fcs-viewer"];
