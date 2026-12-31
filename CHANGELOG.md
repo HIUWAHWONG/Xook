@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.53.0 (2026-12-31)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) has a new horizontal layout: one header bar with a 2D Gating or Single-Cell Explorer switch and Compensation, Batch Stats Table and Figure Composer triggers, a sample strip with condition dots and multi-select, a gating breadcrumb with child gates and Draw Gate, and a Live Cohort Comparison card that draws one cached mini-plot per sample beside the active plot. The duplicate sample-data bar is gone (demos live in the empty state and a Demo menu), touch devices get larger targets and a wider gate-handle hit area, and phones get a read-only viewer.
+
 ## 7.52.0 (2026-12-31)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) can now compare conditions in a shared embedding: a local neighbourhood abundance overlay, a volcano plot of cluster frequency or marker intensity with Welch or Mann-Whitney tests across replicates, Benjamini-Hochberg FDR and draggable thresholds, split violin and box plots with per-sample medians, and SVG and CSV export.
