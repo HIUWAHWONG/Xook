@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.46.2 (2026-12-31)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) no longer freezes the plot over the page: it scrolls with the page in a compact 340-420px frame, and a small Pin Plot button (off by default) docks it only when you ask.
+
 ## 7.46.1 (2026-12-30)
 
 * The header Support pill now opens a small menu with Support Xook (Ko-fi) and Leave a review (the feedback form) instead of jumping straight to the donation page.
