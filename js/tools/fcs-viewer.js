@@ -38,7 +38,7 @@
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Flow & Single-Cell",
-    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "taskqueue", "fcsexplorer", "fcscompare", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
+    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "taskqueue", "fcsexplorer", "fcscompare", "fcsstats", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
@@ -2483,6 +2483,7 @@
       }
 
       function renderStats() {
+        if (bstSync) bstSync();
         statsHost.textContent = "";
         if (!state.tubes.length) { lastRows = []; return; }
         const t = activeTube();
@@ -4309,7 +4310,7 @@
       // (plot and gates share the Gate & Plot workspace).
       const WS = [["gate", "Analyze & Gate", "plot"], ["qc", "QC & Compensation", "comp"], ["models", "Models & High-Dim", "fit"], ["studio", "Figure Studio", "studio"]];
       const WS_OF = { plot: "gate", gates: "gate", comp: "qc", fit: "models", cluster: "models", studio: "studio" };
-      let shellSync = null, cohortSync = null;
+      let shellSync = null, cohortSync = null, bstSync = null;
       const tabBar = h("div", { class: "fcs-tabs fcs-wsbar fcs-loaded-only", role: "tablist", "aria-label": "Workspace" });
       const tabBtns = {};
       // Three models behind one switcher: the two fits drive state.fit.mode, High-Dim is the SOM + UMAP view.
@@ -5102,10 +5103,25 @@
       const shellHdr = h("div", { class: "fcs-hdr fcs-loaded-only" }, h("span", { class: "fcs-hdr-title" }, "FCS Workbench"), shellModePill, h("span", { class: "fcs-hdr-trigs" }, trigComp, trigStats, trigFig));
       const mobileBanner = h("p", { class: "fcs-mobile-banner fcs-loaded-only", role: "note" }, "Open on desktop or tablet for interactive gating & full analysis");
       // Batch statistics live in a resizable bottom drawer so the plot stays visible.
+      const bstHost = h("div", { class: "fcs-bst-host" });
+      const bst = XK.fcsStatsTable.mount(bstHost, {
+        h, state: state.bst = state.bst || {},
+        rows: computeRows,
+        samples: () => state.tubes.filter((q) => q.role === "sample").map((q) => ({ name: q.name, group: q.group || (q.tags && q.tags.Group) || "" })),
+        gates: () => state.gates.filter((g) => g.type !== "bool" && !g.thr).map((g) => ({ id: g.id, name: g.name })),
+        mfiLabel: () => { const c = chanOf(state.mfi); return c ? (c.label || c.name) : "the MFI channel"; },
+        focus: (name, gateId) => {
+          const i = state.tubes.findIndex((q) => q.name === name); if (i < 0) return;
+          state.active = i; state.activeGate = gateId; state.selGate = null;
+          if (WS_OF[state.tab] !== "gate") { state.tab = "plot"; applyTab(); }
+          refreshAll();
+        },
+      });
+      bstSync = () => { if (!statsDrawer.hidden) bst.refresh(); };
       const drawerClose = h("button", { type: "button", class: "btn fcs-drawer-x", "aria-label": "Close Batch Stats Table", title: "Close (Esc)" }, XK.ui.glyph("close", 14));
       const drawerGrip = h("div", { class: "fcs-drawer-grip", role: "separator", "aria-orientation": "horizontal", "aria-label": "Resize drawer", title: "Drag to resize" });
       const statsDrawer = h("aside", { class: "fcs-drawer fcs-drawer-b", hidden: "hidden", "aria-label": "Batch Stats Table" }, drawerGrip,
-        h("div", { class: "fcs-drawer-head" }, h("b", null, "Batch Stats Table"), drawerClose), h("div", { class: "fcs-drawer-body" }, statsHost));
+        h("div", { class: "fcs-drawer-head" }, h("b", null, "Batch Stats Table"), drawerClose), h("div", { class: "fcs-drawer-body" }, bstHost, h("details", { class: "fcs-bst-more" }, h("summary", null, "Per-gate detail, group tests and derived columns"), statsHost)));
       let drawerH = 0;
       function setDrawerH(px) { drawerH = Math.max(160, Math.min(px, Math.round(window.innerHeight * 0.8))); statsDrawer.style.height = drawerH + "px"; if (!statsDrawer.hidden) root.style.paddingBottom = drawerH + "px"; }
       function toggleStatsDrawer(open) {
