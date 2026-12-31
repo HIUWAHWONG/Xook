@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.48.0 (2026-12-31)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) now runs UMAP, SOM, community detection and projection in a background worker with a compact progress pill (task, percent, elapsed time, Cancel), and reuses the sampled matrix and UMAP when you change only the clustering method or resolution.
+
 ## 7.47.0 (2026-12-31)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) can now pool several samples as a virtual concatenation with Group, Timepoint and Donor tags, draw a seeded per-sample event cap for UMAP and clustering, project the clusters back onto every event by nearest neighbours, and keep the tags in saved sessions.

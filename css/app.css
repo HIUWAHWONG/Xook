@@ -4802,3 +4802,14 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
 .fcs-pinplot { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 4px 10px; font-size: 12.5px; white-space: nowrap; flex-shrink: 0; }
 .fcs-pinplot.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 @media (max-width: 899px) { .fcs-wrap .fcs-sticky.is-pinned { position: static; } }
+
+/* Background task pill: one compact status line for queued single-cell jobs. */
+.task-pill { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; box-sizing: border-box; margin: 0 0 8px; padding: 6px 10px; border: 1px solid #E5E7EB; border-radius: 999px; background: #FFFFFF; font-size: 12px; font-variant-numeric: tabular-nums; color: #334155; }
+.task-pill[hidden] { display: none; }
+.task-pill-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.task-pill-pct, .task-pill-time, .task-pill-more { flex-shrink: 0; color: #64748B; white-space: nowrap; }
+.task-pill-bar { flex: 1 1 60px; min-width: 40px; height: 4px; border-radius: 999px; background: #E5E7EB; overflow: hidden; }
+.task-pill-fill { display: block; height: 100%; width: 0; background: #2563EB; transition: width 0.2s linear; }
+.task-pill-cancel { flex-shrink: 0; min-height: 24px; padding: 0 10px; border: 1px solid #E5E7EB; border-radius: 6px; background: #FFFFFF; color: #334155; font: inherit; cursor: pointer; }
+.task-pill-cancel:hover, .task-pill-cancel:focus-visible { background: #F8FAFC; border-color: #CBD5E1; }
+@media (max-width: 480px) { .task-pill-time { display: none; } }
