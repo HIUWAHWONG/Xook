@@ -142,6 +142,14 @@
           look.el,
         ],
         stage: [stage, F.exportBar(() => stage.firstChild, "stat-test", [], { source: () => source }), errorEl, readout],
+        sample: {
+          id: "stat-test",
+          load: () => {
+            st.design = "one"; designSel.value = "one"; st.paired = false; pairedBox.checked = false; st.test = "auto"; st.post = "auto"; testSel.value = "auto"; postSel.value = "auto";
+            oneField.value = st.data = ONE_DEFAULT; store.touch(); showDesign(); draw();
+          },
+          clear: () => { oneField.value = st.data = ""; twoField.value = st.data2 = ""; store.touch(); draw(); },
+          tip: "Assumption checks pick the test; read the effect size beside P and the adjustment. Export the figure or copy Methods." },
       });
       showDesign();
 

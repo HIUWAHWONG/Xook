@@ -117,7 +117,7 @@
       function getIdx(s) { return s.split(",").map(x => parseInt(x.trim(), 10) - 1).filter(i => !isNaN(i) && i >= 1 && i < headers.length); }
       function run() {
         err.textContent = "";
-        if (!rows.length) { err.textContent = "Upload a file or click Load Demo Data first."; return; }
+        if (!rows.length) { err.textContent = "Upload a file or click Try Sample Data first."; return; }
         const i1 = getIdx(g1In.value), i2 = getIdx(g2In.value);
         if (i1.length < 2 || i2.length < 2) { err.textContent = "Need at least 2 sample columns per group."; return; }
         const lin = scSel.value === "linear", tmp = [];
@@ -339,12 +339,15 @@
       }
       root.append(h("div", { class: "tk-w" }, [
         h("div", { class: "card" }, [
-          h("div", { class: "tk-r" }, [h("button", { class: "btn", type: "button", onclick: () => { box.value = demoCSV(); scSel.value = "linear"; parse(true); run(); } }, "Load Demo Data")]),
           box.el, hint,
           h("div", { class: "tk-r" }, [h("div", { class: "field" }, [h("label", {}, "Control Cols"), g1In]), h("div", { class: "field" }, [h("label", {}, "Treat Cols"), g2In]), h("div", { class: "field" }, [h("label", {}, "Scale"), scSel])]),
           h("div", { class: "tk-r" }, [h("div", { class: "field" }, [h("label", {}, "|Log2FC| Cutoff"), fcIn]), h("div", { class: "field" }, [h("label", {}, "FDR Cutoff"), fdrIn]), h("button", { class: "btn btn-primary", type: "button", onclick: () => { parse(false); run(); } }, "Run DE Analysis")]),
           err
         ]),
+        XK.sampleLoader.bar({ id: "de-analysis",
+          load: () => { box.value = demoCSV(); scSel.value = "linear"; parse(true); run(); },
+          clear: () => { box.value = ""; err.textContent = ""; resCard.style.display = "none"; },
+          tip: "Genes pass both the |log2FC| and FDR cutoffs. This is a quick look; confirm with a count-based model. Export CSV." }),
         resCard,
         h("details", { class: "card method" }, [
           h("summary", {}, "How it's calculated, and when to use something else"),

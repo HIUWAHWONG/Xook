@@ -234,21 +234,20 @@
 
       const look = F.appearance(st.look, (v) => { st.look = v; store.touch(); update(true); }, { yLabel: "Relative expression (fold change)" });
 
-      const exampleBtn = h("button", { type: "button", class: "btn btn-primary" }, "Load example data");
-      exampleBtn.addEventListener("click", () => { input.value = C.EXAMPLE; st.refs = null; st.eff = {}; onText(); });
-      const clearBtn = h("button", { type: "button", class: "btn" }, "Clear");
-      clearBtn.addEventListener("click", () => { input.value = ""; onText(); });
 
       F.frame(root, {
         controls: [
           h("section", { class: "card fig-data" },
             h("div", { class: "fig-field" }, h("span", null, "Raw Ct table"), input.el),
             h("p", { class: "fig-hint" }, "Paste the exported results from QuantStudio, CFX Maestro or LightCycler (tab or comma separated). Columns Sample, Target and Ct (or Cq) are found by their names; a plain three-column list works too."),
-            h("p", { class: "tally-actions" }, exampleBtn, clearBtn),
             setup),
           look.el,
         ],
         stage: [stage, F.exportBar(() => svg || h("svg"), "qpcr-plate"), errorEl, qcBox, readout],
+        sample: { id: "qpcr-plate",
+          load: () => { input.value = C.EXAMPLE; st.refs = null; st.eff = {}; onText(); },
+          clear: () => { input.value = ""; onText(); },
+          tip: "Fold change is 2^(\u2212\u0394\u0394Ct) against the calibrator; error bars are a technical range. Export or copy Methods." },
       });
 
       // First load: derive the defaults from the pasted text without wiping what the store restored.

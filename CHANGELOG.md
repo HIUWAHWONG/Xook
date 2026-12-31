@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.49.0 (2026-12-31)
+
+- [Standard curve](#/stdcurve), [qPCR plate analyzer](#/qpcr-plate), [FCS flow analyzer](#/fcs-viewer), [Enzyme kinetics](#/enzyme-kinetics), [Dose-response](#/doseresponse) and the other analysis and parser tools now share one &ldquo;Try Sample Data&rdquo; bar with a Clear button and a one-line tip on reading and exporting the result.
+
 ## 7.48.0 (2026-12-31)
 
 - [Guides &amp; Tours](#/solution-dilution) adds a Guides &amp; Tours button to the top bar with a 6-step Quick Tour (search, menu, favorites, Bench Sheet, Timer) and a 4-step Advanced Workflow (Active Tubes, Bench Mode, lab-notebook copy, bottle labels). Each step spotlights its control and advances when you click it or press Next; progress is remembered on this device.

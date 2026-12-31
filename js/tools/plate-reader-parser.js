@@ -91,6 +91,13 @@
         return out;
       }
 
+      // Shared "Try Sample Data" bar at the top of the result card.
+      const sampleBar = XK.sampleLoader.bar({ id: "plate-reader-parser",
+        load: () => { example.select.value = "std"; loadExample("std"); },
+        clear: () => { excluded.clear(); raw.input.value = ""; map.input.value = ""; pendingControl = NONE; run(); },
+        tip: "Blanks are subtracted first; replicates above the CV limit are flagged. Send the values onward or copy the table." });
+      if (sampleBar && result.parentNode) result.parentNode.insertBefore(sampleBar, result);
+
       /** Replace both grids with a preset; the demo also picks its control group. */
       function loadExample(key) {
         excluded.clear();

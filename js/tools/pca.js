@@ -66,7 +66,7 @@
       function runPCA() {
         err.textContent = "";
         const raw = box.value.trim();
-        if (!raw) { err.textContent = "Upload a CSV/TSV file or click Load Demo Data first."; return; }
+        if (!raw) { err.textContent = "Upload a CSV/TSV file or click Try Sample Data first."; return; }
         const parsed = XK.dataTable.parse(raw);
         if (parsed.length < 4) { note.set(""); err.textContent = "Need header + at least 3 feature rows."; return; }
         const samples = parsed[0].slice(1).map(s => String(s).trim());
@@ -164,8 +164,7 @@
         h("div", { class: "card" }, [
           h("div", { class: "tk-r" }, [
             fileIn,
-            h("button", { class: "btn", type: "button", onclick: () => fileIn.click() }, "Upload CSV/TSV"),
-            h("button", { class: "btn", type: "button", onclick: () => { box.value = demoPcaCSV(); logSel.value = "log2"; runPCA(); } }, "Load Demo Data")
+            h("button", { class: "btn", type: "button", onclick: () => fileIn.click() }, "Upload CSV/TSV")
           ]),
           box.el,
           h("div", { class: "tk-r", style: "margin-top:.75rem" }, [
@@ -174,6 +173,9 @@
           ]),
           err
         ]),
+        XK.sampleLoader.bar({ id: "pca", load: () => { box.value = demoPcaCSV(); logSel.value = "log2"; runPCA(); },
+          clear: () => { box.value = ""; err.textContent = ""; outCard.style.display = "none"; },
+          tip: "Close samples have similar profiles; low PC1 and PC2 percentages mean the plot hides structure. Export SVG or PNG." }),
         outCard
       ]));
     }

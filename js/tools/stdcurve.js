@@ -95,8 +95,11 @@
           h("p", { class: "fig-hint" }, "One unknown per row: a name, then its reading.")),
         look.el,
       ];
+      const setTables = (standards, unknowns) => { stdField.value = st.standards = standards; unkField.value = st.unknowns = unknowns; store.touch(); draw(); };
       F.frame(root, { controls, stage: [stage, F.exportBar(() => stage.firstChild, "standard-curve",
-        [copyBtn()], { source: () => source }), errorEl, readout] });
+        [copyBtn()], { source: () => source }), errorEl, readout],
+        sample: { id: "stdcurve", load: () => setTables(DEFAULT_STANDARDS, DEFAULT_UNKNOWNS), clear: () => setTables("", ""),
+          tip: "A good curve has r\u00b2 near 1; unknowns outside the standards are flagged, not extrapolated. Export SVG, PNG or copy results." } });
 
       let lastRows = [];
       function copyBtn() {

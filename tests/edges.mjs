@@ -1110,7 +1110,7 @@ await rf.close();
   const mctx = await b.newContext({ viewport: { width: 375, height: 800 } });
   const mp = await mctx.newPage();
   await mp.goto(`${base}/heatmap-calculator.html`, { waitUntil: "networkidle" });
-  await mp.getByRole("button", { name: "Load Demo Matrix" }).click();
+  await mp.getByRole("button", { name: "Try Sample Data" }).click();
   await mp.waitForTimeout(400);
   const overflow = await mp.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 1) { console.log(`  !! datatable / the page scrolls sideways by ${overflow}px at 375px`); bad++; } else console.log("  ok datatable / no sideways overflow at 375px");

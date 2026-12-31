@@ -100,8 +100,7 @@
           { key: "S", label: "[S] (µM)", type: "number", required: true, placeholder: "10", aliases: ["substrate", "conc", "concentration", "s", "x"], example: ["5", "20"] },
           { key: "v", label: "v (µmol/min)", type: "number", required: true, placeholder: "52.3", aliases: ["rate", "velocity", "v0", "y"], example: ["52.3", "83.7"] }],
         onChange: () => { st.data = dataField.value; save(); } });
-      const sampleBtn = h("button", { type: "button", class: "btn" }, "Load sample data");
-      sampleBtn.addEventListener("click", () => { dataField.value = SAMPLE; st.data = SAMPLE; save(); });
+      const setData = (text) => { dataField.value = text; st.data = text; save(); };
       const lbCheck = h("div", null,
         h("div", { class: "fig-checks" },
           F.checkbox("Also draw the double reciprocal", st.showLB, (e) => { st.showLB = e.target.checked; save(); })),
@@ -111,7 +110,7 @@
         h("div", { class: "field" }, h("label", null, "Readings"), dataField.el),
         h("p", { class: "fig-hint" }, "Substrate concentration in the first column, initial rate in the second. " +
           "A concentration of zero is left out of the fit. Paste straight from a sheet."),
-        h("div", { class: "fig-actions" }, sampleBtn), lbCheck);
+        lbCheck);
 
       const look = F.appearance(st.look, (v) => { st.look = v; save(); }, {
         xLabel: "[S] (µM)", yLabel: "v (µmol/min)", noLegend: false,
@@ -121,7 +120,15 @@
         controls: [h("section", { class: "card" }, mode.el), simCard, dataCard, look.el],
         stage: [h("div", { class: "fig-actions chart-switch" }, chartSeg.el), stage,
           F.exportBar(() => stage.firstChild, "enzyme-kinetics", [], { source: () => source }), errorEl, readout],
+        sample: { id: "enzyme-kinetics", load: () => showData(SAMPLE), clear: () => showData(""),
+          tip: "Vmax is the plateau and Km the [S] at half of it, from a nonlinear fit with standard errors. Export the curve as SVG or PNG." },
       });
+      /** Switch to the data mode (clicking its radio runs the mode handler), then write the table. */
+      function showData(text) {
+        const r = mode.el.querySelector('input[value="fit"]');
+        if (r && !r.checked) r.click();
+        setData(text);
+      }
 
       function refresh() {
         const sim = st.mode === "simulate";

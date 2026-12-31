@@ -53,8 +53,7 @@
         onChange: (x) => { st.cutoff = x; store.touch(); draw(); } });
       const autoBtn = h("button", { type: "button", class: "btn" }, "Use Youden optimum");
       autoBtn.addEventListener("click", () => { st.cutoff = null; store.touch(); draw(); });
-      const sampleBtn = h("button", { type: "button", class: "btn" }, "Sample: biomarker (simulated)");
-      sampleBtn.addEventListener("click", () => { st.data = SAMPLE; st.sample = true; st.neg = ""; st.pos = ""; st.cutoff = null; dataField.value = SAMPLE; store.touch(); draw(); });
+      const setValues = (text, isSample) => { st.data = text; st.sample = isSample; st.neg = ""; st.pos = ""; st.cutoff = null; dataField.value = text; store.touch(); draw(); };
 
       const look = F.appearance(st.look, (v) => { st.look = v; store.touch(); draw(); }, { yLabel: "Sensitivity", xLabel: "1 \u2212 Specificity", noLegend: true });
 
@@ -88,13 +87,14 @@
           h("section", { class: "card fig-data" },
             datasetField, importNote,
             h("div", { class: "field" }, h("label", null, "Data"), dataField.el),
-            h("div", { class: "result-actions" }, sampleBtn),
             h("p", { class: "fig-hint" }, "One column per group, with the group name on the first line. Pick which column holds the controls (negatives) and which the cases (positives). The sample is simulated."),
             h("div", { class: "fig-opts" }, F.field("Control / negative", negSel), F.field("Case / positive", posSel), F.field("Direction", dirSel), F.field("Prevalence for PPV and NPV (%)", prevIn)),
             slider.el, h("div", { class: "result-actions" }, autoBtn)),
           look.el,
         ],
         stage: [stage, F.exportBar(() => stage.firstChild, "roc-curve", [], { source: () => source }), errorEl, readout],
+        sample: { id: "roc-auc", load: () => setValues(SAMPLE, true), clear: () => setValues("", false),
+          tip: "AUC 0.5 is chance, 1.0 is perfect. The marked cutoff was chosen on this data, so it is optimistic. Export as SVG or PNG." },
       });
 
       const fmt = (v, d) => (isFinite(v) ? (+v.toFixed(d === undefined ? 3 : d)).toString() : "\u2014");
