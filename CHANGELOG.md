@@ -1,8 +1,12 @@
 # Changelog
 
-## 7.48.0 (2026-12-31)
+## 7.49.0 (2026-12-31)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) now runs UMAP, SOM, community detection and projection in a background worker with a compact progress pill (task, percent, elapsed time, Cancel), and reuses the sampled matrix and UMAP when you change only the clustering method or resolution.
+
+## 7.48.0 (2026-12-31)
+
+- [Guides &amp; Tours](#/solution-dilution) adds a Guides &amp; Tours button to the top bar with a 6-step Quick Tour (search, menu, favorites, Bench Sheet, Timer) and a 4-step Advanced Workflow (Active Tubes, Bench Mode, lab-notebook copy, bottle labels). Each step spotlights its control and advances when you click it or press Next; progress is remembered on this device.
 
 ## 7.47.0 (2026-12-31)
 

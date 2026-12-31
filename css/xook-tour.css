@@ -1,0 +1,49 @@
+/* Interactive tour (js/components/xook-tour.js): spotlight ring, step card and the "Guides & Tours" menu.
+ * Flat surfaces, hairline borders, no heavy shadows. The spotlight never captures pointer events, so the highlighted
+ * control stays clickable. */
+.xt-spot { position: fixed; z-index: 2000; display: none; box-sizing: border-box; border-radius: 8px; pointer-events: none;
+  border: 1.5px solid #2563EB; box-shadow: 0 0 0 9999px rgba(15, 23, 42, .32); transition: left .15s ease, top .15s ease, width .15s ease, height .15s ease; }
+.xt-card { position: fixed; z-index: 2001; box-sizing: border-box; width: min(340px, calc(100vw - 24px)); max-width: 100%; padding: 16px 18px 14px;
+  background: #FFFFFF; color: #111827; border: 1px solid #E5E7EB; border-radius: 10px; box-shadow: 0 6px 20px rgba(15, 23, 42, .12); font-size: 13.5px; line-height: 1.5; }
+.xt-card.xt-center { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.xt-count { display: block; padding-right: 24px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #6B7280; font-variant-numeric: tabular-nums; }
+.xt-title { margin: 4px 0 6px; font-size: 16px; font-weight: 650; line-height: 1.3; color: #111827; }
+.xt-text { margin: 0 0 8px; color: #374151; }
+.xt-hint { margin: 0 0 10px; padding: 6px 10px; border-radius: 6px; background: #EFF6FF; color: #1D4ED8; font-size: 12.5px; }
+.xt-hint[hidden] { display: none; }
+.xt-close { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: #6B7280; font-size: 20px; line-height: 1; cursor: pointer; }
+.xt-close:hover { background: #F3F4F6; color: #111827; }
+.xt-dots { display: flex; gap: 5px; margin: 0 0 12px; }
+.xt-dot { width: 18px; height: 3px; border-radius: 2px; background: #E5E7EB; }
+.xt-dot.past { background: #93C5FD; }
+.xt-dot.on { background: #2563EB; }
+.xt-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.xt-btn { min-height: 36px; padding: 0 14px; border: 1px solid #D1D5DB; border-radius: 6px; background: #FFFFFF; color: #111827; font: inherit; font-weight: 550; cursor: pointer; }
+.xt-btn:hover:not(:disabled) { background: #F9FAFB; }
+.xt-btn:disabled { opacity: .45; cursor: default; }
+.xt-btn.xt-primary { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
+.xt-btn.xt-primary:hover { background: #1D4ED8; }
+.xt-btn:focus-visible, .xt-close:focus-visible, .xt-item:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
+
+.tour-pill.has-new .dock-ico { color: #2563EB; }
+.xt-menu { position: fixed; z-index: 1900; box-sizing: border-box; width: 300px; max-width: calc(100vw - 16px); padding: 6px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; box-shadow: 0 6px 20px rgba(15, 23, 42, .1); }
+.xt-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; box-sizing: border-box; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: #111827; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.xt-item:hover { background: #F8FAFC; }
+.xt-item-txt { display: flex; flex-direction: column; min-width: 0; }
+.xt-item strong { font-size: 13px; font-weight: 600; }
+.xt-item small { font-size: 11.5px; color: #6B7280; }
+.xt-prog { flex-shrink: 0; padding: 2px 8px; border: 1px solid #E5E7EB; border-radius: 999px; font-size: 11px; color: #6B7280; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.xt-prog.done { border-color: #A7F3D0; color: #059669; background: #ECFDF5; }
+
+@media (max-width: 599px) {
+  .xt-card { left: 12px; right: 12px; bottom: 12px; top: auto; width: auto; transform: none; }
+  .xt-card.xt-center { left: 12px; top: auto; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .xt-spot { transition: none; } }
+@media print { .xt-spot, .xt-card, .xt-menu { display: none !important; } }
+
+/* The utility bar is tight below the sidebar breakpoint: the tour pill shows its icon only (name stays in the tooltip and aria-label). */
+@media (max-width: 1079px) {
+  .topbar .tour-pill { width: 36px; min-width: 36px; padding: 0; justify-content: center; }
+  .topbar .tour-pill .dock-label { display: none; }
+}

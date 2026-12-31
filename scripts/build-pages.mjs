@@ -101,7 +101,7 @@ const toolFiles = fs.readdirSync(rel("js/tools")).filter((f) => f.endsWith(".js"
 // Scripts and styles are requested at a URL carrying ?v=<buildId>. Without it a browser — or a
 // service worker from the previous release — can pair a freshly fetched page with a cached copy of
 // the last release's JavaScript. That half-updated state is what shipped a home page listing no tools.
-const fingerprinted = ["css/app.css", "js/app.js", ...coreScripts, ...libFiles, ...toolFiles];
+const fingerprinted = ["css/app.css", "css/xook-tour.css", "js/app.js", ...coreScripts, ...libFiles, ...toolFiles];
 const buildHash = crypto.createHash("sha256");
 for (const f of fingerprinted) if (f !== "js/tools-manifest.js") buildHash.update(fs.readFileSync(rel(f)));
 const buildId = buildHash.digest("hex").slice(0, 10);
@@ -171,6 +171,7 @@ const fingerprintHtml = (html, locale = EN) => {
     .replace(/{{UP}}/g, locale.up)
     .replace('src="js/contact.js"', `src="${locale.up}js/contact.js"`)
     .replace('href="css/app.css"', `href="${localeAsset("css/app.css", locale)}"`)
+    .replace('href="css/xook-tour.css"', `href="${localeAsset("css/xook-tour.css", locale)}"`)
     .replace('src="js/app.js"', `src="${localeAsset("js/app.js", locale)}"`);
   // Everything else the templates name sits at the root and is shared between languages.
   if (locale.up) for (const f of ROOT_REFS) out = out.split(`"${f}"`).join(`"${locale.up}${f}"`);
@@ -1152,7 +1153,7 @@ for (const locale of LOCALES) {
 }
 
 // Offline cache: the app shell plus every script; the cache name changes whenever any of them changes.
-const assets = ["./", ...Object.keys(out).filter((f) => f.endsWith(".html") && !f.startsWith("seo/")), "css/app.css", "favicon.svg", "js/recipe-scale.js", "js/workers/fcs-worker.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
+const assets = ["./", ...Object.keys(out).filter((f) => f.endsWith(".html") && !f.startsWith("seo/")), "css/app.css", "css/xook-tour.css", "favicon.svg", "js/recipe-scale.js", "js/workers/fcs-worker.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   ...coreScripts, ...libFiles.filter((f) => lazyLibFiles.has(f)), ...toolFiles, ...fs.readdirSync(rel("js")).filter((f) => f.startsWith("vendor")).flatMap((d) =>
     fs.statSync(rel("js", d)).isDirectory() ? fs.readdirSync(rel("js", d)).map((f) => `js/${d}/${f}`) : []), "js/app.js"]
   .map(assetUrl);
