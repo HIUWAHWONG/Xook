@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.47.0 (2026-12-31)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) can now pool several samples as a virtual concatenation with Group, Timepoint and Donor tags, draw a seeded per-sample event cap for UMAP and clustering, project the clusters back onto every event by nearest neighbours, and keep the tags in saved sessions.
+
 ## 7.46.2 (2026-12-31)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) no longer freezes the plot over the page: it scrolls with the page in a compact 340-420px frame, and a small Pin Plot button (off by default) docks it only when you ask.
