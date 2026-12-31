@@ -38,7 +38,7 @@
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Flow & Single-Cell",
-    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "taskqueue", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
+    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "taskqueue", "fcsexplorer", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
@@ -52,7 +52,7 @@
         tab: "plot", selGate: null, ptSize: 2, showLabels: true,
         fit: { mode: "off", chan: "", g1: "", gens: 8, p0Tube: "auto", p0: "", af: "" },
         align: { enabled: false, method: "linear", nq: 101, model: null, key: 0, note: "" },
-        negW: {}, overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: true, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { scope: "active", vcap: 5000, seed: 42, chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "leiden", resolution: 0.5, traj: { root: 0, off: {}, marks: null } },
+        negW: {}, overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: true, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { sel: new Set(), scope: "active", vcap: 5000, seed: 42, chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "leiden", resolution: 0.5, traj: { root: 0, off: {}, marks: null } },
       };
       let svgEl = null, lastRows = [], statsStamp = 0;
       const cache = new Map();   // tube id -> {key, columns}
@@ -3133,6 +3133,7 @@
           const summary = CL.summarize(mat, cluster, kUsed, Int32Array.from(sampleOf), used.length);
           const thr = CL.markerThresholds(mat), pheno = CL.phenotypeLabels(summary.medians, thr, info.short);
           c.res = Object.assign({ info, mat, cluster, kUsed, summary, thr, pheno, embedding: u.embedding, sampleOf: Int32Array.from(sampleOf), rows, traj: null }, extra);
+          c.sel.clear();
           clProg.textContent = "Done: " + n.toLocaleString("en-US") + " events, " + kUsed + " clusters." + (reused ? " (upstream steps reused)" : "");
           setColourOptions();
           clColour.value = c.colour;
@@ -3335,7 +3336,7 @@
           paths[cl].push("M" + X(e[i * 2]).toFixed(1) + " " + Y(e[i * 2 + 1]).toFixed(1) + "h0");
         }
         const dots = sv("g", { "stroke-linecap": "round", "stroke-width": state.ptSize, fill: "none", class: "fcs-umap-dots" });
-        paths.forEach((p, k) => { if (p.length) dots.appendChild(sv("path", { d: p.join(""), stroke: k === classes && graded ? "#cfcfcf" : graded ? ramp(k / (classes - 1)) : CL_PALETTE(k) })); });
+        paths.forEach((p, k) => { if (p.length) dots.appendChild(sv("path", { d: p.join(""), stroke: k === classes && graded ? "#cfcfcf" : graded ? ramp(k / (classes - 1)) : CL_PALETTE(k), "stroke-opacity": !graded && c.sel.size && !c.sel.has(k) ? 0.12 : null })); });
         g.appendChild(dots);
         if (r.traj) {
           const kn = r.traj.fit.knots, K = kn.length / 2, pts = [];
@@ -3373,7 +3374,7 @@
           for (let k = 0; k < shown; k++) {
             const lx = 14 + (k % cols) * colW, ly = H + 6 + (Math.floor(k / cols) + 1) * rowH - 4;
             lg.appendChild(sv("rect", { x: lx, y: ly - 9, width: 9, height: 9, fill: CL_PALETTE(k) }));
-            lg.appendChild(sv("text", { x: lx + 13, y: ly, "font-size": 10.5, fill: "#222" }, "C" + (k + 1) + "  " + lab(k)));
+            lg.appendChild(sv("text", { x: lx + 13, y: ly, "font-size": 10.5, fill: "#222" }, XK.fcsExplorer.clusterName(r, k) + "  " + lab(k)));
           }
           if (r.kUsed > shown) lg.appendChild(sv("text", { x: 14, y: H + 6 + rowsN * rowH + 12, "font-size": 10, fill: "#555" }, "+" + (r.kUsed - shown) + " more clusters (see the table)"));
           g.appendChild(lg);
@@ -3483,7 +3484,7 @@
           body.appendChild(h("div", { class: "table-wrap" }, h("table", { class: "fcs-matrix fcs-da-table" },
             h("thead", null, h("tr", null, h("th", null, "Cluster"), h("th", null, "Phenotype"), groups.map((g) => h("th", null, g + " % (mean \u00b1 SD, n)")), others.map((g) => h("th", null, "log\u2082 FC " + g + " / " + res.ref)), h("th", null, groups.length === 2 ? "Welch t test" : "ANOVA"), h("th", null, groups.length === 2 ? "Mann\u2013Whitney U" : "Kruskal\u2013Wallis"))),
             h("tbody", null, res.rows.map((row) => h("tr", null,
-              h("th", null, h("span", { class: "fcs-cl-dot", style: "background:" + CL_PALETTE(row.cluster) }), "C" + (row.cluster + 1)),
+              h("th", null, h("span", { class: "fcs-cl-dot", style: "background:" + CL_PALETTE(row.cluster) }), XK.fcsExplorer.clusterName(r, row.cluster)),
               h("td", { style: "white-space:nowrap" }, r.pheno[row.cluster].signature || "\u2013"),
               row.per.map((x) => h("td", { style: "font-variant-numeric:tabular-nums" }, f(x.mean) + (x.n > 1 ? " \u00b1 " + f(x.sd) : "") + " (" + x.n + ")")),
               row.log2fc.map((x) => h("td", { style: "text-align:right;font-variant-numeric:tabular-nums;font-weight:" + (Math.abs(x.log2fc) >= 1 ? 600 : 400) }, f(x.log2fc))),
@@ -3495,12 +3496,21 @@
         build();
         return card;
       }
+      // ---------- Cluster Explorer wiring (js/lib/fcs-explorer.js) ----------
+      const explorerCtx = {
+        res: () => state.cl.res, sel: state.cl.sel, state: state.cl, palette: CL_PALETTE, tubes: () => (state.cl.res ? state.cl.res.info.tubes.map((nm) => state.tubes.find((q) => q.name === nm)) : []),
+        groupName: (nm) => XK.pipeData.groupNameOf(nm), help: { h, sel, field: F.field, exportBar: F.exportBar, button: btn },
+        onSelect: () => { draw(); renderCluster(); },
+        onChange: () => { const r = state.cl.res; if (state.cl.colour === "pseudotime" && !r.traj) state.cl.colour = "cluster"; setColourOptions(); clColour.value = state.cl.colour; fillHull(); fillTraj(); draw(); renderCluster(); },
+        onError: (m) => { errorEl.textContent = m; },
+      };
       function renderCluster() {
         clHost.textContent = "";
         const r = state.cl.res, on = state.tab === "cluster" && !!r;
         clHost.hidden = !on;
         if (!on) return;
         const CL = XK.fcsCluster, sc = CL.scaleColumns(r.summary.medians), tpt = r.traj ? clusterPseudotime(r) : null;
+        XK.fcsExplorer.mount(clHost, explorerCtx).refresh();
         clHost.appendChild(clusterHeatCard(r));
         clHost.appendChild(abundanceCard(r));
         clHost.appendChild(projectionCard(r));
@@ -4728,7 +4738,7 @@
           else events = state.tubes.map((q) => ({ name: q.name, role: q.role, ds: q.ds }));
         }
         const cl = state.cl, res = cl.res ? Object.assign({}, cl.res) : null;
-        if (res) delete res.proj;
+        if (res) { delete res.proj; delete res.mem; }
         const clusterOut = { settings: {}, res };
         CL_KEYS.forEach((k) => { if (cl[k] !== undefined) clusterOut.settings[k] = cl[k]; });
         statusEl.textContent = "Packing the session\u2026";
@@ -4740,7 +4750,7 @@
       }
       function clusterOk(r) {
         if (!r || !r.mat || !(r.mat.m instanceof Float32Array) || !(r.cluster instanceof Int32Array) || !r.summary || !Array.isArray(r.summary.medians) || !r.info || !Array.isArray(r.info.names)) return false;
-        return r.mat.m.length === r.mat.n * r.mat.d && r.cluster.length === r.mat.n && r.info.names.length === r.mat.d && r.summary.medians.length === r.kUsed && r.embedding instanceof Float32Array && r.embedding.length === 2 * r.mat.n;
+        return r.mat.m.length === r.mat.n * r.mat.d && r.cluster.length === r.mat.n && r.info.names.length === r.mat.d && r.summary.medians.length === r.kUsed && r.embedding instanceof Float32Array && r.embedding.length === 2 * r.mat.n && (!r.cnames || (Array.isArray(r.cnames) && r.cnames.length === r.kUsed));
       }
       async function loadFlowBytes(bytes) {
         errorEl.textContent = "";

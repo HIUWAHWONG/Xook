@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.50.0";
+  root.XK.version = "7.51.0";
   root.XK.updates = [
+    {
+      "version": "7.51.0",
+      "date": "2026-12-31",
+      "title": "FCS flow cytometry analyzer",
+      "text": "gains a Cluster Explorer: linked embedding, cluster-by-marker heatmap (consensus or per-parameter scale, hierarchical rows), marker profile…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.50.0",
       "date": "2026-12-31",
@@ -53,14 +60,7 @@
       "title": "Primer & oligo",
       "text": "and the other tools with a sticky Result card no longer show stray small chevrons over the result buttons: the card now stacks above the…",
       "href": "#/oligo"
-    },
-    {
-      "version": "7.45.0",
-      "date": "2026-12-30",
-      "title": "Agarose gel simulator",
-      "text": "has a brighter dark-gel canvas (labels pass 4.5:1 contrast), a WT / Het / KO genotyping preset, Rapid, Standard and High-Res run pills with…",
-      "href": "#/gel-sim"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer","stdcurve","qpcr-plate","enzyme-kinetics","doseresponse"];
+  root.XK.recentTools = ["fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);
