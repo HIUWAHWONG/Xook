@@ -2,6 +2,7 @@
 
 ## 7.46.1 (2026-12-30)
 
+* The header Support pill now opens a small menu with Support Xook (Ko-fi) and Leave a review (the feedback form) instead of jumping straight to the donation page.
 * qPCR fold change: the Ct grid now fits its card (fixed first column, equal replicate columns, no clipped values or stray scrollbar on phones), the result tiles are smaller, and the equation and methods sit in a collapsed fold so the result card matches the input column.
 
 ## 7.46.0 (2026-12-30)

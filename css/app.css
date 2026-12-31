@@ -4782,3 +4782,16 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
 
 /* Molecular weight category tabs: two equal columns so "Detergents & Chelators" never breaks mid-word. */
 :is(.inputs, .inputs-panel, .fig-side, .tool-body) .wb-pills.mw-tabs { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Support pill menu: Support Xook (donate link) and Leave a review (feedback modal). */
+.support-pill { font: inherit; cursor: pointer; }
+.support-menu { position: fixed; z-index: 60; width: min(280px, calc(100vw - 16px)); box-sizing: border-box; padding: 6px; background: #fff; border: 1px solid #E5E7EB; border-radius: 10px; animation: xk-pop-in .14s ease-out; }
+.support-menu .sm-item { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: #111827; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.support-menu .sm-item:hover, .support-menu .sm-item:focus-visible { background: #F8FAFC; outline: none; }
+.support-menu .sm-item:focus-visible { box-shadow: 0 0 0 2px #2563EB inset; }
+.support-menu .sm-ico { display: inline-flex; flex: none; color: #0066FF; line-height: 0; }
+.support-menu .sm-txt { display: flex; flex-direction: column; min-width: 0; }
+.support-menu .sm-txt strong { font-size: 13.5px; font-weight: 600; }
+.support-menu .sm-txt small { font-size: 12px; color: #64748B; }
+@media (prefers-color-scheme: dark) { .support-menu { background: #0F1F38; border-color: #1D4ED8; } .support-menu .sm-item { color: #DBEAFE; } .support-menu .sm-item:hover, .support-menu .sm-item:focus-visible { background: #172A4A; } .support-menu .sm-txt small { color: #93C5FD; } }
+@media print { .support-menu { display: none !important; } }
