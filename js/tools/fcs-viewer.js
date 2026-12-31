@@ -60,7 +60,7 @@
 
       // ---------- small helpers ----------
       // 14px stroked line icons (currentColor) shared by the sample strip and the plot bars.
-      const ICON_PATH = { back: "M13 8H3M7 4 3 8l4 4", chevron: "M6 3.5 10.5 8 6 12.5", chevD: "M4 6.2 8 10l4-3.8", layers: "M8 2 2 5l6 3 6-3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3", undo: "M5.5 3.5 3 6l2.5 2.5M3 6h6.5a3.5 3.5 0 0 1 0 7H6", redo: "M10.5 3.5 13 6l-2.5 2.5M13 6H6.5a3.5 3.5 0 0 0 0 7H10", help: "M8 14.2A6.2 6.2 0 1 0 8 1.8a6.2 6.2 0 0 0 0 12.4zM6.1 6.2a1.9 1.9 0 1 1 2.8 1.7c-.6.3-.9.8-.9 1.4M8 11.6v.02", slash: "M6 13 10 3" };
+      const ICON_PATH = { sliders: "M3 4.5h6M12 4.5h1M3 11.5h1M7 11.5h6M10.5 3v3M5.5 10v3", table: "M2.5 3.5h11v9h-11zM2.5 7h11M6.5 3.5v9", image: "M2.5 3h11v10h-11zM2.5 11l3.5-3.5 3 3 1.5-1.5 3 3M10.5 6.2v.1", back: "M13 8H3M7 4 3 8l4 4", chevron: "M6 3.5 10.5 8 6 12.5", chevD: "M4 6.2 8 10l4-3.8", layers: "M8 2 2 5l6 3 6-3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3", undo: "M5.5 3.5 3 6l2.5 2.5M3 6h6.5a3.5 3.5 0 0 1 0 7H6", redo: "M10.5 3.5 13 6l-2.5 2.5M13 6H6.5a3.5 3.5 0 0 0 0 7H10", help: "M8 14.2A6.2 6.2 0 1 0 8 1.8a6.2 6.2 0 0 0 0 12.4zM6.1 6.2a1.9 1.9 0 1 1 2.8 1.7c-.6.3-.9.8-.9 1.4M8 11.6v.02", slash: "M6 13 10 3" };
       const icon = (name, size) => { const ic = sv("svg", { viewBox: "0 0 16 16", width: size || 14, height: size || 14, class: "fcs-ico", fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" }); ic.appendChild(sv("path", { d: ICON_PATH[name] })); return ic; };
       const btn = (label, fn, cls, title) => { const b = h("button", { type: "button", class: "btn" + (cls ? " " + cls : ""), title: title || null }, label); b.addEventListener("click", fn); return b; };
       const toast = (m) => { if (XK.toast) XK.toast(m); };
@@ -411,6 +411,8 @@
         if (t.role === "single" && t.stain < 0) t.stain = guessStain(t);
         invalidate(); renderStrip(); renderTubeCard(); renderComp(); renderStats(); draw();
       }
+      const COND_COLOURS = ["#2563EB", "#D97706", "#0D9488", "#7C3AED", "#DC2626", "#334155"];
+      function condColour(name) { let n = 0; for (let i = 0; i < name.length; i++) n = (n * 31 + name.charCodeAt(i)) >>> 0; return COND_COLOURS[n % COND_COLOURS.length]; }
       function renderStrip() {
         strip.textContent = "";
         stripTitle.textContent = "FCS Samples (" + state.tubes.length + ")";
@@ -450,9 +452,11 @@
           ovTick.checked = !t.ovOff || active; ovTick.disabled = active;
           ovTick.addEventListener("click", (e) => e.stopPropagation());
           ovTick.addEventListener("change", () => { t.ovOff = !ovTick.checked; redraw(); });
-          const pill = h("div", { class: "fcs-tube" + (active ? " is-active" : "") + " role-" + t.role, role: "tab", tabindex: "0", "aria-selected": active ? "true" : "false", title: t.name + " (" + t.ds.count.toLocaleString("en-US") + " events)" },
-            ovTick, dot, nameEl, role, del);
-          pill.addEventListener("click", () => { if (!active) { state.active = i; afterTubes(false); } });
+          const cond = t.group || (t.tags && t.tags.Group) || "";
+          const condDot = cond ? h("span", { class: "fcs-cond-dot", style: "background:" + condColour(cond), title: "Condition: " + cond }) : null;
+          const pill = h("div", { class: "fcs-tube" + (active ? " is-active" : "") + (state.selMode && t.sel ? " is-sel" : "") + " role-" + t.role, role: "tab", tabindex: "0", "aria-selected": active ? "true" : "false", title: t.name + " (" + t.ds.count.toLocaleString("en-US") + " events)" },
+            ovTick, dot, condDot, nameEl, role, del);
+          pill.addEventListener("click", () => { if (state.selMode) { t.sel = !t.sel; renderStrip(); if (cohortSync) cohortSync(); } else if (!active) { state.active = i; afterTubes(false); } });
           pill.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === pill && !active) { e.preventDefault(); state.active = i; afterTubes(false); } });
           strip.appendChild(pill);
         });
@@ -798,6 +802,18 @@
           } else { gatePopSelLabel.textContent = label; gatePopSelLabel.title = label; }
         });
         crumbs.appendChild(gatePopSel);
+        // Child gates of the shown population, then the shortcut that starts a new one.
+        const ms = masksFor(t), parentId = state.activeGate || null;
+        state.gates.filter((g) => (g.parent || null) === parentId && g.type !== "bool" && !g.thr).forEach((g) => {
+          const e = ms.get(g.id), pct = e && e.parentCount ? (e.count / e.parentCount) * 100 : NaN;
+          const c = h("button", { type: "button", class: "fcs-crumb fcs-crumb-child", title: "Open gate " + g.name }, g.name + " (" + (isFinite(pct) ? pct.toFixed(1) : "n/a") + "%)");
+          c.addEventListener("click", () => { state.activeGate = g.id; state.selGate = null; refreshAll(); });
+          crumbs.appendChild(h("span", { class: "fcs-crumb-sep", "aria-hidden": "true" }, "\u203a"));
+          crumbs.appendChild(c);
+        });
+        const drawG = h("button", { type: "button", class: "fcs-crumb fcs-crumb-add", title: "Draw a new gate inside the shown population" }, XK.ui.glyph("plus", 12), h("span", null, "Draw Gate"));
+        drawG.addEventListener("click", () => setTool("rect"));
+        crumbs.appendChild(drawG);
         gatePopSelPanel.textContent = "";
         const pick = (id) => { gatePopSel.open = false; state.activeGate = id; state.selGate = null; refreshAll(); };
         const depth = (g) => { let d = 0, q = g; while (q && q.parent && d < 12) { q = state.gates.find((x) => x.id === q.parent); d++; } return d; };
@@ -1068,9 +1084,10 @@
         renderSteps(); updateBadge(); updateDeleteBtn(); updateAnomaly(); renderThrBar(); syncCompBar(); updateNav(); histCommit();
       }
 
+      const COARSE = window.matchMedia ? window.matchMedia("(pointer: coarse)") : { matches: false };
       let overlay = null, view = null;
       let pvReady = false;
-      function draw() { withOv(drawCore); if (pvReady) updatePreview(); }
+      function draw() { withOv(drawCore); if (pvReady) updatePreview(); if (cohortSync) cohortSync(); }
       function drawCore() {
         stage.textContent = "";
         svgEl = null; view = null;
@@ -1637,6 +1654,7 @@
           const n = sv("rect", { x: x - w / 2, y: y - hh / 2, width: w, height: hh, rx: spec.kind === "vertex" ? 0 : 2, fill: "#fff", stroke: "#1f2937", "stroke-width": 1.2, style: "pointer-events:none", class: "fcs-handle" + (spec.kind === "vertex" && state.selVertex === spec.i ? " is-sel" : "") });
           // Invisible hit area: a 12 px radius around the visible handle so a grab never falls through to the gate body.
           const hit = sv("circle", { cx: x, cy: y, r: 12, fill: "transparent", style: "cursor:" + (grab && spec.kind !== "edge" ? "grab" : cursor), class: "fcs-handle-hit" });
+          if (COARSE.matches) hit.setAttribute("r", "36"); // touch: 36 px invisible hit radius
           hit.addEventListener("pointerenter", () => n.classList.add("is-hot"));
           hit.addEventListener("pointerleave", () => n.classList.remove("is-hot"));
           hit.addEventListener("pointerdown", (e) => {
@@ -4283,14 +4301,15 @@
 
       // ---------- frame ----------
       // The five demos are equal secondary buttons in a regular grid; the only primary button is the real upload.
-      const demoRow = h("div", { class: "fcs-demos-wrap" }, h("p", { class: "fcs-demos-lead" }, "Try a sample dataset:"),
-        h("div", { class: "fcs-demos" }, btn("Demo: Basic Multicolor Panel", () => loadDemo("quick"), "btn-secondary"), btn("Demo: PBMC + FMO", () => loadDemo("pbmc"), "btn-secondary"),
-          btn("Demo: Annexin V / PI", () => loadDemo("apoptosis"), "btn-secondary"), btn("Demo: Cell Cycle", () => loadDemo("cycle"), "btn-secondary"),
-          btn("Demo: CFSE Dilution", () => loadDemo("dye"), "btn-secondary")));
+      const demoRow = h("div", { class: "fcs-demos-wrap" }, h("p", { class: "fcs-demos-lead" }, "Or try a demo:"),
+        h("div", { class: "fcs-demos" }, btn("Multicolor", () => loadDemo("quick"), "btn-secondary"), btn("PBMC + FMO", () => loadDemo("pbmc"), "btn-secondary"),
+          btn("Annexin V / PI", () => loadDemo("apoptosis"), "btn-secondary"), btn("Cell Cycle", () => loadDemo("cycle"), "btn-secondary"),
+          btn("CFSE Dilution", () => loadDemo("dye"), "btn-secondary")));
       // Five task-oriented workspaces. state.tab keeps the finer-grained id the rest of the tool uses
       // (plot and gates share the Gate & Plot workspace).
       const WS = [["gate", "Analyze & Gate", "plot"], ["qc", "QC & Compensation", "comp"], ["models", "Models & High-Dim", "fit"], ["studio", "Figure Studio", "studio"]];
       const WS_OF = { plot: "gate", gates: "gate", comp: "qc", fit: "models", cluster: "models", studio: "studio" };
+      let shellSync = null, cohortSync = null;
       const tabBar = h("div", { class: "fcs-tabs fcs-wsbar fcs-loaded-only", role: "tablist", "aria-label": "Workspace" });
       const tabBtns = {};
       // Three models behind one switcher: the two fits drive state.fit.mode, High-Dim is the SOM + UMAP view.
@@ -4318,6 +4337,7 @@
         modelPills.forEach(([k, b]) => { const on = k === (state.tab === "cluster" ? "highdim" : state.fit.mode); b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
         WS.forEach(([k]) => root.classList.toggle("fcs-ws-" + k, ws === k));
         if (typeof clHost !== "undefined") renderCluster();
+        if (shellSync) shellSync();
       }
       WS.forEach(([k, label, rep]) => {
         const b = h("button", { type: "button", role: "tab", class: "fcs-tab" }, label);
@@ -4332,11 +4352,11 @@
         tabBtns[k] = b; tabBar.appendChild(b);
       });
       // ---------- Active Population Preview (left rail): live counts and channel median bars ----------
-      const pv = { name: h("span", { class: "fcs-pv-name" }, "All events"), ev: h("b", null, "\u2013"), par: h("b", null, "\u2013"), tot: h("b", null, "\u2013"), bars: h("div", { class: "fcs-pv-bars" }), rows: new Map(), chanKey: "", last: "", at: 0, timer: 0 };
+      const pv = { name: h("span", { class: "fcs-pv-name" }, "All events"), ev: h("b", null, "\u2013"), par: h("b", null, "\u2013"), tot: h("b", null, "\u2013"), mfi: h("b", null, "\u2013"), bars: h("div", { class: "fcs-pv-bars" }), rows: new Map(), chanKey: "", last: "", at: 0, timer: 0 };
       const pvCell = (label, el) => h("div", { class: "fcs-pv-cell" }, el, h("span", null, label));
       const previewCard = h("section", { class: "card fcs-pane fcs-preview", "aria-label": "Active population preview" },
         h("h3", null, "Active Population Preview ", tipOf("Live numbers for the selected gate (or all events). Bars show each fluorescence channel\u2019s median on its own axis scale, from a fixed sample of up to 8,000 events, and move while you drag a gate; exact MFI values are in Batch statistics.")),
-        pv.name, h("div", { class: "fcs-pv-stats" }, pvCell("Events", pv.ev), pvCell("% of Parent", pv.par), pvCell("% of Total", pv.tot)), pv.bars,
+        pv.name, h("div", { class: "fcs-pv-stats" }, pvCell("Events", pv.ev), pvCell("% of Parent", pv.par), pvCell("% of Total", pv.tot), pvCell("MFI", pv.mfi)), pv.bars,
         h("p", { class: "fig-hint fcs-pv-note" }, "Medians of a fixed 8,000-event sample; exact values in Batch statistics."));
       const pvAxis = new Map();
       pvReady = true;
@@ -4357,6 +4377,12 @@
         pv.ev.textContent = nfmt(n);
         pv.par.textContent = pctTxt(of ? (n / of) * 100 : NaN);
         pv.tot.textContent = pctTxt(t.ds.count ? (n / t.ds.count) * 100 : NaN);
+        {
+          const xi0 = chanIndex(t.ds, state.xName), vals = [];
+          if (xi0 >= 0) { G.subsampleIndices(t.ds.count, 8000).forEach((e) => { if (!mask || mask[e]) vals.push(cols[xi0][e]); }); vals.sort((a, b) => a - b); }
+          pv.mfi.textContent = vals.length ? nfmt(Math.round(vals[vals.length >> 1])) : "\u2013";
+          pv.mfi.title = "Median of " + (state.xName || "the X channel") + " in this population";
+        }
         const ck = t.id + "|" + cs.key;
         if (pv.chanKey !== ck) { pv.chanKey = ck; pvBuildBars(t, cols); }
         const idx = G.subsampleIndices(t.ds.count, 8000);
@@ -4961,7 +4987,15 @@
       mergeMenu.querySelector("summary").prepend(icon("layers"));
       clearBtn.classList.add("fcs-danger");
       // Two layers: the sample row (title + chips) and, under a hairline, the tool bar (compensation left, actions right).
-      const stripBar = h("div", { class: "fcs-stripbar" }, compBar, h("span", { class: "fcs-strip-acts", role: "group", "aria-label": "Sample actions" }, addBtn, addIn, clearBtn, mergeMenu));
+      // Compact controls at the right end of the sample bar: multi-select toggle, demo menu (Add and Clear are above).
+      const selBtn = h("button", { type: "button", class: "btn fcs-selbtn", "aria-pressed": "false", title: "Select several FCS samples (click pills or drag across the cohort grid)" }, "Select");
+      selBtn.addEventListener("click", () => { state.selMode = !state.selMode; if (!state.selMode) state.tubes.forEach((q) => { q.sel = false; }); selBtn.setAttribute("aria-pressed", state.selMode ? "true" : "false"); selBtn.classList.toggle("is-on", !!state.selMode); renderStrip(); if (cohortSync) cohortSync(); });
+      const demoMenu = popover("Demo", "fcs-demomenu", ...[["quick", "Multicolor panel"], ["pbmc", "PBMC + FMO"], ["apoptosis", "Annexin V / PI"], ["cycle", "Cell cycle"], ["dye", "CFSE dilution"]].map(([id, label]) => {
+        const b = h("button", { type: "button", class: "fcs-menuitem btn" }, label);
+        b.addEventListener("click", () => { demoMenu.open = false; loadDemo(id); });
+        return b;
+      }));
+      const stripBar = h("div", { class: "fcs-stripbar" }, compBar, h("span", { class: "fcs-strip-acts", role: "group", "aria-label": "Sample actions" }, selBtn, addBtn, addIn, demoMenu, clearBtn, mergeMenu));
       const stripWrap = h("div", { class: "fcs-stripwrap fcs-loaded-only" }, h("div", { class: "fcs-striprow" }, stripTitle, strip), stripBar);
       // ---------- Methodology, Caveats & References (also printed on the standalone page) ----------
       const REFERENCES = [
@@ -5048,18 +5082,166 @@
       suiteBox.hidden = true;
       // Everything that belongs to Analyze FCS (workspace tabs, plot area, Batch statistics, export bar) lives in one box,
       // so the Panel and MFI views never show FCS batch tables.
+      // ---------- Horizontal pipeline shell: header bar, split stage, live cohort card, bottom drawer ----------
+      const shellModeBtns = {};
+      const shellModePill = h("div", { class: "fcs-modepill", role: "group", "aria-label": "Analysis mode" },
+        ...[["gate", "2D Gating"], ["cluster", "Single-Cell Explorer"]].map(([k, label]) => {
+          const b = h("button", { type: "button", class: "fcs-modebtn", "aria-pressed": "false" }, label);
+          b.addEventListener("click", () => {
+            if (k === "gate") { if (WS_OF[state.tab] !== "gate") tabBtns.gate.click(); return; }
+            if (state.tab === "cluster") return;
+            if (state.fit.mode !== "off") setFitMode("off");
+            state.lastModel = "highdim"; state.tab = "cluster"; applyTab(); draw();
+          });
+          shellModeBtns[k] = b; return b;
+        }));
+      const trig = (label, ic, fn) => { const b = h("button", { type: "button", class: "btn fcs-trig", "aria-pressed": "false" }, icon(ic, 14), h("span", null, label)); b.addEventListener("click", fn); return b; };
+      const trigComp = trig("Compensation", "sliders", () => { (WS_OF[state.tab] === "qc" ? tabBtns.gate : tabBtns.qc).click(); });
+      const trigStats = trig("Batch Stats Table", "table", () => toggleStatsDrawer());
+      const trigFig = trig("Figure Composer", "image", () => { (WS_OF[state.tab] === "studio" ? tabBtns.gate : tabBtns.studio).click(); });
+      const shellHdr = h("div", { class: "fcs-hdr fcs-loaded-only" }, h("span", { class: "fcs-hdr-title" }, "FCS Workbench"), shellModePill, h("span", { class: "fcs-hdr-trigs" }, trigComp, trigStats, trigFig));
+      const mobileBanner = h("p", { class: "fcs-mobile-banner fcs-loaded-only", role: "note" }, "Open on desktop or tablet for interactive gating & full analysis");
+      // Batch statistics live in a resizable bottom drawer so the plot stays visible.
+      const drawerClose = h("button", { type: "button", class: "btn fcs-drawer-x", "aria-label": "Close Batch Stats Table", title: "Close (Esc)" }, XK.ui.glyph("close", 14));
+      const drawerGrip = h("div", { class: "fcs-drawer-grip", role: "separator", "aria-orientation": "horizontal", "aria-label": "Resize drawer", title: "Drag to resize" });
+      const statsDrawer = h("aside", { class: "fcs-drawer fcs-drawer-b", hidden: "hidden", "aria-label": "Batch Stats Table" }, drawerGrip,
+        h("div", { class: "fcs-drawer-head" }, h("b", null, "Batch Stats Table"), drawerClose), h("div", { class: "fcs-drawer-body" }, statsHost));
+      let drawerH = 0;
+      function setDrawerH(px) { drawerH = Math.max(160, Math.min(px, Math.round(window.innerHeight * 0.8))); statsDrawer.style.height = drawerH + "px"; if (!statsDrawer.hidden) root.style.paddingBottom = drawerH + "px"; }
+      function toggleStatsDrawer(open) {
+        const on = open === undefined ? statsDrawer.hidden : open;
+        statsDrawer.hidden = !on;
+        if (on) { if (!drawerH) setDrawerH(Math.round(window.innerHeight * 0.38)); root.style.paddingBottom = drawerH + "px"; renderStats(); } else root.style.paddingBottom = "";
+        trigStats.setAttribute("aria-pressed", on ? "true" : "false"); trigStats.classList.toggle("is-on", on);
+      }
+      drawerClose.addEventListener("click", () => toggleStatsDrawer(false));
+      drawerGrip.addEventListener("pointerdown", (e) => {
+        e.preventDefault(); const y0 = e.clientY, h0 = drawerH; drawerGrip.setPointerCapture(e.pointerId);
+        const mv = (ev) => setDrawerH(h0 + (y0 - ev.clientY)), up = () => { drawerGrip.removeEventListener("pointermove", mv); drawerGrip.removeEventListener("pointerup", up); };
+        drawerGrip.addEventListener("pointermove", mv); drawerGrip.addEventListener("pointerup", up);
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !statsDrawer.hidden && !document.querySelector("details.fcs-pop[open]")) toggleStatsDrawer(false); });
+      document.body.appendChild(statsDrawer);
+
+      // Live cohort card: one cached offscreen mini-plot per sample, drawn for the population and axes of the active plot.
+      const cohortGrid = h("div", { class: "fcs-cohort-grid", role: "list" });
+      const cohortSub = h("span", { class: "fcs-cohort-sub" });
+      const cohortCard = h("section", { class: "card fcs-cohort fcs-loaded-only", "aria-label": "Live Cohort Comparison" }, h("div", { class: "fcs-cohort-head" }, h("b", null, "Live Cohort Comparison"), cohortSub), cohortGrid);
+      const splitEl = h("div", { class: "fcs-split" }, h("div", { class: "fcs-split-l" }, plotStick), cohortCard);
+      const miniCache = new Map();
+      const HEAT = ["#EFF6FF", "#BFDBFE", "#60A5FA", "#2563EB", "#D97706", "#DC2626"];
+      function miniCanvas(t, W, H, sig) {
+        const cx = chanOf(state.xName), cy = chanOf(state.yName);
+        if (!cx || !cy) return null;
+        const xi = chanIndex(t.ds, cx.name), yi = chanIndex(t.ds, cy.name);
+        if (xi < 0 || yi < 0) return null;
+        const cs = columnsOf(t), cols = cs.columns, ax = axisFor(t, cols[xi], cx), ay = axisFor(t, cols[yi], cy);
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const key = [t.id, cs.key, sig, ax.lo, ax.hi, ay.lo, ay.hi, ax.sp.kind, ax.sp.cof, ay.sp.kind, ay.sp.cof, W, H, dpr].join("|");
+        const hit = miniCache.get(t.id);
+        if (hit && hit.key === key) return hit.c;
+        const c = document.createElement("canvas");
+        c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+        const g = c.getContext("2d"); g.scale(dpr, dpr);
+        g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+        const N = 44, bins = new Uint16Array(N * N), mask = popMask(t, state.activeGate);
+        let top = 0;
+        G.subsampleIndices(t.ds.count, 6000).forEach((e) => {
+          if (mask && !mask[e]) return;
+          const a = (ax.f(cols[xi][e]) - ax.lo) / (ax.hi - ax.lo), b = (ay.f(cols[yi][e]) - ay.lo) / (ay.hi - ay.lo);
+          if (!(a >= 0 && a < 1 && b >= 0 && b < 1)) return;
+          const k = Math.floor(b * N) * N + Math.floor(a * N); bins[k]++; if (bins[k] > top) top = bins[k];
+        });
+        const cw = W / N, ch = H / N;
+        for (let r = 0; r < N; r++) for (let q = 0; q < N; q++) {
+          const v = bins[r * N + q]; if (!v) continue;
+          g.fillStyle = HEAT[Math.min(HEAT.length - 1, Math.floor(Math.sqrt(v / top) * HEAT.length))];
+          g.fillRect(q * cw, H - (r + 1) * ch, cw + 0.5, ch + 0.5);
+        }
+        // Rectangle child gates on the same axes, outlined.
+        g.strokeStyle = "#334155"; g.lineWidth = 1;
+        state.gates.forEach((q) => {
+          if ((q.parent || null) !== (state.activeGate || null) || q.type !== "rect" || q.x !== cx.name || q.y !== cy.name || !q.rect || q.thr) return;
+          const X = (v) => ((v - ax.lo) / (ax.hi - ax.lo)) * W, Y = (v) => H - ((v - ay.lo) / (ay.hi - ay.lo)) * H;
+          g.strokeRect(X(q.rect.x0), Y(q.rect.y1), X(q.rect.x1) - X(q.rect.x0), Y(q.rect.y0) - Y(q.rect.y1));
+        });
+        miniCache.set(t.id, { key, c });
+        return c;
+      }
+      let cohortRaf = 0;
+      function renderCohort() {
+        cohortRaf = 0;
+        const on = state.tubes.length > 0 && (state.tab === "plot" || state.tab === "gates") && state.fit.mode === "off";
+        splitEl.classList.toggle("is-solo", !on);
+        cohortCard.hidden = !on;
+        if (!on) return;
+        const sig = JSON.stringify(state.gates) + "|" + (state.activeGate || "") + "|" + state.xName + "|" + state.yName;
+        const picked = state.tubes.filter((q) => q.sel), shown = state.selMode && picked.length ? picked : state.tubes;
+        const par = state.activeGate ? (state.gates.find((g) => g.id === state.activeGate) || {}).name : "All events";
+        cohortSub.textContent = shown.length + " sample" + (shown.length === 1 ? "" : "s") + " \u00b7 " + (par || "All events") + " on " + (state.xName || "") + " / " + (state.yName || "");
+        cohortGrid.textContent = "";
+        const W = 150, H = 110;
+        shown.forEach((t) => {
+          const i = state.tubes.indexOf(t), e = state.activeGate ? masksFor(t).get(state.activeGate) : null;
+          const pct = e ? (e.parentCount ? (e.count / e.parentCount) * 100 : NaN) : 100;
+          const cv = miniCanvas(t, W, H, sig);
+          const view = h("canvas", { class: "fcs-tile-cv", width: cv ? cv.width : 1, height: cv ? cv.height : 1, "aria-hidden": "true" });
+          if (cv) view.getContext("2d").drawImage(cv, 0, 0);
+          const bar = h("span", { class: "fcs-tile-bar", "aria-hidden": "true" }, h("i", { style: "width:" + (isFinite(pct) ? Math.max(0, Math.min(100, pct)) : 0) + "%" }));
+          const cond = t.group || (t.tags && t.tags.Group) || "";
+          const tile = h("button", { type: "button", role: "listitem", class: "fcs-tile" + (i === state.active ? " is-active" : "") + (state.selMode && t.sel ? " is-sel" : ""), "data-tube": t.id, title: t.name + (cond ? " (" + cond + ")" : "") },
+            h("span", { class: "fcs-tile-name" }, h("span", { class: "fcs-tube-dot", style: "background:" + TUBE_COLOURS[i % TUBE_COLOURS.length] }), h("span", { class: "fcs-tile-label" }, t.name)),
+            view, h("span", { class: "fcs-tile-stat" }, h("span", null, "% of Parent"), h("b", null, pctTxt(pct))), bar);
+          tile.addEventListener("click", () => { if (state.selMode) { t.sel = !t.sel; renderStrip(); renderCohort(); } else if (i !== state.active) { state.active = i; afterTubes(false); } });
+          cohortGrid.appendChild(tile);
+        });
+        for (const k of miniCache.keys()) if (!state.tubes.some((q) => q.id === k)) miniCache.delete(k);
+      }
+      cohortSync = () => { if (!cohortRaf) cohortRaf = requestAnimationFrame(renderCohort); };
+      // Drag a marquee across the grid to select several samples (Select mode only; touch and mouse).
+      {
+        let m0 = null, box = null;
+        cohortGrid.addEventListener("pointerdown", (e) => {
+          if (!state.selMode) return;
+          const r = cohortGrid.getBoundingClientRect(); m0 = { x: e.clientX, y: e.clientY, r, moved: false };
+        });
+        cohortGrid.addEventListener("pointermove", (e) => {
+          if (!m0) return;
+          if (!m0.moved && Math.hypot(e.clientX - m0.x, e.clientY - m0.y) < 6) return;
+          m0.moved = true; e.preventDefault();
+          if (!box) { box = h("div", { class: "fcs-marquee" }); cohortGrid.appendChild(box); }
+          const x0 = Math.min(m0.x, e.clientX), y0 = Math.min(m0.y, e.clientY), x1 = Math.max(m0.x, e.clientX), y1 = Math.max(m0.y, e.clientY);
+          box.style.cssText = "left:" + (x0 - m0.r.left) + "px;top:" + (y0 - m0.r.top) + "px;width:" + (x1 - x0) + "px;height:" + (y1 - y0) + "px";
+          cohortGrid.querySelectorAll(".fcs-tile").forEach((el) => {
+            const b = el.getBoundingClientRect(), hitIt = b.left < x1 && b.right > x0 && b.top < y1 && b.bottom > y0;
+            const t = state.tubes.find((q) => q.id === el.getAttribute("data-tube")); if (t) { t.sel = hitIt; el.classList.toggle("is-sel", hitIt); }
+          });
+        });
+        const end = (e) => { if (!m0) return; const moved = m0.moved; m0 = null; if (box) { box.remove(); box = null; } if (moved) { renderStrip(); cohortGrid.addEventListener("click", (ev) => ev.stopPropagation(), { capture: true, once: true }); } };
+        cohortGrid.addEventListener("pointerup", end); cohortGrid.addEventListener("pointercancel", end);
+      }
+      shellSync = () => {
+        const ws = WS_OF[state.tab] || "gate";
+        shellModeBtns.gate.setAttribute("aria-pressed", ws === "gate" ? "true" : "false"); shellModeBtns.gate.classList.toggle("is-on", ws === "gate");
+        const cl = state.tab === "cluster";
+        shellModeBtns.cluster.setAttribute("aria-pressed", cl ? "true" : "false"); shellModeBtns.cluster.classList.toggle("is-on", cl);
+        [[trigComp, ws === "qc"], [trigFig, ws === "studio"]].forEach(([b, on]) => { b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("is-on", on); });
+        root.classList.toggle("fcs-cluster-mode", cl);
+        cohortSync();
+      };
+
       const analyzeBox = h("div", { class: "fcs-analyze" });
       root.appendChild(modeBar);
       root.appendChild(analyzeBox);
       analyzeBox.appendChild(XK.tasks.pillEl());
+      analyzeBox.appendChild(shellHdr);
+      analyzeBox.appendChild(mobileBanner);
       analyzeBox.appendChild(tabBar);
       const wrap = F.frame(analyzeBox, {
         controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, previewCard, panes.models, panes.fit, panes.cluster, panes.studio, quickActions, supportStrip(true))],
         // The batch tables, exports and the methodology accordions sit in the right column under the plot, so a tall left panel never leaves a gap beside them.
-        stage: [integrityEl, stripWrap, errorEl, (plotStick.append(plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), plotStick), sparkHost, qcHost, helpBox,
+        stage: [integrityEl, stripWrap, errorEl, (plotStick.append(plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), splitEl), sparkHost, qcHost, helpBox,
           h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, supportStrip(false), fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how, refsBox)],
-        sample: { id: "fcs-viewer", load: () => loadDemo("quick"), clear: resetWorkspace,
-          tip: "Set the negative width on biexponential axes so populations near zero stay visible. Export plots, grouped CSV or Methods." },
       });
       wrap.classList.add("fcs-wrap");
       root.appendChild(suiteBox);
@@ -5079,7 +5261,7 @@
       XK.guidedTour.register("fcs-viewer", XK.tourContent.fcs({
         ensure: () => { if (!state.tubes.length) loadDemo("pbmc"); },
         goTo: (ws) => { if (tabBtns[ws] && WS_OF[state.tab] !== ws) tabBtns[ws].click(); },
-        samples: () => stripWrap, plotStyle: () => styleGrp, comp: () => compBar, tools: () => toolbar, workspaces: () => tabBar, exportBar: () => exportBar,
+        samples: () => stripWrap, plotStyle: () => styleGrp, comp: () => compBar, tools: () => toolbar, workspaces: () => shellHdr, exportBar: () => exportBar,
       }));
       function sourceData() {
         if (state.fit.mode !== "off") return fitSource();
