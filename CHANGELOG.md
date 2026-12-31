@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.51.0 (2026-12-31)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) gains a Cluster Explorer: linked embedding, cluster-by-marker heatmap (consensus or per-parameter scale, hierarchical rows), marker profile with IQR ribbons and abundance by sample or group, click or lasso brushing, Boolean-OR cluster merging, custom names and marker enrichment (MEM) labels such as CD8+7 CD45RA+5.
+
 ## 7.50.0 (2026-12-31)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) now runs UMAP, SOM, community detection and projection in a background worker with a compact progress pill (task, percent, elapsed time, Cancel), and reuses the sampled matrix and UMAP when you change only the clustering method or resolution.

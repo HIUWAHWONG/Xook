@@ -4836,3 +4836,14 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
 .sample-tip-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .sample-tip-close { flex-shrink: 0; border: 0; background: transparent; color: #94A3B8; cursor: pointer; padding: 2px; border-radius: 4px; line-height: 0; }
 .sample-tip-close:hover { color: #334155; background: #E5E7EB; }
+
+/* Cluster Explorer: four linked panels, hairline frames, two columns from 900px. */
+.fcs-explorer-card { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.fcs-ex-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; min-width: 0; }
+.fcs-ex-ops > .fig-hint { flex: 1 1 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
+.fcs-ex-name { display: inline-flex; gap: 8px; align-items: center; min-width: 0; }
+.fcs-ex-name input { min-width: 0; width: 150px; max-width: 100%; box-sizing: border-box; min-height: 36px; border: 1px solid #E5E7EB; border-radius: 6px; padding: 0 10px; font: inherit; }
+.fcs-ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; margin: 8px 0; }
+.fcs-ex-panel { min-width: 0; border: 1px solid #E5E7EB; border-radius: 10px; overflow: hidden; background: #FFFFFF; }
+.fcs-ex-svg { display: block; width: 100%; height: auto; max-width: 100%; }
+.fcs-explorer-card tr.is-selected td { background: #EFF6FF; }
