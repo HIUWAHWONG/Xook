@@ -1648,9 +1648,9 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 }
 @media (min-width: 901px) and (min-height: 700px) {
   .fcs-wrap { align-items: stretch; }
-  .fcs-wrap .fcs-sticky { position: sticky; top: 12px; }
+  .fcs-wrap .fcs-sticky.is-pinned { position: sticky; top: 12px; }
   .fcs-wrap .fcs-plot { max-height: max(340px, calc(100vh - 290px)); }
-  .fcs-wrap .fcs-sticky { background: var(--bg, #fff); z-index: 2; }
+  .fcs-wrap .fcs-sticky.is-pinned { background: var(--bg, #fff); z-index: 2; }
 }
 .fcs-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
 .fcs-crumb { border: 1px solid var(--field-line); background: var(--panel); color: var(--text); border-radius: var(--r-pill); padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; }
@@ -2817,7 +2817,7 @@ body:has(.pe-root) .page.tool { max-width: min(1500px, 100%); }
 .fcs-tbrow .fcs-gpill .fcs-gicon { flex: none; width: 14px; height: 14px; }
 .fcs-tbrow .fcs-gpill.btn-primary .fcs-gicon { stroke: currentColor; }
 .fcs-tbrow .fcs-gpill.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-.fcs-ws-gate .fcs-plotbox { --plot-h: clamp(480px, calc(100vh - 360px), 720px); }
+.fcs-ws-gate .fcs-plotbox { --plot-h: clamp(340px, calc(100vh - 460px), 420px); }
 .fcs-wrap .fcs-plot { max-height: none; }
 @media (max-width: 900px) {
   .fcs-wrap .fcs-plothead .fcs-sampletitle { max-width: none; }
@@ -4795,3 +4795,10 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
 .support-menu .sm-txt small { font-size: 12px; color: #64748B; }
 @media (prefers-color-scheme: dark) { .support-menu { background: #0F1F38; border-color: #1D4ED8; } .support-menu .sm-item { color: #DBEAFE; } .support-menu .sm-item:hover, .support-menu .sm-item:focus-visible { background: #172A4A; } .support-menu .sm-txt small { color: #93C5FD; } }
 @media print { .support-menu { display: none !important; } }
+
+/* FCS plot: normal document flow by default (compact, max 420px); Pin Plot opts in to a sticky dock. */
+.fcs-wrap .fcs-sticky { position: static; max-height: none; overflow: visible; }
+.fcs-wrap .fcs-sticky.is-pinned { position: sticky; top: 12px; z-index: 2; }
+.fcs-pinplot { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 4px 10px; font-size: 12.5px; white-space: nowrap; flex-shrink: 0; }
+.fcs-pinplot.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+@media (max-width: 899px) { .fcs-wrap .fcs-sticky.is-pinned { position: static; } }

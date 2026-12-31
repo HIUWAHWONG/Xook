@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.46.1";
+  root.XK.version = "7.46.2";
   root.XK.updates = [
+    {
+      "version": "7.46.2",
+      "date": "2026-12-31",
+      "title": "FCS flow cytometry analyzer",
+      "text": "no longer freezes the plot over the page: it scrolls with the page in a compact 340-420px frame, and a small Pin Plot button (off by…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.46.0",
       "date": "2026-12-30",
@@ -53,14 +60,7 @@
       "title": "Formula trace and trust strip",
       "text": "put the equation, your numbers substituted into it and a DOI link (where a paper exists) in the Result card of the dilution, molarity, PCR…",
       "href": "#/solution-dilution"
-    },
-    {
-      "version": "7.41.1",
-      "date": "2026-12-30",
-      "title": "Freezer box map",
-      "text": "wells no longer overlap on phones; volume presets fill one row site-wide.",
-      "href": "#/boxes"
     }
   ];
-  root.XK.recentTools = ["molecular-weight"];
+  root.XK.recentTools = ["fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -4738,6 +4738,14 @@
         h("div", { class: "fcs-vgroup", role: "group", "aria-label": "View enhancements" }, marginBtn), vsep(),
         h("div", { class: "fcs-vgroup fcs-vgroup-r", role: "group", "aria-label": "History and view" }, undoBtn, redoBtn, resetMenu, axesMenu, hintTip));
       const plotHead = h("div", { class: "fcs-plotbar fcs-loaded-only" }, gateBar, viewBar);
+      // Pin Plot: off by default so the plot scrolls with the page; on keeps it docked while the tables below scroll.
+      const plotStick = h("div", { class: "fcs-sticky" });
+      const pinBtn = h("button", { type: "button", class: "btn fcs-pinplot", "aria-pressed": "false", title: "Pin Plot: keep the plot in view while scrolling (off by default)" });
+      const pinIc = sv("svg", { viewBox: "0 0 16 16", width: 14, height: 14, fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" });
+      pinIc.appendChild(sv("path", { d: "M6 2h4l-.5 4 2 2.5H4.5L6.5 6zM8 8.5V14" }));
+      pinBtn.appendChild(pinIc); pinBtn.appendChild(document.createTextNode(" Pin Plot"));
+      pinBtn.addEventListener("click", () => { const on = !plotStick.classList.contains("is-pinned"); plotStick.classList.toggle("is-pinned", on); pinBtn.classList.toggle("is-on", on); pinBtn.setAttribute("aria-pressed", String(on)); });
+      viewBar.lastChild.appendChild(pinBtn);
       // ---------- unified axis pills: [ Y | channel | scale ] swap [ X | channel | scale ] ----------
       const axisField = (tag, chan, kind) => h("div", { class: "fcs-axis fcs-axis-" + tag.toLowerCase() }, h("span", { class: "fcs-axis-tag" }, tag), chan, kind);
       xSel.setAttribute("aria-label", "X channel"); ySel.setAttribute("aria-label", "Y channel"); xKind.setAttribute("aria-label", "X scale"); yKind.setAttribute("aria-label", "Y scale");
@@ -4935,7 +4943,7 @@
       const wrap = F.frame(analyzeBox, {
         controls: [h("div", { class: "fcs-loaded-only fcs-leftpanel" }, panes.plot, panes.comp, panes.gates, previewCard, panes.models, panes.fit, panes.cluster, panes.studio, quickActions, supportStrip(true))],
         // The batch tables, exports and the methodology accordions sit in the right column under the plot, so a tall left panel never leaves a gap beside them.
-        stage: [integrityEl, stripWrap, errorEl, h("div", { class: "fcs-sticky" }, plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), sparkHost, qcHost, helpBox,
+        stage: [integrityEl, stripWrap, errorEl, (plotStick.append(plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl), plotStick), sparkHost, qcHost, helpBox,
           h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, supportStrip(false), fitHost, clHost, statsHost, h("div", { class: "card" }, methodsRow.el)), how, refsBox)],
       });
       wrap.classList.add("fcs-wrap");
