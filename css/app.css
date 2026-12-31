@@ -4459,6 +4459,7 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
   .thermal-label .tl-main-value { font-size: 12pt; line-height: 1.1; white-space: nowrap; }
   .thermal-label .tl-line { display: flex; justify-content: space-between; gap: 6pt; white-space: nowrap; }
   .thermal-label .tl-v { font-weight: 600; }
+  .thermal-label .tl-foot { border-top: .75pt solid #000; padding-top: 1pt; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 /* ---- Bench pipetting checklist and tube view (js/components/pipetting-checklist.js) ---- */
 .pc-panel { --pc-surface: #F8FAFC; --pc-text: #1E293B; --pc-line: #E5E7EB; display: flex; gap: 16px; align-items: flex-start; min-width: 0; max-width: 100%; box-sizing: border-box;
@@ -4795,3 +4796,15 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
 .support-menu .sm-txt small { font-size: 12px; color: #64748B; }
 @media (prefers-color-scheme: dark) { .support-menu { background: #0F1F38; border-color: #1D4ED8; } .support-menu .sm-item { color: #DBEAFE; } .support-menu .sm-item:hover, .support-menu .sm-item:focus-visible { background: #172A4A; } .support-menu .sm-txt small { color: #93C5FD; } }
 @media print { .support-menu { display: none !important; } }
+
+/* Print Label dialog: storage and initials fields and an on-screen preview of the thermal label. */
+.pl-meta { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.pl-input { min-width: 0; width: 100%; box-sizing: border-box; min-height: 36px; padding: 0 10px; border: 1px solid var(--field-line); border-radius: 6px; background: var(--field); color: var(--text); font: inherit; font-size: 13px; }
+.pl-preview { display: flex; justify-content: center; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: #F8FAFC; }
+.pl-preview .thermal-label.is-preview { display: flex; flex-direction: column; gap: 3px; box-sizing: border-box; width: 100%; max-width: 270px; min-height: 120px; padding: 8px 10px; background: #fff; color: #000; border: 1px solid #CBD5E1; border-radius: 4px; font: 11px/1.3 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.thermal-label.is-preview .tl-head { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid #000; padding-bottom: 2px; font-weight: 700; }
+.thermal-label.is-preview .tl-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.thermal-label.is-preview .tl-main { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.thermal-label.is-preview .tl-main-value { font-size: 16px; }
+.thermal-label.is-preview .tl-line { display: flex; justify-content: space-between; gap: 8px; }
+.thermal-label.is-preview .tl-foot { border-top: 1px solid #000; padding-top: 2px; font-weight: 600; }

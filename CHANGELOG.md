@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.47.0 (2026-12-31)
+
+- [Guides &amp; Tours](#/solution-dilution) adds a Guides &amp; Tours button to the top bar with a 6-step Quick Tour (search, menu, favorites, Bench Sheet, Timer) and a 4-step Advanced Workflow (Active Tubes, Bench Mode, lab-notebook copy, bottle labels). Each step spotlights its control and advances when you click it or press Next; progress is remembered on this device.
+
 ## 7.46.1 (2026-12-30)
 
 * The header Support pill now opens a small menu with Support Xook (Ko-fi) and Leave a review (the feedback form) instead of jumping straight to the donation page.
