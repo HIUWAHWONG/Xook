@@ -3,14 +3,35 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.47.0";
+  root.XK.version = "7.49.0";
   root.XK.updates = [
     {
-      "version": "7.47.0",
+      "version": "7.49.0",
       "date": "2026-12-31",
       "title": "Standard curve",
       "text": ", qPCR plate analyzer, FCS flow analyzer, Enzyme kinetics, Dose-response and the other analysis and parser tools now share one &ldquo;Try…",
       "href": "#/stdcurve"
+    },
+    {
+      "version": "7.48.0",
+      "date": "2026-12-31",
+      "title": "Guides & Tours",
+      "text": "adds a Guides & Tours button to the top bar with a 6-step Quick Tour (search, menu, favorites, Bench Sheet, Timer) and a 4-step Advanced…",
+      "href": "#/solution-dilution"
+    },
+    {
+      "version": "7.47.0",
+      "date": "2026-12-31",
+      "title": "FCS flow cytometry analyzer",
+      "text": "can now pool several samples as a virtual concatenation with Group, Timepoint and Donor tags, draw a seeded per-sample event cap for UMAP…",
+      "href": "#/fcs-viewer"
+    },
+    {
+      "version": "7.46.2",
+      "date": "2026-12-31",
+      "title": "FCS flow cytometry analyzer",
+      "text": "no longer freezes the plot over the page: it scrolls with the page in a compact 340-420px frame, and a small Pin Plot button (off by…",
+      "href": "#/fcs-viewer"
     },
     {
       "version": "7.46.0",
@@ -39,28 +60,7 @@
       "title": "Transformation efficiency presets",
       "text": "now show three realistic pills per volume (250 µL, 500 µL, 1 mL for recovery; 50, 100, 200 µL for plated), no longer clip the unit and sit…",
       "href": "#/transformation-efficiency"
-    },
-    {
-      "version": "7.44.0",
-      "date": "2026-12-30",
-      "title": "Codon optimizer for synthesis",
-      "text": "adds balanced weighted sampling with Re-roll, restriction-site avoidance, a synthesis-readiness badge, a DNA-input check and a…",
-      "href": "#/codon-opt"
-    },
-    {
-      "version": "7.43.0",
-      "date": "2026-12-30",
-      "title": "CRISPR sgRNA finder",
-      "text": "shows GC% and TTTT badges per guide with an expandable Cloning Oligos drawer, the DNA / RNA converter reports stripped FASTA headers and…",
-      "href": "#/crispr"
-    },
-    {
-      "version": "7.42.0",
-      "date": "2026-12-30",
-      "title": "Formula trace and trust strip",
-      "text": "put the equation, your numbers substituted into it and a DOI link (where a paper exists) in the Result card of the dilution, molarity, PCR…",
-      "href": "#/solution-dilution"
     }
   ];
-  root.XK.recentTools = ["stdcurve","qpcr-plate","fcs-viewer","enzyme-kinetics","doseresponse"];
+  root.XK.recentTools = ["stdcurve","qpcr-plate","fcs-viewer","enzyme-kinetics","doseresponse","solution-dilution"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1609,8 +1609,20 @@
    * Serialise an analysis (not the events): sample roles, gates, axis transforms, compensation or unmixing settings, derived
    * columns and Figure Studio layout. `s` fields: samples[{name, role, stain}], gates, axes, comp, unmix, derived, studio, view, activeGate, meta.
    */
+  /** Keep only well-formed sample tags: short plain-string values under short alphanumeric keys (Group, Timepoint, Donor...). */
+  function cleanTags(t) {
+    const r = {};
+    if (t && typeof t === "object") for (const k of Object.keys(t)) if (/^[A-Za-z][A-Za-z0-9 _-]{0,23}$/.test(k) && typeof t[k] === "string" && t[k].length <= 60) r[k] = t[k];
+    return r;
+  }
+  /** Virtual-concatenation settings: scope, events per sample (50..200000) and the integer seed. */
+  function cleanVirtual(v) {
+    if (!v || typeof v !== "object") return null;
+    const cap = Math.round(Number(v.cap)), seed = Math.round(Number(v.seed));
+    return { on: !!v.on, cap: isFinite(cap) ? Math.min(200000, Math.max(50, cap)) : 5000, seed: isFinite(seed) ? Math.abs(seed) % 4294967296 : 42 };
+  }
   function sessionToJSON(s) {
-    return JSON.stringify({ schema: SESSION_SCHEMA, meta: s.meta || {}, samples: s.samples || [], gates: s.gates || [], activeGate: s.activeGate || null, axes: s.axes || {}, comp: s.comp || null, unmix: s.unmix || null, derived: s.derived || [], studio: s.studio || null, view: s.view || {}, align: s.align || null }, null, 2);
+    return JSON.stringify({ schema: SESSION_SCHEMA, meta: s.meta || {}, samples: s.samples || [], gates: s.gates || [], activeGate: s.activeGate || null, axes: s.axes || {}, comp: s.comp || null, unmix: s.unmix || null, derived: s.derived || [], studio: s.studio || null, view: s.view || {}, align: s.align || null, virtual: s.virtual || null }, null, 2);
   }
   /** Read and validate a session; throws a readable Error on a foreign or damaged file. */
   function sessionParse(text) {
@@ -1619,7 +1631,7 @@
     if (!o || o.schema !== SESSION_SCHEMA) throw new Error("Not an Xook workspace session (.xook.json).");
     const gates = templateFromJSON(JSON.stringify({ schema: TEMPLATE_SCHEMA, gates: Array.isArray(o.gates) ? o.gates : [] }));
     const ROLE = ["sample", "fmo", "unstained", "single"];
-    const samples = (Array.isArray(o.samples) ? o.samples : []).filter((s) => s && typeof s.name === "string").map((s) => ({ name: s.name, role: ROLE.includes(s.role) ? s.role : "sample", stain: typeof s.stain === "string" ? s.stain : null, group: typeof s.group === "string" ? s.group : "", batch: typeof s.batch === "string" ? s.batch : "", ref: !!s.ref }));
+    const samples = (Array.isArray(o.samples) ? o.samples : []).filter((s) => s && typeof s.name === "string").map((s) => ({ name: s.name, role: ROLE.includes(s.role) ? s.role : "sample", stain: typeof s.stain === "string" ? s.stain : null, group: typeof s.group === "string" ? s.group : "", batch: typeof s.batch === "string" ? s.batch : "", ref: !!s.ref, tags: cleanTags(s.tags), vc: !!s.vc }));
     const num = (v) => typeof v === "number" && isFinite(v);
     const ax = o.axes && typeof o.axes === "object" ? o.axes : {};
     const clean = (m) => { const r = {}; if (m && typeof m === "object") for (const k of Object.keys(m)) if (typeof m[k] === "string" || num(m[k])) r[k] = m[k]; return r; };
@@ -1633,7 +1645,7 @@
     if (o.unmix && typeof o.unmix === "object") unmix = { enabled: !!o.unmix.enabled, method: o.unmix.method === "wls" ? "wls" : "ols", af: !!o.unmix.af };
     const derived = (Array.isArray(o.derived) ? o.derived : []).filter((d) => d && typeof d.name === "string" && typeof d.expr === "string").map((d) => Object.assign({ name: d.name, expr: d.expr, control: typeof d.control === "string" ? d.control : "" }, typeof d.kind === "string" ? { kind: d.kind } : {}));
     return { gates, activeGate: typeof o.activeGate === "string" ? o.activeGate : null, samples, axes: { kind: clean(ax.kind), cof: clean(ax.cof), globalCof: num(ax.globalCof) && ax.globalCof > 0 ? ax.globalCof : null }, comp, unmix, derived,
-      studio: o.studio && typeof o.studio === "object" ? JSON.parse(JSON.stringify(o.studio)) : null, view: o.view && typeof o.view === "object" ? clean(o.view) : {}, align: o.align && typeof o.align === "object" ? { enabled: !!o.align.enabled, method: o.align.method === "spline" ? "spline" : "linear", nq: Math.min(201, Math.max(11, Math.round(Number(o.align.nq)) || 101)) } : null, meta: o.meta && typeof o.meta === "object" ? o.meta : {} };
+      studio: o.studio && typeof o.studio === "object" ? JSON.parse(JSON.stringify(o.studio)) : null, view: o.view && typeof o.view === "object" ? clean(o.view) : {}, align: o.align && typeof o.align === "object" ? { enabled: !!o.align.enabled, method: o.align.method === "spline" ? "spline" : "linear", nq: Math.min(201, Math.max(11, Math.round(Number(o.align.nq)) || 101)) } : null, virtual: cleanVirtual(o.virtual), meta: o.meta && typeof o.meta === "object" ? o.meta : {} };
   }
 
 
@@ -1772,5 +1784,5 @@
     batchCSV, simulateTube, demoDatasets, TEMPLATE_SCHEMA, COMP_SCHEMA,
     pointInEllipse, ellipsePolygon, quadRays, quadSector, rayToBox, rdp, rdpClosed, dragPolygon, convexHull, polygonArea, densityPeak, magneticContour, adaptShift,
     histogramValley, autoSplit, channelStainIndex, flowAnomaly, formulaEval, formulaRefs, derivedColumns, absoluteCountExpr,
-    thresholdRects, setThreshold, thresholdSplit, kde1D, kdeValley, rollingMadQC, solveLinear, unmixingMatrix, buildUnmixing, applyUnmixing, SESSION_SCHEMA, sessionToJSON, sessionParse, GEOM_KEYS, gateGeom, applyGateOverrides, overrideIds, validateOverrides, FLOW_SCHEMA, flowEncode, flowDecode, flowPack, flowUnpack };
+    thresholdRects, setThreshold, thresholdSplit, kde1D, kdeValley, rollingMadQC, solveLinear, unmixingMatrix, buildUnmixing, applyUnmixing, SESSION_SCHEMA, sessionToJSON, sessionParse, cleanTags, cleanVirtual, GEOM_KEYS, gateGeom, applyGateOverrides, overrideIds, validateOverrides, FLOW_SCHEMA, flowEncode, flowDecode, flowPack, flowUnpack };
 })(typeof globalThis !== "undefined" ? globalThis : this);

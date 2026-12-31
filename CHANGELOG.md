@@ -1,8 +1,20 @@
 # Changelog
 
-## 7.47.0 (2026-12-31)
+## 7.49.0 (2026-12-31)
 
 - [Standard curve](#/stdcurve), [qPCR plate analyzer](#/qpcr-plate), [FCS flow analyzer](#/fcs-viewer), [Enzyme kinetics](#/enzyme-kinetics), [Dose-response](#/doseresponse) and the other analysis and parser tools now share one &ldquo;Try Sample Data&rdquo; bar with a Clear button and a one-line tip on reading and exporting the result.
+
+## 7.48.0 (2026-12-31)
+
+- [Guides &amp; Tours](#/solution-dilution) adds a Guides &amp; Tours button to the top bar with a 6-step Quick Tour (search, menu, favorites, Bench Sheet, Timer) and a 4-step Advanced Workflow (Active Tubes, Bench Mode, lab-notebook copy, bottle labels). Each step spotlights its control and advances when you click it or press Next; progress is remembered on this device.
+
+## 7.47.0 (2026-12-31)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) can now pool several samples as a virtual concatenation with Group, Timepoint and Donor tags, draw a seeded per-sample event cap for UMAP and clustering, project the clusters back onto every event by nearest neighbours, and keep the tags in saved sessions.
+
+## 7.46.2 (2026-12-31)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) no longer freezes the plot over the page: it scrolls with the page in a compact 340-420px frame, and a small Pin Plot button (off by default) docks it only when you ask.
 
 ## 7.46.1 (2026-12-30)
 

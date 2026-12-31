@@ -11,6 +11,6 @@ test("FCS toolbar: icon gate pills, ellipsized sample name and a tall plot canva
   assert.match(src, /QUICK_IDS = \["rect", "poly", "quad", "ellipse", "interval"/);
   assert.match(src, /width: 14, height: 14, class: "fcs-gicon"/);
   assert.match(css, /\.fcs-wrap \.fcs-plothead \.fcs-sampletitle \{[^}]*text-overflow: ellipsis/);
-  assert.match(css, /--plot-h: clamp\(480px/);
+  assert.match(css, /--plot-h: clamp\(340px/);
   assert.doesNotMatch(src, /innerHTML\s*\+=/);
 });

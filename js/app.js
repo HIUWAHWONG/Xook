@@ -85,7 +85,7 @@
   // served from an old cache. A library missing from it is a tool that cannot open (see sw.js).
   const LIBS = XK.libs || { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
     grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js", reagents: "js/lib/reagents.js",
-    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", qpcrfold: "js/lib/qpcr-fold.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", codehl: "js/lib/code-highlight.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsfigure: "js/lib/fcs-figure.js", fcscompose: "js/lib/fcs-compose.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js", workflowsuite: "js/lib/workflow-suite.js", assay: "js/lib/assay-suite.js", panelassay: "js/lib/panel-assay.js", synergy: "js/lib/synergy.js", panelsynergy: "js/lib/panel-synergy.js", labelpdf: "js/lib/label-pdf.js", solcalc: "js/lib/solution-calc.js", constructbar: "js/components/construct-bar.js", equationlock: "js/components/equation-lock.js", labelprint: "js/components/label-print.js", plateheatmap: "js/components/plate-heatmap.js", cellgrid: "js/components/cell-grid.js", codonopt: "js/lib/codon-opt.js" };
+    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", qpcrfold: "js/lib/qpcr-fold.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", codehl: "js/lib/code-highlight.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsvirtual: "js/lib/fcs-virtual.js", fcsfigure: "js/lib/fcs-figure.js", fcscompose: "js/lib/fcs-compose.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js", workflowsuite: "js/lib/workflow-suite.js", assay: "js/lib/assay-suite.js", panelassay: "js/lib/panel-assay.js", synergy: "js/lib/synergy.js", panelsynergy: "js/lib/panel-synergy.js", labelpdf: "js/lib/label-pdf.js", solcalc: "js/lib/solution-calc.js", constructbar: "js/components/construct-bar.js", equationlock: "js/components/equation-lock.js", labelprint: "js/components/label-print.js", plateheatmap: "js/components/plate-heatmap.js", cellgrid: "js/components/cell-grid.js", codonopt: "js/lib/codon-opt.js" };
   const scripts = {};
   function loadScript(src) {
     if (scripts[src]) return scripts[src];
@@ -1427,6 +1427,8 @@
   const timerPill = h("button", { type: "button", class: "dock-pill timer-pill", "data-tour-target": "timer", "aria-expanded": "false", "aria-controls": "bt-panel", "aria-label": "Open the bench timer",
     title: "Floating bench timer: 1, 5, 15 or 30 min or a custom time" }, h("span", { class: "dock-ico", "aria-hidden": "true", html: XK.benchTimer.ICON }), timerLabel, timerBadge);
   const tubesDock = h("div", { class: "tubes-dock" }, sheetPill, timerPill, tubesBtn, tubesPanel);
+  // "Guides & Tours": the interactive tour menu (js/components/xook-tour.js) sits first in the utility bar.
+  if (XK.tour) tubesDock.insertBefore(XK.tour.mount(), sheetPill);
   const benchTimerUi = XK.benchTimer.mount(timerPill, tubesDock, { toast });
   XK.benchTimerUi = benchTimerUi;
   // Durations in steps and bench notes become quiet inline links that start a timer (typography only, no extra buttons).
@@ -1732,13 +1734,13 @@
       } catch (e) { toast("Could not build the label"); }
       btn.disabled = false;
     };
-    const printThermal = async (size) => {
+    const printThermal = async (size, meta) => {
       const body = document.querySelector(".tool-body");
       const parts = body && XK.benchBom ? XK.benchBom.collect(body) : [];
       if (!parts.length) { toast("Nothing to print yet"); return; }
       try { await loadScript(LIBS.labelprint); } catch (e) { toast("Could not build the label"); return; }
       if (XK.trackMetric) XK.trackMetric("thermal_label_printed", t.id);
-      XK.labelPrint.print(t.title, parts, size);
+      XK.labelPrint.print(t.title, parts, size, meta);
     };
     b.addEventListener("click", async () => {
       try { await loadScript(LIBS.labelprint); } catch (e) { /* the dialog still offers the PDF */ }
@@ -1750,13 +1752,32 @@
       const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } };
       const printBtn = h("button", { type: "button", class: "btn" }, "Print");
       const pdfBtn = h("button", { type: "button", class: "pill-btn" }, "Save PDF");
-      printBtn.addEventListener("click", () => { close(); printThermal(sel.value); });
+      // Storage temperature and creator initials are remembered on this device and printed on the label footer.
+      const lm = XK.labelPrint ? XK.labelPrint.loadMeta() : { storage: "", initials: "" };
+      const storageIn = h("input", { type: "text", id: "pl-storage", class: "pl-input", maxlength: "12", placeholder: "4 \u00b0C", value: lm.storage, autocomplete: "off" });
+      const initialsIn = h("input", { type: "text", id: "pl-initials", class: "pl-input", maxlength: "6", placeholder: "AB", value: lm.initials, autocomplete: "off" });
+      const metaNow = () => ({ storage: storageIn.value, initials: initialsIn.value });
+      const preview = h("div", { class: "pl-preview", "aria-label": "Label preview" });
+      const paintPreview = () => {
+        preview.textContent = "";
+        if (!XK.labelPrint) return;
+        const parts = document.querySelector(".tool-body") && XK.benchBom ? XK.benchBom.collect(document.querySelector(".tool-body")) : [];
+        const lab = XK.labelPrint.node(XK.labelPrint.model(t.title, parts, sel.value, null, metaNow()));
+        lab.removeAttribute("aria-hidden"); lab.classList.add("is-preview");
+        preview.appendChild(lab);
+      };
+      [storageIn, initialsIn].forEach((i) => i.addEventListener("input", () => { if (XK.labelPrint) XK.labelPrint.saveMeta(metaNow()); paintPreview(); }));
+      sel.addEventListener("change", paintPreview);
+      printBtn.addEventListener("click", () => { const m = metaNow(); close(); printThermal(sel.value, m); });
       pdfBtn.addEventListener("click", async () => { await savePdf(pdfBtn); close(); });
       const card = h("div", { class: "pl-card", role: "dialog", "aria-modal": "true", "aria-label": "Print label" },
         h("h3", { class: "pl-title" }, "Print Label"),
         h("p", { class: "pl-sub", title: t.title }, String(head.label || t.title) + ": " + String(head.value)),
         sizes && Object.keys(sizes).length ? h("div", { class: "pl-row" }, h("label", { for: "pl-size" }, "Label size"), sel) : null,
+        XK.labelPrint ? h("div", { class: "pl-row pl-meta" }, h("label", { for: "pl-storage" }, "Storage"), storageIn, h("label", { for: "pl-initials" }, "Initials"), initialsIn) : null,
+        XK.labelPrint ? preview : null,
         h("div", { class: "pl-actions" }, h("button", { type: "button", class: "pill-btn" }, "Cancel"), pdfBtn, XK.labelPrint ? printBtn : null));
+      paintPreview();
       card.querySelector(".pl-actions .pill-btn").addEventListener("click", close);
       const overlay = h("div", { class: "pl-overlay no-print" }, card);
       overlay.addEventListener("mousedown", (e) => { if (e.target === overlay) close(); });
@@ -2040,7 +2061,7 @@
     const raw = r.primary.value instanceof Node ? r.primary.value.textContent : r.primary.value;
     const got = r.save || TUBES.parseValue(raw);
     if (!got || !got.value) return null;
-    const b = h("button", { type: "button", class: "pill-btn", title: TUBES.SAVE_TIP }, "+ Save Tube");
+    const b = h("button", { type: "button", class: "pill-btn save-tube-btn", title: TUBES.SAVE_TIP }, "+ Save Tube");
     b.addEventListener("click", () => {
       const res = saveResult(got);
       if (!res) return;
