@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.48.0 (2026-12-31)
+
+- [Guides &amp; Tours](#/solution-dilution) adds a Guides &amp; Tours button to the top bar with a 6-step Quick Tour (search, menu, favorites, Bench Sheet, Timer) and a 4-step Advanced Workflow (Active Tubes, Bench Mode, lab-notebook copy, bottle labels). Each step spotlights its control and advances when you click it or press Next; progress is remembered on this device.
+
 ## 7.47.0 (2026-12-31)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) can now pool several samples as a virtual concatenation with Group, Timepoint and Donor tags, draw a seeded per-sample event cap for UMAP and clustering, project the clusters back onto every event by nearest neighbours, and keep the tags in saved sessions.

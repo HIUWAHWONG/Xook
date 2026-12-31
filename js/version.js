@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.47.0";
+  root.XK.version = "7.48.0";
   root.XK.updates = [
+    {
+      "version": "7.48.0",
+      "date": "2026-12-31",
+      "title": "Guides & Tours",
+      "text": "adds a Guides & Tours button to the top bar with a 6-step Quick Tour (search, menu, favorites, Bench Sheet, Timer) and a 4-step Advanced…",
+      "href": "#/solution-dilution"
+    },
     {
       "version": "7.47.0",
       "date": "2026-12-31",
@@ -53,14 +60,7 @@
       "title": "Codon optimizer for synthesis",
       "text": "adds balanced weighted sampling with Re-roll, restriction-site avoidance, a synthesis-readiness badge, a DNA-input check and a…",
       "href": "#/codon-opt"
-    },
-    {
-      "version": "7.43.0",
-      "date": "2026-12-30",
-      "title": "CRISPR sgRNA finder",
-      "text": "shows GC% and TTTT badges per guide with an expandable Cloning Oligos drawer, the DNA / RNA converter reports stripped FASTA headers and…",
-      "href": "#/crispr"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer"];
+  root.XK.recentTools = ["solution-dilution","fcs-viewer"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

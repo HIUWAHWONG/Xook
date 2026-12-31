@@ -12,8 +12,19 @@
 
   function today(d) { d = d || new Date(); const p = (n) => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
 
+  /** Optional storage temperature and creator initials, shown on one footer line: "Store 4 C | AB". */
+  function footText(meta) {
+    const m = meta || {}, bits = [];
+    if (String(m.storage || "").trim()) bits.push("Store " + clip(String(m.storage).trim(), 12));
+    if (String(m.initials || "").trim()) bits.push(clip(String(m.initials).trim().toUpperCase(), 6));
+    return bits.join(" | ");
+  }
+  const META_KEY = "xk.labelMeta";
+  function loadMeta() { try { const o = JSON.parse(root.localStorage.getItem(META_KEY) || "{}"); return { storage: typeof o.storage === "string" ? o.storage : "", initials: typeof o.initials === "string" ? o.initials : "" }; } catch (e) { return { storage: "", initials: "" }; } }
+  function saveMeta(m) { try { root.localStorage.setItem(META_KEY, JSON.stringify({ storage: m.storage || "", initials: m.initials || "" })); } catch (e) { /* private mode */ } }
+
   /** parts: normalised results (see XK.benchBom.normalise). Returns { name, main, lines[], date } with the lines capped to the label size. */
-  function model(title, parts, sizeKey, date) {
+  function model(title, parts, sizeKey, date, meta) {
     const size = SIZES[sizeKey] || SIZES["2.25x1.25"];
     const p = (parts || []).filter(Boolean);
     const first = p.find((x) => x.primary) || p[0] || {};
@@ -25,7 +36,7 @@
     // A row that only repeats the headline value adds nothing to a small label.
     const main = first.primary ? { label: first.primary.label, value: first.primary.value } : null;
     const seen = main ? lines.filter(([, v]) => v !== main.value) : lines;
-    return { name: clip(title || "", size.nameMax), main, lines: seen.slice(0, size.lines).map(([k, v]) => [clip(k, 18), clip(v, 20)]), date: date || today(), size: size.label };
+    return { name: clip(title || "", size.nameMax), main, lines: seen.slice(0, size.lines).map(([k, v]) => [clip(k, 18), clip(v, 20)]), date: date || today(), size: size.label, foot: footText(meta) };
   }
 
   function node(m) {
@@ -37,15 +48,16 @@
     const ul = h("div", "tl-lines");
     for (const [k, v] of m.lines) { const r = h("div", "tl-line"); r.append(h("span", "tl-k", k), h("span", "tl-v", v)); ul.appendChild(r); }
     el.appendChild(ul);
+    if (m.foot) el.appendChild(h("div", "tl-foot", m.foot));
     return el;
   }
 
   function sizeKey() { try { const v = root.localStorage.getItem(KEY); return SIZES[v] ? v : "2.25x1.25"; } catch (e) { return "2.25x1.25"; } }
   function setSizeKey(k) { try { if (SIZES[k]) root.localStorage.setItem(KEY, k); } catch (e) { /* private mode */ } }
 
-  function print(title, parts, key) {
+  function print(title, parts, key, meta) {
     const doc = root.document, size = SIZES[key] || SIZES[sizeKey()];
-    const m = model(title, parts, key || sizeKey());
+    const m = model(title, parts, key || sizeKey(), null, meta);
     const lab = node(m);
     lab.style.width = size.w + "in"; lab.style.height = size.h + "in";
     const css = doc.createElement("style");
@@ -59,5 +71,5 @@
     return true;
   }
 
-  XK.labelPrint = { SIZES, model, node, print, sizeKey, setSizeKey, today };
+  XK.labelPrint = { SIZES, model, node, footText, loadMeta, saveMeta, print, sizeKey, setSizeKey, today };
 })(typeof window !== "undefined" ? window : globalThis);
