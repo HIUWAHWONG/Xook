@@ -4908,3 +4908,21 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
   .fcs-demos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .fcs-pv-stats { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); }
+
+/* ---- FCS Batch Stats Table (drawer) ---- */
+.fcs-bst-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; }
+.fcs-bst-metrics { display: flex; flex-wrap: wrap; gap: 6px; }
+.fcs-bst-chip { border: 1px solid #E5E7EB; background: #fff; border-radius: 999px; padding: 4px 12px; min-height: 30px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.fcs-bst-chip.is-on { background: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8; }
+.fcs-bst-sum { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.fcs-bst-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.fcs-bst-wrap { max-height: 100%; overflow: auto; }
+.fcs-bst th, .fcs-bst td { padding: 6px 10px; font-size: 0.84rem; font-variant-numeric: tabular-nums; vertical-align: middle; white-space: nowrap; }
+.fcs-bst .fcs-bst-sticky { position: sticky; left: 0; background: #fff; z-index: 1; text-align: left; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.fcs-bst .fcs-bst-gate { text-align: center; border-left: 1px solid #E5E7EB; }
+.fcs-bst .fcs-bst-metric { font-weight: 500; color: #64748B; font-size: 0.78rem; }
+.fcs-bst-grouprow th { background: #F8FAFC; font-weight: 600; }
+.fcs-bst-summaryrow td, .fcs-bst-summaryrow th { color: #475569; background: #FAFAF9; }
+.fcs-bst-cell { cursor: pointer; text-align: right; }
+.fcs-bst-cell:hover, .fcs-bst-cell:focus-visible { background: #EFF6FF; outline: 0; position: relative; z-index: 2; box-shadow: inset 0 0 0 1px #2563EB; }
+.fcs-bst-more { margin-top: 10px; }

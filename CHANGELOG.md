@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.54.0 (2026-12-31)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) now has a Batch Stats Table in a resizable bottom drawer: samples grouped by condition tag, a column for every gate and metric you pick (event count, % of parent, % of total, MFI, geometric mean, robust CV), optional mean &plusmn; SD and median (IQR) rows per condition, click-through from any value to that sample and gate, and Copy (TSV), full CSV and grouped summary CSV exports.
+
 ## 7.53.0 (2026-12-31)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) has a new horizontal layout: one header bar with a 2D Gating or Single-Cell Explorer switch and Compensation, Batch Stats Table and Figure Composer triggers, a sample strip with condition dots and multi-select, a gating breadcrumb with child gates and Draw Gate, and a Live Cohort Comparison card that draws one cached mini-plot per sample beside the active plot. The duplicate sample-data bar is gone (demos live in the empty state and a Demo menu), touch devices get larger targets and a wider gate-handle hit area, and phones get a read-only viewer.
