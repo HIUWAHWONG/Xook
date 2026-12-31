@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.51.0";
+  root.XK.version = "7.52.0";
   root.XK.updates = [
+    {
+      "version": "7.52.0",
+      "date": "2026-12-31",
+      "title": "FCS flow cytometry analyzer",
+      "text": "can now compare conditions in a shared embedding: a local neighbourhood abundance overlay, a volcano plot of cluster frequency or marker…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.51.0",
       "date": "2026-12-31",
@@ -53,13 +60,6 @@
       "title": "Molecular weight calculator",
       "text": "now recognises reagent names (Tris, EDTA, HEPES, SDS, DTT, IPTG, glucose and more) and shows the resolved formula, has a categorised…",
       "href": "#/molecular-weight"
-    },
-    {
-      "version": "7.45.1",
-      "date": "2026-12-30",
-      "title": "Primer & oligo",
-      "text": "and the other tools with a sticky Result card no longer show stray small chevrons over the result buttons: the card now stacks above the…",
-      "href": "#/oligo"
     }
   ];
   root.XK.recentTools = ["fcs-viewer"];

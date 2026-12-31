@@ -22,6 +22,7 @@ const JOBS = {
   som: (id, p) => drive(id, CL.somJob(p.mat, p.opts)),
   umap: (id, p) => drive(id, CL.umapJob(p.mat, p.opts)),
   communities: (id, p) => { self.postMessage({ id, kind: "progress", p: 0.1, label: "Finding communities" }); return CL.communityCluster(p.knnIdx, p.n, p.k, p.opts); },
+  knn: (id, p) => drive(id, V.knnJob(p.mat, p.k)),
   project: (id, p) => drive(id, V.projectJob(p.ref, p.cluster, p.embedding, p.query, p.opts)),
 };
 
