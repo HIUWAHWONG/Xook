@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.58.0 (2027-01-01)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) gets a polish pass: every gate tool is one icon button in a single row, Quick Actions is a compact grid, the cohort cards show an Active badge, QC Diagnostics opens in one dialog with Event Rate, Pairwise and SSM views, figure exports sit behind one Export &amp; Figure menu, and the site navigation folds into a 44px icon rail.
+
 ## 7.57.0 (2027-01-01)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) is now one single-screen workbench: gates and samples on the left, the plot with its file bar in the centre, quick actions and a live cohort comparison on the right. The workspace tabs are gone, the empty page shows a muted skeleton with a drop zone and a Load Demo menu, and Batch Stats, Compose Figure, Compensation, Plot Style, Boolean gates, Templates &amp; Merge and the single-cell models open as centred dialogs.

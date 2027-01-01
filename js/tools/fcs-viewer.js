@@ -60,7 +60,7 @@
 
       // ---------- small helpers ----------
       // 14px stroked line icons (currentColor) shared by the sample strip and the plot bars.
-      const ICON_PATH = { sliders: "M3 4.5h6M12 4.5h1M3 11.5h1M7 11.5h6M10.5 3v3M5.5 10v3", table: "M2.5 3.5h11v9h-11zM2.5 7h11M6.5 3.5v9", image: "M2.5 3h11v10h-11zM2.5 11l3.5-3.5 3 3 1.5-1.5 3 3M10.5 6.2v.1", back: "M13 8H3M7 4 3 8l4 4", chevron: "M6 3.5 10.5 8 6 12.5", chevD: "M4 6.2 8 10l4-3.8", layers: "M8 2 2 5l6 3 6-3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3", undo: "M5.5 3.5 3 6l2.5 2.5M3 6h6.5a3.5 3.5 0 0 1 0 7H6", redo: "M10.5 3.5 13 6l-2.5 2.5M13 6H6.5a3.5 3.5 0 0 0 0 7H10", help: "M8 14.2A6.2 6.2 0 1 0 8 1.8a6.2 6.2 0 0 0 0 12.4zM6.1 6.2a1.9 1.9 0 1 1 2.8 1.7c-.6.3-.9.8-.9 1.4M8 11.6v.02", slash: "M6 13 10 3" };
+      const ICON_PATH = { more: "M3.5 8h.01M8 8h.01M12.5 8h.01", sliders: "M3 4.5h6M12 4.5h1M3 11.5h1M7 11.5h6M10.5 3v3M5.5 10v3", table: "M2.5 3.5h11v9h-11zM2.5 7h11M6.5 3.5v9", image: "M2.5 3h11v10h-11zM2.5 11l3.5-3.5 3 3 1.5-1.5 3 3M10.5 6.2v.1", back: "M13 8H3M7 4 3 8l4 4", chevron: "M6 3.5 10.5 8 6 12.5", chevD: "M4 6.2 8 10l4-3.8", layers: "M8 2 2 5l6 3 6-3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3", undo: "M5.5 3.5 3 6l2.5 2.5M3 6h6.5a3.5 3.5 0 0 1 0 7H6", redo: "M10.5 3.5 13 6l-2.5 2.5M13 6H6.5a3.5 3.5 0 0 0 0 7H10", help: "M8 14.2A6.2 6.2 0 1 0 8 1.8a6.2 6.2 0 0 0 0 12.4zM6.1 6.2a1.9 1.9 0 1 1 2.8 1.7c-.6.3-.9.8-.9 1.4M8 11.6v.02", slash: "M6 13 10 3" };
       const icon = (name, size) => { const ic = sv("svg", { viewBox: "0 0 16 16", width: size || 14, height: size || 14, class: "fcs-ico", fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" }); ic.appendChild(sv("path", { d: ICON_PATH[name] })); return ic; };
       const btn = (label, fn, cls, title) => { const b = h("button", { type: "button", class: "btn" + (cls ? " " + cls : ""), title: title || null }, label); b.addEventListener("click", fn); return b; };
       const toast = (m) => { if (XK.toast) XK.toast(m); };
@@ -565,6 +565,7 @@
       const crumbs = h("nav", { class: "fcs-crumbs", "aria-label": "Gating path" });
       const toolBtns = {};
       const TOOLS = [["rect", "Rectangle", "R"], ["poly", "Polygon", "P"], ["lasso", "Freehand Lasso", "L"], ["magnet", "Magnetic Density", "M"], ["ellipse", "Rotatable Ellipse", "E"], ["quad", "Quadrant"], ["fquad", "Flexible Quadrant"], ["interval", "Interval (1D)"], ["thrh", "2D Threshold Line: Horizontal (Y)"], ["thrv", "2D Threshold Line: Vertical (X)"]];
+      const ON_BAR = ["rect", "poly", "quad", "ellipse", "interval", "lasso", "fquad"];
       const TOOL_HINTS = {
         rect: "Click and drag to draw a rectangle. Esc cancels.",
         poly: "Click to place polygon vertices; double-click or press Enter to close; Esc to cancel.",
@@ -584,10 +585,11 @@
       const tipOf = (text) => { const e = h("span", { class: "fcs-tip", tabindex: "0", role: "img", title: text, "aria-label": text }, "?"); return e; };
       const EDIT_HINT = "Drag a handle to reshape the selected gate, drag inside it to move it, press Delete to remove it, double-click its label to rename.";
       // The drawing tools sit behind one compact menu so the toolbar stays short.
-      const toolSummary = h("summary", { class: "btn fcs-gatemenu-sum", title: "More gate drawing tools: lasso, magnetic density, ellipse, flexible quadrant, interval", "aria-label": "More gate tools" }, h("span", { class: "fcs-gatemenu-label" }, "More"), icon("chevD", 12));
+      const toolSummary = h("summary", { class: "btn fcs-gatemenu-sum", title: "Gate utilities: magnetic density, 1D split, complement, Time QC, remove all, shortcuts", "aria-label": "Gate utilities" }, h("span", { class: "fcs-gatemenu-label" }, "More"), icon("more", 14));
       const toolPanel = h("div", { class: "fcs-gatemenu-panel", role: "menu" });
       const toolRow = h("details", { class: "fcs-tools fcs-gatemenu" }, toolSummary, toolPanel);
       TOOLS.forEach(([id, label, key]) => {
+        if (ON_BAR.includes(id)) return;
         toolBtns[id] = btn(key ? label + "  (" + key + ")" : label, () => { setTool(state.tool === id ? "none" : id); toolRow.open = false; }, "fcs-menuitem", "Draw a " + label.toLowerCase() + " gate on the plot");
         toolPanel.appendChild(toolBtns[id]);
       });
@@ -601,7 +603,7 @@
       adaptBox.title = "Re-centre this polygon on each sample\u2019s own density peak (shift limited to 12% of the axis range)";
       const magnetOpts = h("div", { class: "fcs-magnet-opts", hidden: "hidden" }, magnetSlider.el, adaptBox);
       magnetOpts.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"));
-      const QUICK_IDS = ["rect", "poly", "quad", "ellipse", "interval", "thrh", "thrv"];
+      const QUICK_IDS = ON_BAR.concat(["thrh", "thrv"]);
       const quickTools = {};
       function setTool(id) {
         state.tool = id; state.draft = null; state.thrHover = null;
@@ -3993,7 +3995,7 @@
         fillQcChans();
         const view = state.qcView || "matrix";
         const viewBar = h("div", { class: "fcs-modelpills fcs-qcviews", role: "group", "aria-label": "QC view" });
-        [["matrix", "Compensation Matrix"], ["ssm", "SSM Heatmap"], ["si", "Stain Index (SI) Table"], ["pair", "N\u00d7N Pairwise Matrix"], ["rate", "Event Rate Time QC"], ["align", "Batch Alignment"]].forEach(([k, label]) => {
+        (MD.cur === "qc" ? [["rate", "Event Rate QC"], ["pair", "Pairwise Channel Matrix"], ["ssm", "Spillover Spreading (SSM)"]] : [["matrix", "Compensation Matrix"], ["ssm", "SSM Heatmap"], ["si", "Stain Index (SI) Table"], ["pair", "N\u00d7N Pairwise Matrix"], ["rate", "Event Rate Time QC"], ["align", "Batch Alignment"]]).forEach(([k, label]) => {
           const b = h("button", { type: "button", class: "fcs-pill" + (k === view ? " is-on" : ""), "aria-pressed": k === view ? "true" : "false" }, label);
           b.addEventListener("click", () => { state.qcView = k; renderQC(); renderComp(); });
           viewBar.appendChild(b);
@@ -4694,15 +4696,20 @@
         close.focus();
       }
       const quickActions = h("div", { class: "fcs-quickactions", role: "group", "aria-label": "Quick actions" },
-        btn("Sync Gates to All Tubes", applyGatesToAll, "fcs-qa", "Apply the current gate hierarchy to every loaded FCS sample using the gate-template channel mapping; warns when channels cannot be mapped"),
         btn("Batch Stats Table", () => openModal("stats"), "fcs-qa", "Counts, % of parent, MFI and group summaries for every sample and gate"),
-        btn("Compose Figure", () => openModal("compose"), "fcs-qa", "Gating sequence or sample grid with SVG, PNG, PDF and .pptx slide export"),
-        btn("Compensation Matrix", () => openModal("comp"), "fcs-qa", "View, edit, import or compute the spillover matrix"),
+        btn("Compensation", () => openModal("comp"), "fcs-qa", "View, edit, import or compute the spillover matrix"),
         btn("Single-Cell Explorer", () => { state.lastModel = "highdim"; openModal("models"); }, "fcs-qa", "UMAP, clustering, cluster explorer, condition comparison"),
-        btn("Cell Cycle & Proliferation", () => { state.lastModel = "cycle"; openModal("models"); }, "fcs-qa", "DNA-content cell-cycle and dye-dilution proliferation fits"),
-        btn("Export Gate Stats (.csv)", exportGateStats, "fcs-qa", "Download counts, % parent, % total and MFI for every sample and gate"),
-        btn("Save Session (.xookflow)", () => saveFlow(), "fcs-qa", "Save the whole analysis as one compressed .xookflow file"),
-        btn("Copy Summary", copyMiflowcyt, "fcs-qa fcs-miflow", "Copy a MIFlowCyt-style checklist and methods snippet: channels, compensation, asinh cofactors, gate hierarchy and clustering settings"));
+        btn("Cell Cycle", () => { state.lastModel = "cycle"; openModal("models"); }, "fcs-qa", "DNA-content cell-cycle and dye-dilution proliferation fits"),
+        btn("QC Diagnostics", () => openModal("qc"), "fcs-qa", "Event-rate time QC, pairwise channel matrix and spillover spreading"),
+        btn("Export & Figure", () => openModal("export"), "fcs-qa fcs-qa-primary", "Figure downloads, composer, gate statistics, session file and summary"));
+      const syncGatesBtn = btn("Sync Gates to All Tubes", applyGatesToAll, "fcs-more-btn", "Apply the current gate hierarchy to every loaded FCS sample using the gate-template channel mapping; warns when channels cannot be mapped");
+      panes.gates.appendChild(syncGatesBtn);
+      const exportActions = h("div", { class: "fcs-export-actions" },
+        h("h4", null, "Figure"), btn("Compose Figure", () => openModal("compose"), "btn", "Gating sequence or sample grid with SVG, PNG, PDF and .pptx slide export"),
+        h("h4", null, "Data"), h("div", { class: "result-actions" },
+          btn("Export Gate Stats (.csv)", exportGateStats, "btn", "Download counts, % parent, % total and MFI for every sample and gate"),
+          btn("Save Session (.xookflow)", () => saveFlow(), "btn", "Save the whole analysis as one compressed .xookflow file"),
+          btn("Copy Summary", copyMiflowcyt, "btn fcs-miflow", "Copy a MIFlowCyt-style checklist and methods snippet: channels, compensation, asinh cofactors, gate hierarchy and clustering settings")));
       // Always-visible support cards (soft blue, no popup): one right under the Figure Studio export bar, one at the foot of the left controls.
       // The link comes from js/lib/site-config.js. Nothing is sent anywhere; it is a plain anchor.
       function supportStrip(compact) {
@@ -4712,7 +4719,9 @@
           h("a", { href: url, target: "_blank", rel: "noopener noreferrer", title: "Support Xook on Ko-fi" }, ["Support Xook on Ko-fi", h("span", { class: "arr", "aria-hidden": "true" })]));
       }
       const exportBar = F.exportBar(exportSvg, "fcs-plot", [], { source: () => sourceData() });
-      exportBar.classList.add("fcs-loaded-only");
+      const exportHolder = h("div", { hidden: "hidden" }, exportBar);
+      const exportTrigger = btn("Export & Figure", () => openModal("export"), "fcs-export-trigger", "Figure downloads (SVG, PNG, source data, legend), composer, gate statistics and session file");
+      exportTrigger.appendChild(icon("chevD", 12));
       [statusEl, legendEl].forEach((n) => n.classList.add("fcs-loaded-only"));
       statusEl.classList.add("fcs-status");
       // Secondary controls live in two compact popovers: Axes & Display (next to the plot toolbar) and Templates & Merge (sample strip).
@@ -4976,9 +4985,11 @@
         quad: [["rect", { x: 2.5, y: 2.5, width: 11, height: 11, rx: 1 }], ["path", { d: "M8 2.5V13.5M2.5 8H13.5" }]],
         ellipse: [["ellipse", { cx: 8, cy: 8, rx: 6, ry: 4, transform: "rotate(-30 8 8)" }]],
         range: [["path", { d: "M3 3V13M13 3V13M3 8H13M5 6 3 8 5 10M11 6 13 8 11 10" }]],
+        lasso: [["path", { d: "M8 3.5C4.5 3.5 2.5 5 2.5 7s2.5 3.5 5.5 3.5 5.5-1.5 5.5-3.5S11.5 3.5 8 3.5Z" }], ["path", { d: "M6 10.3C5.5 12 6 13 7.5 13.5" }]],
+        fquad: [["rect", { x: 2.5, y: 2.5, width: 11, height: 11, rx: 1 }], ["path", { d: "M6 2.5 6.6 8.2 13.5 9.6M6.6 8.2 4.8 13.5" }]],
       };
       const gateIcon = (key) => { const ic = sv("svg", { viewBox: "0 0 16 16", width: 14, height: 14, class: "fcs-gicon", fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" }); GATE_ICON[key].forEach(([tag, a]) => ic.appendChild(sv(tag, a))); return ic; };
-      const iconPill = (b, key, label, aria) => { b.textContent = ""; b.appendChild(gateIcon(key)); b.appendChild(h("span", { class: "fcs-gl" }, label)); b.setAttribute("aria-label", aria); b.classList.add("fcs-gpill"); return b; };
+      const iconPill = (b, key, label, aria) => { b.textContent = ""; b.appendChild(gateIcon(key)); b.setAttribute("aria-label", aria); b.dataset.tip = b.title || aria; b.removeAttribute("title"); b.classList.add("fcs-gpill"); return b; };
       const thrQuick = quickBtn("thr", "Threshold Cutoff", "Horizontal or vertical cutoff line (Threshold Line): click once for a horizontal (Y) line, again for a vertical (X) line, a third time to switch it off", () => setTool(state.tool === "none" ? "thrh" : state.tool === "thrh" ? "thrv" : "none"));
       thrQuick.classList.add("fcs-quick-accent");
       quickSeg.classList.add("fcs-seg-style");
@@ -4990,7 +5001,7 @@
       const viewBar = h("div", { class: "fcs-viewbar", role: "toolbar", "aria-label": "Plot view tools" },
         h("div", { class: "fcs-vgroup", role: "group", "aria-label": "View type" }, styleGrp), vsep(),
         h("div", { class: "fcs-vgroup", role: "group", "aria-label": "View enhancements" }, marginBtn), vsep(),
-        h("div", { class: "fcs-vgroup fcs-vgroup-r", role: "group", "aria-label": "History and view" }, undoBtn, redoBtn, resetMenu, axesMenu, btn("Plot Style", () => openModal("style"), "fcs-stylebtn", "Plot type, palette, annotations and axis scales"), hintTip));
+        h("div", { class: "fcs-vgroup fcs-vgroup-r", role: "group", "aria-label": "View" }, resetMenu, axesMenu, btn("Plot Style", () => openModal("style"), "fcs-stylebtn", "Plot type, palette, annotations and axis scales"), hintTip));
       const plotHead = h("div", { class: "fcs-plotbar" }, gateBar, viewBar);
       // Pin Plot: off by default so the plot scrolls with the page; on keeps it docked while the tables below scroll.
       const plotStick = h("div", { class: "fcs-sticky" });
@@ -5075,13 +5086,12 @@
       }, { passive: false });
       const plotBox = h("div", { class: "fcs-plotbox" }, plotStage, cofBar);
       // Row 2: gating tools on the left, view options and the X / Y axis pills on the right. Delete lives in the More menu.
-      deleteBtn.classList.add("fcs-menuitem");
-      toolPanel.appendChild(deleteBtn);
+            deleteBtn.classList.remove("fcs-menuitem"); deleteBtn.classList.add("fcs-iconbtn", "fcs-delete-icon"); deleteBtn.dataset.tip = "Delete selected gate"; deleteBtn.title = ""; deleteBtn.removeAttribute("title"); deleteBtn.setAttribute("aria-label", "Delete selected gate");
       modeSel.setAttribute("aria-label", "Plot style"); modeSel.classList.add("fcs-stylesel");
       modeSel.hidden = true; // the plot style is chosen with the segmented pills; the select stays as the shared state holder
       starterBtn.classList.add("fcs-tool-primary"); thrQuick.classList.add("fcs-tool-primary");
       const toolbar = h("div", { class: "fcs-toolbar fcs-tbrow" },
-        h("div", { class: "fcs-tbgroup fcs-tbg-gate", role: "group", "aria-label": "Gating tools" }, iconPill(starterBtn, "auto", "Auto", "Auto Gates").classList.add("fcs-gauto") || starterBtn, iconPill(quickBtn("rect", "Rectangle", "Draw a rectangle gate (R)"), "rect", "Rect", "Rectangle gate"), iconPill(quickBtn("poly", "Polygon", "Draw a polygon gate (P)"), "poly", "Polygon", "Polygon gate"), iconPill(quickBtn("quad", "Quadrant", "Place a quadrant cross with one click"), "quad", "Quad", "Quadrant gate"), iconPill(quickBtn("ellipse", "Ellipse", "Draw a rotatable ellipse gate (E)"), "ellipse", "Ellipse", "Ellipse gate"), iconPill(quickBtn("interval", "Range", "Draw a 1D range (interval) gate on the X channel"), "range", "Range", "Range gate"), toolRow),
+        h("div", { class: "fcs-tbgroup fcs-tbg-gate", role: "group", "aria-label": "Gating tools" }, iconPill(starterBtn, "auto", "Auto", "Auto Gates").classList.add("fcs-gauto") || starterBtn, iconPill(quickBtn("rect", "Rectangle", "Rectangle (R)"), "rect", "Rect", "Rectangle gate"), iconPill(quickBtn("poly", "Polygon", "Polygon (P)"), "poly", "Polygon", "Polygon gate"), iconPill(quickBtn("quad", "Quadrant", "Quadrant (4-way cross)"), "quad", "Quad", "Quadrant gate"), iconPill(quickBtn("ellipse", "Ellipse", "Ellipse (E)"), "ellipse", "Ellipse", "Ellipse gate"), iconPill(quickBtn("interval", "Range", "Range / Interval on the X channel"), "range", "Range", "Range gate"), iconPill(quickBtn("lasso", "Lasso", "Freehand Lasso (L)"), "lasso", "Lasso", "Freehand lasso gate"), iconPill(quickBtn("fquad", "Hinged Quadrant", "Hinged Quadrant (adjustable arm angles)"), "fquad", "Hinged", "Hinged quadrant gate"), vsep(), undoBtn, redoBtn, deleteBtn, toolRow),
         h("div", { class: "fcs-tbgroup fcs-tbg-view", role: "group", "aria-label": "Axes and cutoff" }, modeSel, yAxisCtl, swapBtn, xAxisCtl, thrQuick, anomalyEl));
       // ---------- samples header card: roles, counts, add / clear ----------
       let clearArmed = 0;
@@ -5223,11 +5233,18 @@
       MD.card = h("div", { class: "fcs-modal-card" }, h("div", { class: "fcs-modal-head" }, MD.title, mClose), h("div", { class: "fcs-modal-body" }, MD.side, MD.main));
       MD.el = h("div", { class: "fcs-modal", role: "dialog", "aria-modal": "true", hidden: "hidden" }, MD.card);
       composer.body = MD.main;
+      const qcHome = h("div", { hidden: "hidden" });
+      qcHome.appendChild(qcHost);
       const MODALS = {
         stats: { title: "Batch Stats Table", wide: true, mount() { MD.main.append(bstHost, moreStats); renderStats(); } },
         compose: { title: "Compose Figure", wide: true,
           mount() { MD.side.appendChild(panes.studio); composer.open = true; state.tab = "studio"; applyTab(); syncStudioControls(); draw(); },
           unmount() { composer.open = false; state.studio.full = false; state.tab = "plot"; applyTab(); draw(); } },
+        export: { title: "Export & Figure", mount() { exportHolder.hidden = false; MD.main.append(exportBar, exportActions); },
+          unmount() { exportHolder.hidden = true; exportHolder.appendChild(exportBar); } },
+        qc: { title: "QC Diagnostics", wide: true, w: "880px",
+          mount() { if (!["rate", "pair", "ssm"].includes(state.qcView)) state.qcView = "rate"; qcHost.hidden = false; MD.main.appendChild(qcHost); renderQC(); },
+          unmount() { qcHost.hidden = true; qcHome.appendChild(qcHost); } },
         comp: { title: "Compensation Matrix", mount() { MD.main.appendChild(panes.comp); renderComp(); renderTubeCard(); } },
         style: { title: "Plot Style & Axis Settings", mount() { MD.main.appendChild(stylePanel); styleMenu.fill(); } },
         bool: { title: "Boolean gates & templates", mount() { MD.main.appendChild(boolBox); } },
@@ -5247,7 +5264,7 @@
         if (!MODALS[id] || (id !== "bool" && id !== "merge" && id !== "style" && !state.tubes.length && id !== "comp")) { if (MODALS[id] && !state.tubes.length) errorEl.textContent = "Open an FCS sample first."; return; }
         closeModal();
         const def = MODALS[id]; MD.cur = id; MD.title.textContent = def.title;
-        MD.card.classList.toggle("is-wide", !!def.wide); MD.card.classList.toggle("is-compact", !def.wide);
+        MD.card.style.maxWidth = def.w || ""; MD.card.classList.toggle("is-wide", !!def.wide); MD.card.classList.toggle("is-compact", !def.wide);
         MD.el.hidden = false; document.body.classList.add("fcs-modal-open");
         def.mount(); MD.side.classList.toggle("is-empty", !MD.side.childNodes.length);
         mClose.focus();
@@ -5333,7 +5350,7 @@
           const bar = h("span", { class: "fcs-tile-bar", "aria-hidden": "true" }, h("i", { style: "width:" + (isFinite(pct) ? Math.max(0, Math.min(100, pct)) : 0) + "%" }));
           const cond = t.group || (t.tags && t.tags.Group) || "";
           const tile = h("button", { type: "button", role: "listitem", class: "fcs-tile" + (i === state.active ? " is-active" : "") + (state.selMode && t.sel ? " is-sel" : ""), "data-tube": t.id, title: t.name + (cond ? " (" + cond + ")" : "") },
-            h("span", { class: "fcs-tile-name" }, h("span", { class: "fcs-tube-dot", style: "background:" + TUBE_COLOURS[i % TUBE_COLOURS.length] }), h("span", { class: "fcs-tile-label" }, t.name)),
+            h("span", { class: "fcs-tile-name" }, h("span", { class: "fcs-tube-dot", style: "background:" + TUBE_COLOURS[i % TUBE_COLOURS.length] }), h("span", { class: "fcs-tile-label" }, t.name), i === state.active ? h("span", { class: "fcs-tile-badge" }, "Active") : null),
             view, h("span", { class: "fcs-tile-stat" }, h("span", null, "% of Parent"), h("b", null, pctTxt(pct))), bar);
           tile.addEventListener("click", () => { if (state.selMode) { t.sel = !t.sel; renderStrip(); renderCohort(); } else if (i !== state.active) { state.active = i; afterTubes(false); } });
           cohortGrid.appendChild(tile);
@@ -5381,9 +5398,9 @@
       };
       plotStick.append(plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl);
       const colL = h("aside", { class: "fcs-col fcs-col-l", "aria-label": "Gates and samples" }, sideCard("Gates", panes.gates, "fcs-side-gates"), sideCard("Samples", samplesList, "fcs-side-samples"));
-      const colC = h("div", { class: "fcs-col fcs-col-c" }, integrityEl, stripWrap, errorEl, plotStick, sparkHost, qcHost, helpBox, previewCard,
-        h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportBar, supportStrip(false), h("div", { class: "card" }, methodsRow.el)), how, refsBox));
-      const colR = h("aside", { class: "fcs-col fcs-col-r", "aria-label": "Actions and cohort comparison" }, sideCard("Quick Actions", quickActions, "fcs-side-qa"), sideCard("Live Cohort Comparison", h("div", null, cohortSub, cohortGrid), "fcs-side-cohort"), supportStrip(true));
+      const colC = h("div", { class: "fcs-col fcs-col-c" }, integrityEl, stripWrap, errorEl, plotStick, sparkHost, qcHome, helpBox, previewCard,
+        h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportTrigger, exportHolder, supportStrip(false), h("div", { class: "card" }, methodsRow.el)), how, refsBox));
+      const colR = h("aside", { class: "fcs-col fcs-col-r", "aria-label": "Actions and cohort comparison" }, sideCard("Quick Actions", quickActions, "fcs-side-qa"), sideCard("Live Cohort Comparison", h("div", null, cohortSub, cohortGrid), "fcs-side-cohort"));
       const wrap = h("div", { class: "fcs-wrap fcs-3col" }, colL, colC, colR);
       analyzeBox.appendChild(wrap);
       root.appendChild(suiteBox);
