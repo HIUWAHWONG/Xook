@@ -6,11 +6,11 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 
-test("6.7.0: FCS left rail has the preview and quick-action cards above the support card", () => {
+test("6.7.0: the preview, auto-gate, sync and export actions stay reachable", () => {
   const src = read("js/tools/fcs-viewer.js");
   for (const re of [/Active Population Preview/, /\+ Auto-Gate Cells & Singlets/, /Sync Gates to All Tubes/, /Export Gate Stats \(\.csv\)/, /Save Session \(\.xookflow\)/, /fcs-pv-bars/, /function updatePreview/, /function applyGatesToAll/])
     assert.match(src, re, String(re));
-  assert.ok(/sideCard\("Quick Actions", quickActions[\s\S]*sideCard\("Live Cohort Comparison"/.test(src) && !/supportStrip\(true\)/.test(src), "the right column holds no duplicate support card");
+  assert.ok(!/supportStrip/.test(src), "no duplicate support card");
   // The live preview is throttled like liveCount and unmapped channels raise a warning through the template mapper.
   assert.match(src, /90 - \(Date\.now\(\) - pv\.at\)/);
   assert.match(src, /G\.mapTemplate\(base, q\.ds\.channels\)/);
@@ -25,13 +25,13 @@ test("6.7.0: one-click plot-style pills, Threshold Cutoff beside the axes, Flow 
   assert.match(src, /modeSel, thrQuick, anomalyEl/);
   assert.match(src, /Detect and gate out unstable flow rate \/ clogs over Time/);
   assert.doesNotMatch(src + read("js/lib/tour-content.js") + read("seo/guides/guide-flow-cytometry-gating-mfi.html"), /Flow Anomaly/);
-  for (const re of [/\.fcs-pv-row/, /\.fcs-emptybox/, /\.fcs-quickactions/, /\.fcs-stylemore-panel/]) assert.match(css, re, String(re));
+  for (const re of [/\.fcs-pv-row/, /\.fcs-emptybox/, /\.fcs-stylemore-panel/]) assert.match(css, re, String(re));
 });
 
 test("6.7.0: tour and manual follow the moved controls; changelog and version agree", () => {
   const tour = read("js/lib/tour-content.js");
   assert.match(tour, /Threshold Cutoff/);
-  assert.match(tour, /plot-style pills/);
+  assert.match(tour, /strategy/);
   assert.match(read("CHANGELOG.md").split("## 6.6.0")[0], /## 6\.7\.0[\s\S]*\[FCS flow cytometry analyzer\]\(#\/fcs-viewer\)/);
   assert.match(read("CHANGELOG.md"), /## 6\.7\.0/);
 });

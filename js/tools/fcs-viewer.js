@@ -38,7 +38,7 @@
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Flow & Single-Cell",
-    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "taskqueue", "fcsexplorer", "fcscompare", "fcsstats", "fcsstyle", "pptx", "pdfsvg", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
+    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "taskqueue", "fcsexplorer", "fcscompare", "fcsstats", "fcsstages", "fcsstyle", "pptx", "pdfsvg", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
@@ -246,7 +246,7 @@
         state.fit.mode = "off"; fitModeSel.value = "off";
         state.tubes = []; state.active = -1; state.gates = []; state.activeGate = null; state.nextId = 1; state.gateSeq = 0;
         state.custom = null; cache.clear(); invalidate();
-        d.tubes.forEach((t) => addTube(t.ds, t.name, t.role));
+        d.tubes.forEach((t) => { addTube(t.ds, t.name, t.role); if (t.group) state.tubes[state.tubes.length - 1].group = t.group; });
         histReset();
         state.comp = !!state.tubes[0].ds.spill;
         compBox.querySelector("input").checked = state.comp;
@@ -414,8 +414,11 @@
         if (t.role === "single" && t.stain < 0) t.stain = guessStain(t);
         invalidate(); renderStrip(); renderTubeCard(); renderComp(); renderStats(); draw();
       }
+      /** Condition of every tube: the typed one, a Group tag, or replicate names (Ctrl_1, Ctrl_2); "" when none applies. */
+      const condOf = () => XK.fcsStages.conditions(state.tubes.map((t) => ({ name: t.name, group: t.group || (t.tags && t.tags.Group) || "" })), XK.pipeData.groupNameOf);
       const COND_COLOURS = ["#2563EB", "#D97706", "#0D9488", "#7C3AED", "#DC2626", "#334155"];
-      function condColour(name) { let n = 0; for (let i = 0; i < name.length; i++) n = (n * 31 + name.charCodeAt(i)) >>> 0; return COND_COLOURS[n % COND_COLOURS.length]; }
+      /** Colour of a condition: by its place among the conditions in use, so two conditions never share one while there are six or fewer. */
+      function condColour(name) { const i = Array.from(new Set(condOf().filter(Boolean))).indexOf(name); return COND_COLOURS[Math.max(0, i) % COND_COLOURS.length]; }
       function renderStrip() {
         strip.textContent = "";
         stripTitle.textContent = "FCS Samples (" + state.tubes.length + ")";
@@ -633,9 +636,9 @@
       }
       function commitGate(g, keepParent) {
         addGate(g);
-        if (!keepParent) state.activeGate = g.id;
+        if (!keepParent) state.selGate = g.id;
         invalidate(); setTool("none"); refreshAll();
-        statusEl.textContent = "Gate added.";
+        statusEl.textContent = g.name + " added. Drag its edge or handles to adjust it, double-click its card above to rename it.";
       }
       function removeGate(id) {
         const kill = new Set([id]);
@@ -703,7 +706,7 @@
       function revealGate(id, keepFocus) {
         const g = state.gates.find((q) => q.id === id);
         if (!g) return;
-        if (g.type === "bool") { state.selGate = id; state.tab = "gates"; applyTab(); renderGateList(); updateDeleteBtn(); return; }
+        if (g.type === "bool") { state.selGate = id; renderGateList(); updateDeleteBtn(); draw(); return; }
         state.activeGate = g.parent || null;
         const cx = chanOf(g.x), cy = g.y ? chanOf(g.y) : null;
         if (cx) { state.xName = cx.name; if (g.tx) { state.kind[cx.name] = g.tx.kind; if (g.tx.kind === "asinh" && g.tx.cof > 0) state.cof[cx.name] = g.tx.cof; if (g.tx.kind === "biex" && g.tx.cof > 0) state.negW[cx.name] = g.tx.cof; } }
@@ -718,7 +721,7 @@
         if (keepFocus) { const el = gateList.querySelector('[data-gate="' + id + '"] input[type="text"]'); if (el) el.focus(); }
       }
       function editGateName(id) {
-        state.tab = "gates"; applyTab();
+        openModal("bool");
         const el = gateList.querySelector('[data-gate="' + id + '"] input[type="text"]');
         if (el) { el.focus(); el.select(); }
       }
@@ -833,13 +836,12 @@
         const s = G.starterGates(columnsOf(t).columns, t.ds.channels, t.ds.count);
         if (!s.gates.length) { errorEl.textContent = s.notes.join(" "); return; }
         state.gates = state.gates.filter((g) => !/^g_(cells|singlets)$/.test(g.id)).concat(s.gates);
-        state.activeGate = s.gates[s.gates.length - 1].id;
+        state.activeGate = null;
         const c = chanOf(s.gates[0].x), d = chanOf(s.gates[0].y);
         if (c) state.kind[c.name] = "linear";
         if (d) state.kind[d.name] = "linear";
         const sg = s.gates[s.gates.length - 1];
-        state.xName = sg.x; state.yName = sg.y;
-        invalidate(); fillSelects(); refreshAll();
+        invalidate(); revealGate(sg.id);
         statusEl.textContent = "Starter gates are a first guess scaled to this file. Adjust them by eye: drag a new gate over them or delete and redraw. " + s.notes.join(" ");
       }, "btn-primary", "Quick-suggest starter gates: scaffold Cells (FSC-A / SSC-A) and Singlets (FSC-A / FSC-H) in one click");
       const deleteBtn = h("button", { type: "button", class: "btn fcs-delete", title: "Delete the selected gate (Delete key)", disabled: "disabled" }, XK.ui.glyph("trash", 14), h("span", { class: "fcs-delete-label" }, "Delete"));
@@ -1114,11 +1116,7 @@
         svgEl = null; view = null;
         setMargins(false);
         const t = activeTube();
-        root.classList.toggle("fcs-is-empty", !t);
-        if (!t) {
-          stage.appendChild(h("div", { class: "fcs-empty" }, drop));
-          return;
-        }
+        if (!t) return; // the Set up stage carries the dropzone
         if (state.tab === "studio") { renderStudio(); return; }
         if (state.tab === "comp") { renderQC(); return; }
         if (state.tab === "cluster") { drawCluster(); return; }
@@ -1542,8 +1540,7 @@
         thrChanged();
       }
       function thrChanged() { invalidate(); redraw(); renderThrBar(); }
-      // ---------- per-sample gate override bar ----------
-      const ovrBar = h("div", { class: "fcs-ovrbar fcs-loaded-only", hidden: "hidden" });
+      // ---------- per-sample gate boundary (the "Adjust only" button of the Gate stage) ----------
       /** Switch the selected gate's custom boundary for the active sample on or off (a quadrant cross moves as one group). */
       function setOverride(q, on) {
         const t = activeTube(); if (!t) return;
@@ -1552,24 +1549,9 @@
           else if (g.ovr) { delete g.ovr[t.id]; if (!Object.keys(g.ovr).length) delete g.ovr; }
         });
         invalidate(); refreshAll();
-        statusEl.textContent = on ? "Override on: edits to " + q.name + " now move only the boundary used for " + t.name + "." : "Reverted to the global boundary of " + q.name + " for " + t.name + ".";
-      }
-      function renderOvrBar() {
-        const q = state.gates.find((g) => g.id === state.selGate), t = activeTube();
-        ovrBar.hidden = !q || !t || q.thr || q.type === "bool" || state.tab === "studio" || state.tab === "cluster" || state.tab === "fit" || state.tab === "comp";
-        ovrBar.textContent = "";
-        if (ovrBar.hidden) return;
-        const on = !!(q.ovr && q.ovr[t.id]);
-        const cb = h("input", { type: "checkbox", role: "switch", class: "fcs-switch-in", "aria-label": "Override for this sample" });
-        cb.setAttribute("data-no-remember", "1"); cb.checked = on;
-        cb.addEventListener("change", () => setOverride(q, cb.checked));
-        const names = state.tubes.filter((o) => q.ovr && q.ovr[o.id]).map((o) => o.name);
-        ovrBar.append(h("label", { class: "fcs-switch", title: "Move this gate for the sample on screen only; every other sample keeps the global boundary" }, cb, h("span", { class: "fcs-switch-track", "aria-hidden": "true" }), h("span", null, "Override for This Sample")),
-          btn("Revert to Global", () => setOverride(q, false), "fcs-ovr-revert", "Drop this sample\u2019s custom boundary and use the global gate again"),
-          h("span", { class: "fig-hint fcs-ovr-note" }, on ? "Custom boundary for " + t.name + ". " : "Global boundary. ", names.length ? "Pinned on " + names.length + " sample" + (names.length === 1 ? "" : "s") + ": " + names.join(", ") + "." : ""));
+        statusEl.textContent = on ? "Edits to " + q.name + " now move only the boundary used for " + t.name + "; the other samples keep the shared gate." : t.name + " uses the shared " + q.name + " gate again.";
       }
       function renderThrBar() {
-        renderOvrBar();
         const q = selThr(), t = activeTube();
         thrBar.hidden = !q || !t || state.tab === "studio" || state.tab === "cluster" || state.tab === "fit" || state.tab === "comp";
         if (thrBar.hidden) return;
@@ -2391,7 +2373,7 @@
       const helpBox = h("div", { class: "fcs-help", role: "dialog", "aria-label": "Keyboard shortcuts", hidden: "hidden" },
         h("div", { class: "fcs-help-card card" }, h("h3", null, "Keyboard shortcuts"),
           h("table", { class: "fcs-table" }, h("tbody", null, SHORTCUTS.map(([k, d]) => h("tr", null, h("th", null, h("kbd", null, k)), h("td", null, d))))),
-          h("p", { class: "fig-hint" }, "Shortcuts work in Gate & Plot when no text field has focus.")));
+          h("p", { class: "fig-hint" }, "Shortcuts work in the Gate stage when no text field has focus.")));
       helpBox.addEventListener("click", (e) => { if (e.target === helpBox) helpBox.hidden = true; });
       const helpBtn = btn("\u2328", () => { helpBox.hidden = !helpBox.hidden; }, "fcs-icon fcs-helpbtn", "Keyboard shortcuts (?)");
       helpBtn.setAttribute("aria-label", "Keyboard shortcuts");
@@ -2544,12 +2526,7 @@
           if (!payload) { errorEl.textContent = "Draw at least one gate on an FCS sample first."; return; }
           XK.sendTo("barplot", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
         }, "btn-primary btn-arrow", "Open the bar plot with one bar per sample and gate; the unit (%) travels with the numbers");
-        const testBtn = btn("Send to Stat Test", () => {
-          const samples = new Set(state.tubes.filter((q) => q.role === "sample").map((q) => q.name));
-          const payload = XK.pipeData.fromGateGroups(lastRows.filter((r) => samples.has(r.sample)), { channel: mfiC ? mfiC.label : "" });
-          if (!payload) { errorEl.textContent = "A test needs at least two groups with replicates: load several FCS samples whose names end in a number (Ctrl_1, Ctrl_2, Treated_1, Treated_2) and draw a gate."; return; }
-          XK.sendTo("stat-test", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
-        }, "btn-arrow", "Open the Stat Test analyzer with % of parent and MFI per gate; FCS samples whose names end in a number are pooled into one group");
+        const testBtn = btn("Send to Stat Test", sendStat, "btn-arrow", "Open the Stat Test analyzer with % of parent and MFI per gate; samples of one condition are its replicates");
         const rocBtn = btn("Send to ROC / AUC", () => {
           const gate = state.activeGate ? state.gates.find((g) => g.id === state.activeGate) : null;
           const items = [];
@@ -4194,16 +4171,16 @@
         let L, panels = [], note = "", samples = [t];
         if (S.layout === "strip" || S.layout === "tree") {
           const nodes = S.layout === "strip" ? FIG.stripNodes(state.gates, state.activeGate) : FIG.panelNodes(state.gates);
-          if (!nodes.length) return { empty: "Draw at least one gate in Gate & Plot (or use Auto Gates), then come back: the Studio lays your gating hierarchy out as a figure." };
+          if (!nodes.length) return { empty: "Draw at least one gate in the Gate stage (or use Auto Gates), then come back: this page lays your gating hierarchy out as a figure." };
           L = S.layout === "strip" ? FIG.stripLayout(nodes.length, S.mm) : FIG.treeLayout(nodes, S.mm);
           panels = nodes.map((n) => nodePanel(t, n));
         } else {
           const cx = chanOf(state.xName), cy = chanOf(state.yName);
-          if (!cx || (!cy && S.panelType === "density")) return { empty: "Choose X and Y channels in Gate & Plot first." };
+          if (!cx || (!cy && S.panelType === "density")) return { empty: "Choose X and Y channels in the Gate stage first." };
           samples = state.tubes.filter((q) => chanIndex(q.ds, cx.name) >= 0 && (S.panelType === "hist" || chanIndex(q.ds, cy.name) >= 0));
-          const condOf = (q) => q.group || (q.tags && q.tags.Group) || "";
+          const conds = condOf(), condName = (q) => conds[state.tubes.indexOf(q)] || "";
           // Keep samples of one condition side by side (stable within a condition).
-          if (S.byGroup) samples = samples.map((q, i) => [q, i]).sort((a, b) => (condOf(a[0]) < condOf(b[0]) ? -1 : condOf(a[0]) > condOf(b[0]) ? 1 : a[1] - b[1])).map((x) => x[0]);
+          if (S.byGroup) samples = samples.map((q, i) => [q, i]).sort((a, b) => (condName(a[0]) < condName(b[0]) ? -1 : condName(a[0]) > condName(b[0]) ? 1 : a[1] - b[1])).map((x) => x[0]);
           if (!samples.length) return { empty: "No loaded FCS sample has the selected channels." };
           const popId = S.pop === undefined ? state.activeGate : (S.pop || null);
           const hist = S.panelType === "hist";
@@ -4356,7 +4333,7 @@
       const studioPane = h("section", { class: "card fcs-pane fcs-studio-pane", role: "tabpanel" }, h("h3", null, "Figure Studio"), layoutCards, matrixFields,
         h("p", { class: "fcs-pill-title" }, "Print width"), widthRow,
         h("div", { class: "fig-checks" }, chk("Marker (Fluorochrome) axis labels", "marker"), chk("Gate name + % parent", "stats"), chk("Median MFI of gate", "median"), chk("Panel letters A, B, C\u2026", "letters"), chk("Group samples by condition", "byGroup"), chk("Include stats table in .pptx slide", "table")),
-        h("p", { class: "fig-hint" }, "Strip and tree use the active FCS sample and the gates you drew; the matrix uses every loaded sample with the X and Y channels, scales and gates of Gate & Plot. 2D panels follow the 2D plot pill you picked there."));
+        h("p", { class: "fig-hint" }, "Strip and tree use the active FCS sample and the gates you drew; the matrix uses every loaded sample with the X and Y channels, scales and gates of the Gate stage. 2D panels follow the 2D plot pill you picked there."));
       studioPane.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"));
       function syncStudioControls() {
         const S = state.studio;
@@ -4369,14 +4346,14 @@
       // ---------- frame ----------
       // The five demos are equal secondary buttons in a regular grid; the only primary button is the real upload.
       const demoRow = h("div", { class: "fcs-demos-wrap" }, h("p", { class: "fcs-demos-lead" }, "Or try a demo:"),
-        h("div", { class: "fcs-demos" }, btn("Multicolor", () => loadDemo("quick"), "btn-secondary"), btn("PBMC + FMO", () => loadDemo("pbmc"), "btn-secondary"),
+        h("div", { class: "fcs-demos" }, btn("Control vs Treated", () => loadDemo("study"), "btn-secondary"), btn("Multicolor", () => loadDemo("quick"), "btn-secondary"), btn("PBMC + FMO", () => loadDemo("pbmc"), "btn-secondary"),
           btn("Annexin V / PI", () => loadDemo("apoptosis"), "btn-secondary"), btn("Cell Cycle", () => loadDemo("cycle"), "btn-secondary"),
           btn("CFSE Dilution", () => loadDemo("dye"), "btn-secondary")));
       // Five task-oriented workspaces. state.tab keeps the finer-grained id the rest of the tool uses
       // (plot and gates share the Gate & Plot workspace).
       const WS = [["gate", "Analyze & Gate", "plot"], ["qc", "QC & Compensation", "comp"], ["models", "Models & High-Dim", "fit"], ["studio", "Figure Studio", "studio"]];
       const WS_OF = { plot: "gate", gates: "gate", comp: "qc", fit: "models", cluster: "models", studio: "studio" };
-      let shellSync = null, cohortSync = null, bstSync = null, styleSync = null;
+      let stages = null, cohortSync = null, bstSync = null, styleSync = null;
       const composer = { open: false, body: null, side: null, home: null, prev: "plot" };
       const tabBar = h("div", { class: "fcs-tabs fcs-wsbar fcs-loaded-only", role: "tablist", "aria-label": "Workspace" });
       const tabBtns = {};
@@ -4406,7 +4383,6 @@
         modelPills.forEach(([k, b]) => { const on = k === (state.tab === "cluster" ? "highdim" : state.fit.mode); b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
         WS.forEach(([k]) => root.classList.toggle("fcs-ws-" + k, ws === k));
         if (typeof clHost !== "undefined") renderCluster();
-        if (shellSync) shellSync();
       }
       WS.forEach(([k, label, rep]) => {
         const b = h("button", { type: "button", role: "tab", class: "fcs-tab" }, label);
@@ -4423,7 +4399,7 @@
         });
         tabBtns[k] = b; tabBar.appendChild(b);
       });
-      // ---------- Active Population Preview (left rail): live counts and channel median bars ----------
+      // ---------- Active Population Preview: live counts and channel median bars ----------
       const pv = { name: h("span", { class: "fcs-pv-name" }, "All events"), ev: h("b", null, "\u2013"), par: h("b", null, "\u2013"), tot: h("b", null, "\u2013"), mfi: h("b", null, "\u2013"), bars: h("div", { class: "fcs-pv-bars" }), rows: new Map(), chanKey: "", last: "", at: 0, timer: 0 };
       const pvCell = (label, el) => h("div", { class: "fcs-pv-cell" }, el, h("span", null, label));
       const previewCard = h("section", { class: "card fcs-pane fcs-preview", "aria-label": "Active population preview" },
@@ -4485,7 +4461,7 @@
         const wait = 90 - (Date.now() - pv.at);
         if (wait <= 0 && !pv.timer) run(); else if (!pv.timer) pv.timer = setTimeout(run, Math.max(10, wait));
       }
-      // ---------- Quick Actions (left rail) ----------
+      // ---------- gate template and export actions ----------
       /** Re-apply the current gate hierarchy to every loaded sample through the template mapper and warn about unmapped channels. */
       function applyGatesToAll() {
         errorEl.textContent = "";
@@ -4504,12 +4480,21 @@
         if (bad.length) errorEl.textContent = "Warning: some channels could not be mapped. " + bad.map((r) => r.q.name + " lacks " + r.m.missing.join(", ")).join("; ") + ". Gates on those channels are not evaluated in those samples.";
       }
       /** Grouped wide export: conditions come from sample names (a trailing number is the replicate) or the group label of the sample. */
+      /** Hand % of parent and MFI of every gate to Stat Test, one value per sample, grouped by the condition shown in Set up. */
+      function sendStat() {
+        errorEl.textContent = "";
+        const mfiC = chanOf(state.mfi), cond = condOf(), n = {}, label = new Map();
+        state.tubes.forEach((q, i) => { if (q.role === "sample") label.set(q.name, cond[i] ? cond[i] + "_" + (n[cond[i]] = (n[cond[i]] || 0) + 1) : q.name); });
+        const payload = XK.pipeData.fromGateGroups(lastRows.filter((r) => label.has(r.sample)).map((r) => Object.assign({}, r, { sample: label.get(r.sample) })), { channel: mfiC ? mfiC.label : "" });
+        if (!payload) { errorEl.textContent = "A test needs at least two conditions with replicates: fill in the Condition column in Set up and draw a gate."; return; }
+        XK.sendTo("stat-test", payload, { id: "fcs-viewer", title: "FCS flow cytometry analyzer" });
+      }
       function exportGrouped() {
         errorEl.textContent = "";
         if (!state.tubes.length || !state.gates.length) { errorEl.textContent = "Draw at least one gate on an FCS sample first."; return; }
         if (!lastRows.length) lastRows = computeRows();
         const mfiC = chanOf(state.mfi), PD = XK.pipeData, samples = state.tubes.filter((q) => q.role === "sample");
-        const gmap = new Map(samples.map((q) => [q.name, q.group || PD.groupNameOf(q.name)]));
+        const cond = condOf(), gmap = new Map(samples.map((q) => [q.name, cond[state.tubes.indexOf(q)] || PD.groupNameOf(q.name)]));
         const wide = G.groupedWide(lastRows.filter((r) => gmap.has(r.sample)), (n) => gmap.get(n), samples.map((q) => q.name));
         if (!wide.table.length) { errorEl.textContent = "Tag at least one FCS sample as Sample and draw a gate to export."; return; }
         const meta = [["Export", "Xook grouped export (xook.uk)"], ["Tool", "FCS flow cytometry analyzer"], ["Date", new Date().toISOString().slice(0, 10)],
@@ -4707,25 +4692,16 @@
         repaint();
         close.focus();
       }
-      const quickActions = h("div", { class: "fcs-quickactions", role: "group", "aria-label": "Quick actions" },
-        btn("Batch Stats Table", () => openModal("stats"), "fcs-qa", "Counts, % of parent, MFI and group summaries for every sample and gate"),
-        btn("Compensation", () => openModal("comp"), "fcs-qa", "View, edit, import or compute the spillover matrix"),
-        btn("Single-Cell Explorer", () => { state.lastModel = "highdim"; openModal("models"); }, "fcs-qa", "UMAP, clustering, cluster explorer, condition comparison"),
-        btn("Cell Cycle", () => { state.lastModel = "cycle"; openModal("models"); }, "fcs-qa", "DNA-content cell-cycle and dye-dilution proliferation fits"),
-        btn("QC Diagnostics", () => openModal("qc"), "fcs-qa", "Event-rate time QC, pairwise channel matrix and spillover spreading"),
-        btn("Export & Figure", () => openModal("export"), "fcs-qa fcs-qa-primary", "Figure downloads, composer, gate statistics, session file and summary"));
       const syncGatesBtn = btn("Sync Gates to All Tubes", applyGatesToAll, "fcs-more-btn", "Apply the current gate hierarchy to every loaded FCS sample using the gate-template channel mapping; warns when channels cannot be mapped");
       panes.gates.appendChild(syncGatesBtn);
       const exportActions = h("div", { class: "fcs-export-actions" },
-        h("h4", null, "Figure"), btn("Compose Figure", () => openModal("compose"), "btn", "Gating sequence or sample grid with SVG, PNG, PDF and .pptx slide export"),
+        h("h4", null, "Figure"), btn("Open the figure stage", () => openModal("compose"), "btn", "Gating sequence or sample grid with SVG, PNG, PDF and .pptx slide export"),
         h("h4", null, "Data"), h("div", { class: "result-actions" },
           btn("Export Gate Stats (.csv)", exportGateStats, "btn", "Download counts, % parent, % total and MFI for every sample and gate"),
           btn("Save Session (.xookflow)", () => saveFlow(), "btn", "Save the whole analysis as one compressed .xookflow file"),
           btn("Copy Summary", copyMiflowcyt, "btn fcs-miflow", "Copy a MIFlowCyt-style checklist and methods snippet: channels, compensation, asinh cofactors, gate hierarchy and clustering settings")));
       const exportBar = F.exportBar(exportSvg, "fcs-plot", [], { source: () => sourceData() });
       const exportHolder = h("div", { hidden: "hidden" }, exportBar);
-      const exportTrigger = btn("Export & Figure", () => openModal("export"), "fcs-export-trigger", "Figure downloads (SVG, PNG, source data, legend), composer, gate statistics and session file");
-      exportTrigger.appendChild(icon("chevD", 12));
       [statusEl, legendEl].forEach((n) => n.classList.add("fcs-loaded-only"));
       statusEl.classList.add("fcs-status");
       // Secondary controls live in two compact popovers: Axes & Display (next to the plot toolbar) and Templates & Merge (sample strip).
@@ -5001,20 +4977,13 @@
       hintTip.textContent = ""; hintTip.appendChild(icon("help", 14)); hintTip.classList.add("fcs-helpbtn");
       const vsep = () => h("span", { class: "fcs-vsep", "aria-hidden": "true" });
       // Row 1: gating breadcrumb (Parent / sample, then the population selector). Row 2: three tool groups divided by hairlines.
-      const gateBar = h("div", { class: "fcs-gatebar" }, parentBtn, h("span", { class: "fcs-crumb-sep", "aria-hidden": "true" }, "/"), sampleTitle, vsep(), crumbs);
+      const gateBar = h("div", { class: "fcs-gatebar" }, parentBtn, h("span", { class: "fcs-crumb-sep", "aria-hidden": "true" }, "/"), sampleTitle, vsep(), crumbs,
+        h("div", { class: "fcs-vgroup fcs-vgroup-r", role: "group", "aria-label": "View" }, resetMenu, axesMenu, btn("Plot Style", () => openModal("style"), "fcs-stylebtn", "Plot type, palette, annotations and axis scales")));
       const viewBar = h("div", { class: "fcs-viewbar", role: "toolbar", "aria-label": "Plot view tools" },
         h("div", { class: "fcs-vgroup", role: "group", "aria-label": "View type" }, styleGrp), vsep(),
-        h("div", { class: "fcs-vgroup", role: "group", "aria-label": "View enhancements" }, marginBtn), vsep(),
-        h("div", { class: "fcs-vgroup fcs-vgroup-r", role: "group", "aria-label": "View" }, resetMenu, axesMenu, btn("Plot Style", () => openModal("style"), "fcs-stylebtn", "Plot type, palette, annotations and axis scales"), hintTip));
+        h("div", { class: "fcs-vgroup", role: "group", "aria-label": "View enhancements" }, marginBtn, hintTip));
       const plotHead = h("div", { class: "fcs-plotbar" }, gateBar, viewBar);
-      // Pin Plot: off by default so the plot scrolls with the page; on keeps it docked while the tables below scroll.
       const plotStick = h("div", { class: "fcs-sticky" });
-      const pinBtn = h("button", { type: "button", class: "btn fcs-pinplot", "aria-pressed": "false", title: "Pin Plot: keep the plot in view while scrolling (off by default)" });
-      const pinIc = sv("svg", { viewBox: "0 0 16 16", width: 14, height: 14, fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" });
-      pinIc.appendChild(sv("path", { d: "M6 2h4l-.5 4 2 2.5H4.5L6.5 6zM8 8.5V14" }));
-      pinBtn.appendChild(pinIc); pinBtn.appendChild(document.createTextNode(" Pin Plot"));
-      pinBtn.addEventListener("click", () => { const on = !plotStick.classList.contains("is-pinned"); plotStick.classList.toggle("is-pinned", on); pinBtn.classList.toggle("is-on", on); pinBtn.setAttribute("aria-pressed", String(on)); });
-      viewBar.lastChild.appendChild(pinBtn);
       // ---------- unified axis pills: [ Y | channel | scale ] swap [ X | channel | scale ] ----------
       const axisField = (tag, chan, kind) => h("div", { class: "fcs-axis fcs-axis-" + tag.toLowerCase() }, h("span", { class: "fcs-axis-tag" }, tag), chan, kind);
       xSel.setAttribute("aria-label", "X channel"); ySel.setAttribute("aria-label", "Y channel"); xKind.setAttribute("aria-label", "X scale"); yKind.setAttribute("aria-label", "Y scale");
@@ -5126,7 +5095,7 @@
       clearBtn.classList.add("fcs-danger");
       // Two layers: the sample row (title + chips) and, under a hairline, the tool bar (compensation left, actions right).
       // Compact controls of the top file bar: Add, Load Demo, Clear, Templates & Merge; the bar folds away to give the plot more height.
-      const demoSel = sel("", [{ value: "", label: "Load Demo" }, { value: "quick", label: "Multicolor panel" }, { value: "pbmc", label: "PBMC + FMO" }, { value: "apoptosis", label: "Annexin V / PI" }, { value: "cycle", label: "Cell cycle" }, { value: "dye", label: "CFSE dilution" }], () => { const v = demoSel.value; demoSel.value = ""; if (v) loadDemo(v); });
+      const demoSel = sel("", [{ value: "", label: "Load Demo" }, { value: "study", label: "Control vs treated" }, { value: "quick", label: "Multicolor panel" }, { value: "pbmc", label: "PBMC + FMO" }, { value: "apoptosis", label: "Annexin V / PI" }, { value: "cycle", label: "Cell cycle" }, { value: "dye", label: "CFSE dilution" }], () => { const v = demoSel.value; demoSel.value = ""; if (v) loadDemo(v); });
       demoSel.classList.add("fcs-demosel"); demoSel.setAttribute("aria-label", "Load a demo dataset");
       const mergeBtn = btn("Templates & Merge", () => openModal("merge"), "fcs-mergebtn", "Workspace archives, settings files and sample merging"); mergeBtn.prepend(icon("layers"));
       const stripBar = h("div", { class: "fcs-stripbar" }, compBar, h("span", { class: "fcs-strip-acts", role: "group", "aria-label": "Sample actions" }, addBtn, addIn, demoSel, clearBtn, mergeBtn));
@@ -5203,7 +5172,7 @@
       function setMode(m) {
         state.suiteMode = m;
         Object.keys(modeBtns).forEach((k) => { modeBtns[k].classList.toggle("is-on", k === m); modeBtns[k].setAttribute("aria-selected", k === m ? "true" : "false"); });
-        analyzeBox.hidden = m !== "analyze"; suiteBox.hidden = m === "analyze";
+        analyzeBox.hidden = stages.nav.hidden = m !== "analyze"; suiteBox.hidden = m === "analyze";
         if (m === "analyze") { refreshAll(); return; }
         if (!modeViews[m]) modeViews[m] = m === "panel" ? XK.fcsSuite.mountPanel(modeHosts[m], suiteCtx) : XK.fcsSuite.mountMfi(modeHosts[m], suiteCtx);
         else modeViews[m].refresh();
@@ -5224,15 +5193,15 @@
       const bst = XK.fcsStatsTable.mount(bstHost, {
         h, state: state.bst = state.bst || {},
         rows: computeRows,
-        samples: () => state.tubes.filter((q) => q.role === "sample").map((q) => ({ name: q.name, group: q.group || (q.tags && q.tags.Group) || "" })),
+        samples: () => { const c = condOf(); return state.tubes.map((q, i) => ({ q, c: c[i] })).filter((o) => o.q.role === "sample").map((o) => ({ name: o.q.name, group: o.c })); },
         gates: () => state.gates.filter((g) => g.type !== "bool" && !g.thr).map((g) => ({ id: g.id, name: g.name })),
         mfiLabel: () => { const c = chanOf(state.mfi); return c ? (c.label || c.name) : "the MFI channel"; },
         focus: (name, gateId) => {
           const i = state.tubes.findIndex((q) => q.name === name); if (i < 0) return;
-          closeModal(); state.active = i; state.activeGate = gateId; state.selGate = null; refreshAll();
+          state.active = i; refreshAll(); if (gateId) revealGate(gateId); stages.go("gate");
         },
       });
-      bstSync = () => { if (MD.cur === "stats") bst.refresh(); };
+      bstSync = () => { if (stages && stages.stage() === "results") bst.refresh(); };
       const moreStats = h("details", { class: "fcs-bst-more" }, h("summary", null, "Per-gate detail, group tests and derived columns"), statsHost);
       const modalStage = h("div", { class: "fig-stage fcs-stage fcs-modal-stage" });
       const stylePanel = styleMenu.querySelector(".fcs-pop-panel"), mergePanel = mergeMenu.querySelector(".fcs-pop-panel");
@@ -5241,14 +5210,9 @@
       MD.title = h("b", { class: "fcs-modal-title" }); MD.side = h("div", { class: "fcs-modal-side" }); MD.main = h("div", { class: "fcs-modal-main" });
       MD.card = h("div", { class: "fcs-modal-card" }, h("div", { class: "fcs-modal-head" }, MD.title, mClose), h("div", { class: "fcs-modal-body" }, MD.side, MD.main));
       MD.el = h("div", { class: "fcs-modal", role: "dialog", "aria-modal": "true", hidden: "hidden" }, MD.card);
-      composer.body = MD.main;
-      const qcHome = h("div", { hidden: "hidden" });
+            const qcHome = h("div", { hidden: "hidden" });
       qcHome.appendChild(qcHost);
       const MODALS = {
-        stats: { title: "Batch Stats Table", wide: true, mount() { MD.main.append(bstHost, moreStats); renderStats(); } },
-        compose: { title: "Compose Figure", wide: true,
-          mount() { MD.side.appendChild(panes.studio); composer.open = true; state.tab = "studio"; applyTab(); syncStudioControls(); draw(); },
-          unmount() { composer.open = false; state.studio.full = false; state.tab = "plot"; applyTab(); draw(); } },
         export: { title: "Export & Figure", mount() { exportHolder.hidden = false; MD.main.append(exportBar, exportActions); },
           unmount() { exportHolder.hidden = true; exportHolder.appendChild(exportBar); } },
         qc: { title: "QC Diagnostics", wide: true, w: "880px",
@@ -5256,7 +5220,7 @@
           unmount() { qcHost.hidden = true; qcHome.appendChild(qcHost); } },
         comp: { title: "Compensation Matrix", mount() { MD.main.appendChild(panes.comp); renderComp(); renderTubeCard(); } },
         style: { title: "Plot Style & Axis Settings", mount() { MD.main.appendChild(stylePanel); styleMenu.fill(); } },
-        bool: { title: "Boolean gates & templates", mount() { MD.main.appendChild(boolBox); } },
+        bool: { title: "Gates, Boolean gates & templates", mount() { panes.gates.hidden = false; MD.main.append(panes.gates, boolBox); } },
         merge: { title: "Templates & Merge", mount() { MD.main.appendChild(mergePanel); } },
         models: { title: "Single-Cell Explorer & Models", wide: true,
           mount() { MD.side.append(panes.models, panes.fit, panes.cluster); MD.main.append(modalStage, fitHost, clHost); stage = modalStage; tabBtns.models.click(); },
@@ -5270,6 +5234,7 @@
         MD.side.textContent = ""; MD.main.textContent = "";
       }
       function openModal(id) {
+        if (id === "stats" || id === "compose") { closeModal(); stages.go(id === "stats" ? "results" : "figure"); return; }
         if (!MODALS[id] || (id !== "bool" && id !== "merge" && id !== "style" && !state.tubes.length && id !== "comp")) { if (MODALS[id] && !state.tubes.length) errorEl.textContent = "Open an FCS sample first."; return; }
         closeModal();
         const def = MODALS[id]; MD.cur = id; MD.title.textContent = def.title;
@@ -5282,136 +5247,100 @@
       MD.el.addEventListener("click", (e) => { if (e.target === MD.el) closeModal(); });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && MD.cur && !(state.studio.full && MD.cur === "compose") && !document.querySelector("details.fcs-pop[open]")) closeModal(); });
       document.body.appendChild(MD.el);
-      const openComposer = () => openModal("compose");
-
-      // Live cohort card: one cached offscreen mini-plot per sample, drawn for the population and axes of the active plot.
-      const cohortGrid = h("div", { class: "fcs-cohort-grid", role: "list" });
-      const cohortSub = h("span", { class: "fcs-cohort-sub" });
+      
+      // ---------- mini plots: one gate in one tube, drawn on the gate's parent population and its own axes ----------
       const miniCache = new Map();
-      function miniCanvas(t, W, H, sig) {
-        const cx = chanOf(state.xName), cy = chanOf(state.yName);
-        if (!cx || !cy) return null;
-        const xi = chanIndex(t.ds, cx.name), yi = chanIndex(t.ds, cy.name);
-        if (xi < 0 || yi < 0) return null;
-        const cs = columnsOf(t), cols = cs.columns, ax = axisFor(t, cols[xi], cx), ay = axisFor(t, cols[yi], cy);
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const key = [t.id, cs.key, sig, ax.lo, ax.hi, ay.lo, ay.hi, ax.sp.kind, ax.sp.cof, ay.sp.kind, ay.sp.cof, W, H, dpr].join("|");
-        const hit = miniCache.get(t.id);
-        if (hit && hit.key === key) return hit.c;
-        const c = document.createElement("canvas");
-        c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
-        const g = c.getContext("2d"); g.scale(dpr, dpr);
-        g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
-        const N = 44, bins = new Uint16Array(N * N), mask = popMask(t, state.activeGate);
-        let top = 0;
-        G.subsampleIndices(t.ds.count, 6000).forEach((e) => {
-          if (mask && !mask[e]) return;
-          const a = (ax.f(cols[xi][e]) - ax.lo) / (ax.hi - ax.lo), b = (ay.f(cols[yi][e]) - ay.lo) / (ay.hi - ay.lo);
-          if (!(a >= 0 && a < 1 && b >= 0 && b < 1)) return;
-          const k = Math.floor(b * N) * N + Math.floor(a * N); bins[k]++; if (bins[k] > top) top = bins[k];
-        });
-        const cw = W / N, ch = H / N;
-        for (let r = 0; r < N; r++) for (let q = 0; q < N; q++) {
-          const v = bins[r * N + q]; if (!v) continue;
-          g.fillStyle = XK.fcsStyle.colourAt(state.style.palette, Math.sqrt(v / top));
-          g.fillRect(q * cw, H - (r + 1) * ch, cw + 0.5, ch + 0.5);
+      /** Canvas of a gate (events inside it in blue, the rest of its parent in grey), or of all events when g is null; null when a channel is missing. */
+      function miniPlot(t, g, W0, H0) {
+        const bool = !!g && g.type === "bool", oneD = !!g && (g.type === "interval" || g.type === "time");
+        const cx = t.ds.channels.find((c) => c.name === (g && !bool ? g.x : state.xName)), cy = oneD ? null : t.ds.channels.find((c) => c.name === (g && !bool ? g.y : state.yName));
+        if (!cx || (!oneD && !cy)) return null;
+        const cs = columnsOf(t), cols = cs.columns, ax = axisFor(t, cols[chanIndex(t.ds, cx.name)], cx), ay = cy ? axisFor(t, cols[chanIndex(t.ds, cy.name)], cy) : null;
+        const dpr = Math.min(2, window.devicePixelRatio || 1), slot = t.id + "|" + (g ? g.id : "") + "|" + W0;
+        const chain = []; for (let q = g, d = 0; q && d < 64; d++) { chain.push(q); q = state.gates.find((o) => o.id === q.parent); }
+        const sigOf = (q) => [q.id, q.parent, q.type, q.x, q.y, q.op, q.a, q.b, G.gateGeom(q), q.ovr && q.ovr[t.id]];
+        const key = JSON.stringify([cs.key, state.unmixKey, (bool ? state.gates : chain).map(sigOf), ax.lo, ax.hi, ax.sp, ay && [ay.lo, ay.hi, ay.sp], W0, H0, dpr]);
+        const hit = miniCache.get(slot), view = h("canvas", { class: "fcs-mini", "aria-hidden": "true" });
+        view.width = Math.round(W0 * dpr); view.height = Math.round(H0 * dpr);
+        if (hit && hit.key === key) { view.getContext("2d").drawImage(hit.c, 0, 0); return view; }
+        const c = document.createElement("canvas"); c.width = view.width; c.height = view.height;
+        const p = c.getContext("2d"); p.scale(dpr, dpr); p.fillStyle = "#fff"; p.fillRect(0, 0, W0, H0);
+        const ms = masksFor(t), inside = g && ms.get(g.id) ? ms.get(g.id).mask : null, pm = g && !bool && g.parent ? ms.get(g.parent) : null, parent = pm ? pm.mask : null;
+        const xs = cols[chanIndex(t.ds, cx.name)], total = pm ? pm.count : t.ds.count;
+        const ink = (on, f) => (on || !g ? "hsl(217,80%," + Math.round(74 - 44 * f) + "%)" : "hsl(215,16%," + Math.round(82 - 26 * f) + "%)");
+        if (oneD) {
+          const N = 60, all = new Float64Array(N), into = new Float64Array(N); let top = 0;
+          for (let e = 0; e < t.ds.count; e++) { if (parent && !parent[e]) continue; const k = Math.floor(((ax.f(xs[e]) - ax.lo) / (ax.hi - ax.lo)) * N); if (k < 0 || k >= N) continue; if (++all[k] > top) top = all[k]; if (inside && inside[e]) into[k]++; }
+          for (let k = 0; k < N; k++) { const bw = W0 / N, y = (v) => (v / (top || 1)) * (H0 - 6); p.fillStyle = "#CBD5E1"; p.fillRect(k * bw, H0 - y(all[k]), bw + 0.4, y(all[k])); p.fillStyle = "#2563EB"; p.fillRect(k * bw, H0 - y(into[k]), bw + 0.4, y(into[k])); }
+        } else {
+          const ys = cols[chanIndex(t.ds, cy.name)], cell = W0 < 100 ? 1.5 : 2, nx = Math.ceil(W0 / cell), ny = Math.ceil(H0 / cell), bin = new Uint16Array(nx * ny), on = new Uint16Array(nx * ny), step = Math.max(1, Math.floor(total / 8000)); let seen = 0, top = 0;
+          for (let e = 0; e < t.ds.count; e++) {
+            if (parent && !parent[e]) continue;
+            if (seen++ % step) continue;
+            const a = (ax.f(xs[e]) - ax.lo) / (ax.hi - ax.lo), b = (ay.f(ys[e]) - ay.lo) / (ay.hi - ay.lo);
+            if (!(a >= 0 && a < 1 && b >= 0 && b < 1)) continue;
+            const k = Math.floor((1 - b) * (ny - 1e-6)) * nx + Math.floor(a * nx);
+            if (++bin[k] > top) top = bin[k]; if (inside && inside[e]) on[k]++;
+          }
+          for (let k = 0; k < bin.length; k++) { if (!bin[k]) continue; p.fillStyle = ink(on[k] * 2 >= bin[k], Math.sqrt(bin[k] / top)); p.fillRect((k % nx) * cell, Math.floor(k / nx) * cell, cell, cell); }
+          const same = (a, sp) => !a || (a.kind === sp.kind && (a.kind === "linear" || a.kind === "log10" || Math.abs(a.cof - sp.cof) < 1e-9));
+          const q = g && !bool ? Object.assign({}, g, g.ovr && g.ovr[t.id]) : null, o = q && same(q.tx, ax.sp) && same(q.ty, ay.sp) ? shapeOutline(q) : null;
+          if (o) {
+            p.beginPath();
+            o.ring.forEach((v, i) => { const X = ((v[0] - ax.lo) / (ax.hi - ax.lo)) * W0, Y = H0 - ((v[1] - ay.lo) / (ay.hi - ay.lo)) * H0; if (i) p.lineTo(X, Y); else p.moveTo(X, Y); });
+            p.closePath(); p.strokeStyle = "#C2410C"; p.lineWidth = W0 < 100 ? 1.2 : 1.5; p.stroke();
+          }
         }
-        // Rectangle child gates on the same axes, outlined.
-        g.strokeStyle = "#334155"; g.lineWidth = 1;
-        state.gates.forEach((q) => {
-          if ((q.parent || null) !== (state.activeGate || null) || q.type !== "rect" || q.x !== cx.name || q.y !== cy.name || !q.rect || q.thr) return;
-          const X = (v) => ((v - ax.lo) / (ax.hi - ax.lo)) * W, Y = (v) => H - ((v - ay.lo) / (ay.hi - ay.lo)) * H;
-          g.strokeRect(X(q.rect.x0), Y(q.rect.y1), X(q.rect.x1) - X(q.rect.x0), Y(q.rect.y0) - Y(q.rect.y1));
-        });
-        miniCache.set(t.id, { key, c });
-        return c;
+        miniCache.set(slot, { key, c }); if (miniCache.size > 600) miniCache.delete(miniCache.keys().next().value);
+        view.getContext("2d").drawImage(c, 0, 0);
+        return view;
       }
-      const samplesList = h("div", { class: "fcs-samples-list", role: "list" });
-      function renderSamples() {
-        samplesList.textContent = "";
-        if (!state.tubes.length) { samplesList.appendChild(h("p", { class: "fig-hint" }, "Loaded samples are listed here.")); return; }
-        state.tubes.forEach((t, i) => {
-          const e = state.activeGate ? masksFor(t).get(state.activeGate) : null, pct = e ? (e.parentCount ? (e.count / e.parentCount) * 100 : NaN) : 100, cond = t.group || (t.tags && t.tags.Group) || "";
-          const row = h("button", { type: "button", role: "listitem", class: "fcs-srow" + (i === state.active ? " is-active" : ""), title: t.name + (cond ? " (" + cond + ")" : "") },
-            h("span", { class: "fcs-tube-dot", style: "background:" + (cond ? condColour(cond) : TUBE_COLOURS[i % TUBE_COLOURS.length]) }), h("span", { class: "fcs-srow-name" }, t.name), h("span", { class: "fcs-srow-pct" }, pctTxt(pct)));
-          row.addEventListener("click", () => { if (i !== state.active) { state.active = i; afterTubes(false); } });
-          samplesList.appendChild(row);
-        });
-      }
-      let cohortRaf = 0;
-      function renderCohort() {
-        cohortRaf = 0;
-        const on = state.tubes.length > 0 && !MD.cur;
-        renderSamples();
-        if (!on) { cohortGrid.textContent = ""; if (!state.tubes.length) cohortGrid.appendChild(h("p", { class: "fig-hint" }, "Live mini-plots of every loaded sample appear here.")); return; }
-        const sig = JSON.stringify(state.style) + JSON.stringify(state.manual) + JSON.stringify(state.gates) + "|" + (state.activeGate || "") + "|" + state.xName + "|" + state.yName;
-        const picked = state.tubes.filter((q) => q.sel), shown = state.selMode && picked.length ? picked : state.tubes;
-        const par = state.activeGate ? (state.gates.find((g) => g.id === state.activeGate) || {}).name : "All events";
-        cohortSub.textContent = shown.length + " sample" + (shown.length === 1 ? "" : "s") + " \u00b7 " + (par || "All events") + " on " + (state.xName || "") + " / " + (state.yName || "");
-        cohortGrid.textContent = "";
-        const W = 150, H = 110;
-        shown.forEach((t) => {
-          const i = state.tubes.indexOf(t), e = state.activeGate ? masksFor(t).get(state.activeGate) : null;
-          const pct = e ? (e.parentCount ? (e.count / e.parentCount) * 100 : NaN) : 100;
-          const cv = miniCanvas(t, W, H, sig);
-          const view = h("canvas", { class: "fcs-tile-cv", width: cv ? cv.width : 1, height: cv ? cv.height : 1, "aria-hidden": "true" });
-          if (cv) view.getContext("2d").drawImage(cv, 0, 0);
-          const bar = h("span", { class: "fcs-tile-bar", "aria-hidden": "true" }, h("i", { style: "width:" + (isFinite(pct) ? Math.max(0, Math.min(100, pct)) : 0) + "%" }));
-          const cond = t.group || (t.tags && t.tags.Group) || "";
-          const tile = h("button", { type: "button", role: "listitem", class: "fcs-tile" + (i === state.active ? " is-active" : "") + (state.selMode && t.sel ? " is-sel" : ""), "data-tube": t.id, title: t.name + (cond ? " (" + cond + ")" : "") },
-            h("span", { class: "fcs-tile-name" }, h("span", { class: "fcs-tube-dot", style: "background:" + TUBE_COLOURS[i % TUBE_COLOURS.length] }), h("span", { class: "fcs-tile-label" }, t.name), i === state.active ? h("span", { class: "fcs-tile-badge" }, "Active") : null),
-            view, h("span", { class: "fcs-tile-stat" }, h("span", null, "% of Parent"), h("b", null, pctTxt(pct))), bar);
-          tile.addEventListener("click", () => { if (state.selMode) { t.sel = !t.sel; renderStrip(); renderCohort(); } else if (i !== state.active) { state.active = i; afterTubes(false); } });
-          cohortGrid.appendChild(tile);
-        });
-        for (const k of miniCache.keys()) if (!state.tubes.some((q) => q.id === k)) miniCache.delete(k);
-      }
-      cohortSync = () => { if (!cohortRaf) cohortRaf = requestAnimationFrame(renderCohort); };
-      // Drag a marquee across the grid to select several samples (Select mode only; touch and mouse).
-      {
-        let m0 = null, box = null;
-        cohortGrid.addEventListener("pointerdown", (e) => {
-          if (!state.selMode) return;
-          const r = cohortGrid.getBoundingClientRect(); m0 = { x: e.clientX, y: e.clientY, r, moved: false };
-        });
-        cohortGrid.addEventListener("pointermove", (e) => {
-          if (!m0) return;
-          if (!m0.moved && Math.hypot(e.clientX - m0.x, e.clientY - m0.y) < 6) return;
-          m0.moved = true; e.preventDefault();
-          if (!box) { box = h("div", { class: "fcs-marquee" }); cohortGrid.appendChild(box); }
-          const x0 = Math.min(m0.x, e.clientX), y0 = Math.min(m0.y, e.clientY), x1 = Math.max(m0.x, e.clientX), y1 = Math.max(m0.y, e.clientY);
-          box.style.cssText = "left:" + (x0 - m0.r.left) + "px;top:" + (y0 - m0.r.top) + "px;width:" + (x1 - x0) + "px;height:" + (y1 - y0) + "px";
-          cohortGrid.querySelectorAll(".fcs-tile").forEach((el) => {
-            const b = el.getBoundingClientRect(), hitIt = b.left < x1 && b.right > x0 && b.top < y1 && b.bottom > y0;
-            const t = state.tubes.find((q) => q.id === el.getAttribute("data-tube")); if (t) { t.sel = hitIt; el.classList.toggle("is-sel", hitIt); }
-          });
-        });
-        const end = (e) => { if (!m0) return; const moved = m0.moved; m0 = null; if (box) { box.remove(); box = null; } if (moved) { renderStrip(); cohortGrid.addEventListener("click", (ev) => ev.stopPropagation(), { capture: true, once: true }); } };
-        cohortGrid.addEventListener("pointerup", end); cohortGrid.addEventListener("pointercancel", end);
-      }
-      shellSync = () => { cohortSync(); };
+
+      // ---------- the four stages (js/lib/fcs-stages.js) ----------
+      plotStick.append(plotHead, toolbar, thrBar, plotFrame, statusEl, legendEl);
+      const extraBox = h("details", { class: "card fcs-extra" }, h("summary", null, h("b", null, "Channel medians of this population")), previewCard);
+      const openModel = (k) => { state.lastModel = k; openModal("models"); };
+      const figureHost = h("div", { class: "fcs-figure-host" });
+      composer.body = figureHost;
+      const batchBox = h("div", null, bstHost, moreStats);
+      const mfiPick = () => {
+        const t = activeTube(), s = sel(state.mfi, t.ds.channels.filter((c) => !c.isTime).map((c) => ({ value: c.name, label: c.label || c.name })), () => { state.mfi = s.value; mfiSel.value = s.value; renderStats(); draw(); });
+        s.setAttribute("aria-label", "Intensity channel"); s.setAttribute("data-no-remember", "1"); return s;
+      };
+      stages = XK.fcsStages.mount({
+        h, sv, btn, sel, icon, state, roles: ROLES, tubes: () => state.tubes, activeTube, condColour, condOf, masks: masksFor, rows: () => lastRows, mini: miniPlot,
+        overlaid: () => is1D(state.mode) && state.fit.mode === "off", pct: pctTxt, count: (v) => (isFinite(v) ? nfmt(v) : "n/a"), mfiLabel: () => { const c = chanOf(state.mfi); return c ? c.label || c.name : "intensity"; }, mfiSelect: mfiPick,
+        parts: { drop, demos: demoRow, addBtn, addIn, demoSel, clearBtn, mergeBtn, title: stripTitle, comp: compBar, integrity: integrityEl, error: errorEl, strip: stripWrap, plot: plotStick,
+          extra: h("div", { class: "fcs-loaded-only fcs-gate-extra" }, sparkHost, extraBox, qcHome, helpBox), batch: batchBox, studio: panes.studio, paper: figureHost, methods: h("div", { class: "card" }, methodsRow.el) },
+        setActive: (i) => { if (state.tubes[i]) { state.active = i; afterTubes(false); } }, setRole,
+        setName: (t, v) => { t.name = v; renderStrip(); renderTubeCard(); renderStats(); draw(); },
+        setGroup: (t, v) => { t.group = v; renderStrip(); renderStats(); draw(); }, removeTube,
+        reveal: (id) => revealGate(id), rename: editGateName, autoGate: () => starterBtn.click(), override: setOverride, manage: () => openModal("bool"),
+        addInside: (id) => { state.activeGate = id; state.selGate = null; if (is1D(state.mode)) { state.mode = "pseudocolor"; modeSel.value = "pseudocolor"; } refreshAll(); setTool("rect"); },
+        checks: () => {
+          const names = (t) => t.ds.channels.map((c) => c.name).join("|"), odd = state.tubes.filter((t) => names(t) !== names(state.tubes[0]));
+          return { flow: state.tubes.filter((t) => { const a = anomalyOf(t); return !!(a && a.flag); }).map((t) => t.name),
+            channels: { ok: !odd.length, text: odd.length ? odd.slice(0, 3).map((t) => t.name).join(", ") + " use" + (odd.length === 1 ? "s" : "") + " other channels or another order; gates apply by channel name." : "Same names and order in " + state.tubes.length + " sample" + (state.tubes.length === 1 ? "." : "s.") } };
+        },
+        actions: {
+          comp: () => openModal("comp"), qc: () => openModal("qc"), bool: () => openModal("bool"), cycle: () => openModel("cycle"), prolif: () => openModel("prolif"), clusters: () => openModel("highdim"),
+          overlay: () => { state.mode = "hist"; modeSel.value = "hist"; state.selGate = null; redraw(); },
+          csv: exportGateStats, grouped: exportGrouped, stat: sendStat, compose: openCompose, plotExport: () => openModal("export"),
+        },
+        onStage: (id, from) => {
+          if (MD.cur) closeModal();
+          if (id === "figure") { composer.open = true; state.tab = "studio"; applyTab(); syncStudioControls(); draw(); }
+          else if (from === "figure") { composer.open = false; state.studio.full = false; state.tab = "plot"; applyTab(); draw(); }
+          if (id === "results") bst.refresh();
+        },
+      });
+      cohortSync = () => stages.sync();
 
       const analyzeBox = h("div", { class: "fcs-analyze" });
-      root.appendChild(modeBar);
+      const suiteHead = h("div", { class: "fcs-suitehead" }, stages.nav, modeBar);
+      root.appendChild(suiteHead);
       root.appendChild(analyzeBox);
-      analyzeBox.appendChild(XK.tasks.pillEl());
-      analyzeBox.appendChild(mobileBanner);
-      analyzeBox.appendChild(tabBar);
-      // Three columns: gates and samples on the left, file bar and plot in the centre, quick actions and the cohort feed on the right.
-      const sideCard = (title, body, cls) => {
-        const head = h("button", { type: "button", class: "fcs-side-head", "aria-expanded": "true" }, h("b", null, title), icon("chevD", 12));
-        const card = h("section", { class: "card fcs-side " + cls }, head, h("div", { class: "fcs-side-body" }, body));
-        head.addEventListener("click", () => { const c = card.classList.toggle("is-collapsed"); head.setAttribute("aria-expanded", c ? "false" : "true"); });
-        if (window.matchMedia && window.matchMedia("(max-width: 1023px)").matches) { card.classList.add("is-collapsed"); head.setAttribute("aria-expanded", "false"); }
-        return card;
-      };
-      plotStick.append(plotHead, toolbar, thrBar, ovrBar, statusEl, plotFrame, legendEl);
-      const colL = h("aside", { class: "fcs-col fcs-col-l", "aria-label": "Gates and samples" }, sideCard("Gates", panes.gates, "fcs-side-gates"), sideCard("Samples", samplesList, "fcs-side-samples"));
-      const colC = h("div", { class: "fcs-col fcs-col-c" }, integrityEl, stripWrap, errorEl, plotStick, sparkHost, qcHome, helpBox, previewCard,
-        h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportTrigger, exportHolder, h("div", { class: "card" }, methodsRow.el)), how, refsBox));
-      const colR = h("aside", { class: "fcs-col fcs-col-r", "aria-label": "Actions and cohort comparison" }, sideCard("Quick Actions", quickActions, "fcs-side-qa"), sideCard("Live Cohort Comparison", h("div", null, cohortSub, cohortGrid), "fcs-side-cohort"));
-      const wrap = h("div", { class: "fcs-wrap fcs-3col" }, colL, colC, colR);
-      analyzeBox.appendChild(wrap);
+      analyzeBox.append(XK.tasks.pillEl(), mobileBanner, tabBar, h("div", { class: "fcs-wrap" }, stages.el, h("div", { class: "fcs-below" }, exportHolder, how, refsBox)));
       root.appendChild(suiteBox);
       // Hand-over from the stand-alone Panel or MFI page (the "Open in Full Workbench" buttons).
       const piped = XK.consumePipe && XK.consumePipe("fcs-viewer", root);
@@ -5427,9 +5356,9 @@
       applyTab();
       // Guided Tour and Quick Manual (js/lib/guided-tour.js); the hooks give the tour access to this closure.
       XK.guidedTour.register("fcs-viewer", XK.tourContent.fcs({
-        ensure: () => { if (!state.tubes.length) loadDemo("pbmc"); },
-        goTo: (ws) => { if (tabBtns[ws] && WS_OF[state.tab] !== ws) tabBtns[ws].click(); },
-        samples: () => stripWrap, plotStyle: () => styleGrp, comp: () => compBar, tools: () => toolbar, workspaces: () => colR, exportBar: () => exportBar,
+        ensure: () => { if (!state.tubes.length) loadDemo("study"); },
+        goTo: (id) => { if (MD.cur) closeModal(); stages.go(id); },
+        samples: () => root.querySelector(".fcs-setup-main"), strategy: () => root.querySelector(".fcs-strategy"), comp: () => compBar, tools: () => toolbar, fit: () => root.querySelector(".fcs-gate-fit"), results: () => root.querySelector(".fcs-res"), figure: () => root.querySelector(".fcs-figpane"),
       }));
       function sourceData() {
         if (state.fit.mode !== "off") return fitSource();
@@ -5450,6 +5379,7 @@
             back.tubes.forEach((q) => { if (!state.tubes.some((o) => o.name === q.name)) addTube(q.ds, q.name, q.role || "sample"); });
             cache.clear(); alignCache.clear(); invalidate(); afterTubes(!state.xName);
             applySession(back.session);
+            stages.go("gate");
             statusEl.textContent = "Restored your FCS analysis as you left it.";
           } catch (e) { errorEl.textContent = "Could not restore the previous FCS analysis: " + e.message; }
         }

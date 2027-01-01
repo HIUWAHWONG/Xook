@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.61.0
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) now works in four stages: Set up, Gate, Results and Figure. Check one gate on every sample side by side, then read the table, the chart and the test by condition.
+
 ## 7.60.0 (2027-01-01)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) keeps every gate outline visible and draggable when you are inside that gate or one of its children, the inline Ko-fi banner is gone, and the collapsed navigation rail shows an icon-only expand button beside the Xook logo.
