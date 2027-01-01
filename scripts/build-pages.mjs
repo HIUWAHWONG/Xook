@@ -626,7 +626,7 @@ for (const slug of recipeSlugs) {
     + `<p class="lead">Standard solutions, with the quantities for 100 mL, 500 mL and 1 L side by side, `
     + `the steps, and the mistakes worth knowing about. Every one links to the calculator that works out `
     + `any other volume or strength.</p>\n` + sections
-    + `\n<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All ${tools.length} calculators and tools</b></a></p>`;
+    + `\n<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All calculators and tools</b></a></p>`;
   out["recipes.html"] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")
@@ -750,7 +750,7 @@ for (const slug of refSlugs) {
     + `the <a href="guides.html">methodology guides</a> explain when each method is appropriate.</p>\n`
     + `<h2>Reading a band table</h2>\n`
     + `<p>A DNA ladder is read on a logarithmic scale: distance migrated is roughly linear in the logarithm of fragment length, so two neighbouring bands near the top of a gel are closer together in size than their spacing suggests. Prestained protein markers carry dye that shifts mobility, so their apparent masses are approximate and depend on the gel percentage and running buffer. Where an enzyme page lists a heat-inactivation temperature, an entry of &ldquo;no&rdquo; means a column or extraction step is needed instead.</p>\n` + sections
-    + `\n<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All ${tools.length} calculators and tools</b></a></p>`;
+    + `\n<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All calculators and tools</b></a></p>`;
   out["reference.html"] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")
@@ -915,7 +915,7 @@ for (const slug of guideSlugs) {
     + `<p>The guides describe widely used methods and are not a substitute for the manual of your kit, the datasheet of your reagents or your `
     + `institution&rsquo;s safety procedures. They are prepared by the Xook maintainer, are not peer reviewed and are updated when an error is `
     + `found; the date at the top of each guide shows when it last changed. Please report mistakes on the <a href="contact.html">contact page</a>.</p>\n`
-    + `<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All ${tools.length} calculators and tools</b></a></p>`;
+    + `<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All calculators and tools</b></a></p>`;
   out["guides.html"] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")

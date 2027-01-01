@@ -6,7 +6,7 @@
   "strings": {
     "site.tagline": "Free, private calculators and tools for the lab bench.",
     "home.title": "Xook Lab — Free Biology & Chemistry Lab Calculators",
-    "home.description": "{count} free, private lab tools: molarity and dilutions, primer Tm, DNA/RNA quantity, qPCR ΔΔCt, cloning, cell seeding, plate layouts, freezer boxes and more. Runs entirely in your browser.",
+    "home.description": "Free, private lab tools for flow cytometry, cloning and sequences, qPCR, proteins and Western blots, plate assays, and cell culture and solutions. Runs entirely in your browser.",
     "home.h1": "Xook &middot; Free lab calculators and tools for biology and chemistry",
     "home.coreWorkbenches": "Core Workbenches",
     "home.parsers": "Raw Instrument Data Parsers",

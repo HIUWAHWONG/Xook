@@ -412,7 +412,7 @@
   }
 
   // ---------- sidebar ----------
-  const search = h("input", { type: "search", id: "search", placeholder: "Search " + tools.length + " tools…", autocomplete: "off", "aria-label": "Search tools" });
+  const search = h("input", { type: "search", id: "search", placeholder: "Search tools…", autocomplete: "off", "aria-label": "Search tools" });
   const clear = h("button", { type: "button", class: "search-clear", "aria-label": "Clear search", title: "Clear" }, "×");
   // One search control everywhere: typing filters the tool list, and this button inside the box opens the full palette
   // (recipes, references). It shows the Ctrl+K keycap on desktop and a small icon on phones.
@@ -615,7 +615,7 @@
       return null;
     };
     const steps = [
-      { t: "Your browser-local wet-lab bench", x: () => "Explore " + tools.length + "+ open-methodology calculators and visualizers, from qPCR and cloning to flow cytometry. Everything runs 100% locally in your browser with zero logins and complete data privacy.", target: () => pick("hero") },
+      { t: "Your browser-local wet-lab bench", x: () => "Explore open-methodology calculators and visualizers for flow cytometry, cloning and sequences, qPCR, proteins and Western blots, plate assays, and cell culture and solutions. Everything runs 100% locally in your browser with zero logins and complete data privacy.", target: () => pick("hero") },
       { t: "Instant recipes & reagent lookup", x: () => (touch() ? "Tap the search icon" : "Press " + key + " or click the search box") + " to jump to any tool or pull up ready-to-mix lab recipes on the fly. Try typing \u20181x TBST\u2019, \u2018RIPA\u2019, \u2018PBS\u2019 or \u2018TE buffer\u2019 to get exact component weights and volumes immediately.", target: () => pick("search", "search-box"), top: true },
       { t: "Connect workflows with Active Tubes", x: () => "Stop re-typing numbers between steps. Save DNA concentrations, molarities or buffer stocks into virtual Tubes from one calculator, then load them directly into downstream dilution, ligation or master-mix tools.", target: () => pick("tubes"), top: true },
       { t: "Capture every calculation in Bench Log", x: () => (touch() ? "Tap" : "Click") + " \u2018+ Log\u2019 on any tool result to automatically record your inputs, formulas and outputs with a timestamp. Everything is organized locally by date so you can copy or export your entire day\u2019s bench work into your ELN.", target: () => pick("log"), top: true },
@@ -992,7 +992,7 @@
           })()),
         // The count is the real length of the manifest, so it can never drift from the tool list.
         h("div", { class: "hero-line" },
-          h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools built for daily wet-lab bench productivity."),
+          h("p", { class: "hero-sub" }, "Browser-local, open-methodology tools for flow cytometry, cloning and sequences, qPCR, proteins and Western blots, plate assays, and cell culture and solutions."),
           !q && filter === "all" ? (() => { const seen = tourSeen(); const b = h("button", { type: "button", class: "hero-tour" + (seen ? "" : " is-new"), title: "A 10-step tour of how to use Xook" }, [XK.ui.glyph("play", 11), h("span", null, "Quick Tour")]); b.addEventListener("click", () => { tourSeen(true); b.classList.remove("is-new"); quickTour(); }); return b; })() : null,
           // Only on an unfiltered, unsearched home page.
           !q && filter === "all" ? updateCapsule() : null),

@@ -2,6 +2,7 @@
 
 ## 7.64.0
 
+- The home page now names the main areas instead of quoting a tool count.
 - A shorter tool list: Panel &amp; Spillover and MFI now live only in the [FCS flow cytometry analyzer](#/fcs-viewer), loading and densitometry only in the [Western Blot &amp; Gel Suite](#/wb-gel-workbench), and plate maps only in the [96-Well Assay &amp; IC50 Suite](#/assay-plate-workbench).
 - Removed: the hardware bridge, liquid handler simulator, liquid class tuner, wet-lab flow simulator, biochem visualizer, tally counter, plate reader parser, plasmid map maker and Gibson primer tool. Old links open the closest replacement.
 

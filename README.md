@@ -2,7 +2,7 @@
 
 # Xook — Free, Offline-Capable Molecular Biology & Lab Workbench
 
-**78 browser-based tools for the bench: cloning, qPCR, plots, buffers and plates. No sign-up, no upload.**
+**Browser-based tools for flow cytometry, cloning and sequences, qPCR, proteins and Western blots, plate assays, and cell culture and solutions. No sign-up, no upload.**
 
 [![Live App](https://img.shields.io/badge/Live%20App-xook.uk-1f6feb)](https://xook.uk)
 [![Release](https://img.shields.io/badge/release-v5.0.0-2da44e)](CHANGELOG.md)
