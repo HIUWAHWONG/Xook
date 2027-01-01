@@ -10,7 +10,7 @@ test("6.7.0: FCS left rail has the preview and quick-action cards above the supp
   const src = read("js/tools/fcs-viewer.js");
   for (const re of [/Active Population Preview/, /\+ Auto-Gate Cells & Singlets/, /Sync Gates to All Tubes/, /Export Gate Stats \(\.csv\)/, /Save Session \(\.xookflow\)/, /fcs-pv-bars/, /function updatePreview/, /function applyGatesToAll/])
     assert.match(src, re, String(re));
-  assert.ok(/previewCard, panes\.models[\s\S]*panes\.studio, quickActions, supportStrip\(true\)/.test(src), "support card stays last");
+  assert.ok(/sideCard\("Quick Actions", quickActions[\s\S]*sideCard\("Live Cohort Comparison"[\s\S]*supportStrip\(true\)/.test(src), "support card stays last in the right column");
   // The live preview is throttled like liveCount and unmapped channels raise a warning through the template mapper.
   assert.match(src, /90 - \(Date\.now\(\) - pv\.at\)/);
   assert.match(src, /G\.mapTemplate\(base, q\.ds\.channels\)/);
