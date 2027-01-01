@@ -27,10 +27,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Xook">
-  <link rel="stylesheet" href="css/app.css?v=dffa12b7f8">
-  <link rel="stylesheet" href="css/xook-tour.css?v=dffa12b7f8">
+  <link rel="stylesheet" href="css/app.css?v=b784d14c68">
+  <link rel="stylesheet" href="css/xook-tour.css?v=b784d14c68">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4397402201565491" crossorigin="anonymous"></script>
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"PCA analysis (Xook)","url":"https://xook.uk/pca-calculator","inLanguage":"en","keywords":"pca principal component analysis rna-seq sample clustering qc scatter plot","description":"Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering. Free, no sign-up, runs in your browser.","softwareVersion":"7.57.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering.","Proteins, Assays & Plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Proteins, Assays & Plots","item":"https://xook.uk/#cat-proteins-assays-plots"},{"@type":"ListItem","position":3,"name":"PCA analysis","item":"https://xook.uk/pca-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I apply log2 first?","acceptedAnswer":{"@type":"Answer","text":"Yes for counts, TPM or FPKM &mdash; the tool offers a log2(x + 1) transform. Without it a handful of very highly expressed genes dominate the components."}},{"@type":"Question","name":"Why do my replicates not cluster?","acceptedAnswer":{"@type":"Answer","text":"Common causes are a batch or processing-date effect, a swapped sample, or very low library complexity in one sample."}},{"@type":"Question","name":"How many genes or features does PCA need?","acceptedAnswer":{"@type":"Answer","text":"Enough to capture the variation you care about; thousands of genes after removing near-constant ones is typical. Very few features give an unstable analysis."}},{"@type":"Question","name":"What does a low PC1 percentage mean?","acceptedAnswer":{"@type":"Answer","text":"That no single direction dominates; the variation is spread over many components, as happens with noisy data or many small effects. Look at further components and at the loadings."}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"PCA analysis (Xook)","url":"https://xook.uk/pca-calculator","inLanguage":"en","keywords":"pca principal component analysis rna-seq sample clustering qc scatter plot","description":"Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering. Free, no sign-up, runs in your browser.","softwareVersion":"7.58.0","applicationCategory":"ScienceApplication","applicationSubCategory":"Bioinformatics & Molecular Biology","operatingSystem":"Web, Windows, macOS, Linux, iOS, Android","isAccessibleForFree":true,"featureList":["Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering.","Proteins, Assays & Plots","Runs entirely in your browser; nothing is uploaded","Works offline once installed (PWA)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Xook","url":"https://xook.uk/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xook.uk/"},{"@type":"ListItem","position":2,"name":"Proteins, Assays & Plots","item":"https://xook.uk/#cat-proteins-assays-plots"},{"@type":"ListItem","position":3,"name":"PCA analysis","item":"https://xook.uk/pca-calculator"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I apply log2 first?","acceptedAnswer":{"@type":"Answer","text":"Yes for counts, TPM or FPKM &mdash; the tool offers a log2(x + 1) transform. Without it a handful of very highly expressed genes dominate the components."}},{"@type":"Question","name":"Why do my replicates not cluster?","acceptedAnswer":{"@type":"Answer","text":"Common causes are a batch or processing-date effect, a swapped sample, or very low library complexity in one sample."}},{"@type":"Question","name":"How many genes or features does PCA need?","acceptedAnswer":{"@type":"Answer","text":"Enough to capture the variation you care about; thousands of genes after removing near-constant ones is typical. Very few features give an unstable analysis."}},{"@type":"Question","name":"What does a low PC1 percentage mean?","acceptedAnswer":{"@type":"Answer","text":"That no single direction dominates; the variation is spread over many components, as happens with noisy data or many small effects. Look at further components and at the loadings."}}]}]</script>
   <script>window.XK={adClient:"ca-pub-4397402201565491",adSlots:{"home":"5865708681","tool":"8363879511"}};</script>
   <script>if(!location.hash)history.replaceState(null,"","#/pca");</script>
 </head>
@@ -105,77 +105,77 @@
   </footer>
 
   <!-- Core (no external dependencies; works from a web server or opened as a local file) -->
-  <script src="js/version.js?v=dffa12b7f8"></script>
-  <script src="js/lib/units.js?v=dffa12b7f8"></script>
-  <script src="js/lib/legacy-keys.js?v=dffa12b7f8"></script>
-  <script src="js/lib/bench-bom.js?v=dffa12b7f8"></script>
-  <script src="js/lib/bench-cards.js?v=dffa12b7f8"></script>
-  <script src="js/lib/bench-log.js?v=dffa12b7f8"></script>
-  <script src="js/lib/bench-mode.js?v=dffa12b7f8"></script>
-  <script src="js/lib/bench-sheet.js?v=dffa12b7f8"></script>
-  <script src="js/lib/bench-timer.js?v=dffa12b7f8"></script>
-  <script src="js/lib/bench-ux.js?v=dffa12b7f8"></script>
-  <script src="js/lib/bench.js?v=dffa12b7f8"></script>
-  <script src="js/lib/command-palette.js?v=dffa12b7f8"></script>
-  <script src="js/lib/continue-flow.js?v=dffa12b7f8"></script>
-  <script src="js/lib/demo-profile.js?v=dffa12b7f8"></script>
-  <script src="js/lib/embed.js?v=dffa12b7f8"></script>
-  <script src="js/lib/feedback.js?v=dffa12b7f8"></script>
-  <script src="js/lib/figure-standard.js?v=dffa12b7f8"></script>
-  <script src="js/lib/guardrail-ui.js?v=dffa12b7f8"></script>
-  <script src="js/lib/guardrails.js?v=dffa12b7f8"></script>
-  <script src="js/lib/guided-tour.js?v=dffa12b7f8"></script>
-  <script src="js/lib/lab-auth-ui.js?v=dffa12b7f8"></script>
-  <script src="js/lib/lab-auth.js?v=dffa12b7f8"></script>
-  <script src="js/lib/lab-memory-ui.js?v=dffa12b7f8"></script>
-  <script src="js/lib/lab-memory.js?v=dffa12b7f8"></script>
-  <script src="js/lib/labdata.js?v=dffa12b7f8"></script>
-  <script src="js/lib/method-strip.js?v=dffa12b7f8"></script>
-  <script src="js/lib/methods-cite.js?v=dffa12b7f8"></script>
-  <script src="js/lib/nucleic.js?v=dffa12b7f8"></script>
-  <script src="js/lib/onboarding.js?v=dffa12b7f8"></script>
-  <script src="js/lib/pipe-payloads.js?v=dffa12b7f8"></script>
-  <script src="js/lib/pipe-units.js?v=dffa12b7f8"></script>
-  <script src="js/lib/pipe.js?v=dffa12b7f8"></script>
-  <script src="js/lib/plate.js?v=dffa12b7f8"></script>
-  <script src="js/lib/qr.js?v=dffa12b7f8"></script>
-  <script src="js/lib/quick-calc.js?v=dffa12b7f8"></script>
-  <script src="js/lib/quick-guide.js?v=dffa12b7f8"></script>
-  <script src="js/lib/sample-loader.js?v=dffa12b7f8"></script>
-  <script src="js/lib/samples.js?v=dffa12b7f8"></script>
-  <script src="js/lib/seq.js?v=dffa12b7f8"></script>
-  <script src="js/lib/sequence-track.js?v=dffa12b7f8"></script>
-  <script src="js/lib/session-draft.js?v=dffa12b7f8"></script>
-  <script src="js/lib/share.js?v=dffa12b7f8"></script>
-  <script src="js/lib/site-config.js?v=dffa12b7f8"></script>
-  <script src="js/lib/solutions.js?v=dffa12b7f8"></script>
-  <script src="js/lib/star-counts.js?v=dffa12b7f8"></script>
-  <script src="js/lib/telemetry.js?v=dffa12b7f8"></script>
-  <script src="js/lib/testimonials.js?v=dffa12b7f8"></script>
-  <script src="js/lib/tour-content.js?v=dffa12b7f8"></script>
-  <script src="js/lib/trust-strip.js?v=dffa12b7f8"></script>
-  <script src="js/lib/tube-ux.js?v=dffa12b7f8"></script>
-  <script src="js/lib/tubes.js?v=dffa12b7f8"></script>
-  <script src="js/lib/typeset.js?v=dffa12b7f8"></script>
-  <script src="js/lib/workbenches.js?v=dffa12b7f8"></script>
-  <script src="js/lib/workflows.js?v=dffa12b7f8"></script>
-  <script src="js/lib/xook-pipeline.js?v=dffa12b7f8"></script>
-  <script src="js/components/pipetting-checklist.js?v=dffa12b7f8"></script>
-  <script src="js/components/xook-tour.js?v=dffa12b7f8"></script>
-  <script src="js/ui.js?v=dffa12b7f8"></script>
-  <script src="js/icons.js?v=dffa12b7f8"></script>
-  <script src="js/ads.js?v=dffa12b7f8"></script>
-  <script src="js/store.js?v=dffa12b7f8"></script>
-  <script src="js/tools-manifest.js?v=dffa12b7f8"></script>
+  <script src="js/version.js?v=b784d14c68"></script>
+  <script src="js/lib/units.js?v=b784d14c68"></script>
+  <script src="js/lib/legacy-keys.js?v=b784d14c68"></script>
+  <script src="js/lib/bench-bom.js?v=b784d14c68"></script>
+  <script src="js/lib/bench-cards.js?v=b784d14c68"></script>
+  <script src="js/lib/bench-log.js?v=b784d14c68"></script>
+  <script src="js/lib/bench-mode.js?v=b784d14c68"></script>
+  <script src="js/lib/bench-sheet.js?v=b784d14c68"></script>
+  <script src="js/lib/bench-timer.js?v=b784d14c68"></script>
+  <script src="js/lib/bench-ux.js?v=b784d14c68"></script>
+  <script src="js/lib/bench.js?v=b784d14c68"></script>
+  <script src="js/lib/command-palette.js?v=b784d14c68"></script>
+  <script src="js/lib/continue-flow.js?v=b784d14c68"></script>
+  <script src="js/lib/demo-profile.js?v=b784d14c68"></script>
+  <script src="js/lib/embed.js?v=b784d14c68"></script>
+  <script src="js/lib/feedback.js?v=b784d14c68"></script>
+  <script src="js/lib/figure-standard.js?v=b784d14c68"></script>
+  <script src="js/lib/guardrail-ui.js?v=b784d14c68"></script>
+  <script src="js/lib/guardrails.js?v=b784d14c68"></script>
+  <script src="js/lib/guided-tour.js?v=b784d14c68"></script>
+  <script src="js/lib/lab-auth-ui.js?v=b784d14c68"></script>
+  <script src="js/lib/lab-auth.js?v=b784d14c68"></script>
+  <script src="js/lib/lab-memory-ui.js?v=b784d14c68"></script>
+  <script src="js/lib/lab-memory.js?v=b784d14c68"></script>
+  <script src="js/lib/labdata.js?v=b784d14c68"></script>
+  <script src="js/lib/method-strip.js?v=b784d14c68"></script>
+  <script src="js/lib/methods-cite.js?v=b784d14c68"></script>
+  <script src="js/lib/nucleic.js?v=b784d14c68"></script>
+  <script src="js/lib/onboarding.js?v=b784d14c68"></script>
+  <script src="js/lib/pipe-payloads.js?v=b784d14c68"></script>
+  <script src="js/lib/pipe-units.js?v=b784d14c68"></script>
+  <script src="js/lib/pipe.js?v=b784d14c68"></script>
+  <script src="js/lib/plate.js?v=b784d14c68"></script>
+  <script src="js/lib/qr.js?v=b784d14c68"></script>
+  <script src="js/lib/quick-calc.js?v=b784d14c68"></script>
+  <script src="js/lib/quick-guide.js?v=b784d14c68"></script>
+  <script src="js/lib/sample-loader.js?v=b784d14c68"></script>
+  <script src="js/lib/samples.js?v=b784d14c68"></script>
+  <script src="js/lib/seq.js?v=b784d14c68"></script>
+  <script src="js/lib/sequence-track.js?v=b784d14c68"></script>
+  <script src="js/lib/session-draft.js?v=b784d14c68"></script>
+  <script src="js/lib/share.js?v=b784d14c68"></script>
+  <script src="js/lib/site-config.js?v=b784d14c68"></script>
+  <script src="js/lib/solutions.js?v=b784d14c68"></script>
+  <script src="js/lib/star-counts.js?v=b784d14c68"></script>
+  <script src="js/lib/telemetry.js?v=b784d14c68"></script>
+  <script src="js/lib/testimonials.js?v=b784d14c68"></script>
+  <script src="js/lib/tour-content.js?v=b784d14c68"></script>
+  <script src="js/lib/trust-strip.js?v=b784d14c68"></script>
+  <script src="js/lib/tube-ux.js?v=b784d14c68"></script>
+  <script src="js/lib/tubes.js?v=b784d14c68"></script>
+  <script src="js/lib/typeset.js?v=b784d14c68"></script>
+  <script src="js/lib/workbenches.js?v=b784d14c68"></script>
+  <script src="js/lib/workflows.js?v=b784d14c68"></script>
+  <script src="js/lib/xook-pipeline.js?v=b784d14c68"></script>
+  <script src="js/components/pipetting-checklist.js?v=b784d14c68"></script>
+  <script src="js/components/xook-tour.js?v=b784d14c68"></script>
+  <script src="js/ui.js?v=b784d14c68"></script>
+  <script src="js/icons.js?v=b784d14c68"></script>
+  <script src="js/ads.js?v=b784d14c68"></script>
+  <script src="js/store.js?v=b784d14c68"></script>
+  <script src="js/tools-manifest.js?v=b784d14c68"></script>
 
   <!-- Tools: one file per tool in js/tools/, listed automatically by the build script -->
-  <script src="js/lib/grid.js?v=dffa12b7f8"></script>
-  <script src="js/lib/datatable.js?v=dffa12b7f8"></script>
-  <script src="js/lib/stats.js?v=dffa12b7f8"></script>
-  <script src="js/lib/plot.js?v=dffa12b7f8"></script>
-  <script src="js/lib/figui.js?v=dffa12b7f8"></script>
-  <script src="js/tools/pca.js?v=dffa12b7f8"></script>
+  <script src="js/lib/grid.js?v=b784d14c68"></script>
+  <script src="js/lib/datatable.js?v=b784d14c68"></script>
+  <script src="js/lib/stats.js?v=b784d14c68"></script>
+  <script src="js/lib/plot.js?v=b784d14c68"></script>
+  <script src="js/lib/figui.js?v=b784d14c68"></script>
+  <script src="js/tools/pca.js?v=b784d14c68"></script>
 
-  <script src="js/app.js?v=dffa12b7f8"></script>
+  <script src="js/app.js?v=b784d14c68"></script>
 </body>
 </html>

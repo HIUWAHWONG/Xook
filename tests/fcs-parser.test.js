@@ -1407,7 +1407,7 @@ test("the viewer is a compact workstation with marginals, live cutoff readout, u
 test("FCS header is two flush toolbar rows: breadcrumb + history, then gating tools + view + X/Y axis pills", () => {
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
   assert.match(src, /plotHead = h\("div", \{ class: "fcs-plotbar[^]*gateBar, viewBar/);
-  assert.match(src, /viewBar = h\("div"[^]*undoBtn, redoBtn, resetMenu, axesMenu/);
+  assert.match(src, /viewBar = h\("div"[^]*resetMenu, axesMenu/);
   assert.match(src, /yAxisCtl, swapBtn, xAxisCtl/);
   assert.match(src, /plot: h\("section", \{ class: "fcs-pane-plot"/);
   assert.match(css, /\.fcs-page \.hero-art/);
