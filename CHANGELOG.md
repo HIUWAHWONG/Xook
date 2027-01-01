@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.65.0
+
+- The Set up step of the [FCS flow cytometry analyzer](#/fcs-viewer) shows a small scatter preview beside every sample, so an empty or odd file is visible before gating.
+
 ## 7.64.0
 
 - The home page now names the main areas instead of quoting a tool count.

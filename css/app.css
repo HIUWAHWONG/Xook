@@ -4986,6 +4986,10 @@ body.fcs-modal-open { overflow: hidden; }
 .fcs-tt-in:focus { border-color: #2563EB; background: #fff; outline: 0; }
 .fcs-tt-in.is-guess { color: #64748B; font-style: italic; }
 .fcs-tt-cond { display: flex; align-items: center; gap: 8px; }
+.fcs-tt-sample { display: flex; align-items: center; gap: 8px; }
+.fcs-tt:not(.fcs-rt) td select { min-width: 124px; }
+.fcs-tt-sample .fcs-tt-in { flex: 1 1 auto; min-width: 0; }
+.fcs-tt-sample .fcs-mini, .fcs-tt-sample .fcs-mini-none { width: 56px; height: 40px; flex: none; }
 .fcs-tt-del { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: #94A3B8; cursor: pointer; }
 .fcs-tt-del:hover { background: #FEF2F2; color: #B91C1C; }
 .fcs-strategy { display: flex; align-items: stretch; gap: 6px; min-width: 0; overflow-x: auto; padding: 3px 3px 6px; scrollbar-width: thin; }
@@ -5080,7 +5084,7 @@ body.fcs-modal-open { overflow: hidden; }
   .fcs-wrap .fcs-plotbar, .fcs-wrap .fcs-toolbar, .fcs-wrap .fcs-thrbar, .fcs-wrap .fcs-edge, .fcs-wrap .fcs-cofbar, .fcs-strat-acts, .fcs-only { display: none; }
   .fcs-gate-main .fcs-plotframe { grid-template-columns: minmax(0, 1fr); }
   .fcs-gate-main .fcs-plotframe > .fcs-plotbox { grid-column: 1; }
-  .fcs-tt:not(.fcs-rt) { min-width: 640px; }
+  .fcs-tt:not(.fcs-rt) { min-width: 720px; }
   .fcs-strategy-empty span { display: none; }
   .fcs-sentence { font-size: 15px; }
 }

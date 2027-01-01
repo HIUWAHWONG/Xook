@@ -142,7 +142,9 @@
         const bad = flow.indexOf(t.name) >= 0, fixed = (t.ds.repairs || []).length;
         const look = bad ? h("button", { type: "button", class: "fcs-link is-warn" }, "Flow rate to review") : h("span", { class: fixed ? "is-warn" : "is-ok" }, fixed ? "Read after repair" : "Ready");
         if (bad) look.addEventListener("click", () => { ctx.setActive(i); ctx.actions.qc(); });
-        return h("tr", null, h("td", null, name), h("td", null, role),
+        const thumb = ctx.preview(t);
+        if (thumb) thumb.setAttribute("title", "All events, FSC against SSC where the file has them");
+        return h("tr", null, h("td", null, h("span", { class: "fcs-tt-sample" }, name, thumb || h("span", { class: "fcs-mini-none" }))), h("td", null, role),
           h("td", null, h("span", { class: "fcs-tt-cond" }, h("span", { class: "fcs-tube-dot", style: "background:" + (conds[i] ? ctx.condColour(conds[i]) : "#CBD5E1") }), cond)),
           h("td", { class: "is-num" }, t.ds.count.toLocaleString("en-US")), h("td", null, look), h("td", null, del));
       });

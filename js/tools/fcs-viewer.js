@@ -5235,15 +5235,16 @@
       // ---------- mini plots: one gate in one tube, drawn on the gate's parent population and its own axes ----------
       const miniCache = new Map();
       /** Canvas of a gate (events inside it in blue, the rest of its parent in grey), or of all events when g is null; null when a channel is missing. */
-      function miniPlot(t, g, W0, H0) {
+      function miniPlot(t, g, W0, H0, axes) {
         const bool = !!g && g.type === "bool", oneD = !!g && (g.type === "interval" || g.type === "time");
-        const cx = t.ds.channels.find((c) => c.name === (g && !bool ? g.x : state.xName)), cy = oneD ? null : t.ds.channels.find((c) => c.name === (g && !bool ? g.y : state.yName));
+        const own = axes || [state.xName, state.yName];
+        const cx = t.ds.channels.find((c) => c.name === (g && !bool ? g.x : own[0])), cy = oneD ? null : t.ds.channels.find((c) => c.name === (g && !bool ? g.y : own[1]));
         if (!cx || (!oneD && !cy)) return null;
         const cs = columnsOf(t), cols = cs.columns, ax = axisFor(t, cols[chanIndex(t.ds, cx.name)], cx), ay = cy ? axisFor(t, cols[chanIndex(t.ds, cy.name)], cy) : null;
         const dpr = Math.min(2, window.devicePixelRatio || 1), slot = t.id + "|" + (g ? g.id : "") + "|" + W0;
         const chain = []; for (let q = g, d = 0; q && d < 64; d++) { chain.push(q); q = state.gates.find((o) => o.id === q.parent); }
         const sigOf = (q) => [q.id, q.parent, q.type, q.x, q.y, q.op, q.a, q.b, G.gateGeom(q), q.ovr && q.ovr[t.id]];
-        const key = JSON.stringify([cs.key, state.unmixKey, (bool ? state.gates : chain).map(sigOf), ax.lo, ax.hi, ax.sp, ay && [ay.lo, ay.hi, ay.sp], W0, H0, dpr]);
+        const key = JSON.stringify([cs.key, state.unmixKey, (bool ? state.gates : chain).map(sigOf), cx.name, cy && cy.name, ax.lo, ax.hi, ax.sp, ay && [ay.lo, ay.hi, ay.sp], W0, H0, dpr]);
         const hit = miniCache.get(slot), view = h("canvas", { class: "fcs-mini", "aria-hidden": "true" });
         view.width = Math.round(W0 * dpr); view.height = Math.round(H0 * dpr);
         if (hit && hit.key === key) { view.getContext("2d").drawImage(hit.c, 0, 0); return view; }
@@ -5280,6 +5281,13 @@
         return view;
       }
 
+      /** The Set up list's thumbnail: all events on the scatter channels, or on the current axes when a file has none. */
+      function samplePreview(t) {
+        const pick = (re) => { const found = t.ds.channels.filter((c) => re.test(c.name)); const c = found.find((o) => /-A$/i.test(o.name)) || found[0]; return c && c.name; };
+        const x = pick(/^FSC/i), y = pick(/^SSC/i);
+        return miniPlot(t, null, 56, 40, x && y ? [x, y] : null);
+      }
+
       // ---------- the four stages (js/lib/fcs-stages.js) ----------
       plotStick.append(plotHead, toolbar, thrBar, plotFrame, statusEl, legendEl);
       const extraBox = h("details", { class: "card fcs-extra" }, h("summary", null, h("b", null, "Channel medians of this population")), previewCard);
@@ -5292,7 +5300,7 @@
         s.setAttribute("aria-label", "Intensity channel"); s.setAttribute("data-no-remember", "1"); return s;
       };
       stages = XK.fcsStages.mount({
-        h, sv, btn, sel, icon, state, roles: ROLES, tubes: () => state.tubes, activeTube, condColour, condOf, masks: masksFor, rows: () => lastRows, mini: miniPlot,
+        h, sv, btn, sel, icon, state, roles: ROLES, tubes: () => state.tubes, activeTube, condColour, condOf, masks: masksFor, rows: () => lastRows, mini: miniPlot, preview: samplePreview,
         overlaid: () => is1D(state.mode) && state.fit.mode === "off", pct: pctTxt, count: (v) => (isFinite(v) ? nfmt(v) : "n/a"), mfiLabel: () => { const c = chanOf(state.mfi); return c ? c.label || c.name : "intensity"; }, mfiSelect: mfiPick,
         parts: { drop, demos: demoRow, addBtn, addIn, demoSel, clearBtn, mergeBtn, title: stripTitle, comp: compBar, integrity: integrityEl, error: errorEl, strip: stripWrap, plot: plotStick,
           extra: h("div", { class: "fcs-loaded-only fcs-gate-extra" }, sparkHost, extraBox, qcHome, helpBox), batch: batchBox, studio: panes.studio, panel: panelHost, stain: stainHost, paper: figureHost, methods: h("div", { class: "card" }, methodsRow.el) },
