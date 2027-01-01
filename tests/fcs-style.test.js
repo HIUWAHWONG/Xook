@@ -36,3 +36,14 @@ test("manual range needs two numbers with max above min", () => {
   assert.strictEqual(S.manualRange("5", "5"), null);
   assert.strictEqual(S.manualRange("a", "5"), null);
 });
+
+test("the matrix layout honours a fixed column count and spacing", () => {
+  const root2 = {};
+  new Function("globalThis", fs.readFileSync(path.join(__dirname, "../js/lib/fcs-figure.js"), "utf8"))(root2);
+  const F = root2.XK.fcsFigure;
+  assert.ok(F, "XK.fcsFigure is defined");
+  const a = F.matrixLayout(6, 1, 175), b = F.matrixLayout(6, 1, 175, { cols: 3 }), c = F.matrixLayout(6, 1, 175, { cols: 3, gap: 20 });
+  assert.ok(b.height > a.height, "3 columns wrap to two rows");
+  assert.strictEqual(b.cols, 3); assert.strictEqual(c.gap, 20); assert.ok(c.cellW < b.cellW, "wider spacing narrows the panels");
+  assert.strictEqual(F.matrixLayout(6, 1, 175, { cols: 9 }).height, a.height, "out-of-range columns are ignored");
+});

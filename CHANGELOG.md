@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.56.0 (2026-12-31)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) has a Figure Composer modal: a gating sequence for one sample or a comparison grid of one gate across samples grouped by condition, with 1&ndash;6 columns, panel spacing, panel letters and titles, and exports as vector SVG, PNG (300 or 600 dpi, white or transparent), vector PDF with the legend set under the figure, and an editable .pptx slide with a native title, caption and optional stats table. Everything is written in your browser.
+
 ## 7.55.0 (2026-12-31)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) has a Plot Style popover: pseudocolor, smooth contour (levels every 5, 10 or 15% of peak), zebra or monochrome dot plots, colour-blind-safe palettes (Viridis, Cividis, Ocean Blue, Classic Heat, Grayscale), point size, opacity, a background grid, annotation toggles with a 10&ndash;16 px font, and a per-channel axis editor (linear, log, asinh or biexponential scale, cofactor or negative width, manual min and max). The Active Plot and the cohort mini-plots follow the same style.

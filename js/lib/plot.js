@@ -840,9 +840,8 @@
     if (XK.noteBadge) XK.noteBadge({ figure: true });
     XK.data.download(filename || "figure.svg", toSVGString(svg), "image/svg+xml;charset=utf-8");
   }
-  /** PNG at a chosen pixel scale (3 ≈ 300 dpi for a figure sized in millimetres at 96 dpi). opts.transparent keeps the background clear. */
-  async function savePNG(svg, filename, scale, opts) {
-    if (XK.noteBadge) XK.noteBadge({ figure: true });
+  /** Render a figure SVG to a PNG Blob at a pixel scale (3 is about 300 dpi for a figure sized in millimetres at 96 dpi). opts.transparent keeps the background clear. */
+  async function svgToPNG(svg, scale, opts) {
     scale = scale || 3;
     const w = parseFloat(svg.getAttribute("width")), h = parseFloat(svg.getAttribute("height"));
     const url = URL.createObjectURL(new Blob([toSVGString(svg)], { type: "image/svg+xml;charset=utf-8" }));
@@ -858,9 +857,13 @@
         ctx.fillRect(0, 0, cv.width, cv.height);
       }
       ctx.drawImage(img, 0, 0, cv.width, cv.height);
-      await new Promise((res) => cv.toBlob((b) => { XK.data.download(filename || "figure.png", b); res(); }));
+      return await new Promise((res) => cv.toBlob((b) => res(b)));
     } finally { URL.revokeObjectURL(url); }
   }
+  async function savePNG(svg, filename, scale, opts) {
+    if (XK.noteBadge) XK.noteBadge({ figure: true });
+    XK.data.download(filename || "figure.png", await svgToPNG(svg, scale, opts));
+  }
 
-  XK.plot = { MM_PER_PT, PX_PER_MM, PX_PER_PT, ptToMm, mmToPx, measureTextMm, measureTextFallbackMm, wrapMm, formatScientificUnicode, fmtAxis, densityAlpha, densityRadiusMm, beeswarm, svgContext, figure, niceStep, niceTicks, stepDecimals, logTicks, fmtTick, fmtVal, jitter, roundGeometry, readableInk, toSVGString, saveSVG, savePNG, repelLabels, PALETTES, FONTS };
+  XK.plot = { svgToPNG, MM_PER_PT, PX_PER_MM, PX_PER_PT, ptToMm, mmToPx, measureTextMm, measureTextFallbackMm, wrapMm, formatScientificUnicode, fmtAxis, densityAlpha, densityRadiusMm, beeswarm, svgContext, figure, niceStep, niceTicks, stepDecimals, logTicks, fmtTick, fmtVal, jitter, roundGeometry, readableInk, toSVGString, saveSVG, savePNG, repelLabels, PALETTES, FONTS };
 })(typeof globalThis !== "undefined" ? globalThis : this);
