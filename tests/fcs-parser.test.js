@@ -1389,7 +1389,7 @@ test("Leiden clusters feed automatic phenotype labels and are labelled", () => {
 test("FCS polish: grouped toolbar, sample count badge, header above the plot and a centred dropzone", () => {
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
   for (const re of [/"FCS Samples \(" \+ state\.tubes\.length/, /Select \.fcs Files/, /Drop \.fcs files here/, /Processed locally in your browser \(never uploaded\)/, /fcs-tbg-view/, /fcs-tbrow/, /fcs-quick-accent/, /sampleTitle/]) assert.match(src, re, String(re));
-  for (const re of [/\.fcs-tbrow \.fcs-tbg-view/, /\.fcs-is-empty \.fcs-axis/, /\.fcs-plotbox \.fcs-plot-title \{ display: none/]) assert.match(css, re, String(re));
+  for (const re of [/\.fcs-tbrow \.fcs-tbg-view/, /\.fcs-plotbox \.fcs-plot-title \{ display: none/]) assert.match(css, re, String(re));
 });
 
 test("the viewer is a compact workstation with marginals, live cutoff readout, undo and on-axis controls", () => {
@@ -1407,7 +1407,7 @@ test("the viewer is a compact workstation with marginals, live cutoff readout, u
 test("FCS header is two flush toolbar rows: breadcrumb + history, then gating tools + view + X/Y axis pills", () => {
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
   assert.match(src, /plotHead = h\("div", \{ class: "fcs-plotbar[^]*gateBar, viewBar/);
-  assert.match(src, /viewBar = h\("div"[^]*resetMenu, axesMenu/);
+  assert.match(src, /gateBar = h\("div"[^]*resetMenu, axesMenu/);
   assert.match(src, /edgeY = h\("div"[^]*yAxisCtl, swapBtn[^]*edgeX = h\("div"[^]*xAxisCtl/);
   assert.match(src, /plot: h\("section", \{ class: "fcs-pane-plot"/);
   assert.match(css, /\.fcs-page \.hero-art/);

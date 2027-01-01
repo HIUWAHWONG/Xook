@@ -84,7 +84,7 @@
       text: "The shortest route through a typical panel.",
       bullets: [["Step 1 \u2014 Load & Compensate", "Drop .fcs files (or open a demo), tag single-stain, unstained and FMO samples, then switch on Apply Compensation."],
         ["Step 2 \u2014 Gate Debris & Singlets", "Click Auto Gates, or draw a Polygon on FSC-A vs SSC-A and then FSC-A vs FSC-H."],
-        ["Step 3 \u2014 Set Threshold / Polygon Gates", "Use Threshold Cutoff (next to the X and Y axis pills) for a positive cutoff, or Rectangle, Polygon and Quadrant for populations. Quick Actions in the left rail applies the gates to every tube."],
+        ["Step 3 \u2014 Set Threshold / Polygon Gates", "Use Threshold Cutoff (next to the X and Y axis pills) for a positive cutoff, or Rectangle, Polygon and Quadrant for populations. Every gate applies to all samples; the grid beside the plot shows whether it fits each one."],
         ["Step 4 \u2014 Export Stats & Figures", "Copy or download the statistics table, then pin plots to the Figure Tray or build a panel in Figure Studio."]] },
     { id: "gating", title: "Debris and singlet gating", svg: gatingSvg,
       text: "Gate the live cells first, then keep single cells. Each new gate is drawn inside the selected population and is evaluated on every loaded FCS sample.",
@@ -103,17 +103,17 @@
         ["Switch on Apply Compensation", "and it applies to every plot, gate and statistic."],
         ["Place the cutoff at the FMO", "the line sits at its 99th percentile inside the same gate path. Estimates need bright, well separated single-stain controls."]] },
     { id: "heatmap", title: "Cluster marker heatmap and differential abundance", svg: heatSvg,
-      text: "Run clustering first (Models & High-Dim); the heatmap and the abundance table then use that result.",
+      text: "Run clustering first (Go deeper, Clusters and 2D map); the heatmap and the abundance table then use that result.",
       steps: [["Read the heatmap", "each cell is the cluster median asinh value as a Z score (per marker by default, or per cluster); hover for the exact median; export SVG or PNG."],
         ["Name the groups", "with two or more clustered samples, type each sample's group (for example Control, Treated) under Differential cluster abundance."],
         ["Read the table", "percentage per group, log2 fold change against the reference group, and Welch / Mann-Whitney P values (ANOVA / Kruskal-Wallis for three or more groups)."],
         ["Mind the limits", "each sample is one replicate, a test needs two samples per group, and nothing is corrected for the number of clusters."]] },
     { id: "override", title: "Per-sample gate override", svg: overrideSvg,
       text: "Move one gate for one sample without touching the others.",
-      steps: [["Select the gate", "then switch on Override for This Sample."],
+      steps: [["Open the sample and select the gate", "then press Adjust only, under the grid of samples."],
         ["Edit the boundary", "only the sample on screen changes; every other sample keeps the global gate."],
         ["Look for the pin", "in the Gates list it marks gates with custom boundaries (filled when the open sample uses one)."],
-        ["Revert to Global", "drops the custom boundary. Templates keep only the global gate; overrides travel in the .xookflow archive. Record why you overrode: it changes what a population means between samples."]] },
+        ["Use the shared gate again", "drops the custom boundary. Templates keep only the global gate; overrides travel in the .xookflow archive. Record why you overrode: it changes what a population means between samples."]] },
     { id: "xookflow", title: "Save and restore a .xookflow session", svg: flowSvg,
       text: "One gzip file holds the whole analysis; the older .xook.json keeps settings only.",
       steps: [["Save Session (.xookflow)", "in Templates & Merge writes samples (events optional), roles, compensation or unmixing, axis transforms, gates, batch alignment, clustering and Figure Studio."],
@@ -126,7 +126,7 @@
         ["Pick a curve", "each fluorescence channel is mapped in asinh space so reference quantiles land on their average (piecewise-linear or monotone spline)."],
         ["Align before clustering", "switch it on before a pooled UMAP so batch offsets do not become clusters."]] },
     { id: "keys", title: "Keyboard shortcuts", svg: keysSvg,
-      text: "Shortcuts work in the Analyze & Gate workspace when no text field has focus. Double-click a gate label to rename it; double-click (or Enter) closes a polygon while drawing. Delete or Backspace removes the selected gate, not a single vertex.",
+      text: "Shortcuts work in the Gate stage when no text field has focus. Double-click a gate label to rename it; double-click (or Enter) closes a polygon while drawing. Delete or Backspace removes the selected gate, not a single vertex.",
       keys: [["Ctrl+Z / Ctrl+Y", "Undo / redo a gate edit"], ["Delete / Backspace", "Delete the selected gate"], ["R / P / L / E", "Rectangle, polygon, lasso, ellipse"], ["M", "Magnetic density gate"], ["\u2190 / \u2192", "Previous / next FCS sample"], ["\u2191 / \u2193", "Parent / child gate"], ["Space", "Toggle Compare Overlay"], ["Esc", "Cancel drawing, close popovers"], ["?", "Full shortcut list"]] },
   ];
 
@@ -210,7 +210,7 @@
     return h("div", { class: "gt-methods" }, FCS_METHODS.map((c) => h("section", { class: "gt-mcard gt-mcard-flat" }, h("h4", null, c.title), h("div", { class: "gt-html", html: c.html }))));
   };
 
-  /** Config for the FCS viewer: hooks = { load, goTo(ws), plot, comp, tools, export, ensure }. */
+  /** Config for the FCS viewer: hooks = { ensure, goTo(stage), samples, comp, tools, strategy, fit, results, figure }. */
   function fcs(hooks) {
     const H = hooks || {};
     return {
@@ -218,12 +218,13 @@
       prepare: () => { if (H.ensure) H.ensure(); },
       after: () => { if (H.goTo) H.goTo("gate"); },
       steps: [
-        { target: () => H.samples && H.samples(), title: "Load or switch FCS samples", text: "Drop .fcs files here or use + Add .fcs. The simulated PBMC dataset is loaded for this tour. Click a sample to make it active; roles (Sample, FMO, Unstained, Single-Stain) are set in the strip.", before: () => H.goTo && H.goTo("gate") },
-        { target: () => H.plotStyle && H.plotStyle(), title: "Switch plot styles and projections", text: "The plot-style pills (Pseudocolor, Contour, Zebra, and More for KDE, Histogram and ECDF) change how events are drawn. Flow Rate QC appears beside them when the run has an unsteady event rate. 2D plots also show density marginals on the top and right edges for cutoff lines." },
-        { target: () => H.comp && H.comp(), title: "Apply compensation and asinh scaling", text: "Turn on Apply Compensation to use the spillover matrix. Axis scale (Linear, Log10, asinh) is chosen beside each axis; asinh with cofactor 150 is the usual start." },
-        { target: () => H.tools && H.tools(), title: "Draw gates with live preview", text: "Pick Rectangle, Polygon or Quadrant, or Threshold Cutoff beside the axis pills, and draw on the plot. The Active Population Preview in the left rail updates as you drag. While you drag, the readout shows events inside or above and below the cutoff, and the gate is applied to every loaded FCS sample." },
-        { target: () => H.workspaces && H.workspaces(), title: "Run Cell Cycle, Proliferation and Leiden clustering", text: "Models & High-Dim holds the DNA-content cell-cycle fit, the dye-dilution proliferation fit, and SOM, UMAP and Leiden clustering on the gated events.", before: () => H.goTo && H.goTo("models") },
-        { target: () => H.exportBar && H.exportBar(), title: "Export figures or send to Stat Test", text: "Download publication SVG or PNG with Source Data, build multi-panel figures in Figure Studio, or send gate statistics to the Stat Test and bar plot tools.", before: () => H.goTo && H.goTo("gate") },
+        { target: () => H.samples && H.samples(), title: "Load the samples", text: "Drop .fcs files here; a simulated dataset is loaded for this tour. Say what each sample is used as (Sample, FMO, Unstained, Single-Stain) and which condition it belongs to. Names that end in a replicate number are grouped for you.", before: () => H.goTo && H.goTo("setup") },
+        { target: () => H.comp && H.comp(), title: "Check before you gate", text: "Turn on Apply Compensation to use the spillover matrix, and look at any sample whose event rate is unsteady." },
+        { target: () => H.tools && H.tools(), title: "Draw a gate", text: "Pick Rectangle, Polygon, Quadrant or Threshold Cutoff and draw on the plot. Drag an edge or a handle to adjust it. Every gate applies to all samples.", before: () => H.goTo && H.goTo("gate") },
+        { target: () => H.strategy && H.strategy(), title: "Follow the gating strategy", text: "Each card is one gate, drawn on its parent population. Click a card to edit it, or use Gate inside to go one level deeper." },
+        { target: () => H.fit && H.fit(), title: "Check the gate in every sample", text: "The same gate is drawn on every sample. Click one to open it; if it does not fit, give that sample its own boundary." },
+        { target: () => H.results && H.results(), title: "Read the results", text: "Choose the readout and the gate. The table, chart and Welch test follow, and Send to Stat Test opens the full analysis.", before: () => H.goTo && H.goTo("results") },
+        { target: () => H.figure && H.figure(), title: "Make the figure", text: "Lay the gating sequence or all samples out on a page and download it as SVG, PNG, PDF or a .pptx slide, with the legend and methods text.", before: () => H.goTo && H.goTo("figure") },
       ],
     };
   }

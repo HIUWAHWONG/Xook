@@ -1012,7 +1012,16 @@
         { name: "FITC-A", stain: "CD4 FITC", med: 9000, spread: 0.45, noise: 90, decide: (g) => stained && g === "T4" },
         { name: "PE-A", stain: "CD8 PE", med: 8000, spread: 0.45, noise: 90, decide: (g) => stained && g === "T8" },
       ] });
+    // Two conditions with three replicates each, for the results table, the comparison and its test.
+    const study = [["Control", 0.31, 0.15], ["Control", 0.28, 0.16], ["Control", 0.33, 0.14], ["Treated", 0.20, 0.25], ["Treated", 0.17, 0.28], ["Treated", 0.22, 0.24]].map(([group, p4, p8], i) => {
+      const name = group + " " + ((i % 3) + 1) + " (simulated)";
+      return { name, role: "sample", group, ds: quickTube(name, 28 + i, p4, p8, true) };
+    });
     return {
+      study: { title: "Control versus treated, three replicates each (simulated)", note: "Simulated data: an unstained tube and six stained tubes of 6,000 events with CD4 FITC and CD8 PE, generated in this browser. Not from a real experiment.",
+        tubes: study.concat([
+          { name: "Unstained (simulated)", role: "unstained", ds: quickTube("Unstained (simulated)", 20, 0.30, 0.15, false) },
+        ]) },
       quick: { title: "Quick demo: CD4 FITC and CD8 PE (simulated)", note: "Simulated data: three tubes of 6,000 events (Unstained, Control, Treated) with FSC-A, SSC-A, CD4 FITC and CD8 PE, generated in this browser. Treated has a lower CD4 fraction and a higher CD8 fraction. Not from a real sample.",
         tubes: [
           { name: "Unstained (simulated)", role: "unstained", ds: quickTube("Unstained (simulated)", 7, 0.30, 0.15, false) },

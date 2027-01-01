@@ -42,11 +42,9 @@ test("filterManual searches titles, text and shortcut keys", () => {
   assert.strictEqual(GT.filterManual(cards, "zzzz-none").length, 0);
 });
 
-test("the FCS tour has the six requested steps and the manual cards (including the 6.0 modules)", () => {
+test("the FCS tour follows the four stages and keeps the manual cards (including the 6.0 modules)", () => {
   const cfg = TC.fcs({});
-  assert.deepStrictEqual(cfg.steps.map((s) => s.title), [
-    "Load or switch FCS samples", "Switch plot styles and projections", "Apply compensation and asinh scaling",
-    "Draw gates with live preview", "Run Cell Cycle, Proliferation and Leiden clustering", "Export figures or send to Stat Test"]);
+  assert.deepStrictEqual(cfg.steps.map((s) => s.title), ["Load the samples", "Check before you gate", "Draw a gate", "Follow the gating strategy", "Check the gate in every sample", "Read the results", "Make the figure"]);
   assert.deepStrictEqual(cfg.manual.map((c) => c.id), ["workflow", "gating", "styles", "comp", "heatmap", "override", "xookflow", "align", "keys"]);
   assert.ok(cfg.manual.every((c) => /<svg/.test(c.svg)));
 });

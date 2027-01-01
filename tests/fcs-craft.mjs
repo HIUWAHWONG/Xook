@@ -26,12 +26,13 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/googlesyndication|adtrafficquality|xook-stars|Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.goto(base + "/fcs-viewer-calculator.html");
-  await page.getByRole("button", { name: "Demo: Basic Multicolor Panel" }).click();
+  await page.getByRole("button", { name: "Multicolor", exact: true }).click();
+  await page.waitForSelector(".fcs-tt tbody tr");
+  const chips = await page.locator(".fcs-tt-in").evaluateAll((els) => els.map((e) => e.value));
+  const stripText = chips.join(" ");
+  await page.locator(".fcs-stagebtn[data-stage=gate]").click();
   await page.waitForSelector("svg.fcs-plot", { timeout: 15000 });
-  const chips = await page.locator(".fcs-strip .fcs-tube-name, .fcs-strip [role=tab]").allTextContents();
-  const stripText = (await page.locator(".fcs-strip").first().textContent()) || "";
   ok(/Unstained/.test(stripText) && /Control/.test(stripText) && /Treated/.test(stripText), "Basic Multicolor Panel demo opens Unstained, Control and Treated: " + stripText.slice(0, 80));
-  void chips;
   ok((await page.locator("svg.fcs-plot image.fcs-raster").count()) === 1, "pseudocolor dots are one cached raster image under the SVG gate layer");
   ok((await page.locator("svg.fcs-plot .fcs-dots, svg.fcs-plot path[stroke-linecap=round]").count()) === 0, "the dot layer is not 25,000 vector marks on screen");
 
@@ -42,8 +43,6 @@ try {
   await page.mouse.click(5, 5); await page.keyboard.press("p");
   for (const [fx, fy] of [[0.2, 0.7], [0.45, 0.7], [0.45, 0.95], [0.2, 0.95]]) { const [x, y] = at(fx, fy); await page.mouse.click(x, y); }
   await page.keyboard.press("Enter");
-  await page.waitForTimeout(300);
-  await page.getByRole("button", { name: /Parent/ }).first().click();
   await page.waitForTimeout(300);
   const shape = page.locator(".fcs-gate-layer polygon[data-gate]").first();
   ok(await shape.count() === 1, "polygon gate is drawn");
@@ -78,8 +77,10 @@ try {
   await page.waitForTimeout(300);
 
   // Sync, table columns.
+  await page.getByRole("button", { name: "Manage gates" }).click();
   await page.getByRole("button", { name: "Sync Gates to All Tubes" }).click();
   await page.waitForTimeout(400);
+  await page.keyboard.press("Escape");
   const heads = await page.locator(".fcs-table th").allTextContents();
   ok(["% Parent", "% Root", "Median MFI", "rSD", "Stain Index"].every((c) => heads.includes(c)), "batch table has % Parent, % Root, Median MFI, rSD, Stain Index");
   const rowsTxt = await page.locator(".fcs-table tbody tr td:first-child").allTextContents();
@@ -115,7 +116,8 @@ try {
   ok((await xRange.getAttribute("min")) === "0" && (await xRange.getAttribute("max")) === "1000", "slider spans 50 to 5000 on a log scale");
 
   // Compose Figure.
-  await page.getByRole("button", { name: "Compose Figure" }).click();
+  await page.locator(".fcs-stagebtn[data-stage=figure]").click();
+  await page.getByRole("button", { name: "Arrange panels freely" }).click();
   await page.waitForSelector(".fcs-composed");
   const info = await page.evaluate(() => {
     const s = document.querySelector(".fcs-composed");
@@ -124,7 +126,7 @@ try {
   ok(info.panels === 4 && info.letters.join() === "A:700,B:700,C:700,D:700", "2 x 2 composer has bold panel letters A to D: " + info.letters.join());
   ok(info.axis.length === 8 && info.axis.every((v) => v === "1.25"), "axis lines are 1.25 px");
   ok(info.ticks.every((t) => t === "4,0" || t === "0,4"), "ticks are 4 px");
-  ok(!info.bg, "composed SVG has no background rectangle (transparent)");
+  ok(info.bg, "composed SVG has an opaque white background");
   if (process.env.SHOTS) await page.locator(".fcs-compose-preview").screenshot({ path: join(process.env.SHOTS, "compose.png") });
   const [svgDl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download SVG (vector)" }).click()]);
   ok(/\.svg$/.test(svgDl.suggestedFilename()), "SVG export downloads");

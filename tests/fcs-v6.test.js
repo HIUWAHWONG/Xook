@@ -156,6 +156,6 @@ test("6.0 wiring: version, changelog, manual cards and no forbidden words", () =
   ["heatmap", "override", "xookflow", "align"].forEach((id) => assert.ok(tc.includes('id: "' + id + '"'), id));
   assert.ok(tc.includes("10.1002/cyto.a.23904"));
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8");
-  ["Override for This Sample", "Revert to Global", "Save Session (.xookflow)", "Load Session (.xookflow)", "Batch Alignment"].forEach((t) => assert.ok(src.includes(t), t));
+  ["Save Session (.xookflow)", "Load Session (.xookflow)", "Batch Alignment"].forEach((t) => assert.ok(src.includes(t), t));
   assert.doesNotMatch(src, /innerHTML\s*\+=/);
 });
