@@ -1004,7 +1004,7 @@ body.bench-open { overflow: hidden; }
   45% { transform: scale(1.06); }
   100% { transform: scale(1); box-shadow: 0 0 0 12px rgba(10, 102, 255, 0); }
 }
-.tubes-panel, .log-panel { position: absolute; top: 40px; right: 0; width: min(320px, calc(100vw - 32px));
+.tubes-panel, .log-panel, .history-panel { position: absolute; top: 40px; right: 0; width: min(320px, calc(100vw - 32px));
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lift);
   overflow: hidden; }
 .tubes-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
@@ -1341,12 +1341,11 @@ button:active, a.brand:active, a.brand-name:active, .back:active, .chip:active, 
 a.brand { min-height: 44px; padding: 10px 12px; margin: 12px -6px 0; border-radius: 12px; }
 a.brand > *, a.brand-name > * { pointer-events: none; }
 .topbar a.brand-name { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--r-card); }
-/* All tools: a quiet capsule with a left chevron. */
+/* Written pages: the "All tools" link as a quiet capsule. */
 a.back { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 14px 0 10px; margin-bottom: 14px;
   border-radius: var(--r-pill); background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: 14px; font-weight: 500; text-decoration: none; }
 a.back:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
 a.back > * { pointer-events: none; }
-.back-chev { font-size: 22px; line-height: 1; margin-top: -2px; }
 .static-head a.back { margin: 0; }
 /* Global star count beside the star: small, grey, monospaced, hidden while zero. */
 .fav-btn { display: inline-flex; align-items: center; gap: 4px; }
@@ -1379,7 +1378,7 @@ a.back > * { pointer-events: none; }
   .topbar .palette-trigger { height: 36px; min-width: 36px; flex: none; }
   .tubes-dock { top: 8px; right: 12px; display: flex; gap: 8px; }
   .tubes-btn, .log-btn { min-height: 36px; height: 36px; padding: 0 12px; box-sizing: border-box; box-shadow: none; white-space: nowrap; }
-  .tubes-panel, .log-panel { top: 44px; right: 0; }
+  .tubes-panel, .log-panel, .history-panel { top: 44px; right: 0; }
 }
 @media (max-width: 480px) {
   .topbar { gap: 8px; padding-right: 112px; }
@@ -1406,7 +1405,7 @@ html, body { overflow-x: clip; max-width: 100%; }
   .topbar .tubes-dock { position: static; top: auto; right: auto; flex: none; margin: 0; gap: 8px; }
   .topbar .palette-trigger { margin-left: auto; }
   /* Panels open under the bar, inset from both edges. */
-  .tubes-panel, .log-panel { position: fixed; top: 56px; left: 8px; right: 8px; width: auto; max-width: 420px; margin-left: auto; }
+  .tubes-panel, .log-panel, .history-panel { position: fixed; top: 56px; left: 8px; right: 8px; width: auto; max-width: 420px; margin-left: auto; }
   /* Drawer: the separate Jump to row goes; the search field carries a small button that opens the full palette. */
   .search-box input { padding-right: 68px; }
   .search-box .palette-trigger-inline { right: 4px; top: 4px; width: 28px; height: 28px; padding: 0; justify-content: center; border-radius: 8px; }
@@ -1692,7 +1691,7 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .sync-badge { margin-left: 10px; padding: 1px 8px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 11px; color: var(--muted); }
 .sync-badge[hidden] { display: none; }
 /* The drawers can now carry a batch bar and a guide card: keep them inside the window and let them scroll. */
-.tubes-panel, .log-panel { max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
+.tubes-panel, .log-panel, .history-panel { max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
 
 /* ---------- 7.2.0: dock count pills and actionable toast ---------- */
 .dock-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px;
@@ -1998,7 +1997,6 @@ input, select, textarea, output, .result, .rows dd, .rows dt, table, .sim-metric
 .fcs-page .tool-head .lead, .fcs-page .tool-head .crumb, .fcs-page .page-art { display: none; }
 .fcs-page .tool-head .tile { width: 36px; height: 36px; font-size: 14px; border-radius: var(--r-card); }
 .fcs-page .tool-head h1 { font-size: 21px; margin: 0; }
-.fcs-page > .back { margin-bottom: 4px; }
 .fcs-page .fcs-wsbar { margin-bottom: 8px; }
 .fcs-page .fcs-wsbar .fcs-tab { padding: 5px 4px; }
 .fcs-toolbar .btn, .fcs-toolbar .fcs-pop-sum, .fcs-toolbar .fcs-gatemenu-sum { padding: 3px 8px; }
@@ -2246,8 +2244,6 @@ ol.gt-steps li strong::after { content: ":"; }
 .wb-page .page-art, .wb-page .tool-head::before, .wb-page .tool-head::after { display: none !important; }
 .sc-page .tool-head { background: none; }
 .wb-page .tool-head { background: none; }
-.sc-page .back { margin-bottom: 6px; }
-.wb-page .back { margin-bottom: 6px; }
 .sc-grid { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); gap: 14px; align-items: stretch; }
 .sc-input, .sc-out { padding: 14px 16px 16px; min-width: 0; }
 .sc-input .seq-head label { font-size: 13px; font-weight: 600; }
@@ -3210,7 +3206,7 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
 .card .primary { border-radius: var(--r-card); }
 .search-box input { border-radius: var(--r-card); }
 .input-group .unit-tag { border-radius: 0 9px 9px 0; }
-.tubes-panel, .log-panel { border-radius: var(--radius); }
+.tubes-panel, .log-panel, .history-panel { border-radius: var(--radius); }
 .tubes-panel .lm-item, .log-panel .tube-row { border-radius: calc(var(--radius) - 6px); }
 /* One tactile curve for drawers, popovers, toggles, banners and toasts. */
 .segmented label, .pill-btn, .btn, .btn-copy, .nav-item, .toast, .copied-pill, .guide-pill, .lm-item, .tube-row, .guard-banner {
@@ -3220,12 +3216,12 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
 @keyframes xk-pop-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes xk-drawer-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
 @keyframes xk-rise-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-.tubes-panel:not([hidden]), .log-panel:not([hidden]), .news-pop:not([hidden]), .palette-box, [data-popover]:not([hidden]) {
+.tubes-panel:not([hidden]), .log-panel:not([hidden]), .history-panel:not([hidden]), .news-pop:not([hidden]), .palette-box, [data-popover]:not([hidden]) {
   animation: xk-pop-in var(--dur-snap) var(--ease-snap); transform-origin: top right; }
 .lm-drawer, .lm-panel { animation: xk-drawer-in var(--dur-snap) var(--ease-snap); }
 .guardrail, .guard-banner, .bench-alert { animation: xk-rise-in var(--dur-snap) var(--ease-snap); }
 @media (prefers-reduced-motion: reduce) {
-  .tubes-panel, .log-panel, .news-pop, .palette-box, [data-popover], .lm-drawer, .lm-panel, .guardrail, .guard-banner, .bench-alert { animation: none !important; }
+  .tubes-panel, .log-panel, .history-panel, .news-pop, .palette-box, [data-popover], .lm-drawer, .lm-panel, .guardrail, .guard-banner, .bench-alert { animation: none !important; }
   .segmented label, .pill-btn, .btn, .toast { transition-duration: 0.01ms; }
 }
 /* Empty states: a 24px line icon over one muted sentence. */
@@ -3314,7 +3310,7 @@ input, select, textarea, output, td, th, .badge, .pill-btn, .chip, .stat, .prima
 
 /* ---------- embed mode (?embed=1): the calculator card alone ---------- */
 .xk-embed .topbar, .xk-embed .sidebar, .xk-embed .scrim, .xk-embed .site-footer, .xk-embed #static-footer,
-.xk-embed .back, .xk-embed .tool-actions, .xk-embed .related, .xk-embed .report, .xk-embed .page-info,
+.xk-embed .tool-actions, .xk-embed .related, .xk-embed .report, .xk-embed .page-info,
 .xk-embed .info-wrap, .xk-embed .tubes-dock, .xk-embed .support-pill, .xk-embed .ad-slot, .xk-embed .tool-head .tile,
 .xk-embed .tool-head .crumb, .xk-embed .tool-head .lead, .xk-embed .tool-head > :not(.tool-head-text) { display: none !important; }
 .xk-embed #app { display: block; min-height: 0; }
@@ -3635,7 +3631,7 @@ body.qt-reveal .home .tool-card .fav-btn { opacity: 1; }
   /* Below 1080px the dock lives inside the top bar (js/app.js placeDock), so it can never cover the search button. */
   .topbar .tubes-dock { position: static; top: auto; right: auto; flex: none; margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; }
   .topbar .palette-trigger { margin-left: auto; flex: none; }
-  .tubes-panel, .log-panel, .bt-panel { position: fixed; top: 56px; left: auto; right: 8px; width: min(380px, calc(100vw - 16px)); }
+  .tubes-panel, .log-panel, .history-panel, .bt-panel { position: fixed; top: 56px; left: auto; right: 8px; width: min(380px, calc(100vw - 16px)); }
   .topbar .dock-pill, .topbar .tubes-btn, .topbar .log-btn { height: 36px; min-height: 36px; padding: 0 10px; box-sizing: border-box; box-shadow: none; }
   .topbar .tubes-dock .support-pill { height: 36px; padding: 0 10px; }
 }
@@ -3781,7 +3777,7 @@ body.bench-mode .topbar :is(.menu-btn, .palette-trigger, .dock-pill, .tubes-btn,
 .pocket-sheet { display: none; }
 @media (max-width: 899px) { .bs-grid { grid-template-columns: minmax(0, 1fr); } }
 @media print {
-  body:has(.pocket-sheet) .bs-grid > :not(.pocket-sheet), body:has(.pocket-sheet) .tool-head, body:has(.pocket-sheet) .back, body:has(.pocket-sheet) .bench-card, body:has(.pocket-sheet) .related { display: none !important; }
+  body:has(.pocket-sheet) .bs-grid > :not(.pocket-sheet), body:has(.pocket-sheet) .tool-head, body:has(.pocket-sheet) .bench-card, body:has(.pocket-sheet) .related { display: none !important; }
   .pocket-sheet { display: block !important; font-size: 10.5pt; color: #000; }
   .pocket-sheet h2 { margin: 0 0 2pt; font-size: 13pt; }
   .pocket-sheet .ps-meta { margin: 0 0 6pt; font-size: 8.5pt; color: #333; }
@@ -5087,4 +5083,29 @@ body.fcs-modal-open { overflow: hidden; }
   .fcs-tt:not(.fcs-rt) { min-width: 640px; }
   .fcs-strategy-empty span { display: none; }
   .fcs-sentence { font-size: 15px; }
+}
+
+/* History popover in the utility bar. The shell of the panel comes from the shared .log-panel rules. */
+.history-panel { width: min(320px, calc(100vw - 32px)); }
+.history-list { list-style: none; margin: 0; padding: 0; }
+.history-item { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-radius: 6px; color: var(--text); text-decoration: none; }
+.history-item:hover, .history-item:focus-visible { background: var(--hover); text-decoration: none; }
+.history-name { font-size: 13.5px; font-weight: 550; }
+.history-cat { font-size: 12px; color: var(--muted); }
+.history-empty { margin: 8px 10px 10px; font-size: 13px; color: var(--muted); }
+/* One more pill than before: History is icon-only wherever the dock sits in the top bar, and phones tighten up. */
+@media (max-width: 1079px) {
+  .topbar .history-pill { width: 36px; min-width: 36px; padding: 0; justify-content: center; }
+  .topbar .history-pill .dock-label { display: none; }
+}
+@media (min-width: 701px) and (max-width: 767px) {
+  .topbar .tubes-dock { gap: 3px; }
+  .topbar .dock-pill, .topbar .tubes-btn, .topbar .log-btn, .topbar .tubes-dock .support-pill { padding: 0 6px; }
+}
+@media (max-width: 480px) {
+  .topbar .tubes-dock { gap: 2px; }
+  .topbar .dock-pill, .topbar .tubes-btn, .topbar .log-btn, .topbar .tubes-dock .support-pill { width: 30px; min-width: 30px; }
+}
+@media (max-width: 379px) {
+  .topbar .tubes-dock > :first-child:not(.sheet-pill) { display: none; }
 }

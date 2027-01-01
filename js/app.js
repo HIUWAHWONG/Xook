@@ -1042,7 +1042,6 @@
       XK.samples && XK.samples.has(t.id) ? actionBtn(ICON.sparkle, "Load Sample", "Fill this tool with a ready-made example so you can see a result right away", () => { renderTool(t, body, XK.samples.linkFor(t.id)); }, "load-sample") : null);
     const related = tools.filter((x) => x.category === t.category && x.id !== t.id).slice(0, 4);
     const page = h("div", { class: "page tool" },
-      h("a", { class: "back", href: "#/" }, h("span", { class: "back-chev", "aria-hidden": "true" }, "\u2039"), h("span", null, "All tools")),
       workflowBar(t.id),
       h("header", { class: "tool-head" }, pageArt(t), tile(t), h("div", { class: "tool-head-text" }, h("div", { class: "crumb" }, t.category), h("h1", null, t.title), h("p", { class: "lead" }, t.summary)), actions),
       suiteBanner(t),
@@ -1958,6 +1957,39 @@
   tubesBtn.after(logBtn);
   tubesDock.appendChild(logPanel);
 
+  // ---------- History: the tools opened most recently on this browser ----------
+  const historyIcon = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M2.6 8a5.4 5.4 0 1 0 1.6-3.8L2.6 5.8M2.6 2.6v3.2h3.2M8 5.2V8l2 1.3"/></svg>';
+  const historyBtn = h("button", { type: "button", class: "dock-pill history-pill", "aria-expanded": "false", "aria-controls": "history-panel", "aria-label": "Recently used tools", title: "Recently used tools" },
+    h("span", { class: "dock-ico", "aria-hidden": "true", html: historyIcon }), h("span", { class: "dock-label" }, "History"));
+  const historyPanel = h("div", { class: "history-panel", id: "history-panel", hidden: true });
+  logBtn.after(historyBtn);
+  tubesDock.appendChild(historyPanel);
+  function renderHistory() {
+    if (historyPanel.hasAttribute("hidden")) return;
+    const here = activeTool && activeTool.id;
+    const list = recent.filter((id) => id !== here && byId(id)).slice(0, 8).map(byId);
+    const clear = h("button", { type: "button", class: "tube-clear" }, "Clear history");
+    clear.addEventListener("click", (e) => { e.stopPropagation(); recent = []; prefs.set("recent", recent); renderHistory(); });
+    historyPanel.replaceChildren(...[
+      h("div", { class: "tubes-head" }, h("b", null, "Recently used")),
+      list.length
+        ? h("ul", { class: "history-list" }, list.map((t) => h("li", null,
+          h("a", { class: "history-item", href: "#/" + t.id, onclick: () => openHistory(false) },
+            h("span", { class: "history-name" }, t.title), h("span", { class: "history-cat" }, t.category)))))
+        : h("p", { class: "history-empty" }, "Tools you open will be listed here."),
+      list.length ? h("div", { class: "tubes-foot" }, clear) : null].filter(Boolean));
+  }
+  function openHistory(on) {
+    const show = on === undefined ? historyPanel.hasAttribute("hidden") : on;
+    if (show) { openTubes(false); openLog(false); benchTimerUi.minimize(); historyPanel.removeAttribute("hidden"); renderHistory(); }
+    else historyPanel.setAttribute("hidden", "");
+    historyBtn.setAttribute("aria-expanded", show ? "true" : "false");
+  }
+  historyBtn.addEventListener("click", (e) => { e.stopPropagation(); openHistory(); });
+  tubesBtn.addEventListener("click", () => openHistory(false));
+  document.addEventListener("click", (e) => { if (!tubesDock.contains(e.target)) openHistory(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !historyPanel.hasAttribute("hidden")) openHistory(false); });
+
   const cleanText = (n) => (n ? (n.textContent || "").replace(/\s+/g, " ").trim() : "");
 
   /** Read the tool on screen: its inputs with units, and the result block the clicked formula bar sits in. */
@@ -2064,7 +2096,7 @@
     if (show) { guideOnOpen("benchlog"); renderLog(); }
   }
   XK.openLog = () => openLog(true);
-  logBtn.addEventListener("click", (e) => { e.stopPropagation(); openLog(); });
+  logBtn.addEventListener("click", (e) => { e.stopPropagation(); openHistory(false); openLog(); });
   document.addEventListener("click", (e) => { if (!tubesDock.contains(e.target)) openLog(false); });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || logPanel.hasAttribute("hidden")) return;
@@ -2406,7 +2438,7 @@
     renderNav();
     if (t) {
       noteBadge({ tool: t.id, category: t.category });
-      recent = [t.id].concat(recent.filter((x) => x !== t.id)).slice(0, 8);
+      recent = [t.id].concat(recent.filter((x) => x !== t.id)).slice(0, 9);
       prefs.set("recent", recent);
       prefs.set("paletteRecent", XK.commandPalette.pushRecent(prefs.get("paletteRecent", []), t.id));
       main.focus({ preventScroll: true });
@@ -2571,10 +2603,10 @@
   supportPill.addEventListener("click", () => { if (supportMenu) closeSupportMenu(false); else openSupportMenu(); });
   const topbar = h("header", { class: "topbar" }, menuBtn, h("a", { class: "brand-name", href: "#/" }, "Xook"), paletteBtn);
 
-  // Brand and All tools links always land on the home page: clear the search, close the drawer, and
+  // Brand links always land on the home page: clear the search, close the drawer, and
   // re-render even when the hash is already "#/" (no hashchange fires then).
   document.addEventListener("click", (e) => {
-    const a = e.target.closest && e.target.closest("a.brand, a.brand-name, a.back");
+    const a = e.target.closest && e.target.closest("a.brand, a.brand-name");
     if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     document.body.classList.remove("nav-open");

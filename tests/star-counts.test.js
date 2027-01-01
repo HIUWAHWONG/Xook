@@ -88,9 +88,10 @@ test("a count the Worker does not echo is adjusted locally and never below zero"
   assert.strictEqual(c.count("a"), 0);
 });
 
-test("the shell routes the brand and All tools links home and closes the drawer", () => {
+test("the shell routes the brand links home and closes the drawer", () => {
   const app = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8");
-  assert.ok(/a\.brand, a\.brand-name, a\.back/.test(app), "one delegated handler serves brand and back links");
+  assert.ok(/closest\("a\.brand, a\.brand-name"\)/.test(app), "one delegated handler serves the brand links");
+  assert.ok(!/class: "back"/.test(app), "the logo is the way home; tool pages carry no second button");
   assert.ok(/classList\.remove\("nav-open"\)/.test(app));
   assert.ok(/location\.hash = "#\/"/.test(app));
   assert.ok(/stars\.report\(id, favorites\.includes\(id\)\)/.test(app), "toggling a favourite reports it");
