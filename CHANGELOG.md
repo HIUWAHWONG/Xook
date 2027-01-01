@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.63.0
+
+- New History button in the top bar reopens the tools you used last, such as the [FCS flow cytometry analyzer](#/fcs-viewer).
+- The extra &ldquo;All tools&rdquo; button above each tool is gone; the Xook logo leads home.
+
 ## 7.62.0
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) is now one path instead of three tabs: plan the Panel and its spillover matrix first if you need to, then Set up, Gate, Results and Figure. Stain Index is a view of Results and uses the same gate and channel.
