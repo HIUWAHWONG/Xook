@@ -4926,3 +4926,9 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
 .fcs-bst-cell { cursor: pointer; text-align: right; }
 .fcs-bst-cell:hover, .fcs-bst-cell:focus-visible { background: #EFF6FF; outline: 0; position: relative; z-index: 2; box-shadow: inset 0 0 0 1px #2563EB; }
 .fcs-bst-more { margin-top: 10px; }
+
+/* ---- FCS Plot Style popover ---- */
+.fcs-stylemenu .fcs-pop-panel { right: 0; left: auto; width: min(360px, 92vw); max-height: min(70vh, 640px); overflow-y: auto; }
+.fcs-style-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.fcs-style-acts .btn { min-height: 36px; }
+.fcs-field.is-hidden, .is-hidden { display: none; }

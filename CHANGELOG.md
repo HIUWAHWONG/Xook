@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.55.0 (2026-12-31)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) has a Plot Style popover: pseudocolor, smooth contour (levels every 5, 10 or 15% of peak), zebra or monochrome dot plots, colour-blind-safe palettes (Viridis, Cividis, Ocean Blue, Classic Heat, Grayscale), point size, opacity, a background grid, annotation toggles with a 10&ndash;16 px font, and a per-channel axis editor (linear, log, asinh or biexponential scale, cofactor or negative width, manual min and max). The Active Plot and the cohort mini-plots follow the same style.
+
 ## 7.54.0 (2026-12-31)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) now has a Batch Stats Table in a resizable bottom drawer: samples grouped by condition tag, a column for every gate and metric you pick (event count, % of parent, % of total, MFI, geometric mean, robust CV), optional mean &plusmn; SD and median (IQR) rows per condition, click-through from any value to that sample and gate, and Copy (TSV), full CSV and grouped summary CSV exports.
