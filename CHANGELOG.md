@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.62.0
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) is now one path instead of three tabs: plan the Panel and its spillover matrix first if you need to, then Set up, Gate, Results and Figure. Stain Index is a view of Results and uses the same gate and channel.
+
 ## 7.61.0
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) now works in four stages: Set up, Gate, Results and Figure. Check one gate on every sample side by side, then read the table, the chart and the test by condition.

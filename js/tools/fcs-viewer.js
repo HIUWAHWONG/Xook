@@ -2403,7 +2403,7 @@
       }
       document.addEventListener("keydown", function keys(e) {
         if (!root.isConnected) { document.removeEventListener("keydown", keys); return; }
-        if (state.suiteMode && state.suiteMode !== "analyze") return;   // the Panel and MFI views have their own inputs
+        if (stages && stages.stage() !== "gate") return;   // shortcuts belong to the plot
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const tag = (e.target && e.target.tagName) || "";
         const typing = tag === "INPUT" ? !/^(range|checkbox|radio|color|button|file)$/i.test(e.target.type || "text") : /^(TEXTAREA|SELECT)$/.test(tag);
@@ -5126,12 +5126,9 @@
       function syncCompBar() { compInput.checked = !!state.comp; compInput.disabled = !state.tubes.length; }
       function syncAxisCtl() { yAxisCtl.classList.toggle("is-off", is1D(state.mode) || state.mode === "kinetics"); syncCofBar(); }
       stepsEl.classList.add("fcs-loaded-only");
-      // ---------- suite mode bar: Analyze FCS / Panel & Spillover / MFI & Stain Index (js/lib/fcs-suite.js) ----------
-      // Switching only hides and shows; samples, gates, compensation and every other state live in this closure.
-      state.suiteMode = "analyze";
-      const modeBar = h("div", { class: "fcs-modebar", role: "tablist", "aria-label": "Workbench mode" });
-      const modeBtns = {}, modeHosts = {}, modeViews = {};
-      const suiteBox = h("div", { class: "fcs-suite" });
+      // ---------- Panel stage and Stain Index view (js/lib/fcs-suite.js), both working on this closure's samples, gates and matrix ----------
+      const panelHost = h("div", { class: "fcs-suite-view" }), stainHost = h("div", { class: "fcs-suite-view fcs-stainview" });
+      let panelView = null, stainView = null;
       let panelUndo = null;   // snapshot taken by the last "Apply Panel & Matrix to FCS"
       const copyMatrix = (m) => (m ? { names: m.names.slice(), matrix: m.matrix.map((r) => r.slice()) } : null);
       const suiteCtx = {
@@ -5143,7 +5140,10 @@
         fluor: (ds) => ds.channels.filter((c) => !c.isScatter && !c.isTime && !c.synthetic),
         activeMatrix: () => { const m = activeMatrix(); return m ? copyMatrix(m) : null; },
         sourceOfMatrix: () => (state.compSource === "custom" ? "the imported or single-stain matrix in use" : "$SPILLOVER stored in the file"),
-        goAnalyze: () => setMode("analyze"),
+        goSetup: () => stages.go("setup"),
+        parentOf: (id) => { const g = state.gates.find((q) => q.id === id); return g && g.type !== "bool" ? g.parent || null : null; },
+        gate: () => stages.readGate(), setGate: (id) => { state.readout.gate = id; },
+        channel: () => state.mfi, setChannel: (name) => { state.mfi = name; mfiSel.value = name; renderStats(); },
         canUndo: () => !!panelUndo,
         /** Install a panel matrix and Fluorophore \u00b7 Antigen labels through the normal compensation path; undoable. */
         apply(sp) {
@@ -5169,24 +5169,8 @@
           cache.clear(); invalidate(); fillSelects(); refreshAll();
         },
       };
-      function setMode(m) {
-        state.suiteMode = m;
-        Object.keys(modeBtns).forEach((k) => { modeBtns[k].classList.toggle("is-on", k === m); modeBtns[k].setAttribute("aria-selected", k === m ? "true" : "false"); });
-        analyzeBox.hidden = stages.nav.hidden = m !== "analyze"; suiteBox.hidden = m === "analyze";
-        if (m === "analyze") { refreshAll(); return; }
-        if (!modeViews[m]) modeViews[m] = m === "panel" ? XK.fcsSuite.mountPanel(modeHosts[m], suiteCtx) : XK.fcsSuite.mountMfi(modeHosts[m], suiteCtx);
-        else modeViews[m].refresh();
-        Object.keys(modeHosts).forEach((k) => { modeHosts[k].hidden = k !== m; });
-      }
-      [["analyze", "Analyze FCS"], ["panel", "Panel & Spillover"], ["mfi", "MFI & Stain Index"]].forEach(([k, label]) => {
-        const b = h("button", { type: "button", class: "fcs-mode" + (k === "analyze" ? " is-on" : ""), role: "tab", "aria-selected": k === "analyze" ? "true" : "false" }, label);
-        b.addEventListener("click", () => setMode(k));
-        modeBtns[k] = b; modeBar.appendChild(b);
-        if (k !== "analyze") { modeHosts[k] = h("div", { class: "fcs-suite-view", hidden: "" }); suiteBox.appendChild(modeHosts[k]); }
-      });
-      suiteBox.hidden = true;
-      // Everything that belongs to Analyze FCS (workspace tabs, plot area, Batch statistics, export bar) lives in one box,
-      // so the Panel and MFI views never show FCS batch tables.
+      const openPanel = () => { if (panelView) panelView.refresh(); else panelView = XK.fcsSuite.mountPanel(panelHost, suiteCtx); return panelView; };
+      const openStain = () => { if (stainView) stainView.refresh(); else stainView = XK.fcsSuite.mountMfi(stainHost, suiteCtx); return stainView; };
       // ---------- Centered modals: every secondary panel opens in one dialog ----------
       const mobileBanner = h("p", { class: "fcs-mobile-banner", role: "note" }, "Open on desktop or tablet for interactive gating & full analysis");
       const bstHost = h("div", { class: "fcs-bst-host" });
@@ -5311,7 +5295,7 @@
         h, sv, btn, sel, icon, state, roles: ROLES, tubes: () => state.tubes, activeTube, condColour, condOf, masks: masksFor, rows: () => lastRows, mini: miniPlot,
         overlaid: () => is1D(state.mode) && state.fit.mode === "off", pct: pctTxt, count: (v) => (isFinite(v) ? nfmt(v) : "n/a"), mfiLabel: () => { const c = chanOf(state.mfi); return c ? c.label || c.name : "intensity"; }, mfiSelect: mfiPick,
         parts: { drop, demos: demoRow, addBtn, addIn, demoSel, clearBtn, mergeBtn, title: stripTitle, comp: compBar, integrity: integrityEl, error: errorEl, strip: stripWrap, plot: plotStick,
-          extra: h("div", { class: "fcs-loaded-only fcs-gate-extra" }, sparkHost, extraBox, qcHome, helpBox), batch: batchBox, studio: panes.studio, paper: figureHost, methods: h("div", { class: "card" }, methodsRow.el) },
+          extra: h("div", { class: "fcs-loaded-only fcs-gate-extra" }, sparkHost, extraBox, qcHome, helpBox), batch: batchBox, studio: panes.studio, panel: panelHost, stain: stainHost, paper: figureHost, methods: h("div", { class: "card" }, methodsRow.el) },
         setActive: (i) => { if (state.tubes[i]) { state.active = i; afterTubes(false); } }, setRole,
         setName: (t, v) => { t.name = v; renderStrip(); renderTubeCard(); renderStats(); draw(); },
         setGroup: (t, v) => { t.group = v; renderStrip(); renderStats(); draw(); }, removeTube,
@@ -5319,16 +5303,21 @@
         addInside: (id) => { state.activeGate = id; state.selGate = null; if (is1D(state.mode)) { state.mode = "pseudocolor"; modeSel.value = "pseudocolor"; } refreshAll(); setTool("rect"); },
         checks: () => {
           const names = (t) => t.ds.channels.map((c) => c.name).join("|"), odd = state.tubes.filter((t) => names(t) !== names(state.tubes[0]));
-          return { flow: state.tubes.filter((t) => { const a = anomalyOf(t); return !!(a && a.flag); }).map((t) => t.name),
+          const planned = state.comp && state.compSource === "custom" && /^panel matrix/.test(state.customNote || "");
+          return { planned, matrix: !state.comp ? "Off: values are shown as recorded." : planned ? "Using the matrix from your Panel plan." : state.compSource === "custom" ? "Using an imported or single-stain matrix." : "Using the matrix stored in each file.",
+            flow: state.tubes.filter((t) => { const a = anomalyOf(t); return !!(a && a.flag); }).map((t) => t.name),
             channels: { ok: !odd.length, text: odd.length ? odd.slice(0, 3).map((t) => t.name).join(", ") + " use" + (odd.length === 1 ? "s" : "") + " other channels or another order; gates apply by channel name." : "Same names and order in " + state.tubes.length + " sample" + (state.tubes.length === 1 ? "." : "s.") } };
         },
         actions: {
           comp: () => openModal("comp"), qc: () => openModal("qc"), bool: () => openModal("bool"), cycle: () => openModel("cycle"), prolif: () => openModel("prolif"), clusters: () => openModel("highdim"),
           overlay: () => { state.mode = "hist"; modeSel.value = "hist"; state.selGate = null; redraw(); },
+          stain: openStain, panel: () => stages.go("panel"),
           csv: exportGateStats, grouped: exportGrouped, stat: sendStat, compose: openCompose, plotExport: () => openModal("export"),
         },
         onStage: (id, from) => {
           if (MD.cur) closeModal();
+          how.hidden = refsBox.hidden = id === "panel";
+          if (id === "panel") openPanel();
           if (id === "figure") { composer.open = true; state.tab = "studio"; applyTab(); syncStudioControls(); draw(); }
           else if (from === "figure") { composer.open = false; state.studio.full = false; state.tab = "plot"; applyTab(); draw(); }
           if (id === "results") bst.refresh();
@@ -5337,18 +5326,17 @@
       cohortSync = () => stages.sync();
 
       const analyzeBox = h("div", { class: "fcs-analyze" });
-      const suiteHead = h("div", { class: "fcs-suitehead" }, stages.nav, modeBar);
+      const suiteHead = h("div", { class: "fcs-suitehead" }, stages.nav);
       root.appendChild(suiteHead);
       root.appendChild(analyzeBox);
       analyzeBox.append(XK.tasks.pillEl(), mobileBanner, tabBar, h("div", { class: "fcs-wrap" }, stages.el, h("div", { class: "fcs-below" }, exportHolder, how, refsBox)));
-      root.appendChild(suiteBox);
       // Hand-over from the stand-alone Panel or MFI page (the "Open in Full Workbench" buttons).
       const piped = XK.consumePipe && XK.consumePipe("fcs-viewer", root);
       if (piped && piped.payload && piped.payload.kind === "fcs-suite") {
         const pl = piped.payload;
         setTimeout(() => {
-          if (pl.mode === "panel" && pl.panel) { setMode("panel"); modeViews.panel.accept(pl.panel); }
-          else if (pl.mode === "mfi" && pl.mfi) { setMode("mfi"); modeViews.mfi.accept(pl.mfi); }
+          if (pl.mode === "panel" && pl.panel) { stages.go("panel"); openPanel().accept(pl.panel); }
+          else if (pl.mode === "mfi" && pl.mfi) { stages.showStain(); openStain().accept(pl.mfi); }
         }, 0);
       }
       // The tool page header shrinks (title only) so the whole workstation sits on one screen.
