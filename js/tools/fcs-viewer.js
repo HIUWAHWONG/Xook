@@ -385,6 +385,8 @@
       function fillSelects() {
         const o = chanOptions();
         setOptions(xSel, o, state.xName); setOptions(ySel, o, state.yName); setOptions(mfiSel, o, state.mfi);
+        // Before any file is loaded the axis pickers show a muted placeholder instead of an empty white box.
+        [[xSel, "X Channel"], [ySel, "Y Channel"]].forEach(([sel, txt]) => { sel.disabled = !o.length; if (!o.length) sel.appendChild(h("option", { value: "" }, txt)); });
         fillFitSelects();
         fillCluster();
         fillHull();
@@ -5085,6 +5087,11 @@
         e.preventDefault(); row.apply(posToCof(Number(row.range.value) + (e.deltaY < 0 ? 30 : -30)));
       }, { passive: false });
       const plotBox = h("div", { class: "fcs-plotbox" }, plotStage, cofBar);
+      // Three edges around the plot: Y channel, scale and swap on the left, X channel and scale centred below, everything else stays on top.
+      const edgeY = h("div", { class: "fcs-edge fcs-edge-y", role: "group", "aria-label": "Y axis" }, yAxisCtl, swapBtn);
+      const edgeX = h("div", { class: "fcs-edge fcs-edge-x", role: "group", "aria-label": "X axis" }, xAxisCtl);
+      const plotFrame = h("div", { class: "fcs-plotframe" }, edgeY, plotBox, edgeX);
+      [[xSel, "X Channel"], [ySel, "Y Channel"]].forEach(([sel, txt]) => { if (!sel.options.length) { sel.disabled = true; sel.appendChild(h("option", { value: "" }, txt)); } });
       // Row 2: gating tools on the left, view options and the X / Y axis pills on the right. Delete lives in the More menu.
             deleteBtn.classList.remove("fcs-menuitem"); deleteBtn.classList.add("fcs-iconbtn", "fcs-delete-icon"); deleteBtn.dataset.tip = "Delete selected gate"; deleteBtn.title = ""; deleteBtn.removeAttribute("title"); deleteBtn.setAttribute("aria-label", "Delete selected gate");
       modeSel.setAttribute("aria-label", "Plot style"); modeSel.classList.add("fcs-stylesel");
@@ -5092,7 +5099,7 @@
       starterBtn.classList.add("fcs-tool-primary"); thrQuick.classList.add("fcs-tool-primary");
       const toolbar = h("div", { class: "fcs-toolbar fcs-tbrow" },
         h("div", { class: "fcs-tbgroup fcs-tbg-gate", role: "group", "aria-label": "Gating tools" }, iconPill(starterBtn, "auto", "Auto", "Auto Gates").classList.add("fcs-gauto") || starterBtn, iconPill(quickBtn("rect", "Rectangle", "Rectangle (R)"), "rect", "Rect", "Rectangle gate"), iconPill(quickBtn("poly", "Polygon", "Polygon (P)"), "poly", "Polygon", "Polygon gate"), iconPill(quickBtn("quad", "Quadrant", "Quadrant (4-way cross)"), "quad", "Quad", "Quadrant gate"), iconPill(quickBtn("ellipse", "Ellipse", "Ellipse (E)"), "ellipse", "Ellipse", "Ellipse gate"), iconPill(quickBtn("interval", "Range", "Range / Interval on the X channel"), "range", "Range", "Range gate"), iconPill(quickBtn("lasso", "Lasso", "Freehand Lasso (L)"), "lasso", "Lasso", "Freehand lasso gate"), iconPill(quickBtn("fquad", "Hinged Quadrant", "Hinged Quadrant (adjustable arm angles)"), "fquad", "Hinged", "Hinged quadrant gate"), vsep(), undoBtn, redoBtn, deleteBtn, toolRow),
-        h("div", { class: "fcs-tbgroup fcs-tbg-view", role: "group", "aria-label": "Axes and cutoff" }, modeSel, yAxisCtl, swapBtn, xAxisCtl, thrQuick, anomalyEl));
+        h("div", { class: "fcs-tbgroup fcs-tbg-view", role: "group", "aria-label": "Cutoff" }, modeSel, thrQuick, anomalyEl));
       // ---------- samples header card: roles, counts, add / clear ----------
       let clearArmed = 0;
       /** Remove every sample and gate (shared by the Clear button after its confirmation and the sample bar). */
@@ -5396,7 +5403,7 @@
         if (window.matchMedia && window.matchMedia("(max-width: 1023px)").matches) { card.classList.add("is-collapsed"); head.setAttribute("aria-expanded", "false"); }
         return card;
       };
-      plotStick.append(plotHead, toolbar, thrBar, ovrBar, statusEl, plotBox, legendEl);
+      plotStick.append(plotHead, toolbar, thrBar, ovrBar, statusEl, plotFrame, legendEl);
       const colL = h("aside", { class: "fcs-col fcs-col-l", "aria-label": "Gates and samples" }, sideCard("Gates", panes.gates, "fcs-side-gates"), sideCard("Samples", samplesList, "fcs-side-samples"));
       const colC = h("div", { class: "fcs-col fcs-col-c" }, integrityEl, stripWrap, errorEl, plotStick, sparkHost, qcHome, helpBox, previewCard,
         h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportTrigger, exportHolder, supportStrip(false), h("div", { class: "card" }, methodsRow.el)), how, refsBox));
