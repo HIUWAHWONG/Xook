@@ -119,9 +119,7 @@
             note: h("span", null, XK.pipeSendRow([{ target: "thermocycler-builder", label: "Thermocycler Builder",
               build: () => XK.pipeData.fromPcrConditions({ ta: ta.value(), bp: amp.value(), rxnVolume: rxn.value() }) }]), " ",
               "Pipetting order: " + order.join(" \u2192 ") + (r.templateVolume > 0 ? "; then aliquot " + U.fmt(r.mixPerRxn) + " \u00b5L per tube and add " + U.fmt(r.templateVolume) + " \u00b5L template to each. " : ". "),
-              "Master mix volumes are for " + U.fmt(r.reactionsWithExtra) + " reactions (" + n.value() + " + " + (extra.value() || 0) + "% extra). ",
-              n.value() <= 96 ? XK.pipeSendRow([{ target: "liquid-handler", label: "Liquid handler simulator", build: () => XK.pipeData.fromMasterMix({
-                components: r.rows, reactions: n.value(), extraPct: extra.value(), rxnVolume: rxn.value() }) }]) : null),
+              "Master mix volumes are for " + U.fmt(r.reactionsWithExtra) + " reactions (" + n.value() + " + " + (extra.value() || 0) + "% extra). "),
             // Per reaction, not per master mix: the master mix volume is usually fine while the
             // component that makes it up is not pipettable on its own.
             equation: "mix per tube = sum of component volumes; master mix = mix per tube x (N + overage)", basis: "Volume bookkeeping (a definition, so there is no paper to cite). The recipe itself comes from your polymerase datasheet.",

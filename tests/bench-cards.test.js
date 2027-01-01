@@ -11,7 +11,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const ctx = {};
 for (const f of ["methods-cite", "bench-cards"]) new Function("globalThis", read("js/lib/" + f + ".js"))(ctx);
 const C = ctx.XK.benchCards, REFS = ctx.XK.methodsCite.REFS;
-const CORE = ["solution-dilution", "pcr-mix", "ligation", "gibson", "cells", "centrifuge", "buffer-ph", "protein-wb", "qpcr", "sequence-converter", "oligo", "fcs-viewer", "doseresponse"];
+const CORE = ["solution-dilution", "pcr-mix", "ligation", "cells", "centrifuge", "buffer-ph", "protein-wb", "qpcr", "sequence-converter", "oligo", "fcs-viewer", "doseresponse"];
 
 test("every core tool has a card with formula, assumptions, a citation or an honest note, and three questions", () => {
   for (const id of CORE) {
@@ -47,7 +47,7 @@ test("FAQ text is plain, unique per page and free of markup in the JSON-LD sourc
 });
 
 test("generated pages carry one valid FAQPage that includes the bench questions, and the crawlable copy", () => {
-  for (const id of CORE) {
+  for (const id of CORE.filter((x) => x !== "protein-wb")) {   // protein-wb is a suite step with no page of its own
     const html = read(id + "-calculator.html");
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).flat();
     const faq = blocks.filter((b) => b["@type"] === "FAQPage");

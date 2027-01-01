@@ -84,7 +84,7 @@ test("buffers: reagents from the result rows, the volume in the heading is not a
 
 test("a tool without rules gets no BOM, and the recipe tools are exactly the supported set", () => {
   assert.equal(B.buildBom({ toolId: "oligo", title: "Oligo", parts: [] }), null);
-  for (const id of ["dilution", "serial-dilution", "molarity", "pcr-mix", "ligation", "gibson", "buffers", "buffer-ph", "cells", "protein-wb"]) assert.equal(B.supports(id), true, id);
+  for (const id of ["dilution", "serial-dilution", "molarity", "pcr-mix", "ligation", "buffers", "buffer-ph", "cells", "protein-wb"]) assert.equal(B.supports(id), true, id);
   assert.equal(B.supports("fcs-viewer"), false);
 });
 
@@ -119,5 +119,4 @@ test("wiring: hooks, print rules, modal styles and the attribution line are in p
   assert.match(src, /Operator: ___________/);
   assert.match(src, /Calculated locally via/);
   assert.doesNotMatch(src, /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u, "no emoji in the UI");
-  assert.match(read("js/tools/gibson.js"), /benchBom\.setCard/);
 });

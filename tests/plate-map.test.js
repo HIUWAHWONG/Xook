@@ -7,8 +7,8 @@ const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
 const root = {};
-for (const f of ["js/lib/plate-map.js", "js/lib/liquid-handler.js", "js/lib/pipe-payloads.js"]) new Function("globalThis", fs.readFileSync(path.join(ROOT, f), "utf8"))(root);
-const P = root.XK.plateMap, L = root.XK.liquidHandler, D = root.XK.pipeData;
+for (const f of ["js/lib/plate-map.js", "js/lib/pipe-payloads.js"]) new Function("globalThis", fs.readFileSync(path.join(ROOT, f), "utf8"))(root);
+const P = root.XK.plateMap, D = root.XK.pipeData;
 const near = (a, b, eps) => Math.abs(a - b) <= (eps || 1e-9);
 
 const sel = (text, fmt) => P.parseWells(text, fmt || 96).wells;
@@ -168,20 +168,6 @@ test("the layout text round-trips and skips bad lines with a message", () => {
   const bad = P.parseLayout("Label\tType\tConc\tUnit\tVolume_uL\tWells\nX\tsample\t\t\t10\tA1:A2\nnonsense\nY\tsample\t\t\t0\tB1", 96);
   assert.strictEqual(Object.keys(bad.plate.wells).length, 2);
   assert.strictEqual(bad.errors.length, 2);
-});
-
-test("a 96-well plate map hands over to the liquid handler as a protocol that dry-runs without errors", () => {
-  let plate = P.assign(P.emptyPlate(96), series({ sel: "A1:A6", fold: 2 }).assign);
-  plate = P.assign(plate, P.controlLayout(sel("H1:H2"), { format: 96, kind: "blank", volUl: 100 }).assign);
-  const sum = P.summary(plate);
-  const payload = { kind: "plate-map", unit: "uM", sources: sum.sources.map((s) => ({ id: s.id, reagent: s.reagent, conc: s.conc, kind: s.kind, loadUl: s.loadUl,
-    transfers: [{ volUl: plate.wells[s.wells[0]].volUl, wells: P.compressWells(s.wells, 96) }] })) };
-  const fill = D.liquidHandlerFill(payload);
-  assert.ok(fill, "the payload is accepted");
-  const sim = L.analyze(fill.sources, fill.transfers, { pipette: L.DEFAULT_PIPETTE });
-  assert.strictEqual(sim.errors.length, 0, sim.errors.map((e) => e.message).join("; "));
-  assert.strictEqual(sim.summary.transfers, 8, "one transfer per filled well");
-  assert.strictEqual(D.liquidHandlerFill({ kind: "plate-map", sources: [] }), null);
 });
 
 test("the plate text is a tab-separated grid with a header row and column", () => {

@@ -111,34 +111,6 @@
    ]
   ]
  },
- "tally-counter": {
-  "example": "<p>Counting cells in a haemocytometer with trypan blue: you click one channel for unstained (live) cells and the other for blue (dead) cells. After four large squares the counters read 256 live and 18 dead. Viability = 256 / (256 + 18) = 93.4%, and the mean live count per square is 64. With a 1:2 dilution the concentration is 64 &times; 2 &times; 10<sup>4</sup> = 1.28 &times; 10<sup>6</sup> cells/mL. For colony counting the same device simply keeps a running total, so you can mark each colony as you count it and press undo when you click twice by mistake. To estimate counting error, remember that the standard deviation of a count N is about &radic;N, so 256 cells carry an error of about 6%.</p>",
-  "notes": "<p>Counting by hand is tedious and prone to double counting, so a counter that you can undo is more accurate than counting aloud or on paper. Decide in advance which squares and which borders you will count, and count the same way each time. If a count is below 100 cells, the statistical error is above 10%, so count more squares. The counter does not touch the cells or the plate and cannot detect clumping, debris or dead cells that exclude the dye; those judgments are yours. The counter&rsquo;s numbers are held in your browser and are not saved when you close the page, so write the final counts in your notebook or send them to the cell seeding tool.</p>",
-  "faq": [
-   [
-    "Can I count two things at once?",
-    "Yes; the two channels are independent, so you can count live and dead cells, or two colony types, in parallel."
-   ],
-   [
-    "What if I click by mistake?",
-    "Use undo to remove the last click. For a recount, reset the channel and start again."
-   ]
-  ]
- },
- "plasmid-map": {
-  "example": "<p>A 5,420 bp expression plasmid carries a promoter at positions 100&ndash;250, an open reading frame from 300 to 1,520 on the forward strand, a terminator at 1,560&ndash;1,700 and an antibiotic-resistance gene on the reverse strand from 3,400 to 4,260. On a circular map each feature is an arc whose angle is proportional to its length, 360&deg; &times; length / 5,420. The ORF spans 1,220 bp, so it covers 360 &times; 1,220 / 5,420 = 81&deg; of the circle, and the resistance gene covers 360 &times; 860 / 5,420 = 57&deg;. An arrowhead gives the direction of transcription. Restriction sites you want to show are marked by position, and scale ticks every 500 bp help a reader to find a feature.</p>",
-  "notes": "<p>A map is a drawing of information that you provide; the tool does not read the sequence to find genes, so the positions you enter must be correct and must use one numbering convention (1-based, counting from the first base of the sequence). Verify the map against the sequence file and, for cloning projects, against a diagnostic digest. Use a restrained set of colours and a consistent code (promoters, coding sequences, tags, origins, markers), label features directly rather than with a legend where possible, and keep labels of single restriction sites to the ones a reader needs. For journals, export a vector (SVG) version if you can, so that the text remains editable and sharp at print size.</p>",
-  "faq": [
-   [
-    "Does the tool annotate my sequence automatically?",
-    "No. You enter the features and their coordinates; use a sequence editor or annotation tool to identify features first."
-   ],
-   [
-    "How should I show a cloning site?",
-    "Mark the unique restriction sites you use for cloning by name and position, and leave out those that cut more than once or that nobody will use."
-   ]
-  ]
- },
  "timers": {
   "example": "<p>A Western blot involves several waiting steps that overlap: blocking for 60 minutes, primary antibody overnight, three 10-minute washes, a 60-minute secondary and three more washes. With several named countdowns running at once you can start the blocking timer, and, while the membrane blocks, start a 30-minute timer for the gel imaging or a 15-minute reminder to pre-warm the substrate. If you set a 3 &times; 10-minute wash as three separate timers (Wash 1, Wash 2, Wash 3), the screen shows how long is left for each, and the alarm names the step that has finished. Rounding errors matter little for a block but a lot for a heat shock, where 42&nbsp;&deg;C for 45 seconds (not 60) is the optimum for many competent cells.</p>",
   "notes": "<p>The timers run in the browser, so keep the tab open and allow sound; a tab in the background may be throttled by the browser, and a phone that sleeps may delay the alarm, so for critical steps check the clock as well. The alarm sounds and the title bar shows the name of the timer that has expired, which is useful when you are working at the bench with gloves on. Name each timer after the step, not just the duration. For incubations where timing is crucial (enzymatic reactions, denaturation, heat shock), use a dedicated bench timer or a thermocycler as well, since a web page is not a substitute for a calibrated instrument.</p>",

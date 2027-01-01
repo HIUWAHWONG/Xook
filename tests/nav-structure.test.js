@@ -73,9 +73,9 @@ test("workbenches: four suites, all built; a suite marked not ready would have n
     assert.ok(!ids.includes(w.id));
   }
   assert.strictEqual(W.suiteOf("flow-panel").id, "fcs-viewer");
-  assert.strictEqual(W.suiteOf("gibson").id, "plasmid-editor");
+  assert.strictEqual(W.suiteOf("restriction").id, "plasmid-editor");
   assert.strictEqual(W.suiteOf("molarity"), null);
-  assert.strictEqual(W.hasOwnHandoff("gibson"), true);
+  assert.strictEqual(W.hasOwnHandoff("restriction"), true);
   assert.strictEqual(W.hasOwnHandoff("ligation"), false);
 });
 
@@ -111,10 +111,10 @@ test("suite roots appear once, in Workbenches only, and no sidebar category repe
   for (const s of suites) assert.ok(ids.includes(s), s + " is not a tool");
   // Mirror the shell: Workbenches first, then each discipline group without the suite roots.
   const links = suites.slice();
-  for (const g of GROUPS) for (const t of X.toolManifest) if (t.category === g && !suites.includes(t.id)) links.push(t.id);
+  for (const g of GROUPS) for (const t of X.toolManifest) if (!t.host && t.category === g && !suites.includes(t.id)) links.push(t.id);
   assert.strictEqual(new Set(links).size, links.length, "duplicate sidebar link");
   // Members stay in their discipline groups as lightweight tools.
-  for (const m of ["flow-panel", "flow-cytometry-mfi", "plasmid-map", "restriction"]) assert.ok(links.includes(m), m + " missing");
+  for (const m of ["cloning-sim", "restriction"]) assert.ok(links.includes(m), m + " missing");
   const app = read("js/app.js");
   assert.strictEqual((app.match(/!isSuiteRoot\(t\.id\)/g) || []).length, 3, "all three category lists must skip suite roots");
 });

@@ -79,6 +79,6 @@ test("the palette indexes every tool in the manifest", () => {
   assert.ok(ids.length >= 60, "manifest lists the tools");
   const tools = ids.map((id) => ({ id, title: id.replace(/-/g, " "), category: "", keywords: "" }));
   const entries = XK.commandPalette.buildEntries(tools, []);
-  for (const id of ["thermocycler-builder", "hardware-bridge", "robot-protocol-compiler"]) assert.strictEqual(XK.commandPalette.search(entries, id.split("-")[0])[0].kind, "tool");
+  for (const id of ["thermocycler-builder", "robot-protocol-compiler"]) assert.strictEqual(XK.commandPalette.search(entries, id.split("-")[0])[0].kind, "tool");
   assert.strictEqual(entries.length, ids.length);
 });

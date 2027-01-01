@@ -2,5 +2,14 @@
  "seq-tools": "sequence-converter",
  "molarity": "solution-dilution|molarity",
  "dilution": "solution-dilution|dilution",
- "serial-dilution": "solution-dilution|serial-dilution"
+ "serial-dilution": "solution-dilution|serial-dilution",
+ "plate-reader-parser": "plate-reader-analyzer",
+ "tally-counter": "cells",
+ "biochem-sim": "enzyme-kinetics",
+ "lab-flow": "protocol-builder",
+ "liquid-class-tuner": "robot-protocol-compiler",
+ "hardware-bridge": "robot-protocol-compiler",
+ "liquid-handler": "robot-protocol-compiler",
+ "plasmid-map": "plasmid-editor",
+ "gibson": "plasmid-editor"
 }

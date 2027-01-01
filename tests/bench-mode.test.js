@@ -92,7 +92,7 @@ test("the clock reads the way it is read at arm's length", () => {
 });
 
 test("the button appears only for the tools whose answer is a protocol, and only when there is one", () => {
-  assert.deepStrictEqual(B.TOOLS, ["buffers", "serial-dilution", "pcr-mix", "transfection-mix", "lab-flow"]);
+  assert.deepStrictEqual(B.TOOLS, ["buffers", "serial-dilution", "pcr-mix", "transfection-mix"]);
   const protocol = { rows: [["Tris", "10 g"], ["NaCl", "5 g"]] };
   // Not a browser: building the element needs XK.ui, so what is pinned here is the gate in front of it.
   assert.strictEqual(B.button(protocol, { toolId: "molarity" }), null, "a single-answer tool gets no button");

@@ -30,13 +30,5 @@
     "Efficiency is colony-forming units per microgram of plasmid DNA actually plated. Home-made chemically competent cells commonly give 10<sup>6</sup>&ndash;10<sup>7</sup> cfu/&micro;g, commercial high-efficiency chemical cells 10<sup>8</sup>&ndash;10<sup>9</sup>, and electrocompetent cells 10<sup>9</sup>&ndash;10<sup>10</sup>. Count only plates with 30&ndash;300 colonies, and correct for the fraction of the recovery culture you plated."
    ]
   ]
- },
- "lab-flow": {
-  "faq": [
-   [
-    "Is the simulated gel in the flow simulator a measurement?",
-    "No. The virtual gel is a prediction from fragment lengths using a log-linear size&ndash;mobility relationship, so it shows where bands would be expected, not where a real gel would put them. Actual migration depends on agarose percentage, buffer, voltage and DNA topology. Use it to plan and to check that a digest design is sensible, then confirm with a real run."
-   ]
-  ]
  }
 }

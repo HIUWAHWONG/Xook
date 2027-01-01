@@ -15,7 +15,8 @@
   const KIND_MARK = { positive: "+", negative: "\u2212", blank: "B" };
 
   XK.registerTool({
-    id: "plate-map-designer", title: "Plate map designer", symbol: "Pm", category: "Proteins, Assays & Plots",
+    id: "plate-map-designer",
+    host: "assay-plate-workbench|layout", title: "Plate map designer", symbol: "Pm", category: "Proteins, Assays & Plots",
     needs: ["plot", "figui", "platemap"],
     summary: "Design a 96 or 384-well plate map, step through it at the bench and export a robot-ready pipetting worklist.",
     keywords: "plate map layout 96 well 384 well serial dilution replicates controls blank worklist csv json opentrons pylabrobot "
@@ -389,11 +390,6 @@
           const bar = XK.formulaBar(text);
           if (bar) formulaHost.appendChild(bar);
           const items = [];
-          if (plate.format === 96 && sum.sources.length <= 24) {
-            items.push({ target: "liquid-handler", label: "Liquid handler simulator", build: () => ({ kind: "plate-map", unit: unitIn.value, wells: sum.wellsUsed, totalUl: sum.totalUl, units: { totalUl: { dim: "volume", unit: "\u00b5L" } },
-              sources: sum.sources.map((s) => ({ id: s.id, reagent: s.reagent, conc: s.conc, kind: s.kind, loadUl: s.loadUl,
-                transfers: groupByVolume(s) })) }) });
-          }
           // The robot compiler reads the same worklist JSON the download button writes.
           items.push({ target: "robot-protocol-compiler", label: "Robot Compiler", build: () => ({ kind: "plate-map-worklist", json: JSON.parse(P.toJson(plate, wl(), { version: XK.version })), wells: sum.wellsUsed, totalUl: sum.totalUl,
             units: { totalUl: { dim: "volume", unit: "\u00b5L" } } }) });
@@ -461,8 +457,7 @@
           + "The worklist is one transfer per filled well, ordered solution by solution.</p>"
           + "<p><b>Serial dilution.</b> Each step divides the concentration by the fold factor: step <i>n</i> = top &divide; fold<sup><i>n</i></sup>. The block you select sets the layout: with <i>Across</i>, every column is a step and every group of replicate rows is a series.</p>"
           + "<p><b>Volumes.</b> The total to prepare is the sum of the well volumes plus a 10% buffer for dead volume and pipetting loss. The buffer is a planning allowance, not the measured dead volume of a tube or reservoir.</p>"
-          + "<p><b>Worklist columns.</b> Step, Reagent, Source_Labware, Source_Well, Dest_Plate, Dest_Well, Volume_uL and Mix_Cycles, as CSV or JSON. They map directly onto the transfer calls of Opentrons or PyLabRobot, and the "
-          + "<a href=\"liquid-handler-calculator\">liquid handler simulator</a> reads the same layout (96-well plates) to check dead volume, tip changes and solvent limits before a run.</p>"
+          + "<p><b>Worklist columns.</b> Step, Reagent, Source_Labware, Source_Well, Dest_Plate, Dest_Well, Volume_uL and Mix_Cycles, as CSV or JSON. They map directly onto the transfer calls of Opentrons or PyLabRobot.</p>"
           + "<p>Scope: the plate map lays out working solutions that already exist; it does not prepare them, and it does not model tip changes, liquid class or the dead volume of a particular labware. A well is flagged above 200 &micro;L (96-well) or 100 &micro;L (384-well), generic working limits.</p>" })));
 
       draw();

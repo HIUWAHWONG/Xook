@@ -42,7 +42,7 @@
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
-    render(root) {
+    render(root, link) {
       const F = XK.figui, P = XK.fcs, G = XK.fcsGate, FIT = XK.fcsFit;
       const state = {
         tubes: [], active: -1, nextId: 1, gates: [], activeGate: null, gateSeq: 0,
@@ -5339,6 +5339,10 @@
           else if (pl.mode === "mfi" && pl.mfi) { stages.showStain(); openStain().accept(pl.mfi); }
         }, 0);
       }
+      // Old addresses of the two tools that now live here (#/flow-panel, #/flow-cytometry-mfi) arrive as ?tab=.
+      const deepTab = link && link.values && link.values.get && link.values.get("tab");
+      if (deepTab === "panel") setTimeout(() => stages.go("panel"), 0);
+      else if (deepTab === "stain") setTimeout(() => stages.showStain(), 0);
       // The tool page header shrinks (title only) so the whole workstation sits on one screen.
       setTimeout(() => { const pg = root.closest && root.closest(".page"); if (pg) pg.classList.add("fcs-page"); }, 0);
       applyTab();

@@ -46,18 +46,3 @@ test("toPDF writes a one-page vector PDF with an xref that points at its objects
   const first = +/0000000000 65535 f \n(\d{10})/.exec(s)[1];
   assert.strictEqual(s.slice(first, first + 7), "1 0 obj");
 });
-
-test("tool wiring: live redraw, rows, exports, credit, forbidden names", () => {
-  const src = fs.readFileSync(__dirname + "/../js/tools/plasmid-map.js", "utf8");
-  assert.ok(!/Redraw Map/.test(src), "no manual redraw button");
-  for (const s of ["Download SVG", "Download PNG (300 DPI)", "Download PDF", "Export GenBank (.gb)", "+ Add Feature", "Transparent", "Bulk paste / import .gb or FASTA", "XK.credit.toggle", "plasmid-view", "XK.plasmidEdit.banner"].map((x) => x.replace("plasmid-view", "plasmidView")))
-    assert.ok(src.includes(s), s);
-  assert.ok(src.includes("illustrative"), "presets are labelled illustrative");
-  assert.ok(!/innerHTML\s*\+=/.test(src));
-  // The repository-wide legal scan (fcs-parser.test.js) already covers these files for third-party names.
-  const css = fs.readFileSync(__dirname + "/../css/app.css", "utf8");
-  assert.match(css, /\.pm-grid\s*\{[^}]*grid-template-columns/);
-  assert.match(css, /@media \(max-width: 1023px\)[\s\S]*\.pm-grid \{ display: flex; flex-direction: column/);
-  const lib = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
-  assert.ok(lib.includes('pdfsvg: "js/lib/pdf-svg.js"'));
-});

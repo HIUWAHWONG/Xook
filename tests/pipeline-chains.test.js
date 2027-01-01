@@ -49,22 +49,16 @@ test("a plate map hands its doses to the dose-response tool in uM", () => {
 
 test("payloads that carry a volume, time or flow declare it and are normalised", () => {
   const XK = load();
-  const bridge = XK.sendTo("hardware-bridge", { kind: "robot-script", language: "python", totalUl: 2, durationS: 1.5, units: { totalUl: { dim: "volume", unit: "mL" }, durationS: { dim: "time", unit: "min" } } }, SRC);
-  assert.strictEqual(bridge.payload.totalUl, 2000);
-  assert.strictEqual(bridge.payload.durationS, 90);
-  assert.strictEqual(bridge.payload.units.totalUl, "\u00b5L");
-  assert.match(bridge.summary, /python script/);
-  assert.match(bridge.summary, /2000 \u00b5L moved/);
   const lc = XK.sendTo("robot-protocol-compiler", { kind: "liquid-class", name: "Glycerol", airGapUl: 0, aspirateUlS: 0.5, units: { aspirateUlS: { dim: "flow", unit: "mL/s" } } }, SRC);
   assert.strictEqual(lc.payload.aspirateUlS, 500);
   assert.match(lc.summary, /Glycerol, air gap 0 \u00b5L, aspirate 500 \u00b5L\/s/);
   // A null field is left alone, never turned into 0.
   const mix = XK.pipeData.fromMasterMix({ components: [{ name: "Water", perRxn: 5 }], reactions: 4, extraPct: 10 });
-  assert.strictEqual(XK.sendTo("liquid-handler", mix, SRC).payload.rxnVolumeUl, null);
+  assert.strictEqual(XK.sendTo("robot-protocol-compiler", mix, SRC).payload.rxnVolumeUl, null);
 });
 
 test("every Send-to builder in the tools declares units", () => {
-  const need = { "js/tools/plate-map-designer.js": 2, "js/tools/bead-cleanup-simulator.js": 1, "js/tools/robot-protocol-compiler.js": 1, "js/tools/thermocycler-builder.js": 1, "js/tools/liquid-class-tuner.js": 1, "js/tools/plate-reader-analyzer.js": 0 };
+  const need = { "js/tools/plate-map-designer.js": 1, "js/tools/bead-cleanup-simulator.js": 1, "js/tools/plate-reader-analyzer.js": 0 };
   for (const [f, n] of Object.entries(need)) assert.ok((read(f).match(/units: \{/g) || []).length >= n, f + " should declare units");
   assert.match(read("js/lib/plate-analysis.js"), /units: \{ totalUl/);
   assert.match(read("js/lib/pipe-payloads.js"), /fromSerialDilution[\s\S]*units: \{ volumeUl/);
@@ -79,8 +73,8 @@ test("smallTransfers counts the transfers under 0.5 uL and ignores zero", () => 
   assert.match(G.smallTransfers([0.3]).text, /^1 transfer is below/);
 });
 
-test("the guardrails are wired into the compiler, liquid handler, dilution and percent-molarity tools", () => {
-  for (const f of ["js/tools/robot-protocol-compiler.js", "js/tools/liquid-handler.js"]) assert.match(read(f), /XK\.guard\.smallTransfers/, f);
+test("the guardrails are wired into the compiler, dilution and percent-molarity tools", () => {
+  for (const f of ["js/tools/robot-protocol-compiler.js"]) assert.match(read(f), /XK\.guard\.smallTransfers/, f);
   assert.match(read("js/lib/panel-dilution.js"), /XK\.guard\.pipetteVolume/);
   assert.match(read("js/lib/panel-dilution.js"), /XK\.guard\.stockVsTarget/);
   assert.match(read("js/tools/percent-molarity.js"), /XK\.guard\.stockVsTarget/);

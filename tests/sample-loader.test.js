@@ -62,7 +62,7 @@ test("every tool that mounts the bar supplies load, clear and a tip, and no old 
     }
     if (hits.length) assert.ok(!/"Load (Demo (Data|Matrix)|sample data|example data)"/.test(src), f + " still has its own sample button");
   }
-  for (const id of ["stdcurve", "enzyme-kinetics", "qpcr-plate", "gel-densitometry", "roc-auc", "survival-analysis", "stat-test", "doseresponse", "plate-reader-analyzer", "plate-reader-parser", "de-analysis", "heatmap", "pca"]) {
+  for (const id of ["stdcurve", "enzyme-kinetics", "qpcr-plate", "gel-densitometry", "roc-auc", "survival-analysis", "stat-test", "doseresponse", "plate-reader-analyzer", "de-analysis", "heatmap", "pca"]) {
     assert.ok(ids.includes(id), id + " mounts the sample bar");
   }
 });

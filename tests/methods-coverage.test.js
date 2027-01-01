@@ -5,7 +5,7 @@ globalThis.XK = globalThis.XK || {};
 const M = require("../js/lib/methods-cite.js");
 
 // Tools that carry a Copy Methods button, with the one that was added in each release kept in the list.
-const TOOLS = ["qpcr", "qpcr-plate", "doseresponse", "fcs-viewer", "protein-wb", "gel-densitometry", "blot-composer", "cloning-sim", "gibson", "ligation",
+const TOOLS = ["qpcr", "qpcr-plate", "doseresponse", "fcs-viewer", "protein-wb", "gel-densitometry", "blot-composer", "cloning-sim", "ligation",
   "pcr-mix", "restriction", "flow-cytometry-mfi", "flow-panel", "stdcurve", "enzyme-kinetics", "plate-reader-analyzer"];
 
 test("every listed tool offers Copy Methods and cites only known references", () => {
@@ -26,7 +26,7 @@ test("a built paragraph numbers its references and ends with the software line",
 });
 
 test("Methods text names facts Xook cannot know in square brackets", () => {
-  for (const id of ["protein-wb", "ligation", "pcr-mix", "restriction", "gibson", "stdcurve", "flow-panel"]) {
+  for (const id of ["protein-wb", "ligation", "pcr-mix", "restriction", "stdcurve", "flow-panel"]) {
     const src = fs.readFileSync(__dirname + "/../js/tools/" + id + ".js", "utf8");
     assert.ok(/\[[a-z][^\]]{4,}\]/.test(src.slice(src.indexOf("methodsCite.build"))), id);
   }

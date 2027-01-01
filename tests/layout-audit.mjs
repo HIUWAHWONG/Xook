@@ -323,7 +323,7 @@ export async function runAudit({ chromium, executablePath, pages, only, log = ()
       const p = await ctx.newPage();
       if (!pages) {
         await p.goto(`${base}/index.html`, { waitUntil: "networkidle" });
-        pages = await p.evaluate(() => (globalThis.XK.toolManifest || []).map((t) => t.id));
+        pages = await p.evaluate(() => (globalThis.XK.toolManifest || []).filter((t) => !t.host).map((t) => t.id));
       }
       const list = only && only.length ? pages.filter((id) => only.includes(id)) : pages;
       for (const id of list) {

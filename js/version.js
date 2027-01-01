@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.63.0";
+  root.XK.version = "7.64.0";
   root.XK.updates = [
+    {
+      "version": "7.64.0",
+      "date": "",
+      "title": "FCS flow cytometry analyzer",
+      "text": "A shorter tool list: Panel & Spillover and MFI now live only in the , loading and densitometry only in the Western Blot & Gel Suite, and…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.63.0",
       "date": "",
@@ -53,14 +60,7 @@
       "title": "FCS flow cytometry analyzer",
       "text": "is now one single-screen workbench: gates and samples on the left, the plot with its file bar in the centre, quick actions and a live…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.56.0",
-      "date": "2026-12-31",
-      "title": "FCS flow cytometry analyzer",
-      "text": "has a Figure Composer modal: a gating sequence for one sample or a comparison grid of one gate across samples grouped by condition, with…",
-      "href": "#/fcs-viewer"
     }
   ];
-  root.XK.recentTools = ["fcs-viewer"];
+  root.XK.recentTools = ["fcs-viewer","wb-gel-workbench","assay-plate-workbench"];
 })(typeof globalThis !== "undefined" ? globalThis : this);

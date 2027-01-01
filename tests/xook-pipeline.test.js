@@ -67,8 +67,8 @@ test("Continue in Workbench opens the suite, with the tool's own export when it 
   assert.strictEqual(P.continueInWorkbench("ligation"), "plasmid-editor");
   assert.strictEqual(location.hash, "#/plasmid-editor");
   assert.strictEqual(P.continueInWorkbench("molarity"), "", "not in a suite");
-  P.registerExporter("gibson", () => ({ kind: "plasmid-construct", seq: "ATGC", circular: true, features: [] }));
-  assert.strictEqual(P.continueInWorkbench("gibson"), "plasmid-editor");
+  P.registerExporter("restriction", () => ({ kind: "plasmid-construct", seq: "ATGC", circular: true, features: [] }));
+  assert.strictEqual(P.continueInWorkbench("restriction"), "plasmid-editor");
   assert.strictEqual(XK.consumePipe("plasmid-editor").payload.kind, "plasmid-construct");
 });
 

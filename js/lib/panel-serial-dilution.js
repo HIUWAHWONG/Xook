@@ -81,9 +81,7 @@
             formula: "Transfer = " + U.fmt(vol.base() * 1e3, 4) + " mL / " + U.fmt(fac()) + " = "
               + U.fmt(rows[0].transfer * 1e6, 4) + " uL; tube n = " + U.fmt(stock.value()) + " " + unit + " / "
               + U.fmt(fac()) + "^n; last tube = " + U.fmt(rows[rows.length - 1].conc) + " " + unit,
-            // The same series, pipetted on a plate: opens the liquid handler with it filled in (up to 12 steps, one row).
-            note: h("span", { class: "wb-note-row" }, [csvBtn, n <= 12 ? XK.pipeSendRow([{ target: "liquid-handler", label: "Liquid handler simulator", build: () => XK.pipeData.fromSerialDilution({
-              stock: stock.value(), unit: stock.unit(), factor: fac(), steps: n, volumeUl: vol.base() * 1e6 }) }]) : null]),
+                        note: h("span", { class: "wb-note-row" }, [csvBtn]),
             extra: XK.guard.dilutionExtras({ takeUl: rows[0].transfer * 1e6, totalUl: vol.base() * 1e6, what: "from the previous tube", open: planOpen, onToggle: (o) => { planOpen = o; run(); } }),
             alerts: [
               fac() > 100 ? "A " + U.fmt(fac()) + "-fold step carries the pipetting error of one small transfer into every later tube. Use two smaller steps." : null].filter(Boolean),

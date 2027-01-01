@@ -79,7 +79,7 @@ function buildWith(locales) {
 const PARTIAL = {
   code: "xx", name: "Test", htmlLang: "xx",
   strings: { "home.title": "XX home", "tool.title": "{title} XX", "tool.about": "XX {title}" },
-  tools: { gibson: { title: "XX oligo" } },
+  tools: { dimer: { title: "XX oligo" } },
 };
 
 test("a second language gets a complete set of pages, and the first keeps its own paths", () => {
@@ -132,7 +132,7 @@ test("a page in a language directory still reaches the assets at the root", () =
 
 test("what a language has not translated falls back to English rather than going blank", () => {
   const dir = buildWith([PARTIAL]);
-  const html = fs.readFileSync(path.join(dir, "xx", "gibson-calculator.html"), "utf8");
+  const html = fs.readFileSync(path.join(dir, "xx", "dimer-calculator.html"), "utf8");
   assert.match(html, /<title>XX oligo XX<\/title>/, "the translated title and tool name should both be used");
   assert.match(html, /<h2>More cloning &amp; sequences tools<\/h2>/, "an untranslated string should fall back to English");
   assert.ok(!html.includes("{title}") && !html.includes("{category}"), "a placeholder reached the page");

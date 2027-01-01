@@ -9,7 +9,7 @@ const root = path.join(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 const seo = JSON.parse(read("seo/tools.json"));
 const manifest = read("js/tools-manifest.js");
-const toolIds = [...manifest.matchAll(/"id": "([^"]+)"/g)].map((m) => m[1]);
+const toolIds = [...manifest.matchAll(/"id": "([^"]+)",\n(?!\s*"host")/g)].map((m) => m[1]);
 
 test("three walkthroughs, each with a title, a real paragraph and a Try this workflow link", () => {
   assert.strictEqual(O.WALKTHROUGHS.length, 3);
@@ -26,7 +26,7 @@ test("three walkthroughs, each with a title, a real paragraph and a Try this wor
 test("every tool a walkthrough names exists, and the link opens the first of them", () => {
   for (const w of O.WALKTHROUGHS) {
     for (const id of w.tools) assert.ok(toolIds.includes(id), id + " is not a tool");
-    assert.strictEqual(w.href.slice(2).split("?")[0], w.tools[0] === "plate-reader-parser" ? "qpcr-plate" : w.tools[0]);
+    assert.strictEqual(w.href.slice(2).split("?")[0], w.tools[0] === "plate-reader-analyzer" ? "qpcr-plate" : w.tools[0]);
   }
 });
 
@@ -39,7 +39,7 @@ test("the dosing link fills fields the serial dilution tool really has", () => {
 });
 
 test("a ?try=1 link finds a sample button in each tool it targets", () => {
-  for (const id of ["qpcr-plate", "crispr-edit", "de-analysis", "liquid-handler"]) {
+  for (const id of ["qpcr-plate", "crispr-edit", "de-analysis"]) {
     const labels = [...read("js/tools/" + id + ".js").matchAll(/"(Load [^"]+)"/g)].map((m) => m[1]);
     // The shared sample bar (XK.sampleLoader) renders the "Try Sample Data" button for tools that mount it.
     if (/(?:sample: \{|sampleLoader\.bar\(\{)\s*id: "/.test(read("js/tools/" + id + ".js"))) labels.push("Try Sample Data");
@@ -64,7 +64,7 @@ test("every tool page carries a FAQ and a bench guide; walkthrough tools carry a
 });
 
 test("built tool pages render the scenario and FAQ below the interface", () => {
-  for (const id of ["cfu", "solution-dilution", "plate-reader-parser"]) {
+  for (const id of ["cfu", "solution-dilution", "plate-reader-analyzer"]) {
     const html = read(id + "-calculator.html");
     assert.ok(html.includes("A typical bench scenario"), id);
     assert.ok(html.indexOf("A typical bench scenario") > html.indexOf("seo-h1"), id);

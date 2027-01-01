@@ -23,8 +23,6 @@ export const WIDTHS = [375, 768, 1024, 1440];
 export const CHAINS = [
   { name: "Chromatogram viewer to Plasmid Editor", src: "ab1-viewer", go: (p) => p.evaluate(() => XK.sendTo("plasmid-editor", { kind: "plasmid-construct", name: "read1", seq: "ATGCGTACGTTAGCATCGATCGATCGGCTAGCTAGCTAGCTAGCTAGGATCGATCGATCGATGCATGC", circular: false, features: [] }, { id: "ab1-viewer", title: "Chromatogram viewer" })) },
   { name: "Bead cleanup to Robot Compiler", src: "bead-cleanup-simulator", go: (p) => p.getByRole("button", { name: /Send to Robot/ }).first().click() },
-  { name: "Panel & Spillover to Analyze FCS", src: "flow-panel", go: (p) => p.getByRole("button", { name: /Analyze FCS|Full Workbench|Open in/ }).first().click() },
-  { name: "MFI & Stain Index to Analyze FCS", src: "flow-cytometry-mfi", go: (p) => p.getByRole("button", { name: /Full Workbench|Open in|Analyze/ }).first().click() },
 ];
 
 export async function runHandoffAudit({ chromium, executablePath }) {
