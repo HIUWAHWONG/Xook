@@ -25,7 +25,7 @@ test("every static page footer carries the Support Xook on Ko-fi link from the c
     assert.ok(html.includes(`href="${url}"`) && html.includes("Support Xook on Ko-fi"), f);
     assert.match(html, /<a class="support-link" href="[^"]+" target="_blank" rel="noopener noreferrer"/, f);
   }
-  assert.ok(/support-card/.test(read("js/tools/fcs-viewer.js")) && /noopener noreferrer/.test(read("js/tools/fcs-viewer.js")));
+  assert.ok(!/support-card/.test(read("js/tools/fcs-viewer.js")), "no inline banner in the FCS tool");
 });
 
 test("the three new guides carry TechArticle JSON-LD, a quick calculator or tables, references and a sitemap entry", () => {
@@ -73,7 +73,7 @@ test("6.6.0: header pill, home banner, FCS cards and guide callouts all point at
   assert.ok(/class: "support-pill"/.test(app) && /support-banner/.test(app) && /Support Xook on Ko-fi/.test(app));
   assert.ok(/{{SUPPORT_ICON}}/.test(read("scripts/static-template.html")));
   const fcs = read("js/tools/fcs-viewer.js");
-  assert.ok(/support-card/.test(fcs) && fcs.indexOf("exportHolder, supportStrip(false)") > 0);
+  assert.ok(!/supportStrip|support-card/.test(fcs), "the FCS tool carries no inline Ko-fi banner; the global header Support pill stays");
   for (const g of FLOW) {
     const html = read(g + ".html");
     assert.strictEqual((html.match(/class="guide-support"/g) || []).length, 2, g + " mid and end callouts");
