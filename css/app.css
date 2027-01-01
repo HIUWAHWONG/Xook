@@ -2899,11 +2899,7 @@ body:has(.pe-root) .page.tool { max-width: min(1500px, 100%); }
 @media (min-width: 1024px) {
   .fcs-split-l > *, .fcs-split-r > * { flex: none; }
 }
-.fcs-split .result-card { position: static; }
 /* Panel & Spillover workbench: controls left and results right from 900px, one column below; the checklist opens in a dialog. */
-.fcs-split-panel .fig-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.fcs-split-panel .fig-main > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
-.fcs-split-panel .fp-matrix { max-width: 100%; }
 @media (min-width: 900px) {
   .fcs-split { display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 16px; align-items: start; }
   .fcs-split-panel > .fcs-suite-card:first-child { grid-column: 1; grid-row: 1; }
@@ -2912,7 +2908,6 @@ body:has(.pe-root) .page.tool { max-width: min(1500px, 100%); }
   .fcs-split-panel > .fcs-suite-card:last-child { grid-column: 1; grid-row: 3; min-width: 0; }
   .fcs-split-panel .fig-main { grid-column: 2; grid-row: 1 / span 3; position: static; max-height: none; overflow: visible; }
 }
-.fcs-split-panel > .fcs-suite-card:first-child .fig-hint { margin: 0 0 8px; }
 @media (max-width: 480px) { .fcs-analyze > .fcs-wsbar .fcs-tab { padding: 8px 6px; font-size: 11.5px; } .fcs-analyze > .fcs-wsbar { justify-content: space-between; } }
 
 /* ---- Plasmid map maker: split-pane workbench ---- */
@@ -4161,7 +4156,7 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .fcs-striprow { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; min-width: 0; }
 .fcs-stripbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 6px 10px; border-top: 1px solid var(--line, #e5e7eb); background: var(--panel, #fff); border-radius: 0 0 10px 10px; }
 .fcs-stripbar .fcs-compbar { margin: 0; border-radius: 6px; min-height: 30px; }
-.fcs-stripbar .fcs-strip-acts { display: inline-flex; align-items: center; gap: 6px; flex: none; margin: 0; }
+.fcs-stripbar .fcs-strip-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 100%; min-width: 0; max-width: 100%; margin: 0; }
 .fcs-stripbar .btn, .fcs-stripbar .fcs-pop-sum { display: inline-flex; align-items: center; gap: 6px; height: 30px; min-height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 6px; box-sizing: border-box; white-space: nowrap; }
 .fcs-stripbar .fcs-danger { color: var(--err, #b3261e); border-color: var(--err, #b3261e); background: transparent; }
 .fcs-stripbar .fcs-danger:hover { background: color-mix(in srgb, var(--err, #b3261e) 8%, transparent); }
@@ -4240,9 +4235,6 @@ textarea.is-drop { border-color: var(--accent); box-shadow: 0 0 0 3px var(--acce
 .fcs-tbrow .fcs-axis select, .fcs-ws-gate .fcs-axis select { max-width: 220px; width: auto; field-sizing: content; text-overflow: ellipsis; }
 .fcs-tbrow .fcs-axis select:last-child { max-width: none; }
 /* Panel channel mapping: the detector selects use the whole second column. */
-.fcs-split-panel .fcs-suite-card .table-wrap table { width: 100%; }
-.fcs-split-panel .fcs-suite-card .table-wrap td:last-child { padding-right: 0; }
-.fcs-split-panel .fcs-suite-card .table-wrap select { width: 100%; min-width: 0; }
 @media (max-width: 560px) { .fig-actions .btn, .fig-actions button { white-space: normal; line-height: 1.25; } }
 
 /* 7.34.2 plate layout (96-Well Assay step 1, Plate map designer): on desktop the select/assign cards sit left of the plate map and Quick fill + Worklist share the row below it, instead of one tall narrow column. */
@@ -4850,14 +4842,6 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
 
 /* ---- FCS horizontal pipeline: header bar, split stage, cohort card, bottom drawer ---- */
 .fcs-analyze > .fcs-wsbar { display: none; }
-.fcs-hdr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 10px; min-width: 0; }
-.fcs-hdr-title { flex: 1 1 140px; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fcs-modepill { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; border: 1px solid #E5E7EB; border-radius: 999px; background: #F9FAFB; }
-.fcs-modebtn { border: 0; background: none; padding: 6px 16px; min-height: 32px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; color: #475569; }
-.fcs-modebtn.is-on { background: #fff; color: #1D4ED8; box-shadow: 0 0 0 1px #BFDBFE; }
-.fcs-hdr-trigs { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; min-width: 0; flex: 1 1 auto; }
-.fcs-trig { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.fcs-trig.is-on, .fcs-selbtn.is-on { background: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8; }
 .fcs-mobile-banner { display: none; margin: 0 0 10px; padding: 8px 12px; border: 1px solid #E5E7EB; border-radius: 10px; background: #F8FAFC; color: #475569; font-size: 13px; }
 .fcs-cond-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
 .fcs-tube.is-sel { box-shadow: 0 0 0 2px #2563EB; }
@@ -4865,10 +4849,6 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
 .fcs-crumb-add { display: inline-flex; align-items: center; gap: 4px; border-style: dashed; }
 .fcs-demos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .fcs-demos > .btn, .fcs-demos > .btn:last-child:nth-child(odd) { grid-column: auto; min-height: 36px; }
-.fcs-wrap .fig-main { container: fcsmain / inline-size; }
-.fcs-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; min-width: 0; }
-.fcs-split.is-solo { grid-template-columns: minmax(0, 1fr); }
-.fcs-split-l { min-width: 0; }
 .fcs-cohort { min-width: 0; padding: 10px 12px; }
 .fcs-cohort-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 8px; min-width: 0; }
 .fcs-cohort-sub { font-size: 12px; color: #64748B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -4884,28 +4864,11 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
 .fcs-tile-bar { display: block; height: 4px; border-radius: 999px; background: #E5E7EB; overflow: hidden; }
 .fcs-tile-bar > i { display: block; height: 100%; background: #2563EB; }
 .fcs-marquee { position: absolute; border: 1px solid #2563EB; background: rgba(37, 99, 235, 0.12); pointer-events: none; z-index: 3; }
-.fcs-cluster-mode .fcs-cohort { display: none; }
-.fcs-drawer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; flex-direction: column; background: #fff; border-top: 1px solid #E5E7EB; box-sizing: border-box; }
-.fcs-drawer[hidden] { display: none; }
-.fcs-drawer-grip { height: 10px; cursor: ns-resize; touch-action: none; flex-shrink: 0; position: relative; }
-.fcs-drawer-grip::after { content: ""; position: absolute; left: 50%; top: 3px; width: 36px; height: 3px; margin-left: -18px; border-radius: 999px; background: #CBD5E1; }
-.fcs-drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 0 12px 6px; }
-.fcs-drawer-body { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 12px; }
-.fcs-drawer-body > .fcs-stats { border: 0; padding: 0; }
 /* Side by side (58 / 42) once the stage is wide enough; otherwise the cohort card sits under the plot. */
-@container fcsmain (min-width: 760px) { .fcs-split:not(.is-solo) { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); } }
 @media (max-width: 899px) { .fcs-hdr-trigs { justify-content: flex-start; } }
 @media (pointer: coarse) {
   .fcs-wrap .btn, .fcs-tube, .fcs-modebtn, .fcs-tile { min-height: 42px; }
   .fcs-wrap .fcs-crumb { min-height: 42px; }
-}
-/* Mobile (below 768px): read-only viewer. Gate drawing, compensation and high-dimensional panels are hidden. */
-@media (max-width: 767px) {
-  .fcs-mobile-banner { display: block; }
-  .fcs-hdr-trigs, .fcs-modepill, .fcs-plotbar, .fcs-toolbar, .fcs-stripbar, .fcs-ovrbar, .fcs-thrbar,
-  .fcs-leftpanel > :not(.fcs-preview), .fcs-wrap .fcs-tube-role, .fcs-wrap .fcs-tube-del, .fcs-wrap .fcs-tube-ov, .fcs-crumbs .fcs-crumb-add { display: none; }
-  .fcs-split { grid-template-columns: minmax(0, 1fr); }
-  .fcs-demos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .fcs-pv-stats { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); }
 
@@ -4943,3 +4906,74 @@ textarea.tk-ta.seq-compact { height: 76px; min-height: 0; max-height: 76px; over
 .fcs-modal-side > .fcs-pane { display: block; }
 body.fcs-modal-open { overflow: hidden; }
 @media (max-width: 899px) { .fcs-modal-body { grid-template-columns: minmax(0, 1fr); overflow-y: auto; } .fcs-modal-side, .fcs-modal-main { overflow: visible; } }
+
+/* ---- FCS single-screen workbench: three columns, muted empty skeleton, centered modals ---- */
+.fcs-wrap.fcs-3col { display: grid; grid-template-columns: clamp(200px, 18vw, 240px) minmax(0, 1fr) clamp(230px, 21vw, 280px); gap: 12px; align-items: start; min-width: 0; }
+.fcs-col { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.fcs-col-l, .fcs-col-r { position: sticky; top: 12px; max-height: calc(100vh - 24px); }
+.fcs-side { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; flex: 0 1 auto; }
+.fcs-side-head { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 12px; border: 0; border-bottom: 1px solid #E5E7EB; background: none; font: inherit; cursor: pointer; text-align: left; min-height: 36px; }
+.fcs-side.is-collapsed .fcs-side-body { display: none; }
+.fcs-side.is-collapsed .fcs-side-head { border-bottom: 0; }
+.fcs-side-body { padding: 8px; overflow-y: auto; min-height: 0; max-height: calc(50vh - 60px); }
+.fcs-side-body > .card { border: 0; padding: 0; box-shadow: none; background: none; }
+.fcs-side-body > .card > h3 { display: none; }
+.fcs-more-btn { width: 100%; margin-top: 8px; min-height: 34px; }
+.fcs-quickactions { display: flex; flex-direction: column; gap: 6px; }
+.fcs-quickactions .fcs-qa { width: 100%; justify-content: flex-start; text-align: left; min-height: 34px; }
+.fcs-samples-list { display: flex; flex-direction: column; gap: 2px; }
+.fcs-srow { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; text-align: left; cursor: pointer; min-width: 0; }
+.fcs-srow:hover { background: #F8FAFC; }
+.fcs-srow.is-active { background: #EFF6FF; }
+.fcs-srow-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fcs-srow-pct { font-variant-numeric: tabular-nums; color: #64748B; flex-shrink: 0; }
+.fcs-cohort-grid { grid-template-columns: minmax(0, 1fr); max-height: none; overflow: visible; }
+.fcs-tile-cv { max-height: 110px; object-fit: contain; }
+.fcs-bartoggle { margin-left: auto; flex-shrink: 0; min-width: 32px; }
+.fcs-stripwrap.is-folded .fcs-strip, .fcs-stripwrap.is-folded .fcs-stripbar { display: none; }
+.fcs-stripwrap.is-folded .fcs-bartoggle svg { transform: rotate(-90deg); }
+.fcs-stripbar .fcs-demosel { flex: 1 1 130px; width: auto; min-width: 0; max-width: 100%; height: 30px; min-height: 30px; padding: 0 8px; font-size: 12.5px; box-sizing: border-box; }
+.fcs-stripbar { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.fcs-stripbar .fcs-compbar { flex: 1 1 100%; }
+.fcs-col-c > .fcs-preview { display: none; }
+/* Empty skeleton: side columns and the file/plot toolbars are muted until files are loaded. */
+.fcs-is-empty .fcs-col-l, .fcs-is-empty .fcs-col-r, .fcs-is-empty .fcs-stripbar, .fcs-is-empty .fcs-strip, .fcs-is-empty .fcs-plotbar, .fcs-is-empty .fcs-toolbar { opacity: 0.45; pointer-events: none; filter: grayscale(1); }
+.fcs-is-empty .fcs-stripbar .fcs-demosel, .fcs-is-empty .fcs-stripbar .fcs-add { pointer-events: auto; opacity: 1; filter: none; }
+.fcs-is-empty .fcs-stripbar { opacity: 1; filter: none; pointer-events: auto; }
+.fcs-is-empty .fcs-stripbar .fcs-compbar, .fcs-is-empty .fcs-stripbar .fcs-clearbtn, .fcs-is-empty .fcs-stripbar .fcs-mergebtn { opacity: 0.45; pointer-events: none; }
+.fcs-empty .file-dropzone { max-width: none; min-height: 320px; margin: 0; display: flex; flex-direction: column; justify-content: center; }
+/* Modals: one centered dialog for every secondary panel. */
+.fcs-modal { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, 0.4); box-sizing: border-box; }
+.fcs-modal[hidden] { display: none; }
+.fcs-modal-card.is-wide { width: min(960px, 100%); height: min(860px, 100%); }
+.fcs-modal-card.is-compact { width: min(540px, 100%); max-height: 100%; }
+.fcs-modal-card.is-compact .fcs-modal-body { display: block; overflow-y: auto; }
+.fcs-modal-side.is-empty { display: none; }
+.fcs-modal-body { grid-template-columns: 280px minmax(0, 1fr); }
+.fcs-modal-body:has(.fcs-modal-side.is-empty) { grid-template-columns: minmax(0, 1fr); }
+.fcs-modal .fcs-pop-panel { position: static; display: block; width: auto; max-height: none; border: 0; box-shadow: none; padding: 0; }
+.fcs-modal-stage { min-height: 0; }
+@media (max-width: 1023px) {
+  .fcs-wrap.fcs-3col { grid-template-columns: minmax(0, 1fr); }
+  .fcs-col-c { order: 1; } .fcs-col-l { order: 2; } .fcs-col-r { order: 3; }
+  .fcs-col-l, .fcs-col-r { position: static; max-height: none; }
+  .fcs-wrap .btn, .fcs-srow, .fcs-side-head { min-height: 40px; }
+}
+@media (max-width: 899px) { .fcs-modal-card.is-wide .fcs-modal-body { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  .fcs-mobile-banner { display: block; }
+  .fcs-col-r, .fcs-side-gates, .fcs-plotbar, .fcs-toolbar, .fcs-stripbar, .fcs-ovrbar, .fcs-thrbar, .fcs-wrap .fcs-tube-role, .fcs-wrap .fcs-tube-del, .fcs-wrap .fcs-tube-ov, .fcs-crumbs .fcs-crumb-add { display: none; }
+  .fcs-col-c > .fcs-preview { display: block; }
+  .fcs-col-l { order: 0; }
+  .fcs-side-samples.is-collapsed .fcs-side-body { display: block; }
+}
+
+/* FCS workbench: narrow-desktop fit. Side columns shrink and every centre-column toolbar row wraps instead of clipping. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .fcs-wrap.fcs-3col { grid-template-columns: 190px minmax(0, 1fr) 210px; gap: 10px; }
+}
+.fcs-col-c > *, .fcs-col-c .fcs-plotbar, .fcs-col-c .fcs-toolbar, .fcs-col-c .fcs-crumbs, .fcs-col-c .fcs-tbrow { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.fcs-col-c .fcs-plotbar, .fcs-col-c .fcs-toolbar, .fcs-col-c .fcs-crumbs, .fcs-col-c .fcs-tbrow { flex-wrap: wrap; }
+.fcs-col-c .fcs-gatebar { flex: 1 1 100%; min-width: 0; max-width: 100%; flex-wrap: wrap; overflow: visible; }
+.fcs-col-c .fcs-gatebar .fcs-crumbs { flex: 1 1 100%; min-width: 0; }
+.fcs-col-c .fcs-plotbar > * { min-width: 0; max-width: 100%; }

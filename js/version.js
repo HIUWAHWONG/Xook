@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.56.0";
+  root.XK.version = "7.57.0";
   root.XK.updates = [
+    {
+      "version": "7.57.0",
+      "date": "2027-01-01",
+      "title": "FCS flow cytometry analyzer",
+      "text": "is now one single-screen workbench: gates and samples on the left, the plot with its file bar in the centre, quick actions and a live…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.56.0",
       "date": "2026-12-31",
@@ -53,13 +60,6 @@
       "title": "FCS flow cytometry analyzer",
       "text": "now runs UMAP, SOM, community detection and projection in a background worker with a compact progress pill (task, percent, elapsed time…",
       "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.49.0",
-      "date": "2026-12-31",
-      "title": "Standard curve",
-      "text": ", qPCR plate analyzer, FCS flow analyzer, Enzyme kinetics, Dose-response and the other analysis and parser tools now share one &ldquo;Try…",
-      "href": "#/stdcurve"
     }
   ];
   root.XK.recentTools = ["fcs-viewer"];
