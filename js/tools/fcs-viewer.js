@@ -38,7 +38,7 @@
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Flow & Single-Cell",
-    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "taskqueue", "fcsexplorer", "fcscompare", "fcsstats", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
+    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "taskqueue", "fcsexplorer", "fcscompare", "fcsstats", "fcsstyle", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
@@ -49,7 +49,7 @@
         xName: "", yName: "", mode: "pseudocolor", layout: "overlap", norm: "mode", globalCof: 150,
         kind: {}, cof: {}, comp: false, compSource: "embedded", custom: null, customNote: "",
         mfi: "", tool: "none", draft: null, metric: "pctParent", unit: "",
-        tab: "plot", selGate: null, ptSize: 2, showLabels: true,
+        tab: "plot", selGate: null, ptSize: 2, showLabels: true, style: XK.fcsStyle.clean((() => { try { return JSON.parse(localStorage.getItem("xk.fcs.style")); } catch (e) { return null; } })()), manual: {},
         fit: { mode: "off", chan: "", g1: "", gens: 8, p0Tube: "auto", p0: "", af: "" },
         align: { enabled: false, method: "linear", nq: 101, model: null, key: 0, note: "" },
         negW: {}, overlay: "", overlayPrev: "", magnet: { frac: 20, adapt: false }, marginals: true, derived: [], unmixKey: "", unmix: { enabled: false, method: "ols", af: false, model: null, af_: null }, pick: {}, ssm: null, cl: { sel: new Set(), scope: "active", vcap: 5000, seed: 42, chans: {}, k: 10, cap: 10000, colour: "cluster", marker: "", busy: false, res: null, method: "leiden", resolution: 0.5, traj: { root: 0, off: {}, marks: null } },
@@ -284,7 +284,7 @@
       const ptSlider = F.slider("Point size", { min: 1, max: 4, step: 0.5, value: 2, format: (v) => v + " px", onChange: (v) => { state.ptSize = v; draw(); } });
       const labelsBox = F.checkbox("Show gate labels", true, (e) => { state.showLabels = e.target.checked; draw(); });
       const ySel = sel("", [], () => { state.yName = ySel.value; syncKinds(); redraw(); });
-      const modeSel = sel("pseudocolor", [{ value: "pseudocolor", label: "Pseudocolor" }, { value: "contour", label: "Contour + outliers" }, { value: "filled", label: "Filled density" }, { value: "zebra", label: "Zebra" }, { value: "kde", label: "KDE" }, { value: "hist", label: "Overlaid histogram (all FCS samples)" }, { value: "cdf", label: "Cumulative distribution (CDF)" }, { value: "kinetics", label: "Time kinetics (median vs time)" }], () => { state.mode = modeSel.value; redraw(); });
+      const modeSel = sel("pseudocolor", [{ value: "pseudocolor", label: "Pseudocolor" }, { value: "contour", label: "Contour + outliers" }, { value: "filled", label: "Filled density" }, { value: "zebra", label: "Zebra" }, { value: "mono", label: "Monochrome dot" }, { value: "kde", label: "KDE" }, { value: "hist", label: "Overlaid histogram (all FCS samples)" }, { value: "cdf", label: "Cumulative distribution (CDF)" }, { value: "kinetics", label: "Time kinetics (median vs time)" }], () => { state.mode = modeSel.value; redraw(); });
       const layoutSel = sel("overlap", [{ value: "overlap", label: "Overlapped" }, { value: "stagger", label: "Staggered offset" }], () => { state.layout = layoutSel.value; redraw(); });
       const stagSlider = F.slider("Staggered offset", { min: 0.2, max: 1.2, step: 0.05, value: 0.62, format: (v) => Math.round(v * 100) + "% of peak", onChange: (v) => { state.stagStep = v; draw(); } });
       const layoutField = F.field("Histogram layout", layoutSel);
@@ -319,6 +319,7 @@
         return h("div", { class: "fcs-pillgroup" }, h("span", { class: "fcs-pill-title" }, title), row);
       }
       function syncPills() {
+        if (styleSync) styleSync();
         strip.classList.toggle("is-overlay", state.mode === "hist" || state.mode === "cdf");
         pillBtns.forEach(({ b, mode, layout }) => {
           const on = state.mode === mode && (!layout || state.layout === layout);
@@ -913,8 +914,11 @@
 
       function axisFor(t, col, c) {
         const sp = spec(c);
-        const v = G.axisView(col, sp.kind, sp.cof, c.range);
-        return { sp, f: G.transformFn(sp.kind, sp.cof), lo: v[0], hi: v[1], ticks: G.axisTicks(sp.kind, sp.cof, v[0], v[1]) };
+        let v = G.axisView(col, sp.kind, sp.cof, c.range);
+        const f = G.transformFn(sp.kind, sp.cof), man = state.manual[c.name];
+        // Manual limits are typed in raw data units and mapped through the axis transform.
+        if (man) { const lo = f(man[0]), hi = f(man[1]); if (isFinite(lo) && isFinite(hi) && hi > lo) v = [lo, hi]; }
+        return { sp, f, lo: v[0], hi: v[1], ticks: G.axisTicks(sp.kind, sp.cof, v[0], v[1]) };
       }
       function tickLabel(parent, tk, x, y, anchor, fs) {
         fs = fs || 11;
@@ -929,6 +933,10 @@
       function drawAxes(g, ax, ay, xLabel, yLabel, hist) {
         const X = (v) => M.l + ((v - ax.lo) / (ax.hi - ax.lo)) * PW, Y = (v) => M.t + PH - ((v - ay.lo) / (ay.hi - ay.lo)) * PH;
         g.appendChild(sv("rect", { x: M.l, y: M.t, width: PW, height: PH, fill: "#fff", stroke: "#1a1a1a", "stroke-width": 1 }));
+        if (state.style.grid) {
+          for (const tk of ax.ticks) if (tk.major) g.appendChild(sv("line", { x1: X(tk.pos), x2: X(tk.pos), y1: M.t, y2: M.t + PH, stroke: "#E5E7EB", "stroke-width": 1, class: "fcs-grid" }));
+          if (!hist) for (const tk of ay.ticks) if (tk.major) g.appendChild(sv("line", { x1: M.l, x2: M.l + PW, y1: Y(tk.pos), y2: Y(tk.pos), stroke: "#E5E7EB", "stroke-width": 1, class: "fcs-grid" }));
+        }
         for (const tk of ax.ticks) {
           const x = X(tk.pos);
           g.appendChild(sv("line", { x1: x, x2: x, y1: M.t + PH, y2: M.t + PH + (tk.major ? 6 : 3), stroke: "#1a1a1a", "stroke-width": 1 }));
@@ -939,13 +947,15 @@
           g.appendChild(sv("line", { x1: M.l - (tk.major ? 6 : 3), x2: M.l, y1: y, y2: y, stroke: "#1a1a1a", "stroke-width": 1 }));
           if (tk.major) tickLabel(g, tk, M.l - 9, y + 4, "end");
         }
-        g.appendChild(sv("text", { x: M.l + PW / 2, y: H - 14, "text-anchor": "middle", "font-size": 13, fill: "#111" }, xLabel));
-        g.appendChild(sv("text", { x: 18, y: M.t + PH / 2, "text-anchor": "middle", "font-size": 13, fill: "#111", transform: "rotate(-90 18 " + (M.t + PH / 2) + ")" }, yLabel));
+        if (state.style.axisTitles) {
+          g.appendChild(sv("text", { x: M.l + PW / 2, y: H - 14, "text-anchor": "middle", "font-size": state.style.fs + 1, fill: "#111" }, xLabel));
+          g.appendChild(sv("text", { x: 18, y: M.t + PH / 2, "text-anchor": "middle", "font-size": state.style.fs + 1, fill: "#111", transform: "rotate(-90 18 " + (M.t + PH / 2) + ")" }, yLabel));
+        }
         return { X, Y };
       }
       const KDE_BINS = 80;
       const CMP_COLOURS = ["#4a5f8f", "#c0173a"];
-      const ramp = (t) => "hsl(" + Math.round(240 - 240 * t) + ",85%," + Math.round(52 - 6 * t) + "%)";
+      const ramp = (t) => XK.fcsStyle.colourAt(state.style.palette, t);
 
       const is1D = (m) => m === "hist" || m === "cdf";
       /**
@@ -956,7 +966,7 @@
         const { mode, xs, ys, dens, ax, ay, X, Y, box, pt } = o, rampF = o.ramp || ramp;
         const gx = (px) => (box.l + (px / dens.nx) * box.w).toFixed(1), gy = (py) => (box.t + box.h - (py / dens.ny) * box.h).toFixed(1);
         const ringsD = (rings) => rings.map((r) => r.map((p, k) => (k ? "L" : "M") + gx(p[0]) + "," + gy(p[1])).join("") + "Z").join("");
-        const LV = G.CONTOUR_LEVELS;
+        const LV = mode === "contour" ? XK.fcsStyle.contourLevels(state.style.step) : G.CONTOUR_LEVELS, n0 = g.childNodes.length;
         const binOf = (a, b) => [Math.min(dens.nx - 1, Math.floor(((a - ax.lo) / (ax.hi - ax.lo)) * dens.nx)), Math.min(dens.ny - 1, Math.floor(((b - ay.lo) / (ay.hi - ay.lo)) * dens.ny))];
         const outliers = () => {
           // Events whose local density is below the lowest (5% of peak) contour.
@@ -1001,6 +1011,11 @@
           });
           g.appendChild(cg);
           outliers();
+        } else if (mode === "mono") {
+          // Monochrome dots: every event in one dark colour, for greyscale print and colour-vision safety.
+          const d = [];
+          for (let k = 0; k < xs.length; k++) d.push("M" + X(xs[k]).toFixed(1) + " " + Y(ys[k]).toFixed(1) + "h0");
+          g.appendChild(sv("path", { d: d.join(""), fill: "none", stroke: "#1F2937", "stroke-width": pt, "stroke-linecap": "round", class: "fcs-mono" }));
         } else {
           const CLASSES = 22, paths = Array.from({ length: CLASSES }, () => []);
           for (let k = 0; k < xs.length; k++) {
@@ -1012,6 +1027,7 @@
           paths.forEach((p, c) => { if (p.length) dots.appendChild(sv("path", { d: p.join(""), stroke: rampF(c / (CLASSES - 1)) })); });
           g.appendChild(dots);
         }
+        if (state.style.opacity < 1) for (let k = n0; k < g.childNodes.length; k++) g.childNodes[k].setAttribute("opacity", String(state.style.opacity));
       }
       const plotCache = new Map();
       let rasterArgs = null;
@@ -1035,13 +1051,13 @@
        */
       function paintRaster(g, hit, o) {
         const dpr = Math.min(2, window.devicePixelRatio || 1), CLASSES = 22;
-        const key = [o.mode, o.pt, PW, PH, dpr, o.X(o.ax.lo), o.X(o.ax.hi)].join("|");
+        const key = [o.mode, o.pt, PW, PH, dpr, o.X(o.ax.lo), o.X(o.ax.hi), state.style.palette, state.style.opacity].join("|");
         let url = hit.raster.get(key);
         if (!url) {
           const cv = document.createElement("canvas");
           cv.width = Math.round(PW * dpr); cv.height = Math.round(PH * dpr);
           const cx = cv.getContext("2d");
-          cx.scale(dpr, dpr);
+          cx.scale(dpr, dpr); cx.globalAlpha = state.style.opacity;
           const dens = o.dens, r = Math.max(0.5, o.pt / 2), cls = Array.from({ length: CLASSES }, () => []);
           for (let k = 0; k < o.xs.length; k++) {
             const bx = Math.min(dens.nx - 1, Math.floor(((o.xs[k] - o.ax.lo) / (o.ax.hi - o.ax.lo)) * dens.nx)), by = Math.min(dens.ny - 1, Math.floor(((o.ys[k] - o.ay.lo) / (o.ay.hi - o.ay.lo)) * dens.ny));
@@ -1049,7 +1065,7 @@
           }
           cls.forEach((list, c) => {
             if (!list.length) return;
-            cx.fillStyle = ramp(c / (CLASSES - 1));
+            cx.fillStyle = o.mode === "mono" ? "#1F2937" : ramp(c / (CLASSES - 1));
             cx.beginPath();
             for (const k of list) { const px = o.X(o.xs[k]) - M.l, py = o.Y(o.ys[k]) - M.t; cx.moveTo(px + r, py); cx.arc(px, py, r, 0, 6.2832); }
             cx.fill();
@@ -1401,7 +1417,7 @@
         selectGate(q.id);
       }
       function lab(layer, text, x, y, colour, q, anchor) {
-        const t = sv("text", { x, y, "text-anchor": anchor || "start", "font-size": 11, fill: colour || "#111", "font-weight": 600, style: "font-variant-numeric: tabular-nums; cursor: pointer", "data-gate": q.id }, text);
+        const t = sv("text", { x, y, "text-anchor": anchor || "start", "font-size": state.style.fs - 1, fill: colour || "#111", "font-weight": 600, style: "font-variant-numeric: tabular-nums; cursor: pointer", "data-gate": q.id }, text);
         t.addEventListener("pointerdown", (e) => gateDown(e, q));
         layer.appendChild(t);
       }
@@ -1605,7 +1621,8 @@
           if (!gateShown(q, cx, cy)) continue;
           const m = masks.get(q.id);
           const pct = m && m.parentCount ? (m.count / m.parentCount) * 100 : NaN;
-          const label = q.name + " \u00b7 " + (isFinite(pct) ? pct.toFixed(1) : "n/a") + "%";
+          const pctTxt1 = (isFinite(pct) ? pct.toFixed(1) : "n/a") + "%";
+          const label = state.showLabels && state.style.parent ? q.name + " \u00b7 " + pctTxt1 : state.showLabels ? q.name : state.style.parent ? pctTxt1 : "";
           if (q.thr) { drawThreshold(layer, q, t, m, pct); continue; }
           const col = q.color || "#111111";
           const st = { stroke: col, "stroke-width": 1.5, fill: col, "fill-opacity": 0.05, "data-gate": q.id, style: "cursor:" + (state.selGate === q.id ? "move" : "pointer") + ";" + HALO };
@@ -1623,7 +1640,7 @@
           if (!shape) continue;
           shape.addEventListener("pointerdown", (e) => gateDown(e, q));
           layer.appendChild(shape);
-          if (state.showLabels) lab(layer, label, lx, ly, col, q);
+          if (label) lab(layer, label, lx, ly, col, q);
         }
         // Quadrants placed by one click share one cross; draw each cross once, then its four labels.
         const crosses = new Map();
@@ -1640,7 +1657,7 @@
             layer.appendChild(hit);
           });
         });
-        if (state.showLabels) for (const o of quads) {
+        if (state.style.quad) for (const o of quads) {
           const n = o.q.quad.q, left = n === 1 || n === 4, top = n === 1 || n === 2;
           lab(layer, o.label, left ? M.l + 6 : M.l + PW - 6, top ? M.t + 16 : M.t + PH - 8, o.col, o.q, left ? "start" : "end");
         }
@@ -4310,7 +4327,7 @@
       // (plot and gates share the Gate & Plot workspace).
       const WS = [["gate", "Analyze & Gate", "plot"], ["qc", "QC & Compensation", "comp"], ["models", "Models & High-Dim", "fit"], ["studio", "Figure Studio", "studio"]];
       const WS_OF = { plot: "gate", gates: "gate", comp: "qc", fit: "models", cluster: "models", studio: "studio" };
-      let shellSync = null, cohortSync = null, bstSync = null;
+      let shellSync = null, cohortSync = null, bstSync = null, styleSync = null;
       const tabBar = h("div", { class: "fcs-tabs fcs-wsbar fcs-loaded-only", role: "tablist", "aria-label": "Workspace" });
       const tabBtns = {};
       // Three models behind one switcher: the two fits drive state.fit.mode, High-Dim is the SOM + UMAP view.
@@ -4666,9 +4683,69 @@
       const sparkBox = F.checkbox("All-channel spark strip", false, (e) => { sparkHost.open = e.target.checked; });
       sparkBox.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"));
       sparkHost.addEventListener("toggle", () => { sparkBox.querySelectorAll("input").forEach((i) => { i.checked = sparkHost.open; }); });
+      // ---------- Plot Style & Axis Editor: one popover for look, annotations and per-channel scales ----------
+      const styleMenu = (() => {
+        const S = state.style;
+        const apply = () => { try { localStorage.setItem("xk.fcs.style", JSON.stringify(state.style)); } catch (e) { /* storage unavailable */ } redraw(); };
+        const typeSel = sel("pseudocolor", [{ value: "pseudocolor", label: "Pseudocolor Density" }, { value: "contour", label: "Smooth Contour" }, { value: "zebra", label: "Zebra" }, { value: "mono", label: "Monochrome Dot" }], () => { state.mode = typeSel.value; modeSel.value = state.mode; redraw(); });
+        const stepSel = sel(String(S.step), [{ value: "5", label: "Every 5% of peak" }, { value: "10", label: "Every 10% of peak" }, { value: "15", label: "Every 15% of peak" }], () => { S.step = Number(stepSel.value); apply(); });
+        const stepField = F.field("Contour levels", stepSel);
+        const palSel = sel(S.palette, Object.keys(XK.fcsStyle.PALETTES).map((k) => ({ value: k, label: XK.fcsStyle.PALETTES[k].label })), () => { S.palette = palSel.value; apply(); });
+        const opSl = F.slider("Opacity", { min: 0.2, max: 1, step: 0.05, value: S.opacity, format: (v) => Math.round(v * 100) + "%", onChange: (v) => { S.opacity = v; apply(); } });
+        const fsSl = F.slider("Annotation font size", { min: 10, max: 16, step: 1, value: S.fs, format: (v) => v + " px", onChange: (v) => { S.fs = v; apply(); } });
+        const chk = (label, key) => F.checkbox(label, S[key], (e) => { S[key] = e.target.checked; apply(); });
+        const gridBox = chk("Background grid", "grid"), parBox = chk("% of Parent on gates", "parent"), quadBox = chk("Quadrant statistics", "quad"), titleBox = chk("Axis titles", "axisTitles");
+        // Per-channel scale editor.
+        const chSel = sel("", [], () => fillAxis());
+        const kSel = sel("asinh", [{ value: "linear", label: "Linear" }, { value: "log10", label: "Log" }, { value: "biex", label: "Biexponential" }, { value: "asinh", label: "asinh" }], () => {});
+        const cofIn = numIn("", "auto", () => {}), minIn = numIn("", "auto", () => {}), maxIn = numIn("", "auto", () => {});
+        const cofField = F.field("Cofactor / negative width", cofIn);
+        function chan() { return chanOf(chSel.value); }
+        function fillAxis() {
+          const c = chan(); if (!c) return;
+          kSel.value = kindOf(c); cofIn.value = kSel.value === "biex" ? String(+negWOf(c).toFixed(2)) : (state.cof[c.name] > 0 ? String(state.cof[c.name]) : "");
+          const m = state.manual[c.name]; minIn.value = m ? String(m[0]) : ""; maxIn.value = m ? String(m[1]) : "";
+        }
+        function put(c, kind, v) {
+          state.kind[c.name] = kind;
+          if (kind === "biex") { if (v > 0) state.negW[c.name] = Math.max(0.05, Math.min(2, v)); } else if (kind === "asinh" && v > 0) state.cof[c.name] = v;
+        }
+        const applyBtn = btn("Apply", () => {
+          const c = chan(); if (!c) return;
+          put(c, kSel.value, Number(cofIn.value));
+          const r = XK.fcsStyle.manualRange(minIn.value, maxIn.value);
+          if (r) state.manual[c.name] = r; else delete state.manual[c.name];
+          syncKinds(); redraw(true);
+        }, "btn-primary", "Apply this channel's scale and limits");
+        const allBtn = btn("Apply Scale to All Samples", () => {
+          // Scales are stored per channel, so every sample already shares them. This also copies the scale to all fluorescence channels.
+          const c = chan(); if (!c) return;
+          put(c, kSel.value, Number(cofIn.value));
+          const t = activeTube(); if (!t) return;
+          t.ds.channels.forEach((q) => { if (q.isTime || q === c || /^(FSC|SSC)/i.test(q.name)) return; put(q, kSel.value, Number(cofIn.value)); });
+          syncKinds(); redraw(true);
+        }, "", "Copy this scale to every fluorescence channel (all samples already share per-channel scales)");
+        const resetBtn = btn("Reset", () => { const c = chan(); if (!c) return; delete state.kind[c.name]; delete state.cof[c.name]; delete state.negW[c.name]; delete state.manual[c.name]; negAuto.clear(); fillAxis(); syncKinds(); redraw(true); }, "", "Back to the automatic scale for this channel");
+        styleSync = () => { typeSel.value = ["pseudocolor", "contour", "zebra", "mono"].indexOf(state.mode) >= 0 ? state.mode : ""; stepField.hidden = state.mode !== "contour"; };
+        const d = popover("Plot Style", "fcs-stylemenu",
+          h("h4", { class: "fcs-pop-h" }, "Plot"),
+          h("div", { class: "fcs-opts1" }, F.field("Plot type", typeSel), stepField, F.field("Colour palette", palSel), ptSlider.el, opSl.el, gridBox),
+          h("h4", { class: "fcs-pop-h" }, "Annotations"),
+          h("div", { class: "fcs-opts1" }, labelsBox, parBox, quadBox, titleBox, fsSl.el),
+          h("h4", { class: "fcs-pop-h" }, "Axis editor"),
+          h("div", { class: "fcs-opts1" }, F.field("Channel", chSel), F.field("Scale", kSel), cofField, h("div", { class: "fcs-opts2" }, F.field("Min (raw)", minIn), F.field("Max (raw)", maxIn)),
+            h("div", { class: "fcs-style-acts" }, applyBtn, allBtn, resetBtn)));
+        d.addEventListener("toggle", () => {
+          if (!d.open) return;
+          const t = activeTube(); if (!t) return;
+          const opts = t.ds.channels.filter((c) => !c.isTime).map((c) => ({ value: c.name, label: c.label && c.label !== c.name ? c.name + " (" + c.label + ")" : c.name }));
+          setOptions(chSel, opts, state.xName); fillAxis(); styleSync();
+        });
+        return d;
+      })();
       const axesMenu = popover("Axes & Display", "fcs-axesmenu",
         h("div", { class: "fcs-opts2" }, F.field("X cofactor", xCof), F.field("Y cofactor", yCof)),
-        h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), layoutField, stagSlider.el, cmpField, ptSlider.el, labelsBox, marginBox, bgQuick, sparkBox));
+        h("div", { class: "fcs-opts1" }, F.field("Global asinh cofactor", gCof), F.field("Histogram normalisation", normSel), layoutField, stagSlider.el, cmpField, marginBox, bgQuick, sparkBox));
 
       // ---------- workspace session (.xook.json) ----------
       /** Everything needed to resume an analysis except the events: roles, gates, axes, matrices, unmixing, formulas, Figure Studio. */
@@ -4871,7 +4948,7 @@
       const viewBar = h("div", { class: "fcs-viewbar", role: "toolbar", "aria-label": "Plot view tools" },
         h("div", { class: "fcs-vgroup", role: "group", "aria-label": "View type" }, styleGrp), vsep(),
         h("div", { class: "fcs-vgroup", role: "group", "aria-label": "View enhancements" }, marginBtn), vsep(),
-        h("div", { class: "fcs-vgroup fcs-vgroup-r", role: "group", "aria-label": "History and view" }, undoBtn, redoBtn, resetMenu, axesMenu, hintTip));
+        h("div", { class: "fcs-vgroup fcs-vgroup-r", role: "group", "aria-label": "History and view" }, undoBtn, redoBtn, resetMenu, axesMenu, styleMenu, hintTip));
       const plotHead = h("div", { class: "fcs-plotbar fcs-loaded-only" }, gateBar, viewBar);
       // Pin Plot: off by default so the plot scrolls with the page; on keeps it docked while the tables below scroll.
       const plotStick = h("div", { class: "fcs-sticky" });
@@ -5145,7 +5222,6 @@
       const cohortCard = h("section", { class: "card fcs-cohort fcs-loaded-only", "aria-label": "Live Cohort Comparison" }, h("div", { class: "fcs-cohort-head" }, h("b", null, "Live Cohort Comparison"), cohortSub), cohortGrid);
       const splitEl = h("div", { class: "fcs-split" }, h("div", { class: "fcs-split-l" }, plotStick), cohortCard);
       const miniCache = new Map();
-      const HEAT = ["#EFF6FF", "#BFDBFE", "#60A5FA", "#2563EB", "#D97706", "#DC2626"];
       function miniCanvas(t, W, H, sig) {
         const cx = chanOf(state.xName), cy = chanOf(state.yName);
         if (!cx || !cy) return null;
@@ -5171,7 +5247,7 @@
         const cw = W / N, ch = H / N;
         for (let r = 0; r < N; r++) for (let q = 0; q < N; q++) {
           const v = bins[r * N + q]; if (!v) continue;
-          g.fillStyle = HEAT[Math.min(HEAT.length - 1, Math.floor(Math.sqrt(v / top) * HEAT.length))];
+          g.fillStyle = XK.fcsStyle.colourAt(state.style.palette, Math.sqrt(v / top));
           g.fillRect(q * cw, H - (r + 1) * ch, cw + 0.5, ch + 0.5);
         }
         // Rectangle child gates on the same axes, outlined.
@@ -5191,7 +5267,7 @@
         splitEl.classList.toggle("is-solo", !on);
         cohortCard.hidden = !on;
         if (!on) return;
-        const sig = JSON.stringify(state.gates) + "|" + (state.activeGate || "") + "|" + state.xName + "|" + state.yName;
+        const sig = JSON.stringify(state.style) + JSON.stringify(state.manual) + JSON.stringify(state.gates) + "|" + (state.activeGate || "") + "|" + state.xName + "|" + state.yName;
         const picked = state.tubes.filter((q) => q.sel), shown = state.selMode && picked.length ? picked : state.tubes;
         const par = state.activeGate ? (state.gates.find((g) => g.id === state.activeGate) || {}).name : "All events";
         cohortSub.textContent = shown.length + " sample" + (shown.length === 1 ? "" : "s") + " \u00b7 " + (par || "All events") + " on " + (state.xName || "") + " / " + (state.yName || "");
