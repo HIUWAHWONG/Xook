@@ -1408,7 +1408,7 @@ test("FCS header is two flush toolbar rows: breadcrumb + history, then gating to
   const src = fs.readFileSync(path.join(ROOT, "js/tools/fcs-viewer.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
   assert.match(src, /plotHead = h\("div", \{ class: "fcs-plotbar[^]*gateBar, viewBar/);
   assert.match(src, /viewBar = h\("div"[^]*resetMenu, axesMenu/);
-  assert.match(src, /yAxisCtl, swapBtn, xAxisCtl/);
+  assert.match(src, /edgeY = h\("div"[^]*yAxisCtl, swapBtn[^]*edgeX = h\("div"[^]*xAxisCtl/);
   assert.match(src, /plot: h\("section", \{ class: "fcs-pane-plot"/);
   assert.match(css, /\.fcs-page \.hero-art/);
   assert.match(css, /\.fcs-tbrow \.btn[^{]*\{[^}]*height: 32px/);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.59.0 (2027-01-01)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) now lays the plot controls out on three edges: gate tools and plot settings on top, the Y channel, scale and swap button down the left side, and the X channel and scale centred below the canvas. Empty axis pickers show Y Channel and X Channel placeholders, and Quick Actions is a compact two-column card.
+
 ## 7.58.0 (2027-01-01)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) gets a polish pass: every gate tool is one icon button in a single row, Quick Actions is a compact grid, the cohort cards show an Active badge, QC Diagnostics opens in one dialog with Event Rate, Pairwise and SSM views, figure exports sit behind one Export &amp; Figure menu, and the site navigation folds into a 44px icon rail.

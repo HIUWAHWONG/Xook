@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.58.0";
+  root.XK.version = "7.59.0";
   root.XK.updates = [
+    {
+      "version": "7.59.0",
+      "date": "2027-01-01",
+      "title": "FCS flow cytometry analyzer",
+      "text": "now lays the plot controls out on three edges: gate tools and plot settings on top, the Y channel, scale and swap button down the left…",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.58.0",
       "date": "2027-01-01",
@@ -52,13 +59,6 @@
       "date": "2026-12-31",
       "title": "FCS flow cytometry analyzer",
       "text": "can now compare conditions in a shared embedding: a local neighbourhood abundance overlay, a volcano plot of cluster frequency or marker…",
-      "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.51.0",
-      "date": "2026-12-31",
-      "title": "FCS flow cytometry analyzer",
-      "text": "gains a Cluster Explorer: linked embedding, cluster-by-marker heatmap (consensus or per-parameter scale, hierarchical rows), marker profile…",
       "href": "#/fcs-viewer"
     }
   ];
