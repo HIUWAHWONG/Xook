@@ -77,10 +77,13 @@
   }
 
   /** Synchronised matrix of samples: 1 x N or 2 x N. */
-  function matrixLayout(n, rows, mm) {
+  /** opts.cols (1-6) fixes the column count, otherwise it follows from rows; opts.gap is the spacing in px (4-24). */
+  function matrixLayout(n, rows, mm, opts) {
+    opts = opts || {};
     rows = rows === 2 ? 2 : 1;
-    const cols = Math.max(1, Math.ceil(n / rows));
-    const L = gridLayout(n, cols, widthPx(mm), 8, 1.1, 0);
+    const fixed = Math.round(Number(opts.cols)), cols = fixed >= 1 && fixed <= 6 ? fixed : Math.max(1, Math.ceil(n / rows));
+    const gap = isFinite(Number(opts.gap)) && opts.gap !== "" ? Math.max(4, Math.min(24, Number(opts.gap))) : 8;
+    const L = gridLayout(n, cols, widthPx(mm), gap, 1.1, 0);
     L.kind = "matrix";
     return L;
   }

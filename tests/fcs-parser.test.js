@@ -460,7 +460,9 @@ test("the FCS workbench offers only the open transforms and open file formats", 
   if (fs.existsSync(tool)) {
     const src = fs.readFileSync(tool, "utf8");
     assert.ok(/\.fcs/.test(src) && /\.csv/.test(src) && /\.json/.test(src));
-    assert.ok(!/\.(xlsx|docx|pptx|pdf)\b/.test(src));
+    // Open formats in; the PDF and slide exports are outputs only, so no file picker or drop zone may accept them.
+    assert.ok(!/\.(xlsx|docx)\b/.test(src));
+    assert.ok(!/accept:[^\n]*\.(pptx|pdf)\b/.test(src));
   }
 });
 

@@ -38,7 +38,7 @@
 
   XK.registerTool({
     id: "fcs-viewer", title: "FCS flow cytometry analyzer", symbol: "Fc", category: "Flow & Single-Cell",
-    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "taskqueue", "fcsexplorer", "fcscompare", "fcsstats", "fcsstyle", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
+    needs: ["plot", "stats", "biostats", "figui", "grid", "fcs", "fcsgate", "fcsfit", "fcscluster", "fcsvirtual", "taskqueue", "fcsexplorer", "fcscompare", "fcsstats", "fcsstyle", "pptx", "pdfsvg", "fcsfigure", "fcscompose", "flowpanel", "fcssuite"],
     remember: false,
     summary: "Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.",
     keywords: "fcs flow cytometry analyzer viewer gating gate polygon quadrant singlets doublets pbmc facs compensation spillover single stain fmo mfi median fluorescence cv asinh biexponential scatter pseudocolor density contour histogram overlay annexin propidium iodide immunophenotyping time qc batch statistics backgating boolean gate cell cycle sub-g1 dna content proliferation cfse celltrace dye dilution division index",
@@ -4046,7 +4046,7 @@
 
       // ---------- Figure Studio ----------
       const FIG = XK.fcsFigure;
-      state.studio = { layout: "strip", mm: 175, rows: 1, panelType: "density", letters: true, stats: true, median: false, marker: true, pop: undefined, zoom: "fit", full: false };
+      state.studio = { layout: "strip", mm: 175, rows: 1, cols: 0, gap: 8, byGroup: true, table: false, panelType: "density", letters: true, stats: true, median: false, marker: true, pop: undefined, zoom: "fit", full: false };
       let studioSvg = null;
       const studioHost = h("div", { class: "fcs-studio" });
       const paperHost = h("div", { class: "fcs-paper" });
@@ -4186,6 +4186,9 @@
           const cx = chanOf(state.xName), cy = chanOf(state.yName);
           if (!cx || (!cy && S.panelType === "density")) return { empty: "Choose X and Y channels in Gate & Plot first." };
           samples = state.tubes.filter((q) => chanIndex(q.ds, cx.name) >= 0 && (S.panelType === "hist" || chanIndex(q.ds, cy.name) >= 0));
+          const condOf = (q) => q.group || (q.tags && q.tags.Group) || "";
+          // Keep samples of one condition side by side (stable within a condition).
+          if (S.byGroup) samples = samples.map((q, i) => [q, i]).sort((a, b) => (condOf(a[0]) < condOf(b[0]) ? -1 : condOf(a[0]) > condOf(b[0]) ? 1 : a[1] - b[1])).map((x) => x[0]);
           if (!samples.length) return { empty: "No loaded FCS sample has the selected channels." };
           const popId = S.pop === undefined ? state.activeGate : (S.pop || null);
           const hist = S.panelType === "hist";
@@ -4196,8 +4199,8 @@
           const gs = state.gates.filter((q) => (q.parent || null) === popId && q.type !== "bool" && q.x === cx.name && (hist ? (q.type === "interval" || q.type === "time") : q.y === (cy && cy.name)));
           const mode = hist ? "hist" : (["pseudocolor", "contour", "filled", "zebra", "kde"].includes(state.mode) ? state.mode : "pseudocolor");
           const popName = popId ? (state.gates.find((q) => q.id === popId) || {}).name : "All events";
-          L = FIG.matrixLayout(samples.length, S.rows, S.mm);
-          panels = samples.map((q) => ({ t: q, parentGate: popId, x: cx.name, y: hist ? null : cy.name, tx: spec(cx), ty: hist ? null : spec(cy), ax, ay, hist, gates: gs, mode, title: q.name }));
+          L = FIG.matrixLayout(samples.length, S.rows, S.mm, { cols: S.cols, gap: S.gap });
+          panels = samples.map((q) => ({ t: q, parentGate: popId, x: cx.name, y: hist ? null : cy.name, tx: spec(cx), ty: hist ? null : spec(cy), ax, ay, hist, gates: gs, mode, title: q.name + (q.group || (q.tags && q.tags.Group) ? " (" + (q.group || q.tags.Group) + ")" : "") }));
           if (L.cellW < 90) note = "Panels are narrow at this width: choose a wider print width or 2 rows.";
           void popName;
         }
@@ -4250,7 +4253,36 @@
           zbtn("", () => zoomBy(1 / 1.25, 0.25, 4), "Zoom out", "minus"), studioZoomLbl,
           zbtn("", () => zoomBy(1.25, 0.25, 4), "Zoom in", "plus")),
         zbtn("Fullscreen", () => { state.studio.full = !state.studio.full; applyZoom(); }, "Full-screen preview (Esc to leave)", "expand"));
-      const studioBar = F.exportBar(() => studioSvg, "fcs-figure", [], { toolbar: { center: zoomStrip }, pinLabel: "+ Pin to Tray" });
+      const figCaption = () => { const t = activeTube(); return (legendPlain || "").trim() + (t ? "" : ""); };
+      /** A copy of the figure with the legend text set under it, for the PDF (text wraps at about 150 characters per line). */
+      function captioned(svg, text) {
+        const lines = [];
+        String(text).split(/\n\s*\n/).forEach((para) => { let cur = ""; para.replace(/\s+/g, " ").trim().split(" ").forEach((w) => { if ((cur + " " + w).trim().length > 150) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }); if (cur) lines.push(cur); lines.push(""); });
+        const out = svg.cloneNode(true), vb = out.getAttribute("viewBox").split(/\s+/).map(Number), extra = 10 + lines.length * 9.5;
+        out.setAttribute("viewBox", vb[0] + " " + vb[1] + " " + vb[2] + " " + (vb[3] + extra));
+        const mm = parseFloat(out.getAttribute("height")); out.setAttribute("height", (mm * (vb[3] + extra) / vb[3]).toFixed(2) + "mm");
+        const bg = out.querySelector("rect"); if (bg) bg.setAttribute("height", String(vb[3] + extra));
+        lines.forEach((ln, i) => { if (ln) out.appendChild(sv("text", { x: 4, y: vb[3] + 12 + i * 9.5, "font-size": 7, fill: "#333", "font-family": "Arial, Helvetica, sans-serif" }, ln)); });
+        return out;
+      }
+      const pdfBtn = btn("PDF", () => {
+        if (!studioSvg) return;
+        try { XK.data.download("fcs-figure.pdf", XK.pdfSvg.toPDF(captioned(studioSvg, figCaption())), "application/pdf"); } catch (e) { toast("Could not write the PDF: " + e.message); }
+      }, "", "Vector PDF: page size follows the figure, legend text is set under it");
+      const pptxBtn = btn(".pptx slide", async () => {
+        if (!studioSvg) return;
+        try {
+          const blob = await XK.plot.svgToPNG(studioSvg, 300 / 96), buf = new Uint8Array(await blob.arrayBuffer());
+          const w = parseFloat(studioSvg.getAttribute("width")), h2 = parseFloat(studioSvg.getAttribute("height")), t = activeTube();
+          let table = null;
+          if (state.studio.table) {
+            const rows = computeRows().filter((r) => !t || r.sample === t.name).slice(0, 14), mfiC = chanOf(state.mfi);
+            table = [["Gate", "Events", "% of Parent", "% of Total", mfiC ? "MFI (" + (mfiC.label || mfiC.name) + ")" : "MFI"]].concat(rows.map((r) => [r.gate, Math.round(r.events).toLocaleString("en-US"), pctTxt(r.pctParent), pctTxt(r.pctTotal), isFinite(r.median) ? String(Math.round(r.median)) : ""]));
+          }
+          XK.data.download("fcs-figure.pptx", XK.pptx.build({ title: "FCS gating figure" + (t ? ": " + t.name : ""), caption: figCaption(), png: buf, pngW: w, pngH: h2, table, alt: "Flow cytometry figure" }), "application/vnd.openxmlformats-officedocument.presentationml.presentation");
+        } catch (e) { toast("Could not write the slide: " + e.message); }
+      }, "", "Editable widescreen slide: title, caption and stats table are native, the figure is a 300 dpi picture");
+      const studioBar = F.exportBar(() => studioSvg, "fcs-figure", [pdfBtn, pptxBtn], { toolbar: { center: zoomStrip }, pinLabel: "+ Pin to Tray" });
       const legendBody = h("div", { class: "fcs-legend-text" });
       let legendPlain = "";
       const studioHead = h("div", { class: "fcs-studio-head" }, studioBar);
@@ -4263,7 +4295,7 @@
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.studio.full) { state.studio.full = false; applyZoom(); } });
       function renderStudio() {
         stage.textContent = "";
-        stage.appendChild(studioHost);
+        (composer.open ? composer.body : stage).appendChild(studioHost);
         paperHost.textContent = "";
         studioSvg = null;
         let res;
@@ -4302,18 +4334,20 @@
       const rowsSel = sel("1", [{ value: "1", label: "1 \u00d7 N (one row)" }, { value: "2", label: "2 \u00d7 N (two rows)" }], () => { state.studio.rows = Number(rowsSel.value); studioChanged(); });
       const ptypeSel = sel("density", [{ value: "density", label: "2D density (X and Y channels)" }, { value: "hist", label: "Histogram, modal 100% (X channel)" }], () => { state.studio.panelType = ptypeSel.value; studioChanged(); });
       const popSel = sel("", [{ value: "", label: "All events" }], () => { state.studio.pop = popSel.value; studioChanged(); });
-      const matrixFields = h("div", { class: "fcs-opts1" }, F.field("Matrix rows", rowsSel), F.field("Panel type", ptypeSel), F.field("Population shown", popSel));
+      const colsSel = sel("0", [{ value: "0", label: "Automatic" }].concat([1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: n + (n === 1 ? " column" : " columns") }))), () => { state.studio.cols = Number(colsSel.value); studioChanged(); });
+      const gapSl = F.slider("Panel spacing", { min: 4, max: 24, step: 2, value: 8, format: (v) => v + " px", onChange: (v) => { state.studio.gap = v; studioChanged(); } });
+      const matrixFields = h("div", { class: "fcs-opts1" }, F.field("Matrix rows", rowsSel), F.field("Columns", colsSel), gapSl.el, F.field("Panel type", ptypeSel), F.field("Population shown", popSel));
       const chk = (label, key) => F.checkbox(label, state.studio[key], (e) => { state.studio[key] = e.target.checked; studioChanged(); });
       const studioPane = h("section", { class: "card fcs-pane fcs-studio-pane", role: "tabpanel" }, h("h3", null, "Figure Studio"), layoutCards, matrixFields,
         h("p", { class: "fcs-pill-title" }, "Print width"), widthRow,
-        h("div", { class: "fig-checks" }, chk("Marker (Fluorochrome) axis labels", "marker"), chk("Gate name + % parent", "stats"), chk("Median MFI of gate", "median"), chk("Panel letters A, B, C\u2026", "letters")),
+        h("div", { class: "fig-checks" }, chk("Marker (Fluorochrome) axis labels", "marker"), chk("Gate name + % parent", "stats"), chk("Median MFI of gate", "median"), chk("Panel letters A, B, C\u2026", "letters"), chk("Group samples by condition", "byGroup"), chk("Include stats table in .pptx slide", "table")),
         h("p", { class: "fig-hint" }, "Strip and tree use the active FCS sample and the gates you drew; the matrix uses every loaded sample with the X and Y channels, scales and gates of Gate & Plot. 2D panels follow the 2D plot pill you picked there."));
       studioPane.querySelectorAll("input").forEach((i) => i.setAttribute("data-no-remember", "1"));
       function syncStudioControls() {
         const S = state.studio;
         layoutBtns.forEach(([k, b]) => { b.classList.toggle("is-on", S.layout === k); b.setAttribute("aria-pressed", S.layout === k ? "true" : "false"); });
         widthBtns.forEach(([mm, b]) => { b.classList.toggle("is-on", S.mm === mm); b.setAttribute("aria-pressed", S.mm === mm ? "true" : "false"); });
-        matrixFields.hidden = S.layout !== "matrix";
+        matrixFields.hidden = S.layout !== "matrix"; colsSel.value = String(S.cols || 0);
         setOptions(popSel, [{ value: "", label: "All events" }].concat(state.gates.filter((q) => q.type !== "bool").map((q) => ({ value: q.id, label: q.name }))), S.pop === undefined ? (state.activeGate || "") : S.pop);
       }
 
@@ -4328,6 +4362,8 @@
       const WS = [["gate", "Analyze & Gate", "plot"], ["qc", "QC & Compensation", "comp"], ["models", "Models & High-Dim", "fit"], ["studio", "Figure Studio", "studio"]];
       const WS_OF = { plot: "gate", gates: "gate", comp: "qc", fit: "models", cluster: "models", studio: "studio" };
       let shellSync = null, cohortSync = null, bstSync = null, styleSync = null;
+      const composer = { open: false, body: null, side: null, home: null, prev: "plot" };
+      let openComposer = () => {};
       const tabBar = h("div", { class: "fcs-tabs fcs-wsbar fcs-loaded-only", role: "tablist", "aria-label": "Workspace" });
       const tabBtns = {};
       // Three models behind one switcher: the two fits drive state.fit.mode, High-Dim is the SOM + UMAP view.
@@ -4362,6 +4398,7 @@
         b.addEventListener("click", () => {
           if (WS_OF[state.tab] === k) return;
           if (k !== "models" && state.fit.mode !== "off") setFitMode("off");
+          if (k === "studio") { openComposer(); return; }
           if (k === "models") { state.tab = state.lastModel === "highdim" ? "cluster" : "fit"; applyTab(); if (state.tab === "fit") setFitMode(state.lastModel || "cycle"); else draw(); return; }
           state.tab = rep; applyTab();
           if (k === "studio") syncStudioControls();
@@ -5176,9 +5213,34 @@
       const trig = (label, ic, fn) => { const b = h("button", { type: "button", class: "btn fcs-trig", "aria-pressed": "false" }, icon(ic, 14), h("span", null, label)); b.addEventListener("click", fn); return b; };
       const trigComp = trig("Compensation", "sliders", () => { (WS_OF[state.tab] === "qc" ? tabBtns.gate : tabBtns.qc).click(); });
       const trigStats = trig("Batch Stats Table", "table", () => toggleStatsDrawer());
-      const trigFig = trig("Figure Composer", "image", () => { (WS_OF[state.tab] === "studio" ? tabBtns.gate : tabBtns.studio).click(); });
+      const trigFig = trig("Figure Composer", "image", () => { if (composer.open) closeComposer(); else openComposer(); });
       const shellHdr = h("div", { class: "fcs-hdr fcs-loaded-only" }, h("span", { class: "fcs-hdr-title" }, "FCS Workbench"), shellModePill, h("span", { class: "fcs-hdr-trigs" }, trigComp, trigStats, trigFig));
       const mobileBanner = h("p", { class: "fcs-mobile-banner fcs-loaded-only", role: "note" }, "Open on desktop or tablet for interactive gating & full analysis");
+      // Figure Composer: the Figure Studio controls and preview in a modal, so the analysis stays where it was.
+      const composerClose = h("button", { type: "button", class: "btn fcs-modal-x", "aria-label": "Close Figure Composer", title: "Close (Esc)" }, XK.ui.glyph("close", 14));
+      composer.side = h("div", { class: "fcs-modal-side" }); composer.body = h("div", { class: "fcs-modal-main" });
+      const composerDlg = h("div", { class: "fcs-modal", role: "dialog", "aria-modal": "true", "aria-label": "Figure Composer", hidden: "hidden" },
+        h("div", { class: "fcs-modal-card" }, h("div", { class: "fcs-modal-head" }, h("b", null, "Figure Composer"), composerClose), h("div", { class: "fcs-modal-body" }, composer.side, composer.body)));
+      function closeComposer() {
+        if (!composer.open) return;
+        composer.open = false; composerDlg.hidden = true; document.body.classList.remove("fcs-modal-open");
+        if (composer.home) composer.home.appendChild(panes.studio);
+        state.studio.full = false;
+        state.tab = composer.prev && composer.prev !== "studio" ? composer.prev : "plot";
+        if (state.tab === "fit") state.tab = "plot";
+        applyTab(); draw(); trigFig.focus();
+      }
+      openComposer = () => {
+        if (composer.open || !state.tubes.length) return;
+        composer.prev = state.tab; composer.home = panes.studio.parentNode;
+        composer.open = true; composerDlg.hidden = false; document.body.classList.add("fcs-modal-open");
+        composer.side.appendChild(panes.studio);
+        state.tab = "studio"; applyTab(); syncStudioControls(); draw(); composerClose.focus();
+      };
+      composerClose.addEventListener("click", closeComposer);
+      composerDlg.addEventListener("click", (e) => { if (e.target === composerDlg) closeComposer(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && composer.open && !state.studio.full && !document.querySelector("details.fcs-pop[open]")) closeComposer(); });
+      document.body.appendChild(composerDlg);
       // Batch statistics live in a resizable bottom drawer so the plot stays visible.
       const bstHost = h("div", { class: "fcs-bst-host" });
       const bst = XK.fcsStatsTable.mount(bstHost, {
@@ -5317,7 +5379,7 @@
         shellModeBtns.gate.setAttribute("aria-pressed", ws === "gate" ? "true" : "false"); shellModeBtns.gate.classList.toggle("is-on", ws === "gate");
         const cl = state.tab === "cluster";
         shellModeBtns.cluster.setAttribute("aria-pressed", cl ? "true" : "false"); shellModeBtns.cluster.classList.toggle("is-on", cl);
-        [[trigComp, ws === "qc"], [trigFig, ws === "studio"]].forEach(([b, on]) => { b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("is-on", on); });
+        [[trigComp, ws === "qc"], [trigFig, composer.open]].forEach(([b, on]) => { b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("is-on", on); });
         root.classList.toggle("fcs-cluster-mode", cl);
         cohortSync();
       };
