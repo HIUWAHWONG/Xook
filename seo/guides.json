@@ -10,7 +10,7 @@
    "stdcurve",
    "primer-designer",
    "dimer",
-   "plate-map-designer"
+   "assay-plate-workbench"
   ]
  },
  "guide-western-blot-troubleshooting-normalization": {
@@ -19,8 +19,7 @@
   "description": "From RIPA lysis and protein loading to linear-range normalisation, total-protein stains, densitometry, troubleshooting and uncropped blot presentation.",
   "topic": "Protein analysis",
   "tools": [
-   "protein-wb",
-   "gel-densitometry",
+   "wb-gel-workbench",
    "blot-composer",
    "antibody",
    "gel-sim",
@@ -35,11 +34,10 @@
   "topic": "Cloning",
   "tools": [
    "ligation",
-   "gibson",
+   "plasmid-editor",
    "cloning-sim",
    "restriction",
    "transformation-efficiency",
-   "plasmid-map",
    "thermocycler-builder"
   ]
  },
@@ -52,7 +50,7 @@
    "bead-cleanup-simulator",
    "nucleic-acid",
    "batch-nucleic-acid-qc",
-   "liquid-handler"
+   "robot-protocol-compiler"
   ]
  },
  "guide-publication-figure-formatting-nature-cell": {
@@ -75,11 +73,8 @@
   "topic": "Laboratory automation",
   "tools": [
    "robot-protocol-compiler",
-   "liquid-handler",
-   "liquid-class-tuner",
-   "plate-map-designer",
-   "pcr-mix",
-   "hardware-bridge"
+   "assay-plate-workbench",
+   "pcr-mix"
   ]
  },
  "guide-buffer-preparation-ph-ionic-strength": {
@@ -105,8 +100,7 @@
    "doubling",
    "doseresponse",
    "solution-dilution",
-   "tally-counter",
-   "plate-map-designer"
+   "assay-plate-workbench"
   ]
  },
  "guide-flow-cytometry-gating-mfi": {
@@ -116,8 +110,6 @@
   "topic": "Flow cytometry",
   "tools": [
    "fcs-viewer",
-   "flow-cytometry-mfi",
-   "flow-panel",
    "barplot"
   ],
   "cluster": "flow"
@@ -130,8 +122,6 @@
   "cluster": "flow",
   "tools": [
    "fcs-viewer",
-   "flow-cytometry-mfi",
-   "flow-panel",
    "antibody"
   ],
   "updated": "2026-12-23"
@@ -143,9 +133,7 @@
   "topic": "Flow cytometry",
   "cluster": "flow",
   "tools": [
-   "fcs-viewer",
-   "flow-panel",
-   "flow-cytometry-mfi"
+   "fcs-viewer"
   ],
   "updated": "2026-12-23"
  },
@@ -174,7 +162,7 @@
    "doseresponse",
    "qpcr-plate",
    "fcs-viewer",
-   "gel-densitometry"
+   "wb-gel-workbench"
   ]
  },
  "guide-kaplan-meier-survival-analysis": {

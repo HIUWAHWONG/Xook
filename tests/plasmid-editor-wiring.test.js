@@ -1,4 +1,4 @@
-/* Plasmid editor workbench wiring: lazy libraries, tool registration, cross-link banners on the six single-purpose
+/* Plasmid editor workbench wiring: lazy libraries, tool registration, cross-link banners on the four single-purpose
  * tools, the featured home card, mobile CSS, SEO text and the no-commercial-names rule for the new files. */
 "use strict";
 const test = require("node:test");
@@ -20,8 +20,8 @@ test("the three plasmid libraries are lazy libs in both the build and the app sh
   assert.ok(fs.existsSync(path.join(ROOT, "plasmid-editor-calculator.html")));
 });
 
-test("each of the six single-purpose tools keeps working and offers the quiet hand-over button", () => {
-  for (const id of ["plasmid-map", "restriction", "cloning-sim", "primer-designer", "gibson", "ab1-viewer"]) {
+test("each of the four single-purpose tools keeps working and offers the quiet hand-over button", () => {
+  for (const id of ["restriction", "cloning-sim", "primer-designer", "ab1-viewer"]) {
     const src = read("js/tools/" + id + ".js");
     assert.ok(/plasmidEdit\.banner\(/.test(src), id + " has the banner");
     assert.ok(/needs: \[[^\]]*"plasmidedit"/.test(src), id + " loads the library");

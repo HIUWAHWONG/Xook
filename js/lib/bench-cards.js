@@ -76,23 +76,6 @@
         ["Why does the volume depend on my concentration reading?", "Xook only converts mass to volume (ng divided by ng/&micro;L), so an error in the concentration moves the ratio by the same factor. A fluorometric double-strand quantification is the safer input than a single absorbance reading."],
       ],
     },
-    "gibson": {
-      title: "Gibson assembly primers", bench: false,
-      formula: [
-        "Forward primer = last o nt of the upstream vector + first a nt of the insert",
-        "Reverse primer = reverse complement of (first o nt of the downstream vector) + reverse complement of (last a nt of the insert)",
-        "Annealing-region Tm: nearest-neighbour model (SantaLucia 1998), 250 nM primer, 50 mM Na<sup>+</sup>",
-      ],
-      assume: ["The overlap arms are exact vector sequence; the tool does not check them against a map.",
-        "Tm is reported for the annealing region only, not for the whole primer.",
-        "Hairpin and dimer checks use perfect stems only, with no mismatches and no Mg<sup>2+</sup>."],
-      refs: ["gibson", "santalucia"],
-      faq: [
-        ["Which part of the primer sets the annealing temperature?", "The 3&prime; insert-specific region. In the first cycles only that part pairs with the template; the 5&prime; overlap is there so the products can assemble later. Xook therefore reports the annealing Tm of that region alone."],
-        ["Can I order the primers straight from the result?", "Yes. The diagnostics panel under the primers gives hairpin, self-dimer and cross-dimer estimates for the two full-length primers and a CSV order sheet. Treat the estimates as a screen, since they model perfect stems only."],
-        ["Does this list the assembly reaction amounts?", "No. Xook designs the primers and, in the Consumables List, assumes a generic 20 &micro;L reaction with 10 &micro;L of 2X master mix. Use your kit&rsquo;s own amounts for the fragments and the mix."],
-      ],
-    },
     "cells": {
       title: "Cell counting and seeding", bench: true,
       formula: [

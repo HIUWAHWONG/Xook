@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-Xook has 89 free browser-based calculators and tools, 16 methodology guides, 42 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
+Xook has 75 free browser-based calculators and tools, 16 methodology guides, 42 lab recipes and 20 reference tables. Everything runs in the visitor's browser; no data is uploaded. Full content for every page: https://xook.uk/llms-full.txt
 
 ## Solutions & Cell Culture
 
@@ -32,34 +32,25 @@ Xook has 89 free browser-based calculators and tools, 16 methodology guides, 42 
 - [RIPA lysis buffer calculator](https://xook.uk/ripa-lysis): Base RIPA plus PMSF, protease and phosphatase inhibitor cocktails for a number of samples, in microlitres.
 - [Rotor k-factor & spin time](https://xook.uk/rotor-k): Convert a spin between rotors by k-factor, with the correction for running below top speed.
 - [Solution & Dilution Suite](https://xook.uk/solution-dilution): Molarity and mass, C1V1 stock dilution and serial dilution series in one three-tab workbench.
-- [Tally counter](https://xook.uk/tally-counter): Two-channel click counter for cells or colonies, with viability and an undo.
 - [Transfection mix](https://xook.uk/transfection-mix): Scale a Lipofectamine or PEI transfection to any number of wells, with the two tubes written out.
 - [Tube labels & QR](https://xook.uk/labels): Print numbered cryovial and tube labels, with QR codes, on standard label sheets.
 
 ## Proteins, Assays & Plots
 
 - [96-Well Assay & IC50 Suite](https://xook.uk/assay-plate-workbench): Paint a 96-well plate and its dilution series, normalise a plate reader matrix to blank and vehicle, and fit 4PL IC50 curves, then score a two-drug checkerboard for Bliss and Loewe synergy.
-- [Automated liquid handler simulator](https://xook.uk/liquid-handler): Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist.
 - [Bar & dot plot](https://xook.uk/barplot): Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export.
 - [Bench Sheet protocol builder](https://xook.uk/protocol-builder): Build a bench checklist from calculator results or a starter template, scale it to N samples with pipetting overage, then print it, run it in Bench Mode or hand it off.
-- [Biochem equation visualizer](https://xook.uk/biochem-sim): Hill, PCR, titration, FRET and peak resolution, each as a curve you can move.
 - [DE analysis & volcano](https://xook.uk/de-analysis): Run differential expression (log2FC, Welch's t-test, BH FDR) and generate interactive Volcano plots locally.
 - [Dose-response & IC50](https://xook.uk/doseresponse): Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval.
 - [Enrichment dot & bar plot](https://xook.uk/enrichment-plot): Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally.
 - [Enzyme kinetics & inhibitors](https://xook.uk/enzyme-kinetics): See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings.
 - [Expression heatmap](https://xook.uk/heatmap): Generate row-scaled Z-score expression heatmaps from CSV/TSV matrices locally in your browser.
-- [Gel densitometry](https://xook.uk/gel-densitometry): Normalise band intensities to a loading control and to the control group, with SD, SEM and a figure.
 - [Gene Venn diagram](https://xook.uk/venn): Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams.
-- [Hardware bridge console](https://xook.uk/hardware-bridge): Send commands to a serial lab device from the browser, hand a protocol to a local robot companion, or rehearse on a virtual device, with a dry-run guard and STOP.
 - [Kaplan-Meier Survival Analysis](https://xook.uk/survival-analysis): Plots Kaplan-Meier curves with censor ticks, confidence bands and a number-at-risk table, and reports median survival, the log-rank test and the hazard ratio.
-- [Liquid class tuner](https://xook.uk/liquid-class-tuner): Tune pipetting for viscous, volatile or foaming liquids: a bench technique card and robot flow rates, air gap and delays.
 - [Multi-gene qPCR plate analyzer](https://xook.uk/qpcr-plate): Paste a raw Ct table, flag bad replicates, normalise to one or more reference genes and get 2^(-ΔΔCt) for every gene.
 - [Multi-panel figure assembler](https://xook.uk/figure-assembler): Place up to eight pinned figures on a Nature, Cell, Science or PNAS grid with y-axis spines aligned, then export an Illustrator SVG or a 600 dpi PNG.
 - [PCA analysis](https://xook.uk/pca): Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering.
-- [Plate map designer](https://xook.uk/plate-map-designer): Design a 96 or 384-well plate map, step through it at the bench and export a robot-ready pipetting worklist.
 - [Plate reader analyzer](https://xook.uk/plate-reader-analyzer): Fit a linear or 4PL standard curve to a 96 or 384-well plate, read samples, flag noisy replicates and cherry-pick wells for the robot.
-- [Plate reader parser](https://xook.uk/plate-reader-parser): Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.
-- [Protein assay & Western loading](https://xook.uk/protein-wb): Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.
 - [Protein MW & pI](https://xook.uk/protein-mw): Calculate protein molecular weight (kDa), pI and A280 extinction coefficient, then turn an A280 reading into a protein concentration.
 - [qPCR fold change & efficiency](https://xook.uk/qpcr): Calculate relative gene expression fold change (2^-ΔΔCt or Pfaffl) with several reference genes, replicate QC, Welch's t test and a bar plot.
 - [Robot protocol compiler](https://xook.uk/robot-protocol-compiler): Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first.
@@ -70,7 +61,6 @@ Xook has 89 free browser-based calculators and tools, 16 methodology guides, 42 
 - [UpSet plot](https://xook.uk/upset-plot): Compare 3 to 8 gene or sample lists as an UpSet plot, and read off the genes in any intersection.
 - [Western Blot & Gel Suite](https://xook.uk/wb-gel-workbench): Protein assay and loading volumes, band densitometry with a loading control, and a bar plot with statistics in three steps.
 - [Western blot panel composer](https://xook.uk/blot-composer): Crop and label blot strips into a journal-ready panel, with splice dividers and an un-cropped source sheet.
-- [Wet-lab flow simulator](https://xook.uk/lab-flow): Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.
 
 ## Cloning & Sequences
 
@@ -84,12 +74,10 @@ Xook has 89 free browser-based calculators and tools, 16 methodology guides, 42 
 - [DNA & RNA quantity](https://xook.uk/nucleic-acid): Concentration from A260 with purity checks, and mass ↔ moles ↔ copy number.
 - [DNA copy number](https://xook.uk/copy-number): Convert DNA/RNA mass (ng, µg, pg) and fragment length (bp/nt) into exact molecule copy numbers.
 - [DNA ligation](https://xook.uk/ligation): Calculate insert DNA mass (ng) and volume (µL) required for vector-to-insert molar ratios.
-- [Gibson cloning primers](https://xook.uk/gibson): Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.
 - [In-silico cloning simulator](https://xook.uk/cloning-sim): Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything.
 - [PCR & qPCR primer designer](https://xook.uk/primer-designer): Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land.
 - [PCR master mix](https://xook.uk/pcr-mix): Scale a PCR or qPCR recipe to any number of reactions, with water filled in.
 - [Plasmid editor workbench](https://xook.uk/plasmid-editor): Open, edit and annotate a plasmid in one page: circular map, base editor with translation, digest, ligation, Gibson, Golden Gate, mutagenesis and Sanger trace alignment.
-- [Plasmid map maker](https://xook.uk/plasmid-map): Draw publication-ready plasmid maps live, with directional features, scale ticks and SVG, PNG, PDF and GenBank export.
 - [Primer & oligo](https://xook.uk/oligo): Tm, GC content, molecular weight and reverse complement of a DNA oligo.
 - [Primer dimer & hairpin](https://xook.uk/dimer): Check a primer pair for self-dimers, cross-dimers and hairpins, with the binding free energy and where it sits.
 - [Primer resuspension calculator](https://xook.uk/primer-resuspension): How much TE or water to add to a dried primer for a 100 µM stock, plus oligo concentration from an A260 reading.
@@ -102,8 +90,6 @@ Xook has 89 free browser-based calculators and tools, 16 methodology guides, 42 
 ## Flow & Single-Cell
 
 - [FCS flow cytometry analyzer](https://xook.uk/fcs-viewer): Open .fcs files in your browser, gate them across FCS samples, compensate and report counts, % parent and MFI.
-- [MFI & Stain Index](https://xook.uk/flow-cytometry-mfi): Staining index, MFI fold change, and cells/µL from counting beads.
-- [Panel & Spillover](https://xook.uk/flow-panel): Pick fluorophores for 2-8 antigens, see estimated spillover as a heat map, get bench alerts and a compensation controls checklist.
 
 ## Guides
 

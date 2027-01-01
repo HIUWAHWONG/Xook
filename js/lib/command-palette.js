@@ -79,7 +79,6 @@
     "sequence-converter": "DNA / RNA Converter Reverse Complement",
     "protein-wb": "BCA",
     "doseresponse": "IC50",
-    "gibson": "Gibson assembly",
   };
 
   /** Every entry the palette can open. `tools` are manifest rows; `pages` are {kind, slug, title, group, keywords}. */

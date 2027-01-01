@@ -60,6 +60,7 @@
 
   XK.registerTool({
     id: "protein-wb",
+    host: "wb-gel-workbench|assay",
     parse: { samples: parseSamples, samplesWithImport },
     title: "Protein assay & Western loading",
     symbol: "Wb",

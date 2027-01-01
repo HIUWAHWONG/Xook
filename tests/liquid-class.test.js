@@ -127,16 +127,3 @@ test("an air gap that does not fit the pipette is cut with a warning", () => {
   assert.ok(asp.airGap <= 10 + 1e-9);
   assert.ok(res.warnings.some((w) => /air gap/.test(w.text)));
 });
-
-test("the tool is wired in: libraries, page, icon, SEO and the compiler's profile picker", () => {
-  const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
-  assert.ok(/liquidclass: "js\/lib\/liquid-class\.js"/.test(read("js/app.js")) && /liquidclass: "js\/lib\/liquid-class\.js"/.test(read("scripts/build-pages.mjs")));
-  assert.ok(fs.existsSync(path.join(root, "liquid-class-tuner-calculator.html")), "npm run build wrote the page");
-  assert.ok(/liquid-class-tuner-calculator/.test(read("sitemap.xml")));
-  assert.ok(/I\["liquid-class-tuner"\]/.test(read("js/icons.js")));
-  assert.ok(/readLiquidDefault/.test(read("js/tools/robot-protocol-compiler.js")));
-  assert.ok(/Apply to Robot Compiler/.test(read("js/tools/liquid-class-tuner.js")));
-  const seo = JSON.parse(read("seo/tools.json"))["liquid-class-tuner"];
-  assert.ok(seo.title.length >= 50 && seo.title.length <= 60, "title is " + seo.title.length);
-  assert.ok(seo.faq.length >= 5);
-});

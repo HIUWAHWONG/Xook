@@ -627,11 +627,6 @@
     { id: "pm-m-order", title: "Order table",
       html: "<p>The CSV lists name, sequence 5&prime;&rarr;3&prime;, length, GC%, Tm, hairpin and self-dimer &Delta;G and short notes (hairpin, self-dimer, 3&prime; self-extension, cross-dimer). It is a plain sheet to paste into a supplier&#39;s bulk order form; it contains no modifications or purification options, so add those in the form.</p>" },
   ];
-  const GIBSON_METHODS = [
-    { id: "gb-m-over", title: "Overlap design",
-      html: '<div class="gt-svg">' + overlapSvg + "</div><p>The forward primer is the last <i>N</i> bases of the upstream vector followed by the first bases of the insert; the reverse primer is the reverse complement of the first <i>N</i> bases of the downstream vector followed by the reverse complement of the last bases of the insert. Overlaps of 15&ndash;40 bp are typical; the enzyme mix removes 5&prime; ends, anneals the overlaps, fills the gaps and seals the nicks in one isothermal reaction.</p>" +
-        ref("Gibson DG, Young L, Chuang RY, Venter JC, Hutchison CA, Smith HO. Enzymatic assembly of DNA molecules up to several hundred kilobases. <i>Nat Methods</i> 2009;6(5):343&ndash;345. " + doi("10.1038/nmeth.1318")) },
-  ].concat(PRIMER_METHODS.slice(0, 2));
   const PRIMER_MANUAL = [
     { id: "pd-workflow", title: "From a template to synthesis-ready primers",
       steps: [["Paste", "the template DNA (FASTA is accepted)."], ["Set", "the region to amplify and the Tm, length and GC conditions."], ["Check", "Tm, GC%, hairpin, self-dimer and cross-dimer energies."], ["Copy", "the sequences or download the order CSV."]] },
@@ -639,14 +634,6 @@
     { id: "pd-energy", title: "Reading \u0394G values", text: "More negative \u0394G means a more stable structure. Hairpins above about \u22123 kcal/mol and dimers above about \u22126 kcal/mol are rarely a problem; stronger ones, especially at a 3\u2032 end, deserve a different primer." },
     { id: "pd-scope", title: "Limits", text: "Primers are judged on themselves and on their partner, not against a genome. Check specificity with a genome-wide search before ordering for anything larger than a plasmid." },
   ];
-  const GIBSON_MANUAL = [
-    { id: "gb-workflow", title: "From vector ends and an insert to two primers",
-      steps: [["Paste", "the vector sequence upstream and downstream of the insertion site and the insert."], ["Set", "the overlap length and the annealing length."], ["Check", "annealing Tm, GC%, hairpin and dimer energies of the full-length primers."], ["Copy", "the primers or download the order CSV."]] },
-    { id: "gb-overlap", title: "Overlap homology", svg: overlapSvg, text: "Each primer carries a 5\u2032 tail identical to the neighbouring vector end. Give the two primers annealing regions with similar Tm; the tails only need to be long enough to anneal in the assembly reaction (15\u201340 bp)." },
-    { id: "gb-energy", title: "Why the tails matter for dimers", text: "Long 5\u2032 tails can fold or pair with the other primer. The energies shown are for the full-length primers, which is what you order, not only the annealing region." },
-    { id: "gb-scope", title: "Limits", text: "Tm is for the annealing part only, at 250 nM primer and 50 mM Na\u207a. Fragments with repeats, strong secondary structure or very different sizes can still assemble poorly; confirm clones by sequencing." },
-  ];
-
   plain("cloning-sim", {
     prepare: () => { if (!document.querySelector(".cl-map")) clickText("Load demo construct")(); },
     manualTitle: "Quick Manual", manual: CLONING_MANUAL,
@@ -666,16 +653,6 @@
       { target: ".pd-table", title: "Check Tm and GC%", text: "Each pair lists position, length, GC, Tm, product size and a dimer risk." },
       { target: ".pd-diag", title: "Check hairpins and dimers", text: "Hairpin, self-dimer and forward-reverse cross-dimer energies (kcal/mol) rank the oligos; stronger than about \u22126 is worth a second look." },
       { target: ".pd-diag .fig-actions", title: "Copy primers or download the order CSV", text: "Copy a sequence from the table, or download all primers as a bulk order sheet." },
-    ],
-  });
-  plain("gibson", {
-    manualTitle: "Quick Manual", manual: GIBSON_MANUAL,
-    steps: [
-      { target: ".gb-up", title: "Paste the vector ends", text: "Enter the vector sequence upstream and downstream of the insertion site (at least the overlap length each)." },
-      { target: ".gb-ins", title: "Paste the insert", text: "The insert's first and last bases become the annealing part of the primers." },
-      { target: ".gb-settings", title: "Set overlap and annealing lengths", text: "Overlaps of 15\u201340 bp and annealing regions of 18\u201325 bp are typical." },
-      { target: ".gb-diag", title: "Check Tm, hairpins and dimers", text: "The energies are for the full-length primers, tails included." },
-      { target: ".gb-diag .fig-actions", title: "Copy primers or download the order CSV", text: "Download the two primers as a bulk order sheet, or send the construct to the cloning simulator." },
     ],
   });
 
@@ -725,5 +702,5 @@
     ],
   });
 
-  XK.tourContent = { fcs, fcsMethodsEl, FCS_METHODS, FCS_MANUAL, methodsEl, CRISPR_EDIT_MANUAL, CRISPR_MANUAL, CRISPR_EDIT_METHODS, CRISPR_METHODS, DE_METHODS, GEL_METHODS, CLONING_MANUAL, CLONING_METHODS, PRIMER_MANUAL, PRIMER_METHODS, GIBSON_MANUAL, GIBSON_METHODS, SC_MANUAL, SC_METHODS };
+  XK.tourContent = { fcs, fcsMethodsEl, FCS_METHODS, FCS_MANUAL, methodsEl, CRISPR_EDIT_MANUAL, CRISPR_MANUAL, CRISPR_EDIT_METHODS, CRISPR_METHODS, DE_METHODS, GEL_METHODS, CLONING_MANUAL, CLONING_METHODS, PRIMER_MANUAL, PRIMER_METHODS, SC_MANUAL, SC_METHODS };
 })(typeof window !== "undefined" ? window : globalThis);

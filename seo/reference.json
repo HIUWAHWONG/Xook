@@ -226,7 +226,7 @@
    "<b>Keep the gel and the buffer matched.</b> Band spacing shifts a little between TAE and TBE and between gel percentages, so run the ladder on the same gel as the samples."
   ],
   "related": [
-   "gel-densitometry",
+   "wb-gel-workbench",
    "gel-sim"
   ],
   "sources": [
@@ -399,7 +399,7 @@
    "<b>Sizes are not exact multiples of 1,000 on every ladder.</b> NEB&rsquo;s big bands are 10,002, 8,001 and so on; round them only when you are reading a gel, not when you are calculating."
   ],
   "related": [
-   "gel-densitometry",
+   "wb-gel-workbench",
    "gel-sim"
   ],
   "sources": [
@@ -512,7 +512,7 @@
    "<b>Do not mix it up with other 100 bp ladders.</b> Some vendors&rsquo; 100 bp ladders have a bright 500 or 600&nbsp;bp band and a different top size; match the product, not just the name."
   ],
   "related": [
-   "gel-densitometry",
+   "wb-gel-workbench",
    "gel-sim"
   ],
   "sources": [
@@ -651,7 +651,7 @@
    "<b>Primer dimers sit near 50&ndash;100 bp.</b> This ladder is the right one for deciding whether a faint low band is primer-dimer or a short product."
   ],
   "related": [
-   "gel-densitometry",
+   "wb-gel-workbench",
    "gel-sim"
   ],
   "sources": [
@@ -754,7 +754,7 @@
    "<b>Check the stain.</b> Intercalating dyes bind short fragments weakly, so the 25&nbsp;bp band may be nearly invisible even when it is present."
   ],
   "related": [
-   "gel-densitometry",
+   "wb-gel-workbench",
    "gel-sim"
   ],
   "sources": [
@@ -825,7 +825,7 @@
    "<b>Use the same gel type as the blot.</b> A band called 70&nbsp;kDa on a 4&ndash;12% Bis-Tris gel can sit at a different position on a Tris-glycine gel."
   ],
   "related": [
-   "gel-densitometry",
+   "wb-gel-workbench",
    "gel-sim"
   ],
   "sources": [
@@ -916,7 +916,7 @@
    "<b>Pair it with a prestained ladder</b> if you want to watch the transfer and also read accurate sizes from a duplicate stained gel."
   ],
   "related": [
-   "gel-densitometry",
+   "wb-gel-workbench",
    "gel-sim"
   ],
   "sources": [
@@ -1002,7 +1002,7 @@
    "<b>Treat the sizes as apparent.</b> Like any prestained standard, the real position shifts with the gel chemistry."
   ],
   "related": [
-   "gel-densitometry",
+   "wb-gel-workbench",
    "gel-sim"
   ],
   "sources": [
@@ -1107,7 +1107,7 @@
    "<b>Use the blotting volume to check transfer,</b> not the electrophoresis volume."
   ],
   "related": [
-   "gel-densitometry",
+   "wb-gel-workbench",
    "gel-sim"
   ],
   "sources": [
@@ -1165,7 +1165,7 @@
    "<b>Do not boil it.</b> Thaw it, load it, and keep the unused vial at &minus;20&nbsp;&deg;C."
   ],
   "related": [
-   "gel-densitometry",
+   "wb-gel-workbench",
    "gel-sim"
   ],
   "sources": [

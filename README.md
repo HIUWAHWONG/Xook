@@ -2,7 +2,7 @@
 
 # Xook — Free, Offline-Capable Molecular Biology & Lab Workbench
 
-**78 browser-based tools for the bench: cloning, qPCR, plots, buffers and plates. No sign-up, no upload.**
+**Browser-based tools for flow cytometry, cloning and sequences, qPCR, proteins and Western blots, plate assays, and cell culture and solutions. No sign-up, no upload.**
 
 [![Live App](https://img.shields.io/badge/Live%20App-xook.uk-1f6feb)](https://xook.uk)
 [![Release](https://img.shields.io/badge/release-v5.0.0-2da44e)](CHANGELOG.md)
@@ -53,11 +53,9 @@ Every link opens the tool on its own page at xook.uk.
 | [DNA copy number](https://xook.uk/copy-number-calculator) | Convert DNA/RNA mass (ng, µg, pg) and fragment length (bp/nt) into exact molecule copy numbers. |
 | [DNA ligation](https://xook.uk/ligation-calculator) | Calculate insert DNA mass (ng) and volume (µL) required for vector-to-insert molar ratios. |
 | [DNA / RNA Converter](https://xook.uk/sequence-converter-calculator) | Reverse complement, complement, DNA ↔ mRNA transcription, and 6-frame translation. |
-| [Gibson cloning primers](https://xook.uk/gibson-calculator) | Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning. |
 | [In-silico cloning simulator](https://xook.uk/cloning-sim-calculator) | Assemble a vector and inserts on screen, then check the map, reading frame and a diagnostic gel before you cut or order anything. |
 | [PCR & qPCR primer designer](https://xook.uk/primer-designer-calculator) | Design PCR or qPCR primer pairs over a template, with Tm, GC, dimer risk and where they land. |
 | [PCR master mix](https://xook.uk/pcr-mix-calculator) | Scale a PCR or qPCR recipe to any number of reactions, with water filled in. |
-| [Plasmid map maker](https://xook.uk/plasmid-map-calculator) | Draw publication-ready circular plasmid maps with directional gene features, promoters, and scale ticks. |
 | [Primer & oligo](https://xook.uk/oligo-calculator) | Tm, GC content, molecular weight and reverse complement of a DNA oligo. |
 | [Primer dimer & hairpin](https://xook.uk/dimer-calculator) | Check a primer pair for self-dimers, cross-dimers and hairpins, with the binding free energy and where it sits. |
 | [Protein MW & pI](https://xook.uk/protein-mw-calculator) | Calculate protein molecular weight (kDa), theoretical isoelectric point (pI), and A280 extinction coefficient. |
@@ -72,19 +70,15 @@ Every link opens the tool on its own page at xook.uk.
 |---|---|
 | [Multi-panel figure assembler](https://xook.uk/figure-assembler-calculator) | Pin figures from any plot tool, arrange them on a journal grid with aligned y-axis spines, and export one Illustrator SVG or a 600 dpi PNG. |
 | [Bar & dot plot](https://xook.uk/barplot-calculator) | Mean ± SD/SEM with every data point, a t test or ANOVA, significance brackets, and a figure you can export. |
-| [Biochem equation visualizer](https://xook.uk/biochem-sim-calculator) | Hill, PCR, titration, FRET and peak resolution, each as a curve you can move. |
 | [DE analysis & volcano](https://xook.uk/de-analysis-calculator) | Run differential expression (log2FC, Welch's t-test, BH FDR) and generate interactive Volcano plots locally. |
 | [Dose-response & IC50](https://xook.uk/doseresponse-calculator) | Fit a four-parameter curve to dose-response data and get IC50 or EC50 with its 95% confidence interval. |
 | [Enrichment dot & bar plot](https://xook.uk/enrichment-plot-calculator) | Turn a GO or KEGG enrichment table into a publication-ready bubble plot or bar plot, locally. |
 | [Enzyme kinetics & inhibitors](https://xook.uk/enzyme-kinetics-calculator) | See what an inhibitor does to a Michaelis-Menten curve, or fit Km and Vmax to your own readings. |
 | [Expression heatmap](https://xook.uk/heatmap-calculator) | Generate row-scaled Z-score expression heatmaps from CSV/TSV matrices locally in your browser. |
-| [Gel densitometry](https://xook.uk/gel-densitometry-calculator) | Normalise western blot bands to a loading control and to the control group (several targets, SD, SEM, Source Data), then send the fold changes to the Stat Test or bar plot. |
 | [Gene Venn diagram](https://xook.uk/venn-calculator) | Compare 2 or 3 gene lists to find intersections, unique genes, and export publication-ready Venn diagrams. |
 | [Multi-gene qPCR plate analyzer](https://xook.uk/qpcr-plate-calculator) | Paste a raw Ct table, flag bad replicates, normalise to one or more reference genes and get 2^(-ΔΔCt) for every gene. |
 | [PCA analysis](https://xook.uk/pca-calculator) | Run Principal Component Analysis (PC1 vs PC2) on expression matrices to visualize sample clustering. |
 | [Plate reader analyzer](https://xook.uk/plate-reader-analyzer-calculator) | Fit a linear or 4PL standard curve to a 96 or 384-well plate, flag high-CV replicates and export a cherry-pick worklist for the robot compiler. |
-| [Plate reader parser](https://xook.uk/plate-reader-parser-calculator) | Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs. |
-| [Protein assay & Western loading](https://xook.uk/protein-wb-calculator) | Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot. |
 | [qPCR fold change & efficiency](https://xook.uk/qpcr-calculator) | Calculate relative gene expression fold change (2^-ΔΔCt) with SD and check qPCR primer efficiency from slope. |
 | [Sample size & power](https://xook.uk/power-calculator) | How many samples per group you need, or the power of the n you have — for two means or two proportions. |
 | [Standard curve](https://xook.uk/stdcurve-calculator) | Fit a standard curve (linear or 4PL), read unknown concentrations off it, and export the figure. |
@@ -98,11 +92,8 @@ Every link opens the tool on its own page at xook.uk.
 | [Acid & base molarity](https://xook.uk/acid-base-molarity-calculator) | What the concentrated bottle actually is in mol/L, and the volume to take for a target. |
 | [Antibiotic stocks](https://xook.uk/antibiotics-calculator) | Stock and working concentrations for the usual antibiotics, and how much stock to add. |
 | [Antibody dilution](https://xook.uk/antibody-calculator) | Calculate antibody stock and blocking buffer volumes by dilution ratio (1:X) or working concentration. |
-| [Automated liquid handler simulator](https://xook.uk/liquid-handler-calculator) | Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist. |
 | [Robot protocol compiler](https://xook.uk/robot-protocol-compiler-calculator) | Lay out an Opentrons deck, compile a worklist into an Opentrons or PyLabRobot script and dry-run every move first. |
-| [Liquid class tuner](https://xook.uk/liquid-class-tuner-calculator) | Pipetting technique and robot flow rates, air gap and delays for viscous, volatile and foaming liquids; apply them to the robot compiler. |
 | [Thermocycler profile builder](https://xook.uk/thermocycler-builder-calculator) | Design a PCR, touchdown, fast qPCR, Gibson or digest program, see the curve and exact run time, and export Opentrons or PyLabRobot code. |
-| [Hardware bridge console](https://xook.uk/hardware-bridge-calculator) | Send commands to a serial lab device with WebSerial, hand a protocol to a local robot companion, or rehearse on a virtual device, with STOP and a dry-run guard. |
 | [Bead cleanup simulator](https://xook.uk/bead-cleanup-simulator-calculator) | SPRI bead volumes for single and double-sided size selection, a modelled size profile and exportable automation steps. |
 | [Bench timers](https://xook.uk/timers-calculator) | Run several named countdowns at once for incubations, spins and washes. |
 | [Buffer pH & recipe](https://xook.uk/buffer-ph-calculator) | Work out what to weigh for a buffer at a given pH, and what that pH becomes at the temperature you use it. |
@@ -112,22 +103,17 @@ Every link opens the tool on its own page at xook.uk.
 | [CFU/mL](https://xook.uk/cfu-calculator) | Viable count from colony counts, the dilution plated and the volume spread. |
 | [Doubling time & passage](https://xook.uk/doubling-calculator) | Doubling time from two counts, then how many cells to seed to have what you need on the day you need it. |
 | [Equipment schedule](https://xook.uk/maintenance-calculator) | Keep calibration and service dates, see what is overdue, and export to your calendar. |
-| [Flow cytometry MFI](https://xook.uk/flow-cytometry-mfi-calculator) | Staining index, MFI fold change, and cells/µL from counting beads. |
-| [Flow cytometry panel & compensation](https://xook.uk/flow-panel-calculator) | Pick fluorophores for 2-8 antigens, see estimated spillover as a heat map, get bench alerts and a compensation controls checklist. |
 | [Freezer box map](https://xook.uk/boxes-calculator) | Map what is in every position of your freezer and nitrogen boxes, and find a vial fast. |
 | [Molarity](https://xook.uk/molarity-calculator) | Mass needed for a solution, or its volume or concentration. |
 | [Molecular weight](https://xook.uk/molecular-weight-calculator) | Molecular weight from a chemical formula, hydrates included, and the grams to weigh out. |
 | [Percent ↔ molarity](https://xook.uk/percent-molarity-calculator) | Convert between % w/v, % w/w and % v/v and molar concentration, then work out the dilution. |
 | [Plate layout](https://xook.uk/plate-calculator) | Design a 96- or 384-well plate by dragging, then export CSV for your instrument. |
-| [Plate map designer](https://xook.uk/plate-map-designer-calculator) | Lay out a 96 or 384-well plate with serial dilutions, replicates and controls, step through it at the bench, and export a CSV or JSON worklist. |
 | [Reagent inventory](https://xook.uk/inventory-calculator) | Track reagents and supplies with locations, and see what is low or expiring. |
 | [Rotor k-factor & spin time](https://xook.uk/rotor-k-calculator) | Convert a spin between rotors by k-factor, with the correction for running below top speed. |
 | [Serial dilution](https://xook.uk/serial-dilution-calculator) | A dilution series: concentration, transfer and diluent volume for every tube. |
 | [Stock dilution (C1V1)](https://xook.uk/dilution-calculator) | C1·V1 = C2·V2: how much stock to add, and how much diluent. |
-| [Tally counter](https://xook.uk/tally-counter-calculator) | Two-channel click counter for cells or colonies, with viability and an undo. |
 | [Transfection mix](https://xook.uk/transfection-mix-calculator) | Scale a Lipofectamine or PEI transfection to any number of wells, with the two tubes written out. |
 | [Tube labels & QR](https://xook.uk/labels-calculator) | Print numbered cryovial and tube labels, with QR codes, on standard label sheets. |
-| [Wet-lab flow simulator](https://xook.uk/lab-flow-calculator) | Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel. |
 
 ### Common Buffer Recipes
 
@@ -160,7 +146,6 @@ Xook is growing from a zero-login wet-lab calculator suite into a browser-based 
 | **2. Plate mapping & standardized worklist middleware** | Live | Interactive 96/384-well plate layout designer with guided human pipetting mode. SPRI magnetic bead cleanup and fragment size-selection simulator. Vendor-neutral transfer worklist export (`CSV` and structured `JSON`). |
 | **3. Physical lab automation & robot protocol compiler** | Live (4.4) | Interactive SBS deck layout designer and visual dry-run simulator (pipette volume-bound and tip-count validation). One-click compilation to executable **Opentrons Python Protocol API** and hardware-agnostic **PyLabRobot** scripts. Structured protocol schema export (`LabOP` / `MCP`-compatible JSON) for reproducible self-driving lab workflows. The schema export is still planned. |
 | **4. Closed-loop lab automation** | Live (4.5) | Design (plate map) → liquid tuning (`Liquid class tuner`) → robot execution (compiler) → plate reader QC (`Plate reader analyzer`, linear and 4PL standard curves, replicate CV flags) → cherry-pick worklist back to the compiler. Thermal profiles (`Thermocycler profile builder`) feed the same robots. |
-| **5. Hardware execution layer** | Live (4.6) | `Hardware bridge console`: WebSerial for open-source lab hardware, a local companion on `localhost:8765` that receives a protocol from the compiler, a virtual device for rehearsal, a dry-run guard, STOP and Bench Log records. The WebSerial and companion paths are not yet tested on physical instruments. |
 
 ## Local development & contributing
 

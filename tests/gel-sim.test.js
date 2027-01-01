@@ -156,45 +156,6 @@ test("sizes are read the way they are written down", () => {
   }
 });
 
-/* ---------- sharing a workflow ---------- */
-const flowRoot = {};
-new Function("globalThis", fs.readFileSync(path.join(ROOT, "js/lib/flow.js"), "utf8"))(flowRoot);
-const FL = flowRoot.XK.flow;
-
-test("a workflow survives the round trip through a link", () => {
-  const state = {
-    nodes: [
-      { id: "s1", type: "stock", x: 30, y: 30, params: { name: "Plasmid", volume: 10, conc: 100, kind: "dna", bp: 5400 } },
-      { id: "m1", type: "mix", x: 250, y: 60, params: { name: "Mix", finalVolume: 20 } },
-      { id: "r1", type: "readout", x: 470, y: 60, params: { name: "Gel", ladder: "10000, 1000" } },
-    ],
-    edges: [{ from: "s1", fromPort: "out", to: "m1", toPort: "in" }, { from: "m1", fromPort: "out", to: "r1", toPort: "in" }],
-  };
-  const back = FL.unpack(FL.pack(state));
-  assert.deepStrictEqual(back.nodes, state.nodes, "every block comes back, position and parameters included");
-  assert.deepStrictEqual(back.edges, state.edges, "and so does the wiring");
-  // The link has to survive being pasted anywhere, so it carries no characters that get mangled.
-  assert.ok(!/[+/=]/.test(FL.pack(state)), "the packed form must be URL safe");
-  // And it still runs: a shared flow shows its gel without the recipient touching anything.
-  const result = FL.evaluate(back);
-  assert.strictEqual(result.cyclic, false);
-  assert.deepStrictEqual(result.order, ["s1", "m1", "r1"]);
-});
-
-test("a damaged or hostile link is refused rather than half-applied", () => {
-  for (const junk of ["", null, "not base64", "YWJj", btoa("{}"), btoa('{"v":1}')]) {
-    assert.strictEqual(FL.unpack(junk), null, JSON.stringify(junk) + " should not become a workflow");
-  }
-  // A wire whose block is missing would evaluate as an absent input rather than fail, so it goes.
-  const packed = FL.pack({
-    nodes: [{ id: "a", type: "stock", x: 0, y: 0, params: {} }],
-    edges: [{ from: "a", fromPort: "out", to: "ghost", toPort: "in" }],
-  });
-  const back = FL.unpack(packed);
-  assert.strictEqual(back.nodes.length, 1);
-  assert.strictEqual(back.edges.length, 0, "the dangling wire is dropped");
-});
-
 // ---- 7.44: contrast, close-pair tip ----
 const lum = (hex) => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)

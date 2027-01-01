@@ -25,6 +25,9 @@ const open = async (slug) => {
   p.on("pageerror", (e) => { console.log(`  !! ${slug} pageerror: ${e.message}`); bad++; });
   // The molarity, dilution and serial dilution calculators are tabs of one suite page.
   const SUITE_TABS = ["molarity", "dilution", "serial-dilution"];
+  // Suite steps have no page of their own; open the suite on that step.
+  const STEPS = { "flow-panel": "fcs-viewer?tab=panel", "protein-wb": "wb-gel-workbench?tab=assay", "gel-densitometry": "wb-gel-workbench?tab=bands" };
+  if (STEPS[slug]) { const [suite, q] = STEPS[slug].split("?"); await p.goto(`${base}/${suite}-calculator.html#/${suite}?${q}`, { waitUntil: "networkidle" }); await p.waitForTimeout(1200); return p; }
   const url = slug === "index" ? `${base}/index.html` : SUITE_TABS.includes(slug)
     ? `${base}/solution-dilution-calculator.html#/solution-dilution?tab=${slug}` : `${base}/${slug}-calculator.html`;
   await p.goto(url, { waitUntil: "networkidle" });
@@ -87,7 +90,7 @@ await fill(p, '.component-row input >> nth=1', "-3");
 check("pcr-mix", "negative component volume", await body(p), /volume of zero or more/i);
 await p.close();
 
-// transformation efficiency + oligo + dimer + restriction + primer designer + gibson + plasmid map
+// transformation efficiency + oligo + dimer + restriction + primer designer
 p = await open("oligo");
 await p.fill("textarea", ">header\nACGT ACGTXZ");
 await p.waitForTimeout(400);
@@ -101,17 +104,6 @@ p = await open("restriction");
 await p.fill("textarea", ">plasmid\nGAATTCxxxGGATCC");
 await p.waitForTimeout(400);
 check("restriction", "stray letters reported", await body(p), /not nucleotide codes/i);
-await p.close();
-
-p = await open("plasmid-map");
-await p.getByLabel("Total Length (bp)", { exact: true }).fill("0");
-await p.waitForTimeout(250);
-check("plasmid-map", "zero plasmid size", await body(p), /cannot be drawn/i);
-await p.close();
-
-p = await open("gibson");
-await p.waitForTimeout(400);
-check("gibson", "formula bar on defaults", await body(p), /Gibson primers: \d+ bp vector homology/);
 await p.close();
 
 p = await open("primer-designer");
@@ -353,94 +345,6 @@ check("batch-nucleic-acid-qc", "formula bar present", await body(p), /uL of samp
 await p.close();
 
 
-// ---- Simulations & workflows ----
-p = await open("lab-flow");
-await p.waitForTimeout(900);
-// The digest preset is the default: eight blocks, seven wires, and a gel at the end.
-const nodeCount = await p.locator("g.flow-node").count();
-if (nodeCount !== 8) { console.log(`  !! lab-flow / preset blocks: expected 8, got ${nodeCount}`); bad++; }
-else console.log("  ok lab-flow / preset loads its blocks");
-const wireCount = await p.locator("path.flow-wire").count();
-if (wireCount !== 7) { console.log(`  !! lab-flow / preset wires: expected 7, got ${wireCount}`); bad++; }
-else console.log("  ok lab-flow / preset loads its wires");
-check("lab-flow", "virtual gel rendered", await body(p), /Gel|Final volume/);
-// The digest preset must actually digest: two fragments on the gel, not the uncut plasmid.
-const bands = await p.locator(".flow-gel rect").count();
-check("lab-flow", "the digest produced fragments", await body(p), /3400 bp[\s\S]*2000 bp|2000 bp[\s\S]*3400 bp/);
-if (bands < 8) { console.log(`  !! lab-flow / gel lanes: only ${bands} rects drawn`); bad++; }
-else console.log("  ok lab-flow / ladder and sample lanes drawn");
-check("lab-flow", "heat inactivation reported", await body(p), /inactivated/i);
-check("lab-flow", "formula bar present", await body(p), /Flow \(\d+ steps, run in order/);
-
-// Dragging a block must move it, and must not create or lose a wire.
-const firstBox = await p.locator("g.flow-node").first().boundingBox();
-await p.mouse.move(firstBox.x + 60, firstBox.y + 30);
-await p.mouse.down();
-await p.mouse.move(firstBox.x + 160, firstBox.y + 90, { steps: 6 });
-await p.mouse.up();
-await p.waitForTimeout(300);
-const movedBox = await p.locator("g.flow-node").first().boundingBox();
-if (Math.abs(movedBox.x - firstBox.x) < 20) { console.log("  !! lab-flow / dragging a block did not move it"); bad++; }
-else console.log("  ok lab-flow / a block can be dragged");
-if ((await p.locator("path.flow-wire").count()) !== 7) { console.log("  !! lab-flow / dragging changed the wiring"); bad++; }
-else console.log("  ok lab-flow / dragging leaves the wiring alone");
-
-// A plain click on a block must leave the editing panel open. It used to appear and vanish in the
-// same gesture, because the click bubbled to the canvas, which cleared the selection.
-const target = await p.locator("g.flow-node").nth(1).boundingBox();
-await p.mouse.click(target.x + 60, target.y + 30);
-await p.waitForTimeout(350);
-const panelFields = await p.locator(".flow-panel input, .flow-panel select").count();
-if (panelFields < 2) { console.log(`  !! lab-flow / clicking a block left ${panelFields} fields in the panel`); bad++; }
-else console.log("  ok lab-flow / a plain click keeps the editing panel open");
-// And typing into a field must survive the redraw that follows.
-const field = p.locator(".flow-panel input").first();
-await field.fill("Renamed");
-await p.waitForTimeout(350);
-if ((await field.inputValue()) !== "Renamed") { console.log("  !! lab-flow / the edited field was rebuilt from under the pointer"); bad++; }
-else console.log("  ok lab-flow / an edited field keeps its value");
-
-// The gel sits beside the readout's numbers, not below everything.
-if (!(await p.locator(".flow-readout .flow-gel").count())) { console.log("  !! lab-flow / the gel is not beside the readout"); bad++; }
-else console.log("  ok lab-flow / the gel sits beside the readout");
-
-await p.selectOption("select >> nth=0", "harvest");
-await p.waitForTimeout(500);
-check("lab-flow", "another preset loads", await body(p), /Cleared lysate|Final volume/);
-await p.close();
-
-
-p = await open("biochem-sim");
-await p.waitForTimeout(900);
-// Each tab must draw and report numbers that match the model, not just render something.
-const tabValue = async (i) => { await p.locator(".sim-tab").nth(i).click(); await p.waitForTimeout(400);
-  return (await p.locator(".sim-metric b").allTextContents()); };
-const hillM = await tabValue(0);
-// n = 2 gives an EC90/EC10 window of sqrt(81) = 9.
-if (!/^9\.0/.test(hillM[1])) { console.log(`  !! biochem-sim / Hill window: got ${hillM[1]}`); bad++; }
-else console.log("  ok biochem-sim / Hill window is 81^(1/n)");
-const pcrM = await tabValue(1);
-// At 95% efficiency a tenfold difference is ln(10)/ln(1.95) = 3.45 cycles.
-if (!/^3\.4[45]/.test(pcrM[1])) { console.log(`  !! biochem-sim / dCt: got ${pcrM[1]}`); bad++; }
-else console.log("  ok biochem-sim / dCt matches the efficiency");
-const titM = await tabValue(2);
-if (titM[0] !== "7.20") { console.log(`  !! biochem-sim / pH at 1.5 equivalents: got ${titM[0]}`); bad++; }
-else console.log("  ok biochem-sim / phosphate sits at its second pKa");
-const fretM = await tabValue(3);
-if (!/^47\.0/.test(fretM[0])) { console.log(`  !! biochem-sim / FRET efficiency: got ${fretM[0]}`); bad++; }
-else console.log("  ok biochem-sim / FRET efficiency matches r and R0");
-const chromM = await tabValue(4);
-if (chromM[0] !== "1.00") { console.log(`  !! biochem-sim / Rs: got ${chromM[0]}`); bad++; }
-else console.log("  ok biochem-sim / resolution matches the spacing and width");
-check("biochem-sim", "formula bar present", await body(p), /Rs = dt \/ \(2\(s1 \+ s2\)\)/);
-// Moving a slider must update the figure without rebuilding the control under the pointer.
-const before = await p.locator(".sim-metric b").first().textContent();
-await p.locator('.sim-slider input[type="range"]').first().fill("8");
-await p.waitForTimeout(300);
-if ((await p.locator(".sim-metric b").first().textContent()) === before) { console.log("  !! biochem-sim / the slider did not change anything"); bad++; }
-else console.log("  ok biochem-sim / a slider updates the figure live");
-await p.close();
-
 // ---- the home page has one announcement: the update capsule, no static promo banner ----
 p = await open("index");
 await p.waitForTimeout(600);
@@ -553,7 +457,7 @@ await p.close();
 // ---- a tool opened from another page, which is when its libraries are fetched ----
 p = await open("index");
 await p.waitForSelector(".chips", { timeout: 15000 });
-for (const id of ["lab-flow", "biochem-sim", "ab1-viewer", "upset-plot", "molecular-weight"]) {
+for (const id of ["ab1-viewer", "upset-plot", "molecular-weight"]) {
   await p.goto(`${base}/index.html#/${id}`, { waitUntil: "domcontentloaded" });
   await p.waitForTimeout(1200);
   // Any error panel, not just the download message: a library that half-loads leaves the tool
@@ -655,38 +559,6 @@ await p.getByLabel("Gel percentage").selectOption("gradient");
 await p.waitForTimeout(400);
 check("gel-sim", "a gradient gel covers the whole range", await body(p), /resolves 5.250 kDa/);
 await p.close();
-
-// ---- a workflow travels as a link ----
-const wctx = await b.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
-const wp = await wctx.newPage();
-wp.on("pageerror", (e) => { console.log(`  !! lab-flow share pageerror: ${e.message}`); bad++; });
-await wp.goto(`${base}/lab-flow-calculator.html`, { waitUntil: "networkidle" });
-await wp.waitForTimeout(1200);
-// Change the graph first, so what comes back is this canvas and not the default template.
-await wp.evaluate(() => { window.XK.tubes.add({ value: "25", unit: "µL", name: "Shared tube" }); });
-await wp.locator(".tool-body select").filter({ hasText: "Active Tubes" }).selectOption({ index: 1 });
-await wp.waitForTimeout(600);
-const beforeShare = (await wp.locator(".flow-node").allTextContents()).join(" | ");
-await wp.locator("button", { hasText: "Share workflow" }).click();
-await wp.waitForTimeout(400);
-const flowLink = await wp.evaluate(() => navigator.clipboard.readText());
-check("flow-share", "the link carries the graph", flowLink, /#\/lab-flow\?w=[A-Za-z0-9_-]{40,}$/);
-await wctx.close();
-// Open it as someone who has never been here: nothing but the link can rebuild the canvas.
-const rctx = await b.newContext();
-const rpf = await rctx.newPage();
-rpf.on("pageerror", (e) => { console.log(`  !! shared workflow pageerror: ${e.message}`); bad++; });
-await rpf.goto(`${base}/index.html` + flowLink.slice(flowLink.indexOf("#")), { waitUntil: "domcontentloaded" });
-await rpf.waitForTimeout(1800);
-const afterShare = (await rpf.locator(".flow-node").allTextContents()).join(" | ");
-if (afterShare !== beforeShare) { console.log(`  !! flow-share / the canvas came back as ${afterShare.slice(0, 90)}`); bad++; }
-else console.log("  ok flow-share / a first-time visitor gets the same canvas");
-if (!/Shared tube/.test(afterShare)) { console.log("  !! flow-share / the imported block did not travel"); bad++; }
-else console.log("  ok flow-share / blocks added before sharing travel with it");
-// And it has already run: the gel is on screen with no clicks.
-if (await rpf.locator(".flow-gel").count() === 0) { console.log("  !! flow-share / the shared flow did not run itself"); bad++; }
-else console.log("  ok flow-share / the shared flow runs itself");
-await rctx.close();
 
 // ---- the timer alarm can be heard before it matters ----
 // The bug this guards: an AudioContext made outside a click is created suspended, and resume() from
@@ -836,32 +708,6 @@ else console.log("  ok tubes / Fill lands in the field that takes that unit");
 check("tubes", "the filled tool still computes", await body(p), /Per reaction/i);
 if (await p.locator(".tubes-panel").isVisible()) { console.log("  !! tubes / the drawer stayed open after filling"); bad++; }
 else console.log("  ok tubes / the drawer closes once a tube is used");
-await p.evaluate(() => window.XK.tubes.clear());
-await p.close();
-
-// ---- the simulator takes a tube as a starting block ----
-p = await open("index");
-await p.evaluate(() => window.XK.tubes.add({ value: "25", unit: "µL", name: "Eluate" }));
-await p.goto(`${base}/index.html#/lab-flow`, { waitUntil: "domcontentloaded" });
-await p.waitForTimeout(1500);
-const blocksBefore = await p.locator(".flow-node, .flow-block, svg g[data-node]").count();
-const picker = p.locator(".tool-body select").filter({ hasText: "Active Tubes" });
-if (await picker.count() !== 1) { console.log("  !! lab-flow / no Active Tubes import menu"); bad++; }
-else {
-  // Index 1 is the first tube: index 0 is the "Import from Active Tubes…" prompt.
-  await picker.selectOption({ index: 1 });
-  await p.waitForTimeout(600);
-  const text = await body(p);
-  // Read the canvas, not the page: the menu option itself says "Eluate · 25 µL", so page text alone
-  // would pass whether or not a block was ever created.
-  const drawn = (await p.locator(".flow-node").allTextContents()).join(" | ");
-  if (!/Eluate/.test(drawn) || !/25 µL/.test(drawn)) { console.log(`  !! lab-flow / no Eluate block on the canvas (${drawn.slice(0, 90)})`); bad++; }
-  else console.log("  ok lab-flow / a tube is imported as a stock block carrying its volume");
-  const blocksAfter = await p.locator(".flow-node, .flow-block, svg g[data-node]").count();
-  if (blocksAfter <= blocksBefore) { console.log(`  !! lab-flow / no block was added (${blocksBefore} -> ${blocksAfter})`); bad++; }
-  else console.log("  ok lab-flow / the block count grew by the import");
-  check("lab-flow", "no NaN after the import", drawn, /Eluate/);
-}
 await p.evaluate(() => window.XK.tubes.clear());
 await p.close();
 

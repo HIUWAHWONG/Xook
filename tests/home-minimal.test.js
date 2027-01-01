@@ -12,10 +12,10 @@ test("every tool in the manifest has a line icon", () => {
   const missing = global.XK.toolManifest.filter((t) => !global.XK.icons[t.id]).map((t) => t.id);
   assert.deepStrictEqual(missing, []);
 });
-test("hero subtitle uses the real tool count, never a literal", () => {
+test("hero subtitle names the main areas and quotes no tool count", () => {
   const app = read("js/app.js");
-  assert.match(app, /tools\.length \+ " browser-local, open-methodology tools/);
-  assert.ok(!/\b79 browser-local/.test(app));
+  assert.match(app, /"Browser-local, open-methodology tools for flow cytometry/);
+  assert.ok(!/tools\.length \+ "/.test(app));
 });
 test("home palette is the three-colour slate, white and blue set, with a 1px hairline sidebar", () => {
   const css = read("css/app.css");

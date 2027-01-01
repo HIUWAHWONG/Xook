@@ -31,6 +31,7 @@
 
   const def = {
     id: "flow-panel",
+    host: "fcs-viewer|panel",
     title: "Panel & Spillover",
     symbol: "Fp",
     category: "Flow & Single-Cell",

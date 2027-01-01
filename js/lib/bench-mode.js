@@ -19,7 +19,7 @@
   const XK = (root.XK = root.XK || {});
 
   // The tools whose results are a protocol rather than a single answer.
-  const TOOLS = ["buffers", "serial-dilution", "pcr-mix", "transfection-mix", "lab-flow"];
+  const TOOLS = ["buffers", "serial-dilution", "pcr-mix", "transfection-mix"];
 
   const UNIT_SECONDS = { s: 1, sec: 1, secs: 1, second: 1, seconds: 1,
     min: 60, mins: 60, minute: 60, minutes: 60, h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600 };

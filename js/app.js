@@ -62,7 +62,10 @@
     if (i >= 0) tools[i] = Object.assign(tools[i], real); else tools.push(real);
   }
   tools.sort((a, b) => a.title.localeCompare(b.title));
-  const byId = (id) => tools.find((t) => t.id === id);
+  // Suite steps (a tool with a `host`) can be rendered inside their suite but are listed nowhere else.
+  const suiteSteps = [];
+  for (let i = tools.length - 1; i >= 0; i--) if (tools[i].host) suiteSteps.push(...tools.splice(i, 1));
+  const byId = (id) => tools.find((t) => t.id === id) || suiteSteps.find((t) => t.id === id);
 
   // An empty list means the page and its scripts came from different releases — a stale service
   // worker or proxy. Nothing can be shown in that state, so drop the caches and load once more.
@@ -85,7 +88,7 @@
   // served from an old cache. A library missing from it is a tool that cannot open (see sw.js).
   const LIBS = XK.libs || { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
     grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js", reagents: "js/lib/reagents.js",
-    abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", qpcrfold: "js/lib/qpcr-fold.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", codehl: "js/lib/code-highlight.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsvirtual: "js/lib/fcs-virtual.js", taskqueue: "js/lib/task-queue.js", fcsexplorer: "js/lib/fcs-explorer.js", fcscompare: "js/lib/fcs-compare.js", fcsstats: "js/lib/fcs-stats-table.js", fcsstages: "js/lib/fcs-stages.js", fcsstyle: "js/lib/fcs-style.js", pptx: "js/lib/pptx-slide.js", fcsfigure: "js/lib/fcs-figure.js", fcscompose: "js/lib/fcs-compose.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js", workflowsuite: "js/lib/workflow-suite.js", assay: "js/lib/assay-suite.js", panelassay: "js/lib/panel-assay.js", synergy: "js/lib/synergy.js", panelsynergy: "js/lib/panel-synergy.js", labelpdf: "js/lib/label-pdf.js", solcalc: "js/lib/solution-calc.js", constructbar: "js/components/construct-bar.js", equationlock: "js/components/equation-lock.js", labelprint: "js/components/label-print.js", plateheatmap: "js/components/plate-heatmap.js", cellgrid: "js/components/cell-grid.js", codonopt: "js/lib/codon-opt.js" };
+    abif: "js/lib/abif.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", qpcrfold: "js/lib/qpcr-fold.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", codehl: "js/lib/code-highlight.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsvirtual: "js/lib/fcs-virtual.js", taskqueue: "js/lib/task-queue.js", fcsexplorer: "js/lib/fcs-explorer.js", fcscompare: "js/lib/fcs-compare.js", fcsstats: "js/lib/fcs-stats-table.js", fcsstages: "js/lib/fcs-stages.js", fcsstyle: "js/lib/fcs-style.js", pptx: "js/lib/pptx-slide.js", fcsfigure: "js/lib/fcs-figure.js", fcscompose: "js/lib/fcs-compose.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js", workflowsuite: "js/lib/workflow-suite.js", assay: "js/lib/assay-suite.js", panelassay: "js/lib/panel-assay.js", synergy: "js/lib/synergy.js", panelsynergy: "js/lib/panel-synergy.js", labelpdf: "js/lib/label-pdf.js", solcalc: "js/lib/solution-calc.js", constructbar: "js/components/construct-bar.js", equationlock: "js/components/equation-lock.js", labelprint: "js/components/label-print.js", plateheatmap: "js/components/plate-heatmap.js", cellgrid: "js/components/cell-grid.js", codonopt: "js/lib/codon-opt.js" };
   const scripts = {};
   function loadScript(src) {
     if (scripts[src]) return scripts[src];
@@ -99,8 +102,9 @@
     }));
   }
   XK.registerTool = (def) => {
-    const i = tools.findIndex((t) => t.id === def.id);
-    if (i >= 0) Object.assign(tools[i], def);
+    const known = byId(def.id);
+    if (known) Object.assign(known, def);
+    else if (def.host) suiteSteps.push(def);
     else { tools.push(def); tools.sort((a, b) => a.title.localeCompare(b.title)); }
   };
   function loadTool(t) {
@@ -192,10 +196,10 @@
   // Positions come from a golden-ratio walk rather than random numbers, so the arrangement is the
   // same on every visit and spreads evenly however wide the page is.
   const ART = [["molarity", "sol"], ["oligo", "clone"], ["plate", "lab"], ["centrifuge", "eq"],
-    ["doseresponse", "data"], ["dilution", "sol"], ["heatmap", "data"], ["plasmid-map", "clone"],
+    ["doseresponse", "data"], ["dilution", "sol"], ["heatmap", "data"], ["clone"],
     ["protein-mw", "mol"], ["barplot", "data"], ["boxes", "lab"], ["qpcr", "mol"],
     ["restriction", "clone"], ["cells", "cell"], ["labels", "lab"], ["stdcurve", "data"],
-    ["buffers", "sol"], ["gibson", "clone"], ["timers", "lab"], ["pca", "data"]];
+    ["buffers", "sol"], ["cloning-sim", "clone"], ["timers", "lab"], ["pca", "data"]];
   /**
    * Two offset rows of icons, like a brick course: the second row sits half a step along from the
    * first. Fixed positions, so the arrangement is the same on every visit, and it spreads evenly
@@ -338,7 +342,7 @@
   const FALLBACK_ART = '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 12h7M12 8.5v7"/>';
   // Four soft tints group the categories on the home page: flow and raw-file parsers, cloning and
   // sequences, solutions and cell culture, then data and lab management.
-  const TINT_IDS = { "fcs-viewer": "flow", "flow-panel": "flow", "flow-cytometry-mfi": "flow", "ab1-viewer": "flow", "plate-reader-parser": "flow" };
+  const TINT_IDS = { "fcs-viewer": "flow", "flow-panel": "flow", "flow-cytometry-mfi": "flow", "ab1-viewer": "flow" };
   const TINT_CAT = { "Flow & Single-Cell": "flow", "Cloning & Sequences": "clone", "Solutions & Cell Culture": "sol" };
   const tintOf = (t) => TINT_IDS[t.id] || ((XK.parserGroup || []).indexOf(t.id) >= 0 ? "flow" : 0) || TINT_CAT[t.category] || "data";
   function tile(t, cls) {
@@ -408,7 +412,7 @@
   }
 
   // ---------- sidebar ----------
-  const search = h("input", { type: "search", id: "search", placeholder: "Search " + tools.length + " tools…", autocomplete: "off", "aria-label": "Search tools" });
+  const search = h("input", { type: "search", id: "search", placeholder: "Search tools…", autocomplete: "off", "aria-label": "Search tools" });
   const clear = h("button", { type: "button", class: "search-clear", "aria-label": "Clear search", title: "Clear" }, "×");
   // One search control everywhere: typing filters the tool list, and this button inside the box opens the full palette
   // (recipes, references). It shows the Ctrl+K keycap on desktop and a small icon on phones.
@@ -611,7 +615,7 @@
       return null;
     };
     const steps = [
-      { t: "Your browser-local wet-lab bench", x: () => "Explore " + tools.length + "+ open-methodology calculators and visualizers, from qPCR and cloning to flow cytometry. Everything runs 100% locally in your browser with zero logins and complete data privacy.", target: () => pick("hero") },
+      { t: "Your browser-local wet-lab bench", x: () => "Explore open-methodology calculators and visualizers for flow cytometry, cloning and sequences, qPCR, proteins and Western blots, plate assays, and cell culture and solutions. Everything runs 100% locally in your browser with zero logins and complete data privacy.", target: () => pick("hero") },
       { t: "Instant recipes & reagent lookup", x: () => (touch() ? "Tap the search icon" : "Press " + key + " or click the search box") + " to jump to any tool or pull up ready-to-mix lab recipes on the fly. Try typing \u20181x TBST\u2019, \u2018RIPA\u2019, \u2018PBS\u2019 or \u2018TE buffer\u2019 to get exact component weights and volumes immediately.", target: () => pick("search", "search-box"), top: true },
       { t: "Connect workflows with Active Tubes", x: () => "Stop re-typing numbers between steps. Save DNA concentrations, molarities or buffer stocks into virtual Tubes from one calculator, then load them directly into downstream dilution, ligation or master-mix tools.", target: () => pick("tubes"), top: true },
       { t: "Capture every calculation in Bench Log", x: () => (touch() ? "Tap" : "Click") + " \u2018+ Log\u2019 on any tool result to automatically record your inputs, formulas and outputs with a timestamp. Everything is organized locally by date so you can copy or export your entire day\u2019s bench work into your ELN.", target: () => pick("log"), top: true },
@@ -788,8 +792,8 @@
   }
   // Capability micro-badges on tool cards. Each list was taken from the tool's own code: file inputs,
   // XK.guard wiring and "+ Save Tube" buttons. BOM printing comes from XK.benchBom.supports().
-  const CAP_FILE = ["ab1-viewer", "blot-composer", "crispr-edit", "fcs-viewer", "figure-assembler", "pca", "plasmid-editor", "plasmid-map", "plate-reader-analyzer", "gel-densitometry", "robot-protocol-compiler", "thermocycler-builder"];
-  const CAP_GUARD = ["antibody", "bead-cleanup-simulator", "liquid-handler", "percent-molarity", "robot-protocol-compiler", "thermocycler-builder", "hardware-bridge", "solution-dilution", "dilution", "serial-dilution"];
+  const CAP_FILE = ["ab1-viewer", "blot-composer", "crispr-edit", "fcs-viewer", "figure-assembler", "pca", "plasmid-editor", "plate-reader-analyzer", "gel-densitometry", "robot-protocol-compiler", "thermocycler-builder"];
+  const CAP_GUARD = ["antibody", "bead-cleanup-simulator", "percent-molarity", "robot-protocol-compiler", "thermocycler-builder", "solution-dilution", "dilution", "serial-dilution"];
   const CAP_TUBE = ["fcs-viewer", "gel-densitometry", "roc-auc", "survival-analysis"];
   /** Up to two badges, most distinctive first. */
   function capsOf(id) {
@@ -953,7 +957,7 @@
       const feat = featuredCards();
       if (feat) sections.push(feat);
       const own = favorites.concat(recent.filter((id) => !favorites.includes(id)));
-      if (own.length) section("Quick access", own.map(byId).filter(Boolean).slice(0, 6), "Your pinned and recent tools", "quick");
+      if (own.length) section("Quick access", own.map(byId).filter((t) => t && !t.host).slice(0, 6), "Your pinned and recent tools", "quick");
       const core = coreCards();
       if (core) sections.push(core);
       const wbHome = workbenchHome();
@@ -988,7 +992,7 @@
           })()),
         // The count is the real length of the manifest, so it can never drift from the tool list.
         h("div", { class: "hero-line" },
-          h("p", { class: "hero-sub" }, tools.length + " browser-local, open-methodology tools built for daily wet-lab bench productivity."),
+          h("p", { class: "hero-sub" }, "Browser-local, open-methodology tools for flow cytometry, cloning and sequences, qPCR, proteins and Western blots, plate assays, and cell culture and solutions."),
           !q && filter === "all" ? (() => { const seen = tourSeen(); const b = h("button", { type: "button", class: "hero-tour" + (seen ? "" : " is-new"), title: "A 10-step tour of how to use Xook" }, [XK.ui.glyph("play", 11), h("span", null, "Quick Tour")]); b.addEventListener("click", () => { tourSeen(true); b.classList.remove("is-new"); quickTour(); }); return b; })() : null,
           // Only on an unfiltered, unsearched home page.
           !q && filter === "all" ? updateCapsule() : null),
@@ -1967,7 +1971,7 @@
   function renderHistory() {
     if (historyPanel.hasAttribute("hidden")) return;
     const here = activeTool && activeTool.id;
-    const list = recent.filter((id) => id !== here && byId(id)).slice(0, 8).map(byId);
+    const list = recent.filter((id) => id !== here && tools.some((t) => t.id === id)).slice(0, 8).map(byId);
     const clear = h("button", { type: "button", class: "tube-clear" }, "Clear history");
     clear.addEventListener("click", (e) => { e.stopPropagation(); recent = []; prefs.set("recent", recent); renderHistory(); });
     historyPanel.replaceChildren(...[

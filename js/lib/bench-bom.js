@@ -196,7 +196,7 @@
   // ---------- one BOM per kind of tool ----------
   /** Which rule set a tool uses. solution-dilution holds three calculators; the result decides which. */
   const KINDS = {
-    "solution-dilution": "solution", "dilution": "solution", "serial-dilution": "solution", "molarity": "solution", "pcr-mix": "pcr", "ligation": "ligation", "gibson": "gibson", "buffers": "buffer", "buffer-ph": "buffer",
+    "solution-dilution": "solution", "dilution": "solution", "serial-dilution": "solution", "molarity": "solution", "pcr-mix": "pcr", "ligation": "ligation", "buffers": "buffer", "buffer-ph": "buffer",
     "cells": "cells", "protein-wb": "lanes", "transfection-mix": "ligation",
   };
   const PRINTABLE = Object.keys(KINDS);

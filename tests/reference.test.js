@@ -151,7 +151,7 @@ test("the home page and the three calculators point at the reference tables", ()
   assert.ok(read("js/tools-manifest.js").includes("referenceCount = 20"), "the shell is not told how many reference pages there are");
   assert.ok(read("js/app.js").includes('href: (XK.root || "") + "reference.html"'), "the home page has no link to the index");
   assert.ok(read("js/app.js").includes('"Reference tables (" + XK.referenceCount + ")"'));
-  for (const id of ["restriction", "ligation", "gel-densitometry"]) {
+  for (const id of ["restriction", "ligation", "wb-gel-workbench"]) {
     const html = read(id + "-calculator.html");
     assert.ok(html.includes("<h2>Reference tables</h2>") && html.includes('href="reference"'), `${id} does not link the reference tables`);
     for (const slug of slugs.filter((s) => REF[s].related.includes(id))) assert.ok(html.includes(`href="${slug}-reference"`), `${id} does not link to ${slug}`);
@@ -159,5 +159,5 @@ test("the home page and the three calculators point at the reference tables", ()
   assert.ok(!read("qpcr-calculator.html").includes("Reference tables"), "and the others do not");
   // restriction and ligation get the enzymes, gel densitometry the ladders.
   assert.ok(read("restriction-calculator.html").includes('href="ecori-restriction-enzyme-reference"'));
-  assert.ok(read("gel-densitometry-calculator.html").includes('href="1-kb-plus-dna-ladder-reference"'));
+  assert.ok(read("wb-gel-workbench-calculator.html").includes('href="1-kb-plus-dna-ladder-reference"'));
 });

@@ -2,7 +2,7 @@
 
 > Free, private calculators and tools for the lab bench.
 
-89 tools, 42 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
+75 tools, 42 recipes, 20 reference tables. Index: https://xook.uk/llms.txt
 
 # Tools
 
@@ -209,36 +209,6 @@ A: For 1:500 add 10 µL per 5 mL (20 µL per 10 mL); for 1:2000 add 2.5 µL per 
 
 Western blot antibody dilution, diluent and IP amounts: Western blot antibody dilution at a glance A 1:1000 dilution means 1 part antibody in 1000 parts total. The volume of antibody is the final volume divided by the dilution factor. The calculator does it for any ratio, and these are the usual cases: Dilution Into 5 mL diluent Into 10 mL diluent 1:500 10 µL 20 µL 1:1000 5 µL 10 µL 1:2000 2.5 µL 5 µL 1:5000 1 µL 2 µL 1:10,000 0.5 µL 1 µL Below about 2 µL it is more accurate to make a larger volume or an intermediate dilution. Start with the supplier's recommended dilution, and optimise from there with a titration. Antibody diluent recipes: 5% BSA vs 5% milk in TBST Diluent Recipe (50 mL) Good for Avoid for 5% BSA in TBST 2.5 g BSA in 50 mL TBST Phospho-specific antibodies, many primary antibodies, low background Nothing in particular; it costs more 5% non-fat milk in TBST 2.5 g milk powder in 50 mL TBST Routine total-protein blots, cheap and effective blocking Phospho-proteins (casein is a phosphoprotein), biotin-streptavidin detection Dissolve BSA or milk slowly in TBST, filter milk through a coarse filter if it is gritty, and make fresh solutions, or store at 4 °C for a few days. If you reuse a primary antibody dilution, a little sodium azide (0.02%) keeps it from growing things, but never use azide with HRP-conjugated antibodies, as it inhibits the enzyme. How much antibody to use for IP (immunoprecipitation) As a starting point, use 1–5 µg of antibody per 500 µg to 1 mg of total lysate, with about 20–30 µL of a 50% slurry of protein A/G beads. A larger amount of antibody does not always give more pulldown and can raise the background. Titrate it, include an isotype-matched IgG control, and always keep an input sample. Lysate Antibody (starting point) Beads (50% slurry) 500 µg 1–2.5 µg 20 µL 1 mg 2–5 µg 30 µL These figures are typical starting points. For your own antibody, the supplier's datasheet and a pilot titration are the best guide. Bench Notes & Friendly Reminders Spin the antibody vial for a few seconds before opening it, so no droplets are lost on the cap. Mix the antibody into the diluent by gentle inversion, not vigorous vortexing, which can damage antibodies. Use BSA instead of milk for phospho-specific antibodies, and skip azide for HRP-conjugated ones. Pipetting under 2 µL is imprecise: make a bigger volume or an intermediate dilution. Double-check your pipette volume setting before dispensing. Wishing you clean results and a smooth day at the bench! Common dilution cheat sheet Volume of antibody to add to the blocking buffer (V = total volume ÷ dilution). Dilution In 5 mL In 10 mL In 20 mL 1:200 25 µL 50 µL 100 µL 1:500 10 µL 20 µL 40 µL 1:1000 5 µL 10 µL 20 µL 1:2000 2.5 µL 5 µL 10 µL 1:5000 1 µL 2 µL 4 µL The antibody is counted as part of the total volume: at these ratios the buffer is within 0.5% of the total, so adding the antibody to the full volume of buffer makes no practical difference. Start from the datasheet, then titrate A recommended dilution is a range, not a value, and it is application-specific: the same antibody is commonly 1:1000 for western blot, 1:200 for immunofluorescence and 1:50 for IHC on fixed tissue. What works on one lysate at one exposure does not transfer unchanged to another. Titrate in threefold steps around the recommendation — 1:300, 1:1000, 1:3000 — rather than twofold, which rarely separates them. Too much antibody looks like failure. High background, non-specific bands and a weak apparent signal are symptoms of excess primary, not of too little. Work in µg/mL where you can. At a 1 mg/mL stock, 1:1000 is 1 µg/mL; a new lot at 0.4 mg/mL at the same dilution gives 2.5 times less antibody and a blot that suddenly stops working. Keep every volume above 1 µL — make an intermediate dilution rather than trusting the pipette — and do not freeze-thaw a working dilution. For the loading side of a blot see BCA / Bradford & WB loading; for a plain stock dilution, the C_1V_1 calculator.
 
-## Automated liquid handler simulator
-
-URL: https://xook.uk/liquid-handler
-Category: Proteins, Assays & Plots
-
-Dry-run a pipetting protocol on a virtual deck, then export an Opentrons script or CSV worklist.
-
-How it is calculated: Each tube keeps its remaining volume. Each well keeps its volume, the amount of every reagent and the volume of DMSO, so a later step that aspirates from a well sees what earlier steps dispensed into it. Dead volume: a step is blocked when remaining − aspirated is below the tube's dead volume (15 µL for a 1.5 mL tube, 100 µL for a 15 mL tube); the recommended fill is the total taken plus the dead volume. A well is blocked above 200 µL. Tips: a tip carries the highest concentration of every reagent, and the highest DMSO fraction, it has touched. It is reused only if the next liquid has at least that much of each; otherwise it is replaced. DMSO: final % v/v = DMSO volume added ÷ total well volume × 100, assuming additive volumes. This rehearses protocol logic. Mixing, liquid class, evaporation and robot calibration are not modelled, so confirm the exported script in the Opentrons simulator and with a water test.
-
-Used for: liquid handler simulator opentrons ot-2 flex worklist dead volume tip change dmso pipetting robot automation virtual deck dilution plate drug screen protocol python csv hamilton tecan
-
-Q: What is dead volume and why does it block a step?
-A: It is the liquid at the bottom of a tube that a pipette cannot take without drawing air, about 15 µL in a 1.5 mL tube and 100 µL in a 15 mL tube. If a step would take a tube below that, the robot would aspirate air and every later dispense from that tube would be short, so the simulator stops the step and tells you how much more to load.
-
-Q: When does the simulator change the tip?
-A: When the next liquid could contaminate or be contaminated by what the tip has already touched: a different reagent, a step from a higher to a lower concentration of the same reagent, or less DMSO than the tip has carried. Going from low to high concentration of the same reagent keeps the tip, which saves consumables.
-
-Q: Why is 0.1% DMSO the default limit?
-A: Many cell lines tolerate 0.1% v/v DMSO and show effects above it, and some primary cells and stem cells are more sensitive. Treat the default as a conservative starting point and set the limit your own cells have been tested at.
-
-Q: Which robots does the Python export target?
-A: The Opentrons OT-2 (API 2.15) and the Flex (API 2.19), chosen by the pipette you select. The labware names are standard Opentrons definitions; check that they match what is on your deck, and open the file in the Opentrons app simulator before running it.
-
-Q: Can I use the CSV with another liquid handler?
-A: The CSV is a plain list of instructions with slots, wells, volumes and the DMSO percent, so it can be mapped to a Hamilton, Tecan or Integra worklist, or followed by hand with a multichannel pipette. It is not a vendor file format.
-
-At the bench: A dilution series becomes a robot script only after every transfer has been checked. Load the tubes and transfers, run the virtual rehearsal, and look for empty-tube aspirations, volumes that exceed the tube and solvent carried into the well above a tolerated percentage, such as DMSO above 0.1%. Fix the plan on screen, then export the script.
-
-Checking a liquid-handler protocol before it runs: A liquid handler does exactly what the script says, including the things a person at the bench would have noticed: a tube that is about to run dry, a tip that has just been in 10 µM drug and is about to enter the 0.1 µM tube, a well that will not hold the volume it has been given. Running the protocol here first turns those into a message before they cost reagent, tips or a plate. What the dry run enforces Dead volume. Every tube has a volume the pipette cannot reach without taking air: about 15 µL in the cone of a 1.5 mL tube and 100 µL in a 15 mL tube. The simulator subtracts each aspiration from the tube in order, and a step that would cross the dead volume is blocked. The message gives the volume to load: everything the protocol takes from the tube plus its dead volume. Add recommended dead-volume overage writes that fill into the table, which is your confirmation that you will load that much. Tips. A tip may be reused while the liquid it picks up next carries at least as much of every reagent, and of DMSO, as the tip has already touched: medium first, then vehicle, then the drug from the lowest to the highest concentration. A different reagent, or a step from a high concentration to a lower one, drops the tip and picks up a new one. The summary counts the tips used and says why each change was forced. Order your transfers from low to high concentration and the count falls. DMSO. After the last transfer every well gets its DMSO fraction: the DMSO volume added divided by the total volume. Wells above the limit (0.1% v/v by default, a common ceiling for cell work) are ringed in red on the plate with the adjustment that would bring them under: pre-dilute the DMSO-containing source, or top the well up with DMSO-free medium if the well can hold it. Entering a protocol List the source tubes once (ID, reagent, tube type, fill volume, concentration, DMSO %), then list the transfers. A destination can be one well or a range such as A1:H3; each well gets its own aspirate and dispense. A source written as plate:A1 takes liquid from a well of the plate, which is how a serial dilution is made in the plate itself. Leave Conc blank for a diluent such as medium, which never forces a tip change. Load the worked example to see an eight-point drug series with a DMSO vehicle control and a positive control. What you can export When the dry run has no fatal error, the Opentrons Python button writes a protocol for an OT-2 or a Flex, depending on the pipette you chose, with the labware loaded and every pick_up_tip(), aspirate(), dispense() and drop_tip() in order. The CSV worklist has one row per instruction (Step, Action, Source_Slot, Source_Well, Dest_Well, Volume_uL, Tip_Change, DMSO_Pct) and doubles as a step list for a multichannel pipette at the bench. Where it stops The model adds volumes, assumes the tip dispenses above the liquid, and does not mix, model a liquid class, evaporation or the calibration of a particular robot. It checks the logic of the protocol, not the robot. Open the script in the Opentrons app simulator and run a water test before any reagent goes on the deck.
-
 ## Bar & dot plot
 
 URL: https://xook.uk/barplot
@@ -372,28 +342,6 @@ Q: Why did my timer ring late?
 A: Browsers throttle hidden background tabs, so a timer in a buried tab can fire a little behind. For a step where seconds matter keep the tab visible, or use a hardware timer.
 
 Running several incubations at once: Name every timer Three unnamed countdowns are worse than none: when two go off together, nobody knows which is the blocking step and which is the wash. Name them for the step and the sample, and the tab becomes a record of what is running. Start the timer when the step starts, not when you remember. The commonest error in a long protocol is a block that ran 90 minutes instead of 60 because the timer went on after the bench was tidied. Browser tabs can be throttled. A background tab may fire late in some browsers, so for anything where a minute matters — a short enzymatic step, a stop reaction — keep the tab visible or use a hardware timer. Build in the handling time. A five-minute wash across twelve blots is not five minutes; stagger the starts rather than hoping. Write the actual times in the record afterwards, not the intended ones. For the steps themselves, equipment maintenance keeps the recurring ones on a schedule, and plate layout covers what is incubating.
-
-## Biochem equation visualizer
-
-URL: https://xook.uk/biochem-sim
-Category: Proteins, Assays & Plots
-
-Hill, PCR, titration, FRET and peak resolution, each as a curve you can move.
-
-How it is calculated: Hill: θ = [L]^n / (K_d^n + [L]^n). Raising n does not move the midpoint; it narrows the ligand range over which the response happens, from about 81-fold at n = 1 to about 3-fold at n = 4, since EC_90/EC_10 = 81^1/n. PCR: the ideal N = N_0(1 + E)^n against a logistic curve that saturates. They agree only while the reaction is still exponential, which is why C_t is read there. At perfect efficiency a tenfold difference in template is 3.32 cycles. Titration: the curve comes from the charge balance, so it holds across every dissociation rather than only near one pK_a. Buffer capacity β is its slope, highest at each pK_a. Tris shifts by about 0.028 pH per degree, so a buffer titrated warm is a different pH in the cold. FRET: E = 1 / (1 + (r/R_0)^6). The sixth power makes it a ruler and also limits it: double the distance and a sixty-fourth of the transfer is left. Resolution: R_s = Δt / (2(σ_1 + σ_2)). 1.5 is baseline separation, but at a 1:100 height ratio a pair at 1.0 still hides the minor component.
-
-Used for: hill equation cooperativity pcr efficiency plateau titration buffer capacity van slyke fret forster chromatography resolution gaussian simulator sandbox
-
-Q: Are these fitted to my data?
-A: No. They are the equations themselves, drawn from parameters you set, so you can see what a parameter does. To fit a curve to measurements, use the dose-response or standard-curve tools.
-
-Q: Which buffer systems are included?
-A: Phosphate, histidine, Tris and acetate, with Tris carrying its temperature coefficient. The titration is computed from the charge balance, so a polyprotic system is handled across all of its dissociations rather than one at a time.
-
-Q: Can I export the figure?
-A: Yes, as SVG or PNG. The SVG is plain vector output, so it can be edited in Illustrator or Inkscape.
-
-Reading the five curves: Hill Raising the Hill coefficient does not move the midpoint — it narrows the range of ligand over which the response happens. EC_90/EC_10 = 81^1/n, so a non-cooperative receptor needs an 81-fold change in ligand to go from 10% to 90% occupancy, and one with n = 4 needs about threefold. An apparent n above about 4 usually means the model is wrong rather than the cooperativity is extreme. PCR The ideal exponential and the real reaction agree only while nothing is limiting, which is why C_t is read in the exponential phase and never from the plateau. At perfect efficiency a tenfold difference in template is 3.32 cycles; at 80% efficiency the same difference costs about 3.9. See qPCR fold change for the experiment itself. Titration and buffer capacity The curve comes from the charge balance, so it holds across every dissociation rather than only near one pK_a. Buffer capacity is its slope: highest at each pK_a, negligible more than one unit away. Tris moves about 0.028 pH per °C, so a buffer titrated at 25 °C is roughly 0.6 units higher at 4 °C — the buffer pH calculator works that out for a recipe. FRET and peak resolution The sixth-power distance dependence makes FRET a ruler between about half and twice R_0, and useless outside it. For chromatography, R_s = 1.5 is baseline separation, but at a 1:100 height ratio a pair at R_s = 1.0 still hides the minor component inside the tail of the major one.
 
 ## Buffer pH & recipe
 
@@ -981,39 +929,6 @@ A: Yes. Serum-free freezing media typically contain DMSO and a defined protein o
 
 Freezing medium and freezing cells well: What the medium does When cells are cooled, water leaves the cell and ice forms outside, and the remaining solute concentration rises; if the cooling is too fast, ice forms inside the cell and ruptures it. A cryoprotectant such as DMSO lowers the freezing point and reduces damaging ice formation. The usual working concentration is 5–10% DMSO, and serum provides protein and osmotic support during freezing and thawing. The calculator turns a vial count and a volume per vial into component volumes. Multiply vials by volume per vial, add a margin for tip retention and the dead volume of the tube, and split that by the recipe percentages. With the switch on, 10 vials of 1 mL need 11 mL in total. Protocol Label cryovials and pre-chill the freezing container and the medium at 4 °C. Harvest the cells during log-phase growth, count them, and spin at about 200–300× g for 5 minutes. Cells in good condition (above about 90% viable) freeze best. Make the freezing medium cold. Add the DMSO last, a drop at a time, into the serum or medium while mixing. Resuspend the pellet gently in the freezing medium at about 1–5 × 10^6 cells per mL, a range that suits many lines, and dispense 1 mL per vial straight away. Place vials in the freezing container at −80 °C overnight, then move them into liquid nitrogen vapour for storage. Record the line, passage, date, count and location in your inventory. Thawing Warm the vial quickly at 37 °C until a small ice crystal remains, transfer it to pre-warmed medium, and spin or dilute out the DMSO within minutes. Plate at higher density than usual, since some cells will not survive. Troubleshooting Low viability after thawing: check the cooling rate, the time cells spent in DMSO at room temperature, and the viability before freezing. Cells do not attach: give them 24–48 hours; change the medium after the first day to remove dead cells and residual DMSO. Vial leaks or shatters: use vials rated for liquid nitrogen and keep them in vapour phase. These figures are common starting points. Some cell types, including stem cells and primary cells, have their own validated formulations, and those should be preferred.
 
-## Gel densitometry
-
-URL: https://xook.uk/gel-densitometry
-Category: Proteins, Assays & Plots
-
-Normalise band intensities to a loading control and to the control group, with SD, SEM and a figure.
-
-How it is calculated: Each band's net intensity is its integrated intensity minus its background: net = intensity − background. For every lane, each target's net intensity is divided by the net intensity of the loading control in that same lane, giving the ratio = net_target ÷ net_loading. The ratios of the control group are averaged, and every ratio is divided by that mean, so the fold change of the control group averages exactly 1.00. For each group the tool reports the mean of the fold changes, the sample standard deviation (n − 1 in the denominator), the standard error of the mean (SD ÷ √n) and the number of lanes n. A group with one lane has no SD or SEM, and the tool leaves them blank. A band whose net intensity is zero or negative, or a lane with no loading control, is left out and named in a warning rather than turned into a number. The tool works on intensity values you provide; it does not segment bands from an image. The result is a ratio of relative band intensities, not an amount of protein, and it is only meaningful when both signals lie inside the linear range of the detection. Normalise each blot separately.
-
-Used for: western blot densitometry band quantification normalise normalize loading control gapdh actin tubulin fold change integrated density phospho total ratio
-
-Q: Where do the intensity values come from?
-A: From the image analysis software of your imager or any program that measures integrated density: measure each band and the loading control with the same box size, and measure a background box beside each band. Paste one row per band with the sample, group, protein, intensity and background.
-
-Q: How do I get a phospho-to-total ratio?
-A: Add both bands for every lane, then pick the total-protein band (for example Total AKT) as the loading control. The phospho band is divided by the total band in the same lane, and the result is expressed against the control group. To also see the phospho band over GAPDH, run it a second time with GAPDH as the loading control.
-
-Q: Can I compare across different blots?
-A: Only with care. Exposure and transfer differ between membranes, so normalise within each blot and compare the fold changes, not the raw values. Give each blot's lanes their own sample names or run each blot separately.
-
-Q: Does it test significance?
-A: Not on this page. Press Send Normalized Fold Changes to Stat Test and the replicate values of every group go straight to the Stat Test analyzer, which checks the assumptions and runs the test. Send to Barplot opens the bar plot with the same groups for a figure with brackets.
-
-Q: What do the Source Data download contain?
-A: One row per band: sample, group, protein, role, raw intensity, background, net intensity, the lane's loading-control net intensity, the target-over-loading ratio and the fold change against the control group, plus the settings used. It is the table a journal asks for next to a blot figure.
-
-Q: Is the sample blot real data?
-A: No. It is a simulated set of nine lanes (three each of Control, Drug A and Drug B) with p-AKT, Total AKT and GAPDH bands, supplied so you can try the whole workflow. Replace it with your own measurements.
-
-At the bench: You ran a western blot of control and two drug-treated lysates in triplicate, probed it for phospho-AKT, total AKT and GAPDH, imaged it, and measured the integrated intensity of every band with a background box beside it. Paste one row per band, name the loading control, and read off the fold change of each lane against the control mean, with a group mean, SD and SEM. That gives you the numbers for a figure, a statistical test and a Source Data file without a spreadsheet detour, and the saturation check warns you when a band is too bright to trust.
-
-Quantifying a blot without fooling yourself: Saturation is the failure you cannot see in the numbers A band at the top of the detector's range reads lower than it is, so the ratio moves the wrong way and nothing in the arithmetic looks odd. Check the raw intensities against the bit depth: anything within a couple of percent of 255 (8-bit) or 65,535 (16-bit) is saturated. Re-image with a shorter exposure; no correction recovers it. Both signals must be in the linear range. A loading control exposed to saturation flattens the very differences you are normalising to, which usually makes a real effect disappear. Dilute one lysate in a series and check that the band intensity falls in proportion before you trust a ratio. Subtract a local background from an equal-area box beside the band on the same lane, not a global value. Enter it in the Background column, one value per band; a blank counts as zero. Normalise to total protein where you can. A total-protein stain beats GAPDH or actin, both of which change with confluence, hypoxia and many treatments. Name that signal as the loading control in the table. Express against the control group, not against lane 1. With n = 3 the control mean is the sensible denominator; a single lane carries its own error into every other value. Phospho and total are two questions. Phospho-protein over a housekeeping band tells you how much phosphorylated protein is in the lane. Phospho-protein over the total of the same protein tells you what fraction is phosphorylated. To get the second, choose the total-protein band as the loading control. One blot, one normalisation. Exposure, transfer and antibody lots differ between membranes, so normalise each blot on its own and compare fold changes, not raw intensities. Pool replicate blots only after normalisation. For the loading that produced the blot see BCA / Bradford & WB loading. Once the fold changes are in hand, send them straight to the Stat Test analyzer to choose and run a test, or to the bar plot for a journal-ready figure. To plan the gel before you run it, use the agarose & SDS-PAGE gel simulator. Worked example Known: lane 1 of the sample blot, a Control lane, with p-AKT at intensity 9,400 (background 620) and GAPDH at 41,200 (background 850). The three Control lanes give p-AKT/GAPDH ratios of 0.2176, 0.2079 and 0.2267.Step 1: net p-AKT = 9,400 − 620 = 8,780; net GAPDH = 41,200 − 850 = 40,350.Step 2: ratio = 8,780 ÷ 40,350 = 0.2176. The mean Control ratio is 0.2174, so this lane's fold change is 0.2176 ÷ 0.2174 = 1.00.Step 3: the three Drug A lanes come to 0.382, 0.305 and 0.300, a mean fold change of 0.329 with SD 0.046, SEM 0.027 and n = 3: p-AKT has fallen to about a third of the control while Total AKT, over GAPDH, stays at 0.99. The sample data are simulated.
-
 ## Gene Venn diagram
 
 URL: https://xook.uk/venn
@@ -1032,58 +947,6 @@ Q: Can I compare more than three lists?
 A: Not here — four-set Venn diagrams are hard to read. Use an UpSet plot for more sets.
 
 Comparing lists honestly: Make the lists comparable first Most surprising overlaps are an identifier problem: mixed gene symbols and Ensembl IDs, trailing version numbers (ENSG00000141510.14 against ENSG00000141510), different species, and Excel turning SEPT9 into a date. All of them shrink an overlap for reasons that have nothing to do with biology. Deduplicate and normalise before counting. Thresholds decide the picture. Lists cut at FDR 0.05 and at 0.01 overlap poorly even when the underlying data agree completely. Cut both the same way, or compare ranks instead. The universe matters for any p-value. An overlap of 200 is unremarkable between two lists of 5,000 drawn from 20,000, and striking between two lists of 300. A hypergeometric test needs the background you actually measured, not every gene in the genome. Four sets is the practical limit. The five-set version is unreadable; past four, an UpSet plot shows the same intersections legibly. Lists usually come from differential expression — cut them identically before comparing.
-
-## Gibson cloning primers
-
-URL: https://xook.uk/gibson
-Category: Cloning & Sequences
-
-Automatically design forward and reverse overlap primers for Gibson Assembly or In-Fusion seamless cloning.
-
-How it is calculated: For a seamless insertion, each primer is built from two parts: a 3' annealing region that binds your insert, and a 5' tail copied from the vector sequence on that side of the insertion point. After PCR the product carries homology arms that overlap the linearised vector, which the Gibson exonuclease, polymerase and ligase mix joins without scars. The forward primer tail is the end of the upstream vector sequence; the reverse primer tail is the reverse complement of the start of the downstream vector sequence. Tm is estimated for the annealing region only, with the GC-based formula Tm = 64.9 + 41 × (GC − 16.4) / length, which is what matters for the PCR.
-
-Used for: gibson assembly in-fusion seamless cloning overlap primer design homology arm
-
-Q: How long should the overlap be?
-A: 15–25 bp works for most Gibson and In-Fusion reactions. Longer overlaps help with difficult or GC-rich junctions.
-
-Q: Does this work for In-Fusion and NEBuilder?
-A: Yes. All of these seamless cloning kits join fragments through terminal homology, so the primer design is the same.
-
-Designing Gibson overlaps: The overlap, not the primer, is what matters 20–40 bp of homology, with the overlap itself at T_m ≥ 48 °C, is the usual target. Shorter overlaps anneal too weakly during the 50 °C incubation; much longer ones make expensive primers without improving the join. GC-rich overlaps can be shorter; AT-rich regions need the full 40. What makes an assembly fail Repeats and homology elsewhere. Two fragments sharing a terminator or a promoter sequence will assemble in the wrong order. Check every junction against the whole construct, not just its neighbour. Uncut or singly cut vector. Run a vector-only control through the assembly and transformation. If that plate has colonies, your background is the vector, not the assembly. Too much DNA. 0.02–0.5 pmol of fragments in total, with equimolar inserts and a 2–3 fold molar excess of insert over vector for a two-piece assembly. More DNA gives more concatemer, not more clones. Hairpins at the junction. The exonuclease chews back 5′ ends; a hairpin at the new end stalls the anneal. Check the annealing regions of each primer in the primer & oligo tool, and linearise the vector cleanly with help from restriction digest. Worked example Known: the upstream vector ends ...GGTACCGAGCTCGGATCC, the insert starts ATGGTGAGCAAGGGCGAGGAGCTG, and you want a 20 bp overlap plus a 24 bp annealing region.Step 1: the forward primer is the last 20 bp of vector (ttggtaccgagctcggatcc) joined to the first 24 bp of insert, so 20 + 24 = 44 nt.Step 2: the reverse primer is the reverse complement of the first 20 bp downstream plus the reverse complement of the insert's last 24 bp, also 44 nt. Both annealing regions come out at T_m ≈ 62.5 °C, inside the 5 °C window. Press Design Gibson Primers after loading. Load this example into the calculator
-
-## Hardware bridge console
-
-URL: https://xook.uk/hardware-bridge
-Category: Proteins, Assays & Plots
-
-Send commands to a serial lab device from the browser, hand a protocol to a local robot companion, or rehearse on a virtual device, with a dry-run guard and STOP.
-
-How it is calculated: Dry-run guard: a real device is written to only after the exact command text has been through the preview, which replays it on a virtual device and lists duration, end position and heater targets. Editing a command afterwards cancels the preview. Human in the loop: you confirm that you are at the instrument before each send. An emergency-stop line typed into the list is refused, and after STOP nothing is sent until you reset the latch. Streaming: commands go one line at a time and the next waits for the device’s ok, or a short delay if the device does not answer. An error reply or a timeout ends the run. Scope: the virtual device and the guard are tested. The WebSerial and local companion paths have not been tried on physical hardware by the authors, and a software STOP is not an emergency stop.
-
-Used for: hardware bridge webserial web serial usb serial arduino syringe pump peristaltic pump shaker balance g-code gcode command sender serial terminal baud 9600 115200 local companion localhost 8765 pylabrobot opentrons websocket virtual device simulator emergency stop interlock dry run lab automation closed loop
-
-Q: How do I connect an Arduino or lab device to the browser?
-A: Open this page in Chrome or Edge on a computer, choose WebSerial, pick 9600 or 115200 baud to match your firmware, and press Connect. The browser asks you to choose the port. Commands are sent one line at a time and the terminal shows everything sent and received. Firefox and Safari do not support WebSerial.
-
-Q: What is the local companion?
-A: A short Python receiver (14 lines) that listens on 127.0.0.1:8765 on your own computer. Xook posts a protocol to it with one click and the receiver saves the file for you to read and run, so nothing is uploaded to a cloud service. Only localhost addresses are accepted.
-
-Q: Can I try it without any hardware?
-A: Yes. The virtual hardware simulator answers G-code style commands (moves, homing, a heater, a dwell and status requests) and reports telemetry, so you can test a command list, the dry-run preview and the STOP button with nothing plugged in.
-
-Q: Does the STOP button work as an emergency stop?
-A: No. STOP stops Xook sending further commands and sends your stop command (M112 by default) to the device. A device that can move or heat needs a hardware emergency stop within reach as well.
-
-Q: How does it connect to the Robot protocol compiler?
-A: Press Send to Hardware Bridge in the compiler or the thermocycler builder. The script arrives in the companion tab; run the preview, confirm, and press Send Protocol to Local Robot. Your receiver saves the file and nothing runs until you run it.
-
-Q: Where are hardware runs recorded?
-A: Every serial or companion run is written to the Bench Log with the mode, how many commands were sent, whether it was stopped, and a fingerprint of the commands, so the record shows exactly what was run.
-
-At the bench: You compiled a plate-filling protocol for an OT-2. Press Send to Hardware Bridge, start the 14-line receiver on the lab computer, run the preview, tick the confirmation and press Send Protocol to Local Robot. The file appears in ./received, you read it, and you run it with opentrons_simulate before the robot does.
-
-Driving lab hardware from the browser, safely: The browser can talk to a USB device directly, which turns a home-built pump, shaker or balance into something a protocol can drive. The risk is the same as with any machine: it does what it is told. Before you connect Match the baud rate and line ending to the firmware. 115200 is common for G-code controllers, 9600 for simple sketches. Try a dummy load first. Water instead of reagent, an empty plate, the heater off. Keep a hardware stop within reach. A software STOP depends on the computer, the cable and the firmware all working. Preview, confirm, send The preview shows how long the commands take, where they end and which ones heat or home an axis. Confirming that you are at the instrument is a deliberate step, not a formality. Handing a protocol to a robot A robot protocol is code. The companion saves it and never runs it, so you read it first. Compile it in the robot protocol compiler or design a thermal program in the thermocycler profile builder, send it here, and run it with the vendor’s own tools.
 
 ## In-silico cloning simulator
 
@@ -1180,60 +1043,6 @@ A: Plain plates keep for months at 4 °C sealed in a bag; plates with ampicillin
 
 Pouring LB agar plates that behave: Recipe and arithmetic Luria-Bertani (LB) broth is the workhorse growth medium for E. coli. Tryptone and yeast extract provide peptides, amino acids and vitamins; NaCl keeps it osmotically balanced. Adding agar at 1.5% turns it into a solid surface for colonies. The calculator works out the total volume from the number of plates and the volume per plate, adds the pipetting margin, and then scales the per-litre recipe: tryptone 10 g/L, yeast extract 5 g/L, NaCl 5 or 10 g/L and agar 15 g/L. Step by step Weigh the dry ingredients into a flask at least twice the final volume, so the medium does not boil over in the autoclave. Add about 90% of the water and swirl to dissolve. Agar will not dissolve until heated. Bring to the final volume, add a stir bar if you wish, loosely cap with foil, and autoclave on a liquid cycle at 121 °C for 20 minutes. Move the flask to a 55 °C water bath, or let it cool on the bench until it is warm to the hand. Add the antibiotic stock, swirl gently to avoid bubbles, and pour about 25 mL into each 10 cm dish. Flame the surface or touch a bubble with a hot loop to pop it. Let the plates set with the lids slightly ajar for about 30 minutes, then lid fully and dry overnight upside down. Store sealed at 4 °C and label with the antibiotic and date. Liquid LB For broth, switch to Liquid LB broth, enter the volume, and the agar is left out. Autoclave with the cap loose, cool, and add antibiotics just before use. Troubleshooting Soft plates: too little agar, or agar degraded by prolonged autoclaving with acid. Check the weight and use a single cycle. Condensation on the lid: plates poured too hot or stored right-side-up while wet; cool them and store inverted. No colonies after transformation: antibiotic added too hot, wrong antibiotic, or too little. Satellite colonies: ampicillin breaks down around colonies; use fresh plates and pick colonies early. These quantities follow the usual protocol; adjust them to the rules your lab and supplier set.
 
-## Liquid class tuner
-
-URL: https://xook.uk/liquid-class-tuner
-Category: Proteins, Assays & Plots
-
-Tune pipetting for viscous, volatile or foaming liquids: a bench technique card and robot flow rates, air gap and delays.
-
-How it is calculated: Viscosity: each liquid has a viscosity at 22 °C (water 1, 50% glycerol about 6, concentrated genomic DNA about 12 mPa·s) that rises as it gets colder, so a glycerol master mix on ice is about twice as thick as at room temperature. Flow rate: the pipette’s default rate (OT-2: 7.56, 92.86 and 274.7 µL/s for P20, P300 and P1000) is multiplied by 1 / (1 + 0.35 × (viscosity − 1)), never below 12%. Foaming liquids are slowed further, mostly on dispensing. Air gap, blow-out, touch tip: volatile or low-surface-tension liquids get an air gap of 10% of the tip so they do not drip; thick liquids get a blow-out, a touch-tip and a pause after aspiration; foaming liquids get neither blow-out nor touch-tip. These are rules of thumb on typical liquid properties, not measurements of your pipette. Weigh ten dispenses of your own liquid before relying on them.
-
-Used for: liquid class pipetting parameters viscous glycerol ethanol tween foaming genomic dna reverse pipetting pre-wet air gap blow out touch tip flow rate aspirate dispense delay opentrons pylabrobot robot liquid handler tip size master mix viscosity temperature
-
-Q: What is a liquid class?
-A: A liquid class is a named set of pipetting parameters for one kind of liquid: aspirate and dispense flow rate, air gap, blow-out, touch-tip and delays. Liquid handlers such as Hamilton and Tecan ship them for water, serum and DMSO; for Opentrons you set the same values by hand in the protocol.
-
-Q: When should I use reverse pipetting?
-A: Use reverse pipetting for thick liquids (50% glycerol, enzyme master mixes, genomic DNA) and for foaming liquids (Tween-20, SDS). You draw more than you need and dispense only to the first stop, which avoids the film and bubbles that forward pipetting leaves behind.
-
-Q: How do I pipette 80% ethanol without dripping?
-A: Pre-wet the tip three times so the air inside is saturated with vapour, then draw a small air gap after the liquid and move quickly. The tuner gives an air gap of about 10% of the tip and a blow-out for the last drop.
-
-Q: How does the Apply to Robot Compiler button work?
-A: It saves the profile in your browser under the name shown and marks it as the one to apply. The robot protocol compiler then uses it for every worklist row with an empty Liquid_Class, writing the flow rates, delays and air gap into both the Opentrons and the PyLabRobot script. A row that names another profile keeps its own.
-
-Q: Can I trust the numbers for a new liquid?
-A: Treat them as a starting point. Weigh ten dispenses on a balance, compare with the target volume and adjust the flow rate or the delay; a custom liquid lets you enter your own viscosity, surface tension, volatility and foaming.
-
-At the bench: You are adding a 50% glycerol enzyme master mix to a plate with an Opentrons P20 from an ice block. Choose the 50% glycerol class, 20 µL tip, 4 °C and 10 µL, press Apply to Robot Compiler, and the compiler slows the flow rates, adds the pauses and uses a touch-tip for every row of the worklist.
-
-Pipetting thick, volatile and foaming liquids: Water-based buffers behave well at the pipette’s default settings. Everything else needs a different technique, and a robot will repeat a poor one exactly. Thick liquids Slow down and wait. A viscous liquid needs time to follow the plunger; pause for a second or two before lifting the tip out. Use reverse pipetting and touch the tip to the vessel wall to remove the drop that clings to it. Warm it if you can. On ice a glycerol mix is about twice as thick as at 22 °C. Volatile liquids Pre-wet the tip three times, then use an air gap so the liquid stays in the tip while you move. Foaming liquids Keep the tip just under the surface, dispense slowly and do not blow out. Genomic DNA Use wide-bore tips and slow, even movements so that long strands are not sheared.
-
-## MFI & Stain Index
-
-URL: https://xook.uk/flow-cytometry-mfi
-Category: Flow & Single-Cell
-
-Staining index, MFI fold change, and cells/µL from counting beads.
-
-How it is calculated: Staining index = (MFI_pos − MFI_neg) ÷ (2 × SD_neg). Fold change is MFI_pos ÷ MFI_neg. With counting beads, cells/µL = (cell events ÷ bead events) × (beads added ÷ sample volume). This is arithmetic on values you read from your analysis software, not a substitute for compensation or gating.
-
-Used for: flow cytometry mfi staining index stain index facs counting beads absolute count cells per microlitre fold change unstained fmo
-
-Q: Which MFI should I use, median or geometric mean?
-A: Use the same statistic throughout. The median is robust to a tail; the geometric mean is common for log-scaled data. Do not mix them in one comparison.
-
-Q: Does this compensate my data?
-A: No. Compensate and gate in your flow software first, then enter the resulting MFI and SD.
-
-Q: How do I plan a multi-colour panel?
-A: See the flow panel spillover estimator.
-
-At the bench: You stained a cell line for a surface marker with a matched negative control and exported the median fluorescence of both populations from your flow cytometry analysis software. Entering the two medians and the SD of the negative gives a staining index, which lets you compare the stain between experiments run on different days or with different antibody lots.
-
-How to calculate MFI and stain index: How to calculate MFI and stain index Median fluorescence intensity (MFI) summarises a whole population as one number: the fluorescence in the middle of the stained cells, read from the gated population in your acquisition or analysis software. To compare two samples, report the fold change of MFI, which is MFI of the sample divided by MFI of the control (unstained, isotype or fluorescence-minus-one control). The stain index puts the separation in the context of the background spread: Stain index = (MFI_positive − MFI_negative) ÷ (2 × SD_negative) A higher stain index means the positive population is better separated from the negative one. It helps when you titrate antibodies or compare fluorochromes, since the best concentration is the one with the highest stain index, not necessarily the brightest signal. Enter the MFI of the positive and negative populations and the standard deviation of the negative, and the calculator does the rest. Median MFI or geometric mean MFI? Median MFI is the safe default. It is robust to outliers and to skewed distributions, it does not care about negative values (common after compensation), and it is what most journals and instrument software report. Geometric mean MFI is useful for roughly log-normal data on a log scale, where it is the mean of the log values. It breaks down when compensated data contain zero or negative events, so check that first. The arithmetic mean of a log-scaled population is dominated by a few bright events and is rarely the right choice. Whichever you use, say which one in your methods and use the same one for every sample in the comparison. Bench Notes & Friendly Reminders Report median MFI unless you have a reason to use the geometric mean, and say in your methods which one you used. Always compare MFI between samples acquired with the same instrument settings, voltages and compensation, on the same day if possible. Gate on live single cells before reading MFI, and keep an unstained and an FMO control from the same experiment for the negative reference. MFI in arbitrary units is not comparable between instruments or between fluorochromes; for that, calibrate with beads. Double-check your pipette volume setting before dispensing. Wishing you clean results and a smooth day at the bench! Why staining index and not fold change A bare MFI ratio depends on the PMT voltage, the laser and the day. The staining index divides the separation by the negative population's own spread, (MFI_pos − MFI_neg) ÷ (2 × SD_neg), which is why it travels between instruments and settings in a way a fold change does not. Index under 1 means the populations overlap and the marker is not resolvable as set up; 1 to 3 is weak but usable for a bright population and marginal for a rare one; above 3 separates cleanly. Use the same negative control throughout. Unstained, isotype and FMO give three different numbers, and only FMO accounts for spillover from the other channels. Use a robust SD if your software offers one. A long tail from debris inflates the ordinary SD and makes a good stain look mediocre. Counting beads Absolute counts rest on the bead events, so their Poisson error goes straight into the concentration: at 100 beads that is 10% before anything else. Collect at least 1,000, and vortex the bead stock thoroughly — they settle, and a lot-specific concentration from the datasheet is not optional. For the tube's own cell density see cell count & seeding.
-
 ## Molecular weight
 
 URL: https://xook.uk/molecular-weight
@@ -1318,37 +1127,6 @@ A: Panels are scaled to fit their cell. If a panel was drawn at a very different
 At the bench: You have a bar plot and a dose–response curve, both drawn at Nature single column (89 mm). Press + Pin to Figure on each, open the assembler, choose Nature Double and the 1 × 2 layout: the two panels sit side by side, lettered a and b, and export as one 183 mm SVG.
 
 Planning a multi-panel figure: A journal figure is judged at its printed size, so plan the panels before drawing them. Draw each panel at the cell width Pick the journal width first (for example Nature double column, 183 mm) and a layout. A 2 × 2 grid gives cells of about 90 mm. Draw each panel with the matching Figure size (Nature single column, 89 mm), so its type is already 6–7 pt and is not rescaled. Letters, order and alignment Panels fill the grid left to right, then down; reorder by dragging or with the arrow buttons. Stacked panels share one y-axis position, so a tall tick label in one panel does not push its axis out of line with the next. Check the preflight pill: type of at least 5 pt, lines of at least 0.25 pt, colourblind-safe colour.
-
-## Panel & Spillover
-
-URL: https://xook.uk/flow-panel
-Category: Flow & Single-Cell
-
-Pick fluorophores for 2-8 antigens, see estimated spillover as a heat map, get bench alerts and a compensation controls checklist.
-
-How it is calculated: Spectral model. Each fluorophore carries rounded excitation and emission peaks of the kind quoted in vendor spectrum viewers. Its spectra are approximated by Gaussian-type curves (a different width on the blue and red side of the emission peak, a small shared red tail, a slower-decaying long-wave tail that is heaviest for PE, and the two excitation peaks of PE). The tail strengths are assumptions tuned to published-order values, for example about 15–22% from PE into a PerCP-Cy5.5 detector on a 488 nm laser. These curves are an approximation, not measured spectra. Spillover. For dye A and the detector of dye B, the estimate is the signal A puts into B's detector divided by the signal A puts into its own detector: A's excitation at B's laser line times the share of A's emission inside B's filter, over the same two quantities in A's own channel. It is shown as a percentage in the heat map, with the row as the dye that spills and the column as the detector it spills into. Tandem dyes are given a small donor component (PE or APC) in their emission, an illustrative value for a healthy conjugate, which is why PE-Cy7 and APC-Cy7 show some signal in the PE and APC detectors. Degraded tandems leak more. Score and alerts. The panel score ranks panels: spillover into a low-abundance marker from a bright dye costs the most, and two dyes in one detector cost the most of all. Brightness grades (1 to 5) are qualitative. Nothing here replaces single-stain compensation controls run on your own instrument, because filters, PMT voltages and conjugate lots change the real values.
-
-Used for: flow cytometry facs panel design fluorophore spillover spreading compensation matrix fmo single stain beads tandem dye bv421 fitc pe apc pecy7 percp brightness antigen density multicolor
-
-Q: How accurate are the spillover percentages?
-A: They are estimates from a simplified spectral model, good for ranking risky pairs such as FITC into PE, not for entering into your acquisition software. Always record single-stain controls on your own instrument and let the software calculate the compensation matrix.
-
-Q: Can I enter my own spillover values?
-A: Yes. Click any off-diagonal cell of the matrix and type a percentage; the alerts, score, checklist and exports use it, the cell is marked with a dot and its tooltip shows the model estimate, and Reset edits restores the estimates. A typed value is your own number, not something the tool measured, so take it from your single-stain controls.
-
-Q: What does the abundance setting do?
-A: It tells the tool how sensitive each channel is to spillover. A low or tertiary (rarest or dimmest) antigen sits close to the noise, so spillover into its detector and a dim dye on it are flagged, and its FMO control is marked essential.
-
-Q: Which controls does the checklist list?
-A: An unstained tube, one single-stain tube per fluorophore with a cells or compensation beads suggestion, and a fluorescence minus one (FMO) tube for each channel, ranked as essential, recommended or optional.
-
-Q: Why are tandem dyes flagged?
-A: PE-Cy7, APC-Cy7, PerCP-Cy5.5 and PE-Texas Red are tandems that can uncouple with light, heat or harsh fixation and permeabilisation. The free donor then reads as a false positive in the PE, APC or PerCP detector, and that error is not corrected by compensation made on a good tube.
-
-Q: Does the tool upload my panel?
-A: No. Everything is calculated in your browser, and the panel is only kept in this browser's local storage.
-
-Designing a multicolour flow panel: Match brightness to abundance Put the brightest fluorophores on the weakest or rarest antigens and the dim ones on abundant markers such as lineage antigens. A low-abundance cytokine on a dim dye may never separate from the negative population, however well it is compensated. Mind the neighbours. A very bright dye on a strong antigen spreads into adjacent detectors. If a neighbour carries a weak marker, that spread can hide it; move one of them. One dye per detector. FITC and Alexa Fluor 488, APC and Alexa Fluor 647, or BV421 and Pacific Blue are read in the same detector on a typical setup and cannot be used together in one panel. Use the laser lines you have. A 561 nm laser moves PE and its tandems off the blue laser, which removes most of the FITC into PE overlap. Tick the option in the tool to see the change. Tandem dyes PE-Cy7, APC-Cy7, PerCP-Cy5.5 and PE-Texas Red lose their acceptor with light, heat and time, and with long fixation or permeabilisation. Store them dark and cold, stain, fix and acquire promptly, and prepare the single-stain control from the same vial. Controls Run an unstained tube and a single-stain tube for every fluorophore, each at least as bright as the sample. Compensation beads give a clean positive for most antibody conjugates, while cells suit abundant antigens. Add an FMO control for every channel where the gate boundary matters, above all for dim markers and channels that receive spillover. Counting and seeding the cells for the run is covered by cell count & seeding, and the staining index of a finished stain by the flow cytometry MFI tool.
 
 ## PCA analysis
 
@@ -1480,25 +1258,6 @@ At the bench: You have a 4 kb expression vector and an ORF you want to move into
 
 A short routine for checking a clone in silico: The cheapest place to find a cloning mistake is on screen, before the primers are ordered or the gel is poured. This workbench keeps the steps in one place so that a sequence does not have to be pasted from tool to tool. Before you cut Annotate first. Auto-annotate marks the promoters, tags, markers and origin the library knows, so that you can see what a cut would damage. Treat the labels as a first pass and compare them with the plasmid’s record. Prefer unique cutters. The default view shows enzymes that cut once. An enzyme that cuts twice removes a piece you may need, and it will not give a clean backbone. Read the overhang. Hover an enzyme for its stepped cut. Compatible-end enzymes such as BamHI and BglII leave the same four bases, which is useful for swapping a site and a hazard for directional cloning. After you assemble Check the junctions. A restriction junction should rebuild the site you expect; a seamless junction should not carry a leftover site. Check the frame. The translation track shows the start codon and the first stop. A tag that is one base out of frame translates into a different protein, and it is the commonest silent error in an in-silico clone. Plan the diagnostic digest. Pick two enzymes that give fragments easy to tell apart on the virtual gel for both the empty and the correct construct. Align the Sanger read. Drop the .ab1 file on the Sanger tab and look at the trace at each reported difference before you decide the clone is wrong. Worked example Known: a 2,000 bp cloning vector with a single EcoRI site and a single BamHI site, and a 750 bp insert flanked by EcoRI at the left and BamHI at the right.Step 1: cut both with EcoRI and BamHI. The vector gives a large backbone and a small stuffer; the insert gives a 750 bp piece with an EcoRI end on the left and a BamHI end on the right.Step 2: ligate. The EcoRI overhang AATT and the BamHI overhang GATC each match only their own kind, so the insert fits in one orientation and the other orientation is reported as incompatible.Step 3: the product is the backbone plus the 750 bp insert, circular, with GAATTC and GGATCC rebuilt at the two junctions. Open it in a new tab and run the digest to see the pattern you should expect on the gel.
 
-## Plasmid map maker
-
-URL: https://xook.uk/plasmid-map
-Category: Cloning & Sequences
-
-Draw publication-ready plasmid maps live, with directional features, scale ticks and SVG, PNG, PDF and GenBank export.
-
-How it is calculated: Your plasmid is drawn as a circle of the length you give. Each feature is placed by its start and end position in base pairs, drawn as an arc with an arrowhead showing the strand, and labelled. Scale ticks mark positions around the backbone. Enter one feature per line: name, start, end, strand (+ or −) and an optional hex colour. The map is drawn in your browser and downloads as a PNG for notebooks, posters and plasmid records.
-
-Used for: plasmid map vector diagram circular linear cloning promoter resistance svg png pdf genbank maker
-
-Q: Can it read a GenBank or a proprietary plasmid-map file?
-A: Not yet. Paste the feature positions as lines of text. Tell us on GitHub if GenBank import would help you.
-
-Q: Does a feature that crosses the origin work?
-A: Give it as two features (for example 4800–5000 and 1–200) so both arcs are drawn correctly.
-
-Drawing a map people can read: Get the coordinates from the sequence, not the memory Feature positions drift as a construct is passed around, and a map drawn from an out-of-date list is worse than no map. Take the coordinates from the actual plasmid sequence, and keep position 1 where the vector's own numbering starts so your map matches the supplier's. Mark strand. A resistance marker or an origin drawn on the wrong strand misleads anyone designing primers from the map. Show the unique cutters only. A map with every site is unreadable; the useful ones are those cutting once in the whole plasmid, which is what makes them a cloning site. Check with restriction digest. Include the total length in the title. It is the first thing anyone checks against a gel. Keep feature names short — AmpR, ori, CMV, EGFP. Long labels overlap on a circle and the map stops being glanceable. Before you trust it Verify the construct by sequencing across each junction, not just by a diagnostic digest: a digest confirms fragment sizes and says nothing about a frameshift at a join. For the insert mass to use in the ligation, see DNA ligation.
-
 ## Plate layout
 
 URL: https://xook.uk/plate
@@ -1517,39 +1276,6 @@ Q: Does it handle 6-, 24- or 48-well plates?
 A: Not at the moment — 96 and 384 are the formats it draws. The smaller formats are easy enough to lay out by hand that they have not been worth adding yet.
 
 Laying out a plate: Edge wells are not the same as the middle Outer wells evaporate faster and sit at a different temperature, and in a 96-well plate that is worth several percent on a reading — more over a long incubation. Fill the perimeter with medium or PBS and leave it out of the analysis, or accept that row A and row H are not comparable with the middle. Randomise or block, do not run conditions in column order. A plate read left to right means the last column has been at room temperature longest, which is indistinguishable from a treatment effect. Replicates apart, not adjacent. Three wells side by side share whatever is wrong with that part of the plate. Keep standards and blanks on every plate. A curve carried over from another plate assumes nothing changed about the reagents or the reader. Working volumes: about 100–200 µL for a 96-well, 0.5–1 mL for a 24-well, 2–3 mL for a 6-well. Filling to the brim spills on the first move. For seeding densities per vessel see cell count & seeding, and to turn a raw 8 × 12 export into blanked group means, plate reader parser.
-
-## Plate map designer
-
-URL: https://xook.uk/plate-map-designer
-Category: Proteins, Assays & Plots
-
-Design a 96 or 384-well plate map, step through it at the bench and export a robot-ready pipetting worklist.
-
-How it is calculated: Every filled well has a label, a type (sample, positive control, negative control or blank), an optional concentration and a volume. A solution is one label at one concentration, and each solution gets one position in a 24-tube rack. The worklist has one transfer per filled well, solution by solution. Serial dilution: step n = top concentration ÷ fold^n. With Across, each column of the selection is a step and each block of replicate rows is a series. Volumes: to prepare = sum of the well volumes × 1.10. The 10% is a planning allowance for dead volume and pipetting loss, not a measured dead volume. The plate map lays out working solutions that already exist. It does not prepare them and does not model tip changes, liquid class or the dead volume of a particular labware; the liquid handler simulator checks those for a 96-well layout.
-
-Used for: plate map layout 96 well 384 well serial dilution replicates controls blank worklist csv json opentrons pylabrobot pipetting guided stepper bench plate template dose response assay design
-
-Q: How do I make a serial dilution on a plate map?
-A: Select the block of wells, type the top concentration, the unit and the volume per well, set the fold factor, and press Fill serial dilution. With Across every column of the selection is one step and every block of replicate rows is one series, so selecting A1:C12 with three replicates gives one 12-point series in triplicate.
-
-Q: What columns does the worklist CSV have?
-A: Step, Reagent, Source_Labware, Source_Well, Dest_Plate, Dest_Well, Volume_uL and Mix_Cycles, one row per destination well. The JSON export carries the same transfers plus the sources and the plate format, ready to loop over in an Opentrons or PyLabRobot script.
-
-Q: What does the guided stepper do?
-A: It walks through the plate one solution, one row or one column at a time, ringing only the wells for the current step and dimming the rest, so nobody pipettes into the wrong well while following the map at the bench.
-
-Q: Does it work for 384-well plates?
-A: Yes. The 384-well format is 16 rows by 24 columns with a 100 µL working limit per well, and wells above the limit are ringed in red. The liquid handler hand-off is for 96-well layouts only.
-
-Q: Is the 10% buffer the real dead volume?
-A: No. It is a flat planning allowance. The dead volume of a tube or reservoir depends on its shape, so check it in the liquid handler simulator or with a water test before using reagents.
-
-Q: Can I save or share a plate layout?
-A: Yes. The layout is kept as text under Edit layout as text, so the Share button in the header puts it in the link, and you can paste a layout from a notebook or another run to load it.
-
-At the bench: You are setting up a 12-point dose response in triplicate with a blank and a vehicle control on one 96-well plate. Select A1:C12, enter the top concentration and the fold factor, and fill the series; mark H1:H3 as blanks and G1:G3 as the negative control. Step through the map at the bench, or export the worklist and send it to the liquid handler simulator.
-
-Designing a plate map that survives analysis: A plate map is the record that lets a reading be turned back into an experiment, so it is worth five minutes before the first pipette goes in. Controls and blanks first Place at least two blanks (medium or buffer treated exactly like the samples), a negative (vehicle only) and a positive control on every plate, not one plate per experiment. The blank is subtracted from every well, the negative defines baseline, and the positive tells you the assay worked at all. Replicates and the edge Triplicates beat duplicates. Two wells cannot tell you which one is the outlier. Edge wells evaporate faster and sit at a different temperature. Fill the outer ring of a long incubation with buffer, or keep controls out of it, rather than letting a dose-response curve run into it. Do not run a dilution series in plate order only. A gradient from left to right is confounded with any drift across the plate, so put replicates of one series in different rows, or reverse the direction on a repeat plate. Volumes Check the volume against the well: about 200 µL for a standard 96-well plate and about 100 µL in practice for a 384-well plate. Below 1–2 µL most pipettes are not accurate, so make an intermediate dilution rather than pipetting a tiny volume. Prepare each solution with 10% extra, as the summary shows. From map to robot The CSV and JSON worklists list every transfer. For the dilutions themselves use the serial dilution calculator, then rehearse the run in the liquid handler simulator; when the plate comes back from the reader, the plate reader parser reads it into the same layout.
 
 ## Plate reader analyzer
 
@@ -1580,30 +1306,6 @@ A: Yes. The plate map designer has a Plate Reader Analyzer button that sends the
 At the bench: You have read a BCA assay in a 96-well plate. Paste the readings, mark the duplicate standards with their concentrations in the well map, and choose the linear fit. Every lysate is read off the curve; pick the ones above 1000 µg/mL and send the cherry-pick worklist to the robot protocol compiler.
 
 From plate reader export to the next robot step: A plate reader gives a grid of numbers. What you need is the blanked signal, a standard curve you can trust and a list of the wells to act on. Before you fit Map every well. Blanks, standards (with their concentrations), controls and named samples; replicates share a name. Run standards in duplicate or triplicate and spread them across the range you need to measure. After you fit Look at R² and at the recovery of each standard. A high R² can hide a standard that is 30% off. Check the flagged wells on the plate view before you trust a mean. Dilute and re-read samples outside the range of the standards. Closing the loop Pick the wells you want (a hit threshold, a minimum concentration, or the outliers to re-measure) and send the worklist to the robot protocol compiler.
-
-## Plate reader parser
-
-URL: https://xook.uk/plate-reader-parser
-Category: Proteins, Assays & Plots
-
-Paste an 8×12 grid, mark blanks and groups, and get blanked means with replicate CVs.
-
-How it is calculated: The mean of the wells labelled B is subtracted from every other well. Wells sharing a label are replicates and are summarised as mean, SD and %CV on the blanked values. Standards (labelled with a number) feed a quick calibration line, and with a control group chosen every group is also shown as a percentage of the control mean.
-
-Used for: plate reader 96 well biotek tecan spectramax absorbance fluorescence blank subtract replicate cv matrix parse elisa cck-8 cck8 mtt celltiter-glo cell viability elisa od450 normalize control ic50
-
-Q: How do I paste data from my plate reader?
-A: Copy the 8×12 block of readings from the export or from Excel and paste it into the readings box; paste a same-shaped map of labels into the second box.
-
-Q: What does the CCK-8 example show?
-A: A viability plate with a blank column, a vehicle control and seven drug doses, ready to send on to the IC50 fit.
-
-Q: Can it handle a half-used plate?
-A: Yes. Leave unused wells empty in the map; they are ignored.
-
-At the bench: You read a 96-well CCK-8 plate at 450 nm and the instrument saves an 8×12 table. Paste it next to a map of blanks, controls and doses, and the tool subtracts the blank, averages replicates and flags noisy ones, then hands the percentage viability on to the dose-response fit for an IC50.
-
-Turning a raw plate export into numbers: Blank with the right wells The blank is medium or buffer treated exactly like the samples, in the same plate, not a well of water and not a value from last week. Subtract the mean of several blank wells; a single blank carries its own noise into every sample. A high CV near the blank is usually the blank's own noise, not pipetting. A coefficient of variation is a poor measure of scatter when the mean is close to zero, which is why the absolute SD is worth looking at beside it. Over 10% CV on replicates is worth investigating before anything downstream: a bubble, a missed well, or a tip touching the meniscus of the previous one. Do not drop an outlier because it is inconvenient. Which well to discard is a judgement about that plate, and it belongs in the record. Read the plate the same way every time. Shake duration, settle time and read height all shift absolute values; only comparisons within a plate are safe. Layout matters more than the parsing Edge wells evaporate faster; keep the perimeter out of the analysis. See plate layout for the arrangement, and standard curve once the blanked standards are ready.
 
 ## Primer & oligo
 
@@ -1676,28 +1378,6 @@ Q: How do I calculate oligo concentration from A260?
 A: Multiply the reading by the dilution factor and by about 33 µg/mL per absorbance unit for single-stranded DNA, then convert to µM with the molecular weight. This is an approximation; the extinction coefficient on your synthesis sheet is more accurate.
 
 Resuspending primers and measuring oligo concentration: Why a stock concentration Primers and oligos arrive as a dry film on the wall of a tube, labelled with the amount in nanomoles. The standard practice is to resuspend each one to a round stock concentration, usually 100 µM, so the tube can be diluted the same way each time: 1 µL of a 10 µM working stock in a 20 µL PCR gives 0.5 µM, and 1 µL of a 100 µM stock in 50 µL gives 2 µM. The calculator turns the amount on the tube into the exact volume of diluent. Enter nanomoles, micrograms or OD_260 units, set the stock concentration, and read off the volume. Protocol Centrifuge the tube for 30 seconds at maximum speed, since the dried oligo is nearly invisible and clings to the cap. Add the calculated volume of TE buffer (pH 8.0) or nuclease-free water directly to the bottom of the tube. Let it stand for a few minutes, then vortex well and spin down. Heating to 55 °C for a few minutes helps long or GC-rich oligos dissolve. Check that the liquid is clear. Keep the stock at −20 °C and make a working aliquot at 10 µM for daily use. Label the tube with the name, concentration, diluent and date. Measuring concentration from absorbance If you doubt the yield, dilute a small amount of the stock (for example 1:100), read it at 260 nm, and enter the reading and the dilution. A reading of 1 is about 33 µg/mL for single-stranded DNA, and the calculator turns it into µM using the length or molecular weight. Keep the reading between about 0.05 and 1.5. Primers that were quantified by the manufacturer are usually accurate to within 10–20%, so measuring is mostly a check on very important oligos. Troubleshooting PCR is weak or fails with a new primer: check the volume you added, the primer design and the annealing temperature before you blame the primer. Different primers give different yields: make sure each was resuspended to the same concentration, using its own nmol figure. Primer stock looks cloudy: it may not have dissolved. Warm it, vortex and spin. Freeze-thaw damage: keep a working stock for everyday use and leave the 100 µM stock frozen. The molecular weight of an oligo depends on its sequence and any modifications. This tool's default of about 309 g/mol per nucleotide is only an average, so modified oligos, dyes and quenchers should use the value on the order sheet.
-
-## Protein assay & Western loading
-
-URL: https://xook.uk/protein-wb
-Category: Proteins, Assays & Plots
-
-Fit a BSA standard curve, then work out sample, lysis buffer and loading dye volumes for a Western blot.
-
-How it is calculated: Standard curve: least-squares straight line of absorbance against the BSA standards, giving slope, intercept and R². A sample's concentration is (OD − intercept) / slope, times its dilution factor. The ± figure beside it is the 95% confidence interval on that back-calculation, which widens towards the ends of the curve and with a poorer fit — it is what tells you whether two lanes really differ. Loading: dye = well volume ÷ the buffer's strength (20 µL in 5× buffer takes 4 µL of dye); sample = micrograms per lane ÷ concentration; lysis buffer makes every lane up to the same final volume, so equal protein is loaded in equal volumes. What gets flagged: a reading above the top standard or below the bottom one, because that concentration is extrapolated rather than measured; a reading below the blank, which gives a negative concentration and means the plate rather than the sample; an R² under 0.98, where the line is no longer describing the standards; and a sample too dilute to reach the target micrograms in the well, with the most that will fit.
-
-Used for: bca bradford bsa protein assay standard curve western blot loading volume ug ul lysate quantification
-
-Q: My sample reads higher than the top standard. Can I still use the number?
-A: No. Outside the standards the concentration is extrapolated from the line, not measured against anything, and BCA flattens at the top of its range so the real value is usually higher than the line says. Dilute the sample and read it again.
-
-Q: My sample is too concentrated to load. What now?
-A: Dilute it in lysis buffer and enter the dilution factor, or lower the micrograms per lane. When the volume needed does not fit the well the tool says so, and says the most that will fit.
-
-Q: BCA or Bradford?
-A: BCA tolerates detergents such as those in RIPA; Bradford does not, but tolerates reducing agents. Use the matching standard curve either way.
-
-Loading a western blot evenly: The standard curve decides everything downstream BCA and Bradford are both non-linear outside their range. Keep every sample inside the standards — a reading above the top standard is extrapolation, not measurement, and a reading below the blank is a plate problem (a bubble, the wrong blank well, read too early), not a very dilute sample. An R^2 below about 0.99 means the line is not describing the standards at all. Which assay for which sample BCA tolerates detergent (up to about 5% SDS) but is thrown by reducing agents: DTT and β-mercaptoethanol above about 1 mM inflate every reading. Bradford tolerates reducing agents but not detergent, and it responds very differently to different proteins — a BSA standard can overstate a protein poor in arginine by twofold. Dilute the lysis buffer out rather than correcting for it, and include the same buffer in the blank. Loading 20–30 µg per lane is typical for a mini-gel; a 10-well 1.0 mm comb holds about 30 µL, so a sample needing more than that cannot be loaded at the asked-for mass whatever the arithmetic says. Equalise the total volume across lanes with lysis buffer, not just the protein mass, or the lanes run at different speeds. A loading control outside the linear range of the detection is the commonest reason a blot "normalises" the wrong way — see gel densitometry for what saturation does to a ratio. Pick the acrylamide percentage and run time with the SDS-PAGE gel simulator. Worked example Known: standard curve OD = 0.9303 × conc + 0.0812 (BSA, R^2 = 1.000), a sample reading OD 0.620 at a 1 : 5 dilution, 30 µg to load per lane, a 20 µL well and 5× loading buffer.Step 1: conc = (0.620 − 0.0812) ÷ 0.9303 × 5 = 2.896 µg/µL.Step 2: sample = 30 ÷ 2.896 = 10.36 µL; dye = 20 ÷ 5 = 4.00 µL; lysis buffer = 20 − 10.36 − 4.00 = 5.64 µL. The three volumes add up to the 20 µL well. Load this example into the calculator
 
 ## Protein MW & pI
 
@@ -2092,30 +1772,6 @@ At the bench: Load the example: three groups of six values (control, low dose an
 
 A short decision path for choosing a test: Start from the design, not the P value Decide first whether the groups are independent or paired, and how many there are. Independent groups with one measurement per subject use the unpaired family; the same subject measured twice or matched animals use the paired family; two factors crossed with each other need a two-way analysis. Choosing the test after seeing which one gives the smaller P value inflates the false-positive rate. Then look at the data Plot every point. Check whether each group is roughly symmetric, whether any value sits far from the rest and whether the spreads are similar. The Shapiro–Wilk and Brown–Forsythe results on this page support that look but cannot replace it, particularly with fewer than eight values per group. Correct for the number of questions Every extra comparison raises the chance of at least one false positive. Run one omnibus test, then use a post-hoc procedure that adjusts for the number of comparisons: Tukey for all pairs, Dunnett against a control, Games–Howell when variances differ and Dunn for ranks. Report the adjusted P values, the test and n per group.
 
-## Tally counter
-
-URL: https://xook.uk/tally-counter
-Category: Solutions & Cell Culture
-
-Two-channel click counter for cells or colonies, with viability and an undo.
-
-How it is calculated: Two integer counters with a shared undo history. Viability is live ÷ (live + dead) × 100. Nothing else is computed or stored beyond your browser.
-
-Used for: tally counter clicker hand count colonies live dead viability haemocytometer hemocytometer
-
-Q: Does it work offline?
-A: Yes. After the first visit the page is cached by the browser, so a bench tablet without Wi-Fi still counts.
-
-Q: Can I use it for colonies?
-A: Yes. Use one channel per colony type, or one channel per plate.
-
-Q: Where do the counts go next?
-A: Send them to cell count & seeding or CFU/mL.
-
-At the bench: You are counting trypan-blue-stained cells in a haemocytometer. Press one key for each live cell and another for each dead cell, undo a slip without losing the rest, and read the viability and totals when the squares are done, so there is no pencil tally to retype.
-
-Counting by hand without losing the count: Keyboard, not mouse Counting down a microscope means eyes on the eyepiece, not on a screen. Space or 1 for the first channel, 2 for the second, U to undo a slip and R to reset — so you can count a chamber without looking up. Turn the click sound on if you need confirmation that a press registered; it is off by default because a shared lab does not want it. Two channels, one decision. Live and dead, or two colony morphologies: counting both at once gives the proportion directly, and the undo removes the last click whichever channel it went to. 20–200 per field is the useful window, the same as a haemocytometer square. Below about 20 the proportion is dominated by its own scatter. Count the same squares every time — the four corners, including cells touching the top and left lines and excluding bottom and right — or the counts are not comparable between operators. Mix before loading. Cells settle in a tube within a minute. Counts pipe straight into cell count & seeding and CFU/mL.
-
 ## Thermocycler profile builder
 
 URL: https://xook.uk/thermocycler-builder
@@ -2309,28 +1965,6 @@ Q: Can I use colour images or film scans?
 A: Yes. Any image your browser can open works, and the same linear adjustment is applied to every colour channel. Scan film or capture at the highest bit depth and avoid saturated bands, since a saturated band cannot be quantified later.
 
 Preparing blot figures that pass image checks: What editors and reviewers look for Image-integrity checks at Nature, Cell, JBC and PLOS come down to a few habits: crop sensibly, adjust the whole image linearly, mark every splice, and keep the originals. Cropping. A strip may be cropped to the band of interest, but leave enough of the lane and the nearest size markers to show where it sits. Report the crop and show the full blot with the marker positions in the supplement. Linear, whole-image adjustment only. Brightness and contrast are acceptable when applied equally across the entire image and when they do not hide background or bands. Gamma, curves, dodge, burn, clone and erase are not. Write the values down: this tool puts them in the formula bar. Splices. Lanes from different gels, or from non-adjacent positions on one gel, must be separated by a visible divider and mentioned in the legend. A dashed line or a white gap is the usual convention. Loading controls. Show the control from the same membrane or an identically processed one, and label it with the protein and its size. Source data. Provide the un-cropped images with the size markers and the cropped region indicated. The second export here is built for exactly that. Check the target journal's current author instructions, as wording and formats change. To quantify the bands before you compose the figure use gel densitometry; to plan the gel see the gel simulator and the protein and WB loading calculator.
-
-## Wet-lab flow simulator
-
-URL: https://xook.uk/lab-flow
-Category: Proteins, Assays & Plots
-
-Wire up a protocol as blocks and run it: volumes, concentrations, heat kills and a virtual gel.
-
-How it is calculated: Every wire carries a tube: a volume and a list of species held as an amount, never as a concentration. Amounts add when tubes are combined and concentrations do not, so C_1V_1 = C_2V_2 falls out of the arithmetic instead of being applied as a separate rule. Steps run in topological order, so each one sees the finished state of everything upstream. A loop has no such order and is refused rather than run. One output wired to two steps is an aliquot, so the volume divides between them. A centrifuge sends what sediments — cells, a precipitate — to the pellet, and leaves what is dissolved in the supernatant, with a share carried over in the volume left on the pellet. Nothing dissolved is concentrated by spinning it, which the tool says out loud.
-
-Used for: protocol simulator flow graph labview node editor dilution digest virtual gel agarose dag workflow pipeline wet lab
-
-Q: Does it simulate reaction kinetics?
-A: No. It tracks what is in the tube - volume, amount, concentration, and whether an enzyme is still alive - not how fast a reaction proceeds. A digest that is set up correctly is shown as a digest that is set up correctly, not as a yield.
-
-Q: How is the gel drawn?
-A: Migration is taken as proportional to the logarithm of fragment length, laid out between the largest and smallest band on the gel. It shows which fragments would resolve from one another, not how a particular agarose percentage would run on your rig.
-
-Q: Is anything uploaded?
-A: No. The graph, the run and the exported SVG are all built in your browser.
-
-Building a protocol that runs: What the graph tracks Every wire carries a volume and a list of species held as an amount, never a concentration. Amounts add when tubes are combined and concentrations do not, which is why C_1V_1 = C_2V_2 falls out of the arithmetic rather than being applied as a separate rule. Steps run in topological order, so each sees the finished state of everything upstream. Three things worth knowing One output wired to two steps is an aliquot, so the volume divides between them. That is what taking 10 µL into each of two reactions actually does. A heat step kills what has a threshold. Put the digest before the heat kill and the plasmid is cut; put it after and the gel shows an uncut band, which is exactly the mistake the template is there to show. A spin does not concentrate what is dissolved. Cells and precipitates go to the pellet; anything in solution stays at the same concentration in both fractions, with a share carried over in the volume left behind. Reading the warnings A red block is a step that cannot happen as described — parts coming to more than the final volume, a spin past what a rotor is rated for, a readout with nothing arriving at it. An amber one is a step that will happen and may not be what you meant. For the numbers behind individual steps, see dilution and DNA ligation. The gel step can be tried on its own in the gel simulator.
 
 # Guides
 

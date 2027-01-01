@@ -78,7 +78,7 @@ const BENCH = (() => {
   return ctx.XK.benchCards;
 })();
 const LAZY_LIBS = { plot: "js/lib/plot.js", stats: "js/lib/stats.js", figui: "js/lib/figui.js",
-  grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js", reagents: "js/lib/reagents.js", abif: "js/lib/abif.js", flow: "js/lib/flow.js", biochem: "js/lib/biochem.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", qpcrfold: "js/lib/qpcr-fold.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", "liquid-handler": "js/lib/liquid-handler.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", hardwarebridge: "js/lib/hardware-bridge.js", codehl: "js/lib/code-highlight.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsvirtual: "js/lib/fcs-virtual.js", taskqueue: "js/lib/task-queue.js", fcsexplorer: "js/lib/fcs-explorer.js", fcscompare: "js/lib/fcs-compare.js", fcsstats: "js/lib/fcs-stats-table.js", fcsstages: "js/lib/fcs-stages.js", fcsstyle: "js/lib/fcs-style.js", pptx: "js/lib/pptx-slide.js", fcsfigure: "js/lib/fcs-figure.js", fcscompose: "js/lib/fcs-compose.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js", workflowsuite: "js/lib/workflow-suite.js", assay: "js/lib/assay-suite.js", panelassay: "js/lib/panel-assay.js", synergy: "js/lib/synergy.js", panelsynergy: "js/lib/panel-synergy.js", labelpdf: "js/lib/label-pdf.js", solcalc: "js/lib/solution-calc.js", constructbar: "js/components/construct-bar.js", equationlock: "js/components/equation-lock.js", labelprint: "js/components/label-print.js", plateheatmap: "js/components/plate-heatmap.js", cellgrid: "js/components/cell-grid.js", codonopt: "js/lib/codon-opt.js" };
+  grid: "js/lib/grid.js", datatable: "js/lib/datatable.js", badges: "js/lib/badges.js", sets: "js/lib/sets.js", chem: "js/lib/chem.js", reagents: "js/lib/reagents.js", abif: "js/lib/abif.js", gel: "js/lib/gel-physics.js", blotgeo: "js/lib/blot-geometry.js", qpcrcalc: "js/lib/qpcr-calc.js", qpcrfold: "js/lib/qpcr-fold.js", flowpanel: "js/lib/flowpanel.js", crisprcalc: "js/lib/crispr-edit.js", crisprguide: "js/lib/crispr-guide.js", enrichment: "js/lib/enrichment.js", cloning: "js/lib/cloning.js", platemap: "js/lib/plate-map.js", beadcleanup: "js/lib/bead-cleanup.js", robot: "js/lib/robot-compiler.js", liquidclass: "js/lib/liquid-class.js", platereader: "js/lib/plate-analysis.js", thermocycler: "js/lib/thermocycler.js", codehl: "js/lib/code-highlight.js", figassemble: "js/lib/figassemble.js", fcs: "js/lib/fcs-parser.js", fcsgate: "js/lib/fcs-gate.js", fcsfit: "js/lib/fcs-fit.js", fcscluster: "js/lib/fcs-cluster.js", fcsvirtual: "js/lib/fcs-virtual.js", taskqueue: "js/lib/task-queue.js", fcsexplorer: "js/lib/fcs-explorer.js", fcscompare: "js/lib/fcs-compare.js", fcsstats: "js/lib/fcs-stats-table.js", fcsstages: "js/lib/fcs-stages.js", fcsstyle: "js/lib/fcs-style.js", pptx: "js/lib/pptx-slide.js", fcsfigure: "js/lib/fcs-figure.js", fcscompose: "js/lib/fcs-compose.js", biostats: "js/lib/biostats.js", gelnorm: "js/lib/gel-norm.js", deviz: "js/lib/de-viz.js", survival: "js/lib/survival.js", roc: "js/lib/roc.js", seqconvert: "js/lib/seq-convert.js", benchdiagrams: "js/lib/bench-diagrams.js", cloningdiagrams: "js/lib/cloning-diagrams.js", plasmidedit: "js/lib/plasmid-edit.js", plasmidclone: "js/lib/plasmid-clone.js", plasmidview: "js/lib/plasmid-view.js", fcssuite: "js/lib/fcs-suite.js", pdfsvg: "js/lib/pdf-svg.js", panelmolarity: "js/lib/panel-molarity.js", paneldilution: "js/lib/panel-dilution.js", panelserial: "js/lib/panel-serial-dilution.js", workflowsuite: "js/lib/workflow-suite.js", assay: "js/lib/assay-suite.js", panelassay: "js/lib/panel-assay.js", synergy: "js/lib/synergy.js", panelsynergy: "js/lib/panel-synergy.js", labelpdf: "js/lib/label-pdf.js", solcalc: "js/lib/solution-calc.js", constructbar: "js/components/construct-bar.js", equationlock: "js/components/equation-lock.js", labelprint: "js/components/label-print.js", plateheatmap: "js/components/plate-heatmap.js", cellgrid: "js/components/cell-grid.js", codonopt: "js/lib/codon-opt.js" };
 const lazyLibFiles = new Set(Object.values(LAZY_LIBS));
 // units.js holds the unit tables that solutions.js reads as it loads, so it has to be first:
 // alphabetical order put it after solutions.js, which then captured undefined and made every
@@ -118,9 +118,12 @@ for (const f of [...coreScripts.filter((f) => f !== "js/tools-manifest.js"), ...
   catch (e) { console.error("Could not load " + f + ": " + e.message); process.exitCode = 1; }
 }
 const XK = sandbox.XK;
-const tools = XK.tools.slice().sort((a, b) => a.title.localeCompare(b.title));
+const registered = XK.tools.slice().sort((a, b) => a.title.localeCompare(b.title));
+// A tool with a `host` ("suite-id|tab") is a step of that suite and nothing else: its code ships, but it has no page
+// of its own and is listed nowhere. Its old address redirects to the suite.
+const tools = registered.filter((t) => !t.host);
 const ids = new Set();
-for (const t of tools) {
+for (const t of registered) {
   for (const k of ["id", "title", "category", "summary"]) if (!t[k]) throw new Error(`Tool in ${t.id || "?"} has no ${k}`);
   if (ids.has(t.id)) throw new Error("Duplicate tool id: " + t.id);
   ids.add(t.id);
@@ -214,7 +217,7 @@ const CORE = [
 const MOST_USED = CORE.map((c) => c[0]);
 
 // Tools that read a raw instrument file in the browser. They are listed as one group on the home page and in the sidebar.
-const PARSER_GROUP = ["fcs-viewer", "ab1-viewer", "plate-reader-analyzer", "gel-densitometry"];
+const PARSER_GROUP = ["fcs-viewer", "ab1-viewer", "plate-reader-analyzer"];
 function parserList(locale) {
   const missing = PARSER_GROUP.filter((id) => !tools.some((t) => t.id === id));
   if (missing.length) throw new Error(`PARSER_GROUP names tools that do not exist: ${missing.join(", ")}`);
@@ -312,21 +315,22 @@ function guideShelf(locale) {
     + `\n</ul>\n<p><a href="${locale.up || ""}guides.html"><b>All ${guideSlugs.length} guides <span class="arr" aria-hidden="true"></span></b></a></p>`;
 }
 // The calculators that carry a block of links to the reference pages written for them.
-const REFERENCE_TOOLS = ["restriction", "ligation", "gel-densitometry"];
+const REFERENCE_TOOLS = ["restriction", "ligation", "wb-gel-workbench"];
 
 // Retired tool ids that were folded into another tool: {oldId: newId}. The old id keeps resolving in the app
 // (XK.toolAliases, js/app.js) and the old page address becomes a small redirect stub pointing at the new page.
-const TOOL_ALIASES = JSON.parse(read("seo/aliases.json"));
+const TOOL_ALIASES = Object.assign(JSON.parse(read("seo/aliases.json")),
+  Object.fromEntries(registered.filter((t) => t.host).map((t) => [t.id, t.host])));
 // A value may be "tool-id|tab" when the old tool became a tab of the new one.
 for (const [from, spec] of Object.entries(TOOL_ALIASES)) {
   const to = spec.split("|")[0];
-  if (ids.has(from)) throw new Error(`seo/aliases.json: ${from} is still a tool`);
-  if (!ids.has(to)) throw new Error(`seo/aliases.json: ${from} points at unknown tool ${to}`);
+  if (tools.some((t) => t.id === from)) throw new Error(`seo/aliases.json: ${from} is still a tool`);
+  if (!tools.some((t) => t.id === to)) throw new Error(`seo/aliases.json: ${from} points at unknown tool ${to}`);
 }
 
 out["js/tools-manifest.js"] = "/* GENERATED by scripts/build-pages.mjs. What the shell needs to list a tool before its code is loaded. */\n" +
   "(function (root) {\n  root.XK = root.XK || {};\n  root.XK.buildId = " + JSON.stringify(buildId) + ";\n  root.XK.toolManifest = " +
-  JSON.stringify(tools.map((t) => ({ id: t.id, title: t.title, symbol: t.symbol, category: t.category,
+  JSON.stringify(registered.map((t) => ({ id: t.id, host: t.host, title: t.title, symbol: t.symbol, category: t.category,
     summary: t.summary, keywords: t.keywords || "", remember: t.remember !== false,
     needs: t.needs && t.needs.length ? t.needs : undefined, src: "js/tools/" + t.id + ".js" })), null, 2).replace(/\n/g, "\n  ") +
   ";\n  root.XK.toolAliases = " + JSON.stringify(TOOL_ALIASES) +
@@ -622,7 +626,7 @@ for (const slug of recipeSlugs) {
     + `<p class="lead">Standard solutions, with the quantities for 100 mL, 500 mL and 1 L side by side, `
     + `the steps, and the mistakes worth knowing about. Every one links to the calculator that works out `
     + `any other volume or strength.</p>\n` + sections
-    + `\n<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All ${tools.length} calculators and tools</b></a></p>`;
+    + `\n<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All calculators and tools</b></a></p>`;
   out["recipes.html"] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")
@@ -746,7 +750,7 @@ for (const slug of refSlugs) {
     + `the <a href="guides.html">methodology guides</a> explain when each method is appropriate.</p>\n`
     + `<h2>Reading a band table</h2>\n`
     + `<p>A DNA ladder is read on a logarithmic scale: distance migrated is roughly linear in the logarithm of fragment length, so two neighbouring bands near the top of a gel are closer together in size than their spacing suggests. Prestained protein markers carry dye that shifts mobility, so their apparent masses are approximate and depend on the gel percentage and running buffer. Where an enzyme page lists a heat-inactivation temperature, an entry of &ldquo;no&rdquo; means a column or extraction step is needed instead.</p>\n` + sections
-    + `\n<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All ${tools.length} calculators and tools</b></a></p>`;
+    + `\n<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All calculators and tools</b></a></p>`;
   out["reference.html"] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")
@@ -911,7 +915,7 @@ for (const slug of guideSlugs) {
     + `<p>The guides describe widely used methods and are not a substitute for the manual of your kit, the datasheet of your reagents or your `
     + `institution&rsquo;s safety procedures. They are prepared by the Xook maintainer, are not peer reviewed and are updated when an error is `
     + `found; the date at the top of each guide shows when it last changed. Please report mistakes on the <a href="contact.html">contact page</a>.</p>\n`
-    + `<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All ${tools.length} calculators and tools</b></a></p>`;
+    + `<p class="recipe-back"><a href="./"><b><span class="arr arr-l" aria-hidden="true"></span>All calculators and tools</b></a></p>`;
   out["guides.html"] = fingerprintHtml(staticTemplate
     .replace("{{VERIFY}}\n", verifyTag ? verifyTag + "\n" : "")
     .replace("{{HREFLANG}}\n", "")

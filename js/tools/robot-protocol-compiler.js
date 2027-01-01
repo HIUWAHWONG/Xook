@@ -42,7 +42,7 @@
       leftSel.setAttribute("aria-label", "Left pipette"); rightSel.setAttribute("aria-label", "Right pipette");
       const tipSel = F.select(R.TIP_MODES[st.tipMode] ? st.tipMode : "source", Object.keys(R.TIP_MODES).map((k) => ({ value: k, label: R.TIP_MODES[k] })), () => { st.tipMode = tipSel.value; store.touch(); run(); });
       tipSel.id = tipSel.name = "rc-tipmode"; tipSel.setAttribute("aria-label", "Tip handling");
-      // Liquid class profiles saved by the Liquid class tuner: "auto" follows the profile it applied last.
+      // Liquid class profiles saved in this browser: "auto" follows the one applied last.
       const lcNames = Object.keys(R.readLiquidClasses());
       const lcSel = F.select(st.liquidMode && (st.liquidMode === "auto" || st.liquidMode === "none" || lcNames.indexOf(st.liquidMode) >= 0) ? st.liquidMode : "auto",
         [{ value: "auto", label: R.readLiquidDefault() ? "Applied profile: " + R.readLiquidDefault() : "None applied yet" }, { value: "none", label: "None (robot defaults)" }].concat(lcNames.map((n) => ({ value: n, label: n }))),
@@ -384,16 +384,12 @@
         const pre = XK.codeView("", { class: "rc-script" });
         const dl = btn("Download .py", () => XK.data.download(fmtId === "pylabrobot" ? "xook-pylabrobot-protocol.py" : "xook-opentrons-protocol.py", g.text, "text/x-python;charset=utf-8"));
         const wl = btn("Worklist (.csv)", () => XK.data.download("xook-robot-worklist.csv", R.rowsToCsv(R.parseWorklistText(table.value).rows), "text/csv;charset=utf-8"));
-        const bridge = btn("Send to Hardware Bridge", () => XK.sendTo("hardware-bridge", { kind: "robot-script", language: "python", format: fmtId,
-          title: protoTitle || "Xook robot protocol", filename: fmtId === "pylabrobot" ? "xook-pylabrobot-protocol.py" : "xook-opentrons-protocol.py", text: g.text,
-          totalUl: res && res.summary ? res.summary.totalUl : null, units: { totalUl: { dim: "volume", unit: "\u00b5L" } } }), "btn-primary btn-arrow",
-          "Open the Hardware Bridge with this script, ready for a dry-run preview and a send to a local companion");
         const wj = btn("Worklist (.json)", () => XK.data.download("xook-robot-worklist.json", R.worklistJson(R.parseWorklistText(table.value).rows, st.deckText, { version: XK.version, deck: st.deck }), "application/json;charset=utf-8"));
-        if (g.error) { pre.setText(g.error); dl.disabled = bridge.disabled = true; pre.querySelector(".code-copy").disabled = true; } else pre.setText(g.text);
+        if (g.error) { pre.setText(g.error); dl.disabled = true; pre.querySelector(".code-copy").disabled = true; } else pre.setText(g.text);
         const lines = g.text ? g.text.split("\n").length - 1 : 0;
         scriptHost.appendChild(h("section", { class: "card" }, h("h2", { class: "card-title" }, "Script"),
           h("div", { class: "fig-opts" }, F.field("Format", fmtSel), commentsBox), tcRow,
-          h("p", { class: "tally-actions" }, dl, wl, wj, bridge),
+          h("p", { class: "tally-actions" }, dl, wl, wj),
           h("p", { class: "hint" }, g.error ? g.error : (fmtId === "pylabrobot"
             ? lines + " lines. Replace OT_ROBOT_IP with your robot's address; the script is written for PyLabRobot 0.2 and an OT-2. Magnet and pause steps wait for you to press Enter."
             : lines + " lines for " + R.DECKS[st.deck].robotType + ", apiLevel " + R.API_LEVEL + ". Check it with opentrons_simulate before the robot runs it.")),
@@ -463,7 +459,7 @@
             row(F.field("Robot deck", deckSel), F.field("Tip handling", tipSel)),
             row(F.field("Left pipette", leftSel), F.field("Right pipette", rightSel)),
             row(F.field("Liquid class for rows without one", lcSel)),
-            h("p", { class: "fig-hint" }, "Tuned flow rates, air gaps and delays come from the Liquid class tuner (Apply to Robot Compiler). A Liquid_Class value in the worklist overrides this.")),
+            h("p", { class: "fig-hint" }, "Flow rates, air gaps and delays follow the chosen liquid class. A Liquid_Class value in the worklist overrides this.")),
           h("section", { class: "card fig-data" },
             h("h2", { class: "card-title" }, "Worklist"),
             h("p", { class: "tally-actions" }, btn("Serial dilution", () => template("serial-dilution"), null, "96-well 2-fold serial dilution"), btn("PCR master mix", () => template("pcr-mastermix"), null, "Master mix and template into 24 wells"),

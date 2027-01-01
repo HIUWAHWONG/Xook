@@ -56,8 +56,8 @@ test("Tm matches the unified nearest-neighbour calculation used in the formula c
   assert.ok(Math.abs(t.tm - expect) < 0.05, t.tm + " vs " + expect);
 });
 
-test("tour, manual and method configs exist for the three tools, with the requested steps and DOIs", () => {
-  const steps = { "cloning-sim": 5, "primer-designer": 5, gibson: 5 };
+test("tour, manual and method configs exist for the two tools, with the requested steps and DOIs", () => {
+  const steps = { "cloning-sim": 5, "primer-designer": 5 };
   for (const id of Object.keys(steps)) {
     const cfg = GT.get(id);
     assert.ok(cfg, id + " registered");
@@ -68,9 +68,8 @@ test("tour, manual and method configs exist for the three tools, with the reques
   const html = (list) => list.map((c) => c.html || "").join("\n");
   assert.ok(html(TC.CLONING_METHODS).includes("10.1093/nar/gku1046"));
   assert.ok(html(TC.PRIMER_METHODS).includes("10.1073/pnas.95.4.1460"));
-  assert.ok(html(TC.GIBSON_METHODS).includes("10.1038/nmeth.1318"));
   assert.ok(html(TC.PRIMER_METHODS).includes("16.6"), "the formula card states that the empirical salt form is not used");
-  assert.ok(TC.CLONING_MANUAL.some((c) => c.svg) && TC.PRIMER_MANUAL.some((c) => c.svg) && TC.GIBSON_MANUAL.some((c) => c.svg));
+  assert.ok(TC.CLONING_MANUAL.some((c) => c.svg) && TC.PRIMER_MANUAL.some((c) => c.svg));
 });
 
 test("tool source wires the hooks the tours point at and the ladder / view selectors", () => {
@@ -78,8 +77,6 @@ test("tool source wires the hooks the tours point at and the ladder / view selec
   for (const k of ["cl-mapstage", "cl-gelstage", "cl-junctions", "cl-digest", "cl-seamless", "cl-map-linear", "cl-map-circular", "cl-orf", "ladderSel", "G.LADDERS.dna[ladderSel.value]"]) assert.ok(c.includes(k), k);
   const p = read("js/tools/primer-designer.js");
   for (const k of ["pd-template", "pd-conditions", "pd-diag", "diagPanel", "primer-order.csv"]) assert.ok(p.includes(k), k);
-  const g = read("js/tools/gibson.js");
-  for (const k of ["gb-up", "gb-ins", "gb-settings", "gb-diag", "diagPanel", "tmNearestNeighbor"]) assert.ok(g.includes(k), k);
   assert.ok(read("js/lib/methods-cite.js").includes("roberts2015"));
 });
 
@@ -89,7 +86,7 @@ test("6.4.0 wiring: version, changelog link and no forbidden commercial names", 
   const j = (...a) => a.join("");
   const FORBIDDEN = [j("bench", "ling"), j("snap", "gene"), j("gene", "ious"), j("primer", "3plus"), j("syn", "thego"), j("\\bTI", "DE\\b"), j("\\bI", "CE\\b"), j("graph", "pad"), j("pri", "sm"), j("sig", "ma-aldrich")];
   const re = new RegExp(FORBIDDEN.join("|"), "i");
-  for (const f of ["js/tools/cloning-sim.js", "js/tools/primer-designer.js", "js/tools/gibson.js", "js/lib/seq.js", "js/lib/nucleic.js", "js/lib/tour-content.js"]) {
+  for (const f of ["js/tools/cloning-sim.js", "js/tools/primer-designer.js", "js/lib/seq.js", "js/lib/nucleic.js", "js/lib/tour-content.js"]) {
     const body = read(f).split("\n").filter((l) => !/FORBIDDEN|primer3 alternative/i.test(l)).join("\n");
     assert.ok(!re.test(body), f + " mentions a forbidden name: " + (body.match(re) || [])[0]);
   }

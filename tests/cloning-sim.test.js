@@ -131,13 +131,13 @@ test("the tool is wired: library key, Send to buttons, consumePipe, and a change
   const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
   assert.match(read("scripts/build-pages.mjs"), /cloning: "js\/lib\/cloning\.js"/);
   assert.match(read("js/app.js"), /cloning: "js\/lib\/cloning\.js"/);
-  for (const src of ["gibson", "restriction"]) {
+  for (const src of ["restriction"]) {
     assert.ok(read("js/tools/" + src + ".js").includes('target: "cloning-sim"'), src + " sends to cloning-sim");
   }
   assert.ok(read("js/tools/cloning-sim.js").includes('consumePipe("cloning-sim"'));
   assert.match(read("CHANGELOG.md"), /\(#\/cloning-sim\)/);
   const seo = JSON.parse(read("seo/tools.json"));
-  for (const t of ["gibson", "restriction", "plasmid-map", "gel-sim"]) {
+  for (const t of ["restriction", "gel-sim"]) {
     assert.ok(seo[t].related.includes("cloning-sim") && seo["cloning-sim"].related.includes(t), "two-way link with " + t);
   }
   assert.ok(XK.methodsCite === undefined || XK.methodsCite.REFS.gibson);

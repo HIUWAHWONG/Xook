@@ -83,7 +83,7 @@ const seen = watch(page);
 const toolFiles = [];
 page.on("request", (r) => { if (r.url().includes("/js/tools/")) toolFiles.push(r.url().split("/").pop().split("?")[0]); });
 await page.goto(`${base}/index.html`, { waitUntil: "networkidle" });
-const ids = await page.evaluate(() => (globalThis.XK.toolManifest || []).map((t) => t.id));
+const ids = await page.evaluate(() => (globalThis.XK.toolManifest || []).filter((t) => !t.host).map((t) => t.id));
 const cards = await page.locator(".tool-card").count();
 if (ids.length < 20) note("index.html", `the manifest holds only ${ids.length} tools`);
 // The Core Workbenches grid repeats six tools that also appear under their categories, so the page

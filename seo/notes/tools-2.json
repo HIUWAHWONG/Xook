@@ -125,20 +125,6 @@
    ]
   ]
  },
- "flow-cytometry-mfi": {
-  "example": "<p>The staining index compares the signal separation with the spread of the negative population: SI = (MFI<sub>pos</sub> &minus; MFI<sub>neg</sub>) / (2 &times; SD<sub>neg</sub>). With MFI<sub>pos</sub> = 12,000, MFI<sub>neg</sub> = 300 and SD<sub>neg</sub> = 150, SI = 11,700 / 300 = 39. For absolute counts with counting beads, if you record 5,000 cell events and 2,000 bead events and added 50,000 beads to a 100 &micro;L sample, the concentration is (5,000 / 2,000) &times; (50,000 / 100) = 1,250 cells/&micro;L.</p>",
-  "notes": "<p>The staining index is useful for comparing antibodies, fluorochromes or titrations on the same instrument with the same settings; it is not comparable between instruments or between different voltages. A value below 1 means that the populations overlap and the marker cannot be resolved as set up. Absolute counting needs a bead concentration you can trust, accurate pipetting of the beads and a gate that excludes debris, and it assumes that beads and cells are acquired in the same proportion as they were mixed. The tool computes from numbers you enter and does not read FCS files.</p>",
-  "faq": [
-   [
-    "Why is SD of the negative population used?",
-    "Because the spread of the negative population limits how well you can detect a dim positive population."
-   ],
-   [
-    "What is a good staining index?",
-    "There is no universal threshold; use it to compare conditions in the same experiment and choose the highest."
-   ]
-  ]
- },
  "cfu": {
   "example": "<p>You plate 100 &micro;L (0.1 mL) of a 10<sup>&minus;6</sup> dilution and count 45 colonies. CFU/mL = colonies / (volume plated &times; dilution) = 45 / (0.1 &times; 10<sup>&minus;6</sup>) = 4.5 &times; 10<sup>8</sup> CFU/mL in the original culture. Counts from several dilutions can be combined, but plates with fewer than about 30 or more than about 300 colonies are usually excluded, because small counts have a large relative error and large counts overlap.</p>",
   "notes": "<p>CFU counts viable cells that form colonies under the conditions of the plate, so they are lower than total cell counts and depend on the medium, temperature and incubation time. Chains and clumps of cells give one colony, so vortex or disperse the sample before diluting. Pipetting errors multiply through a dilution series, so use a fresh tip for each dilution and mix well. Report the plate counts, the dilution used and the number of replicates, since the calculated concentration alone does not show how reliable it is.</p>",
@@ -178,34 +164,6 @@
    [
     "Can I use this for other species?",
     "Only <i>E. coli</i> and human tables are provided, so use a species-specific table for other hosts."
-   ]
-  ]
- },
- "plate-reader-parser": {
-  "example": "<p>Suppose the blank wells average 0.050 absorbance and three replicate wells of a sample read 0.850, 0.900 and 0.800. Blank-subtracted values are 0.800, 0.850 and 0.750, giving a mean of 0.800 and a sample standard deviation of 0.050, so the coefficient of variation is 0.050 / 0.800 = 6.25%. A CV above roughly 10&ndash;15% in replicates usually points to pipetting or mixing problems, bubbles or an edge effect.</p>",
-  "notes": "<p>The tool works on the numbers you paste, in a grid of 8 rows by 12 columns; it does not know what was in the wells, so groups and blanks have to be assigned correctly by you. Blanking only removes background that is the same in all wells, and signals near the blank or beyond the linear range of the assay are unreliable. Compare the layout against the plate map before analysing, and check the orientation of the data if the reader exports row by row or column by column.</p>",
-  "faq": [
-   [
-    "Which wells should I use as blanks?",
-    "Wells with all reagents except the analyte, in the same buffer and volume as the samples."
-   ],
-   [
-    "Is a high CV always a problem?",
-    "A high CV near the detection limit is expected; a high CV in the middle of the range suggests a technical problem."
-   ]
-  ]
- },
- "gel-densitometry": {
-  "example": "<p>Band intensities are normalised to the loading control and then to the control group. If a target band has an intensity of 1,000 and its loading control (for example tubulin) has 500, the ratio is 2.0. If the mean ratio of the control lanes is 1.25, a treated lane with a ratio of 2.0 has a relative level of 2.0 / 1.25 = 1.6. With three replicates, the mean and standard deviation of the normalised values are reported and can be used to draw a bar chart.</p>",
-  "notes": "<p>Densitometry is semi-quantitative: signals are only proportional to the amount of protein within a limited linear range, and saturated bands underestimate large differences. Use images that have not been over-exposed, subtract background in the same way for every lane, and confirm that the loading control is itself in its linear range and is not affected by the treatment. Quantification is more reliable from independent biological replicates than from several blots of one sample, and the statistical test should be chosen to match the design. The tool uses intensities you enter and does not segment images.</p>",
-  "faq": [
-   [
-    "Can I use total protein instead of a housekeeping protein?",
-    "Yes. Total protein stains are often preferred because housekeeping proteins can change under treatment or saturate."
-   ],
-   [
-    "How many replicates do I need?",
-    "At least three independent biological replicates for a meaningful standard deviation."
    ]
   ]
  },
@@ -262,20 +220,6 @@
    [
     "Can I use the extinction coefficient for quantification?",
     "Yes, for a pure protein in a buffer that does not absorb at 280 nm, and with the sequence of the construct actually expressed, including tags."
-   ]
-  ]
- },
- "gibson": {
-  "example": "<p>Each primer has a 5&prime; overlap that matches the neighbouring fragment and a 3&prime; region that anneals to the template. With a 20 bp overlap and a 20 nt annealing region, each primer is 40 nt long. In the output, lowercase letters mark the vector homology arm and uppercase letters mark the insert-specific sequence. After PCR, the insert has 20 bp of identity with each end of the linearised vector, and the exonuclease, polymerase and ligase of the assembly mix join the pieces in about 15&ndash;60 minutes at 50&nbsp;&deg;C.</p>",
-  "notes": "<p>Overlaps between about 15 and 40 bp are typical, and longer overlaps are needed for more fragments or for AT-rich ends. The tool places the overlap sequence you provide at the 5&prime; end of the primer, but it does not check the melting temperature of the annealing region against the other primer, nor the compatibility of the overlaps with secondary structures; check these before ordering. Remove the template by DpnI digestion or gel purification if it carries the same antibiotic marker as the vector. Always confirm the assembled plasmid by sequencing.</p>",
-  "faq": [
-   [
-    "How long should the overlap be?",
-    "Twenty base pairs is common for two-fragment assemblies; use 25 to 40 for several fragments."
-   ],
-   [
-    "Does this work for In-Fusion?",
-    "Yes, since both use 5&prime; homology arms, although the recommended lengths differ by manufacturer; follow their instructions."
    ]
   ]
  },

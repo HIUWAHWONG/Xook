@@ -36,8 +36,6 @@
       method: "Master-mix scaling with overage, V = v &times; N &times; (1 + o)", cite: "Volume bookkeeping, no empirical model", vars: "v: volume per reaction; N: reactions; o: overage fraction." },
     ligation: { tier: "unit",
       method: "Molar insert : vector ratio, 660 g/mol per base pair", cite: "Definition, no literature model", vars: "R: insert : vector molar ratio; bp: length in base pairs." },
-    gibson: { tier: "unit",
-      method: "Overlap primer design, annealing Tm by nearest-neighbour thermodynamics", cite: "Gibson et al. (2009); SantaLucia (1998)", vars: "o: overlap length; a: annealing length." },
     cells: { tier: "checked", benchTest: "hemocytometer count and seeding", tol: "relative 1e-6 or tighter on hand-computed counts and volumes",
       method: "Hemocytometer count (10<sup>4</sup> cells/mL per large square) and seeding arithmetic", cite: "Definition, no literature model", vars: "e: extra fraction that covers pipetting loss.",
       methods: () => ["Cell concentration was calculated from the mean live count per large hemocytometer square (0.1 \u00b5L each), multiplied by the dilution factor, and seeding volumes were scaled to the number of wells with the stated extra for pipetting loss."] },

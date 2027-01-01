@@ -102,7 +102,7 @@
   "related": [
    "buffers",
    "antibody",
-   "protein-wb"
+   "wb-gel-workbench"
   ],
   "keywords": "1x tbs recipe 1x tbst recipe 1x tbs plus 0.1% tween 20 tbs-t tris buffered saline tween wash buffer western blot 10x tbs ph 7.6",
   "group": "Buffers & stocks",
@@ -249,7 +249,7 @@
   "related": [
    "percent-molarity",
    "buffers",
-   "protein-wb"
+   "wb-gel-workbench"
   ],
   "keywords": "10 percent sds recipe sodium dodecyl sulfate stock solution w/v precipitate autoclave",
   "group": "Buffers & stocks"
@@ -413,7 +413,7 @@
    "ripa-lysis",
    "detergent-stock",
    "buffers",
-   "protein-wb",
+   "wb-gel-workbench",
    "solution-dilution"
   ],
   "keywords": "ripa buffer recipe 1x 10x ripa lysis buffer cell lysis protocol adherent suspension tissue lysis protein extraction ip lysis buffer sds lysis buffer",
@@ -1006,9 +1006,8 @@
    "<b>Do not microwave the gel in stain.</b> It is fast and it is also a hood full of hot methanol vapour."
   ],
   "related": [
-   "protein-wb",
-   "percent-molarity",
-   "gel-densitometry"
+   "wb-gel-workbench",
+   "percent-molarity"
   ],
   "keywords": "coomassie r-250 stain recipe destain sds-page gel protein staining brilliant blue",
   "group": "Electrophoresis & staining"
@@ -1057,7 +1056,7 @@
    "<b>Reusing running buffer costs resolution.</b> It is depleted and its pH has shifted; it is cheap enough to make fresh."
   ],
   "related": [
-   "protein-wb",
+   "wb-gel-workbench",
    "buffers",
    "detergent-stock",
    "solution-dilution"
@@ -1109,7 +1108,7 @@
    "<b>PVDF must be methanol-wetted first</b> and must not be allowed to dry; nitrocellulose needs no activation."
   ],
   "related": [
-   "protein-wb",
+   "wb-gel-workbench",
    "antibody",
    "buffers",
    "solution-dilution"
@@ -1155,8 +1154,7 @@
    "<b>A patchy stain means a patchy transfer.</b> Air bubbles in the sandwich show here as white spots, which is the whole point of doing it."
   ],
   "related": [
-   "protein-wb",
-   "gel-densitometry",
+   "wb-gel-workbench",
    "antibody",
    "percent-molarity"
   ],
@@ -1194,7 +1192,7 @@
    "<b>It spoils.</b> A milk solution left at room temperature overnight grows bacteria and the blot goes blotchy; keep it cold and use it the same day."
   ],
   "related": [
-   "protein-wb",
+   "wb-gel-workbench",
    "antibody",
    "percent-molarity"
   ],
@@ -1238,7 +1236,7 @@
    "<b>BSA blocks less completely than milk</b> for some antibodies; if background is high on a non-phospho target, milk is usually better."
   ],
   "related": [
-   "protein-wb",
+   "wb-gel-workbench",
    "antibody",
    "percent-molarity"
   ],
@@ -1278,7 +1276,7 @@
   ],
   "related": [
    "solution-dilution",
-   "protein-wb",
+   "wb-gel-workbench",
    "buffers"
   ],
   "keywords": "1m dtt stock recipe dithiothreitol reducing agent sodium acetate storage oxidation",
@@ -1316,7 +1314,7 @@
   ],
   "related": [
    "percent-molarity",
-   "protein-wb",
+   "wb-gel-workbench",
    "buffers"
   ],
   "keywords": "10 percent aps recipe ammonium persulfate sds page gel polymerisation temed fresh",
@@ -2054,7 +2052,7 @@
    "ripa-lysis",
    "detergent-stock",
    "buffers",
-   "protein-wb",
+   "wb-gel-workbench",
    "solution-dilution"
   ],
   "keywords": "ip lysis buffer recipe ip buffer recipe mammalian cell lysis buffer recipe co-ip lysis buffer np-40 triton x-100 tris nacl edta glycerol",
