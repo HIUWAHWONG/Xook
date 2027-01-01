@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.60.0 (2027-01-01)
+
+- [FCS flow cytometry analyzer](#/fcs-viewer) keeps every gate outline visible and draggable when you are inside that gate or one of its children, the inline Ko-fi banner is gone, and the collapsed navigation rail shows an icon-only expand button beside the Xook logo.
+
 ## 7.59.0 (2027-01-01)
 
 - [FCS flow cytometry analyzer](#/fcs-viewer) now lays the plot controls out on three edges: gate tools and plot settings on top, the Y channel, scale and swap button down the left side, and the X channel and scale centred below the canvas. Empty axis pickers show Y Channel and X Channel placeholders, and Quick Actions is a compact two-column card.

@@ -390,12 +390,14 @@
   // Seasonal logo: when a holiday is active, its decoration (hat, ears, antlers and the like) is layered on top of the
   // original Xook mark, which stays intact underneath (see XK.site.getActiveHoliday and getHolidayVariant in
   // js/lib/site-config.js). The variant is a 32x32 SVG fragment inserted before the mark's closing tag. Returns the node.
-  function brandMark() {
-    const mark = h("span", { class: "brand-mark", "aria-hidden": "true", html: ICON.mark });
+  function brandMark(uid) {
+    // A second copy of the mark needs its own gradient id: url(#id) resolves to the first element with that id, which may be hidden.
+    const svgMark = uid ? ICON.mark.replace(/bmg/g, "bmg" + uid) : ICON.mark;
+    const mark = h("span", { class: "brand-mark", "aria-hidden": "true", html: svgMark });
     const hd = XK.site && XK.site.getActiveHoliday && XK.site.getActiveHoliday();
     const art = hd && XK.site.getHolidayVariant(hd);
     if (!art) return mark;
-    mark.innerHTML = ICON.mark.replace(/<\/svg>$/, art + "</svg>");
+    mark.innerHTML = svgMark.replace(/<\/svg>$/, art + "</svg>");
     mark.classList.add("is-holiday");
     mark.style.color = hd.accentColor;
     mark.setAttribute("role", "img");
@@ -416,6 +418,7 @@
   const nav = h("nav", { class: "nav", "aria-label": "Tools" });
   const installBtn = h("button", { type: "button", class: "install-btn is-hidden" }, "Install app");
   // Collapse toggle: folds the sidebar into a 44px icon rail on wide screens; the choice persists in localStorage ("xk.navRail").
+  const EXPAND_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11M9 6l2 2-2 2"/></svg>';
   const railBtn = h("button", { type: "button", class: "nav-rail-toggle", "aria-controls": "sidebar" });
   const railIcon = (collapsed) => '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (collapsed ? '<path d="M3.5 4 7.5 8l-4 4M8.5 4l4 4-4 4"/>' : '<path d="M12.5 4 8.5 8l4 4M7.5 4l-4 4 4 4"/>') + '</svg>';
   function setRail(on, save) {
@@ -430,8 +433,8 @@
   setRail(prefs.get("navRail", false) === true, false);
   // While the rail is on, the header bar's top-left carries [expand] [brand] so the mark is never shown twice.
   const railCluster = h("div", { class: "rail-cluster" },
-    h("button", { type: "button", class: "rail-expand", title: "Expand the navigation", "aria-label": "Expand the navigation" }, h("span", { html: railIcon(true) }), h("span", null, "Expand")),
-    h("a", { class: "brand rail-brand", href: "#/", title: "Xook home" }, brandMark(), h("span", { class: "brand-name" }, "Xook")));
+    h("button", { type: "button", class: "rail-expand", title: "Expand sidebar", "aria-label": "Expand sidebar" }, h("span", { html: EXPAND_ICON })),
+    h("a", { class: "brand rail-brand", href: "#/", title: "Xook home" }, brandMark("r"), h("span", { class: "brand-name" }, "Xook")));
   railCluster.querySelector(".rail-expand").addEventListener("click", () => setRail(false, true));
   document.body.appendChild(railCluster);
   const sidebar = h("aside", { class: "sidebar", id: "sidebar" },

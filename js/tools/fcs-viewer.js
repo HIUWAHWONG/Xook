@@ -60,7 +60,7 @@
 
       // ---------- small helpers ----------
       // 14px stroked line icons (currentColor) shared by the sample strip and the plot bars.
-      const ICON_PATH = { more: "M3.5 8h.01M8 8h.01M12.5 8h.01", sliders: "M3 4.5h6M12 4.5h1M3 11.5h1M7 11.5h6M10.5 3v3M5.5 10v3", table: "M2.5 3.5h11v9h-11zM2.5 7h11M6.5 3.5v9", image: "M2.5 3h11v10h-11zM2.5 11l3.5-3.5 3 3 1.5-1.5 3 3M10.5 6.2v.1", back: "M13 8H3M7 4 3 8l4 4", chevron: "M6 3.5 10.5 8 6 12.5", chevD: "M4 6.2 8 10l4-3.8", layers: "M8 2 2 5l6 3 6-3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3", undo: "M5.5 3.5 3 6l2.5 2.5M3 6h6.5a3.5 3.5 0 0 1 0 7H6", redo: "M10.5 3.5 13 6l-2.5 2.5M13 6H6.5a3.5 3.5 0 0 0 0 7H10", help: "M8 14.2A6.2 6.2 0 1 0 8 1.8a6.2 6.2 0 0 0 0 12.4zM6.1 6.2a1.9 1.9 0 1 1 2.8 1.7c-.6.3-.9.8-.9 1.4M8 11.6v.02", slash: "M6 13 10 3" };
+      const ICON_PATH = { more: "M3 8h1.6M7.2 8h1.6M11.4 8h1.6", sliders: "M3 4.5h6M12 4.5h1M3 11.5h1M7 11.5h6M10.5 3v3M5.5 10v3", table: "M2.5 3.5h11v9h-11zM2.5 7h11M6.5 3.5v9", image: "M2.5 3h11v10h-11zM2.5 11l3.5-3.5 3 3 1.5-1.5 3 3M10.5 6.2v.1", back: "M13 8H3M7 4 3 8l4 4", chevron: "M6 3.5 10.5 8 6 12.5", chevD: "M4 6.2 8 10l4-3.8", layers: "M8 2 2 5l6 3 6-3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3", undo: "M5.5 3.5 3 6l2.5 2.5M3 6h6.5a3.5 3.5 0 0 1 0 7H6", redo: "M10.5 3.5 13 6l-2.5 2.5M13 6H6.5a3.5 3.5 0 0 0 0 7H10", help: "M8 14.2A6.2 6.2 0 1 0 8 1.8a6.2 6.2 0 0 0 0 12.4zM6.1 6.2a1.9 1.9 0 1 1 2.8 1.7c-.6.3-.9.8-.9 1.4M8 11.6v.02", slash: "M6 13 10 3" };
       const icon = (name, size) => { const ic = sv("svg", { viewBox: "0 0 16 16", width: size || 14, height: size || 14, class: "fcs-ico", fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" }); ic.appendChild(sv("path", { d: ICON_PATH[name] })); return ic; };
       const btn = (label, fn, cls, title) => { const b = h("button", { type: "button", class: "btn" + (cls ? " " + cls : ""), title: title || null }, label); b.addEventListener("click", fn); return b; };
       const toast = (m) => { if (XK.toast) XK.toast(m); };
@@ -1378,9 +1378,18 @@
       }
 
       /** True when gate q is a child of the shown population and lives on the axes (and scales) now plotted. */
+      /** True for the active gate and every ancestor of it (the gates the current view is nested inside). */
+      function onActiveChain(id) {
+        for (let g = state.gates.find((q) => q.id === state.activeGate), n = 0; g && n < 64; n++) {
+          if (g.id === id) return true;
+          g = state.gates.find((q) => q.id === g.parent);
+        }
+        return false;
+      }
       function gateShown(q, cx, cy) {
         const same = (a, b) => a && b && a.kind === b.kind && (a.kind !== "asinh" && a.kind !== "biex" || Math.abs(a.cof - b.cof) < 1e-9);
-        if ((q.parent || null) !== (state.activeGate || null)) return false;
+        // A gate is drawn in its parent's view and stays visible, as an outline only, while the view is inside it or inside a descendant.
+        if ((q.parent || null) !== (state.activeGate || null) && !onActiveChain(q.id)) return false;
         if (q.x !== cx.name || view.kinetics) return false;
         if (view.hist) { if (q.type !== "interval" && q.type !== "time") return false; }
         else if (q.y !== (cy && cy.name)) return false;
@@ -1630,7 +1639,8 @@
           const label = state.showLabels && state.style.parent ? q.name + " \u00b7 " + pctTxt1 : state.showLabels ? q.name : state.style.parent ? pctTxt1 : "";
           if (q.thr) { drawThreshold(layer, q, t, m, pct); continue; }
           const col = q.color || "#111111";
-          const st = { stroke: col, "stroke-width": 1.5, fill: col, "fill-opacity": 0.05, "data-gate": q.id, style: "cursor:" + (state.selGate === q.id ? "move" : "pointer") + ";" + HALO };
+          const nested = onActiveChain(q.id); // outline only, so clicks inside the population still reach the plot
+          const st = { stroke: col, "stroke-width": 1.5, fill: nested ? "none" : col, "fill-opacity": 0.05, "data-gate": q.id, style: "cursor:" + (state.selGate === q.id ? "move" : "pointer") + ";" + (nested ? "pointer-events:stroke;" : "") + HALO };
           let shape = null, lx = 0, ly = 0;
           if (q.type === "rect") { shape = sv("rect", Object.assign({ x: X(q.rect.x0), y: Y(q.rect.y1), width: X(q.rect.x1) - X(q.rect.x0), height: Y(q.rect.y0) - Y(q.rect.y1) }, st)); lx = X(q.rect.x0) + 4; ly = Y(q.rect.y1) + 13; }
           else if (q.type === "poly") { shape = sv("polygon", Object.assign({ points: q.poly.map((p) => X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" ") }, st)); lx = X(q.poly[0][0]) + 4; ly = Y(q.poly[0][1]) - 6; }
@@ -4712,14 +4722,6 @@
           btn("Export Gate Stats (.csv)", exportGateStats, "btn", "Download counts, % parent, % total and MFI for every sample and gate"),
           btn("Save Session (.xookflow)", () => saveFlow(), "btn", "Save the whole analysis as one compressed .xookflow file"),
           btn("Copy Summary", copyMiflowcyt, "btn fcs-miflow", "Copy a MIFlowCyt-style checklist and methods snippet: channels, compensation, asinh cofactors, gate hierarchy and clustering settings")));
-      // Always-visible support cards (soft blue, no popup): one right under the Figure Studio export bar, one at the foot of the left controls.
-      // The link comes from js/lib/site-config.js. Nothing is sent anywhere; it is a plain anchor.
-      function supportStrip(compact) {
-        const url = (XK.site && XK.site.supportUrl) || "https://ko-fi.com/xook";
-        return h("div", { class: "support-card" + (compact ? " support-card-sm" : "") },
-          h("span", null, compact ? "Saved time on a figure or panel? " : "Saved time on a figure or panel? Xook is free and runs locally in your browser. "),
-          h("a", { href: url, target: "_blank", rel: "noopener noreferrer", title: "Support Xook on Ko-fi" }, ["Support Xook on Ko-fi", h("span", { class: "arr", "aria-hidden": "true" })]));
-      }
       const exportBar = F.exportBar(exportSvg, "fcs-plot", [], { source: () => sourceData() });
       const exportHolder = h("div", { hidden: "hidden" }, exportBar);
       const exportTrigger = btn("Export & Figure", () => openModal("export"), "fcs-export-trigger", "Figure downloads (SVG, PNG, source data, legend), composer, gate statistics and session file");
@@ -5406,7 +5408,7 @@
       plotStick.append(plotHead, toolbar, thrBar, ovrBar, statusEl, plotFrame, legendEl);
       const colL = h("aside", { class: "fcs-col fcs-col-l", "aria-label": "Gates and samples" }, sideCard("Gates", panes.gates, "fcs-side-gates"), sideCard("Samples", samplesList, "fcs-side-samples"));
       const colC = h("div", { class: "fcs-col fcs-col-c" }, integrityEl, stripWrap, errorEl, plotStick, sparkHost, qcHome, helpBox, previewCard,
-        h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportTrigger, exportHolder, supportStrip(false), h("div", { class: "card" }, methodsRow.el)), how, refsBox));
+        h("div", { class: "fcs-below" }, h("div", { class: "fcs-loaded-only" }, exportTrigger, exportHolder, h("div", { class: "card" }, methodsRow.el)), how, refsBox));
       const colR = h("aside", { class: "fcs-col fcs-col-r", "aria-label": "Actions and cohort comparison" }, sideCard("Quick Actions", quickActions, "fcs-side-qa"), sideCard("Live Cohort Comparison", h("div", null, cohortSub, cohortGrid), "fcs-side-cohort"));
       const wrap = h("div", { class: "fcs-wrap fcs-3col" }, colL, colC, colR);
       analyzeBox.appendChild(wrap);
