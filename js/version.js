@@ -3,8 +3,15 @@
    newest "- " bullets of CHANGELOG.md that link to a tool. Edit those, then run npm run build. */
 (function (root) {
   root.XK = root.XK || {};
-  root.XK.version = "7.61.0";
+  root.XK.version = "7.62.0";
   root.XK.updates = [
+    {
+      "version": "7.62.0",
+      "date": "",
+      "title": "FCS flow cytometry analyzer",
+      "text": "is now one path instead of three tabs: plan the Panel and its spillover matrix first if you need to, then Set up, Gate, Results and Figure.",
+      "href": "#/fcs-viewer"
+    },
     {
       "version": "7.61.0",
       "date": "",
@@ -52,13 +59,6 @@
       "date": "2026-12-31",
       "title": "FCS flow cytometry analyzer",
       "text": "has a Plot Style popover: pseudocolor, smooth contour (levels every 5, 10 or 15% of peak), zebra or monochrome dot plots, colour-blind-safe…",
-      "href": "#/fcs-viewer"
-    },
-    {
-      "version": "7.54.0",
-      "date": "2026-12-31",
-      "title": "FCS flow cytometry analyzer",
-      "text": "now has a Batch Stats Table in a resizable bottom drawer: samples grouped by condition tag, a column for every gate and metric you pick…",
       "href": "#/fcs-viewer"
     }
   ];

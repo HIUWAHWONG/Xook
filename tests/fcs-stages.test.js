@@ -49,8 +49,8 @@ test("the study demo is labelled as simulated and carries two conditions with th
   assert.deepStrictEqual(n, { Control: 3, Treated: 3 });
 });
 
-test("the workbench is laid out in four stages and the stage library is registered as a lazy library", () => {
-  assert.deepStrictEqual(S.STAGES.map((s) => s[1]), ["Set up", "Gate", "Results", "Figure"]);
+test("the workbench is laid out in an optional Panel stage and four numbered stages and the stage library is registered as a lazy library", () => {
+  assert.deepStrictEqual(S.STAGES.map((s) => s[1]), ["Panel", "Set up", "Gate", "Results", "Figure"]);
   const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8"), src = read("js/tools/fcs-viewer.js");
   assert.match(src, /"fcsstages"/); assert.match(src, /XK\.fcsStages\.mount/);
   for (const f of ["js/app.js", "scripts/build-pages.mjs", "js/tools-manifest.js"]) assert.match(read(f), /js\/lib\/fcs-stages\.js/, f);

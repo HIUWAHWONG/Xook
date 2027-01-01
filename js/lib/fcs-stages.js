@@ -1,15 +1,15 @@
-/* Xook FCS workbench stages: Set up, Gate, Results, Figure. The viewer (js/tools/fcs-viewer.js) owns the data, the plot and
+/* Xook FCS workbench stages: Panel (optional), then Set up, Gate, Results, Figure. The viewer (js/tools/fcs-viewer.js) owns the data, the plot and
  * every calculation; this file lays its controls out by stage and renders the tube table, the gating strategy strip, the
  * "same gate in every sample" grid and the results view. Pure functions first, DOM mount last. Research Use Only. */
 (function (root) {
   "use strict";
   const XK = root.XK = root.XK || {};
 
-  const STAGES = [["setup", "Set up"], ["gate", "Gate"], ["results", "Results"], ["figure", "Figure"]];
+  const STAGES = [["panel", "Panel"], ["setup", "Set up"], ["gate", "Gate"], ["results", "Results"], ["figure", "Figure"]];
   /** What the person wants to find out: picks the first readout and the next step offered after gating. */
   const GOALS = [
     { id: "positive", title: "How many cells are positive?", text: "One gate or four quadrants, by condition", metric: "pctParent" },
-    { id: "bright", title: "How bright is the marker?", text: "Median intensity and stain index", metric: "median" },
+    { id: "bright", title: "How bright is the marker?", text: "Median intensity and Stain Index", metric: "median", view: "stain" },
     { id: "cycle", title: "Are cells cycling or dividing?", text: "DNA content or dye dilution fits", metric: "pctParent" },
     { id: "clusters", title: "Which populations are there?", text: "Clusters and a 2D map", metric: "pctParent" },
   ];
@@ -77,7 +77,7 @@
    * Mount the four stages. ctx (all supplied by the viewer):
    *   h, sv, btn, sel, icon, state; tubes(), activeTube(), tubeColour(i), condColour(name), condOf() -> [condition per tube];
    *   masks(t), rows() -> tubeRows of every tube, mini(t, gate, w, h) -> canvas or null, pct(v), count(v);
-   *   parts: { drop, demos, addBtn, addIn, demoSel, clearBtn, mergeBtn, title, comp, integrity, error, strip, plot, extra, batch, studio, paper, methods, mfi };
+   *   parts: { drop, demos, addBtn, addIn, demoSel, clearBtn, mergeBtn, title, comp, integrity, error, strip, plot, extra, batch, studio, panel, stain, paper, methods, mfi };
    *   setActive(i), setRole(t, role), setName(t, name), setGroup(t, text), removeTube(i), reveal(id), addInside(id), autoGate(), override(gate, on), manage(),
    *   checks() -> { comp, flow: [names], channels }, actions: { ... }, onStage(id).
    */
@@ -85,6 +85,7 @@
     const h = ctx.h, st = ctx.state, P = ctx.parts;
     let stage = "setup", timer = 0;
     st.goal = st.goal || "positive";
+    st.resView = st.resView || "compare";
     st.readout = st.readout || { metric: "pctParent", gate: "" };
     const plain = (el) => { el.setAttribute("data-no-remember", "1"); return el; };
     const gateById = (id) => st.gates.find((g) => g.id === id) || null;
@@ -95,7 +96,7 @@
     const navBtns = {};
     STAGES.forEach(([id, label], i) => {
       const note = h("span", { class: "fcs-stage-note" });
-      const b = h("button", { type: "button", class: "fcs-stagebtn", role: "tab", "data-stage": id }, h("span", { class: "fcs-stage-name" }, (i + 1) + "  " + label), note);
+      const b = h("button", { type: "button", class: "fcs-stagebtn", role: "tab", "data-stage": id }, h("span", { class: "fcs-stage-name" }, i ? h("span", { class: "fcs-stage-num" }, String(i)) : null, label), note);
       b.addEventListener("click", () => go(id));
       navBtns[id] = { b, note }; nav.appendChild(b);
     });
@@ -103,7 +104,7 @@
     // ---------- 1 Set up ----------
     const goalBtns = GOALS.map((g) => {
       const b = h("button", { type: "button", class: "fcs-goal" }, h("b", null, g.title), h("span", null, g.text));
-      b.addEventListener("click", () => { st.goal = g.id; st.readout.metric = g.metric; sync(); });
+      b.addEventListener("click", () => { st.goal = g.id; st.readout.metric = g.metric; st.resView = g.view || "compare"; sync(); });
       return [g.id, b];
     });
     const table = h("div", { class: "fcs-tubetable" });
@@ -155,7 +156,7 @@
       const row = (name, tag, ok, text, link, fn) => h("div", { class: "fcs-check" }, h("div", { class: "fcs-check-top" }, h("b", null, name), h("span", { class: ok === null ? "" : ok ? "is-ok" : "is-warn" }, tag)), h("p", null, text), link ? linkBtn(link, fn) : null);
       checks.textContent = "";
       if (!isOpen()) { checks.appendChild(h("div", { class: "fcs-check" }, h("p", null, "Compensation, flow rate and channel names are checked here once a file is open."))); return; }
-      const comp = h("div", { class: "fcs-check" }, P.comp, linkBtn("Review matrix", ctx.actions.comp));
+      const comp = h("div", { class: "fcs-check" }, P.comp, h("p", null, c.matrix), h("span", { class: "fcs-check-links" }, linkBtn("Review matrix", ctx.actions.comp), linkBtn(c.planned ? "Edit panel plan" : "Use a panel plan", ctx.actions.panel)));
       checks.append(comp,
         row("Flow rate", c.flow.length ? c.flow.length + " to review" : "Steady", !c.flow.length, c.flow.length ? c.flow.slice(0, 3).join(", ") + (c.flow.length > 3 ? " and " + (c.flow.length - 3) + " more" : "") + ": the event rate or signal shifts over time." : "No unsteady stretch found.", "Look at the time plots", ctx.actions.qc),
         row("Channels", c.channels.ok ? "All match" : "Differ", c.channels.ok, c.channels.text));
@@ -252,13 +253,18 @@
 
     // ---------- 3 Results ----------
     const resHost = h("div", { class: "fcs-res" });
-    const resPane = h("section", { class: "fcs-stagepane fcs-respane", "aria-label": "Results" }, resHost,
-      h("details", { class: "card fcs-allstats" }, h("summary", null, h("b", null, "Every gate and metric"), h("span", { class: "fig-hint" }, " full table, condition summaries, group tests, derived columns and Bench Log")), P.batch));
+    const viewBtns = [["compare", "Compare conditions"], ["stain", "Stain Index"]].map(([id, label]) => {
+      const b = h("button", { type: "button", class: "fcs-resview", "data-view": id }, label);
+      b.addEventListener("click", () => { st.resView = id; if (allowed("results")) render(); else go("setup"); });
+      return [id, b];
+    });
+    const allStats = h("details", { class: "card fcs-allstats" }, h("summary", null, h("b", null, "Every gate and metric"), h("span", { class: "fig-hint" }, " full table, condition summaries, group tests, derived columns and Bench Log")), P.batch);
+    const resPane = h("section", { class: "fcs-stagepane fcs-respane", "aria-label": "Results" }, h("div", { class: "fcs-resviews", role: "group", "aria-label": "Results view" }, viewBtns.map((v) => v[1])), resHost, P.stain, allStats);
     const METRICS = [{ value: "pctParent", label: "% of parent" }, { value: "pctTotal", label: "% of all events" }, { value: "median", label: "median intensity" }, { value: "events", label: "event count" }];
     function resultModel() {
       const gates = gateOrder(st.gates).map((o) => o.gate), R = st.readout;
       if (!gates.length) return null;
-      const g = gates.find((q) => q.id === R.gate) || shownGate() || gates[gates.length - 1], conds = ctx.condOf(), tubes = ctx.tubes(), all = ctx.rows(), per = st.gates.length + 1;   // one block of rows per tube, in tube order
+      const g = gateById(readGate()), conds = ctx.condOf(), tubes = ctx.tubes(), all = ctx.rows(), per = st.gates.length + 1;   // one block of rows per tube, in tube order
       const rows = tubes.map((t, i) => {
         const r = all.slice(i * per, (i + 1) * per).find((q) => q.id === g.id) || {};
         return { i, name: t.name, role: t.role, cond: t.role === "sample" ? conds[i] : "", parent: r.parentCount, events: r.events, pct: r.pctParent, median: r.median, value: r.ok === false ? NaN : r[R.metric] };
@@ -271,7 +277,13 @@
     const isPct = (m) => m === "pctParent" || m === "pctTotal";
     const show = (v) => (isPct(st.readout.metric) ? ctx.pct(v) : isFinite(v) ? ctx.count(v) : "n/a");
     const readoutName = (m) => (st.readout.metric === "median" ? "Median " + ctx.mfiLabel() : st.readout.metric === "events" ? "Events" : st.readout.metric === "pctTotal" ? "% of all events" : "% of " + parentName(m.g));
+    /** The gate both results views report: the one picked there, else the gate on screen, else the last one drawn. */
+    const readGate = () => { const o = gateOrder(st.gates), g = gateById(st.readout.gate) || shownGate() || (o.length ? o[o.length - 1].gate : null); return g ? g.id : ""; };
     function renderResults() {
+      const stain = st.resView === "stain";
+      viewBtns.forEach(([id, b]) => { b.classList.toggle("is-on", id === st.resView); b.setAttribute("aria-pressed", id === st.resView ? "true" : "false"); });
+      resHost.hidden = allStats.hidden = stain; P.stain.hidden = !stain;
+      if (stain) { ctx.actions.stain(); return; }
       resHost.textContent = "";
       const m = resultModel();
       if (!m) { resHost.append(h("div", { class: "fcs-res-empty" }, h("h2", { class: "fcs-h" }, "No gate to report yet"), h("p", null, "Draw a gate first; its numbers for every sample appear here."), ctx.btn("Go to gating", () => go("gate"), "btn-primary", null))); return; }
@@ -331,13 +343,15 @@
       h("div", { class: "fcs-fig-side" }, P.studio, h("div", { class: "fcs-fig-more" }, ctx.btn("Arrange panels freely", ctx.actions.compose, "", "Up to four panels of your choice: gates, scatter, histograms and a summary chart"), ctx.btn("Download the current plot", ctx.actions.plotExport, "", "SVG, PNG and source data of the plot in Gate, gate statistics and the session file"))),
       h("div", { class: "fcs-fig-main" }, P.paper, P.methods));
 
-    const panes = { setup, gate: gatePane, results: resPane, figure: figPane };
-    const el = h("div", { class: "fcs-flow" }, P.error, P.integrity, setup, gatePane, resPane, figPane);
+    const panelPane = h("section", { class: "fcs-stagepane", "aria-label": "Panel" }, P.panel);
+    const panes = { panel: panelPane, setup, gate: gatePane, results: resPane, figure: figPane };
+    const el = h("div", { class: "fcs-flow" }, P.error, P.integrity, panelPane, setup, gatePane, resPane, figPane);
 
-    /** Show a stage. Everything after Set up needs an open file. */
+    /** Panel, Set up and the Stain Index calculator work without a file; the rest needs one. */
+    const allowed = (id) => isOpen() || id === "panel" || id === "setup" || (id === "results" && st.resView === "stain");
     function go(id) {
       if (!panes[id]) return;
-      if (id !== "setup" && !isOpen()) { P.error.textContent = "Open an FCS sample first."; id = "setup"; }
+      if (!allowed(id)) { P.error.textContent = "Open an FCS sample first."; id = "setup"; }
       const from = stage; stage = id;
       Object.keys(panes).forEach((k) => { panes[k].hidden = k !== id; });
       ctx.onStage(id, from);
@@ -345,18 +359,19 @@
     }
     function renderNav() {
       const n = ctx.tubes().length, flow = n ? ctx.checks().flow.length : 0, conds = new Set(ctx.condOf().filter(Boolean)).size, g = st.gates.length;
+      navBtns.panel.note.textContent = n && ctx.checks().planned ? "Matrix in use" : "Optional plan";
       navBtns.setup.note.textContent = n ? n + " sample" + (n === 1 ? "" : "s") + (flow ? ", " + flow + " flag" + (flow === 1 ? "" : "s") : "") : "Open .fcs files";
       navBtns.gate.note.textContent = g ? g + " gate" + (g === 1 ? "" : "s") : "Draw gates";
       navBtns.results.note.textContent = conds ? conds + " condition" + (conds === 1 ? "" : "s") : "Table and test";
       navBtns.figure.note.textContent = "Build and export";
-      STAGES.forEach(([id]) => { const o = navBtns[id].b, on = id === stage; o.classList.toggle("is-on", on); o.setAttribute("aria-selected", on ? "true" : "false"); o.disabled = id !== "setup" && !n; });
+      STAGES.forEach(([id]) => { const o = navBtns[id].b, on = id === stage; o.classList.toggle("is-on", on); o.setAttribute("aria-selected", on ? "true" : "false"); o.disabled = !allowed(id); });
     }
     function render() {
       timer = 0;
       renderNav();
       goalBtns.forEach(([id, b]) => { b.classList.toggle("is-on", id === st.goal); b.setAttribute("aria-pressed", id === st.goal ? "true" : "false"); });
       startBtn.disabled = !isOpen();
-      if (!isOpen() && stage !== "setup") { go("setup"); return; }
+      if (!allowed(stage)) { go("setup"); return; }
       if (stage === "setup") { renderTable(); renderChecks(); }
       if (stage === "gate") { P.strip.hidden = !ctx.overlaid(); renderStrategy(); renderFit(); }
       if (stage === "results") renderResults();
@@ -365,7 +380,7 @@
     function sync() { if (!timer) timer = setTimeout(render, 60); }
     Object.keys(panes).forEach((k) => { panes[k].hidden = k !== stage; });
     render();
-    return { el, nav, go, sync, render, stage: () => stage };
+    return { el, nav, go, sync, render, stage: () => stage, readGate, showStain: () => { st.resView = "stain"; go("results"); } };
   }
 
   XK.fcsStages = { STAGES, GOALS, conditions, gateOrder, compare, niceTicks, mount };

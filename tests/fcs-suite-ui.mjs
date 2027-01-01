@@ -1,5 +1,5 @@
 /**
- * Browser test for the FCS suite modes (Analyze FCS / Panel & Spillover / MFI & Stain Index):
+ * Browser test for the FCS stages (Panel, Set up, Gate, Results with Stain Index, Figure):
  * switching keeps samples and gates, MFI fills from gates, the panel round-trips with the loaded sample,
  * Apply is undoable, and the stand-alone pages carry the hand-over button.
  *   node tests/fcs-suite-ui.mjs       (needs playwright and CHROME_PATH=/opt/pw-browsers/chromium if the browser is not found)
@@ -35,22 +35,17 @@ try {
   await page.waitForSelector(".fcs-tt tbody tr");
   const stage = (id) => page.locator(".fcs-stagebtn[data-stage=" + id + "]").click();
   await stage("gate");
-  const modes = page.locator(".fcs-modebar .fcs-mode");
   await page.getByRole("button", { name: "Auto Gates" }).first().click();
   await page.waitForTimeout(500);
   const gateNames = async () => (await page.locator(".fcs-strat b").allTextContents()).join("|");
   const gatesBefore = await gateNames();
   ok(gatesBefore.length > 0, "starter gates exist before switching (" + gatesBefore + ")");
-  ok((await modes.allTextContents()).join("|") === "Analyze FCS|Panel & Spillover|MFI & Stain Index", "mode bar has the three modes");
+  ok((await page.locator(".fcs-stage-name").allTextContents()).join("|") === "Panel|1Set up|2Gate|3Results|4Figure", "one stage bar: Panel, then the four numbered stages");
   const sampleCount = async () => (await page.locator(".fcs-strip-title").textContent());
   const before = await sampleCount();
-  const tabsVisible = () => page.locator(".fcs-stagebar").isVisible();
-  ok(await tabsVisible(), "Analyze FCS shows the stage tabs");
-
-  // Panel mode
-  await modes.nth(1).click();
+  // Panel stage
+  await stage("panel");
   await page.getByRole("button", { name: "Import from Loaded FCS" }).waitFor();
-  ok(!(await tabsVisible()), "Panel mode hides the analysis tabs");
   await page.getByRole("button", { name: "Import from Loaded FCS" }).click();
   await page.waitForTimeout(400);
   const status = await page.locator(".fcs-suite-card [role=status]").first().textContent();
@@ -76,30 +71,29 @@ try {
     const msg = await page.locator(".fcs-suite-card .fig-hint[role=status]").last().textContent();
     console.log("apply msg:", msg);
     ok(/Applied to/.test(msg), "apply goes through");
-    await page.getByRole("button", { name: "Back to Analyze FCS" }).click();
+    await page.getByRole("button", { name: "Continue to Set up" }).click();
     await page.waitForTimeout(300);
-    ok(await tabsVisible(), "back to Analyze FCS shows the tabs again");
+    ok(/Panel plan/.test(await page.locator(".fcs-checks").textContent()), "Set up says the matrix comes from the panel plan");
     ok((await sampleCount()) === before, "samples survive the round trip");
     const labels = await page.locator(".fcs-wrap select option").allTextContents();
     ok(labels.includes("FITC \u00b7 CD3"), "axis labels read Fluorophore \u00b7 Antigen (" + labels.filter((t) => t.includes(" \u00b7 ")).slice(0, 3).join(", ") + ")");
     const compOn = await page.locator(".fcs-compbar input[type=checkbox]").isChecked();
     ok(compOn, "compensation is on");
-    await modes.nth(1).click();
+    await stage("panel");
     await page.getByRole("button", { name: "Undo last apply" }).click();
-    await modes.nth(0).click();
+    await stage("gate");
     await page.waitForTimeout(300);
     const after = await page.locator(".fcs-wrap select option").allTextContents();
     ok(!after.includes("FITC \u00b7 CD3"), "undo restores the original channel labels");
   }
 
-  // MFI mode
-  await modes.nth(2).click();
-  await page.getByText("Populate from active FCS gates").waitFor();
-  const posOpts = await page.locator(".fcs-suite-card select[aria-label='Positive population'] option").allTextContents();
-  console.log("positive gates:", posOpts);
-  ok(posOpts.length >= 1, "gate list is offered");
-  await page.locator(".fcs-suite-card select[aria-label='Negative population']").selectOption("__all");
-  const tableText = await page.locator(".fcs-suite table.fcs-table").first().textContent().catch(() => "");
+  // Stain Index view of Results
+  await stage("results");
+  await page.getByRole("button", { name: "Stain Index", exact: true }).click();
+  const posOpts = await page.locator("select[aria-label='Positive population'] option").allTextContents();
+  ok(posOpts.join() === "Cells,Singlets", "the gates are offered (" + posOpts.join() + ")");
+  ok(/the rest of Cells/.test(await page.locator("select[aria-label='Negative population'] option").first().textContent()), "the negative population defaults to the rest of the parent gate");
+  const tableText = await page.locator(".fcs-sitable").textContent().catch(() => "");
   console.log("table:", tableText.slice(0, 300));
   ok(/Stain Index/.test(tableText), "stain index table is populated from gates");
   const useBtn = page.getByRole("button", { name: "Use in calculator" }).first();
@@ -108,9 +102,12 @@ try {
     const v = await page.getByLabel("MFI, stained").inputValue();
     ok(v !== "" && v !== "4200", "Use in calculator fills the MFI fields (" + v + ")");
   }
-  await modes.nth(0).click();
-  ok((await sampleCount()) === before, "samples unchanged after MFI mode");
-  ok((await gateNames()) === gatesBefore, "gates unchanged after all mode switches");
+  await page.locator("select[aria-label='Positive population']").selectOption({ label: "Cells" });
+  await page.getByRole("button", { name: "Compare conditions" }).click();
+  ok((await page.locator("select[aria-label='Gate to report'] option:checked").textContent()) === "Cells", "both results views report the same gate");
+  await stage("gate");
+  ok((await sampleCount()) === before, "samples unchanged after Results");
+  ok((await gateNames()) === gatesBefore, "gates unchanged after all stage switches");
 
   // Stand-alone pages have the hand-over
   for (const [url, name] of [["/flow-panel-calculator.html", "panel"], ["/flow-cytometry-mfi-calculator.html", "mfi"]]) {
@@ -122,13 +119,12 @@ try {
     await b.click();
     await p2.waitForTimeout(1500);
     ok(/fcs-viewer/.test(p2.url()), name + " button navigates to the workbench");
-    const active = await p2.locator(".fcs-modebar .fcs-mode.is-on").textContent().catch(() => "");
-    ok(name === "panel" ? /Panel/.test(active) : /MFI/.test(active), name + " hand-over selects its mode (" + active + ")");
+    const active = await p2.locator(".fcs-stagebtn.is-on").getAttribute("data-stage").catch(() => "");
+    ok(active === (name === "panel" ? "panel" : "results"), name + " hand-over opens its stage (" + active + ")");
+    if (name === "mfi") ok(await p2.getByLabel("MFI, stained").isVisible(), "the hand calculator is open without a file");
     await p2.close();
   }
   // MIFlowCyt summary from the export dialog (clipboard is unavailable in headless: it falls back to a file download)
-  await modes.nth(0).click();
-  await page.waitForTimeout(300);
   // One demo study through all four stages.
   const s = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   s.on("pageerror", (e) => errors.push(e.message));

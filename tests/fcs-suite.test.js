@@ -111,7 +111,7 @@ test("wiring: fcs-viewer needs the suite libs, both tools expose the hand-overs,
   const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
   const viewer = read("js/tools/fcs-viewer.js");
   assert.ok(/needs: \[[^\]]*"flowpanel"[^\]]*"fcssuite"/.test(viewer));
-  assert.ok(viewer.includes("Analyze FCS") && viewer.includes("Panel & Spillover") && viewer.includes("MFI & Stain Index"));
+  assert.ok(/fcsSuite\.mountPanel\(/.test(viewer) && /fcsSuite\.mountMfi\(/.test(viewer) && !/fcs-modebar/.test(viewer), "one stage bar, no second row of modes");
   assert.ok(viewer.includes('consumePipe("fcs-viewer"'));
   assert.ok(read("js/tools/flow-panel.js").includes("Open in Full Workbench"));
   assert.ok(read("js/tools/flow-cytometry-mfi.js").includes("Open in Full Workbench"));
